@@ -1,6 +1,6 @@
 # Spec 074 (BORRADOR): Tokens de color v3 «Grafito y salvia»
 
-> Borrador redactado por Claude Code el 2026-11-28. El dueño eligió la paleta «Grafito y salvia» (`specs/072-ui-premium/decision-paleta.md`). Falta cerrar con él las respuestas de la ronda 1 del grill-me (marcadas con **[pendiente]**) antes de revisarlo y tocar el código.
+> Borrador redactado por Claude Code el 2026-11-28. El dueño eligió la paleta «Grafito y salvia» (`specs/072-ui-premium/decision-paleta.md`). Del grill-me ya están cerradas Q2 (la salvia es a la vez el acento de marca y «meta cumplida»: un solo acento, sin segundo verde), Q3 (movimiento sobrio y premium, Spec 075) y los tonos neutros para Entreno, Físico y Estudio. Q4 a Q7 siguen pendientes (estructura de Inicio, relación entre áreas, «+» y orden); no afectan a los tokens salvo lo marcado **[pendiente]**.
 
 ## 1. Problema
 La paleta v2 es negro con grises fríos (`#121212`, `#AEAEB2`), un blanco puro para la acción principal y un único verde brillante (`#4ADE80`) para «meta cumplida». El dueño la ve correcta pero poco premium y sin relación entre las áreas. Eligió una paleta sobria y armónica: grises cálidos, un acento salvia apagado y tonos tierra para los datos de nutrición.
@@ -13,14 +13,16 @@ La paleta v2 es negro con grises fríos (`#121212`, `#AEAEB2`), un blanco puro p
   - `trackProgress` `#2B2A27`.
 
   El fondo sigue siendo `#000000`.
-- **RF-2. Acento salvia.** Token nuevo `accentBrand` `#9DB89A` y `onAccentBrand` `#0E120E` (texto sobre el acento, 8,78:1).
-  - **[pendiente Q2/Q7]** ¿El botón principal (`Boton variante="primario"`, hoy blanco) pasa a salvia, o la salvia se queda solo en el progreso?
-  - Recomendación: botón primario en salvia, porque es el 10 % de acento de la regla 60-30-10.
-- **RF-3. Meta cumplida.** `accent` (hoy `#4ADE80`) pasa a `#B3D1A8` (salvia clara, 12,60:1) y `accentSubtle` a su tinte oscuro. Sigue significando solo «meta cumplida» **[pendiente Q2]**.
+- **RF-2. Un solo acento salvia (Q2).** `accent` pasa de `#4ADE80` a `#9DB89A` (9,76:1 sobre negro) y `onAccent` es `#0E120E` (texto sobre el acento, 8,78:1). `accentSubtle` pasa a su tinte oscuro. Es a la vez:
+  - el color de marca: botón principal, pestaña activa y barra de calorías;
+  - «meta cumplida»: check, barra o anillo completo.
+
+  Para que los dos usos no se confundan, «meta cumplida» siempre lleva además su check y el texto «Meta cumplida» (como ya hace `Metrica cumplida`). No hay un segundo verde: la salvia clara `#B3D1A8` de la vista previa se descarta.
+- **RF-3. Botón principal.** La variante `primario` de `Boton` (hoy blanca) usa `accent` de fondo y `onAccent` de texto. `secundario` y `fantasma` siguen en grafito y en texto.
 - **RF-4. Tonos de dato.** Bloque nuevo `TOKENS.colors.dato`:
   - `proteina` `#C2B391`, `carbohidratos` `#93A7AA`, `grasa` `#BE9C8E`, `agua` `#8FADBD`, `calorias` = `accentBrand`.
   - Se usan en las barras de macros y de agua de Nutrición y de «Hoy» en Inicio, y en sus leyendas.
-  - **[pendiente Q4/Q5]** Qué tono llevan Entreno, Físico y Estudio, si llevan alguno. La recomendación de la investigación es neutro (texto 1) para no pasar de 4 tonos.
+  - Entreno, Físico y Estudio van en neutro (`textPrimary`), por decisión del dueño. **[pendiente Q4/Q5]** solo si la estructura de Inicio pide otra cosa.
 - **RF-5. Estados.** `danger` se desatura para encajar (propuesta `#E07B6F`, AA sobre las dos superficies) y `dangerBg` va a su tinte cálido. El mapa de calor y la escala de comprensión pasan a grises cálidos con el mismo contraste.
 - **RF-6. Sin hex sueltos.** Ningún componente escribe colores a mano. Lo vigila el test de la Spec 038, que se mantiene.
 
@@ -32,7 +34,7 @@ Movimiento (Spec 075), estructura de Inicio (Spec 076) y botón «+» (Spec 077)
 - **CA-2:** `contrasteTokens.test.js` amplía su comprobación:
   - cada texto ≥ 4,5:1 sobre `canvas`, `surface` y `surfaceElevated`;
   - cada tono de dato y el acento ≥ 3:1 sobre `surface`;
-  - `onAccentBrand` ≥ 4,5:1 sobre `accentBrand`.
-- **CA-3:** Las barras de proteína, carbohidratos, grasa y agua (Nutrición e Inicio) usan sus tonos de dato, y la barra de calorías usa la salvia. Los macros llevan su etiqueta (no dependen solo del color).
+  - `onAccent` ≥ 4,5:1 sobre `accent`.
+- **CA-3:** Las barras de proteína, carbohidratos, grasa y agua (Nutrición e Inicio) usan sus tonos de dato, y la barra de calorías usa la salvia. Los macros llevan su etiqueta (no dependen solo del color). El botón principal es salvia con texto `onAccent`, y «meta cumplida» sigue mostrando su check y su texto.
 - **CA-4:** Capturas en el emulador al 100 % y al 130 % de Inicio, Nutrición, Entrenos, Físico, Estudio y Configuración, comparadas con la vista previa de la paleta 1.
 - **CA-5:** `npm run gate` en verde. Los snapshots cambian solo en los colores y cada cambio se justifica.

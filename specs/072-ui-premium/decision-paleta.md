@@ -20,7 +20,7 @@ Es monocroma en gris cálido, con un único acento verde salvia apagado y los ma
 | Carbohidratos | `#93A7AA` | 8,35 / 7,45 |
 | Grasa | `#BE9C8E` | 8,34 / 7,44 |
 | Agua | `#8FADBD` | 8,88 / 7,93 |
-| Meta cumplida | `#B3D1A8` | 12,60 / 11,25 |
+| Meta cumplida | = acento `#9DB89A` (Q2: un solo acento) | 9,76 / 8,71 |
 
 ## Reglas de uso (de la investigación)
 - Un solo acento: la salvia marca lo principal (la acción principal y el progreso de calorías). No se reparte por toda la pantalla.
@@ -28,5 +28,8 @@ Es monocroma en gris cálido, con un único acento verde salvia apagado y los ma
 - Ningún dato depende solo del color: siempre lleva su etiqueta, su cifra y su unidad, y los macros llevan leyenda.
 - El error (rojo) y el aviso no forman parte de la paleta de áreas: se mantienen como estados, desaturados para que encajen.
 
-## Pendiente (ronda 1 del grill-me)
-Falta saber si «meta cumplida» usa la salvia clara `#B3D1A8` (como en la vista previa), si el botón principal pasa de blanco a salvia, y cómo se aplica a Entrenos, Físico y Estudio. Hasta tener las respuestas de Q2 a Q7, la Spec 074 queda en borrador.
+## Decisiones del grill-me
+- **Q2:** la salvia es el acento de marca (botón principal) y también «meta cumplida». Es un solo acento: se descarta la salvia clara `#B3D1A8`. «Meta cumplida» siempre lleva además su check y su texto.
+- **Q3:** movimiento sobrio y premium, con celebración solo en hitos (Spec 075).
+- Entreno, Físico y Estudio van en neutro.
+- Q4 a Q7 siguen pendientes.
