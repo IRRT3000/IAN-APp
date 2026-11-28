@@ -2,6 +2,8 @@
  * «Siguiente acción» de Inicio (Spec 076, RF-2): una sola sugerencia por reglas simples, sin IA.
  * Función pura: recibe la hora (0–23) en lugar de leer el reloj.
  */
+export const DIAS_REGRESO = 3;
+
 const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.', ',')} L`;
 
 /**
@@ -15,6 +17,8 @@ const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.'
  * @param {number} d.metaProteinas
  * @param {number} d.aguaMl
  * @param {number|null} d.metaAgua
+ * @param {boolean} [d.hoyHayActividad] - Spec 082: algo registrado hoy (entreno, comida, agua o estudio)
+ * @param {number|null} [d.diasSinActividad] - Spec 082: días desde la última actividad antes de hoy
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string } }}
  */
@@ -24,6 +28,14 @@ export function siguienteAccion(d, hora) {
       id: 'perfil',
       texto: 'Completa tu perfil para calcular tus metas.',
       accion: { id: 'perfil', texto: 'Completar perfil', icono: 'user' },
+    };
+  }
+  // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin hablar de rachas perdidas.
+  if (!d.hoyHayActividad && Number.isFinite(d.diasSinActividad) && d.diasSinActividad >= DIAS_REGRESO) {
+    return {
+      id: 'regreso',
+      texto: 'Qué bueno verte de nuevo. Empieza con algo pequeño: un vaso de agua ya cuenta.',
+      accion: { id: 'agua', texto: '+ 250 ml', icono: 'droplet' },
     };
   }
   const meta = Number(d.metaSemanal) || 0;

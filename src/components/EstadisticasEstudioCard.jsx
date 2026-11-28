@@ -6,7 +6,9 @@ import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
+import { Feather } from '@expo/vector-icons';
 import { rachaDias } from '../utils/rachas';
+import { leidoComodines, textoComodines } from '../utils/textosRacha';
 import {
   formatearDuracion,
   formatearDuracionLarga,
@@ -44,7 +46,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
   const semanas = useMemo(() => minutosPorSemana(sesiones, fechaHoy, SEMANAS), [sesiones, fechaHoy]);
   const materias = useMemo(() => minutosPorMateria(sesiones, fechaHoy, 30), [sesiones, fechaHoy]);
   const racha = useMemo(
-    () => rachaDias((Array.isArray(sesiones) ? sesiones : []).filter((x) => sesionValida(x, fechaHoy)).map((x) => x.fecha), fechaHoy),
+    () => rachaDias((Array.isArray(sesiones) ? sesiones : []).filter((x) => sesionValida(x, fechaHoy)).map((x) => x.fecha), fechaHoy, { comodines: true }),
     [sesiones, fechaHoy]
   );
 
@@ -87,6 +89,12 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
         />
       </View>
 
+      {racha.comodines > 0 ? (
+        <View style={styles.filaComodin} accessible accessibilityLabel={leidoComodines(racha.comodines, 'estudias')}>
+          <Feather name="shield" size={14} color={TOKENS.colors.textSecondary} style={styles.iconoComodin} />
+          <Text style={styles.textoComodin}>{`${textoComodines(racha.comodines)} guardado${racha.comodines === 1 ? '' : 's'}: si un día no estudias, tu racha sigue.`}</Text>
+        </View>
+      ) : null}
       <View style={styles.grafica} accessible accessibilityRole="image" accessibilityLabel={resumen}>
         {semanas.map((s, indice) => {
           const actual = indice === semanas.length - 1;
@@ -154,6 +162,9 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
 export default React.memo(EstadisticasEstudioCard);
 
 const styles = StyleSheet.create({
+  filaComodin: { flexDirection: 'row', alignItems: 'center', marginBottom: TOKENS.spacing.sm },
+  iconoComodin: { marginRight: TOKENS.spacing.xs },
+  textoComodin: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   tarjeta: {
     backgroundColor: TOKENS.colors.surface,
     borderColor: TOKENS.colors.borderDefault,

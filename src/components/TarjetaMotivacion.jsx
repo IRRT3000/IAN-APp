@@ -9,6 +9,7 @@ import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { METAS_VALIDAS } from '../utils/motivacionEntrenos';
+import { leidoComodines, textoComodines } from '../utils/textosRacha';
 
 const textoDias = (n) => (n === 1 ? '1 día' : `${n} días`);
 
@@ -98,6 +99,12 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
         </View>
       </View>
 
+      {racha.comodines > 0 ? (
+        <View style={styles.filaComodin} accessible accessibilityLabel={leidoComodines(racha.comodines)}>
+          <Feather name="shield" size={14} color={TOKENS.colors.textSecondary} style={styles.iconoComodin} />
+          <Text style={styles.textoComodin}>{`${textoComodines(racha.comodines)} guardado${racha.comodines === 1 ? '' : 's'}: si un día no registras, tu racha sigue.`}</Text>
+        </View>
+      ) : null}
       <View style={styles.filaDias} accessible accessibilityRole="image" accessibilityLabel={textoImagenSemana(semana)}>
         {semana.dias.map((d) => (
           <View
@@ -176,6 +183,9 @@ const ALTO_TARJETA_RESERVADA =
 
 // Spec 039: lenguaje v2 (sin cajas internas; verde solo con la meta de la semana cumplida).
 const styles = StyleSheet.create({
+  filaComodin: { flexDirection: 'row', alignItems: 'center', marginBottom: TOKENS.spacing.sm },
+  iconoComodin: { marginRight: TOKENS.spacing.xs },
+  textoComodin: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   tarjeta: {
     backgroundColor: C.surface,
     borderColor: C.borderDefault,

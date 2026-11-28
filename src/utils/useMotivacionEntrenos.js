@@ -45,7 +45,7 @@ export function useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga }) {
 
   const fechas = useMemo(() => fechasEntreno(entrenamientos), [entrenamientos]);
   const racha = useMemo(
-    () => rachaDias(fechas, fechaHoy, { puentes: descansos ?? [] }),
+    () => rachaDias(fechas, fechaHoy, { puentes: descansos ?? [], comodines: true }),
     [fechas, fechaHoy, descansos]
   );
   const semana = useMemo(

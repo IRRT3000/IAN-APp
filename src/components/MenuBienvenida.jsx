@@ -18,6 +18,7 @@ import TarjetaConsejoDelDia from './inicio/TarjetaConsejoDelDia';
 import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useConsejoDelDia } from '../utils/useConsejoDelDia';
 import { siguienteAccion } from '../utils/siguienteAccion';
+import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -128,6 +129,11 @@ export default function MenuBienvenida({
     },
   ];
 
+  const diasSinActividadHoy = useMemo(
+    () => (datosCargados ? diasSinActividad(resumenAnual, fechaHoy) : null),
+    [datosCargados, resumenAnual, fechaHoy]
+  );
+
   const sugerencia = siguienteAccion(
     {
       perfilCompleto: tienePerfil,
@@ -139,6 +145,9 @@ export default function MenuBienvenida({
       metaProteinas,
       aguaMl: agua.ml,
       metaAgua: agua.meta,
+      // Spec 082: los datos de hoy llegan en vivo; el resumen anual solo se mira para días anteriores.
+      hoyHayActividad: ejercicios > 0 || kcal > 0 || agua.ml > 0 || minutos > 0 || hayActividad(resumenAnual?.[fechaHoy]),
+      diasSinActividad: diasSinActividadHoy,
     },
     new Date().getHours()
   );
