@@ -46,9 +46,9 @@ describe('CA-1: Estudio v2', () => {
     expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Abrir gestión de materias' })).toBeTruthy();
     expect(screen.queryByText('HÁBITO DE APRENDIZAJE')).toBeNull();
-    // Spec 054: el vacío dice qué hacer y trae su botón.
+    // Spec 054: el vacío dice qué hacer. Spec 055: sin botón propio (la acción ya está visible).
     expect(screen.getByText('Aún no hay sesiones hoy. Registra la primera cuando empieces a estudiar.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Registrar sesión' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Registrar sesión' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Registrar nueva sesión de estudio' })).toBeTruthy();
     expect(screen.queryByText('Resumen de estudio de hoy')).toBeNull();
   });
@@ -68,7 +68,7 @@ describe('CA-1: Estudio v2', () => {
     await fireEvent.press(dias[5]);
     await act(async () => {});
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
-    expect(screen.getByText('Sin sesiones este día.')).toBeTruthy();
+    expect(screen.getByText('Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.')).toBeTruthy();
     expect(screen.getByText(/Buen día de repaso\./)).toBeTruthy();
   });
 });

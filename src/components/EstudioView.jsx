@@ -285,12 +285,11 @@ export default function EstudioView({
                 icono="book-open"
                 frase={
                   materiaFiltro
-                    ? 'Aún no hay sesiones de esta materia.'
+                    ? 'Aún no hay sesiones de esta materia. Pulsa «Nueva sesión» para registrar una.'
                     : esHoy
                       ? 'Aún no hay sesiones hoy. Registra la primera cuando empieces a estudiar.'
-                      : 'Sin sesiones este día.'
+                      : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
                 }
-                boton={{ icono: 'plus', texto: 'Registrar sesión', onPress: handleAbrirNuevaSesion }}
               />
             }
             ListFooterComponent={

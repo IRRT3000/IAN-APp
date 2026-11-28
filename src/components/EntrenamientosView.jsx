@@ -296,7 +296,7 @@ export default function EntrenamientosView({
     recarga: recargaDescansos ?? diasConActividad,
   });
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
-  const { celebrando } = useCelebracionMetaSemanal({ semana: motivacion.semana });
+  const { celebrando } = useCelebracionMetaSemanal({ semana: motivacion.semana, cargado });
 
   const abrirCatalogoConModo = (enfocar) => {
     setAbrirConBusqueda(enfocar);
@@ -388,10 +388,17 @@ export default function EntrenamientosView({
 
   // Spec 036/040: series de la última vez para «Repetir» y los valores en gris de Live Mode.
   const nombreActivo = ejercicioActivo?.nombre;
-  const ultimaSesion = useMemo(
-    () => (registroEditando || !nombreActivo ? null : ultimaSesionEjercicio(entrenamientos, nombreActivo)),
-    [entrenamientos, nombreActivo, registroEditando]
-  );
+  // Spec 055, RF-4: al registrar un día pasado, solo cuentan las sesiones anteriores a ese día.
+  const ultimaSesion = useMemo(() => {
+    if (registroEditando || !nombreActivo) return null;
+    const esPasado = esFechaValida(fechaRegistro) && fechaRegistro !== hoyDinamico;
+    const fuente = esPasado
+      ? (Array.isArray(entrenamientos) ? entrenamientos : []).filter(
+          (r) => esFechaValida(r?.fecha) && r.fecha < fechaRegistro
+        )
+      : entrenamientos;
+    return ultimaSesionEjercicio(fuente, nombreActivo);
+  }, [entrenamientos, nombreActivo, registroEditando, fechaRegistro, hoyDinamico]);
 
   const manejarSeleccionarEjercicio = (ejercicio) => {
     setCatalogoModalVisible(false);
@@ -633,8 +640,7 @@ export default function EntrenamientosView({
           ) : (
             <EstadoVacio
               icono="activity"
-              frase="Sin entrenos este día."
-              boton={{ icono: 'plus', texto: 'Añadir ejercicio', onPress: () => abrirCatalogoConModo(false) }}
+              frase="Sin entrenos este día. Pulsa «Añadir ejercicio» para registrar uno."
             />
           )
         }

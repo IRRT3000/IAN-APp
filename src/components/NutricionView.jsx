@@ -493,6 +493,17 @@ export default function NutricionView({
             if (guardandoRecienteRef.current) return;
             guardandoRecienteRef.current = true;
             try {
+              // Spec 055, RF-2: se relee lo guardado; si el destino ya tiene comidas (otra copia), no se duplica.
+              const lista = await cargarComidas();
+              if (Array.isArray(lista) && lista.some((c) => c?.fecha === fechaDestino)) {
+                if (typeof onComidaRegistrada === 'function') {
+                  onComidaRegistrada(lista);
+                } else {
+                  setComidasInternas(lista);
+                }
+                anunciar('Este día ya tiene comidas');
+                return;
+              }
               const listaActualizada = await guardarVariasComidas(copias);
               anunciar(n === 1 ? '1 comida copiada' : `${n} comidas copiadas`);
               vibrarExito();
@@ -873,8 +884,7 @@ export default function NutricionView({
           ) : (
             <EstadoVacio
               icono="pie-chart"
-              frase="Sin comidas este día."
-              boton={{ icono: 'plus', texto: 'Añadir comida', onPress: botonManualPasado.onPress }}
+              frase={`Sin comidas este día. Pulsa «${botonManualPasado.texto}» para registrar una.`}
             />
           )
         }

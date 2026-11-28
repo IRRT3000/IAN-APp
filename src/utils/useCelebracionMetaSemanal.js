@@ -1,6 +1,7 @@
 /**
  * Microcelebración al cumplir la meta semanal de entrenos (Spec 053, RF-1 y RF-2).
- * Recibe la `semana` de useMotivacionEntrenos (null hasta que carga la meta).
+ * Recibe la `semana` de useMotivacionEntrenos (null hasta que carga la meta) y `cargado` (Spec 055, RF-1):
+ * mientras los entrenos no han cargado no se fija el punto de partida, para no celebrar en falso al llegar la lista.
  * Celebra solo cuando la semana pasa de «no cumplida» a «cumplida» porque subieron los días entrenados
  * (un registro), nunca al montar ni al bajar la meta. Una vez por semana: el lunes celebrado se guarda
  * en AsyncStorage. Esta clave no viaja en el respaldo (es un recuerdo de interfaz).
@@ -24,7 +25,7 @@ const leerCelebraciones = async () => {
   }
 };
 
-export function useCelebracionMetaSemanal({ semana } = {}) {
+export function useCelebracionMetaSemanal({ semana, cargado } = {}) {
   const [celebrando, setCelebrando] = useState(false);
   // Último estado visto de la semana: null hasta que `semana` existe (no se celebra al montar).
   const previoRef = useRef(null);
@@ -40,7 +41,7 @@ export function useCelebracionMetaSemanal({ semana } = {}) {
 
   useEffect(() => {
     const lunes = semana?.dias?.[0]?.fecha;
-    if (!semana || !lunes) return;
+    if (cargado !== true || !semana || !lunes) return;
     const previo = previoRef.current;
     previoRef.current = { lunes, cumplida: Boolean(semana.cumplida), diasEntrenados: semana.diasEntrenados };
 
@@ -73,7 +74,7 @@ export function useCelebracionMetaSemanal({ semana } = {}) {
         enCursoRef.current = false;
       }
     })();
-  }, [semana]);
+  }, [semana, cargado]);
 
   return { celebrando };
 }

@@ -85,6 +85,28 @@ describe('Copiar comidas del día anterior', () => {
     expect(botonCopiarAyer()).toBeNull();
   });
 
+  it('Spec 055: dos confirmaciones seguidas de «Copiar» dejan las comidas una sola vez', async () => {
+    const alerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
+    await sembrar(DE_AYER);
+    await montar();
+    // Dos toques rápidos: dos confirmaciones abiertas.
+    await fireEvent.press(botonCopiarAyer());
+    await fireEvent.press(botonCopiarAyer());
+    expect(alerta).toHaveBeenCalledTimes(2);
+    const copiar1 = alerta.mock.calls[0][2].find((b) => b.text === 'Copiar');
+    const copiar2 = alerta.mock.calls[1][2].find((b) => b.text === 'Copiar');
+    await act(async () => {
+      await copiar1.onPress();
+    });
+    await act(async () => {
+      await copiar2.onPress();
+    });
+    const guardadas = await cargarComidas();
+    expect(guardadas).toHaveLength(4);
+    expect(guardadas.filter((c) => c.fecha === HOY)).toHaveLength(2);
+    expect(anunciar).toHaveBeenCalledWith('Este día ya tiene comidas');
+  });
+
   it('con comidas hoy el botón no aparece', async () => {
     await sembrar([comida('h1', HOY, 'Ensalada', 'Cena', 200), ...DE_AYER]);
     await montar();

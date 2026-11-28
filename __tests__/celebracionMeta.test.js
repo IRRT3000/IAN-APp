@@ -53,8 +53,40 @@ beforeEach(async () => {
 });
 
 describe('CA-1: useCelebracionMetaSemanal', () => {
-  const montar = async (semana) =>
-    renderHook((props) => useCelebracionMetaSemanal(props), { initialProps: { semana } });
+  // Spec 055: `cargado` va explícito; los casos de siempre parten de entrenos ya cargados.
+  const montar = async (semana, cargado = true) =>
+    renderHook(({ semana: s, cargado: c = true }) => useCelebracionMetaSemanal({ semana: s, cargado: c }), {
+      initialProps: { semana, cargado },
+    });
+
+  it('Spec 055: sin cargar no fija el punto de partida; al cargar con la meta ya cumplida no celebra (un paso)', async () => {
+    const { result, rerender } = await montar(semanaDe([]), false);
+    await rerender({ semana: semanaDe(['2026-11-24', '2026-11-25']), cargado: true });
+    await esperar();
+    expect(result.current.celebrando).toBe(false);
+    expect(vibrarExito).not.toHaveBeenCalled();
+    expect(await leerGuardado()).toBeNull();
+  });
+
+  it('Spec 055: primero llegan los entrenos y después `cargado` (dos pasos): no celebra', async () => {
+    const { result, rerender } = await montar(semanaDe([]), false);
+    await rerender({ semana: semanaDe(['2026-11-24', '2026-11-25']), cargado: false });
+    await esperar();
+    await rerender({ semana: semanaDe(['2026-11-24', '2026-11-25']), cargado: true });
+    await esperar();
+    expect(result.current.celebrando).toBe(false);
+    expect(vibrarExito).not.toHaveBeenCalled();
+  });
+
+  it('Spec 055: tras cargar celebra si después sube diasEntrenados hasta la meta', async () => {
+    const { result, rerender } = await montar(semanaDe([], 2), false);
+    await rerender({ semana: semanaDe(['2026-11-24'], 2), cargado: true });
+    await esperar();
+    expect(result.current.celebrando).toBe(false);
+    await rerender({ semana: semanaDe(['2026-11-24', HOY], 2), cargado: true });
+    await waitFor(() => expect(result.current.celebrando).toBe(true));
+    expect(vibrarExito).toHaveBeenCalledTimes(1);
+  });
 
   it('no celebra al montar con la meta ya cumplida', async () => {
     const { result } = await montar(semanaDe(['2026-11-24', '2026-11-25']));

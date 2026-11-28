@@ -260,3 +260,57 @@ describe('CA-4: borrador con fecha', () => {
     }
   });
 });
+
+describe('Spec 055, CA-3: vacíos de días pasados sin botón duplicado', () => {
+  beforeEach(() => {
+    jest.spyOn(sonidos, 'reproducirSonido').mockImplementation(() => {});
+    jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-ficticia-de-prueba');
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('Entrenos: un solo botón «Añadir ejercicio» y el texto con la instrucción', async () => {
+    await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} />);
+    await act(async () => {});
+    await fireEvent.press(radioDia(ayer()));
+    expect(screen.getByText('Sin entrenos este día. Pulsa «Añadir ejercicio» para registrar uno.')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: `Añadir ejercicio al ${legibleAyer()}` })).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: 'Añadir ejercicio' })).toHaveLength(0);
+  });
+
+  it('Nutrición: un solo botón de alta manual y el texto con la instrucción', async () => {
+    await render(<NutricionView perfilUsuario={PERFIL} />);
+    await act(async () => {});
+    await fireEvent.press(radioDia(ayer()));
+    expect(screen.getByText('Sin comidas este día. Pulsa «Añadir comida a mano» para registrar una.')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: `Añadir comida al ${legibleAyer()}` })).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: 'Añadir comida' })).toHaveLength(0);
+  });
+});
+
+describe('Spec 055, CA-4: «La última vez» según el día registrado', () => {
+  const regPeso = (id, fecha, peso) => ({
+    ...reg(id, fecha),
+    pesoMaximo: peso,
+    seriesDetalle: [{ serie: 1, peso, repeticiones: 8 }],
+  });
+  const abrirLiveEnAyer = async (lista) => {
+    await render(<EntrenamientosView entrenamientos={lista} diasConActividad={lista.map((r) => r.fecha)} />);
+    await act(async () => {});
+    await fireEvent.press(radioDia(ayer()));
+    await fireEvent.press(screen.getByRole('button', { name: `Añadir ejercicio al ${legibleAyer()}` }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Elegir Press banca' }));
+    expect(await screen.findByText(`Registrando el ${legibleAyer()}`)).toBeTruthy();
+  };
+
+  it('al registrar ayer con sesiones de anteayer y de hoy muestra la de anteayer', async () => {
+    await abrirLiveEnAyer([regPeso('a', hace(2), 40), regPeso('h', hace(0), 70)]);
+    expect(screen.getByText(`La última vez · ${etiquetaFecha(hace(2), { conAnio: false })}`)).toBeTruthy();
+    expect(screen.getByText('40 × 8 kg')).toBeTruthy();
+    expect(screen.queryByText('70 × 8 kg')).toBeNull();
+  });
+
+  it('sin sesiones anteriores a ese día no hay tarjeta', async () => {
+    await abrirLiveEnAyer([regPeso('h', hace(0), 70)]);
+    expect(screen.queryByText(/^La última vez/)).toBeNull();
+  });
+});
