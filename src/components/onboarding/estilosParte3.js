@@ -228,6 +228,19 @@ export const estilosParte3 = {
     gap: 10,
   },
 
+  // Spec 050: «Saltar por ahora» (solo en el alta)
+  heroSkipLink: {
+    minHeight: TOKENS.touchTarget.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  heroSkipText: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
   primaryCtaButtonDisabled: {
     opacity: 0.6,
   },

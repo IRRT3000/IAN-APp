@@ -1,7 +1,7 @@
 /**
- * Caracterización del onboarding ANTES del refactor (Spec 022, plan §1, CA-1).
- * Estos snapshots se tomaron con el código original y NO se regeneran durante el refactor:
- * cualquier diferencia significa que el refactor cambió algo visible.
+ * Caracterización del onboarding (Spec 022, plan §1, CA-1).
+ * Spec 050: los snapshots de escena se regeneraron a propósito (una pregunta por pantalla);
+ * el del perfil enviado a guardarPerfilCompletoUsuario NO cambió.
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
@@ -51,26 +51,34 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     sinJerga(toJSON());
 
     await presionarTexto('Empezar');
-    expect(toJSON()).toMatchSnapshot('escena 1 - identidad');
+    expect(toJSON()).toMatchSnapshot('escena 1 - nombre');
     sinJerga(toJSON());
 
     await presionarTexto('Continuar');
-    expect(toJSON()).toMatchSnapshot('escena 2 - antropometria');
+    expect(toJSON()).toMatchSnapshot('escena 2 - sexo');
     sinJerga(toJSON());
 
     await presionarTexto('Continuar');
-    expect(toJSON()).toMatchSnapshot('escena 3 - antiguedad');
+    expect(toJSON()).toMatchSnapshot('escena 3 - nacimiento');
     sinJerga(toJSON());
 
     await presionarTexto('Continuar');
-    expect(toJSON()).toMatchSnapshot('escena 4 - objetivo');
+    expect(toJSON()).toMatchSnapshot('escena 4 - estatura y peso');
+    sinJerga(toJSON());
+
+    await presionarTexto('Continuar');
+    expect(toJSON()).toMatchSnapshot('escena 5 - experiencia');
+    sinJerga(toJSON());
+
+    await presionarTexto('Continuar');
+    expect(toJSON()).toMatchSnapshot('escena 6 - objetivo');
     sinJerga(toJSON());
 
     await presionarTexto('Guardar perfil');
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(guardado.mock.calls[0][0]).toMatchSnapshot('perfil enviado a guardarPerfilCompletoUsuario');
     expect(onPerfilActualizado).toHaveBeenCalledTimes(1);
-    expect(toJSON()).toMatchSnapshot('escena 5 - celebracion');
+    expect(toJSON()).toMatchSnapshot('escena 7 - celebracion');
     sinJerga(toJSON());
 
     unmount();
@@ -92,6 +100,7 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     );
     await avanzarTiempo();
     expect(toJSON()).toMatchSnapshot('edicion - escena 1');
+    sinJerga(toJSON());
     unmount();
   });
 });

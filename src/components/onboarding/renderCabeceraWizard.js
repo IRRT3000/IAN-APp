@@ -3,7 +3,7 @@
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
 import Animated from 'react-native-reanimated';
-import { BotonInteractivo } from './base';
+import { BotonInteractivo, PRIMER_PASO, TOTAL_PASOS } from './base';
 import { Feather } from '@expo/vector-icons';
 import { Keyboard, View } from 'react-native';
 import { Text } from '../base/Texto';
@@ -12,9 +12,9 @@ import { styles } from './estilos';
 import { vibrarInicioPresionBorrado } from '../../services/haptics';
 
 export const crearRenderCabeceraWizard = (ctx) => (...args) => {
-  const { escena, handleRetrocederPaso, insets, modoEdicion, onCerrar, seg1Style, seg2Style, seg3Style, seg4Style } = ctx;
+  const { escena, handleRetrocederPaso, insets, modoEdicion, onCerrar, saltarOnboarding, seg1Style, seg2Style, seg3Style, seg4Style, seg5Style, seg6Style } = ctx;
   const renderCabeceraWizard = () => {
-      const mostrarBotonAtras = !modoEdicion || escena > 1;
+      const mostrarBotonAtras = !modoEdicion || escena > PRIMER_PASO;
       return (
         <View style={[styles.wizardHeader, { paddingTop: insets.headerPaddingTop }]}>
           <View style={styles.wizardTopRow}>
@@ -31,12 +31,16 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
               <View style={styles.headerIconSpacer} />
             )}
   
-            <View style={styles.wizardStepCounterBox}>
+            <View
+              style={styles.wizardStepCounterBox}
+              accessible
+              accessibilityLabel={`Paso ${escena} de ${TOTAL_PASOS}`}
+            >
               <Text style={styles.wizardStepCategory}>
                 {modoEdicion ? 'EDITAR PERFIL' : 'PRIMEROS PASOS'}
               </Text>
               <Text style={styles.wizardStepCounterText}>
-                {`PASO 0${escena} / 04`}
+                {`PASO ${escena} / ${TOTAL_PASOS}`}
               </Text>
             </View>
   
@@ -53,17 +57,28 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
               >
                 <Feather name="x" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
+            ) : !modoEdicion ? (
+              <BotonInteractivo
+                accessibilityLabel="Saltar por ahora"
+                onPress={saltarOnboarding}
+                scaleDown={0.95}
+                style={styles.headerSkipBtn}
+              >
+                <Text style={styles.headerSkipText}>Saltar</Text>
+              </BotonInteractivo>
             ) : (
               <View style={styles.headerIconSpacer} />
             )}
           </View>
   
-          {/* 4 Segmentos de Progreso Animados */}
+          {/* 6 Segmentos de Progreso Animados */}
           <View style={styles.progressSegmentsRow}>
             <Animated.View style={[styles.progressSegment, seg1Style]} />
             <Animated.View style={[styles.progressSegment, seg2Style]} />
             <Animated.View style={[styles.progressSegment, seg3Style]} />
             <Animated.View style={[styles.progressSegment, seg4Style]} />
+            <Animated.View style={[styles.progressSegment, seg5Style]} />
+            <Animated.View style={[styles.progressSegment, seg6Style]} />
           </View>
         </View>
       );

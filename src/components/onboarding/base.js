@@ -20,6 +20,21 @@ export const SPRING_PRESS = { damping: 16, stiffness: 380, mass: 0.6 };
 
 export const EASE_OUT_STRONG = Easing.bezier(0.22, 1, 0.36, 1);
 
+// ============================================================================
+// ESCENAS DEL ASISTENTE (Spec 050): bienvenida, 6 preguntas y celebración
+// ============================================================================
+export const ESCENA_BIENVENIDA = 0;
+export const PRIMER_PASO = 1;
+export const PASO_NOMBRE = 1;
+export const PASO_SEXO = 2;
+export const PASO_NACIMIENTO = 3;
+export const PASO_MEDIDAS = 4;
+export const PASO_EXPERIENCIA = 5;
+export const PASO_OBJETIVO = 6;
+export const ULTIMO_PASO = 6;
+export const TOTAL_PASOS = 6;
+export const ESCENA_CELEBRACION = 7;
+
 export const MESES_CORTOS = [
   'ENE',
   'FEB',
@@ -118,7 +133,7 @@ export function useFadeSlideStyle(sv, distanciaY = 18) {
 }
 
 /**
- * Hook animado para cada barra de progreso segmentada (Pasos 1 a 4).
+ * Hook animado para cada barra de progreso segmentada (Pasos 1 a 6).
  */
 export function useSegmentProgressStyle(sv) {
   return useAnimatedStyle(() => ({

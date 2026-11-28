@@ -2,7 +2,7 @@
  * Valores derivados en tiempo real: fechas, edad, IMC, antigüedad y nivel.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { CATALOGO_OBJETIVOS, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { CATALOGO_OBJETIVOS, PASO_MEDIDAS, PASO_NACIMIENTO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
 import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/storage';
 import { useCallback, useEffect, useMemo } from 'react';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -33,7 +33,7 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
 
   // Pulso en vivo cuando cambia la edad calculada
   useEffect(() => {
-    if (escena !== 1) return;
+    if (escena !== PASO_NACIMIENTO) return;
     // eslint-disable-next-line react-hooks/immutability -- valor animado de Reanimated (se modifica por diseño)
     edadPulseSV.value = withSequence(
       withTiming(1.08, { duration: 110 }),
@@ -56,7 +56,7 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
   }, [imcCalculado]);
 
   useEffect(() => {
-    if (escena !== 2) return;
+    if (escena !== PASO_MEDIDAS) return;
     // Normalizamos entre IMC 15 y 35 para la barra viva
     const norm = Math.max(0.06, Math.min(1, (imcCalculado - 15) / 20));
     // eslint-disable-next-line react-hooks/immutability -- valor animado de Reanimated (se modifica por diseño)

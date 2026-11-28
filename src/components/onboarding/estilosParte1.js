@@ -182,6 +182,20 @@ export const estilosParte1 = {
     height: 44,
   },
 
+  // Spec 050: enlace «Saltar» a la derecha de la cabecera (solo en el alta)
+  headerSkipBtn: {
+    minWidth: 44,
+    height: 44,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+
+  headerSkipText: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
   wizardStepCounterBox: {
     alignItems: 'center',
   },

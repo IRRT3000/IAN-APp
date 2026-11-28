@@ -1,5 +1,5 @@
 import Animated from 'react-native-reanimated';
-import { BotonInteractivo } from './onboarding/base';
+import { BotonInteractivo, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_NOMBRE, PASO_OBJETIVO, PASO_SEXO, PRIMER_PASO, ULTIMO_PASO } from './onboarding/base';
 import { Feather } from '@expo/vector-icons';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import ModalAccesible from './ModalAccesible';
@@ -12,7 +12,9 @@ import { useAccionesOnboarding } from './onboarding/useAccionesOnboarding';
 import { useEstilosAnimadosOnboarding } from './onboarding/useEstilosAnimadosOnboarding';
 import { crearRenderEscenaHero } from './onboarding/renderEscenaHero';
 import { crearRenderCabeceraWizard } from './onboarding/renderCabeceraWizard';
-import { crearRenderPaso1Identidad } from './onboarding/renderPaso1Identidad';
+import { crearRenderPasoNombre } from './onboarding/renderPasoNombre';
+import { crearRenderPasoSexo } from './onboarding/renderPasoSexo';
+import { crearRenderPasoNacimiento } from './onboarding/renderPasoNacimiento';
 import { crearRenderPaso2Antropometria } from './onboarding/renderPaso2Antropometria';
 import { crearRenderPaso3Antiguedad } from './onboarding/renderPaso3Antiguedad';
 import { crearRenderPaso4Objetivo } from './onboarding/renderPaso4Objetivo';
@@ -29,28 +31,30 @@ export default function OnboardingBienvenidaModal({
   onCompletado,
   onCerrar,
 }) {
-  const { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, prog1SV, prog2SV, prog3SV, prog4SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, transicionarAEscena } = useEstadoOnboarding({ modoEdicion, perfilInicial, visible });
+  const { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, prog1SV, prog2SV, prog3SV, prog4SV, prog5SV, prog6SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, transicionarAEscena } = useEstadoOnboarding({ modoEdicion, perfilInicial, visible });
   const { diaSeguro, fechaNacimientoYYYYMMDD, edadCalculada, imcCalculado, clasificacionImc, minAnioInicioPermitido, maxAnioInicioPermitido, obtenerMaxMesInicio, obtenerMaxDiaInicio, anioInicioSeguro, mesInicioSeguro, diaInicioSeguro, fechaInicioEntrenoEfectiva, esFechaInicioHoy, resumenTiempoEntreno, nivelExperienciaIA, datosObjetivoActivo } = useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaInicio, diaNac, edadPulseSV, escena, estaturaCm, imcProgressSV, mesInicio, mesNac, metricaPulseSV, objetivo, pesoInicialKg });
-  const { seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, handleAvanzarPaso, handleRetrocederPaso, handleFinalizarCelebracion } = useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, edadCalculada, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, perfilConsolidado, pesoInicialKg, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setSexo, sexo, timelinePulseSV, transicionarAEscena });
-  const { heroRingOuterStyle, heroRingMidStyle, heroBadgeAnimStyle, heroTitleAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroCtaAnimStyle, sceneContainerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, seg1Style, seg2Style, seg3Style, seg4Style, edadBadgeAnimStyle, bioBannerAnimStyle, imcFillAnimStyle, metricaCardAnimStyle, timelineAnimStyle, objetivoBannerAnimStyle, celebRingAnimStyle, celebCheckAnimStyle, celebHeaderAnimStyle, pasaporteCardBorderStyle, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, celebCtaAnimStyle } = useEstilosAnimadosOnboarding({ bioBannerSV, bloque1SV, bloque2SV, bloque3SV, celebCheckScale, celebCtaSV, celebFlashBorder, celebHeaderSV, celebRingScale, edadPulseSV, heroBadgeSV, heroCtaSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroRingPulse, heroTitleSV, imcProgressSV, metricaPulseSV, objetivoBannerSV, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, prog1SV, prog2SV, prog3SV, prog4SV, sceneOpacity, sceneScale, sceneTranslateX, timelinePulseSV });
+  const { seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, handleFinalizarCelebracion } = useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, edadCalculada, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, perfilConsolidado, pesoInicialKg, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setSexo, sexo, timelinePulseSV, transicionarAEscena });
+  const { heroRingOuterStyle, heroRingMidStyle, heroBadgeAnimStyle, heroTitleAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroCtaAnimStyle, sceneContainerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, seg1Style, seg2Style, seg3Style, seg4Style, seg5Style, seg6Style, edadBadgeAnimStyle, bioBannerAnimStyle, imcFillAnimStyle, metricaCardAnimStyle, timelineAnimStyle, objetivoBannerAnimStyle, celebRingAnimStyle, celebCheckAnimStyle, celebHeaderAnimStyle, pasaporteCardBorderStyle, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, celebCtaAnimStyle } = useEstilosAnimadosOnboarding({ bioBannerSV, bloque1SV, bloque2SV, bloque3SV, celebCheckScale, celebCtaSV, celebFlashBorder, celebHeaderSV, celebRingScale, edadPulseSV, heroBadgeSV, heroCtaSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroRingPulse, heroTitleSV, imcProgressSV, metricaPulseSV, objetivoBannerSV, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, prog1SV, prog2SV, prog3SV, prog4SV, prog5SV, prog6SV, sceneOpacity, sceneScale, sceneTranslateX, timelinePulseSV });
 
   // Las funciones de render leen sus variables de este contexto al ejecutarse (Spec 022).
   const ctxRender = {};
   const renderEscenaHero = crearRenderEscenaHero(ctxRender);
   const renderCabeceraWizard = crearRenderCabeceraWizard(ctxRender);
-  const renderPaso1Identidad = crearRenderPaso1Identidad(ctxRender);
+  const renderPasoNombre = crearRenderPasoNombre(ctxRender);
+  const renderPasoSexo = crearRenderPasoSexo(ctxRender);
+  const renderPasoNacimiento = crearRenderPasoNacimiento(ctxRender);
   const renderPaso2Antropometria = crearRenderPaso2Antropometria(ctxRender);
   const renderPaso3Antiguedad = crearRenderPaso3Antiguedad(ctxRender);
   const renderPaso4Objetivo = crearRenderPaso4Objetivo(ctxRender);
   const renderEscenaCelebracion = crearRenderEscenaCelebracion(ctxRender);
 
   const etiquetaCtaWizard = () => {
-    if (escena < 4) return 'Continuar';
+    if (escena < ULTIMO_PASO) return 'Continuar';
     if (guardando) return 'Guardando…';
     return modoEdicion ? 'Guardar cambios' : 'Guardar perfil';
   };
 
-  Object.assign(ctxRender, { ajustarAnioInicio, ajustarAnioNacimiento, ajustarDiaInicio, ajustarDiaNacimiento, ajustarEstatura, ajustarMesInicio, ajustarMesNacimiento, ajustarPesoInicial, anioInicioSeguro, anioNac, bioBannerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, clasificacionImc, datosObjetivoActivo, diaInicioSeguro, diaSeguro, edadBadgeAnimStyle, edadCalculada, errorValidacion, esFechaInicioHoy, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, focoNombre, handleAvanzarPaso, handleFinalizarCelebracion, handleRetrocederPaso, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, imcCalculado, imcFillAnimStyle, insets, mesInicioSeguro, mesNac, metricaCardAnimStyle, modoEdicion, nivelExperienciaIA, nombre, objetivo, objetivoBannerAnimStyle, onCerrar, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, resumenTiempoEntreno, seg1Style, seg2Style, seg3Style, seg4Style, seleccionarEmpeceHoy, seleccionarObjetivo, seleccionarSexo, setErrorValidacion, setFocoNombre, setNombre, sexo, timelineAnimStyle });
+  Object.assign(ctxRender, { ajustarAnioInicio, ajustarAnioNacimiento, ajustarDiaInicio, ajustarDiaNacimiento, ajustarEstatura, ajustarMesInicio, ajustarMesNacimiento, ajustarPesoInicial, anioInicioSeguro, anioNac, bioBannerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, clasificacionImc, datosObjetivoActivo, diaInicioSeguro, diaSeguro, edadBadgeAnimStyle, edadCalculada, errorValidacion, esFechaInicioHoy, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, focoNombre, handleAvanzarPaso, handleFinalizarCelebracion, handleRetrocederPaso, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, imcCalculado, imcFillAnimStyle, insets, mesInicioSeguro, mesNac, metricaCardAnimStyle, modoEdicion, nivelExperienciaIA, nombre, objetivo, objetivoBannerAnimStyle, onCerrar, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, resumenTiempoEntreno, saltarOnboarding, seg1Style, seg2Style, seg3Style, seg4Style, seg5Style, seg6Style, seleccionarEmpeceHoy, seleccionarObjetivo, seleccionarSexo, setErrorValidacion, setFocoNombre, setNombre, sexo, timelineAnimStyle });
 
   return (
     <ModalAccesible
@@ -59,15 +63,11 @@ export default function OnboardingBienvenidaModal({
       transparent={false}
       statusBarTranslucent
       onRequestClose={() => {
-        if (escena === 5) {
+        if (escena === ESCENA_CELEBRACION) {
           handleFinalizarCelebracion();
           return;
         }
-        if (escena >= 2 && escena <= 4) {
-          handleRetrocederPaso();
-          return;
-        }
-        if (escena === 1) {
+        if (escena >= PRIMER_PASO && escena <= ULTIMO_PASO) {
           handleRetrocederPaso();
           return;
         }
@@ -78,9 +78,9 @@ export default function OnboardingBienvenidaModal({
       }}
     >
       <View style={styles.modalCanvas}>
-        {escena === 0 && renderEscenaHero()}
+        {escena === ESCENA_BIENVENIDA && renderEscenaHero()}
 
-        {escena >= 1 && escena <= 4 && (
+        {escena >= PRIMER_PASO && escena <= ULTIMO_PASO && (
           <KeyboardAvoidingView
             style={styles.fullSceneContainer}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -93,10 +93,12 @@ export default function OnboardingBienvenidaModal({
               showsVerticalScrollIndicator={false}
             >
               <Animated.View style={sceneContainerAnimStyle}>
-                {escena === 1 && renderPaso1Identidad()}
-                {escena === 2 && renderPaso2Antropometria()}
-                {escena === 3 && renderPaso3Antiguedad()}
-                {escena === 4 && renderPaso4Objetivo()}
+                {escena === PASO_NOMBRE && renderPasoNombre()}
+                {escena === PASO_SEXO && renderPasoSexo()}
+                {escena === PASO_NACIMIENTO && renderPasoNacimiento()}
+                {escena === PASO_MEDIDAS && renderPaso2Antropometria()}
+                {escena === PASO_EXPERIENCIA && renderPaso3Antiguedad()}
+                {escena === PASO_OBJETIVO && renderPaso4Objetivo()}
               </Animated.View>
             </ScrollView>
 
@@ -125,7 +127,7 @@ export default function OnboardingBienvenidaModal({
               >
                 <Text style={styles.primaryCtaText}>{etiquetaCtaWizard()}</Text>
                 <Feather
-                  name={escena === 4 ? 'cpu' : 'arrow-right'}
+                  name={escena === ULTIMO_PASO ? 'cpu' : 'arrow-right'}
                   size={18}
                   color={TOKENS.colors.textInverse}
                 />
@@ -134,7 +136,7 @@ export default function OnboardingBienvenidaModal({
           </KeyboardAvoidingView>
         )}
 
-        {escena === 5 && renderEscenaCelebracion()}
+        {escena === ESCENA_CELEBRACION && renderEscenaCelebracion()}
       </View>
     </ModalAccesible>
   );

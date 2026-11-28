@@ -11,7 +11,7 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 
 export const crearRenderEscenaHero = (ctx) => (...args) => {
-  const { handleAvanzarPaso, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets } = ctx;
+  const { handleAvanzarPaso, saltarOnboarding, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets } = ctx;
   const renderEscenaHero = () => (
       <View style={styles.fullSceneContainer}>
         <ScrollView
@@ -39,8 +39,8 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           <Animated.View style={[styles.heroTitleBlock, heroTitleAnimStyle]}>
             <Text style={styles.heroMainTitle}>Configura tu perfil</Text>
             <Text style={styles.heroMainSubtitle}>
-              Cuatro pasos rápidos. Con estos datos la app calcula tu meta de calorías, tu progreso y
-              tus análisis.
+              Seis preguntas rápidas. Con tus respuestas la app calcula tu meta de calorías, tu
+              progreso y tus análisis.
             </Text>
           </Animated.View>
   
@@ -83,6 +83,14 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           >
             <Text style={styles.primaryCtaText}>Empezar</Text>
             <Feather name="arrow-right" size={18} color={TOKENS.colors.textInverse} />
+          </BotonInteractivo>
+          <BotonInteractivo
+            accessibilityLabel="Saltar por ahora"
+            onPress={saltarOnboarding}
+            scaleDown={0.97}
+            style={styles.heroSkipLink}
+          >
+            <Text style={styles.heroSkipText}>Saltar por ahora</Text>
           </BotonInteractivo>
         </Animated.View>
       </View>

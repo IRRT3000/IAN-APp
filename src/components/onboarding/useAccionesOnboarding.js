@@ -4,7 +4,7 @@
  */
 import { Keyboard } from 'react-native';
 import { SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario, parsearFechaLocalYYYYMMDD } from '../../services/storage';
-import { SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_NACIMIENTO, PASO_SEXO, PRIMER_PASO, SPRING_SNAPPY, ULTIMO_PASO, obtenerMaxDiasMes } from './base';
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
@@ -141,19 +141,21 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
   // NAVEGACIÓN ENTRE PASOS Y GUARDADO CONSOLIDADO
   // ==========================================================================
   const validarPasoActual = () => {
-    if (escena === 1) {
+    if (escena === PASO_SEXO) {
       if (!SEXOS_PERFIL_VALIDOS.includes(sexo)) {
         setErrorValidacion('Elige tu sexo para poder calcular tus calorías.');
         vibrarInicioPresionBorrado();
         return false;
       }
+    }
+    if (escena === PASO_NACIMIENTO) {
       if (edadCalculada === null || edadCalculada < 10 || edadCalculada > 100) {
-        setErrorValidacion('Verifica tu fecha de nacimiento (entre 10 y 90 años).');
+        setErrorValidacion('Revisa tu fecha de nacimiento (debes tener entre 10 y 100 años).');
         vibrarInicioPresionBorrado();
         return false;
       }
     }
-    if (escena === 3) {
+    if (escena === PASO_EXPERIENCIA) {
       const hoy = new Date();
       const hoyISO = `${String(hoy.getFullYear()).padStart(4, '0')}-${String(
         hoy.getMonth() + 1
@@ -172,21 +174,21 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
   };
 
   const handleAvanzarPaso = async () => {
-    if (escena === 0) {
+    if (escena === ESCENA_BIENVENIDA) {
       vibrarToqueComparacion();
-      transicionarAEscena(1, 1);
+      transicionarAEscena(PRIMER_PASO, 1);
       return;
     }
 
     if (!validarPasoActual()) return;
 
-    if (escena >= 1 && escena <= 3) {
+    if (escena >= PRIMER_PASO && escena < ULTIMO_PASO) {
       vibrarInicioPresionBorrado();
       transicionarAEscena(escena + 1, 1);
       return;
     }
 
-    if (escena === 4) {
+    if (escena === ULTIMO_PASO) {
       // Defensa 8: bloqueo síncrono contra doble tap
       if (guardandoRef.current) return;
       guardandoRef.current = true;
@@ -219,7 +221,7 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
         setPerfilConsolidado(perfilGuardado);
         onPerfilActualizado?.(perfilGuardado);
         await vibrarEjercicioCompletado();
-        transicionarAEscena(5, 1);
+        transicionarAEscena(ESCENA_CELEBRACION, 1);
       } catch {
         setErrorValidacion('No se pudo guardar el perfil. Inténtalo de nuevo.');
         guardandoRef.current = false;
@@ -230,10 +232,10 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
   };
 
   const handleRetrocederPaso = () => {
-    if (escena === 1) {
+    if (escena === PRIMER_PASO) {
       if (!modoEdicion) {
         vibrarInicioPresionBorrado();
-        transicionarAEscena(0, -1);
+        transicionarAEscena(ESCENA_BIENVENIDA, -1);
       } else if (onCerrar) {
         vibrarInicioPresionBorrado();
         Keyboard.dismiss();
@@ -241,10 +243,18 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
       }
       return;
     }
-    if (escena >= 2 && escena <= 4) {
+    if (escena > PRIMER_PASO && escena <= ULTIMO_PASO) {
       vibrarInicioPresionBorrado();
       transicionarAEscena(escena - 1, -1);
     }
+  };
+
+  // Spec 050 (RF-3): cierra el onboarding sin guardar nada; el perfil sigue sin completar.
+  const saltarOnboarding = () => {
+    if (modoEdicion || !onCerrar) return;
+    vibrarSeleccionBascula();
+    Keyboard.dismiss();
+    onCerrar();
   };
 
   const handleFinalizarCelebracion = () => {
@@ -271,5 +281,5 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
     onCompletado?.(perfilFinal);
   };
 
-  return { seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, handleFinalizarCelebracion };
+  return { seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, handleFinalizarCelebracion };
 }
