@@ -49,6 +49,7 @@
 ### INC-016: Tarjeta de modal con bloque vacío al abrir el teclado en Android
 - **Causa Raíz:** con edge-to-edge (SDK 58) el `insets.bottom` dentro del `Modal` crece con el teclado; usado como `paddingBottom` de la tarjeta, encogía el contenido a una franja. `KeyboardAvoidingView` sin `behavior` en Android no compensaba nada.
 - **Solución:** padding fijo en la tarjeta, solo `insets.top` en el fondo, `behavior` `height` en Android y `flexShrink: 1` en lugar de `maxHeight: '92%'` (Spec 029).
+- **Modales opacos a pantalla completa (Spec 035):** ahí `behavior="height"` no encoge nada. Usar `useAlturaTecladoAndroid` como `paddingBottom` (mide `altoPantalla − screenY`; `endCoordinates.height` se queda corto por la barra de navegación). Fast Refresh no vuelve a montar los oyentes del teclado: cerrar y abrir Expo Go.
 
 ### INC-017: Elemento nuevo invisible en Live Mode (Spec 031)
 - **Causa Raíz:** la barra inferior (`stickyFooterThumbZone`) es `position: absolute`; lo que se pinte entre el `ScrollView` y la barra queda tapado. Los tests de RNTL pasan igual porque no miden el solape.

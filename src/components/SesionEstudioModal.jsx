@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -24,6 +26,7 @@ import {
   TEMA_MAX,
 } from '../utils/validacionEstudio';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 
 export default function SesionEstudioModal({
   visible = false,
@@ -37,6 +40,7 @@ export default function SesionEstudioModal({
   onCrearMateria,
 }) {
   const insets = useSafeInsets();
+  const alturaTecladoAndroid = useAlturaTecladoAndroid();
 
   // Estados del formulario inicializados de forma pura
   const [materiaId, setMateriaId] = useState(
@@ -75,11 +79,14 @@ export default function SesionEstudioModal({
   const [tecladoVisible, setTecladoVisible] = useState(false);
 
   useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', () =>
-      setTecladoVisible(true)
+    // Spec 035: en iOS se usan los eventos «Will», como en Live Mode, para ir a la par del KeyboardAvoidingView.
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setTecladoVisible(true)
     );
-    const hideSub = Keyboard.addListener('keyboardDidHide', () =>
-      setTecladoVisible(false)
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setTecladoVisible(false)
     );
     return () => {
       showSub.remove();
@@ -193,7 +200,12 @@ export default function SesionEstudioModal({
       statusBarTranslucent
       onRequestClose={onCerrar}
     >
-      <View style={[styles.contenedorModal, { paddingTop: insets.top }]}>
+      {/* Spec 035: con edge-to-edge la ventana del Modal no encoge con el teclado. iOS usa `padding`; en Android se suma la altura del teclado. */}
+      <KeyboardAvoidingView
+        testID="teclado-sesion-estudio"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[styles.contenedorModal, { paddingTop: insets.top, paddingBottom: alturaTecladoAndroid }]}
+      >
         {/* Cabecera Ergonómica */}
         <View style={styles.cabeceraModal}>
           <TouchableOpacity
@@ -574,7 +586,7 @@ export default function SesionEstudioModal({
             </TouchableOpacity>
           </View>
         )}
-      </View>
+      </KeyboardAvoidingView>
     </ModalAccesible>
   );
 }

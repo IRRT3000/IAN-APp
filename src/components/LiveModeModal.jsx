@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   Keyboard,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
@@ -27,6 +28,7 @@ import {
 } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { etiquetaCampoSerie } from '../utils/etiquetasFecha';
@@ -51,6 +53,7 @@ export default function LiveModeModal({
   onDescartarEjercicio,
 }) {
   const insets = useSafeInsets();
+  const alturaTecladoAndroid = useAlturaTecladoAndroid();
   const esEdicion = Boolean(registroEditando);
   const guardandoRef = useRef(false);
   const eligioDuracionRef = useRef(false);
@@ -408,7 +411,15 @@ export default function LiveModeModal({
       statusBarTranslucent
       onRequestClose={confirmarDescarte}
     >
-      <View style={[styles.contenedorModal, { paddingTop: insets.headerPaddingTop }]}>
+      {/* Spec 035: con edge-to-edge la ventana del Modal no encoge con el teclado. iOS usa `padding`; en Android se suma la altura del teclado. */}
+      <KeyboardAvoidingView
+        testID="teclado-live-mode"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[
+          styles.contenedorModal,
+          { paddingTop: insets.headerPaddingTop, paddingBottom: alturaTecladoAndroid },
+        ]}
+      >
         {/* Cabecera Ergonómica Despejada */}
         <View style={styles.cabeceraLive}>
           <TouchableOpacity
@@ -669,7 +680,7 @@ export default function LiveModeModal({
           visible={calculadoraVisible}
           onCerrar={() => setCalculadoraVisible(false)}
         />
-      </View>
+      </KeyboardAvoidingView>
     </ModalAccesible>
   );
 }
