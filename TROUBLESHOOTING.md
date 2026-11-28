@@ -14,9 +14,8 @@
 - **Causa Raíz:** `guardarComida`/`guardarCambioFisico` devolvían `[]` ante un error de escritura y la vista lo tomaba como éxito.
 - **Solución:** Los guardados lanzan el error y la vista muestra `mostrarAlerta`. Las miniaturas web tienen tope de 80 con rotación (`fotosStorage.js`); al rotar, las fotos antiguas muestran un marcador gris.
 
-### INC-003: Fallo en GitHub Actions Runner (`setup-android@v3`) al compilar APK
-- **Causa Raíz:** `ubuntu-latest` ya incluye Android SDK; `setup-android@v3` intentó reinstalarlo provocando colisión.
-- **Solución:** Usar `gradle/actions/setup-gradle@v4` con JDK 17 y compilar con `./gradlew assembleRelease`.
+### INC-003: `setup-android@v3` choca en GitHub Actions
+- **Solución:** `ubuntu-latest` ya trae el SDK; usar `gradle/actions/setup-gradle@v4` con JDK 17 y `./gradlew assembleRelease`.
 
 ### INC-004: Permisos Nativos de Cámara y Galería en Android 13/14+ (`app.json`)
 - **Causa Raíz:** `expo-image-picker` faltaba en el arreglo `plugins` de `app.json`.
@@ -54,3 +53,7 @@
 ### INC-017: Elemento nuevo invisible en Live Mode (Spec 031)
 - **Causa Raíz:** la barra inferior (`stickyFooterThumbZone`) es `position: absolute`; lo que se pinte entre el `ScrollView` y la barra queda tapado. Los tests de RNTL pasan igual porque no miden el solape.
 - **Solución:** la franja de descanso va dentro de la barra (o encima de la barra del teclado) y el scroll suma padding. Todo lo visual nuevo se confirma en el emulador.
+
+### INC-018: Rediseño v2 — trampas de maquetación (Specs 038–039)
+- `MonthBlock` calcula sus celdas como `(ancho − 86) / 7` y dibuja su propia caja: no envolverlo en `Tarjeta` (se desborda y queda caja dentro de caja).
+- Tras cambios grandes, Fast Refresh puede no aplicarlos en Expo Go: reiniciar Expo Go antes de las capturas (`am force-stop` y volver a abrir `exp://10.0.2.2:8082`; en Git Bash con `MSYS_NO_PATHCONV=1`).

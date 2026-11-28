@@ -4,7 +4,6 @@
  */
 import React, { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
@@ -42,7 +41,7 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
     <View style={styles.tarjeta}>
       <View style={styles.cabecera}>
         <Text style={styles.etiqueta} accessibilityRole="header">
-          MOTIVACIÓN
+          ESTA SEMANA
         </Text>
         <TouchableOpacity
           accessibilityRole="button"
@@ -51,40 +50,36 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
           style={styles.botonMeta}
           onPress={() => setEligiendo((v) => !v)}
         >
-          <Feather name="target" size={13} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
           <Text style={styles.textoBotonMeta}>Cambiar meta</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.filaCifras}>
         <View
-          style={styles.cifra}
+          style={styles.cifraPrincipal}
+          accessible
+          accessibilityLabel={`Esta semana: ${semana.diasEntrenados} de ${textoDias(semana.meta)}`}
+        >
+          <Text style={styles.cifraValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+            {`${semana.diasEntrenados} de ${semana.meta}`}
+          </Text>
+          <Text style={styles.cifraUnidad} numberOfLines={1}>
+            {semana.meta === 1 ? 'día' : 'días'}
+          </Text>
+        </View>
+        <View
+          style={styles.cifraRacha}
           accessible
           accessibilityLabel={`Racha: ${textoDias(racha.actual)} ${racha.actual === 1 ? 'seguido' : 'seguidos'}. Mejor racha: ${textoDias(racha.mejor)}`}
         >
           <Text style={styles.cifraTitulo} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
             RACHA
           </Text>
-          <Text style={styles.cifraValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          <Text style={styles.cifraRachaValor} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
             {textoDias(racha.actual)}
           </Text>
           <Text style={styles.cifraDetalle} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
             {`Mejor: ${racha.mejor}`}
-          </Text>
-        </View>
-        <View
-          style={styles.cifra}
-          accessible
-          accessibilityLabel={`Esta semana: ${semana.diasEntrenados} de ${textoDias(semana.meta)}`}
-        >
-          <Text style={styles.cifraTitulo} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            ESTA SEMANA
-          </Text>
-          <Text style={styles.cifraValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            {`${semana.diasEntrenados}/${semana.meta} días`}
-          </Text>
-          <Text style={styles.cifraDetalle} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            lun a dom
           </Text>
         </View>
       </View>
@@ -102,7 +97,7 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
               testID={`punto-${d.inicial}-${d.fecha}`}
               style={[
                 styles.punto,
-                d.entreno && styles.puntoLleno,
+                d.entreno && (semana.cumplida ? styles.puntoCumplido : styles.puntoLleno),
                 d.esHoy && styles.puntoHoy,
                 d.futuro && styles.puntoFuturo,
               ]}
@@ -114,7 +109,7 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
         ))}
       </View>
 
-      <Text style={styles.estado}>{textoEstadoSemana(semana)}</Text>
+      <Text style={[styles.estado, semana.cumplida && styles.estadoCumplido]}>{textoEstadoSemana(semana)}</Text>
 
       {eligiendo ? (
         <View style={styles.selector} accessibilityRole="radiogroup" accessibilityLabel="Meta semanal de días">
@@ -139,63 +134,65 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
   );
 }
 
-const TAMANO_PUNTO = 14;
+const TAMANO_PUNTO = 12;
+const C = TOKENS.colors;
 
+// Spec 039: lenguaje v2 (sin cajas internas; verde solo con la meta de la semana cumplida).
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: TOKENS.colors.surface,
-    borderColor: TOKENS.colors.borderDefault,
-    borderWidth: 1,
+    backgroundColor: C.surface,
+    borderColor: C.borderDefault,
+    borderWidth: TOKENS.borders.width,
     borderRadius: TOKENS.radii.lg,
-    padding: TOKENS.spacing.md,
+    padding: TOKENS.layout.cardPadding,
+    marginBottom: TOKENS.layout.cardGap,
+  },
+  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.xs },
+  etiqueta: { ...TOKENS.typography.label, color: C.textMuted, flexShrink: 1 },
+  botonMeta: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingLeft: TOKENS.spacing.ms },
+  textoBotonMeta: { ...TOKENS.typography.callout, fontWeight: '600', color: C.textPrimary },
+  filaCifras: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.md,
     marginBottom: TOKENS.spacing.md,
   },
-  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.sm },
-  etiqueta: { ...TOKENS.typography.labelCategory, flexShrink: 1 },
-  botonMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: TOKENS.touchTarget.minSize,
-    paddingHorizontal: TOKENS.spacing.sm,
-  },
-  textoBotonMeta: { fontSize: 13, fontWeight: '600', color: TOKENS.colors.textSecondary },
-  filaCifras: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
-  cifra: {
-    flex: 1,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm,
-  },
-  cifraTitulo: { ...TOKENS.typography.metricLabel },
-  cifraValor: { ...TOKENS.typography.metricValue, fontSize: 18, marginTop: TOKENS.spacing.xs },
-  cifraDetalle: { fontSize: 11, color: TOKENS.colors.textMuted, marginTop: 2 },
-  filaDias: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: TOKENS.spacing.sm },
+  cifraPrincipal: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 },
+  cifraValor: { ...TOKENS.typography.metricL, color: C.textPrimary },
+  cifraUnidad: { ...TOKENS.typography.callout, color: C.textSecondary, marginLeft: 6 },
+  cifraRacha: { alignItems: 'flex-end' },
+  cifraTitulo: { ...TOKENS.typography.label, color: C.textMuted },
+  cifraRachaValor: { ...TOKENS.typography.headline, fontVariant: ['tabular-nums'], color: C.textPrimary },
+  cifraDetalle: { ...TOKENS.typography.caption, color: C.textMuted },
+  filaDias: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: TOKENS.spacing.ms },
   columnaDia: { flex: 1, alignItems: 'center' },
   punto: {
     width: TAMANO_PUNTO,
     height: TAMANO_PUNTO,
-    borderRadius: TAMANO_PUNTO / 2,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderRadius: TOKENS.radii.pill,
+    backgroundColor: C.trackProgress,
   },
-  puntoLleno: { backgroundColor: TOKENS.colors.accentWhite, borderColor: TOKENS.colors.accentWhite },
-  puntoHoy: { borderColor: TOKENS.colors.accentWhite, borderWidth: 2 },
+  puntoLleno: { backgroundColor: C.accentWhite },
+  puntoCumplido: { backgroundColor: C.accent },
+  puntoHoy: { borderColor: C.accentWhite, borderWidth: 2 },
   puntoFuturo: { opacity: 0.4 },
-  inicial: { fontSize: 11, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs },
-  inicialHoy: { color: TOKENS.colors.textPrimary, fontWeight: '700' },
-  estado: { fontSize: 13, color: TOKENS.colors.textSecondary },
+  inicial: { ...TOKENS.typography.caption, color: C.textMuted, marginTop: TOKENS.spacing.xs },
+  inicialHoy: { color: C.textPrimary, fontWeight: '700' },
+  estado: { ...TOKENS.typography.callout, color: C.textSecondary },
+  estadoCumplido: { color: C.accent },
   selector: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
   opcion: {
     minWidth: TOKENS.touchTarget.minSize,
     minHeight: TOKENS.touchTarget.minSize,
-    borderRadius: TOKENS.radii.pill,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderRadius: TOKENS.radii.md,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderStrong,
+    backgroundColor: C.surfaceElevated,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  opcionActiva: { backgroundColor: TOKENS.colors.accentWhite, borderColor: TOKENS.colors.accentWhite },
-  textoOpcion: { fontSize: 14, fontWeight: '700', color: TOKENS.colors.textSecondary },
-  textoOpcionActiva: { color: TOKENS.colors.textInverse },
+  opcionActiva: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
+  textoOpcion: { ...TOKENS.typography.callout, fontWeight: '700', color: C.textSecondary },
+  textoOpcionActiva: { color: C.textInverse },
 });

@@ -236,6 +236,15 @@ function AppPrincipal() {
     [cambiosFisicos, fechaHoy]
   );
 
+  const minutosEstudioHoy = useMemo(
+    () =>
+      sesionesEstudioDeHoy.reduce((total, s) => {
+        const m = Number(s?.minutos);
+        return Number.isFinite(m) && m > 0 ? total + m : total;
+      }, 0),
+    [sesionesEstudioDeHoy]
+  );
+
   const caloriasHoy = useMemo(
     () =>
       comidasDeHoy.reduce(
@@ -358,6 +367,8 @@ function AppPrincipal() {
         totalEjerciciosHoy={entrenamientosDeHoy.length}
         totalDiasActivos={diasConActividad.length}
         caloriasHoy={caloriasHoy}
+        minutosEstudioHoy={minutosEstudioHoy}
+        onIrAEstudio={() => setVistaActiva('estudio')}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}
         resumenAnual={resumenAnioActual}
         perfilUsuario={perfilUsuario}
@@ -382,8 +393,8 @@ function AppPrincipal() {
           styles.contenedorPrincipal,
           {
             paddingTop: insets.top,
-            paddingLeft: Math.max(insets.left, 16),
-            paddingRight: Math.max(insets.right, 16),
+            paddingLeft: Math.max(insets.left, TOKENS.layout.screenMargin),
+            paddingRight: Math.max(insets.right, TOKENS.layout.screenMargin),
           },
         ]}
       >

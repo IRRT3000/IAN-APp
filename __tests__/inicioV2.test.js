@@ -1,0 +1,129 @@
+/**
+ * Inicio v2 (Spec 039, CA-1 a CA-3 y CA-5).
+ */
+import '../test-utils/setupComponentes';
+import React from 'react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import MenuBienvenida from '../src/components/MenuBienvenida';
+import { guardarMetaNutricion, obtenerFechaLocal } from '../src/services/storage';
+import {
+  perfilCompleto,
+  resolverMetaParaMostrar,
+  useMetaNutricionActiva,
+} from '../src/utils/useMetaNutricionActiva';
+
+jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
+
+const HOY = obtenerFechaLocal();
+const PERFIL = {
+  nombre: 'Ian',
+  alturaCm: 182,
+  pesoKgBase: 74,
+  sexo: 'Hombre',
+  objetivo: 'Mantenimiento',
+  fechaNacimiento: '2000-01-01',
+};
+
+const montar = async (props = {}) => {
+  const handlers = {
+    onIrAFitnessTracker: jest.fn(),
+    onIrANutricion: jest.fn(),
+    onIrAHeatmap: jest.fn(),
+    onAbrirConfiguracion: jest.fn(),
+    onAbrirEdicionPerfil: jest.fn(),
+  };
+  await render(
+    <MenuBienvenida fechaHoy={HOY} entrenamientos={[]} resumenAnual={{}} {...handlers} {...props} />
+  );
+  await act(async () => {});
+  return handlers;
+};
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
+describe('CA-1: Inicio con datos de hoy', () => {
+  it('título, métricas del día y un solo botón primario «Empezar entreno»', async () => {
+    await guardarMetaNutricion({ modo: 'manual', calorias: 2800, proteinas: 150, carbohidratos: 300, grasas: 80 });
+    const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45 });
+    expect(screen.getByRole('header', { name: 'Hola, Ian' })).toBeTruthy();
+    expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
+    expect(screen.getByLabelText('Entreno: 0 ejercicios')).toBeTruthy();
+    expect(screen.getByLabelText('Calorías: 800 / 2800 kcal')).toBeTruthy();
+    expect(screen.getByLabelText('Estudio: 45 min')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Empezar entreno' }));
+    expect(h.onIrAFitnessTracker).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Registrar comida' })).toBeNull();
+    ['Días Activos', 'Días activos', 'EN ESPERA', 'ACTIVO', 'Ver Heatmap Anual Completo', 'PASAPORTE BIOMÉTRICO'].forEach((t) =>
+      expect(screen.queryByText(t)).toBeNull()
+    );
+    expect(screen.queryByText('Completar perfil')).toBeNull();
+  });
+
+  it('con meta manual y sin perfil se ve la meta y no se pide completar el perfil', async () => {
+    await guardarMetaNutricion({ modo: 'manual', calorias: 2000, proteinas: 120, carbohidratos: 230, grasas: 60 });
+    await montar({ perfilUsuario: null, caloriasHoy: 500 });
+    expect(screen.getByLabelText('Calorías: 500 / 2000 kcal')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Completar perfil' })).toBeNull();
+  });
+
+  it('con ejercicios hoy el botón es «Registrar comida» y la etiqueta usa el singular', async () => {
+    const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 1 });
+    expect(screen.getByLabelText('Entreno: 1 ejercicio')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida' }));
+    expect(h.onIrANutricion).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Empezar entreno' })).toBeNull();
+  });
+});
+
+describe('CA-2: sin perfil', () => {
+  it('no inventa datos y ofrece completar el perfil', async () => {
+    const h = await montar({ perfilUsuario: null, caloriasHoy: 300 });
+    expect(screen.getByRole('header', { name: 'Inicio' })).toBeTruthy();
+    expect(screen.getByLabelText('Calorías: 300 kcal')).toBeTruthy();
+    expect(screen.queryByText(/182 cm/)).toBeNull();
+    expect(screen.queryByText(/74\.0 kg/)).toBeNull();
+    expect(screen.queryByRole('progressbar', { name: 'Calorías frente a la meta' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Completar perfil' }));
+    expect(h.onAbrirEdicionPerfil).toHaveBeenCalled();
+  });
+});
+
+describe('CA-3: enlaces', () => {
+  it('«Ver año» y configuración', async () => {
+    const h = await montar({ perfilUsuario: PERFIL });
+    await fireEvent.press(screen.getByRole('link', { name: 'Ver el año completo' }));
+    expect(h.onIrAHeatmap).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir configuración' }));
+    expect(h.onAbrirConfiguracion).toHaveBeenCalled();
+  });
+});
+
+describe('CA-5: meta para mostrar', () => {
+  it('perfilCompleto y resolverMetaParaMostrar', () => {
+    expect(perfilCompleto(null)).toBe(false);
+    expect(perfilCompleto({ alturaCm: 180 })).toBe(false);
+    expect(perfilCompleto(PERFIL)).toBe(true);
+    expect(resolverMetaParaMostrar(null, { modo: 'auto' })).toBeNull();
+    expect(resolverMetaParaMostrar(PERFIL, { modo: 'auto' })).toMatchObject({ modo: 'auto' });
+    expect(resolverMetaParaMostrar(null, { modo: 'manual', calorias: 2000 })).toMatchObject({
+      modo: 'manual',
+      calorias: 2000,
+    });
+  });
+
+  it('el hook es null mientras carga y luego resuelve la manual', async () => {
+    await guardarMetaNutricion({ modo: 'manual', calorias: 2100, proteinas: 140, carbohidratos: 220, grasas: 70 });
+    const { result } = await renderHook(() => useMetaNutricionActiva(PERFIL));
+    await act(async () => {});
+    expect(result.current).toMatchObject({ modo: 'manual', calorias: 2100 });
+  });
+
+  it('el hook sin perfil ni meta manual devuelve null', async () => {
+    const { result } = await renderHook(() => useMetaNutricionActiva(null));
+    await act(async () => {});
+    expect(result.current).toBeNull();
+  });
+});
