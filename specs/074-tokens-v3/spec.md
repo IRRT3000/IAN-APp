@@ -20,7 +20,7 @@ La paleta v2 es negro con grises fríos (`#121212`, `#AEAEB2`), un blanco puro p
   Para que los dos usos no se confundan, «meta cumplida» siempre lleva además su check y el texto «Meta cumplida» (como ya hace `Metrica cumplida`). No hay un segundo verde: la salvia clara `#B3D1A8` de la vista previa se descarta.
 - **RF-3. Botón principal.** La variante `primario` de `Boton` (hoy blanca) usa `accent` de fondo y `onAccent` de texto. `secundario` y `fantasma` siguen en grafito y en texto.
 - **RF-4. Tonos de dato.** Bloque nuevo `TOKENS.colors.dato`:
-  - `proteina` `#C2B391`, `carbohidratos` `#93A7AA`, `grasa` `#BE9C8E`, `agua` `#8FADBD`, `calorias` = `accentBrand`.
+  - `proteina` `#C2B391`, `carbohidratos` `#93A7AA`, `grasa` `#BE9C8E`, `agua` `#8FADBD`, `calorias` = `accent`.
   - Se usan en las barras de macros y de agua de Nutrición y de «Hoy» en Inicio, y en sus leyendas.
   - Entreno, Físico y Estudio van en neutro (`textPrimary`), por decisión del dueño. **[pendiente Q4/Q5]** solo si la estructura de Inicio pide otra cosa.
 - **RF-5. Estados.** `danger` se desatura para encajar (propuesta `#E07B6F`, AA sobre las dos superficies) y `dangerBg` va a su tinte cálido. El mapa de calor y la escala de comprensión pasan a grises cálidos con el mismo contraste.
