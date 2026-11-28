@@ -345,7 +345,7 @@ export default function GestionMateriasModal({
                           </Text>
                         </View>
                         <Text style={styles.textoSesionesMateria}>
-                          {totalSesiones} sesión{totalSesiones === 1 ? '' : 'es'}
+                          {totalSesiones === 1 ? '1 sesión' : `${totalSesiones} sesiones`}
                         </Text>
                       </View>
                     </View>

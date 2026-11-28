@@ -26,6 +26,7 @@ import SesionEstudioModal from './SesionEstudioModal';
 import DetalleSesionEstudioModal from './DetalleSesionEstudioModal';
 import GestionMateriasModal from './GestionMateriasModal';
 import ResumenEstudioCard from './ResumenEstudioCard';
+import EstadisticasEstudioCard from './EstadisticasEstudioCard';
 
 const CONFIG_RESORTE = {
   damping: 15,
@@ -306,15 +307,23 @@ export default function EstudioView({
             }
             ListFooterComponent={
               !materiaFiltro ? (
-                <ResumenEstudioCard
-                  esHoy={esHoy}
-                  hayDatos={datosCargados}
-                  sesionesHoy={sesionesDelDia}
-                  entradaResumen={entradaResumen}
-                  analizando={analizando}
-                  progreso={progreso}
-                  onAnalizar={manejarAnalizar}
-                />
+                <>
+                  {/* Spec 033: estadísticas con todo el historial. */}
+                  <EstadisticasEstudioCard
+                    sesiones={sesionesExternas}
+                    obtenerMateriaPorId={obtenerMateriaPorId}
+                    fechaHoy={fechaHoy}
+                  />
+                  <ResumenEstudioCard
+                    esHoy={esHoy}
+                    hayDatos={datosCargados}
+                    sesionesHoy={sesionesDelDia}
+                    entradaResumen={entradaResumen}
+                    analizando={analizando}
+                    progreso={progreso}
+                    onAnalizar={manejarAnalizar}
+                  />
+                </>
               ) : null
             }
             contentContainerStyle={[

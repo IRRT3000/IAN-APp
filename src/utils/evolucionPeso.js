@@ -2,7 +2,7 @@
  * Evolución del peso corporal a partir de los registros de Cambio Físico (Spec 032, RF-1).
  * Lógica pura: fechas locales YYYY-MM-DD comparadas como texto, sin toISOString ni new Date('YYYY-MM-DD').
  */
-import { obtenerFechaLocal } from './dateUtilsLocal';
+import { esFechaValida, obtenerFechaLocal } from './dateUtilsLocal';
 
 export const PESO_MINIMO_VALIDO = 20;
 export const PESO_MAXIMO_VALIDO = 400;
@@ -11,13 +11,8 @@ const FORMATO_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const redondear1 = (n) => Math.round(n * 10) / 10;
 
-/** YYYY-MM-DD que existe en el calendario (rechaza 2026-02-30 o 2026-13-01). */
-export function esFechaValida(fecha) {
-  const m = FORMATO_FECHA.exec(String(fecha));
-  if (!m) return false;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return obtenerFechaLocal(d) === fecha;
-}
+// esFechaValida vive en dateUtilsLocal; se reexporta por compatibilidad.
+export { esFechaValida };
 
 /** Fecha local `dias - 1` días antes de `hoy` (incluida), o null si `dias` no limita. */
 export function fechaInicioRango(hoy, dias) {
