@@ -9,34 +9,29 @@ import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricio
 import { useAguaHoy } from '../utils/useAguaHoy';
 import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
-import {
-  BarraProgreso,
-  Boton,
-  EncabezadoPantalla,
-  EncabezadoSeccion,
-  EntradaSuave,
-  FilaMetricas,
-  Tarjeta,
-  Text,
-} from './base';
+import { EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
+import AnillosDelDia from './inicio/AnillosDelDia';
+import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
+import { siguienteAccion } from '../utils/siguienteAccion';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
-const formatearEntero = (n) => String(Math.round(Number(n) || 0));
 const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
+/** Meta de estudio por defecto del anillo (Spec 076): no hay meta configurable todavía. */
+export const META_ESTUDIO_MIN = 60;
 
 /**
- * Inicio (Spec 039, rediseño fase 2; contrato en specs/037-rediseno-ui/diseno.md §5).
- * Encabezado con saludo, tarjeta «Hoy» con tres métricas del mismo día, una acción principal,
- * la semana de entrenos y el mes con enlace al año. Sin datos inventados si falta el perfil.
+ * Inicio (Spec 076, Q4 del dueño): saludo, anillos del día tocables (cada uno lleva a su área),
+ * «Siguiente acción», la semana y la racha, y el mes al final. Sin metas inventadas si falta el perfil.
  */
 export default function MenuBienvenida({
   fechaHoy,
   totalEjerciciosHoy = 0,
   caloriasHoy = 0,
+  proteinasHoy = 0,
   minutosEstudioHoy = 0,
   resumenAnual = {},
   perfilUsuario = null,
@@ -45,6 +40,7 @@ export default function MenuBienvenida({
   onAlternarDescanso,
   onIrAFitnessTracker,
   onIrANutricion,
+  onIrAEstudio,
   onIrAHeatmap,
   onAbrirConfiguracion,
   onAbrirEdicionPerfil,
@@ -70,56 +66,72 @@ export default function MenuBienvenida({
   const minutos = Math.round(Number(minutosEstudioHoy) || 0);
   const abrirPerfil = typeof onAbrirEdicionPerfil === 'function' ? onAbrirEdicionPerfil : onAbrirConfiguracion;
 
-  const metricas = [
+  const metaProteinas = Number(meta?.proteinas) > 0 ? Number(meta.proteinas) : 0;
+
+  const anillos = [
     {
       clave: 'entreno',
-      animar: true,
       etiqueta: 'Entreno',
-      valor: String(ejercicios),
-      etiquetaAccesible: `Entreno: ${textoEjercicios(ejercicios)}`,
-      pie: (
-        <BarraProgreso valor={ejercicios} meta={1} etiquetaAccesible="Entreno de hoy" altura={4} style={styles.barra} />
-      ),
+      icono: 'activity',
+      valor: ejercicios,
+      meta: 1,
+      cifra: ejercicios,
+      etiquetaAccesible: `Entreno: ${textoEjercicios(ejercicios)}. Abrir Entrenos`,
+      onPress: onIrAFitnessTracker,
     },
     {
       clave: 'calorias',
-      animar: true,
       etiqueta: 'Calorías',
-      valor: formatearEntero(kcal),
-      unidad: metaKcal ? `/ ${metaKcal} kcal` : 'kcal',
-      cumplida: metaKcal > 0 && kcal >= metaKcal,
-      etiquetaAccesible: metaKcal ? `Calorías: ${kcal} / ${metaKcal} kcal` : `Calorías: ${kcal} kcal`,
-      pie: metaKcal ? (
-        <BarraProgreso valor={kcal} meta={metaKcal} etiquetaAccesible="Calorías frente a la meta" altura={4} color={TOKENS.colors.dato.calorias} style={styles.barra} />
-      ) : null,
+      icono: 'zap',
+      valor: kcal,
+      meta: metaKcal,
+      color: TOKENS.colors.dato.calorias,
+      cifra: kcal,
+      etiquetaAccesible: metaKcal
+        ? `Calorías: ${kcal} de ${metaKcal} kilocalorías. Abrir Nutrición`
+        : `Calorías: ${kcal} kilocalorías. Abrir Nutrición`,
+      onPress: onIrANutricion,
     },
     {
       clave: 'agua',
       etiqueta: 'Agua',
-      valor: formatearCantidadAgua(agua.ml),
-      unidad: agua.meta ? `/ ${formatearCantidadAgua(agua.meta)}` : undefined,
-      cumplida: Boolean(agua.meta) && agua.ml >= agua.meta,
+      icono: 'droplet',
+      valor: agua.ml,
+      meta: agua.meta ?? 0,
+      color: TOKENS.colors.dato.agua,
+      cifra: formatearCantidadAgua(agua.ml),
       etiquetaAccesible: agua.meta
-        ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}`
-        : `Agua: ${formatearCantidadAgua(agua.ml)}`,
-      pie: agua.meta ? (
-        <BarraProgreso valor={agua.ml} meta={agua.meta} etiquetaAccesible="Agua frente a la meta" altura={4} color={TOKENS.colors.dato.agua} style={styles.barra} />
-      ) : null,
+        ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}. Abrir Nutrición`
+        : `Agua: ${formatearCantidadAgua(agua.ml)}. Abrir Nutrición`,
+      onPress: onIrANutricion,
     },
     {
       clave: 'estudio',
-      animar: true,
       etiqueta: 'Estudio',
-      valor: String(minutos),
-      unidad: 'min',
-      etiquetaAccesible: `Estudio: ${minutos} min`,
+      icono: 'book-open',
+      valor: minutos,
+      meta: META_ESTUDIO_MIN,
+      cifra: minutos,
+      formato: (n) => `${n} min`,
+      etiquetaAccesible: `Estudio: ${minutos} de ${META_ESTUDIO_MIN} minutos. Abrir Estudio`,
+      onPress: onIrAEstudio,
     },
   ];
 
-  const accionPrincipal =
-    ejercicios === 0
-      ? { texto: 'Empezar entreno', icono: 'activity', onPress: onIrAFitnessTracker }
-      : { texto: 'Registrar comida', icono: 'camera', onPress: onIrANutricion };
+  const sugerencia = siguienteAccion(
+    {
+      perfilCompleto: tienePerfil,
+      hayMeta: Boolean(meta),
+      ejerciciosHoy: ejercicios,
+      diasEntrenadosSemana: motivacion.semana?.diasEntrenados ?? 0,
+      metaSemanal: motivacion.meta,
+      proteinas: Math.round(Number(proteinasHoy) || 0),
+      metaProteinas,
+      aguaMl: agua.ml,
+      metaAgua: agua.meta,
+    },
+    new Date().getHours()
+  );
 
   return (
     <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -135,30 +147,26 @@ export default function MenuBienvenida({
         }
       />
 
-      <EntradaSuave clave="inicio-hoy" indice={0} style={styles.bloque}>
-        <Tarjeta>
-          <EncabezadoSeccion etiqueta="Hoy" style={styles.encabezadoEnTarjeta} />
-          <FilaMetricas items={metricas} columnas={2} />
-        </Tarjeta>
+      <EntradaSuave clave="inicio-anillos" indice={0} style={styles.bloque}>
+        <AnillosDelDia anillos={anillos} />
       </EntradaSuave>
 
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
-        <Boton
-          variante="primario"
-          tamano="grande"
-          anchoCompleto
-          texto={accionPrincipal.texto}
-          icono={accionPrincipal.icono}
-          onPress={accionPrincipal.onPress}
+        {/* Sin la meta semanal cargada no se decide (evita mostrar «Vas al día» un instante). */}
+        {motivacion.cargado ? (
+        <TarjetaSiguienteAccion
+          sugerencia={sugerencia}
+          fechaHoy={fechaHoy}
+          onAguaSumada={agua.fijarMl}
+          manejadores={{
+            perfil: abrirPerfil,
+            entreno: onIrAFitnessTracker,
+            comida: onIrANutricion,
+            semana: onIrAHeatmap,
+          }}
         />
+        ) : null}
       </EntradaSuave>
-
-      {!tienePerfil && !meta ? (
-        <Tarjeta style={styles.bloque}>
-          <Text style={styles.textoPerfil}>Completa tu perfil para calcular tu meta diaria.</Text>
-          <Boton variante="secundario" tamano="mediano" icono="user" texto="Completar perfil" onPress={abrirPerfil} />
-        </Tarjeta>
-      ) : null}
 
       <EntradaSuave clave="inicio-semana" indice={2}>
         <TarjetaMotivacion {...motivacion} />
@@ -206,12 +214,5 @@ const styles = StyleSheet.create({
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
-  encabezadoEnTarjeta: { minHeight: 0, marginBottom: TOKENS.spacing.ms },
-  barra: { marginTop: TOKENS.spacing.sm },
-  textoPerfil: {
-    ...TOKENS.typography.body,
-    color: TOKENS.colors.textSecondary,
-    marginBottom: TOKENS.spacing.ms,
-  },
   encabezadoMes: { marginTop: TOKENS.spacing.sm },
 });

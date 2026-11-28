@@ -86,14 +86,14 @@ describe('CA-5: Inicio', () => {
     await render(
       <MenuBienvenida fechaHoy={HOY} entrenamientos={[]} resumenAnual={{}} perfilUsuario={PERFIL} onIrAFitnessTracker={jest.fn()} onIrANutricion={jest.fn()} />
     );
-    await waitFor(() => expect(screen.getByLabelText('Agua: 1,25 L de 3 L')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Agua: 1,25 L de 3 L. Abrir Nutrición')).toBeTruthy());
   });
 
   test('sin perfil completo ni meta propia no inventa una meta', async () => {
     await render(
       <MenuBienvenida fechaHoy={HOY} entrenamientos={[]} resumenAnual={{}} perfilUsuario={{ ...storage.PERFIL_USUARIO_BASE }} onIrAFitnessTracker={jest.fn()} onIrANutricion={jest.fn()} />
     );
-    await waitFor(() => expect(screen.getByLabelText('Agua: 0 ml')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Agua: 0 ml. Abrir Nutrición')).toBeTruthy());
   });
 });
 

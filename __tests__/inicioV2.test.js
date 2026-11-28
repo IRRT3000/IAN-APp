@@ -51,9 +51,10 @@ describe('CA-1: Inicio con datos de hoy', () => {
     const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45 });
     expect(screen.getByRole('header', { name: 'Hola, Ian' })).toBeTruthy();
     expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
-    expect(screen.getByLabelText('Entreno: 0 ejercicios')).toBeTruthy();
-    expect(screen.getByLabelText('Calorías: 800 / 2800 kcal')).toBeTruthy();
-    expect(screen.getByLabelText('Estudio: 45 min')).toBeTruthy();
+    // Spec 076: anillos tocables con su etiqueta y la acción «Empezar entreno» en «Siguiente acción».
+    expect(screen.getByLabelText('Entreno: 0 ejercicios. Abrir Entrenos')).toBeTruthy();
+    expect(screen.getByLabelText('Calorías: 800 de 2800 kilocalorías. Abrir Nutrición')).toBeTruthy();
+    expect(screen.getByLabelText('Estudio: 45 de 60 minutos. Abrir Estudio')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar entreno' }));
     expect(h.onIrAFitnessTracker).toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Registrar comida' })).toBeNull();
@@ -66,14 +67,14 @@ describe('CA-1: Inicio con datos de hoy', () => {
   it('con meta manual y sin perfil se ve la meta y no se pide completar el perfil', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 2000, proteinas: 120, carbohidratos: 230, grasas: 60 });
     await montar({ perfilUsuario: null, caloriasHoy: 500 });
-    expect(screen.getByLabelText('Calorías: 500 / 2000 kcal')).toBeTruthy();
+    expect(screen.getByLabelText('Calorías: 500 de 2000 kilocalorías. Abrir Nutrición')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Completar perfil' })).toBeNull();
   });
 
-  it('con ejercicios hoy el botón es «Registrar comida» y la etiqueta usa el singular', async () => {
+  it('con ejercicios hoy la etiqueta usa el singular, no pide entrenar y el anillo lleva a Nutrición', async () => {
     const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 1 });
-    expect(screen.getByLabelText('Entreno: 1 ejercicio')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida' }));
+    expect(screen.getByLabelText('Entreno: 1 ejercicio. Abrir Entrenos')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Calorías: .*Abrir Nutrición$/ }));
     expect(h.onIrANutricion).toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Empezar entreno' })).toBeNull();
   });
@@ -83,7 +84,7 @@ describe('CA-2: sin perfil', () => {
   it('no inventa datos y ofrece completar el perfil', async () => {
     const h = await montar({ perfilUsuario: null, caloriasHoy: 300 });
     expect(screen.getByRole('header', { name: 'Inicio' })).toBeTruthy();
-    expect(screen.getByLabelText('Calorías: 300 kcal')).toBeTruthy();
+    expect(screen.getByLabelText('Calorías: 300 kilocalorías. Abrir Nutrición')).toBeTruthy();
     expect(screen.queryByText(/182 cm/)).toBeNull();
     expect(screen.queryByText(/74\.0 kg/)).toBeNull();
     expect(screen.queryByRole('progressbar', { name: 'Calorías frente a la meta' })).toBeNull();
@@ -96,7 +97,7 @@ describe('Spec 049: perfil por defecto', () => {
   it('con el perfil por defecto pide completar el perfil y no muestra la meta', async () => {
     const h = await montar({ perfilUsuario: { ...PERFIL_USUARIO_BASE }, caloriasHoy: 400 });
     expect(screen.getByRole('button', { name: 'Completar perfil' })).toBeTruthy();
-    expect(screen.getByLabelText('Calorías: 400 kcal')).toBeTruthy();
+    expect(screen.getByLabelText('Calorías: 400 kilocalorías. Abrir Nutrición')).toBeTruthy();
     expect(screen.queryByRole('progressbar', { name: 'Calorías frente a la meta' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Completar perfil' }));
     expect(h.onAbrirEdicionPerfil).toHaveBeenCalled();

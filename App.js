@@ -284,6 +284,12 @@ function AppPrincipal() {
     [sesionesEstudioDeHoy]
   );
 
+  // Spec 076: proteína de hoy para la «Siguiente acción» de Inicio.
+  const proteinasHoy = useMemo(
+    () => comidasDeHoy.reduce((acumulado, item) => acumulado + (Number(item.proteinas) || 0), 0),
+    [comidasDeHoy]
+  );
+
   const caloriasHoy = useMemo(
     () =>
       comidasDeHoy.reduce(
@@ -412,6 +418,7 @@ function AppPrincipal() {
         totalEjerciciosHoy={entrenamientosDeHoy.length}
         totalDiasActivos={diasConActividad.length}
         caloriasHoy={caloriasHoy}
+        proteinasHoy={proteinasHoy}
         minutosEstudioHoy={minutosEstudioHoy}
         onIrAEstudio={() => setVistaActiva('estudio')}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}

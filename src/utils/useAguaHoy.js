@@ -2,7 +2,7 @@
  * Agua de hoy y su meta para Inicio (Spec 073, RF-4).
  * Sin perfil completo y sin meta propia no se inventa una meta: `meta` es null.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { cargarAgua } from '../services/storage';
 import { cargarMetaAgua } from '../services/preferenciaMetaAgua';
 import { resolverMetaAgua } from './metaNutricional';
@@ -30,5 +30,8 @@ export function useAguaHoy(perfil, fechaHoy) {
     return resolverMetaAgua(datos.guardada, perfil);
   }, [datos.guardada, perfil]);
 
-  return { ml: datos.ml, meta, cargado: datos.cargado };
+  // Spec 076: tras sumar agua desde Inicio se fija el valor guardado sin volver a leer.
+  const fijarMl = useCallback((ml) => setDatos((d) => ({ ...d, ml })), []);
+
+  return { ml: datos.ml, meta, cargado: datos.cargado, fijarMl };
 }
