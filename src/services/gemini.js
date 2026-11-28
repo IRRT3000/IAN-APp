@@ -78,12 +78,12 @@ export class GeminiError extends Error {
  */
 export const validarApiKeyGemini = async (claveCandidata) => {
   if (!claveCandidata || typeof claveCandidata !== 'string') {
-    return { valida: false, error: 'Ingresa una clave de API válida.' };
+    return { valida: false, error: 'Escribe una clave de Gemini válida.' };
   }
 
   const claveLimpia = normalizarApiKey(claveCandidata);
   if (!claveLimpia) {
-    return { valida: false, error: 'La clave de API no puede estar vacía.' };
+    return { valida: false, error: 'La clave de Gemini no puede estar vacía.' };
   }
 
   if (!esFormatoApiKeyValido(claveLimpia)) {
@@ -154,7 +154,7 @@ export const obtenerApiKeyActiva = async () => {
   }
 
   throw new GeminiError(
-    'No se ha configurado ninguna clave de API de Gemini. Toca el botón de engranaje en la pantalla de Inicio para ingresar tu Gemini API Key.'
+    'No hay ninguna clave de Gemini guardada. Añádela en Configuración (engranaje de Inicio).'
   );
 };
 

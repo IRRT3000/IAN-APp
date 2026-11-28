@@ -64,6 +64,9 @@ import {
 import SeccionRespaldo from './SeccionRespaldo';
 import EncabezadoSeccion from './base/EncabezadoSeccion';
 
+// Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
+const ES_WEB = Platform.OS === 'web';
+
 export default function PanelConfiguracionLateral({
   visible,
   onCerrar,
@@ -219,7 +222,7 @@ export default function PanelConfiguracionLateral({
       }
       setMensajeEstado({
         tipo: 'error',
-        texto: 'Por favor ingresa o pega tu Gemini API Key antes de guardar.',
+        texto: 'Pega tu clave de Gemini antes de guardar.',
       });
       return;
     }
@@ -268,8 +271,8 @@ export default function PanelConfiguracionLateral({
 
   const handleEliminarClave = () => {
     mostrarAlerta(
-      'Eliminar API Key',
-      '¿Deseas eliminar tu clave de Gemini de este dispositivo? Las consultas de IA fotográfica requerirán configurarla nuevamente.',
+      'Eliminar clave',
+      `¿Eliminar tu clave de Gemini de este ${ES_WEB ? 'navegador' : 'teléfono'}? Para volver a analizar fotos tendrás que pegarla otra vez.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -588,10 +591,10 @@ export default function PanelConfiguracionLateral({
                         />
                       </View>
                       <Text style={styles.textoTituloEstado}>
-                        {tieneClaveConfigurada ? 'CLAVE CONECTADA' : 'NO CONFIGURADA'}
+                        {tieneClaveConfigurada ? 'CLAVE CONECTADA' : 'SIN CLAVE'}
                       </Text>
                       <View style={styles.badgeByok}>
-                        <Text style={styles.textoBadgeByok}>BYOK</Text>
+                        <Text style={styles.textoBadgeByok}>PERSONAL</Text>
                       </View>
                     </View>
 
@@ -606,21 +609,21 @@ export default function PanelConfiguracionLateral({
                         />
                         <Text style={styles.textoMascaraClave}>{mascaraClave}</Text>
                         <View style={styles.microBadgeKeystore}>
-                          <Text style={styles.textoMicroBadgeKeystore}>KEYSTORE</Text>
+                          <Text style={styles.textoMicroBadgeKeystore}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
                         </View>
                       </View>
                     ) : null}
 
                     <Text style={styles.descripcionEstado}>
                       {tieneClaveConfigurada
-                        ? 'Tu clave está activa en el almacenamiento seguro del dispositivo. Las funciones de nutrición e IA fotográfica consumen tu cuota privada.'
-                        : 'Configura tu Gemini API Key personal para activar el análisis bromatológico por foto y la evaluación de cambio físico.'}
+                        ? (ES_WEB ? 'Tu clave está guardada en este navegador.' : 'Tu clave está guardada en este teléfono.') + ' Los análisis por foto usan tu cuota de Google.'
+                        : 'Añade tu clave de Gemini para analizar comidas por foto y comparar tus fotos de progreso.'}
                     </Text>
                   </View>
 
                   {/* Formulario de Configuración de Clave (Security Input Suite) */}
                   <View style={styles.seccionFormulario}>
-                    <Text style={styles.etiquetaCampo}>GEMINI API KEY</Text>
+                    <Text style={styles.etiquetaCampo}>CLAVE DE GEMINI</Text>
 
                     <View
                       style={[
@@ -640,7 +643,7 @@ export default function PanelConfiguracionLateral({
                       />
 
                       <TextInput
-                        accessibilityLabel="Clave de API de Gemini"
+                        accessibilityLabel="Clave de Gemini"
                         style={styles.inputTexto}
                         value={claveInput}
                         onChangeText={(texto) => {
@@ -782,7 +785,7 @@ export default function PanelConfiguracionLateral({
                             style={{ marginRight: 8 }}
                           />
                           <Text style={styles.textoBotonGuardar}>
-                            Probar y Guardar Clave
+                            Probar y guardar clave
                           </Text>
                         </>
                       )}
@@ -802,7 +805,7 @@ export default function PanelConfiguracionLateral({
                           color={TOKENS.colors.danger}
                           style={{ marginRight: 8 }}
                         />
-                        <Text style={styles.textoBotonEliminar}>Eliminar Clave</Text>
+                        <Text style={styles.textoBotonEliminar}>Eliminar clave</Text>
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -818,15 +821,14 @@ export default function PanelConfiguracionLateral({
                         />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.tituloAiStudio}>¿No tienes una API Key?</Text>
+                        <Text style={styles.tituloAiStudio}>¿No tienes clave?</Text>
                         <Text style={styles.subtituloAiStudio}>
                           Nivel Gratuito de Google
                         </Text>
                       </View>
                     </View>
                     <Text style={styles.descripcionAiStudio}>
-                      Google AI Studio ofrece claves gratuitas para Gemini con cuotas generosas
-                      para proyectos personales.
+                      Google AI Studio da claves gratis para Gemini, con un límite de uso diario.
                     </Text>
                     <TouchableOpacity
                       accessibilityRole="link" accessibilityLabel="Obtener clave gratis en Google AI Studio"
@@ -857,13 +859,15 @@ export default function PanelConfiguracionLateral({
                     </View>
                     <View style={{ flex: 1 }}>
                       <View style={styles.filaEncabezadoSeguridad} testID="fila-seguridad">
-                        <Text style={styles.tituloSeguridad}>ALMACENAMIENTO SEGURO LOCAL</Text>
+                        <Text style={styles.tituloSeguridad}>{ES_WEB ? 'ALMACENAMIENTO LOCAL' : 'ALMACENAMIENTO SEGURO LOCAL'}</Text>
                         <View style={styles.badgeHardware}>
-                          <Text style={styles.textoBadgeHardware}>CIFRADA</Text>
+                          <Text style={styles.textoBadgeHardware}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
                         </View>
                       </View>
                       <Text style={styles.textoPrivacidad}>
-                        Tu clave se guarda cifrada en el almacenamiento seguro de tu teléfono y no se incluye en copias de seguridad. Solo se envía a Google (Gemini) en cada consulta de IA.
+                        {ES_WEB
+                          ? 'Tu clave se guarda solo en este navegador y no se incluye en copias de seguridad. Solo se envía a Google (Gemini) en cada consulta de IA.'
+                          : 'Tu clave se guarda cifrada en el almacenamiento seguro de tu teléfono y no se incluye en copias de seguridad. Solo se envía a Google (Gemini) en cada consulta de IA.'}
                       </Text>
                     </View>
                   </View>

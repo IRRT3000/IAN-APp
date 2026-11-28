@@ -359,7 +359,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
       }
       const mensaje =
         error?.message ||
-        'No se pudo completar el análisis físico con Gemini. Verifica tu conexión o API Key.';
+        'No se pudo completar el análisis físico con Gemini. Revisa tu conexión o tu clave.';
       setMensajeError(mensaje);
       vibrarError();
       reproducirSonido('error');

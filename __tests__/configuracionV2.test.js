@@ -57,3 +57,18 @@ describe('Spec 057: badge de almacenamiento seguro', () => {
     expect(StyleSheet.flatten(fila.props.style).flexWrap).toBe('wrap');
   });
 });
+
+describe('Spec 058: la clave de Gemini sin jerga', () => {
+  it('CA-1: textos llanos y ninguna etiqueta accesible con «API»', async () => {
+    await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
+    await act(async () => {});
+    ['SIN CLAVE', 'PERSONAL', 'CLAVE DE GEMINI', 'Probar y guardar clave', '¿No tienes clave?'].forEach((t) =>
+      expect(screen.getByText(t)).toBeTruthy()
+    );
+    [/BYOK/, /KEYSTORE/, /API Key/i, /Clave de API/i, /bromatol/i].forEach((r) =>
+      expect(screen.queryAllByText(r)).toHaveLength(0)
+    );
+    expect(screen.queryAllByLabelText(/API/)).toHaveLength(0);
+    expect(screen.getByLabelText('Clave de Gemini')).toBeTruthy();
+  });
+});

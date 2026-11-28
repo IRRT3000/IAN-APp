@@ -37,7 +37,7 @@ describe('Seguridad de API Key en Gemini Service (Spec 017)', () => {
   test('obtenerApiKeyActiva sin clave guardada lanza GeminiError (CA-2)', async () => {
     await expect(obtenerApiKeyActiva()).rejects.toThrow(GeminiError);
     await expect(obtenerApiKeyActiva()).rejects.toThrow(
-      'No se ha configurado ninguna clave de API de Gemini.'
+      'No hay ninguna clave de Gemini guardada.'
     );
   });
 

@@ -119,7 +119,7 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
     const fecha = validado.creado ? `Respaldo del ${validado.creado}` : 'Respaldo';
     mostrarAlerta(
       'Restaurar respaldo',
-      `${fecha}: ${describirResumen(validado.resumen)}.\n\nReemplazará los datos actuales de este dispositivo. Tu API key no cambia.`,
+      `${fecha}: ${describirResumen(validado.resumen)}.\n\nReemplazará los datos actuales de este dispositivo. Tu clave de Gemini no cambia.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Restaurar', style: 'destructive', onPress: () => aplicar(validado) },
@@ -139,7 +139,7 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
         <View style={styles.textos}>
           <Text style={styles.titulo}>Respaldo de datos</Text>
           <Text style={styles.descripcion}>
-            Guarda una copia de tus datos o restáurala en otro dispositivo. Tu API key no se incluye.
+            Guarda una copia de tus datos o restáurala en otro dispositivo. Tu clave de Gemini no se incluye.
           </Text>
         </View>
       </View>
