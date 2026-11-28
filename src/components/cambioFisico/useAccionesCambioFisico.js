@@ -180,6 +180,62 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     setPeriodo12(nuevoPeriodo);
   };
 
+  /** Spec 047: guarda un peso sin fotos ni IA. Devuelve true si se guardó. */
+  const guardarPesoRapido = async (pesoKg, momentoElegido) => {
+    let listaGuardada;
+    try {
+      const estadoHora = obtenerEstadoHoraInicial();
+      const edadActual = calcularEdadExacta(
+        new Date(),
+        perfilActivo?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
+      );
+      const antiguedadActual = calcularTiempoEntrenando(
+        new Date(),
+        perfilActivo?.fechaInicioEntreno || PERFIL_USUARIO_BASE.fechaInicioEntreno
+      );
+      listaGuardada = await guardarCambioFisico({
+        soloPeso: true,
+        fecha: obtenerFechaLocal(),
+        hora12h: formatearHora12h(estadoHora.hora, estadoHora.minutos, estadoHora.periodo),
+        momentoDia: momentoElegido,
+        pesoKg,
+        alturaCm: alturaCmPerfil,
+        edadExacta: edadActual.anios,
+        fechaNacimiento: edadActual.fechaNacimientoISO,
+        fechaInicioEntreno: antiguedadActual.fechaInicioISO,
+        tiempoEntrenandoTexto: antiguedadActual.texto,
+        objetivo: perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo,
+        urisFotos: [],
+        cantidadFotos: 0,
+      });
+    } catch (error) {
+      mostrarAlerta('Error al guardar', error?.message || 'No se pudo guardar el peso.', [
+        { text: 'Entendido', style: 'cancel' },
+      ]);
+      return false;
+    }
+    // Ya está guardado: lo que falle a partir de aquí no debe invitar a guardarlo otra vez.
+    anunciar(`Peso guardado: ${Number(pesoKg).toFixed(1).replace('.', ',')} kg`);
+    vibrarExito();
+    reproducirSonido('exito');
+    const listaActualizada = listaGuardada;
+    try {
+      const perfilActualizado = await cargarPerfilUsuario();
+      setRegistrosInternos(listaActualizada);
+      setPerfilInterno(perfilActualizado);
+      if (typeof onCambioFisicoActualizado === 'function') {
+        await onCambioFisicoActualizado(listaActualizada);
+      }
+      if (typeof onPerfilActualizado === 'function') {
+        onPerfilActualizado(perfilActualizado);
+      }
+    } catch (error) {
+      console.error('Peso guardado, pero no se pudo refrescar la vista:', error);
+      setRegistrosInternos(listaActualizada);
+    }
+    return true;
+  };
+
   const confirmarYAnalizarCambioFisico = async () => {
     if (analizando || fotosSeleccionadas.length === 0) return;
 
@@ -418,5 +474,5 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     );
   };
 
-  return { cambiarObjetivo, agregarActivosSeleccionados, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, ejecutarBorradoRegistro, solicitarConfirmacionBorrado };
+  return { guardarPesoRapido, cambiarObjetivo, agregarActivosSeleccionados, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, ejecutarBorradoRegistro, solicitarConfirmacionBorrado };
 }

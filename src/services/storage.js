@@ -1152,6 +1152,8 @@ const clonarCambioFisico = (registro) => ({
     ? [...registro.puntosClave].map((p) => String(p || ''))
     : [],
   modeloUsado: String(registro?.modeloUsado ?? ''),
+  // Spec 047: peso anotado sin fotos ni análisis.
+  soloPeso: registro?.soloPeso === true,
   comparacionAnterior: registro?.comparacionAnterior
     ? {
         idRegistroAnterior: String(

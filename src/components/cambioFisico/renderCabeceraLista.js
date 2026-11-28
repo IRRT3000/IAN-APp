@@ -15,7 +15,7 @@ import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
   const objetivoActivo = perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo;
   const n = registrosDelDia.length;
@@ -123,6 +123,19 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     style={styles.botonCapturaV2}
                   />
                 </View>
+
+                {/* Spec 047: el peso también se puede anotar sin fotos ni IA. */}
+                <Boton
+                  variante="fantasma"
+                  tamano="mediano"
+                  icono="edit-3"
+                  texto="Anotar peso"
+                  etiqueta="Anotar peso sin fotos"
+                  deshabilitado={analizando}
+                  onPress={abrirModalPeso}
+                  anchoCompleto
+                  style={styles.botonPesoRapido}
+                />
                 {avisoLimiteFotos ? (
                   <Text style={styles.textoAvisoLimite}>{avisoLimiteFotos}</Text>
                 ) : null}

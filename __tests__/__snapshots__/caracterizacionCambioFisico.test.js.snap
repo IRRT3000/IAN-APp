@@ -390,6 +390,21 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               variante="secundario"
             />
           </View>
+          <Boton
+            anchoCompleto={true}
+            deshabilitado={false}
+            etiqueta="Anotar peso sin fotos"
+            icono="edit-3"
+            onPress={[Function]}
+            style={
+              {
+                "marginTop": 8,
+              }
+            }
+            tamano="mediano"
+            texto="Anotar peso"
+            variante="fantasma"
+          />
         </Tarjeta>
         <EncabezadoSeccion
           etiqueta="Hoy · 2 chequeos"
@@ -2727,6 +2742,131 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       Galería
                     </Text>
                   </View>
+                </View>
+              </View>
+            </View>
+            <View
+              style={
+                [
+                  [
+                    {
+                      "alignSelf": "stretch",
+                    },
+                    {
+                      "marginTop": 8,
+                    },
+                  ],
+                  {
+                    "transform": [
+                      {
+                        "scale": 1,
+                      },
+                    ],
+                  },
+                ]
+              }
+            >
+              <View
+                accessibilityLabel="Anotar peso sin fotos"
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  [
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 12,
+                      "borderWidth": 1,
+                      "justifyContent": "center",
+                    },
+                    {
+                      "backgroundColor": "transparent",
+                      "borderColor": "transparent",
+                      "minHeight": 44,
+                      "paddingHorizontal": 16,
+                    },
+                  ]
+                }
+              >
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "gap": 8,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#FFFFFF",
+                          "fontSize": 16,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                  <Text
+                    maxFontSizeMultiplier={1.4}
+                    numberOfLines={1}
+                    style={
+                      [
+                        {
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0,
+                          "lineHeight": 20,
+                        },
+                        {
+                          "flexShrink": 1,
+                        },
+                        {
+                          "color": "#FFFFFF",
+                        },
+                      ]
+                    }
+                  >
+                    Anotar peso
+                  </Text>
                 </View>
               </View>
             </View>
@@ -6695,6 +6835,21 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               variante="secundario"
             />
           </View>
+          <Boton
+            anchoCompleto={true}
+            deshabilitado={false}
+            etiqueta="Anotar peso sin fotos"
+            icono="edit-3"
+            onPress={[Function]}
+            style={
+              {
+                "marginTop": 8,
+              }
+            }
+            tamano="mediano"
+            texto="Anotar peso"
+            variante="fantasma"
+          />
           <View
             style={
               {
@@ -9178,6 +9333,131 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             </View>
             <View
               style={
+                [
+                  [
+                    {
+                      "alignSelf": "stretch",
+                    },
+                    {
+                      "marginTop": 8,
+                    },
+                  ],
+                  {
+                    "transform": [
+                      {
+                        "scale": 1,
+                      },
+                    ],
+                  },
+                ]
+              }
+            >
+              <View
+                accessibilityLabel="Anotar peso sin fotos"
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  [
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 12,
+                      "borderWidth": 1,
+                      "justifyContent": "center",
+                    },
+                    {
+                      "backgroundColor": "transparent",
+                      "borderColor": "transparent",
+                      "minHeight": 44,
+                      "paddingHorizontal": 16,
+                    },
+                  ]
+                }
+              >
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "gap": 8,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#FFFFFF",
+                          "fontSize": 16,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                  <Text
+                    maxFontSizeMultiplier={1.4}
+                    numberOfLines={1}
+                    style={
+                      [
+                        {
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0,
+                          "lineHeight": 20,
+                        },
+                        {
+                          "flexShrink": 1,
+                        },
+                        {
+                          "color": "#FFFFFF",
+                        },
+                      ]
+                    }
+                  >
+                    Anotar peso
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View
+              style={
                 {
                   "marginTop": 12,
                 }
@@ -11367,6 +11647,21 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               variante="secundario"
             />
           </View>
+          <Boton
+            anchoCompleto={true}
+            deshabilitado={false}
+            etiqueta="Anotar peso sin fotos"
+            icono="edit-3"
+            onPress={[Function]}
+            style={
+              {
+                "marginTop": 8,
+              }
+            }
+            tamano="mediano"
+            texto="Anotar peso"
+            variante="fantasma"
+          />
         </Tarjeta>
         <EncabezadoSeccion
           etiqueta="Hoy · 0 chequeos"
@@ -13661,6 +13956,131 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       Galería
                     </Text>
                   </View>
+                </View>
+              </View>
+            </View>
+            <View
+              style={
+                [
+                  [
+                    {
+                      "alignSelf": "stretch",
+                    },
+                    {
+                      "marginTop": 8,
+                    },
+                  ],
+                  {
+                    "transform": [
+                      {
+                        "scale": 1,
+                      },
+                    ],
+                  },
+                ]
+              }
+            >
+              <View
+                accessibilityLabel="Anotar peso sin fotos"
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  [
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 12,
+                      "borderWidth": 1,
+                      "justifyContent": "center",
+                    },
+                    {
+                      "backgroundColor": "transparent",
+                      "borderColor": "transparent",
+                      "minHeight": 44,
+                      "paddingHorizontal": 16,
+                    },
+                  ]
+                }
+              >
+                <View
+                  style={
+                    {
+                      "alignItems": "center",
+                      "flexDirection": "row",
+                      "gap": 8,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#FFFFFF",
+                          "fontSize": 16,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                  <Text
+                    maxFontSizeMultiplier={1.4}
+                    numberOfLines={1}
+                    style={
+                      [
+                        {
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0,
+                          "lineHeight": 20,
+                        },
+                        {
+                          "flexShrink": 1,
+                        },
+                        {
+                          "color": "#FFFFFF",
+                        },
+                      ]
+                    }
+                  >
+                    Anotar peso
+                  </Text>
                 </View>
               </View>
             </View>
