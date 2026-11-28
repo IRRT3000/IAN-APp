@@ -84,7 +84,8 @@ describe('CA-1: lista de hoy', () => {
 });
 
 describe('CA-2: día pasado', () => {
-  it('banner con fecha legible, sin acciones de hoy, y «Volver a hoy»', async () => {
+  // Spec 051: el día pasado ya no es de solo lectura (se puede añadir y corregir).
+  it('banner con fecha legible, acciones para completar el día, y «Volver a hoy»', async () => {
     const lista = [reg('p', ayer(), [[50, 8]])];
     await render(<EntrenamientosView entrenamientos={lista} diasConActividad={[ayer()]} />);
     await act(async () => {});
@@ -94,9 +95,11 @@ describe('CA-2: día pasado', () => {
     expect(screen.getByText(`Viendo el ${legible}`)).toBeTruthy();
     expect(screen.getByText(`${legible} · 1 ejercicio`)).toBeTruthy();
     expect(screen.queryByText(new RegExp(ayer()))).toBeNull();
+    expect(screen.getByText('Puedes añadir o corregir registros de este día.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Iniciar nuevo ejercicio' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Editar / })).toBeNull();
+    expect(screen.getByRole('button', { name: `Añadir ejercicio al ${legible}` })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Editar Press banca' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
     expect(screen.queryByText(/^Viendo el /)).toBeNull();
     expect(screen.getByRole('button', { name: 'Iniciar nuevo ejercicio' })).toBeTruthy();

@@ -93,7 +93,7 @@ describe('CA-3: recientes', () => {
     expect(nueva.uriFoto).toBe('');
   });
 
-  it('cancelar no guarda nada y en un día pasado no hay recientes', async () => {
+  it('cancelar no guarda nada y en un día pasado los recientes nombran ese día', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-ficticia-de-prueba');
     const alerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
     await sembrar([PLATO_AYER]);
@@ -106,7 +106,9 @@ describe('CA-3: recientes', () => {
     const dias = screen.getAllByRole('radio').filter((r) => /noviembre|diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre/.test(r.props.accessibilityLabel || ''));
     await fireEvent.press(dias[5]);
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Añadir / })).toBeNull();
+    // Spec 051: el día pasado admite recientes; la confirmación dice a qué día va.
+    await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));
+    expect(alerta.mock.calls[1][1]).toMatch(/ el .+\?$/);
     expect(screen.getByText(/· 1 comida$/)).toBeTruthy();
   });
 });

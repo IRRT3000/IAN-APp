@@ -43,6 +43,7 @@ import {
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
 import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
+import { esFechaValida } from '../utils/dateUtilsLocal';
 import {
   BannerHistorial,
   Boton,
@@ -53,6 +54,14 @@ import {
   FilaMetricas,
   Tarjeta,
 } from './base';
+
+// Spec 051: la tira semanal muestra hoy y los 6 días anteriores (fechas locales, comparación de texto).
+const fechaEnTira = (fecha, hoy) => {
+  if (!esFechaValida(fecha) || !esFechaValida(hoy)) return false;
+  const [a, m, d] = hoy.split('-').map(Number);
+  const desde = obtenerFechaLocal(new Date(a, m - 1, d - 6));
+  return fecha >= desde && fecha <= hoy;
+};
 
 const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 
@@ -134,7 +143,6 @@ export const resumenRegistro = (item) => {
  */
 function TarjetaEntrenamientoItem({
   item,
-  esHoy,
   mostrandoAviso,
   esRecord = false,
   onBorrar,
@@ -194,7 +202,7 @@ function TarjetaEntrenamientoItem({
             <Text style={styles.textoAccionTarjeta}>Ver progreso</Text>
           </TouchableOpacity>
         ) : null}
-        {esHoy && typeof onEditar === 'function' ? (
+        {typeof onEditar === 'function' ? (
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={`Editar ${item.ejercicio}`}
@@ -207,9 +215,8 @@ function TarjetaEntrenamientoItem({
           </TouchableOpacity>
         ) : null}
         <View style={styles.espaciadorAcciones} />
-        {esHoy ? (
-          <CapsulaBorradoSeguro onBorrar={() => onBorrar(item)} onAvisoCorto={() => onAvisoCorto(item.id)} />
-        ) : null}
+        {/* Spec 051: los días pasados de la tira también se corrigen. */}
+        <CapsulaBorradoSeguro onBorrar={() => onBorrar(item)} onAvisoCorto={() => onAvisoCorto(item.id)} />
       </View>
 
       {tieneSeriesDetalle ? (
@@ -266,6 +273,8 @@ export default function EntrenamientosView({
   const [avisoBorradoId, setAvisoBorradoId] = useState(null);
   const [progresoDe, setProgresoDe] = useState(null);
   const [registroEditando, setRegistroEditando] = useState(null);
+  // Spec 051: día con el que Live Mode guarda el ejercicio nuevo (puede ser un día pasado de la tira).
+  const [fechaRegistro, setFechaRegistro] = useState(null);
   const timerAvisoRef = useRef(null);
 
   const hoyDinamico = obtenerFechaLocal();
@@ -307,6 +316,11 @@ export default function EntrenamientosView({
         setEjerciciosPersonalizados(catalogoPers);
 
         if (draftGuardado && draftGuardado.ejercicio) {
+          // Spec 051: el borrador conserva su día; la vista solo se coloca en él si está en la tira.
+          const hoy = obtenerFechaLocal();
+          const fechaDraft = draftGuardado.fecha || hoy;
+          setFechaRegistro(fechaDraft);
+          if (fechaEnTira(fechaDraft, hoy)) setFechaSeleccionada(fechaDraft);
           setDraftSesion(draftGuardado);
           setEjercicioActivo({
             id: draftGuardado.idEjercicio || `draft-${Date.now()}`,
@@ -370,6 +384,7 @@ export default function EntrenamientosView({
   const manejarSeleccionarEjercicio = (ejercicio) => {
     setCatalogoModalVisible(false);
     setDraftSesion(null);
+    setFechaRegistro(fechaSeleccionada);
     setEjercicioActivo(ejercicio);
     cambiarEstadoLiveMode(true);
   };
@@ -391,6 +406,7 @@ export default function EntrenamientosView({
     cambiarEstadoLiveMode(false);
     setEjercicioActivo(null);
     setRegistroEditando(null);
+    setFechaRegistro(null);
   };
 
   const manejarTerminarLiveMode = async (datosEjercicio) => {
@@ -413,7 +429,8 @@ export default function EntrenamientosView({
       }
     }
     try {
-      const fechaConsolidacion = obtenerFechaLocal();
+      // Spec 051: el día elegido al abrir Live Mode (o el del borrador restaurado).
+      const fechaConsolidacion = esFechaValida(fechaRegistro) ? fechaRegistro : obtenerFechaLocal();
 
       const listaActualizada = await guardarEntrenamiento({
         ejercicio: datosEjercicio.ejercicio,
@@ -428,7 +445,8 @@ export default function EntrenamientosView({
       cambiarEstadoLiveMode(false);
       setEjercicioActivo(null);
       setDraftSesion(null);
-      setFechaSeleccionada(fechaConsolidacion);
+      setFechaRegistro(null);
+      if (fechaEnTira(fechaConsolidacion, obtenerFechaLocal())) setFechaSeleccionada(fechaConsolidacion);
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
@@ -449,10 +467,10 @@ export default function EntrenamientosView({
     setEjercicioActivo(null);
     setDraftSesion(null);
     setRegistroEditando(null);
+    setFechaRegistro(null);
   };
 
   const mostrarAvisoToqueCorto = (idEntrenamiento) => {
-    if (!esHoy) return;
     setAvisoBorradoId(idEntrenamiento);
     if (timerAvisoRef.current) {
       clearTimeout(timerAvisoRef.current);
@@ -479,7 +497,6 @@ export default function EntrenamientosView({
   };
 
   const solicitarConfirmacionBorrado = (item) => {
-    if (!esHoy) return;
     setAvisoBorradoId(null);
     mostrarAlerta(
       'Eliminar entrenamiento',
@@ -501,18 +518,14 @@ export default function EntrenamientosView({
         sinInsetSuperior
         titulo="Entrenos"
         subtitulo={fechaEncabezado(fechaSeleccionada)}
-        accion={
-          esHoy
-            ? {
-                icono: 'search',
-                etiqueta: 'Buscar en catálogo de ejercicios',
-                onPress: () => {
-                  vibrarSeleccionBascula();
-                  abrirCatalogoConModo(true);
-                },
-              }
-            : undefined
-        }
+        accion={{
+          icono: 'search',
+          etiqueta: 'Buscar en catálogo de ejercicios',
+          onPress: () => {
+            vibrarSeleccionBascula();
+            abrirCatalogoConModo(true);
+          },
+        }}
       />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
@@ -526,7 +539,6 @@ export default function EntrenamientosView({
         renderItem={({ item }) => (
           <TarjetaEntrenamientoItem
             item={item}
-            esHoy={esHoy}
             mostrandoAviso={avisoBorradoId === item.id}
             esRecord={idsRecord.has(item.id)}
             onBorrar={solicitarConfirmacionBorrado}
@@ -543,6 +555,7 @@ export default function EntrenamientosView({
               <BannerHistorial
                 fecha={fechaSeleccionada}
                 onVolverHoy={() => setFechaSeleccionada(hoyDinamico)}
+                detalle="Puedes añadir o corregir registros de este día."
                 style={styles.bloque}
               />
             ) : null}
@@ -577,18 +590,20 @@ export default function EntrenamientosView({
               </Tarjeta>
             </EntradaSuave>
 
-            {esHoy ? (
-              <Boton
-                variante="primario"
-                tamano="grande"
-                anchoCompleto
-                icono="plus"
-                texto="Empezar ejercicio"
-                etiqueta="Iniciar nuevo ejercicio"
-                onPress={() => abrirCatalogoConModo(false)}
-                style={styles.bloque}
-              />
-            ) : null}
+            <Boton
+              variante="primario"
+              tamano="grande"
+              anchoCompleto
+              icono="plus"
+              texto={esHoy ? 'Empezar ejercicio' : 'Añadir ejercicio'}
+              etiqueta={
+                esHoy
+                  ? 'Iniciar nuevo ejercicio'
+                  : `Añadir ejercicio al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
+              }
+              onPress={() => abrirCatalogoConModo(false)}
+              style={styles.bloque}
+            />
 
             <EncabezadoSeccion
               etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoEjercicios(entrenamientosFecha.length)}`}
@@ -619,6 +634,7 @@ export default function EntrenamientosView({
         ejercicioActivo={ejercicioActivo}
         draftInicial={draftSesion}
         registroEditando={registroEditando}
+        fechaRegistro={registroEditando ? null : fechaRegistro}
         ultimaSesion={ultimaSesion}
         onTerminarEjercicio={manejarTerminarLiveMode}
         onDescartarEjercicio={manejarDescartarLiveMode}

@@ -237,7 +237,6 @@ export default function NutricionView({
   );
 
   const mostrarAvisoToqueCorto = (idComida) => {
-    if (!esHoy) return;
     setAvisoBorradoId(idComida);
     if (timerAvisoRef.current) {
       clearTimeout(timerAvisoRef.current);
@@ -266,7 +265,6 @@ export default function NutricionView({
   };
 
   const solicitarConfirmacionBorrado = (item) => {
-    if (!esHoy) return;
     setAvisoBorradoId(null);
     const nombreMostrar = item.nombre || item.descripcion || item.tipo;
     mostrarAlerta(
@@ -385,12 +383,18 @@ export default function NutricionView({
     }
   };
 
-  /** Spec 041, RF-5: añade un plato reciente a hoy, con confirmación (un toque accidental crearía un registro). */
+  /**
+   * Spec 041, RF-5: añade un plato reciente al día elegido, con confirmación (un toque accidental crearía un registro).
+   * Spec 051: en un día pasado de la tira se guarda en ese día y el mensaje lo nombra.
+   */
   const anadirReciente = (plato) => {
     vibrarSeleccionBascula();
+    const fechaDestino = fechaSeleccionada;
+    const sufijoDia =
+      fechaDestino === obtenerFechaLocal() ? '' : ` el ${etiquetaFecha(fechaDestino, { conAnio: false })}`;
     mostrarAlerta(
       'Añadir comida',
-      `¿Añadir ${plato.nombre} (${plato.calorias} kcal) como ${tipoSeleccionado}?`,
+      `¿Añadir ${plato.nombre} (${plato.calorias} kcal) como ${tipoSeleccionado}${sufijoDia}?`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -409,7 +413,7 @@ export default function NutricionView({
                 grasas: plato.grasas,
                 uriFoto: '',
                 fotoUri: '',
-                fecha: obtenerFechaLocal(),
+                fecha: fechaDestino,
               });
               anunciar(`${plato.nombre} añadida a tu día`);
               vibrarExito();
@@ -443,7 +447,8 @@ export default function NutricionView({
             tipo,
             uriFoto: '',
             fotoUri: '',
-            fecha: obtenerFechaLocal(),
+            // Spec 051: la comida nueva va al día elegido en la tira (hoy o uno pasado).
+            fecha: fechaSeleccionada,
           });
       anunciar(comidaEditada ? 'Comida actualizada' : 'Comida guardada en tu día');
       vibrarExito();
@@ -509,9 +514,19 @@ export default function NutricionView({
     etiqueta: 'Elegir foto de comida de la galería',
     onPress: seleccionarDeGaleria,
   };
-  const principal = sinClave ? botonManual : botonFoto;
+  // Spec 051: en un día pasado solo se registra a mano (la foto es del plato de ahora).
+  const botonManualPasado = {
+    ...botonManual,
+    texto: 'Añadir comida a mano',
+    etiqueta: `Añadir comida al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`,
+  };
+  const principal = !esHoy ? botonManualPasado : sinClave ? botonManual : botonFoto;
   // Como secundario, «Foto» a secas: «Foto de la comida» no cabe en media fila con letra grande.
-  const secundarios = sinClave ? [{ ...botonFoto, texto: 'Foto' }, botonGaleria] : [botonGaleria, botonManual];
+  const secundarios = !esHoy
+    ? []
+    : sinClave
+      ? [{ ...botonFoto, texto: 'Foto' }, botonGaleria]
+      : [botonGaleria, botonManual];
 
   const cabeceraLista = (
     <View>
@@ -519,6 +534,7 @@ export default function NutricionView({
         <BannerHistorial
           fecha={fechaSeleccionada}
           onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+          detalle="Puedes añadir o corregir registros de este día."
           style={styles.bloque}
         />
       ) : null}
@@ -577,34 +593,34 @@ export default function NutricionView({
         </Tarjeta>
       </EntradaSuave>
 
-      {esHoy ? (
-        <>
-          <View style={styles.filaChips} accessibilityRole="radiogroup" accessibilityLabel="Tipo de comida">
-            {TIPOS_COMIDA.map((tipo) => (
-              <Chip
-                key={tipo}
-                etiqueta={tipo}
-                etiquetaAccesible={`Tipo de comida: ${tipo}`}
-                seleccionado={tipoSeleccionado === tipo}
-                onPress={() => {
-                  vibrarSeleccionBascula();
-                  setTipoSeleccionado(tipo);
-                }}
-              />
-            ))}
-          </View>
+      <>
+        <View style={styles.filaChips} accessibilityRole="radiogroup" accessibilityLabel="Tipo de comida">
+          {TIPOS_COMIDA.map((tipo) => (
+            <Chip
+              key={tipo}
+              etiqueta={tipo}
+              etiquetaAccesible={`Tipo de comida: ${tipo}`}
+              seleccionado={tipoSeleccionado === tipo}
+              onPress={() => {
+                vibrarSeleccionBascula();
+                setTipoSeleccionado(tipo);
+              }}
+            />
+          ))}
+        </View>
 
-          <Boton
-            variante="primario"
-            tamano="grande"
-            anchoCompleto
-            icono={principal.icono}
-            texto={principal.texto}
-            etiqueta={principal.etiqueta}
-            onPress={principal.onPress}
-            deshabilitado={deshabilitarCaptura}
-            style={styles.bloquePequeno}
-          />
+        <Boton
+          variante="primario"
+          tamano="grande"
+          anchoCompleto
+          icono={principal.icono}
+          texto={principal.texto}
+          etiqueta={principal.etiqueta}
+          onPress={principal.onPress}
+          deshabilitado={deshabilitarCaptura}
+          style={styles.bloquePequeno}
+        />
+        {secundarios.length > 0 ? (
           <View style={styles.filaSecundarios}>
             {secundarios.map((b) => (
               <Boton
@@ -620,37 +636,37 @@ export default function NutricionView({
               />
             ))}
           </View>
-          {sinClave ? (
-            <Text style={styles.avisoClave}>
-              Para analizar fotos con IA, añade tu clave de Gemini en Configuración.
-            </Text>
-          ) : null}
+        ) : null}
+        {esHoy && sinClave ? (
+          <Text style={styles.avisoClave}>
+            Para analizar fotos con IA, añade tu clave de Gemini en Configuración.
+          </Text>
+        ) : null}
 
-          {recientes.length > 0 ? (
-            <>
-              <EncabezadoSeccion etiqueta="Recientes" style={styles.encabezadoSeccion} />
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.filaRecientes}
-                style={styles.scrollRecientes}
-              >
-                {recientes.map((plato) => (
-                  <Chip
-                    key={plato.nombre}
-                    rol="button"
-                    icono="plus"
-                    etiqueta={`${plato.nombre} · ${plato.calorias} kcal`}
-                    etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
-                    onPress={() => anadirReciente(plato)}
-                    style={styles.chipReciente}
-                  />
-                ))}
-              </ScrollView>
-            </>
-          ) : null}
-        </>
-      ) : null}
+        {recientes.length > 0 ? (
+          <>
+            <EncabezadoSeccion etiqueta="Recientes" style={styles.encabezadoSeccion} />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filaRecientes}
+              style={styles.scrollRecientes}
+            >
+              {recientes.map((plato) => (
+                <Chip
+                  key={plato.nombre}
+                  rol="button"
+                  icono="plus"
+                  etiqueta={`${plato.nombre} · ${plato.calorias} kcal`}
+                  etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
+                  onPress={() => anadirReciente(plato)}
+                  style={styles.chipReciente}
+                />
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+      </>
 
       <EncabezadoSeccion
         etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoComidas(comidasDelDia.length)}`}
@@ -686,16 +702,15 @@ export default function NutricionView({
           const carb = item.carbohidratos ?? item.macros?.carbohidratos ?? 0;
           const gras = item.grasas ?? item.macros?.grasas ?? 0;
           // Solo el cuerpo es táctil: la cápsula de borrado queda fuera para no anidar botones (Spec 028).
-          const CuerpoTarjeta = esHoy ? TouchableOpacity : View;
-          const propsCuerpo = esHoy
-            ? {
-                accessibilityRole: 'button',
-                accessibilityLabel: `Editar ${tituloComida}`,
-                accessibilityHint: 'Abre el formulario para corregir nombre, tipo, calorías y macros',
-                activeOpacity: 0.8,
-                onPress: () => setModalManual({ visible: true, comida: item }),
-              }
-            : {};
+          // Spec 051: editable en cualquier día de la tira.
+          const CuerpoTarjeta = TouchableOpacity;
+          const propsCuerpo = {
+            accessibilityRole: 'button',
+            accessibilityLabel: `Editar ${tituloComida}`,
+            accessibilityHint: 'Abre el formulario para corregir nombre, tipo, calorías y macros',
+            activeOpacity: 0.8,
+            onPress: () => setModalManual({ visible: true, comida: item }),
+          };
 
           return (
             <View style={styles.tarjetaComida}>
@@ -714,12 +729,10 @@ export default function NutricionView({
                     <Text style={styles.unidadKcalComida}>kcal</Text>
                   </View>
                 </CuerpoTarjeta>
-                {esHoy ? (
-                  <CapsulaBorradoSeguroNutricion
-                    onBorrar={() => solicitarConfirmacionBorrado(item)}
-                    onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
-                  />
-                ) : null}
+                <CapsulaBorradoSeguroNutricion
+                  onBorrar={() => solicitarConfirmacionBorrado(item)}
+                  onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
+                />
               </View>
 
               {item.detalles && String(item.detalles).trim().length > 0 ? (

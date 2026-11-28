@@ -56,7 +56,7 @@ beforeEach(async () => {
 });
 
 describe('CA-2: Editar desde EntrenamientosView', () => {
-  it('solo las tarjetas de hoy tienen «Editar» y guardar usa actualizarEntrenamiento', async () => {
+  it('las tarjetas de la tira tienen «Editar» y guardar usa actualizarEntrenamiento', async () => {
     const hoy = storage.obtenerFechaLocal();
     const entrenamientos = [reg('h1', hoy, [[60, 10]]), reg('p1', ayer(), [[50, 8]])];
     const nuevaLista = [reg('h1', hoy, [[65, 10]]), entrenamientos[1]];
@@ -71,12 +71,12 @@ describe('CA-2: Editar desde EntrenamientosView', () => {
       />
     );
 
-    // Día pasado: sin botón Editar.
+    // Spec 051: el día pasado también tiene «Editar» (antes era de solo lectura).
     const dias = screen.getAllByRole('radio');
     const hoyRadio = dias.find((d) => d.props['aria-checked'] || d.props.accessibilityState?.checked);
     await fireEvent.press(dias[dias.indexOf(hoyRadio) - 1]);
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Editar / })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Editar Press banca' })).toHaveLength(1);
     await fireEvent.press(hoyRadio);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Press banca' }));

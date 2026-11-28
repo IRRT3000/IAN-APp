@@ -31,7 +31,8 @@ import { useSafeInsets } from '../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
-import { etiquetaCampoSerie } from '../utils/etiquetasFecha';
+import { etiquetaCampoSerie, etiquetaFecha } from '../utils/etiquetasFecha';
+import { esFechaValida, obtenerFechaLocal } from '../utils/dateUtilsLocal';
 import { seriesDeRegistro } from '../utils/progresoEjercicio';
 import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
 import FranjaDescanso from './entrenamientos/FranjaDescanso';
@@ -52,6 +53,7 @@ export default function LiveModeModal({
   ejercicioActivo,
   draftInicial = null,
   registroEditando = null,
+  fechaRegistro = null,
   ultimaSesion = null,
   onTerminarEjercicio,
   onDescartarEjercicio,
@@ -59,6 +61,10 @@ export default function LiveModeModal({
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
   const esEdicion = Boolean(registroEditando);
+  // Spec 051: registrar un día pasado de la tira; sin temporizador de descanso (se anota a posteriori).
+  const fechaRegistroValida = !esEdicion && esFechaValida(fechaRegistro) ? fechaRegistro : null;
+  const registroPasado = Boolean(fechaRegistroValida) && fechaRegistroValida !== obtenerFechaLocal();
+  const sinDescanso = esEdicion || registroPasado;
   const guardandoRef = useRef(false);
   const eligioDuracionRef = useRef(false);
   const [duracionDescanso, setDuracionDescanso] = useState(null);
@@ -177,12 +183,14 @@ export default function LiveModeModal({
           implemento: ejercicioActivo.implemento,
           seriesDetalle: nuevasSeries,
           iniciadoEn: draftInicial?.iniciadoEn || Date.now(),
+          // Spec 051: si la app se cierra a mitad, el ejercicio se guarda con este día.
+          fecha: fechaRegistroValida || obtenerFechaLocal(),
         });
       } catch (err) {
         console.error('Error al persistir borrador inmediato:', err);
       }
     },
-    [ejercicioActivo, draftInicial, esEdicion]
+    [ejercicioActivo, draftInicial, esEdicion, fechaRegistroValida]
   );
 
   const programarAutoSaveDebounce = useCallback(
@@ -201,7 +209,7 @@ export default function LiveModeModal({
   const agregarSerie = () => {
     vibrarSerieAgregada();
     reproducirSonido('serie');
-    if (!esEdicion && duracionDescanso > 0) {
+    if (!sinDescanso && duracionDescanso > 0) {
       iniciarDescanso(duracionDescanso);
       anunciar(`Descanso de ${duracionDescanso} segundos`);
     }
@@ -430,7 +438,7 @@ export default function LiveModeModal({
   }
 
   // Spec 031: la barra inferior es absoluta, así que la franja va dentro de ella (o sobre la barra del teclado).
-  const mostrarFranja = !esEdicion && (temporizador.activo || temporizador.terminado);
+  const mostrarFranja = !sinDescanso && (temporizador.activo || temporizador.terminado);
   const franjaDescanso = mostrarFranja ? (
     <FranjaDescanso
       restante={temporizador.restante}
@@ -515,6 +523,11 @@ export default function LiveModeModal({
               </View>
             </View>
             <Text style={styles.nombreEjercicio}>{ejercicioActivo.nombre}</Text>
+            {registroPasado ? (
+              <Text style={styles.textoFechaRegistro}>
+                {`Registrando el ${etiquetaFecha(fechaRegistroValida, { conAnio: false })}`}
+              </Text>
+            ) : null}
           </View>
 
           {mostrarUltima ? (
@@ -620,7 +633,7 @@ export default function LiveModeModal({
             })}
           </View>
 
-          {!esEdicion ? (
+          {!sinDescanso ? (
             <View style={styles.bloqueDescanso}>
               <Text style={styles.etiquetaDescanso}>DESCANSO ENTRE SERIES</Text>
               <View
@@ -823,6 +836,11 @@ const styles = StyleSheet.create({
   nombreEjercicio: {
     ...TOKENS.typography.title2,
     color: TOKENS.colors.textPrimary,
+  },
+  textoFechaRegistro: {
+    ...TOKENS.typography.callout,
+    color: TOKENS.colors.textSecondary,
+    marginTop: TOKENS.spacing.xs,
   },
   bannerError: {
     flexDirection: 'row',

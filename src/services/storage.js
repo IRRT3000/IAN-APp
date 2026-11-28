@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { eliminarFotos } from './fotosStorage';
 import { calcularScoreVaso, obtenerNivelColor } from '../utils/waterGlassEngine';
+import { esFechaValida } from '../utils/dateUtilsLocal';
 
 export const STORAGE_KEY = '@fitness_tracker_entrenamientos_v1';
 export const STORAGE_KEY_COMIDAS = '@fitness_tracker_comidas_v1';
@@ -827,6 +828,8 @@ export const guardarSesionActivaDraft = async (draft) => {
         : [],
       iniciadoEn: Number(draft.iniciadoEn) || Date.now(),
       actualizadoEn: Date.now(),
+      // Spec 051: día al que pertenece el registro (solo si es una fecha local válida).
+      ...(esFechaValida(draft.fecha) ? { fecha: draft.fecha } : {}),
     };
 
     await AsyncStorage.setItem(
