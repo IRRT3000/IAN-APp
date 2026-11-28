@@ -46,8 +46,8 @@ export default function MapaCalorAnual({
     <View style={styles.contenedor}>
       <View style={styles.encabezado}>
         <View style={styles.textosEncabezado}>
-          <Text style={styles.titulo}>Mapa de Consistencia</Text>
-          <Text style={styles.subtitulo}>Motor Vaso de Agua · 365 días</Text>
+          <Text style={styles.titulo}>Constancia</Text>
+          <Text style={styles.subtitulo}>Más intenso, día más completo</Text>
         </View>
 
         <View style={styles.selectorAnio}>

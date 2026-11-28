@@ -3317,7 +3317,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 {
                   "alignItems": "center",
                   "backgroundColor": "#2C1515",
-                  "borderColor": "rgba(255, 69, 58, 0.4)",
+                  "borderColor": "#FF453A",
                   "borderRadius": 9999,
                   "borderWidth": 1,
                   "height": 28,
@@ -3757,7 +3757,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 {
                   "alignItems": "center",
                   "backgroundColor": "#2C1515",
-                  "borderColor": "rgba(255, 69, 58, 0.4)",
+                  "borderColor": "#FF453A",
                   "borderRadius": 9999,
                   "borderWidth": 1,
                   "height": 28,
@@ -6712,7 +6712,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 <View
                   style={
                     {
-                      "backgroundColor": "rgba(0,0,0,0.7)",
+                      "backgroundColor": "rgba(0,0,0,0.72)",
                       "borderRadius": 4,
                       "bottom": 4,
                       "left": 4,
@@ -6750,7 +6750,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   style={
                     {
                       "alignItems": "center",
-                      "backgroundColor": "rgba(0,0,0,0.85)",
+                      "backgroundColor": "rgba(0,0,0,0.72)",
                       "borderRadius": 12,
                       "height": 24,
                       "justifyContent": "center",
@@ -9187,7 +9187,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     <View
                       style={
                         {
-                          "backgroundColor": "rgba(0,0,0,0.7)",
+                          "backgroundColor": "rgba(0,0,0,0.72)",
                           "borderRadius": 4,
                           "bottom": 4,
                           "left": 4,
@@ -9252,7 +9252,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       style={
                         {
                           "alignItems": "center",
-                          "backgroundColor": "rgba(0,0,0,0.85)",
+                          "backgroundColor": "rgba(0,0,0,0.72)",
                           "borderRadius": 12,
                           "height": 24,
                           "justifyContent": "center",
@@ -9553,7 +9553,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
       style={
         {
           "alignItems": "center",
-          "backgroundColor": "rgba(0,0,0,0.85)",
+          "backgroundColor": "rgba(0,0,0,0.72)",
           "flex": 1,
           "justifyContent": "center",
           "paddingHorizontal": 16,

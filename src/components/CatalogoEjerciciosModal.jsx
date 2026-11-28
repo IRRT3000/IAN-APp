@@ -266,7 +266,7 @@ export default function CatalogoEjerciciosModal({
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityLabel="Crear ejercicio personalizado"
           >
-            <Feather name="plus" size={15} color="#0A0A0A" style={{ marginRight: 4 }} />
+            <Feather name="plus" size={15} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
             <Text style={styles.textoBotonCrearPildora}>Crear</Text>
           </TouchableOpacity>
         </View>
@@ -405,7 +405,7 @@ export default function CatalogoEjerciciosModal({
                   <Feather
                     name="plus-circle"
                     size={16}
-                    color="#FFFFFF"
+                    color={TOKENS.colors.textPrimary}
                     style={{ marginRight: 8 }}
                   />
                   <Text style={styles.textoCrearDesdeBusqueda}>
@@ -538,13 +538,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.accentWhite,
     paddingHorizontal: 12,
     height: 38,
     borderRadius: TOKENS.radii.pill,
   },
   textoBotonCrearPildora: {
-    color: '#0A0A0A',
+    color: TOKENS.colors.textInverse,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   },
   overlaySubModal: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     padding: 20,
   },

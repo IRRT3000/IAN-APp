@@ -708,7 +708,7 @@ export default function LiveModeModal({
               <Feather
                 name="check"
                 size={18}
-                color="#0A0A0A"
+                color={TOKENS.colors.textInverse}
                 style={{ marginRight: 8 }}
               />
               <Text style={styles.textoBotonPrimario}>

@@ -137,12 +137,12 @@ export default function MonthBlock({
 
 const styles = StyleSheet.create({
   contenedorMes: {
-    backgroundColor: '#141414',
+    backgroundColor: TOKENS.colors.surface,
     borderRadius: 14,
     padding: 8,
     marginVertical: 4,
     borderWidth: 1,
-    borderColor: '#262626',
+    borderColor: TOKENS.colors.borderDefault,
     width: '48.5%',
     alignItems: 'center',
   },
@@ -152,11 +152,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 8,
     marginVertical: 0,
-    backgroundColor: '#141414',
-    borderColor: '#262626',
+    backgroundColor: TOKENS.colors.surface,
+    borderColor: TOKENS.colors.borderDefault,
   },
   tituloMes: {
-    color: '#FFFFFF',
+    color: TOKENS.colors.textPrimary,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.2,
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 3.5,
     fontSize: 11,
     fontWeight: '700',
-    color: '#8E8E93',
+    color: TOKENS.colors.textSecondary,
   },
   cuadriculaMes: {
     flexDirection: 'row',

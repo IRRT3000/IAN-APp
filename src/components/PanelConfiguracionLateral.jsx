@@ -419,8 +419,7 @@ export default function PanelConfiguracionLateral({
               {/* Cabecera del Panel */}
               <View style={styles.cabeceraDrawer}>
                 <View>
-                  <Text style={styles.etiquetaCategoria}>AJUSTES DEL SISTEMA</Text>
-                  <Text style={styles.tituloDrawer}>Configuración</Text>
+                  <Text style={styles.tituloDrawer} accessibilityRole="header">Configuración</Text>
                 </View>
                 <TouchableOpacity
                   accessibilityRole="button" accessibilityLabel="Cerrar configuración"
@@ -429,7 +428,7 @@ export default function PanelConfiguracionLateral({
                   onPress={cerrarDrawer}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Feather name="x" size={20} color="#FFFFFF" />
+                  <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
                 </TouchableOpacity>
               </View>
 
@@ -458,7 +457,7 @@ export default function PanelConfiguracionLateral({
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.etiquetaPasaporteDrawer}>
-                          PASAPORTE BIOMÉTRICO
+                          TU PERFIL
                         </Text>
                         <Text
                           style={styles.nombrePasaporteDrawer}
@@ -509,7 +508,7 @@ export default function PanelConfiguracionLateral({
                     </Text>
 
                     <TouchableOpacity
-                      accessibilityRole="button" accessibilityLabel="Recalibrar pasaporte biométrico"
+                      accessibilityRole="button" accessibilityLabel="Editar perfil"
                       style={styles.botonRecalibrarPasaporte}
                       activeOpacity={0.85}
                       onPress={handleRecalibrarPasaporte}
@@ -521,7 +520,7 @@ export default function PanelConfiguracionLateral({
                         style={{ marginRight: 8 }}
                       />
                       <Text style={styles.textoBotonRecalibrarPasaporte}>
-                        Re-calibrar Pasaporte Biométrico
+                        Editar perfil
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -594,7 +593,7 @@ export default function PanelConfiguracionLateral({
                         <Feather
                           name="lock"
                           size={13}
-                          color="#00E676"
+                          color={TOKENS.colors.accent}
                           style={{ marginRight: 6 }}
                         />
                         <Text style={styles.textoMascaraClave}>{mascaraClave}</Text>
@@ -731,10 +730,10 @@ export default function PanelConfiguracionLateral({
                             size={12}
                             color={
                               mensajeEstado.tipo === 'exito'
-                                ? '#00E676'
+                                ? TOKENS.colors.accent
                                 : mensajeEstado.tipo === 'error'
-                                ? '#FF5252'
-                                : '#8E8E93'
+                                ? TOKENS.colors.danger
+                                : TOKENS.colors.textSecondary
                             }
                           />
                         </View>
@@ -765,13 +764,13 @@ export default function PanelConfiguracionLateral({
                       disabled={validando}
                     >
                       {validando ? (
-                        <ActivityIndicator size="small" color="#0A0A0A" />
+                        <ActivityIndicator size="small" color={TOKENS.colors.textInverse} />
                       ) : (
                         <>
                           <Feather
                             name="check"
                             size={16}
-                            color="#0A0A0A"
+                            color={TOKENS.colors.textInverse}
                             style={{ marginRight: 8 }}
                           />
                           <Text style={styles.textoBotonGuardar}>
@@ -792,7 +791,7 @@ export default function PanelConfiguracionLateral({
                         <Feather
                           name="trash-2"
                           size={14}
-                          color="#FF5252"
+                          color={TOKENS.colors.danger}
                           style={{ marginRight: 8 }}
                         />
                         <Text style={styles.textoBotonEliminar}>Eliminar Clave</Text>
@@ -845,7 +844,7 @@ export default function PanelConfiguracionLateral({
                       <Feather
                         name="shield"
                         size={14}
-                        color="#00E676"
+                        color={TOKENS.colors.accent}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -919,7 +918,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#000000',
+    backgroundColor: TOKENS.colors.canvas,
     zIndex: 1000,
   },
   drawerContenedor: {
@@ -934,7 +933,7 @@ const styles = StyleSheet.create({
     zIndex: 1001,
     paddingHorizontal: 16,
     elevation: 24,
-    shadowColor: '#000000',
+    shadowColor: TOKENS.colors.canvas,
     shadowOffset: { width: -4, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 16,
@@ -947,19 +946,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
   },
-  etiquetaCategoria: {
-    fontSize: TOKENS.typography.labelCategory.fontSize,
-    fontWeight: TOKENS.typography.labelCategory.fontWeight,
-    letterSpacing: TOKENS.typography.labelCategory.letterSpacing,
-    color: TOKENS.colors.textSecondary,
-    textTransform: 'uppercase',
-  },
   tituloDrawer: {
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.3,
+    ...TOKENS.typography.title2,
     color: TOKENS.colors.textPrimary,
-    marginTop: 2,
   },
   botonCerrar: {
     width: 42,
@@ -1102,10 +1091,10 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   haloLedConectado: {
-    backgroundColor: 'rgba(0, 230, 118, 0.15)',
+    backgroundColor: TOKENS.colors.accentSubtle,
   },
   haloLedDesconectado: {
-    backgroundColor: 'rgba(255, 82, 82, 0.15)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   puntoConexion: {
     width: 8,
@@ -1113,10 +1102,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   puntoConectado: {
-    backgroundColor: '#00E676',
+    backgroundColor: TOKENS.colors.accent,
   },
   puntoDesconectado: {
-    backgroundColor: '#FF5252',
+    backgroundColor: TOKENS.colors.danger,
   },
   textoTituloEstado: {
     fontSize: 11,
@@ -1159,9 +1148,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   microBadgeKeystore: {
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    backgroundColor: TOKENS.colors.accentSubtle,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    borderColor: TOKENS.colors.accent,
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -1170,7 +1159,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.6,
-    color: '#00E676',
+    color: TOKENS.colors.accent,
   },
   descripcionEstado: {
     fontSize: 12,
@@ -1240,21 +1229,21 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   iconoMensajeCirculoExito: {
-    backgroundColor: 'rgba(0, 230, 118, 0.15)',
+    backgroundColor: TOKENS.colors.accentSubtle,
   },
   iconoMensajeCirculoError: {
-    backgroundColor: 'rgba(255, 82, 82, 0.15)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   iconoMensajeCirculoInfo: {
     backgroundColor: TOKENS.colors.surfaceInteractive,
   },
   mensajeExito: {
-    backgroundColor: 'rgba(0, 230, 118, 0.08)',
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    backgroundColor: TOKENS.colors.accentSubtle,
+    borderColor: TOKENS.colors.accent,
   },
   mensajeError: {
-    backgroundColor: 'rgba(255, 82, 82, 0.08)',
-    borderColor: 'rgba(255, 82, 82, 0.3)',
+    backgroundColor: TOKENS.colors.dangerBg,
+    borderColor: TOKENS.colors.danger,
   },
   mensajeInfo: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -1266,10 +1255,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   textoMensajeExito: {
-    color: '#00E676',
+    color: TOKENS.colors.accent,
   },
   textoMensajeError: {
-    color: '#FF5252',
+    color: TOKENS.colors.danger,
   },
   textoMensajeInfo: {
     color: TOKENS.colors.textSecondary,
@@ -1287,7 +1276,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   textoBotonGuardar: {
-    color: '#0A0A0A',
+    color: TOKENS.colors.textInverse,
     fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.2,
@@ -1295,16 +1284,16 @@ const styles = StyleSheet.create({
   botonEliminar: {
     flexDirection: 'row',
     height: 48,
-    backgroundColor: 'rgba(255, 82, 82, 0.06)',
+    backgroundColor: TOKENS.colors.dangerBg,
     borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 82, 82, 0.25)',
+    borderColor: TOKENS.colors.danger,
   },
   textoBotonEliminar: {
-    color: '#FF5252',
+    color: TOKENS.colors.danger,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.2,
@@ -1381,9 +1370,9 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(0, 230, 118, 0.1)',
+    backgroundColor: TOKENS.colors.accentSubtle,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.25)',
+    borderColor: TOKENS.colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -1402,18 +1391,18 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
   },
   badgeHardware: {
-    backgroundColor: 'rgba(0, 230, 118, 0.1)',
+    backgroundColor: TOKENS.colors.accentSubtle,
     borderRadius: 3,
     paddingHorizontal: 5,
     paddingVertical: 1,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.25)',
+    borderColor: TOKENS.colors.accent,
   },
   textoBadgeHardware: {
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
-    color: '#00E676',
+    color: TOKENS.colors.accent,
   },
   textoPrivacidad: {
     fontSize: 11,

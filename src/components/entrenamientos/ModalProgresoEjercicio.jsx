@@ -216,7 +216,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     padding: TOKENS.spacing.md,
   },

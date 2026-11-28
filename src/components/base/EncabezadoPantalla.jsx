@@ -12,10 +12,24 @@ import { useSafeInsets } from '../../utils/useSafeInsets';
 
 const C = TOKENS.colors;
 
-export default function EncabezadoPantalla({ titulo, subtitulo, accion, grande = false, sinInsetSuperior = false, style }) {
+/**
+ * `volver` ({ etiqueta, onPress }) pone un botón de volver a la izquierda del título (pantallas internas).
+ */
+export default function EncabezadoPantalla({ titulo, subtitulo, accion, volver, grande = false, sinInsetSuperior = false, style }) {
   const insets = useSafeInsets();
   return (
     <View style={[styles.contenedor, { paddingTop: (sinInsetSuperior ? 0 : insets.top) + 12 }, style]}>
+      {volver ? (
+        <Pulsable
+          accessibilityRole="button"
+          accessibilityLabel={volver.etiqueta}
+          onPress={volver.onPress}
+          contenedorStyle={styles.volverContenedor}
+          style={({ pressed }) => [styles.accion, pressed && styles.accionPulsada]}
+        >
+          <Feather name="arrow-left" size={20} color={C.textPrimary} />
+        </Pulsable>
+      ) : null}
       <View style={styles.columna}>
         <Text
           accessibilityRole="header"
@@ -51,6 +65,7 @@ const styles = StyleSheet.create({
   titulo: { color: C.textPrimary },
   subtitulo: { ...TOKENS.typography.callout, color: C.textSecondary, marginTop: 4 },
   accionContenedor: { marginLeft: TOKENS.spacing.ms },
+  volverContenedor: { marginRight: TOKENS.spacing.ms, alignSelf: 'center' },
   accion: {
     width: TOKENS.touchTarget.iconButtonSize,
     height: TOKENS.touchTarget.iconButtonSize,

@@ -389,7 +389,7 @@ export default function ModalAnalisisComida({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     padding: TOKENS.spacing.md,
   },
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 10,
     right: 10,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: TOKENS.colors.scrim,
     borderColor: TOKENS.colors.borderStrong,
     borderWidth: 1,
     paddingHorizontal: 12,

@@ -208,7 +208,7 @@ export const estilosParte2 = {
     borderRadius: TOKENS.radii.pill,
     backgroundColor: TOKENS.colors.dangerBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 69, 58, 0.4)',
+    borderColor: TOKENS.colors.danger,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
@@ -254,7 +254,7 @@ export const estilosParte2 = {
 
   fondoModal: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 16,

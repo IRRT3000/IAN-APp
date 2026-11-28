@@ -319,6 +319,7 @@ function AppPrincipal() {
           onAlternarDescanso={manejarAlternarDescanso}
           onIrAFitnessTracker={() => setVistaActiva('tracker')}
           onIrANutricion={() => setVistaActiva('nutricion')}
+          onVolver={() => setVistaActiva('bienvenida')}
         />
       );
     }

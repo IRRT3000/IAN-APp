@@ -56,7 +56,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 [
                   {
-                    "backgroundColor": "rgba(255,255,255,0.02)",
+                    "backgroundColor": "transparent",
                     "borderColor": "#3A3A3A",
                     "borderRadius": 9999,
                     "borderWidth": 1,
@@ -1322,7 +1322,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontWeight": "500",
                               },
                               {
-                                "color": "#2C2C2C",
+                                "color": "#000000",
                                 "fontWeight": "600",
                               },
                             ]
@@ -6564,7 +6564,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                     "letterSpacing": 1,
                                   },
                                   {
-                                    "color": "#444444",
+                                    "color": "#000000",
                                   },
                                 ]
                               }
@@ -6642,7 +6642,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "lineHeight": 18,
                             },
                             {
-                              "color": "#222222",
+                              "color": "#000000",
                               "fontWeight": "500",
                             },
                           ]
@@ -8716,7 +8716,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                                 "fontWeight": "500",
                               },
                               {
-                                "color": "#2C2C2C",
+                                "color": "#000000",
                                 "fontWeight": "600",
                               },
                             ]

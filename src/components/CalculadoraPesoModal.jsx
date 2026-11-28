@@ -238,7 +238,7 @@ export default function CalculadoraPesoModal({
 const styles = StyleSheet.create({
   backdropOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'flex-start',
     paddingHorizontal: 16,
   },
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 18,
     elevation: 24,
-    shadowColor: '#000000',
+    shadowColor: TOKENS.colors.canvas,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
     shadowRadius: 20,

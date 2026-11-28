@@ -398,7 +398,7 @@ export const estilosParte2 = {
   },
 
   objectiveTagTextActive: {
-    color: '#444444',
+    color: TOKENS.colors.textInverse,
   },
 
   objectiveTitleText: {
@@ -433,7 +433,7 @@ export const estilosParte2 = {
   },
 
   objectiveSubTextActive: {
-    color: '#222222',
+    color: TOKENS.colors.textInverse,
     fontWeight: '500',
   },
 

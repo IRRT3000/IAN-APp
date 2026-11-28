@@ -89,7 +89,7 @@ export default function DaySummaryModal({
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   accessibilityLabel="Cerrar resumen del día"
                 >
-                  <Feather name="x" size={18} color="#FFFFFF" />
+                  <Feather name="x" size={18} color={TOKENS.colors.textPrimary} />
                 </TouchableOpacity>
               </View>
 
@@ -121,7 +121,7 @@ export default function DaySummaryModal({
                 {/* 1. Nutrición */}
                 <View style={styles.filaHabito}>
                   <View style={styles.iconoHabitoContenedor}>
-                    <Feather name="pie-chart" size={16} color="#FFFFFF" />
+                    <Feather name="pie-chart" size={16} color={TOKENS.colors.textPrimary} />
                   </View>
                   <View style={styles.infoHabito}>
                     <Text style={styles.tituloHabito}>Nutrición</Text>
@@ -147,7 +147,7 @@ export default function DaySummaryModal({
                     <Feather
                       name={hasWorkout ? 'activity' : isRestDay ? 'moon' : 'clock'}
                       size={16}
-                      color="#FFFFFF"
+                      color={TOKENS.colors.textPrimary}
                     />
                   </View>
                   <View style={styles.infoHabito}>
@@ -179,7 +179,7 @@ export default function DaySummaryModal({
                 {/* 3. Fotos de Progreso (Insignia) */}
                 <View style={[styles.filaHabito, { borderBottomWidth: 0 }]}>
                   <View style={styles.iconoHabitoContenedor}>
-                    <Feather name="camera" size={16} color="#FFFFFF" />
+                    <Feather name="camera" size={16} color={TOKENS.colors.textPrimary} />
                   </View>
                   <View style={styles.infoHabito}>
                     <Text style={styles.tituloHabito}>Fotos de Progreso</Text>
@@ -191,7 +191,7 @@ export default function DaySummaryModal({
                   </View>
                   {hasPhoto ? (
                     <View style={styles.badgeInsignia}>
-                      <Feather name="award" size={10} color="#0A0A0A" style={{ marginRight: 3 }} />
+                      <Feather name="award" size={10} color={TOKENS.colors.textInverse} style={{ marginRight: 3 }} />
                       <Text style={styles.textoInsignia}>INSIGNIA</Text>
                     </View>
                   ) : (
@@ -219,7 +219,7 @@ export default function DaySummaryModal({
                     <Feather
                       name="moon"
                       size={14}
-                      color={isRestDay ? '#FFFFFF' : '#8E8E93'}
+                      color={isRestDay ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary}
                       style={{ marginRight: 6 }}
                     />
                     <Text
@@ -242,7 +242,7 @@ export default function DaySummaryModal({
                         if (typeof onIrAEntrenos === 'function') onIrAEntrenos();
                       }}
                     >
-                      <Feather name="activity" size={14} color="#0A0A0A" style={{ marginRight: 4 }} />
+                      <Feather name="activity" size={14} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
                       <Text style={styles.textoBotonPrimario}>Entrenar</Text>
                     </TouchableOpacity>
 
@@ -255,7 +255,7 @@ export default function DaySummaryModal({
                         if (typeof onIrANutricion === 'function') onIrANutricion();
                       }}
                     >
-                      <Feather name="pie-chart" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                      <Feather name="pie-chart" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 4 }} />
                       <Text style={styles.textoBotonSecundario}>Comida</Text>
                     </TouchableOpacity>
                   </View>
@@ -287,7 +287,7 @@ export default function DaySummaryModal({
 const styles = StyleSheet.create({
   fondoOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -417,13 +417,13 @@ const styles = StyleSheet.create({
   badgeInsignia: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.accentWhite,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: TOKENS.radii.xs,
   },
   textoInsignia: {
-    color: '#0A0A0A',
+    color: TOKENS.colors.textInverse,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -445,8 +445,8 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
   },
   botonDescansoActivo: {
-    backgroundColor: '#262626',
-    borderColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderColor: TOKENS.colors.accentWhite,
   },
   textoBotonAccion: {
     fontSize: 12,
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   textoDescansoActivo: {
-    color: '#FFFFFF',
+    color: TOKENS.colors.textPrimary,
   },
   filaBotonesAccesos: {
     flexDirection: 'row',
@@ -475,11 +475,11 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
   },
   botonPrimario: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.accentWhite,
+    borderColor: TOKENS.colors.accentWhite,
   },
   textoBotonPrimario: {
-    color: '#0A0A0A',
+    color: TOKENS.colors.textInverse,
     fontSize: 13,
     fontWeight: '800',
   },

@@ -40,7 +40,7 @@ export const estilosParte1 = {
     borderRadius: 9999,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,
-    backgroundColor: 'rgba(255,255,255,0.02)',
+    backgroundColor: 'transparent', // Spec 044: antes rgba(255,255,255,0.02), prácticamente invisible
   },
 
   heroRingMiddle: {
@@ -389,7 +389,7 @@ export const estilosParte1 = {
   },
 
   sexCardMetaActive: {
-    color: '#2C2C2C',
+    color: TOKENS.colors.textInverse,
     fontWeight: '600',
   },
 
