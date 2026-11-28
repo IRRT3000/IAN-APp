@@ -13,13 +13,27 @@ import { etiquetaFecha } from '../../utils/etiquetasFecha';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
+import { etiquetaPerfil, textoEdadCorto, textoEntrenoCorto, textoPesoCorto } from '../../utils/textosPerfil';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
   const objetivoActivo = perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo;
   const n = registrosDelDia.length;
   const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
+  const hayPesoRegistrado = Number(listaRegistros?.[0]?.pesoKg) > 0;
+  const celdasPerfil = [
+    { clave: 'edad', etiqueta: 'Edad', dato: textoEdadCorto(edadInfo.anios), pie: `Nac. ${edadInfo.fechaNacimiento}`, pieLeido: `fecha de nacimiento ${edadInfo.fechaNacimiento}` },
+    { clave: 'entreno', etiqueta: 'Entrenando', dato: textoEntrenoCorto(tiempoEntrenoInfo), pie: `Desde ${tiempoEntrenoInfo.fechaInicio}`, pieLeido: `desde el ${tiempoEntrenoInfo.fechaInicio}` },
+    { clave: 'estatura', etiqueta: 'Estatura', dato: { valor: String(alturaCmPerfil), unidad: 'cm' }, pie: sexoPerfil, pieLeido: sexoPerfil },
+    {
+      clave: 'peso',
+      etiqueta: 'Peso',
+      dato: { valor: textoPesoCorto(ultimoPesoConocido), unidad: 'kg' },
+      pie: hayPesoRegistrado ? 'Último registro' : 'Del perfil',
+      pieLeido: hayPesoRegistrado ? 'último registro' : 'del perfil',
+    },
+  ];
   const renderCabeceraLista = () => (
             <View>
               {/* Selector Semanal Superior (Spec 007; tira v2 en la Spec 038) */}
@@ -41,30 +55,27 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               <EntradaSuave clave="fisico-perfil" indice={0} style={styles.bloqueV2}>
                 <Tarjeta>
                   <EncabezadoSeccion etiqueta="Tu perfil" style={styles.encabezadoEnTarjetaV2} />
+                  {/* Spec 068: rejilla 2×2 con valores cortos; el pie se lee dentro de la etiqueta de la celda. */}
                   <FilaMetricas
                     conDivisores={false}
-                    items={[
-                      {
-                        clave: 'edad',
-                        etiqueta: 'Edad',
-                        valor: edadInfo.texto,
-                        pie: <Text style={styles.subvalorBio}>{`Nac: ${edadInfo.fechaNacimiento}`}</Text>,
-                      },
-                      {
-                        clave: 'entreno',
-                        etiqueta: 'Entrenando',
-                        valor: tiempoEntrenoInfo.texto,
-                        pie: <Text style={styles.subvalorBio}>{`Desde ${tiempoEntrenoInfo.fechaInicio}`}</Text>,
-                      },
-                      {
-                        clave: 'cuerpo',
-                        etiqueta: 'Cuerpo',
-                        valor: `${alturaCmPerfil} cm · ${ultimoPesoConocido.toFixed(1).replace('.', ',')} kg`,
-                        pie: (
-                          <Text style={styles.subvalorBio}>{`${sexoPerfil} (${alturaMetrosPerfil.toFixed(2).replace('.', ',')} m)`}</Text>
-                        ),
-                      },
-                    ]}
+                    columnas={2}
+                    items={celdasPerfil.map((celda) => ({
+                      clave: celda.clave,
+                      etiqueta: celda.etiqueta,
+                      valor: celda.dato.valor,
+                      unidad: celda.dato.unidad,
+                      etiquetaAccesible: etiquetaPerfil(celda.etiqueta, celda.dato, celda.pieLeido),
+                      pie: (
+                        <Text
+                          style={styles.subvalorBio}
+                          numberOfLines={2}
+                          accessibilityElementsHidden
+                          importantForAccessibility="no-hide-descendants"
+                        >
+                          {celda.pie}
+                        </Text>
+                      ),
+                    }))}
                     tamano="M"
                     style={styles.filaPerfilV2}
                   />

@@ -35,8 +35,8 @@ export const estilosParte1 = {
 
   subvalorBio: {
     ...TOKENS.typography.caption,
-    color: TOKENS.colors.textMuted,
-    marginTop: 2,
+    color: TOKENS.colors.textSecondary,
+    marginTop: TOKENS.spacing.xs,
   },
 
   etiquetaObjetivo: {

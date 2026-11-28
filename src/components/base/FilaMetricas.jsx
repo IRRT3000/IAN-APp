@@ -1,14 +1,29 @@
 /**
  * Fila de 2–3 métricas con divisores (Spec 038, diseno.md §3).
  * Con letra grande (fontScale > 1.2) envuelve a dos columnas y quita los divisores.
+ * `columnas={2}` (Spec 068): rejilla fija de 2 columnas sin divisores; solo pasa a una columna
+ * si la letra es mayor que 1,3 y la ventana mide menos de 340 dp. En ese modo no aplica la regla anterior.
  */
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Metrica from './Metrica';
 import { TOKENS } from '../../theme/tokens';
 
-export default function FilaMetricas({ items = [], conDivisores = true, tamano = 'M', style }) {
-  const { fontScale } = useWindowDimensions();
+export default function FilaMetricas({ items = [], conDivisores = true, tamano = 'M', columnas, style }) {
+  const { fontScale, width } = useWindowDimensions();
+  if (columnas === 2) {
+    const unaColumna = fontScale > 1.3 && width < 340;
+    return (
+      <View style={[styles.rejilla, style]}>
+        {items.map((item) => (
+          <View key={item.clave ?? item.etiqueta} style={unaColumna ? styles.celdaCompleta : styles.celdaRejilla}>
+            <Metrica tamano={tamano} {...item} />
+            {item.pie ?? null}
+          </View>
+        ))}
+      </View>
+    );
+  }
   const compacta = fontScale > 1.2;
   return (
     <View style={[styles.fila, compacta && styles.filaEnvuelta, style]}>
@@ -30,5 +45,13 @@ const styles = StyleSheet.create({
   filaEnvuelta: { flexWrap: 'wrap', rowGap: TOKENS.spacing.md },
   celda: { flex: 1, minWidth: 0 },
   celdaMitad: { flexBasis: '45%', flexGrow: 1 },
+  rejilla: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: TOKENS.layout.cardGap,
+    rowGap: TOKENS.spacing.md,
+  },
+  celdaRejilla: { flexBasis: '47%', flexGrow: 1, minWidth: 0 },
+  celdaCompleta: { flexBasis: '100%', minWidth: 0 },
   divisor: { width: TOKENS.borders.width, alignSelf: 'stretch', backgroundColor: TOKENS.colors.borderSubtle },
 });

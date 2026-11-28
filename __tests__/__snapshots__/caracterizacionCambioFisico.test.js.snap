@@ -113,65 +113,105 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               }
             />
             <FilaMetricas
+              columnas={2}
               conDivisores={false}
               items={
                 [
                   {
                     "clave": "edad",
                     "etiqueta": "Edad",
+                    "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Nac: 10/05/1996
+                      Nac. 10/05/1996
                     </Text>,
-                    "valor": "30 años",
+                    "unidad": "años",
+                    "valor": "30",
                   },
                   {
                     "clave": "entreno",
                     "etiqueta": "Entrenando",
+                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
                       Desde 01/02/2024
                     </Text>,
-                    "valor": "2 años y 9 meses y 22 días",
+                    "unidad": "años",
+                    "valor": "2",
                   },
                   {
-                    "clave": "cuerpo",
-                    "etiqueta": "Cuerpo",
+                    "clave": "estatura",
+                    "etiqueta": "Estatura",
+                    "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Hombre (1,78 m)
+                      Hombre
                     </Text>,
-                    "valor": "178 cm · 79,2 kg",
+                    "unidad": "cm",
+                    "valor": "178",
+                  },
+                  {
+                    "clave": "peso",
+                    "etiqueta": "Peso",
+                    "etiquetaAccesible": "Peso: 79,2 kilogramos, último registro",
+                    "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
+                      style={
+                        {
+                          "color": "#AEAEB2",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1,
+                          "lineHeight": 16,
+                          "marginTop": 4,
+                        }
+                      }
+                    >
+                      Último registro
+                    </Text>,
+                    "unidad": "kg",
+                    "valor": "79,2",
                   },
                 ]
               }
@@ -1374,10 +1414,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 style={
                   [
                     {
+                      "columnGap": 12,
                       "flexDirection": "row",
-                      "gap": 12,
-                    },
-                    {
                       "flexWrap": "wrap",
                       "rowGap": 16,
                     },
@@ -1389,20 +1427,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               >
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Edad: 30 años"
+                    accessibilityLabel="Edad: 30 años, fecha de nacimiento 10/05/1996"
                     accessible={true}
                     style={
                       [
@@ -1459,42 +1492,55 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        30 años
+                        30
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Nac: 10/05/1996
+                    Nac. 10/05/1996
                   </Text>
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años y 9 meses y 22 días"
+                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -1551,20 +1597,38 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        2 años y 9 meses y 22 días
+                        2
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
@@ -1573,20 +1637,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Cuerpo: 178 cm · 79,2 kg"
+                    accessibilityLabel="Estatura: 178 centímetros, Hombre"
                     accessible={true}
                     style={
                       [
@@ -1610,7 +1669,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         }
                       }
                     >
-                      Cuerpo
+                      Estatura
                     </Text>
                     <View
                       style={
@@ -1643,24 +1702,147 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        178 cm · 79,2 kg
+                        178
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        cm
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Hombre (1,78 m)
+                    Hombre
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
+                  }
+                >
+                  <View
+                    accessibilityLabel="Peso: 79,2 kilogramos, último registro"
+                    accessible={true}
+                    style={
+                      [
+                        false,
+                        undefined,
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      numberOfLines={1}
+                      style={
+                        {
+                          "color": "#898989",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.8,
+                          "lineHeight": 16,
+                          "marginBottom": 2,
+                          "textTransform": "uppercase",
+                        }
+                      }
+                    >
+                      Peso
+                    </Text>
+                    <View
+                      style={
+                        [
+                          {
+                            "alignItems": "baseline",
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                          },
+                          false,
+                        ]
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          [
+                            {
+                              "fontSize": 22,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3,
+                              "lineHeight": 28,
+                            },
+                            {
+                              "color": "#FFFFFF",
+                            },
+                          ]
+                        }
+                      >
+                        79,2
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        kg
+                      </Text>
+                    </View>
+                  </View>
+                  <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
+                    maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
+                    style={
+                      {
+                        "color": "#AEAEB2",
+                        "fontSize": 12,
+                        "fontWeight": "500",
+                        "letterSpacing": 0.1,
+                        "lineHeight": 16,
+                        "marginTop": 4,
+                      }
+                    }
+                  >
+                    Último registro
                   </Text>
                 </View>
               </View>
@@ -4122,65 +4304,105 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               }
             />
             <FilaMetricas
+              columnas={2}
               conDivisores={false}
               items={
                 [
                   {
                     "clave": "edad",
                     "etiqueta": "Edad",
+                    "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Nac: 10/05/1996
+                      Nac. 10/05/1996
                     </Text>,
-                    "valor": "30 años",
+                    "unidad": "años",
+                    "valor": "30",
                   },
                   {
                     "clave": "entreno",
                     "etiqueta": "Entrenando",
+                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
                       Desde 01/02/2024
                     </Text>,
-                    "valor": "2 años y 9 meses y 22 días",
+                    "unidad": "años",
+                    "valor": "2",
                   },
                   {
-                    "clave": "cuerpo",
-                    "etiqueta": "Cuerpo",
+                    "clave": "estatura",
+                    "etiqueta": "Estatura",
+                    "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Hombre (1,78 m)
+                      Hombre
                     </Text>,
-                    "valor": "178 cm · 79,2 kg",
+                    "unidad": "cm",
+                    "valor": "178",
+                  },
+                  {
+                    "clave": "peso",
+                    "etiqueta": "Peso",
+                    "etiquetaAccesible": "Peso: 79,2 kilogramos, último registro",
+                    "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
+                      style={
+                        {
+                          "color": "#AEAEB2",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1,
+                          "lineHeight": 16,
+                          "marginTop": 4,
+                        }
+                      }
+                    >
+                      Último registro
+                    </Text>,
+                    "unidad": "kg",
+                    "valor": "79,2",
                   },
                 ]
               }
@@ -5373,10 +5595,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 style={
                   [
                     {
+                      "columnGap": 12,
                       "flexDirection": "row",
-                      "gap": 12,
-                    },
-                    {
                       "flexWrap": "wrap",
                       "rowGap": 16,
                     },
@@ -5388,20 +5608,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               >
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Edad: 30 años"
+                    accessibilityLabel="Edad: 30 años, fecha de nacimiento 10/05/1996"
                     accessible={true}
                     style={
                       [
@@ -5458,42 +5673,55 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        30 años
+                        30
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Nac: 10/05/1996
+                    Nac. 10/05/1996
                   </Text>
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años y 9 meses y 22 días"
+                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -5550,20 +5778,38 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        2 años y 9 meses y 22 días
+                        2
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
@@ -5572,20 +5818,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Cuerpo: 178 cm · 79,2 kg"
+                    accessibilityLabel="Estatura: 178 centímetros, Hombre"
                     accessible={true}
                     style={
                       [
@@ -5609,7 +5850,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         }
                       }
                     >
-                      Cuerpo
+                      Estatura
                     </Text>
                     <View
                       style={
@@ -5642,24 +5883,147 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        178 cm · 79,2 kg
+                        178
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        cm
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Hombre (1,78 m)
+                    Hombre
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
+                  }
+                >
+                  <View
+                    accessibilityLabel="Peso: 79,2 kilogramos, último registro"
+                    accessible={true}
+                    style={
+                      [
+                        false,
+                        undefined,
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      numberOfLines={1}
+                      style={
+                        {
+                          "color": "#898989",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.8,
+                          "lineHeight": 16,
+                          "marginBottom": 2,
+                          "textTransform": "uppercase",
+                        }
+                      }
+                    >
+                      Peso
+                    </Text>
+                    <View
+                      style={
+                        [
+                          {
+                            "alignItems": "baseline",
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                          },
+                          false,
+                        ]
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          [
+                            {
+                              "fontSize": 22,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3,
+                              "lineHeight": 28,
+                            },
+                            {
+                              "color": "#FFFFFF",
+                            },
+                          ]
+                        }
+                      >
+                        79,2
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        kg
+                      </Text>
+                    </View>
+                  </View>
+                  <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
+                    maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
+                    style={
+                      {
+                        "color": "#AEAEB2",
+                        "fontSize": 12,
+                        "fontWeight": "500",
+                        "letterSpacing": 0.1,
+                        "lineHeight": 16,
+                        "marginTop": 4,
+                      }
+                    }
+                  >
+                    Último registro
                   </Text>
                 </View>
               </View>
@@ -6628,65 +6992,105 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               }
             />
             <FilaMetricas
+              columnas={2}
               conDivisores={false}
               items={
                 [
                   {
                     "clave": "edad",
                     "etiqueta": "Edad",
+                    "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Nac: 10/05/1996
+                      Nac. 10/05/1996
                     </Text>,
-                    "valor": "30 años",
+                    "unidad": "años",
+                    "valor": "30",
                   },
                   {
                     "clave": "entreno",
                     "etiqueta": "Entrenando",
+                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
                       Desde 01/02/2024
                     </Text>,
-                    "valor": "2 años y 9 meses y 22 días",
+                    "unidad": "años",
+                    "valor": "2",
                   },
                   {
-                    "clave": "cuerpo",
-                    "etiqueta": "Cuerpo",
+                    "clave": "estatura",
+                    "etiqueta": "Estatura",
+                    "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Hombre (1,78 m)
+                      Hombre
                     </Text>,
-                    "valor": "178 cm · 80,0 kg",
+                    "unidad": "cm",
+                    "valor": "178",
+                  },
+                  {
+                    "clave": "peso",
+                    "etiqueta": "Peso",
+                    "etiquetaAccesible": "Peso: 80 kilogramos, del perfil",
+                    "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
+                      style={
+                        {
+                          "color": "#AEAEB2",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1,
+                          "lineHeight": 16,
+                          "marginTop": 4,
+                        }
+                      }
+                    >
+                      Del perfil
+                    </Text>,
+                    "unidad": "kg",
+                    "valor": "80",
                   },
                 ]
               }
@@ -7992,10 +8396,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 style={
                   [
                     {
+                      "columnGap": 12,
                       "flexDirection": "row",
-                      "gap": 12,
-                    },
-                    {
                       "flexWrap": "wrap",
                       "rowGap": 16,
                     },
@@ -8007,20 +8409,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               >
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Edad: 30 años"
+                    accessibilityLabel="Edad: 30 años, fecha de nacimiento 10/05/1996"
                     accessible={true}
                     style={
                       [
@@ -8077,42 +8474,55 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        30 años
+                        30
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Nac: 10/05/1996
+                    Nac. 10/05/1996
                   </Text>
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años y 9 meses y 22 días"
+                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -8169,20 +8579,38 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        2 años y 9 meses y 22 días
+                        2
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
@@ -8191,20 +8619,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Cuerpo: 178 cm · 80,0 kg"
+                    accessibilityLabel="Estatura: 178 centímetros, Hombre"
                     accessible={true}
                     style={
                       [
@@ -8228,7 +8651,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         }
                       }
                     >
-                      Cuerpo
+                      Estatura
                     </Text>
                     <View
                       style={
@@ -8261,24 +8684,147 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        178 cm · 80,0 kg
+                        178
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        cm
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Hombre (1,78 m)
+                    Hombre
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
+                  }
+                >
+                  <View
+                    accessibilityLabel="Peso: 80 kilogramos, del perfil"
+                    accessible={true}
+                    style={
+                      [
+                        false,
+                        undefined,
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      numberOfLines={1}
+                      style={
+                        {
+                          "color": "#898989",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.8,
+                          "lineHeight": 16,
+                          "marginBottom": 2,
+                          "textTransform": "uppercase",
+                        }
+                      }
+                    >
+                      Peso
+                    </Text>
+                    <View
+                      style={
+                        [
+                          {
+                            "alignItems": "baseline",
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                          },
+                          false,
+                        ]
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          [
+                            {
+                              "fontSize": 22,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3,
+                              "lineHeight": 28,
+                            },
+                            {
+                              "color": "#FFFFFF",
+                            },
+                          ]
+                        }
+                      >
+                        80
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        kg
+                      </Text>
+                    </View>
+                  </View>
+                  <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
+                    maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
+                    style={
+                      {
+                        "color": "#AEAEB2",
+                        "fontSize": 12,
+                        "fontWeight": "500",
+                        "letterSpacing": 0.1,
+                        "lineHeight": 16,
+                        "marginTop": 4,
+                      }
+                    }
+                  >
+                    Del perfil
                   </Text>
                 </View>
               </View>
@@ -11590,65 +12136,105 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               }
             />
             <FilaMetricas
+              columnas={2}
               conDivisores={false}
               items={
                 [
                   {
                     "clave": "edad",
                     "etiqueta": "Edad",
+                    "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Nac: 10/05/1996
+                      Nac. 10/05/1996
                     </Text>,
-                    "valor": "30 años",
+                    "unidad": "años",
+                    "valor": "30",
                   },
                   {
                     "clave": "entreno",
                     "etiqueta": "Entrenando",
+                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
                       Desde 01/02/2024
                     </Text>,
-                    "valor": "2 años y 9 meses y 22 días",
+                    "unidad": "años",
+                    "valor": "2",
                   },
                   {
-                    "clave": "cuerpo",
-                    "etiqueta": "Cuerpo",
+                    "clave": "estatura",
+                    "etiqueta": "Estatura",
+                    "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
                     "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
                       style={
                         {
-                          "color": "#898989",
+                          "color": "#AEAEB2",
                           "fontSize": 12,
                           "fontWeight": "500",
                           "letterSpacing": 0.1,
                           "lineHeight": 16,
-                          "marginTop": 2,
+                          "marginTop": 4,
                         }
                       }
                     >
-                      Hombre (1,78 m)
+                      Hombre
                     </Text>,
-                    "valor": "178 cm · 80,0 kg",
+                    "unidad": "cm",
+                    "valor": "178",
+                  },
+                  {
+                    "clave": "peso",
+                    "etiqueta": "Peso",
+                    "etiquetaAccesible": "Peso: 80 kilogramos, del perfil",
+                    "pie": <Text
+                      accessibilityElementsHidden={true}
+                      importantForAccessibility="no-hide-descendants"
+                      numberOfLines={2}
+                      style={
+                        {
+                          "color": "#AEAEB2",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "letterSpacing": 0.1,
+                          "lineHeight": 16,
+                          "marginTop": 4,
+                        }
+                      }
+                    >
+                      Del perfil
+                    </Text>,
+                    "unidad": "kg",
+                    "valor": "80",
                   },
                 ]
               }
@@ -12767,10 +13353,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 style={
                   [
                     {
+                      "columnGap": 12,
                       "flexDirection": "row",
-                      "gap": 12,
-                    },
-                    {
                       "flexWrap": "wrap",
                       "rowGap": 16,
                     },
@@ -12782,20 +13366,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               >
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Edad: 30 años"
+                    accessibilityLabel="Edad: 30 años, fecha de nacimiento 10/05/1996"
                     accessible={true}
                     style={
                       [
@@ -12852,42 +13431,55 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        30 años
+                        30
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Nac: 10/05/1996
+                    Nac. 10/05/1996
                   </Text>
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años y 9 meses y 22 días"
+                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -12944,20 +13536,38 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        2 años y 9 meses y 22 días
+                        2
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        años
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
@@ -12966,20 +13576,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 </View>
                 <View
                   style={
-                    [
-                      {
-                        "flex": 1,
-                        "minWidth": 0,
-                      },
-                      {
-                        "flexBasis": "45%",
-                        "flexGrow": 1,
-                      },
-                    ]
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
                   }
                 >
                   <View
-                    accessibilityLabel="Cuerpo: 178 cm · 80,0 kg"
+                    accessibilityLabel="Estatura: 178 centímetros, Hombre"
                     accessible={true}
                     style={
                       [
@@ -13003,7 +13608,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         }
                       }
                     >
-                      Cuerpo
+                      Estatura
                     </Text>
                     <View
                       style={
@@ -13036,24 +13641,147 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        178 cm · 80,0 kg
+                        178
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        cm
                       </Text>
                     </View>
                   </View>
                   <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
-                        "color": "#898989",
+                        "color": "#AEAEB2",
                         "fontSize": 12,
                         "fontWeight": "500",
                         "letterSpacing": 0.1,
                         "lineHeight": 16,
-                        "marginTop": 2,
+                        "marginTop": 4,
                       }
                     }
                   >
-                    Hombre (1,78 m)
+                    Hombre
+                  </Text>
+                </View>
+                <View
+                  style={
+                    {
+                      "flexBasis": "47%",
+                      "flexGrow": 1,
+                      "minWidth": 0,
+                    }
+                  }
+                >
+                  <View
+                    accessibilityLabel="Peso: 80 kilogramos, del perfil"
+                    accessible={true}
+                    style={
+                      [
+                        false,
+                        undefined,
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      numberOfLines={1}
+                      style={
+                        {
+                          "color": "#898989",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.8,
+                          "lineHeight": 16,
+                          "marginBottom": 2,
+                          "textTransform": "uppercase",
+                        }
+                      }
+                    >
+                      Peso
+                    </Text>
+                    <View
+                      style={
+                        [
+                          {
+                            "alignItems": "baseline",
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                          },
+                          false,
+                        ]
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          [
+                            {
+                              "fontSize": 22,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "700",
+                              "letterSpacing": -0.3,
+                              "lineHeight": 28,
+                            },
+                            {
+                              "color": "#FFFFFF",
+                            },
+                          ]
+                        }
+                      >
+                        80
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#AEAEB2",
+                            "fontSize": 14,
+                            "fontWeight": "500",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                            "marginLeft": 4,
+                          }
+                        }
+                      >
+                        kg
+                      </Text>
+                    </View>
+                  </View>
+                  <Text
+                    accessibilityElementsHidden={true}
+                    importantForAccessibility="no-hide-descendants"
+                    maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
+                    style={
+                      {
+                        "color": "#AEAEB2",
+                        "fontSize": 12,
+                        "fontWeight": "500",
+                        "letterSpacing": 0.1,
+                        "lineHeight": 16,
+                        "marginTop": 4,
+                      }
+                    }
+                  >
+                    Del perfil
                   </Text>
                 </View>
               </View>
