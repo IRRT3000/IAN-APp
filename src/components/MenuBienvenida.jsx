@@ -12,6 +12,8 @@ import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
+import BotonRegistrar, { TAMANO_BOTON_REGISTRAR } from './inicio/BotonRegistrar';
+import HojaRegistro from './inicio/HojaRegistro';
 import { siguienteAccion } from '../utils/siguienteAccion';
 
 const MESES = [
@@ -42,6 +44,7 @@ export default function MenuBienvenida({
   onIrAFitnessTracker,
   onIrANutricion,
   onIrAEstudio,
+  onRegistrar,
   onIrAHeatmap,
   onAbrirConfiguracion,
   onAbrirEdicionPerfil,
@@ -56,6 +59,7 @@ export default function MenuBienvenida({
   const anioActual = Number.isInteger(anioHoy) ? anioHoy : new Date().getFullYear();
   const mesActualIndex = Number.isInteger(mesHoy) && mesHoy >= 1 && mesHoy <= 12 ? mesHoy - 1 : new Date().getMonth();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
+  const [hojaRegistroVisible, setHojaRegistroVisible] = useState(false);
 
   const nombreLimpio = String(perfilUsuario?.nombre || '').trim();
   const titulo = nombreLimpio ? `Hola, ${nombreLimpio}` : 'Inicio';
@@ -134,8 +138,11 @@ export default function MenuBienvenida({
     new Date().getHours()
   );
 
+  const puedeRegistrar = typeof onRegistrar === 'function';
+
   return (
-    <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+    <View style={styles.raiz}>
+    <ScrollView style={styles.scrollView} contentContainerStyle={[styles.scrollContent, puedeRegistrar && styles.huecoBotonRegistrar]} showsVerticalScrollIndicator={false}>
       <EncabezadoPantalla
         grande
         sinInsetSuperior
@@ -207,11 +214,34 @@ export default function MenuBienvenida({
         />
       ) : null}
     </ScrollView>
+
+    {/* Spec 078: botón «+» y su hoja de registro rápido. */}
+    {puedeRegistrar ? <BotonRegistrar onPress={() => setHojaRegistroVisible(true)} /> : null}
+    {puedeRegistrar ? (
+      <HojaRegistro
+        visible={hojaRegistroVisible}
+        fechaHoy={fechaHoy}
+        aguaMl={agua.ml}
+        metaAgua={agua.meta}
+        onAguaSumada={agua.fijarMl}
+        onCerrar={() => setHojaRegistroVisible(false)}
+        onElegir={(tipo) => {
+          setHojaRegistroVisible(false);
+          onRegistrar(tipo);
+        }}
+      />
+    ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  raiz: { flex: 1 },
   scrollView: { flex: 1 },
+  // Spec 078: el botón «+» flota sobre el final del scroll; este hueco evita que tape el mes.
+  huecoBotonRegistrar: {
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl + TAMANO_BOTON_REGISTRAR + TOKENS.spacing.md,
+  },
   scrollContent: {
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },

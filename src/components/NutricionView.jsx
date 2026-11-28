@@ -143,6 +143,8 @@ export default function NutricionView({
   // Spec 069: al cambiar, se releen la meta y la meta de agua (tras «Recalcular»).
   versionMetas = 0,
   onRecalcularMetas,
+  // Spec 078: el «+» de Inicio llega con el formulario manual ya abierto (solo cuenta al montar).
+  abrirAlEntrar = false,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   // Spec 071: el momento del día se elige al guardar; aquí solo se guarda la sugerencia al abrir cada modal.
@@ -162,7 +164,7 @@ export default function NutricionView({
   };
   const [borradorFoto, setBorradorFoto] = useState(null);
   const [avisoBorradoId, setAvisoBorradoId] = useState(null);
-  const [modalManual, setModalManual] = useState({ visible: false, comida: null });
+  const [modalManual, setModalManual] = useState(() => ({ visible: Boolean(abrirAlEntrar), comida: null }));
   const [modalMetaVisible, setModalMetaVisible] = useState(false);
   const [metaGuardada, setMetaGuardada] = useState({ modo: 'auto' });
   const timerAvisoRef = useRef(null);

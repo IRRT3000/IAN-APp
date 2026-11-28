@@ -38,6 +38,7 @@ import {
 import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
 import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
 import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
+import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS } from './src/theme/tokens';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 
@@ -53,7 +54,12 @@ function AppPrincipal() {
   const [materiasEstudio, setMateriasEstudio] = useState([]);
   const [datosEstudioCargados, setDatosEstudioCargados] = useState(false);
   const [perfilUsuario, setPerfilUsuario] = useState(PERFIL_USUARIO_BASE);
-  const [vistaActiva, setVistaActiva] = useState('bienvenida');
+  // Spec 078: navegación en un solo estado; `formulario` es lo que el «+» deja para abrir al llegar.
+  const [navegacion, setNavegacion] = useState(ESTADO_NAVEGACION_INICIAL);
+  const vistaActiva = navegacion.vista;
+  const registroPendiente = navegacion.formulario;
+  const navegar = useCallback((vista) => setNavegacion((n) => navegarA(n, vista)), []);
+  const registrarDesdeInicio = useCallback((tipo) => setNavegacion((n) => registrarRapido(n, tipo)), []);
   const [enLiveMode, setEnLiveMode] = useState(false);
   const [panelConfiguracionVisible, setPanelConfiguracionVisible] = useState(false);
   const [onboardingVisible, setOnboardingVisible] = useState(false);
@@ -242,7 +248,7 @@ function AppPrincipal() {
         return false; // LiveModeModal intercepta su propio BackHandler
       }
       if (vistaActiva !== 'bienvenida') {
-        setVistaActiva('bienvenida');
+        navegar('bienvenida');
         return true; // Intercepta el botón Atrás y regresa al dashboard de inicio
       }
       return false; // Permite el comportamiento nativo de salida en 'bienvenida'
@@ -261,6 +267,7 @@ function AppPrincipal() {
     modoEdicionPerfil,
     modoMetas,
     cerrarOnboarding,
+    navegar,
   ]);
 
   const manejarCambiarAnioHeatmap = useCallback(
@@ -392,6 +399,7 @@ function AppPrincipal() {
           datosCargados={datosEstudioCargados}
           onSesionesActualizadas={manejarSesionesEstudioActualizadas}
           onMateriasActualizadas={setMateriasEstudio}
+          abrirAlEntrar={registroPendiente === 'estudio'}
         />
       );
     }
@@ -405,9 +413,9 @@ function AppPrincipal() {
           onCambiarAnio={manejarCambiarAnioHeatmap}
           fechaHoy={fechaHoy}
           onAlternarDescanso={manejarAlternarDescanso}
-          onIrAFitnessTracker={() => setVistaActiva('tracker')}
-          onIrANutricion={() => setVistaActiva('nutricion')}
-          onVolver={() => setVistaActiva('bienvenida')}
+          onIrAFitnessTracker={() => navegar('tracker')}
+          onIrANutricion={() => navegar('nutricion')}
+          onVolver={() => navegar('bienvenida')}
         />
       );
     }
@@ -424,6 +432,7 @@ function AppPrincipal() {
           onCambioFisicoActualizado={manejarCambioFisico}
           onPerfilActualizado={setPerfilUsuario}
           onAbrirEdicionPerfil={abrirEdicionPerfil}
+          abrirAlEntrar={registroPendiente === 'peso'}
         />
       );
     }
@@ -438,6 +447,7 @@ function AppPrincipal() {
           onAbrirEdicionPerfil={abrirEdicionPerfil}
           versionMetas={versionMetas}
           onRecalcularMetas={abrirRecalculoMetas}
+          abrirAlEntrar={registroPendiente === 'comida'}
         />
       );
     }
@@ -463,7 +473,8 @@ function AppPrincipal() {
         caloriasHoy={caloriasHoy}
         proteinasHoy={proteinasHoy}
         minutosEstudioHoy={minutosEstudioHoy}
-        onIrAEstudio={() => setVistaActiva('estudio')}
+        onIrAEstudio={() => navegar('estudio')}
+        onRegistrar={registrarDesdeInicio}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}
         resumenAnual={resumenAnioActual}
         contextoHabitos={contextoHabitos}
@@ -471,10 +482,10 @@ function AppPrincipal() {
         entrenamientos={entrenamientos}
         recargaDescansos={versionDescansos}
         onAlternarDescanso={manejarAlternarDescanso}
-        onIrAFitnessTracker={() => setVistaActiva('tracker')}
-        onIrANutricion={() => setVistaActiva('nutricion')}
-        onIrACambioFisico={() => setVistaActiva('fisico')}
-        onIrAHeatmap={() => setVistaActiva('heatmap')}
+        onIrAFitnessTracker={() => navegar('tracker')}
+        onIrANutricion={() => navegar('nutricion')}
+        onIrACambioFisico={() => navegar('fisico')}
+        onIrAHeatmap={() => navegar('heatmap')}
         onAbrirConfiguracion={abrirConfiguracion}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
       />
@@ -508,7 +519,7 @@ function AppPrincipal() {
         {!enLiveMode ? (
           <BarraNavegacionInferior
             vistaActiva={vistaActiva}
-            onCambiarVista={setVistaActiva}
+            onCambiarVista={navegar}
             contadorHoy={entrenamientosDeHoy.length}
             contadorComidasHoy={comidasDeHoy.length}
             contadorFisicoHoy={cambiosFisicosDeHoy.length}

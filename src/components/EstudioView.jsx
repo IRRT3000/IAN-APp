@@ -113,6 +113,8 @@ export default function EstudioView({
   datosCargados = false,
   onSesionesActualizadas,
   onMateriasActualizadas,
+  // Spec 078: el «+» de Inicio llega con «Nueva sesión» ya abierta (solo cuenta al montar).
+  abrirAlEntrar = false,
 }) {
   const insets = useSafeInsets();
 
@@ -145,7 +147,7 @@ export default function EstudioView({
   });
 
   // Modales
-  const [modalSesionVisible, setModalSesionVisible] = useState(false);
+  const [modalSesionVisible, setModalSesionVisible] = useState(() => Boolean(abrirAlEntrar));
   const [sesionEditando, setSesionEditando] = useState(null);
   const [modalDetalleVisible, setModalDetalleVisible] = useState(false);
   const [sesionSeleccionadaDetalle, setSesionSeleccionadaDetalle] = useState(null);
