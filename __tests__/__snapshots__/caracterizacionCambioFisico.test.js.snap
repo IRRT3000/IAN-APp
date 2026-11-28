@@ -686,6 +686,50 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             </TouchableOpacity>
           </View>
         </View>
+        <GraficaPeso
+          registros={
+            [
+              {
+                "alturaCm": 178,
+                "balanceDelDia": "Buen balance proteico.",
+                "cantidadFotos": 1,
+                "comparacionAnterior": null,
+                "fecha": "2026-11-23",
+                "hora12h": "8:15 AM",
+                "id": "r-2",
+                "modeloUsado": "gemini-3.5-flash-lite",
+                "momentoDia": "En ayunas",
+                "pesoKg": 79.2,
+                "puntosClave": [
+                  "Hombros más marcados",
+                ],
+                "resumenDetallado": "Detalle del análisis actual.",
+                "resumenSimple": "Definición abdominal visible.",
+                "urisFotos": [
+                  "file:///cache/a.jpg",
+                ],
+                "veredicto": 8.2,
+              },
+              {
+                "alturaCm": 178,
+                "balanceDelDia": "",
+                "cantidadFotos": 1,
+                "comparacionAnterior": null,
+                "fecha": "2026-11-23",
+                "hora12h": "7:00 AM",
+                "id": "r-1",
+                "modeloUsado": "gemini-3.5-flash-lite",
+                "momentoDia": "En ayunas",
+                "pesoKg": 80.1,
+                "puntosClave": [],
+                "resumenDetallado": "Detalle del análisis previo.",
+                "resumenSimple": "Base atlética.",
+                "urisFotos": [],
+                "veredicto": 7.4,
+              },
+            ]
+          }
+        />
         <View
           style={
             {
@@ -2522,6 +2566,305 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           <View
             style={
               {
+                "backgroundColor": "#141414",
+                "borderColor": "#262626",
+                "borderRadius": 20,
+                "borderWidth": 1,
+                "marginBottom": 16,
+                "padding": 16,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.2,
+                  "marginBottom": 8,
+                  "textTransform": "uppercase",
+                }
+              }
+            >
+              EVOLUCIÓN DEL PESO
+            </Text>
+            <View
+              accessibilityLabel="Rango de la gráfica de peso"
+              accessibilityRole="radiogroup"
+              style={
+                {
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "marginBottom": 16,
+                }
+              }
+            >
+              <View
+                accessibilityLabel="Últimos 30 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  30 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Últimos 90 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": true,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "#FFFFFF",
+                    "borderColor": "#FFFFFF",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      {
+                        "color": "#0A0A0A",
+                      },
+                    ]
+                  }
+                >
+                  90 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Último año"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  1 año
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Todo el historial"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  Todo
+                </Text>
+              </View>
+            </View>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 13,
+                }
+              }
+            >
+              79,2 kg registrados en los últimos 90 días. Registra tu peso otro día para ver la evolución.
+            </Text>
+          </View>
+          <View
+            style={
+              {
                 "alignItems": "center",
                 "flexDirection": "row",
                 "justifyContent": "space-between",
@@ -4204,6 +4547,50 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
             </View>
           </View>
         </View>
+        <GraficaPeso
+          registros={
+            [
+              {
+                "alturaCm": 178,
+                "balanceDelDia": "Buen balance proteico.",
+                "cantidadFotos": 1,
+                "comparacionAnterior": null,
+                "fecha": "2026-11-23",
+                "hora12h": "8:15 AM",
+                "id": "r-2",
+                "modeloUsado": "gemini-3.5-flash-lite",
+                "momentoDia": "En ayunas",
+                "pesoKg": 79.2,
+                "puntosClave": [
+                  "Hombros más marcados",
+                ],
+                "resumenDetallado": "Detalle del análisis actual.",
+                "resumenSimple": "Definición abdominal visible.",
+                "urisFotos": [
+                  "file:///cache/a.jpg",
+                ],
+                "veredicto": 8.2,
+              },
+              {
+                "alturaCm": 178,
+                "balanceDelDia": "",
+                "cantidadFotos": 1,
+                "comparacionAnterior": null,
+                "fecha": "2026-11-23",
+                "hora12h": "7:00 AM",
+                "id": "r-1",
+                "modeloUsado": "gemini-3.5-flash-lite",
+                "momentoDia": "En ayunas",
+                "pesoKg": 80.1,
+                "puntosClave": [],
+                "resumenDetallado": "Detalle del análisis previo.",
+                "resumenSimple": "Base atlética.",
+                "urisFotos": [],
+                "veredicto": 7.4,
+              },
+            ]
+          }
+        />
         <View
           style={
             {
@@ -5821,6 +6208,305 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
           <View
             style={
               {
+                "backgroundColor": "#141414",
+                "borderColor": "#262626",
+                "borderRadius": 20,
+                "borderWidth": 1,
+                "marginBottom": 16,
+                "padding": 16,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.2,
+                  "marginBottom": 8,
+                  "textTransform": "uppercase",
+                }
+              }
+            >
+              EVOLUCIÓN DEL PESO
+            </Text>
+            <View
+              accessibilityLabel="Rango de la gráfica de peso"
+              accessibilityRole="radiogroup"
+              style={
+                {
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "marginBottom": 16,
+                }
+              }
+            >
+              <View
+                accessibilityLabel="Últimos 30 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  30 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Últimos 90 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": true,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "#FFFFFF",
+                    "borderColor": "#FFFFFF",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      {
+                        "color": "#0A0A0A",
+                      },
+                    ]
+                  }
+                >
+                  90 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Último año"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  1 año
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Todo el historial"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  Todo
+                </Text>
+              </View>
+            </View>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 13,
+                }
+              }
+            >
+              79,2 kg registrados en los últimos 90 días. Registra tu peso otro día para ver la evolución.
+            </Text>
+          </View>
+          <View
+            style={
+              {
                 "alignItems": "center",
                 "flexDirection": "row",
                 "justifyContent": "space-between",
@@ -6780,6 +7466,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             </View>
           </View>
         </View>
+        <GraficaPeso
+          registros={[]}
+        />
         <View
           style={
             {
@@ -8867,6 +9556,305 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 </View>
               </View>
             </View>
+          </View>
+          <View
+            style={
+              {
+                "backgroundColor": "#141414",
+                "borderColor": "#262626",
+                "borderRadius": 20,
+                "borderWidth": 1,
+                "marginBottom": 16,
+                "padding": 16,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.2,
+                  "marginBottom": 8,
+                  "textTransform": "uppercase",
+                }
+              }
+            >
+              EVOLUCIÓN DEL PESO
+            </Text>
+            <View
+              accessibilityLabel="Rango de la gráfica de peso"
+              accessibilityRole="radiogroup"
+              style={
+                {
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "marginBottom": 16,
+                }
+              }
+            >
+              <View
+                accessibilityLabel="Últimos 30 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  30 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Últimos 90 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": true,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "#FFFFFF",
+                    "borderColor": "#FFFFFF",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      {
+                        "color": "#0A0A0A",
+                      },
+                    ]
+                  }
+                >
+                  90 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Último año"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  1 año
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Todo el historial"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  Todo
+                </Text>
+              </View>
+            </View>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 13,
+                }
+              }
+            >
+              Registra tu peso otro día para ver la evolución.
+            </Text>
           </View>
           <View
             style={
@@ -11090,6 +12078,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             </TouchableOpacity>
           </View>
         </View>
+        <GraficaPeso
+          registros={[]}
+        />
         <View
           style={
             {
@@ -12884,6 +13875,305 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 </Text>
               </View>
             </View>
+          </View>
+          <View
+            style={
+              {
+                "backgroundColor": "#141414",
+                "borderColor": "#262626",
+                "borderRadius": 20,
+                "borderWidth": 1,
+                "marginBottom": 16,
+                "padding": 16,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 11,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.2,
+                  "marginBottom": 8,
+                  "textTransform": "uppercase",
+                }
+              }
+            >
+              EVOLUCIÓN DEL PESO
+            </Text>
+            <View
+              accessibilityLabel="Rango de la gráfica de peso"
+              accessibilityRole="radiogroup"
+              style={
+                {
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "marginBottom": 16,
+                }
+              }
+            >
+              <View
+                accessibilityLabel="Últimos 30 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  30 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Últimos 90 días"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": true,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "#FFFFFF",
+                    "borderColor": "#FFFFFF",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      {
+                        "color": "#0A0A0A",
+                      },
+                    ]
+                  }
+                >
+                  90 d
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Último año"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  1 año
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Todo el historial"
+                accessibilityRole="radio"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": false,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "borderColor": "#262626",
+                    "borderRadius": 9999,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "justifyContent": "center",
+                    "minHeight": 44,
+                    "opacity": 1,
+                    "paddingHorizontal": 4,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  style={
+                    [
+                      {
+                        "color": "#8E8E93",
+                        "fontSize": 13,
+                        "fontWeight": "600",
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  Todo
+                </Text>
+              </View>
+            </View>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 13,
+                }
+              }
+            >
+              Registra tu peso otro día para ver la evolución.
+            </Text>
           </View>
           <View
             style={

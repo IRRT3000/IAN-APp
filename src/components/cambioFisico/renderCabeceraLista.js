@@ -10,9 +10,10 @@ import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/st
 import SelectorSemanal from '../SelectorSemanal';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
+import GraficaPeso from './GraficaPeso';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, mensajeError, onAbrirEdicionPerfil, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onAbrirEdicionPerfil, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
   const renderCabeceraLista = () => (
             <View>
               {/* Selector Semanal Superior (Spec 007) */}
@@ -298,6 +299,9 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               </View>
               ) : null}
   
+              {/* Spec 032: evolución del peso con todos los registros, no solo los del día elegido. */}
+              <GraficaPeso registros={listaRegistros} />
+
               <View style={styles.encabezadoHistorial}>
                 <Text style={styles.tituloSeccion}>
                   {esHoy ? `Chequeos Físicos de Hoy (${registrosDelDia.length})` : `Chequeos del Día (${registrosDelDia.length})`}
