@@ -35,12 +35,15 @@ import { etiquetaCampoSerie } from '../utils/etiquetasFecha';
 import { seriesDeRegistro } from '../utils/progresoEjercicio';
 import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
 import FranjaDescanso from './entrenamientos/FranjaDescanso';
+import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
 import {
   DURACIONES_DESCANSO,
   cargarDescansoSegundos,
   guardarDescansoSegundos,
 } from '../services/preferenciaDescanso';
 
+/** Peso con un decimal como máximo y punto (los campos solo aceptan [0-9.]): 45.359237 → «45.4». */
+const unDecimal = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
 const nombreDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} segundos`);
 
@@ -49,6 +52,7 @@ export default function LiveModeModal({
   ejercicioActivo,
   draftInicial = null,
   registroEditando = null,
+  ultimaSesion = null,
   onTerminarEjercicio,
   onDescartarEjercicio,
 }) {
@@ -248,6 +252,40 @@ export default function LiveModeModal({
     });
     setErrorValidacion('');
     setSeriesInvalidas((prev) => prev.filter((idx) => idx !== indice));
+  };
+
+  // Spec 036/040: «La última vez» solo con la tabla sin tocar (una serie vacía) y fuera de edición.
+  const tablaSinTocar =
+    series.length === 1 &&
+    !String(series[0]?.peso ?? '').trim() &&
+    !String(series[0]?.repeticiones ?? '').trim();
+  const mostrarUltima = !esEdicion && Boolean(ultimaSesion?.series?.length) && tablaSinTocar;
+
+  const repetirUltimaSesion = () => {
+    if (!ultimaSesion?.series?.length) return;
+    const nuevas = ultimaSesion.series.map((s, i) => ({
+      serie: i + 1,
+      peso: unDecimal(s.peso),
+      repeticiones: String(s.repeticiones),
+    }));
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    setSeries(nuevas);
+    persistirDraftInmediato(nuevas);
+    setErrorValidacion('');
+    setSeriesInvalidas([]);
+    vibrarSeleccionBascula();
+    anunciar('Series de la última vez cargadas');
+  };
+
+  /** Valor de la vez anterior para el placeholder de la fila (Spec 040, RF-10). */
+  const anterior = (idx, campo) => {
+    if (esEdicion) return '0';
+    const v = ultimaSesion?.series?.[idx]?.[campo];
+    if (v === undefined || v === null) return '0';
+    return campo === 'peso' ? unDecimal(v) : String(v);
   };
 
   const confirmarDescarte = () => {
@@ -479,6 +517,10 @@ export default function LiveModeModal({
             <Text style={styles.nombreEjercicio}>{ejercicioActivo.nombre}</Text>
           </View>
 
+          {mostrarUltima ? (
+            <TarjetaUltimaSesion ultimaSesion={ultimaSesion} onRepetir={repetirUltimaSesion} />
+          ) : null}
+
           {errorValidacion ? (
             <View style={styles.bannerError}>
               <Feather
@@ -532,7 +574,7 @@ export default function LiveModeModal({
                           : null,
                       ]}
                       keyboardType="numeric"
-                      placeholder="0"
+                      placeholder={anterior(idx, 'peso')}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.peso)}
                       onChangeText={(v) => actualizarCampoSerie(idx, 'peso', v)}
@@ -550,7 +592,7 @@ export default function LiveModeModal({
                           : null,
                       ]}
                       keyboardType="number-pad"
-                      placeholder="0"
+                      placeholder={anterior(idx, 'repeticiones')}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.repeticiones)}
                       onChangeText={(v) => actualizarCampoSerie(idx, 'repeticiones', v)}
@@ -698,7 +740,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
-    backgroundColor: TOKENS.colors.surface,
+    backgroundColor: TOKENS.colors.canvas,
   },
   botonDescartar: {
     minWidth: 40,
@@ -763,10 +805,8 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderStrong,
   },
   textoBadgeGrupo: {
+    ...TOKENS.typography.label,
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
   },
   badgeImplemento: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -777,15 +817,12 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderSubtle,
   },
   textoBadgeImplemento: {
+    ...TOKENS.typography.caption,
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
   },
   nombreEjercicio: {
+    ...TOKENS.typography.title2,
     color: TOKENS.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.4,
   },
   bannerError: {
     flexDirection: 'row',
@@ -795,7 +832,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 69, 58, 0.4)',
+    borderColor: TOKENS.colors.danger,
   },
   textoError: {
     color: TOKENS.colors.danger,
@@ -805,8 +842,8 @@ const styles = StyleSheet.create({
   },
   tablaSeries: {
     backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 12,
+    borderRadius: TOKENS.radii.lg,
+    padding: TOKENS.spacing.ms,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
@@ -820,16 +857,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   textoEncabezado: {
+    ...TOKENS.typography.label,
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
     textAlign: 'center',
   },
   filaSerie: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: TOKENS.spacing.xs,
   },
   colSerie: {
     width: 44,
@@ -838,7 +873,7 @@ const styles = StyleSheet.create({
   circuloSerie: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: TOKENS.radii.pill,
     backgroundColor: TOKENS.colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
@@ -847,12 +882,12 @@ const styles = StyleSheet.create({
   },
   circuloSerieInvalido: {
     borderColor: TOKENS.colors.danger,
-    backgroundColor: 'rgba(255, 69, 58, 0.15)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   numeroSerie: {
+    ...TOKENS.typography.caption,
+    fontWeight: '700',
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '800',
   },
   numeroSerieInvalido: {
     color: TOKENS.colors.danger,
@@ -861,21 +896,23 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 6,
   },
+  // Spec 040: números grandes y tabulares (metricM; metricL no cabe en tres columnas al 130 %).
   inputSerie: {
     backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
+    borderRadius: TOKENS.radii.md,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: TOKENS.typography.metricM.fontSize,
+    fontWeight: TOKENS.typography.metricM.fontWeight,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
-    paddingVertical: 10,
-    minHeight: 44,
+    paddingVertical: 8,
+    minHeight: 52,
   },
   inputSerieInvalido: {
     borderColor: TOKENS.colors.danger,
-    backgroundColor: 'rgba(255, 69, 58, 0.08)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   colAccion: {
     width: 40,
@@ -883,8 +920,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   botonEliminarFila: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -903,9 +940,10 @@ const styles = StyleSheet.create({
   opcionDescanso: {
     minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.pill,
+    borderRadius: TOKENS.radii.md,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderStrong,
+    backgroundColor: TOKENS.colors.surfaceElevated,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -914,7 +952,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.accentWhite,
   },
   textoOpcionDescanso: {
-    fontSize: 13,
+    ...TOKENS.typography.callout,
     fontWeight: '600',
     color: TOKENS.colors.textSecondary,
   },
@@ -940,26 +978,21 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderStrong,
   },
   textoOcultarTeclado: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    ...TOKENS.typography.caption,
     fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
   },
   stickyFooterThumbZone: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: TOKENS.colors.surface,
+    backgroundColor: TOKENS.colors.canvas,
     borderTopWidth: 1,
     borderTopColor: TOKENS.colors.borderDefault,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    gap: 8,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    paddingHorizontal: TOKENS.layout.screenMargin,
+    paddingTop: TOKENS.spacing.ms,
+    gap: TOKENS.spacing.sm,
   },
   botonSecundarioAgregar: {
     flexDirection: 'row',
@@ -972,27 +1005,20 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderStrong,
   },
   textoBotonSecundario: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    ...TOKENS.typography.callout,
     fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
   },
   botonPrimarioTerminar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 54,
-    backgroundColor: '#FFFFFF', // Blanco total de máximo contraste
+    height: TOKENS.touchTarget.ctaHeight,
+    backgroundColor: TOKENS.colors.accentWhite,
     borderRadius: TOKENS.radii.md,
-    shadowColor: '#FFFFFF',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
   },
   textoBotonPrimario: {
-    color: '#0A0A0A',
-    fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: 0.2,
+    ...TOKENS.typography.headline,
+    color: TOKENS.colors.textInverse,
   },
 });

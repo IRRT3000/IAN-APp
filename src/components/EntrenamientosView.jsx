@@ -15,7 +15,6 @@ import { Feather } from '@expo/vector-icons';
 import SelectorSemanal from './SelectorSemanal';
 import CatalogoEjerciciosModal from './CatalogoEjerciciosModal';
 import LiveModeModal from './LiveModeModal';
-import CalculadoraPesoModal from './CalculadoraPesoModal';
 import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
@@ -36,26 +35,34 @@ import {
 } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { reproducirSonido } from '../services/sonidos';
-import { indexarHistoriales, registroEsRecord } from '../utils/progresoEjercicio';
+import {
+  formatearKg,
+  indexarHistoriales,
+  registroEsRecord,
+  seriesDeRegistro,
+  ultimaSesionEjercicio,
+} from '../utils/progresoEjercicio';
+import { etiquetaFecha } from '../utils/etiquetasFecha';
+import {
+  BannerHistorial,
+  Boton,
+  EncabezadoPantalla,
+  EncabezadoSeccion,
+  EstadoVacio,
+  FilaMetricas,
+  Tarjeta,
+} from './base';
+
+const capitalizar = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
+/** «sábado 28 de noviembre» → «Sábado, 28 de noviembre». */
+const fechaEncabezado = (fecha) => {
+  const texto = etiquetaFecha(fecha, { conAnio: false });
+  const i = texto.indexOf(' ');
+  return i > 0 ? `${capitalizar(texto.slice(0, i))},${texto.slice(i)}` : capitalizar(texto);
+};
+const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 
 const DURACION_PULSACION_BORRADO_MS = 1000;
-
-const obtenerIconoImplementoFeather = (implemento) => {
-  switch (implemento) {
-    case 'Barra':
-      return 'activity';
-    case 'Mancuerna':
-      return 'disc';
-    case 'Polea':
-      return 'sliders';
-    case 'Máquina':
-      return 'settings';
-    case 'Corporal':
-      return 'user';
-    default:
-      return 'zap';
-  }
-};
 
 /**
  * Cápsula de Progreso Líquido para borrado sostenido de 1000ms en UI Thread (Spec 006).
@@ -116,8 +123,20 @@ function CapsulaBorradoSeguro({ onBorrar, onAvisoCorto }) {
   );
 }
 
+/** «3 series · máx 80 kg · 1300 kg»: el volumen solo si existe. */
+export const resumenRegistro = (item) => {
+  const series = Number(item?.series) || 0;
+  const partes = [series === 1 ? '1 serie' : `${series} series`];
+  const max = Number(item?.pesoMaximo ?? item?.peso);
+  if (Number.isFinite(max) && max > 0) partes.push(`máx ${formatearKg(max)} kg`);
+  // Mismo cálculo que el resumen del día: los registros antiguos sin volumenTotal también cuentan.
+  const volumen = seriesDeRegistro(item).reduce((v, s) => v + s.peso * s.repeticiones, 0);
+  if (volumen > 0) partes.push(`${formatearKg(volumen)} kg`);
+  return partes.join(' · ');
+};
+
 /**
- * Tarjeta individual de entrenamiento con acordeón colapsable y resorte (Spec 006).
+ * Tarjeta de un ejercicio registrado (Spec 040, diseno.md §5 Entrenos).
  */
 function TarjetaEntrenamientoItem({
   item,
@@ -132,7 +151,7 @@ function TarjetaEntrenamientoItem({
   const [expandido, setExpandido] = useState(false);
   const tieneSeriesDetalle =
     Array.isArray(item.seriesDetalle) && item.seriesDetalle.length > 0;
-  const iconoFeather = obtenerIconoImplementoFeather(item.implemento);
+  const subtitulo = [item.grupoMuscular, item.implemento].filter(Boolean).join(' · ');
 
   const alternarExpandido = () => {
     vibrarSeleccionBascula();
@@ -152,125 +171,51 @@ function TarjetaEntrenamientoItem({
           />
         </View>
         <View style={styles.infoTituloEjercicio}>
-          <View style={styles.filaBadgesTarjeta}>
-            {item.grupoMuscular ? (
-              <View style={styles.badgeGrupoTarjeta}>
-                <Text style={styles.textoBadgeGrupoTarjeta}>
-                  {item.grupoMuscular.toUpperCase()}
-                </Text>
-              </View>
-            ) : null}
-
-            {item.implemento ? (
-              <View style={styles.badgeImplementoTarjeta}>
-                <Feather
-                  name={iconoFeather}
-                  size={10}
-                  color={TOKENS.colors.textSecondary}
-                  style={{ marginRight: 4 }}
-                />
-                <Text style={styles.textoBadgeImplementoTarjeta}>
-                  {item.implemento}
-                </Text>
-              </View>
-            ) : null}
-
+          <View style={styles.filaNombre}>
+            <Text style={styles.nombreEjercicioTarjeta}>{item.ejercicio}</Text>
             {esRecord ? (
-              <View
-                style={styles.badgeRecordTarjeta}
-                accessible
-                accessibilityLabel="Nuevo récord personal"
-              >
-                <Feather
-                  name="award"
-                  size={10}
-                  color={TOKENS.colors.badgeText}
-                  style={{ marginRight: 4 }}
-                />
-                <Text style={styles.textoBadgeRecordTarjeta}>Récord</Text>
+              <View style={styles.badgeRecordTarjeta} accessible accessibilityLabel="Nuevo récord personal">
+                <Feather name="award" size={11} color={TOKENS.colors.badgeText} style={{ marginRight: 4 }} />
+                <Text style={styles.textoBadgeRecordTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                  Récord
+                </Text>
               </View>
             ) : null}
           </View>
-
-          <Text style={styles.nombreEjercicioTarjeta}>{item.ejercicio}</Text>
+          {subtitulo ? <Text style={styles.subtituloTarjeta}>{subtitulo}</Text> : null}
+          <Text style={styles.resumenTarjeta}>{resumenRegistro(item)}</Text>
         </View>
-
-        {esHoy ? (
-          <CapsulaBorradoSeguro
-            onBorrar={() => onBorrar(item)}
-            onAvisoCorto={() => onAvisoCorto(item.id)}
-          />
-        ) : (
-          <View style={styles.badgeSoloLecturaItem}>
-            <Feather
-              name="lock"
-              size={10}
-              color={TOKENS.colors.textMuted}
-              style={{ marginRight: 4 }}
-            />
-            <Text style={styles.textoBadgeSoloLecturaItem}>Historial</Text>
-          </View>
-        )}
-      </View>
-
-      <View style={styles.filaMetricasTarjeta}>
-        <View style={styles.bloqueMetrica}>
-          <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>SERIES</Text>
-          <Text style={styles.valorMetrica}>{item.series}</Text>
-        </View>
-        <View style={styles.bloqueMetrica}>
-          <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>REPS</Text>
-          <Text style={styles.valorMetrica}>{item.repeticiones}</Text>
-        </View>
-        <View style={[styles.bloqueMetrica, styles.bloqueMetricaAcento]}>
-          <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>PESO MÁX</Text>
-          <Text style={[styles.valorMetrica, styles.valorMetricaAcento]}>
-            {item.pesoMaximo ?? item.peso} kg
-          </Text>
-        </View>
-        {item.volumenTotal ? (
-          <View style={styles.bloqueMetrica}>
-            <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>VOLUMEN</Text>
-            <Text style={styles.valorMetrica}>{item.volumenTotal} kg</Text>
-          </View>
-        ) : null}
       </View>
 
       <View style={styles.filaAccionesTarjeta}>
-      {String(item.ejercicio ?? '').trim() && typeof onVerProgreso === 'function' ? (
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={`Ver progreso de ${item.ejercicio}`}
-          style={styles.botonVerProgreso}
-          activeOpacity={0.7}
-          onPress={() => onVerProgreso(item.ejercicio)}
-        >
-          <Feather
-            name="trending-up"
-            size={14}
-            color={TOKENS.colors.textSecondary}
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.textoVerProgreso}>Ver progreso</Text>
-        </TouchableOpacity>
-      ) : null}
-      {esHoy && typeof onEditar === 'function' ? (
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={`Editar ${item.ejercicio}`}
-          style={styles.botonVerProgreso}
-          activeOpacity={0.7}
-          onPress={() => onEditar(item)}
-        >
-          <Feather
-            name="edit-2"
-            size={14}
-            color={TOKENS.colors.textSecondary}
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.textoVerProgreso}>Editar</Text>
-        </TouchableOpacity>
-      ) : null}
+        {String(item.ejercicio ?? '').trim() && typeof onVerProgreso === 'function' ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Ver progreso de ${item.ejercicio}`}
+            style={styles.botonAccionTarjeta}
+            activeOpacity={0.7}
+            onPress={() => onVerProgreso(item.ejercicio)}
+          >
+            <Feather name="trending-up" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
+            <Text style={styles.textoAccionTarjeta}>Ver progreso</Text>
+          </TouchableOpacity>
+        ) : null}
+        {esHoy && typeof onEditar === 'function' ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Editar ${item.ejercicio}`}
+            style={styles.botonAccionTarjeta}
+            activeOpacity={0.7}
+            onPress={() => onEditar(item)}
+          >
+            <Feather name="edit-2" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
+            <Text style={styles.textoAccionTarjeta}>Editar</Text>
+          </TouchableOpacity>
+        ) : null}
+        <View style={styles.espaciadorAcciones} />
+        {esHoy ? (
+          <CapsulaBorradoSeguro onBorrar={() => onBorrar(item)} onAvisoCorto={() => onAvisoCorto(item.id)} />
+        ) : null}
       </View>
 
       {tieneSeriesDetalle ? (
@@ -282,25 +227,17 @@ function TarjetaEntrenamientoItem({
             onPress={alternarExpandido}
           >
             <Text style={styles.textoAlternarDesglose}>
-              {expandido
-                ? 'Ocultar desglose de series'
-                : `Ver ${item.seriesDetalle.length} series registradas`}
+              {expandido ? 'Ocultar series' : `Ver ${item.seriesDetalle.length} series`}
             </Text>
-            <Feather
-              name={expandido ? 'chevron-up' : 'chevron-down'}
-              size={14}
-              color={TOKENS.colors.textSecondary}
-            />
+            <Feather name={expandido ? 'chevron-up' : 'chevron-down'} size={16} color={TOKENS.colors.textSecondary} />
           </TouchableOpacity>
 
           {expandido ? (
             <View style={styles.filaChipsSeries}>
               {item.seriesDetalle.map((serieItem, sIdx) => (
                 <View key={String(sIdx)} style={styles.chipSerieDetalle}>
-                  <Text style={styles.numeroSerieChip}>S{serieItem.serie}</Text>
-                  <Text style={styles.textoSerieChip}>
-                    {serieItem.peso}kg × {serieItem.repeticiones}
-                  </Text>
+                  <Text style={styles.numeroSerieChip}>{`S${serieItem.serie}`}</Text>
+                  <Text style={styles.textoSerieChip}>{`${formatearKg(serieItem.peso)} kg × ${serieItem.repeticiones}`}</Text>
                 </View>
               ))}
             </View>
@@ -310,15 +247,8 @@ function TarjetaEntrenamientoItem({
 
       {mostrandoAviso ? (
         <View style={styles.bannerAvisoBorrado}>
-          <Feather
-            name="alert-circle"
-            size={12}
-            color={TOKENS.colors.danger}
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.textoAvisoBorrado}>
-            Mantén presionado 1 segundo para eliminar este ejercicio
-          </Text>
+          <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={{ marginRight: 6 }} />
+          <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar este ejercicio</Text>
         </View>
       ) : null}
     </View>
@@ -335,7 +265,6 @@ export default function EntrenamientosView({
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
   const [abrirConBusqueda, setAbrirConBusqueda] = useState(false);
-  const [calculadoraVisible, setCalculadoraVisible] = useState(false);
   const [liveModeVisible, setLiveModeVisible] = useState(false);
   const [ejercicioActivo, setEjercicioActivo] = useState(null);
   const [draftSesion, setDraftSesion] = useState(null);
@@ -422,6 +351,26 @@ export default function EntrenamientosView({
           .map((item) => item.id)
       ),
     [entrenamientos, entrenamientosFecha, indiceHistoriales]
+  );
+
+  const resumenDia = useMemo(
+    () =>
+      entrenamientosFecha.reduce(
+        (acc, item) => ({
+          series: acc.series + (Number(item.series) || 0),
+          // Derivado de las series (peso × reps) para que los registros antiguos sin volumenTotal cuenten.
+          volumen: acc.volumen + seriesDeRegistro(item).reduce((v, s) => v + s.peso * s.repeticiones, 0),
+        }),
+        { series: 0, volumen: 0 }
+      ),
+    [entrenamientosFecha]
+  );
+
+  // Spec 036/040: series de la última vez para «Repetir» y los valores en gris de Live Mode.
+  const nombreActivo = ejercicioActivo?.nombre;
+  const ultimaSesion = useMemo(
+    () => (registroEditando || !nombreActivo ? null : ultimaSesionEjercicio(entrenamientos, nombreActivo)),
+    [entrenamientos, nombreActivo, registroEditando]
   );
 
   const manejarSeleccionarEjercicio = (ejercicio) => {
@@ -554,115 +503,28 @@ export default function EntrenamientosView({
 
   return (
     <View style={styles.contenedor}>
+      <EncabezadoPantalla
+        sinInsetSuperior
+        titulo="Entrenos"
+        subtitulo={fechaEncabezado(fechaSeleccionada)}
+        accion={
+          esHoy
+            ? {
+                icono: 'search',
+                etiqueta: 'Buscar en catálogo de ejercicios',
+                onPress: () => {
+                  vibrarSeleccionBascula();
+                  abrirCatalogoConModo(true);
+                },
+              }
+            : undefined
+        }
+      />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConActividad}
       />
-
-      {!esHoy ? (
-        <View style={styles.bannerSoloLectura}>
-          <Feather
-            name="lock"
-            size={13}
-            color={TOKENS.colors.textSecondary}
-            style={{ marginRight: 8 }}
-          />
-          <Text style={styles.textoSoloLectura}>
-            Historial ({fechaSeleccionada}) · Modo solo lectura. Días pasados no
-            pueden modificarse.
-          </Text>
-        </View>
-      ) : null}
-
-      {esHoy ? (
-        <View style={styles.filaAccionesPrimarias}>
-          <TouchableOpacity
-            style={styles.botonIniciarEjercicioPrimario}
-            activeOpacity={0.85}
-            onPress={() => abrirCatalogoConModo(false)}
-            accessibilityRole="button"
-            accessibilityLabel="Iniciar nuevo ejercicio"
-          >
-            <Feather
-              name="plus"
-              size={18}
-              color={TOKENS.colors.textInverse}
-              style={styles.iconoBotonIniciar}
-            />
-            <Text style={styles.textoIniciarEjercicioPrimario}>
-              Iniciar Nuevo Ejercicio
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.botonAccesoBusqueda}
-            activeOpacity={0.75}
-            onPress={() => {
-              vibrarSeleccionBascula();
-              abrirCatalogoConModo(true);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Buscar en catálogo de ejercicios"
-            accessibilityHint="Abre el catálogo completo de ejercicios con el buscador activo"
-          >
-            <Feather
-              name="search"
-              size={20}
-              color={TOKENS.colors.textPrimary}
-            />
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
-      <View style={styles.encabezadoLista}>
-        <View style={styles.columnaTituloEncabezado}>
-          <Text style={styles.tituloSeccion}>
-            {esHoy ? 'Entrenamientos de Hoy' : `Sesión del ${fechaSeleccionada}`}
-          </Text>
-          <Text style={styles.contadorLista}>
-            {entrenamientosFecha.length} ejercicio(s)
-          </Text>
-          {esHoy && motivacion.cargado && motivacion.semana ? (
-            <View
-              style={styles.filaMotivacion}
-              accessible
-              accessibilityLabel={`Esta semana ${motivacion.semana.diasEntrenados} de ${
-                motivacion.semana.meta === 1 ? '1 día' : `${motivacion.semana.meta} días`
-              }. Racha de ${
-                motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
-              }`}
-            >
-              <Feather name="zap" size={12} color={TOKENS.colors.textSecondary} style={{ marginRight: 4 }} />
-              <Text style={styles.textoMotivacion}>
-                {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta} · Racha ${
-                  motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
-                }`}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        <TouchableOpacity
-          accessibilityRole="button"
-          style={styles.botonCalculadoraPastilla}
-          activeOpacity={0.7}
-          onPress={() => {
-            vibrarSeleccionBascula();
-            setCalculadoraVisible(true);
-          }}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityLabel="Abrir calculadora de conversión de peso"
-        >
-          <Feather
-            name="repeat"
-            size={13}
-            color={TOKENS.colors.textPrimary}
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.textoBotonCalculadoraPastilla}>Lbs ⟷ Kg</Text>
-        </TouchableOpacity>
-      </View>
 
       <FlatList
         data={entrenamientosFecha}
@@ -681,26 +543,65 @@ export default function EntrenamientosView({
         )}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.estadoVacio}>
-            <Feather
-              name="activity"
-              size={36}
-              color={TOKENS.colors.textMuted}
-              style={{ marginBottom: 12 }}
-            />
-            <Text style={styles.textoEstadoVacio}>
-              {esHoy
-                ? 'Aún no has registrado ejercicios hoy.'
-                : `No hubo entrenamientos registrados el ${fechaSeleccionada}.`}
-            </Text>
-            {esHoy ? (
-              <Text style={styles.subtextoEstadoVacio}>
-                Pulsa en &quot;Iniciar Nuevo Ejercicio&quot; para registrar tus series con
-                autorrelleno y auto-save.
-              </Text>
+        ListHeaderComponent={
+          <View>
+            {!esHoy ? (
+              <BannerHistorial
+                fecha={fechaSeleccionada}
+                onVolverHoy={() => setFechaSeleccionada(hoyDinamico)}
+                style={styles.bloque}
+              />
             ) : null}
+
+            <Tarjeta style={styles.bloque}>
+              <FilaMetricas
+                items={[
+                  { etiqueta: 'Ejercicios', valor: String(entrenamientosFecha.length) },
+                  { etiqueta: 'Series', valor: String(resumenDia.series) },
+                  { etiqueta: 'Volumen', valor: formatearKg(resumenDia.volumen), unidad: 'kg' },
+                ]}
+              />
+              {esHoy && motivacion.cargado && motivacion.semana ? (
+                <View
+                  style={styles.filaMotivacion}
+                  accessible
+                  accessibilityLabel={`Esta semana ${motivacion.semana.diasEntrenados} de ${
+                    motivacion.semana.meta === 1 ? '1 día' : `${motivacion.semana.meta} días`
+                  }. Racha de ${
+                    motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
+                  }`}
+                >
+                  <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
+                  <Text style={styles.textoMotivacion}>
+                    {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta} · Racha ${
+                      motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
+                    }`}
+                  </Text>
+                </View>
+              ) : null}
+            </Tarjeta>
+
+            {esHoy ? (
+              <Boton
+                variante="primario"
+                tamano="grande"
+                anchoCompleto
+                icono="plus"
+                texto="Empezar ejercicio"
+                etiqueta="Iniciar nuevo ejercicio"
+                onPress={() => abrirCatalogoConModo(false)}
+                style={styles.bloque}
+              />
+            ) : null}
+
+            <EncabezadoSeccion
+              etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoEjercicios(entrenamientosFecha.length)}`}
+              style={styles.encabezadoLista}
+            />
           </View>
+        }
+        ListEmptyComponent={
+          <EstadoVacio icono="activity" frase={esHoy ? 'Aún no hay ejercicios hoy.' : 'Sin entrenos este día.'} />
         }
       />
 
@@ -722,13 +623,9 @@ export default function EntrenamientosView({
         ejercicioActivo={ejercicioActivo}
         draftInicial={draftSesion}
         registroEditando={registroEditando}
+        ultimaSesion={ultimaSesion}
         onTerminarEjercicio={manejarTerminarLiveMode}
         onDescartarEjercicio={manejarDescartarLiveMode}
-      />
-
-      <CalculadoraPesoModal
-        visible={calculadoraVisible}
-        onCerrar={() => setCalculadoraVisible(false)}
       />
 
       {progresoDe ? (
@@ -744,363 +641,127 @@ export default function EntrenamientosView({
   );
 }
 
+// Spec 040: estilos v2 (diseno.md §5 Entrenos).
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    backgroundColor: TOKENS.colors.canvas,
+    backgroundColor: C.canvas,
   },
-  bannerSoloLectura: {
+  bloque: { marginBottom: TOKENS.layout.cardGap },
+  filaMotivacion: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    marginTop: TOKENS.spacing.ms,
+    paddingTop: TOKENS.spacing.ms,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: C.borderSubtle,
   },
-  textoSoloLectura: {
-    flex: 1,
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 16,
-  },
-  filaAccionesPrimarias: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: TOKENS.spacing.md,
-    gap: TOKENS.spacing.sm,
-  },
-  botonIniciarEjercicioPrimario: {
-    flex: 1,
-    height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderRadius: TOKENS.radii.md,
-    elevation: 2,
-  },
-  iconoBotonIniciar: {
-    marginRight: TOKENS.spacing.sm,
-  },
-  textoIniciarEjercicioPrimario: {
-    color: TOKENS.colors.textInverse,
-    fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: -0.2,
-  },
-  botonAccesoBusqueda: {
-    width: 50,
-    height: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    elevation: 2,
-  },
-  columnaTituloEncabezado: {
-    flex: 1,
-    marginRight: 8,
-  },
-  botonCalculadoraPastilla: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.pill,
-    paddingHorizontal: 12,
-    minHeight: 44,
-  },
-  textoBotonCalculadoraPastilla: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.2,
-  },
-  encabezadoLista: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  tituloSeccion: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
-  contadorLista: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-  },
+  textoMotivacion: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
+  encabezadoLista: { marginTop: TOKENS.spacing.sm },
   listaContenido: {
     paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
   },
   tarjetaEntrenamiento: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 14,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    elevation: 2,
+    backgroundColor: C.surface,
+    borderRadius: TOKENS.radii.lg,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderDefault,
+    padding: TOKENS.layout.cardPadding,
+    marginBottom: TOKENS.layout.cardGap,
   },
-  cabeceraTarjeta: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 10,
-  },
-  miniaturaTarjeta: {
-    marginRight: TOKENS.spacing.sm + TOKENS.spacing.xs,
-  },
-  infoTituloEjercicio: {
-    flex: 1,
-    marginRight: 8,
-  },
-  filaBadgesTarjeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  badgeGrupoTarjeta: {
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    marginRight: 6,
-  },
-  textoBadgeGrupoTarjeta: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  badgeImplementoTarjeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  textoBadgeImplementoTarjeta: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
+  cabeceraTarjeta: { flexDirection: 'row', alignItems: 'flex-start' },
+  miniaturaTarjeta: { marginRight: TOKENS.spacing.ms },
+  infoTituloEjercicio: { flex: 1 },
+  filaNombre: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: TOKENS.spacing.sm },
+  nombreEjercicioTarjeta: { ...T.headline, color: C.textPrimary, flexShrink: 1 },
+  subtituloTarjeta: { ...T.caption, color: C.textMuted, marginTop: 2 },
+  resumenTarjeta: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs, fontVariant: ['tabular-nums'] },
   badgeRecordTarjeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.badgeBg,
-    borderRadius: TOKENS.radii.xs,
+    backgroundColor: C.badgeBg,
+    borderRadius: TOKENS.radii.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    marginLeft: 6,
   },
-  textoBadgeRecordTarjeta: {
-    color: TOKENS.colors.badgeText,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  filaMotivacion: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  textoMotivacion: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: TOKENS.colors.textSecondary },
+  textoBadgeRecordTarjeta: { ...T.caption, fontWeight: '700', color: C.badgeText },
   filaAccionesTarjeta: {
     flexDirection: 'row',
+    alignItems: 'center',
     flexWrap: 'wrap',
-    columnGap: 16,
+    gap: TOKENS.spacing.sm,
+    marginTop: TOKENS.spacing.ms,
   },
-  botonVerProgreso: {
+  botonAccionTarjeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
     minHeight: TOKENS.touchTarget.minSize,
-    paddingRight: 8,
+    paddingHorizontal: TOKENS.spacing.ms,
+    borderRadius: TOKENS.radii.md,
+    backgroundColor: C.surfaceElevated,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderStrong,
   },
-  textoVerProgreso: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  nombreEjercicioTarjeta: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
+  textoAccionTarjeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
+  espaciadorAcciones: { flexGrow: 1 },
   capsulaBorradoContenedor: {
-    width: 58,
-    height: 30,
-    borderRadius: TOKENS.radii.pill,
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 69, 58, 0.4)',
+    minHeight: TOKENS.touchTarget.minSize,
+    minWidth: 64,
+    borderRadius: TOKENS.radii.md,
+    backgroundColor: C.dangerBg,
     overflow: 'hidden',
     justifyContent: 'center',
-    alignItems: 'center',
   },
   capsulaBorradoFill: {
     position: 'absolute',
-    top: 0,
     left: 0,
+    top: 0,
     bottom: 0,
-    backgroundColor: TOKENS.colors.danger,
-    borderRadius: TOKENS.radii.pill,
+    backgroundColor: C.danger,
+    opacity: 0.35,
   },
   capsulaBorradoContenido: {
     flexDirection: 'row',
     alignItems: 'center',
-    zIndex: 2,
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: TOKENS.spacing.ms,
   },
-  capsulaBorradoTexto: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '800',
-    marginLeft: 4,
-  },
-  badgeSoloLecturaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  textoBadgeSoloLecturaItem: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  filaMetricasTarjeta: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginVertical: 6,
-  },
-  bloqueMetrica: {
-    flex: 1,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    paddingVertical: 6,
-    paddingHorizontal: 6,
-    marginHorizontal: 2,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  bloqueMetricaAcento: {
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  etiquetaMetrica: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  valorMetrica: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '800',
-    marginTop: 2,
-  },
-  valorMetricaAcento: {
-    color: TOKENS.colors.textPrimary,
-  },
+  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.danger },
   seccionDesglose: {
-    marginTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: TOKENS.colors.borderSubtle,
-    paddingTop: 8,
+    marginTop: TOKENS.spacing.ms,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: C.borderSubtle,
   },
   botonAlternarDesglose: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 4,
+    justifyContent: 'space-between',
+    minHeight: TOKENS.touchTarget.minSize,
   },
-  textoAlternarDesglose: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  filaChipsSeries: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 8,
-  },
+  textoAlternarDesglose: { ...T.callout, color: C.textSecondary },
+  filaChipsSeries: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, paddingBottom: TOKENS.spacing.xs },
   chipSerieDetalle: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginRight: 6,
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    gap: 6,
+    backgroundColor: C.surfaceElevated,
+    borderRadius: TOKENS.radii.sm,
+    paddingHorizontal: TOKENS.spacing.sm,
+    paddingVertical: 6,
   },
-  numeroSerieChip: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
-    marginRight: 4,
-  },
-  textoSerieChip: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '700',
-  },
+  numeroSerieChip: { ...T.caption, color: C.textMuted, fontWeight: '700' },
+  textoSerieChip: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'] },
   bannerAvisoBorrado: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.xs,
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    marginTop: 8,
+    marginTop: TOKENS.spacing.sm,
+    padding: TOKENS.spacing.sm,
+    borderRadius: TOKENS.radii.sm,
+    backgroundColor: C.dangerBg,
   },
-  textoAvisoBorrado: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '600',
-    flex: 1,
-  },
-  estadoVacio: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-    paddingHorizontal: 24,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    marginTop: 8,
-  },
-  textoEstadoVacio: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  subtextoEstadoVacio: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    textAlign: 'center',
-    marginTop: 6,
-    lineHeight: 18,
-  },
+  textoAvisoBorrado: { ...T.caption, color: C.danger, flexShrink: 1 },
 });

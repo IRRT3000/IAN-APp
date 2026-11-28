@@ -75,7 +75,7 @@ describe('CA-2: Editar desde EntrenamientosView', () => {
     const dias = screen.getAllByRole('radio');
     const hoyRadio = dias.find((d) => d.props['aria-checked'] || d.props.accessibilityState?.checked);
     await fireEvent.press(dias[dias.indexOf(hoyRadio) - 1]);
-    expect(screen.getByText(new RegExp(`Sesión del ${ayer()}`))).toBeTruthy();
+    expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Editar / })).toBeNull();
     await fireEvent.press(hoyRadio);
 

@@ -68,12 +68,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     padding: TOKENS.spacing.md,
-    marginBottom: 16,
+    marginBottom: TOKENS.layout.cardGap,
   },
   bloqueTexto: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
   filaTitulo: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
-  titulo: { flexShrink: 1, fontSize: 13, fontWeight: '700', color: TOKENS.colors.textSecondary },
-  resumen: { fontSize: 15, fontWeight: '600', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
+  titulo: { ...TOKENS.typography.callout, fontWeight: '600', flexShrink: 1, color: TOKENS.colors.textSecondary },
+  resumen: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
   boton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -84,5 +84,5 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.pill,
     backgroundColor: TOKENS.colors.accentWhite,
   },
-  textoBoton: { fontSize: 14, fontWeight: '700', color: TOKENS.colors.textInverse },
+  textoBoton: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textInverse },
 });
