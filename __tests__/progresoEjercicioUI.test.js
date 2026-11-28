@@ -39,6 +39,8 @@ describe('ModalProgresoEjercicio', () => {
 
   it('muestra los récords con su fecha', async () => {
     await montar(HISTORIAL);
+    // Spec 060: el 1RM se explica una sola vez, en lenguaje llano.
+    expect(screen.getAllByText(/^1RM: el peso que podrías levantar una sola vez/)).toHaveLength(1);
     expect(screen.getByLabelText('Peso máximo: 90 kilos, el 15 de noviembre de 2026')).toBeTruthy();
     expect(screen.getByLabelText('1RM estimado: 99 kilos, el 8 de noviembre de 2026')).toBeTruthy();
     expect(screen.getByLabelText('Mejor volumen: 425 kilos, el 8 de noviembre de 2026')).toBeTruthy();

@@ -1,58 +1,96 @@
 /**
  * Tokens de diseño centralizados para IXN.
- * Spec 006: Rediseño Total Monocromo Matte Luxury (Android-First Edition).
- * Spec 009: Adaptación Ergonómica Mobile-First (iOS & Android).
- * 
- * Reglas de diseño:
- * - Fondo negro profundo (#0A0A0A) y superficies carbón (#141414, #1C1C1E).
- * - Bordes hairline de 1px (#262626) para evitar el empastamiento (black crush) en pantallas AMOLED.
- * - Tipografía de alto contraste con jerarquía editorial de lujo (#FFFFFF, #8E8E93, #666666).
- * - Cero emojis: todo elemento gráfico se construye con trazos geométricos y Feather icons.
+ * Paleta v3 «Grafito y salvia» (Spec 074; decisión en specs/072-ui-premium/decision-paleta.md):
+ * - Fondo negro OLED (#000) y superficies grafito cálido (#121211, #1C1B19); bordes de 1 px.
+ * - Texto en blanco y grises cálidos (#EDEBE6, #A9A6A0, #8A8780), todos AA.
+ * - Un solo acento salvia (#9DB89A): acción principal, pestaña activa y «meta cumplida» (siempre con check).
+ * - Tonos de dato apagados solo en barras y leyendas (proteína, carbohidratos, grasa y agua).
+ * - Cero emojis: iconos Feather.
  */
 
 export const TOKENS = {
+  // Spec 074: paleta v3 «Grafito y salvia» (specs/072-ui-premium/decision-paleta.md). Mismos nombres
+  // de token que en v1/v2 para no romper el código; cambian los valores. Un solo acento (salvia).
   colors: {
-    // Fondos y Superficies
-    canvas: '#0A0A0A',
-    surface: '#141414',
-    surfaceElevated: '#1C1C1E',
-    surfaceInteractive: '#222222',
+    // Fondos y superficies (grafito cálido)
+    canvas: '#000000',
+    surface: '#121211',
+    surfaceElevated: '#1C1B19',
+    surfaceInteractive: '#21201D', // fondo al pulsar e indicador de pestaña: textMuted encima cumple AA (4,54:1)
 
-    // Bordes Estructurales
-    borderSubtle: '#1C1C1E',
-    borderDefault: '#262626',
-    borderStrong: '#3A3A3A',
-    borderFocus: '#FFFFFF',
+    // Bordes
+    borderSubtle: '#1F1E1C',
+    borderDefault: '#2B2A27',
+    borderStrong: '#3D3B37',
+    borderFocus: '#EDEBE6',
 
-    // Tipografía Monocroma
-    textPrimary: '#FFFFFF',
-    textSecondary: '#8E8E93',
-    textMuted: '#898989', // Spec 023: antes #666666 (contraste 2.77–3.45); #898989 cumple WCAG AA (≥ 4.5) en todas las superficies
-    textInverse: '#0A0A0A',
+    // Texto (blanco y grises cálidos)
+    textPrimary: '#EDEBE6',
+    textSecondary: '#A9A6A0',
+    textMuted: '#8A8780', // AA (≥ 4,5:1) sobre canvas, surface, surfaceElevated y surfaceInteractive
+    textInverse: '#000000',
 
-    // Acciones y Estados
-    accentWhite: '#FFFFFF',
-    accentDisabled: '#262626',
-    danger: '#FF453A',
-    dangerBg: '#2C1515',
+    // Acciones y estados
+    accentWhite: '#EDEBE6', // selección (chips, tarjetas elegidas): blanco cálido
+    accentDisabled: '#21201D',
+    danger: '#E07B6F',
+    dangerBg: '#2A1714',
+
+    // Único acento: salvia. Es la marca (botón principal) y también «meta cumplida» (Spec 074, Q2),
+    // que siempre lleva además su check y su texto para no depender solo del color.
+    accent: '#9DB89A',
+    onAccent: '#0E120E', // texto sobre el acento (8,78:1)
+    accentPressed: '#87A384', // acento al pulsar (onAccent encima: 6,84:1)
+    accentSubtle: '#16201A',
+    trackProgress: '#2B2A27',
+    scrim: 'rgba(0,0,0,0.72)',
+
+    // Tonos de dato (solo en barras, segmentos y leyendas; nunca en fondos grandes).
+    dato: {
+      calorias: '#EDEBE6', // en curso, blanco cálido: al cumplir la barra pasa a salvia (distinguible)
+      proteina: '#C2B391',
+      carbohidratos: '#93A7AA',
+      grasa: '#BE9C8E',
+      agua: '#8FADBD',
+    },
+
+    // Grupos musculares de las miniaturas de ejercicios: tonos apagados, ninguno igual al acento.
+    grupoMuscular: {
+      Pecho: '#BE9C8E',
+      Espalda: '#8FADBD',
+      Pierna: '#A8A77C',
+      Hombro: '#C2B391',
+      Brazo: '#B5A99C',
+      Core: '#93A7AA',
+      Otro: '#8A8780',
+    },
 
     // Badges / Insignias
-    badgeBg: '#FFFFFF',
-    badgeText: '#0A0A0A',
+    badgeBg: '#EDEBE6',
+    badgeText: '#000000',
 
-    // Escala de 5 Niveles para el Mapa de Calor (Inversión tipográfica en niveles 3 y 4)
+    // Spec 043: escala de comprensión de las sesiones de estudio; cada texto cumple 4,5:1 sobre su fondo.
+    escalaComprension: {
+      Bien: { bg: '#EDEBE6', border: '#EDEBE6', text: '#000000' },
+      'Más o menos': { bg: '#3B3A36', border: '#504E49', text: '#EDEBE6' },
+      'No tanto': { bg: '#23221F', border: '#33322E', text: '#B5B2AB' },
+      Nada: { bg: '#181816', border: '#2B2A27', text: '#8A8780' },
+    },
+
+    // Escala de 5 niveles del mapa de calor (inversión tipográfica en los niveles 3 y 4).
     heatmap: {
-      level0: { bg: '#141414', border: '#222222', text: '#898989' },
-      level1: { bg: '#2C2C2C', border: '#3D3D3D', text: '#D4D4D4' },
-      level2: { bg: '#525252', border: '#666666', text: '#FFFFFF' },
-      level3: { bg: '#9E9E9E', border: '#B8B8B8', text: '#0A0A0A' },
-      level4: { bg: '#FFFFFF', border: '#FFFFFF', text: '#0A0A0A' },
+      level0: { bg: '#121211', border: '#21201D', text: '#8A8780' },
+      level1: { bg: '#2C2B28', border: '#3D3B37', text: '#D6D3CC' },
+      level2: { bg: '#4F4D48', border: '#63605A', text: '#EDEBE6' },
+      level3: { bg: '#9C9890', border: '#B5B2AB', text: '#0B0B0A' },
+      level4: { bg: '#EDEBE6', border: '#EDEBE6', text: '#0B0B0A' },
     },
   },
 
   spacing: {
     xs: 4,
     sm: 8,
+    ms: 12,
     md: 16,
     lg: 24,
     xl: 32,
@@ -62,8 +100,8 @@ export const TOKENS = {
   radii: {
     xs: 4,
     sm: 8,
-    md: 14,
-    lg: 20,
+    md: 12, // Spec 038: botones, campos y chips (antes 14)
+    lg: 16, // Spec 038: tarjetas (antes 20)
     bar: 24,
     pill: 9999,
   },
@@ -74,52 +112,31 @@ export const TOKENS = {
     compacta: 1.2,
   },
 
+  // Spec 038: escala tipográfica v2 (diseno.md §2.2). Los estilos nuevos no fijan color.
   typography: {
-    hero: {
-      fontSize: 26,
-      fontWeight: '800',
-      letterSpacing: -0.5,
-      color: '#FFFFFF',
-    },
-    title: {
-      fontSize: 18,
-      fontWeight: '700',
-      letterSpacing: -0.3,
-      color: '#FFFFFF',
-    },
-    subtitle: {
-      fontSize: 13,
-      fontWeight: '500',
-      letterSpacing: 0,
-      color: '#8E8E93',
-    },
-    labelCategory: {
-      fontSize: 11,
-      fontWeight: '700',
-      letterSpacing: 1.2,
-      color: '#8E8E93',
-      textTransform: 'uppercase',
-    },
-    metricValue: {
-      fontSize: 22,
-      fontWeight: '800',
-      letterSpacing: -0.5,
-      color: '#FFFFFF',
-    },
-    metricLabel: {
-      fontSize: 11,
-      fontWeight: '600',
-      letterSpacing: 0.8,
-      color: '#8E8E93',
-      textTransform: 'uppercase',
-    },
+    display: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.6 },
+    title1: { fontSize: 28, lineHeight: 36, fontWeight: '700', letterSpacing: -0.4 },
+    title2: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
+    headline: { fontSize: 17, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
+    body: { fontSize: 16, lineHeight: 24, fontWeight: '400', letterSpacing: 0 },
+    callout: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0 },
+    caption: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.1 },
+    label: { fontSize: 11, lineHeight: 16, fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase' },
+    metricXL: { fontSize: 48, lineHeight: 52, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+    metricL: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
+    metricM: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
+  },
+
+  // Spec 067: área táctil extra para botones de texto compactos (12 = spacing.ms; con 20 de alto suman 44).
+  hitSlop: {
+    textoCompacto: { top: 12, bottom: 12, left: 12, right: 12 },
   },
 
   touchTarget: {
     minSize: 44,
     androidMinSize: 48,
-    ctaHeight: 54,
-    iconButtonSize: 42,
+    ctaHeight: 52,
+    iconButtonSize: 44,
     minHeight: 48,
     barHeight: 56,
   },
@@ -129,6 +146,38 @@ export const TOKENS = {
     minTopIOS: 20,
     minBottomAndroid: 12,
     minBottomIOS: 20,
-    bottomBarClearanceOffset: 70,
+    bottomBarClearanceOffset: 80, // alias de layout.bottomBarClearance
+  },
+
+  // Spec 038: medidas de maquetación compartidas por todas las pantallas.
+  layout: {
+    screenMargin: 20,
+    cardGap: 12,
+    sectionGap: 32,
+    cardPadding: 16,
+    /** Único hueco para la barra de pestañas: paddingBottom = bottomBarClearance + insets.bottom. */
+    bottomBarClearance: 80,
+  },
+
+  borders: {
+    width: 1,
+    widthFocus: 2,
   },
 };
+
+const T = TOKENS.typography;
+const C = TOKENS.colors;
+// Alias v1: tamaños nuevos y el color de siempre, para quien los usa con spread. Sin lineHeight:
+// hay estilos v1 que hacen spread y cambian fontSize, y un lineHeight heredado los recortaría.
+const sinAltura = (estilo) => {
+  const { lineHeight: _omitida, ...resto } = estilo;
+  return resto;
+};
+Object.assign(T, {
+  hero: { ...sinAltura(T.display), color: C.textPrimary },
+  title: { ...sinAltura(T.headline), color: C.textPrimary },
+  subtitle: { ...sinAltura(T.callout), color: C.textSecondary },
+  labelCategory: { ...sinAltura(T.label), color: C.textSecondary },
+  metricValue: { ...sinAltura(T.metricM), color: C.textPrimary },
+  metricLabel: { ...sinAltura(T.label), color: C.textSecondary },
+});

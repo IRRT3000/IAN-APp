@@ -1,6 +1,7 @@
 /**
  * Caracterización de CambioFisicoView ANTES del refactor (Spec 022, plan §1, CA-1).
  * Estos snapshots se tomaron con el código original y NO se regeneran durante el refactor.
+ * La Spec 042 (rediseño de Físico) los regeneró a propósito tras revisar el diff (textos y estructura v2).
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
@@ -109,7 +110,7 @@ describe('Caracterización CambioFisicoView (Spec 022)', () => {
       assets: [{ uri: 'file:///cache/nueva.jpg', base64: 'QUJD', width: 100, height: 100 }],
     });
     const { toJSON, unmount } = await renderVista();
-    await fireEvent.press(screen.getByText('Galería (1–10)'));
+    await fireEvent.press(screen.getByText('Galería'));
     await avanzarTiempo();
     await fireEvent.press(screen.getByText(/Continuar a Báscula y Hora/));
     await avanzarTiempo();

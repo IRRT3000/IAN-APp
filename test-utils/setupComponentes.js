@@ -39,3 +39,9 @@ jest.mock('expo-audio', () => ({
     remove: jest.fn(),
   })),
 }));
+
+// Spec 045: EntradaSuave recuerda a nivel de módulo qué claves ya animó; se reinicia antes de cada
+// test para que los snapshots no dependan del orden de ejecución.
+beforeEach(() => {
+  require('../src/components/base/EntradaSuave').__reiniciarEntradasParaTests();
+});

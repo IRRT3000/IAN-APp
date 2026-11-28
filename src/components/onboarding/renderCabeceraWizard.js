@@ -2,8 +2,8 @@
  * Render de "renderCabeceraWizard". ctx se rellena en el componente antes de renderizar.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import Animated from 'react-native-reanimated';
-import { BotonInteractivo } from './base';
+import { BotonInteractivo, esPreguntaDeMeta } from './base';
+import BarraPasos from './BarraPasos';
 import { Feather } from '@expo/vector-icons';
 import { Keyboard, View } from 'react-native';
 import { Text } from '../base/Texto';
@@ -12,9 +12,15 @@ import { styles } from './estilos';
 import { vibrarInicioPresionBorrado } from '../../services/haptics';
 
 export const crearRenderCabeceraWizard = (ctx) => (...args) => {
-  const { escena, handleRetrocederPaso, insets, modoEdicion, onCerrar, seg1Style, seg2Style, seg3Style, seg4Style } = ctx;
+  const { escena, flujo, handleRetrocederPaso, insets, modo, modoEdicion, onCerrar, saltarOnboarding, saltarPregunta } = ctx;
   const renderCabeceraWizard = () => {
-      const mostrarBotonAtras = !modoEdicion || escena > 1;
+      // Spec 069: posición y total según el flujo (11 o 12 pasos, o los del modo metas).
+      const posicion = flujo.indexOf(escena) + 1;
+      const total = flujo.length;
+      const modoMetas = modo === 'metas';
+      const conCerrar = (modoEdicion || modoMetas) && onCerrar;
+      const mostrarBotonAtras = !(modoEdicion || modoMetas) || posicion > 1;
+      const saltaPregunta = esPreguntaDeMeta(escena);
       return (
         <View style={[styles.wizardHeader, { paddingTop: insets.headerPaddingTop }]}>
           <View style={styles.wizardTopRow}>
@@ -31,16 +37,20 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
               <View style={styles.headerIconSpacer} />
             )}
   
-            <View style={styles.wizardStepCounterBox}>
+            <View
+              style={styles.wizardStepCounterBox}
+              accessible
+              accessibilityLabel={`Paso ${posicion} de ${total}`}
+            >
               <Text style={styles.wizardStepCategory}>
-                {modoEdicion ? 'EDICIÓN BIOMÉTRICA' : 'CALIBRACIÓN INICIAL'}
+                {modoMetas ? 'TUS METAS' : modoEdicion ? 'EDITAR PERFIL' : 'PRIMEROS PASOS'}
               </Text>
               <Text style={styles.wizardStepCounterText}>
-                {`PASO 0${escena} / 04`}
+                {`PASO ${posicion} / ${total}`}
               </Text>
             </View>
   
-            {modoEdicion && onCerrar ? (
+            {conCerrar ? (
               <BotonInteractivo
                 accessibilityLabel="Cerrar"
                 onPress={() => {
@@ -53,18 +63,21 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
               >
                 <Feather name="x" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
+            ) : !modoEdicion ? (
+              <BotonInteractivo
+                accessibilityLabel={saltaPregunta ? 'Saltar esta pregunta' : 'Saltar por ahora'}
+                onPress={saltaPregunta ? saltarPregunta : saltarOnboarding}
+                scaleDown={0.95}
+                style={styles.headerSkipBtn}
+              >
+                <Text style={styles.headerSkipText}>Saltar</Text>
+              </BotonInteractivo>
             ) : (
               <View style={styles.headerIconSpacer} />
             )}
           </View>
   
-          {/* 4 Segmentos de Progreso Animados */}
-          <View style={styles.progressSegmentsRow}>
-            <Animated.View style={[styles.progressSegment, seg1Style]} />
-            <Animated.View style={[styles.progressSegment, seg2Style]} />
-            <Animated.View style={[styles.progressSegment, seg3Style]} />
-            <Animated.View style={[styles.progressSegment, seg4Style]} />
-          </View>
+          <BarraPasos total={total} actual={posicion} />
         </View>
       );
     };

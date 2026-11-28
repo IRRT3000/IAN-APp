@@ -202,7 +202,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   disabled={analizando}
                   onPress={confirmarYAnalizarCambioFisico}
                 >
-                  <Text style={styles.textoConfirmarModal}>
+                  <Text style={[styles.textoConfirmarModal, analizando && styles.textoDeshabilitado]}>
                     Analizar con Gemini
                   </Text>
                 </TouchableOpacity>

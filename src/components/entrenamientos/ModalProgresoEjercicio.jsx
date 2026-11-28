@@ -1,7 +1,7 @@
 /**
  * Progreso de un ejercicio: récords, gráfica de las últimas sesiones e historial (Spec 030, RF-4).
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
@@ -13,8 +13,10 @@ import {
   estimar1RM,
   formatearKg,
   historialEjercicio,
+  normalizarNombre,
   recordsEjercicio,
 } from '../../utils/progresoEjercicio';
+import { cargarNotasEjercicio } from '../../services/storage';
 
 const MAX_SESIONES_GRAFICA = 12;
 const ALTURA_GRAFICA = 120;
@@ -56,6 +58,23 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
     [entrenamientos, nombreEjercicio]
   );
   const records = useMemo(() => recordsEjercicio(historial), [historial]);
+
+  // Spec 065: nota fija del ejercicio (Spec 062), solo lectura. Se guarda con su clave y solo se
+  // muestra si coincide con el ejercicio abierto, así nunca se ve un instante la del anterior.
+  const claveNota = normalizarNombre(nombreEjercicio);
+  const [notaCargada, setNotaCargada] = useState({ clave: null, texto: null });
+  useEffect(() => {
+    if (!visible || !claveNota) return undefined;
+    let vigente = true;
+    (async () => {
+      const mapa = await cargarNotasEjercicio();
+      if (vigente) setNotaCargada({ clave: claveNota, texto: mapa[claveNota]?.texto ?? null });
+    })();
+    return () => {
+      vigente = false;
+    };
+  }, [visible, claveNota]);
+  const nota = visible && notaCargada.clave === claveNota ? notaCargada.texto : null;
   const [metrica, setMetrica] = useState(
     () => (METRICAS.find((m) => tieneDatos(historial, m.clave)) ?? METRICAS[0]).clave
   );
@@ -91,6 +110,20 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
               <Text style={styles.titulo} accessibilityRole="header" numberOfLines={2}>
                 {nombreEjercicio || 'Ejercicio'}
               </Text>
+              {nota ? (
+                <View style={styles.filaNota} accessible accessibilityLabel={`Nota: ${nota}`}>
+                  <Feather
+                    name="edit-3"
+                    size={14}
+                    color={TOKENS.colors.textSecondary}
+                    style={styles.iconoNota}
+                    importantForAccessibility="no"
+                  />
+                  <Text style={styles.textoNota} numberOfLines={2}>
+                    {nota}
+                  </Text>
+                </View>
+              ) : null}
             </View>
             <TouchableOpacity
               accessibilityRole="button"
@@ -202,7 +235,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                 ) : null}
 
                 <Text style={styles.nota}>
-                  El 1RM es una estimación (fórmula de Epley) con series de hasta 12 repeticiones.
+                  1RM: el peso que podrías levantar una sola vez, estimado con tus series (hasta 12 repeticiones).
                 </Text>
               </>
             )}
@@ -216,7 +249,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     padding: TOKENS.spacing.md,
   },
@@ -239,6 +272,9 @@ const styles = StyleSheet.create({
   cabeceraTextos: { flex: 1, marginRight: TOKENS.spacing.sm },
   etiquetaCabecera: { ...TOKENS.typography.labelCategory },
   titulo: { ...TOKENS.typography.title },
+  filaNota: { flexDirection: 'row', alignItems: 'flex-start', marginTop: TOKENS.spacing.xs },
+  iconoNota: { marginTop: 2, marginRight: TOKENS.spacing.xs },
+  textoNota: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flex: 1 },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,

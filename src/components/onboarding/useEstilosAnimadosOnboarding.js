@@ -4,9 +4,9 @@
  */
 import { TOKENS } from '../../theme/tokens';
 import { interpolate, interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
-import { useFadeSlideStyle, useSegmentProgressStyle } from './base';
+import { useFadeSlideStyle } from './base';
 
-export function useEstilosAnimadosOnboarding({ bioBannerSV, bloque1SV, bloque2SV, bloque3SV, celebCheckScale, celebCtaSV, celebFlashBorder, celebHeaderSV, celebRingScale, edadPulseSV, heroBadgeSV, heroCtaSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroRingPulse, heroTitleSV, imcProgressSV, metricaPulseSV, objetivoBannerSV, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, prog1SV, prog2SV, prog3SV, prog4SV, sceneOpacity, sceneScale, sceneTranslateX, timelinePulseSV }) {
+export function useEstilosAnimadosOnboarding({ bioBannerSV, bloque1SV, bloque2SV, bloque3SV, celebCheckScale, celebCtaSV, celebFlashBorder, celebHeaderSV, celebRingScale, edadPulseSV, heroBadgeSV, heroCtaSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroRingPulse, heroTitleSV, imcProgressSV, metricaPulseSV, objetivoBannerSV, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, sceneOpacity, sceneScale, sceneTranslateX, timelinePulseSV }) {
   // ==========================================================================
   // ESTILOS ANIMADOS (UI THREAD)
   // ==========================================================================
@@ -44,14 +44,6 @@ export function useEstilosAnimadosOnboarding({ bioBannerSV, bloque1SV, bloque2SV
   const bloque2AnimStyle = useFadeSlideStyle(bloque2SV, 18);
 
   const bloque3AnimStyle = useFadeSlideStyle(bloque3SV, 20);
-
-  const seg1Style = useSegmentProgressStyle(prog1SV);
-
-  const seg2Style = useSegmentProgressStyle(prog2SV);
-
-  const seg3Style = useSegmentProgressStyle(prog3SV);
-
-  const seg4Style = useSegmentProgressStyle(prog4SV);
 
   const edadBadgeAnimStyle = useAnimatedStyle(() => ({
     transform: [{ scale: edadPulseSV.value }],
@@ -113,5 +105,5 @@ export function useEstilosAnimadosOnboarding({ bioBannerSV, bloque1SV, bloque2SV
 
   const celebCtaAnimStyle = useFadeSlideStyle(celebCtaSV, 20);
 
-  return { heroRingOuterStyle, heroRingMidStyle, heroBadgeAnimStyle, heroTitleAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroCtaAnimStyle, sceneContainerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, seg1Style, seg2Style, seg3Style, seg4Style, edadBadgeAnimStyle, bioBannerAnimStyle, imcFillAnimStyle, metricaCardAnimStyle, timelineAnimStyle, objetivoBannerAnimStyle, celebRingAnimStyle, celebCheckAnimStyle, celebHeaderAnimStyle, pasaporteCardBorderStyle, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, celebCtaAnimStyle };
+  return { heroRingOuterStyle, heroRingMidStyle, heroBadgeAnimStyle, heroTitleAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroCtaAnimStyle, sceneContainerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, edadBadgeAnimStyle, bioBannerAnimStyle, imcFillAnimStyle, metricaCardAnimStyle, timelineAnimStyle, objetivoBannerAnimStyle, celebRingAnimStyle, celebCheckAnimStyle, celebHeaderAnimStyle, pasaporteCardBorderStyle, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, celebCtaAnimStyle };
 }

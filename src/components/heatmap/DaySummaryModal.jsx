@@ -1,22 +1,24 @@
 import React from 'react';
 import {
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { formatearFechaLegible } from '../../utils/dateUtilsLocal';
-import { PALETA_NIVELES_VASO } from '../../utils/waterGlassEngine';
+import { PALETA_NIVELES_VASO, calcularAreasDia, contextoDeFecha } from '../../utils/waterGlassEngine';
+import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { TOKENS } from '../../theme/tokens';
 
 /**
  * Modal emergente interactivo que desglosa los hábitos del día seleccionado (Spec 006: Monocromo Matte Luxury):
- * - Vaso de Agua con porcentaje continuo y barra visual
- * - Nutrición (X/3 comidas registradas y Kcal)
- * - Entrenamiento / Descanso sin penalización
+ * - «Día completo» con porcentaje continuo y barra visual
+ * - Las 4 áreas de la Spec 077: entreno o descanso, comida, agua y estudio, con lo que aporta cada una
  * - Fotos de progreso corporal (insignia)
  * - Botón para alternar descanso únicamente si la fecha es hoy (Inmutabilidad temporal)
  * - CERO EMOJIS: iconos Feather integrados con estética editorial.
@@ -25,12 +27,15 @@ export default function DaySummaryModal({
   visible = false,
   fechaStr = null,
   resumen = null,
+  contextoHabitos = null,
   fechaHoy,
   onClose,
   onAlternarDescanso,
   onIrAEntrenos,
   onIrANutricion,
 }) {
+  // Spec 077: el desglose se desplaza si no cabe (130 % de letra en 360 dp).
+  const { height: altoVentana } = useWindowDimensions();
   if (!visible || !fechaStr) {
     return null;
   }
@@ -49,6 +54,63 @@ export default function DaySummaryModal({
   const porcentaje = Math.round(score * 100);
 
   const estiloNivel = PALETA_NIVELES_VASO[nivel] || PALETA_NIVELES_VASO[0];
+
+  // Spec 077: un día sin entrada (vacío) se mide con el mismo corte y las mismas metas que el mapa.
+  const areas = resumen?.areas ?? calcularAreasDia(resumen || {}, contextoDeFecha(contextoHabitos, fechaStr));
+  const areasQueCuentan = Object.values(areas).filter((v) => v !== null).length || 1;
+  const ejercicios = resumen?.entrenamientos?.length || 0;
+  const aguaMl = resumen?.aguaMl || 0;
+  const metaAgua = resumen?.metaAgua || contextoHabitos?.metaAgua || 0;
+  const minutosEstudio = resumen?.minutosEstudio || 0;
+  const filasAreas = [
+    {
+      clave: 'entreno',
+      icono: !hasWorkout && isRestDay ? 'moon' : 'activity',
+      titulo: 'Entreno',
+      detalle: hasWorkout
+        ? ejercicios === 1 ? '1 ejercicio' : `${ejercicios} ejercicios`
+        : isRestDay
+        ? 'Día de descanso'
+        : 'Sin entreno ni descanso',
+      valor: areas.entreno,
+    },
+    {
+      clave: 'comida',
+      icono: 'pie-chart',
+      titulo: 'Comida',
+      detalle:
+        comidasCount > 0
+          ? `${comidasCount} de 3 comidas · ${Math.round(calorias)} kcal`
+          : 'Sin comidas',
+      valor: areas.comida,
+    },
+    {
+      clave: 'agua',
+      icono: 'droplet',
+      titulo: 'Agua',
+      detalle:
+        aguaMl > 0
+          ? metaAgua > 0
+            ? `${formatearCantidadAgua(aguaMl)} de ${formatearCantidadAgua(metaAgua)}`
+            : formatearCantidadAgua(aguaMl)
+          : 'Sin agua',
+      valor: areas.agua,
+    },
+    {
+      clave: 'estudio',
+      icono: 'book-open',
+      titulo: 'Estudio',
+      detalle: minutosEstudio > 0 ? `${Math.round(minutosEstudio)} min` : 'Sin estudio',
+      valor: areas.estudio,
+    },
+  ].map((f) => {
+    const aporte = f.valor === null ? null : Math.round((f.valor * 100) / areasQueCuentan);
+    return {
+      ...f,
+      aporte,
+      etiqueta: `${f.titulo}: ${f.detalle}, ${aporte === null ? 'aún no cuenta' : `aporta ${aporte} %`}`,
+    };
+  });
 
   return (
     <ModalAccesible
@@ -89,16 +151,16 @@ export default function DaySummaryModal({
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   accessibilityLabel="Cerrar resumen del día"
                 >
-                  <Feather name="x" size={18} color="#FFFFFF" />
+                  <Feather name="x" size={18} color={TOKENS.colors.textPrimary} />
                 </TouchableOpacity>
               </View>
 
               {/* Indicador del Vaso de Agua */}
               <View style={styles.seccionVaso}>
                 <View style={styles.filaVasoHeader}>
-                  <Text style={styles.etiquetaVaso}>VASO DE AGUA</Text>
-                  <Text style={[styles.porcentajeVaso, { color: estiloNivel.borde }]}>
-                    {porcentaje}% Lleno
+                  <Text style={styles.etiquetaVaso}>DÍA COMPLETO</Text>
+                  <Text style={[styles.porcentajeVaso, { color: nivel === 0 ? TOKENS.colors.textMuted : estiloNivel.borde }]}>
+                    {porcentaje} %
                   </Text>
                 </View>
 
@@ -116,70 +178,41 @@ export default function DaySummaryModal({
                 </View>
               </View>
 
-              {/* Desglose de Hábitos Monocromo */}
-              <View style={styles.contenedorDesglose}>
-                {/* 1. Nutrición */}
-                <View style={styles.filaHabito}>
-                  <View style={styles.iconoHabitoContenedor}>
-                    <Feather name="pie-chart" size={16} color="#FFFFFF" />
-                  </View>
-                  <View style={styles.infoHabito}>
-                    <Text style={styles.tituloHabito}>Nutrición</Text>
-                    <Text style={styles.detalleHabito}>
-                      {comidasCount > 0
-                        ? `${comidasCount} / 3 comidas (${calorias} kcal)`
-                        : 'Sin comidas registradas'}
-                    </Text>
-                  </View>
-                  <Text
-                    style={[
-                      styles.scoreHabito,
-                      comidasCount > 0 && styles.scoreHabitoPositivo,
-                    ]}
+              {/* Desglose de las 4 áreas (Spec 077) */}
+              <ScrollView
+                style={[styles.contenedorDesglose, { maxHeight: Math.round(altoVentana * 0.45) }]}
+                showsVerticalScrollIndicator={false}
+              >
+                {filasAreas.map((fila) => (
+                  <View
+                    key={fila.clave}
+                    style={styles.filaHabito}
+                    accessible
+                    accessibilityLabel={fila.etiqueta}
+                    testID={`area-${fila.clave}`}
                   >
-                    +{Math.round(Math.min(comidasCount / 3, 1.0) * 50)}%
-                  </Text>
-                </View>
-
-                {/* 2. Entrenamiento o Descanso */}
-                <View style={styles.filaHabito}>
-                  <View style={styles.iconoHabitoContenedor}>
-                    <Feather
-                      name={hasWorkout ? 'activity' : isRestDay ? 'moon' : 'clock'}
-                      size={16}
-                      color="#FFFFFF"
-                    />
-                  </View>
-                  <View style={styles.infoHabito}>
-                    <Text style={styles.tituloHabito}>
-                      {hasWorkout
-                        ? 'Entrenamiento de Fuerza'
-                        : isRestDay
-                        ? 'Día de Descanso'
-                        : 'Entrenamiento / Descanso'}
-                    </Text>
-                    <Text style={styles.detalleHabito}>
-                      {hasWorkout
-                        ? `${resumen?.entrenamientos?.length || 1} ejercicio(s) completado(s)`
-                        : isRestDay
-                        ? 'Recuperación muscular activa (sin penalización)'
-                        : 'Sin sesión ni descanso marcado'}
+                    <View style={styles.iconoHabitoContenedor}>
+                      <Feather name={fila.icono} size={16} color={TOKENS.colors.textPrimary} />
+                    </View>
+                    <View style={styles.infoHabito}>
+                      <Text style={styles.tituloHabito}>{fila.titulo}</Text>
+                      <Text style={styles.detalleHabito}>{fila.detalle}</Text>
+                    </View>
+                    <Text
+                      style={[
+                        styles.scoreHabito,
+                        fila.aporte > 0 && styles.scoreHabitoPositivo,
+                      ]}
+                    >
+                      {fila.aporte === null ? 'Aún no cuenta' : `+${fila.aporte} %`}
                     </Text>
                   </View>
-                  <Text
-                    style={[
-                      styles.scoreHabito,
-                      (hasWorkout || isRestDay) && styles.scoreHabitoPositivo,
-                    ]}
-                  >
-                    {hasWorkout || isRestDay ? '+50%' : '+0%'}
-                  </Text>
-                </View>
+                ))}
 
                 {/* 3. Fotos de Progreso (Insignia) */}
                 <View style={[styles.filaHabito, { borderBottomWidth: 0 }]}>
                   <View style={styles.iconoHabitoContenedor}>
-                    <Feather name="camera" size={16} color="#FFFFFF" />
+                    <Feather name="camera" size={16} color={TOKENS.colors.textPrimary} />
                   </View>
                   <View style={styles.infoHabito}>
                     <Text style={styles.tituloHabito}>Fotos de Progreso</Text>
@@ -191,14 +224,14 @@ export default function DaySummaryModal({
                   </View>
                   {hasPhoto ? (
                     <View style={styles.badgeInsignia}>
-                      <Feather name="award" size={10} color="#0A0A0A" style={{ marginRight: 3 }} />
+                      <Feather name="award" size={10} color={TOKENS.colors.textInverse} style={{ marginRight: 3 }} />
                       <Text style={styles.textoInsignia}>INSIGNIA</Text>
                     </View>
                   ) : (
                     <Text style={styles.scoreHabito}>Opcional</Text>
                   )}
                 </View>
-              </View>
+              </ScrollView>
 
               {/* Acciones interactivas (solo habilitadas para el día de hoy) */}
               {esHoy ? (
@@ -219,7 +252,7 @@ export default function DaySummaryModal({
                     <Feather
                       name="moon"
                       size={14}
-                      color={isRestDay ? '#FFFFFF' : '#8E8E93'}
+                      color={isRestDay ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary}
                       style={{ marginRight: 6 }}
                     />
                     <Text
@@ -242,7 +275,7 @@ export default function DaySummaryModal({
                         if (typeof onIrAEntrenos === 'function') onIrAEntrenos();
                       }}
                     >
-                      <Feather name="activity" size={14} color="#0A0A0A" style={{ marginRight: 4 }} />
+                      <Feather name="activity" size={14} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
                       <Text style={styles.textoBotonPrimario}>Entrenar</Text>
                     </TouchableOpacity>
 
@@ -255,7 +288,7 @@ export default function DaySummaryModal({
                         if (typeof onIrANutricion === 'function') onIrANutricion();
                       }}
                     >
-                      <Feather name="pie-chart" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                      <Feather name="pie-chart" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 4 }} />
                       <Text style={styles.textoBotonSecundario}>Comida</Text>
                     </TouchableOpacity>
                   </View>
@@ -287,7 +320,7 @@ export default function DaySummaryModal({
 const styles = StyleSheet.create({
   fondoOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -417,13 +450,13 @@ const styles = StyleSheet.create({
   badgeInsignia: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.accentWhite,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: TOKENS.radii.xs,
   },
   textoInsignia: {
-    color: '#0A0A0A',
+    color: TOKENS.colors.textInverse,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -445,8 +478,8 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
   },
   botonDescansoActivo: {
-    backgroundColor: '#262626',
-    borderColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderColor: TOKENS.colors.accentWhite,
   },
   textoBotonAccion: {
     fontSize: 12,
@@ -456,7 +489,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   textoDescansoActivo: {
-    color: '#FFFFFF',
+    color: TOKENS.colors.textPrimary,
   },
   filaBotonesAccesos: {
     flexDirection: 'row',
@@ -475,11 +508,11 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
   },
   botonPrimario: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.accentWhite,
+    borderColor: TOKENS.colors.accentWhite,
   },
   textoBotonPrimario: {
-    color: '#0A0A0A',
+    color: TOKENS.colors.textInverse,
     fontSize: 13,
     fontWeight: '800',
   },

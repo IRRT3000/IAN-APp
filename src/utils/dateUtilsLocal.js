@@ -147,3 +147,10 @@ export function esFechaFutura(fechaStr, fechaHoyStr) {
   if (!fechaStr || !fechaHoyStr) return false;
   return fechaStr > fechaHoyStr;
 }
+
+/** YYYY-MM-DD que existe en el calendario local (rechaza 2026-02-30 o 2026-13-01). */
+export function esFechaValida(fecha) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fecha));
+  if (!m) return false;
+  return obtenerFechaLocal(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) === fecha;
+}

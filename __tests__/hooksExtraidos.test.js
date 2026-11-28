@@ -34,7 +34,7 @@ const depsDerivados = (extra = {}) => ({
   estaturaCm: 175,
   pesoInicialKg: 70,
   objetivo: 'Recomposición',
-  escena: 2,
+  escena: 4,
   edadPulseSV: sv(1),
   imcProgressSV: sv(0.45),
   metricaPulseSV: sv(1),
@@ -51,9 +51,9 @@ afterEach(() => {
 
 describe('useDerivadosOnboarding: edad e IMC', () => {
   test.each([
-    [175, 70, 22.9, 'RANGO ATLÉTICO BASE · ÓPTIMO'],
-    [170, 50, 17.3, 'DENSIDAD LIGERA · PRIORIZAR MASA'],
-    [180, 100, 30.9, 'PRIORIDAD RECOMPOSICIÓN METABÓLICA'],
+    [175, 70, 22.9, 'NORMAL'],
+    [170, 50, 17.3, 'BAJO · PRIORIZAR MASA'],
+    [180, 100, 30.9, 'MUY ALTO · PRIORIZAR RECOMPOSICIÓN'],
   ])('%i cm y %i kg → IMC %f (%s)', async (estaturaCm, pesoInicialKg, imc, clasificacion) => {
     const { result } = await renderHook(() => useDerivadosOnboarding(depsDerivados({ estaturaCm, pesoInicialKg })));
     expect(result.current.imcCalculado).toBe(imc);
@@ -76,16 +76,18 @@ describe('useDerivadosOnboarding: edad e IMC', () => {
 });
 
 describe('useAccionesOnboarding: validación por paso', () => {
-  const montar = async (deps) => (await renderHook(() => useAccionesOnboarding(conDefectos(deps)))).result;
+  const montar = async (deps) => (await renderHook(() => useAccionesOnboarding(conDefectos({ flujo: [1, 2, 3, 4, 5, 6], ...deps })))).result;
 
   test.each([
-    ['sexo inválido', { escena: 1, sexo: 'Otro', edadCalculada: 30 }, false, 'Selecciona tu sexo biológico'],
-    ['edad menor de 10', { escena: 1, sexo: 'Hombre', edadCalculada: 5 }, false, 'Verifica tu fecha de nacimiento'],
-    ['identidad válida', { escena: 1, sexo: 'Mujer', edadCalculada: 30 }, true, ''],
-    ['inicio en el futuro', { escena: 3, fechaInicioEntrenoEfectiva: '2027-01-01' }, false, 'no puede ser posterior'],
-    ['inicio hoy', { escena: 3, fechaInicioEntrenoEfectiva: '2026-11-23' }, true, ''],
-    ['inicio en el pasado', { escena: 3, fechaInicioEntrenoEfectiva: '2024-02-01' }, true, ''],
-    ['paso 2 sin reglas', { escena: 2 }, true, ''],
+    ['paso 1 (nombre) sin reglas', { escena: 1, sexo: 'Otro', edadCalculada: 5 }, true, ''],
+    ['sexo inválido', { escena: 2, sexo: 'Otro', edadCalculada: 30 }, false, 'Elige tu sexo'],
+    ['sexo válido', { escena: 2, sexo: 'Mujer', edadCalculada: 5 }, true, ''],
+    ['edad menor de 10', { escena: 3, sexo: 'Hombre', edadCalculada: 5 }, false, 'Revisa tu fecha de nacimiento'],
+    ['edad válida', { escena: 3, sexo: 'Otro', edadCalculada: 30 }, true, ''],
+    ['inicio en el futuro', { escena: 5, fechaInicioEntrenoEfectiva: '2027-01-01' }, false, 'no puede ser posterior'],
+    ['inicio hoy', { escena: 5, fechaInicioEntrenoEfectiva: '2026-11-23' }, true, ''],
+    ['inicio en el pasado', { escena: 5, fechaInicioEntrenoEfectiva: '2024-02-01' }, true, ''],
+    ['paso 4 (medidas) sin reglas', { escena: 4 }, true, ''],
   ])('%s', async (_caso, deps, esperado, mensaje) => {
     const setErrorValidacion = jest.fn();
     const result = await montar({ ...deps, setErrorValidacion });

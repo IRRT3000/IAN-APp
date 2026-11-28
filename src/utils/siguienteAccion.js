@@ -1,0 +1,62 @@
+/**
+ * «Siguiente acción» de Inicio (Spec 076, RF-2): una sola sugerencia por reglas simples, sin IA.
+ * Función pura: recibe la hora (0–23) en lugar de leer el reloj.
+ */
+const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.', ',')} L`;
+
+/**
+ * @param {Object} d
+ * @param {boolean} d.perfilCompleto
+ * @param {boolean} d.hayMeta - hay meta nutricional (automática o propia)
+ * @param {number} d.ejerciciosHoy
+ * @param {number} d.diasEntrenadosSemana
+ * @param {number|null} d.metaSemanal
+ * @param {number} d.proteinas
+ * @param {number} d.metaProteinas
+ * @param {number} d.aguaMl
+ * @param {number|null} d.metaAgua
+ * @param {number} hora - 0 a 23, hora local
+ * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string } }}
+ */
+export function siguienteAccion(d, hora) {
+  if (!d.perfilCompleto && !d.hayMeta) {
+    return {
+      id: 'perfil',
+      texto: 'Completa tu perfil para calcular tus metas.',
+      accion: { id: 'perfil', texto: 'Completar perfil', icono: 'user' },
+    };
+  }
+  const meta = Number(d.metaSemanal) || 0;
+  const entrenados = Number(d.diasEntrenadosSemana) || 0;
+  if ((Number(d.ejerciciosHoy) || 0) === 0 && meta > 0 && entrenados < meta) {
+    const faltan = meta - entrenados;
+    return {
+      id: 'entreno',
+      texto: `Aún no entrenas hoy. Te ${faltan === 1 ? 'falta 1 día' : `faltan ${faltan} días`} esta semana.`,
+      accion: { id: 'entreno', texto: 'Empezar entreno', icono: 'activity' },
+    };
+  }
+  const metaProt = Number(d.metaProteinas) || 0;
+  const prot = Number(d.proteinas) || 0;
+  if (hora >= 12 && metaProt > 0 && prot < metaProt * 0.5) {
+    return {
+      id: 'proteina',
+      texto: `Te faltan ${Math.round(metaProt - prot)} g de proteína hoy.`,
+      accion: { id: 'comida', texto: 'Registrar comida', icono: 'plus' },
+    };
+  }
+  const metaAgua = Number(d.metaAgua) || 0;
+  const agua = Number(d.aguaMl) || 0;
+  if (hora >= 15 && metaAgua > 0 && agua < metaAgua * 0.5) {
+    return {
+      id: 'agua',
+      texto: `Te faltan ${formatearLitros(metaAgua - agua)} de agua hoy.`,
+      accion: { id: 'agua', texto: '+ 250 ml', icono: 'droplet' },
+    };
+  }
+  return {
+    id: 'al-dia',
+    texto: 'Vas al día. Sigue así.',
+    accion: { id: 'semana', texto: 'Ver tu año', icono: 'calendar' },
+  };
+}

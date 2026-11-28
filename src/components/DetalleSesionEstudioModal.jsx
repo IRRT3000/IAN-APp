@@ -26,32 +26,13 @@ import { reproducirSonido } from '../services/sonidos';
 
 const DURACION_PULSACION_BORRADO_MS = 1000;
 
-const ESTILOS_COMPRENSION = {
-  Bien: {
-    bg: '#FFFFFF',
-    border: '#FFFFFF',
-    text: '#0A0A0A',
-    label: 'BIEN',
-  },
-  'Más o menos': {
-    bg: '#3D3D3D',
-    border: '#525252',
-    text: '#FFFFFF',
-    label: 'MÁS O MENOS',
-  },
-  'No tanto': {
-    bg: '#242424',
-    border: '#333333',
-    text: '#B8B8B8',
-    label: 'NO TANTO',
-  },
-  Nada: {
-    bg: '#181818',
-    border: '#262626',
-    text: '#7A7A7A',
-    label: 'NADA',
-  },
-};
+// Spec 043: colores de la escala desde los tokens; aquí solo se añade la etiqueta.
+const ESTILOS_COMPRENSION = Object.fromEntries(
+  Object.entries(TOKENS.colors.escalaComprension).map(([nivel, colores]) => [
+    nivel,
+    { ...colores, label: nivel.toUpperCase() },
+  ])
+);
 
 /**
  * Cápsula de borrado sostenido de 1000ms con barra de llenado líquido en UI Thread.
@@ -208,13 +189,13 @@ export default function DetalleSesionEstudioModal({
                 <Feather
                   name={esEscuela ? 'book' : 'compass'}
                   size={10}
-                  color={esEscuela ? '#E0E0E0' : '#A0A0A0'}
+                  color={esEscuela ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary}
                   style={{ marginRight: 4 }}
                 />
                 <Text
                   style={[
                     styles.textoBadgeCategoriaHero,
-                    { color: esEscuela ? '#E0E0E0' : '#A0A0A0' },
+                    { color: esEscuela ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary },
                   ]}
                 >
                   {categoriaMateria.toUpperCase()}
@@ -388,12 +369,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   badgeEscuela: {
-    backgroundColor: '#1C1C1E',
-    borderColor: '#3A3A3A',
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderColor: TOKENS.colors.borderStrong,
   },
   badgePersonal: {
-    backgroundColor: '#161616',
-    borderColor: '#2E2E2E',
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderColor: TOKENS.colors.borderDefault,
   },
   textoBadgeCategoriaHero: {
     fontSize: 11,
@@ -496,7 +477,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   textoApuntesDetalle: {
-    color: '#D4D4D4',
+    color: TOKENS.colors.textPrimary,
     fontSize: 14,
     lineHeight: 22,
   },

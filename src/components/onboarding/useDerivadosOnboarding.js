@@ -2,7 +2,7 @@
  * Valores derivados en tiempo real: fechas, edad, IMC, antigüedad y nivel.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { CATALOGO_OBJETIVOS, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { CATALOGO_OBJETIVOS, PASO_MEDIDAS, PASO_NACIMIENTO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
 import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/storage';
 import { useCallback, useEffect, useMemo } from 'react';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -33,7 +33,7 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
 
   // Pulso en vivo cuando cambia la edad calculada
   useEffect(() => {
-    if (escena !== 1) return;
+    if (escena !== PASO_NACIMIENTO) return;
     // eslint-disable-next-line react-hooks/immutability -- valor animado de Reanimated (se modifica por diseño)
     edadPulseSV.value = withSequence(
       withTiming(1.08, { duration: 110 }),
@@ -49,14 +49,14 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
   }, [estaturaCm, pesoInicialKg]);
 
   const clasificacionImc = useMemo(() => {
-    if (imcCalculado < 18.5) return 'DENSIDAD LIGERA · PRIORIZAR MASA';
-    if (imcCalculado < 25) return 'RANGO ATLÉTICO BASE · ÓPTIMO';
-    if (imcCalculado < 29) return 'ALTA MASA CORPORAL / POTENCIA';
-    return 'PRIORIDAD RECOMPOSICIÓN METABÓLICA';
+    if (imcCalculado < 18.5) return 'BAJO · PRIORIZAR MASA';
+    if (imcCalculado < 25) return 'NORMAL';
+    if (imcCalculado < 29) return 'ALTO · MUCHA MASA O GRASA';
+    return 'MUY ALTO · PRIORIZAR RECOMPOSICIÓN';
   }, [imcCalculado]);
 
   useEffect(() => {
-    if (escena !== 2) return;
+    if (escena !== PASO_MEDIDAS) return;
     // Normalizamos entre IMC 15 y 35 para la barra viva
     const norm = Math.max(0.06, Math.min(1, (imcCalculado - 15) / 20));
     // eslint-disable-next-line react-hooks/immutability -- valor animado de Reanimated (se modifica por diseño)
@@ -137,22 +137,22 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
     const mesesTotales = resumenTiempoEntreno.mesesTotales ?? 0;
     if (mesesTotales < 6) {
       return {
-        nivel: 'PRINCIPIANTE · ADAPTACIÓN NEURAL',
+        nivel: 'PRINCIPIANTE',
         detalle:
-          'Gemini IA priorizará técnica, progresión lineal segura y superávit/déficit conservador.',
+          'Al empezar, lo importante es la técnica y subir de forma gradual.',
       };
     }
     if (mesesTotales < 24) {
       return {
-        nivel: 'INTERMEDIO · HIPERTROFIA ACTIVA',
+        nivel: 'INTERMEDIO',
         detalle:
-          'Gemini IA ajustará el volumen efectivo semanal y mayor precisión de macronutrientes.',
+          'Ya tienes base: el volumen semanal y la proteína marcan la diferencia.',
       };
     }
     return {
-      nivel: 'AVANZADO · OPTIMIZACIÓN FINA',
+      nivel: 'AVANZADO',
       detalle:
-        'Gemini IA aplicará criterios estrictos de simetría, densidad muscular y periodización.',
+        'Con experiencia, los avances vienen de planificar bien y ajustar los detalles.',
     };
   }, [resumenTiempoEntreno.mesesTotales]);
 

@@ -1,12 +1,16 @@
 /**
- * Caracterización del onboarding ANTES del refactor (Spec 022, plan §1, CA-1).
- * Estos snapshots se tomaron con el código original y NO se regeneran durante el refactor:
- * cualquier diferencia significa que el refactor cambió algo visible.
+ * Caracterización del onboarding (Spec 022, plan §1, CA-1).
+ * Spec 050: los snapshots de escena se regeneraron a propósito (una pregunta por pantalla);
+ * el del perfil enviado a guardarPerfilCompletoUsuario NO cambió.
+ * Spec 069: el perfil se sigue guardando al pasar el paso 6 (mismo snapshot) y después vienen
+ * las preguntas de metas y el resumen, con un segundo guardado (solo datos de metas).
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as storage from '../src/services/storage';
+import * as preferenciaMetaAgua from '../src/services/preferenciaMetaAgua';
+import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
 
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
@@ -16,6 +20,10 @@ const avanzarTiempo = async () => {
     await jest.runOnlyPendingTimersAsync();
   });
 };
+
+// Spec 048: ninguna escena del recorrido muestra jerga de la versión anterior.
+const JERGA = /BIOMÉTRIC|biométric|CALIBRA|Calibra|calibra|PASAPORTE|Antropometr|Coeficiente basal|EN VIVO|Dirección Estratégica|arquitectura física|PARÁMETROS|metabólica basal|Gemini IA|CONTEXT SYNC|tejido adiposo|OPTIMIZACIÓN DUAL|SUPERÁVIT CONTROLADO|consolidación atlética|DÉFICIT PRESERVANDO MASA/;
+const sinJerga = (arbol) => expect(JSON.stringify(arbol)).not.toMatch(JERGA);
 
 const presionarTexto = async (texto) => {
   await fireEvent.press(screen.getByText(texto));
@@ -37,6 +45,10 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     const guardado = jest
       .spyOn(storage, 'guardarPerfilCompletoUsuario')
       .mockImplementation(async (perfil) => ({ ...perfil, id: 'perfil-prueba' }));
+    const guardarAgua = jest.spyOn(preferenciaMetaAgua, 'guardarMetaAgua').mockResolvedValue(2500);
+    const guardarMeta = jest.spyOn(storage, 'guardarMetaNutricion').mockResolvedValue({ modo: 'auto' });
+    jest.spyOn(storage, 'cargarMetaNutricion').mockResolvedValue({ modo: 'auto' });
+    jest.spyOn(preferenciaMetaSemanal, 'cargarMetaSemanal').mockResolvedValue(3);
     const onPerfilActualizado = jest.fn();
 
     const { toJSON, unmount } = await render(
@@ -44,24 +56,53 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     );
     await avanzarTiempo();
     expect(toJSON()).toMatchSnapshot('escena 0 - bienvenida');
+    sinJerga(toJSON());
 
-    await presionarTexto('Configurar mi Perfil');
-    expect(toJSON()).toMatchSnapshot('escena 1 - identidad');
-
-    await presionarTexto('Continuar');
-    expect(toJSON()).toMatchSnapshot('escena 2 - antropometria');
-
-    await presionarTexto('Continuar');
-    expect(toJSON()).toMatchSnapshot('escena 3 - antiguedad');
+    await presionarTexto('Empezar');
+    expect(toJSON()).toMatchSnapshot('escena 1 - nombre');
+    sinJerga(toJSON());
 
     await presionarTexto('Continuar');
-    expect(toJSON()).toMatchSnapshot('escena 4 - objetivo');
+    expect(toJSON()).toMatchSnapshot('escena 2 - sexo');
+    sinJerga(toJSON());
 
-    await presionarTexto('Guardar y Calibrar IA');
+    await presionarTexto('Continuar');
+    expect(toJSON()).toMatchSnapshot('escena 3 - nacimiento');
+    sinJerga(toJSON());
+
+    await presionarTexto('Continuar');
+    expect(toJSON()).toMatchSnapshot('escena 4 - estatura y peso');
+    sinJerga(toJSON());
+
+    await presionarTexto('Continuar');
+    expect(toJSON()).toMatchSnapshot('escena 5 - experiencia');
+    sinJerga(toJSON());
+
+    await presionarTexto('Continuar');
+    expect(toJSON()).toMatchSnapshot('escena 6 - objetivo');
+    sinJerga(toJSON());
+
+    await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(guardado.mock.calls[0][0]).toMatchSnapshot('perfil enviado a guardarPerfilCompletoUsuario');
     expect(onPerfilActualizado).toHaveBeenCalledTimes(1);
-    expect(toJSON()).toMatchSnapshot('escena 5 - celebracion');
+    expect(toJSON()).toMatchSnapshot('escena 7 - actividad');
+    sinJerga(toJSON());
+
+    for (const nombre of ['escena 8 - dias', 'escena 10 - proteina', 'escena 11 - grasa', 'escena 12 - resumen']) {
+      await presionarTexto('Continuar');
+      expect(toJSON()).toMatchSnapshot(nombre);
+      sinJerga(toJSON());
+    }
+
+    await presionarTexto('Guardar perfil');
+    expect(guardado).toHaveBeenCalledTimes(2);
+    expect(guardado.mock.calls[1][0]).toMatchSnapshot('datos de metas enviados a guardarPerfilCompletoUsuario');
+    expect(guardarAgua).toHaveBeenCalledTimes(1);
+    expect(guardarMeta).toHaveBeenCalledWith({ modo: 'auto' });
+    expect(onPerfilActualizado).toHaveBeenCalledTimes(2);
+    expect(toJSON()).toMatchSnapshot('escena 13 - celebracion');
+    sinJerga(toJSON());
 
     unmount();
   });
@@ -82,6 +123,7 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     );
     await avanzarTiempo();
     expect(toJSON()).toMatchSnapshot('edicion - escena 1');
+    sinJerga(toJSON());
     unmount();
   });
 });

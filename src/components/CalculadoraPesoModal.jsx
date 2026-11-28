@@ -25,7 +25,7 @@ import { useSafeInsets } from '../utils/useSafeInsets';
  * 
  * Reglas de diseño del proyecto:
  * - Cero emojis: iconografía exclusiva con Feather (`repeat`, `check`, `x`).
- * - Tokens Dark Luxury OLED (#0A0A0A, #141414, #1C1C1E, #262626, #FFFFFF, #8E8E93).
+ * - Tokens de la paleta v3 (src/theme/tokens.js).
  * - Touch targets >= 44x44pt.
  * - Despliegue superior seguro sobre insets para evitar solapamiento con teclado.
  */
@@ -238,7 +238,7 @@ export default function CalculadoraPesoModal({
 const styles = StyleSheet.create({
   backdropOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'flex-start',
     paddingHorizontal: 16,
   },
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 18,
     elevation: 24,
-    shadowColor: '#000000',
+    shadowColor: TOKENS.colors.canvas,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
     shadowRadius: 20,

@@ -12,11 +12,47 @@ import { styles } from './estilos';
 
 export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
   const { analizando, avisoBorradoId, comparandoId, esHoy, listaRegistros, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, solicitarConfirmacionBorrado } = ctx;
-  const renderizarTarjetaCambio = ({ item, index }) => {
+  const renderizarTarjetaCambio = ({ item }) => {
+      // Spec 047: el anterior se busca por id en la lista completa (no por el índice del día) y salta los
+      // pesos anotados sin fotos, que no se pueden comparar.
+      const posicion = listaRegistros.findIndex((r) => r.id === item.id);
       const registroAnterior =
-        index + 1 < listaRegistros.length ? listaRegistros[index + 1] : null;
+        posicion >= 0 ? listaRegistros.slice(posicion + 1).find((r) => !r.soloPeso) ?? null : null;
       const estaComparandoEste = comparandoId === item.id;
       const mostrandoAviso = avisoBorradoId === item.id;
+
+      if (item.soloPeso) {
+        return (
+          <View style={styles.tarjetaRegistro}>
+            <View style={styles.filaSoloPeso}>
+              <View style={styles.columnaFechaHora}>
+                <Text style={styles.etiquetaSoloPeso}>Peso anotado</Text>
+                <Text style={styles.fechaTarjeta}>{`${item.hora12h} · ${item.momentoDia}`}</Text>
+              </View>
+              <View
+                style={styles.bloquePesoSolo}
+                accessible
+                accessibilityLabel={`Peso: ${Number(item.pesoKg).toFixed(1).replace('.', ',')} kilogramos`}
+              >
+                <Text style={styles.valorPesoSolo}>{Number(item.pesoKg).toFixed(1).replace('.', ',')}</Text>
+                <Text style={styles.unidadPesoSolo}>kg</Text>
+              </View>
+              {esHoy ? (
+                <CapsulaBorradoSeguroFisico
+                  onBorrar={() => solicitarConfirmacionBorrado(item)}
+                  onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
+                />
+              ) : null}
+            </View>
+            {mostrandoAviso ? (
+              <View style={styles.bannerAvisoBorrado}>
+                <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={{ marginRight: 6 }} />
+                <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar este peso</Text>
+              </View>
+            ) : null}
+          </View>
+        );
+      }
   
       return (
         <View style={styles.tarjetaRegistro}>

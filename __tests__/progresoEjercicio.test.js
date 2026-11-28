@@ -10,6 +10,8 @@ import {
   recordsEjercicio,
   registroEsRecord,
   seriesDeRegistro,
+  ultimaSesionEjercicio,
+  MAX_SERIES_REPETIR,
 } from '../src/utils/progresoEjercicio';
 
 const reg = (id, ejercicio, fecha, series) => ({
@@ -168,5 +170,66 @@ describe('formatearKg', () => {
     expect(formatearKg(0)).toBe('0');
     expect(formatearKg(1500)).toBe('1500');
     expect(formatearKg(12345.5)).toBe('12\u00A0345,5');
+  });
+});
+
+describe('ultimaSesionEjercicio (Spec 036, CA-1)', () => {
+  it('gana la fecha más reciente y compara sin acentos ni mayúsculas', () => {
+    const lista = [
+      reg('a', 'Press Banca', '2026-11-20', [[50, 10]]),
+      reg('b', 'press banca ', '2026-11-25', [[60, 10], [60, 8]]),
+      reg('c', 'Sentadilla', '2026-11-26', [[100, 5]]),
+    ];
+    expect(ultimaSesionEjercicio(lista, 'Préss  banca')).toEqual({
+      fecha: '2026-11-25',
+      series: [
+        { peso: 60, repeticiones: 10 },
+        { peso: 60, repeticiones: 8 },
+      ],
+    });
+  });
+
+  it('junta los registros del mismo día por creadoEn ascendente', () => {
+    const tarde = { ...reg('t', 'Remo', '2026-11-25', [[40, 12]]), creadoEn: 2000 };
+    const manana = { ...reg('m', 'Remo', '2026-11-25', [[45, 10]]), creadoEn: 1000 };
+    expect(ultimaSesionEjercicio([tarde, manana], 'Remo').series).toEqual([
+      { peso: 45, repeticiones: 10 },
+      { peso: 40, repeticiones: 12 },
+    ]);
+  });
+
+  it('expande el legado sin seriesDetalle', () => {
+    const legado = { id: 'l', ejercicio: 'Curl', fecha: '2026-11-24', series: 3, repeticiones: 10, peso: 12.5 };
+    expect(ultimaSesionEjercicio([legado], 'curl').series).toEqual([
+      { peso: 12.5, repeticiones: 10 },
+      { peso: 12.5, repeticiones: 10 },
+      { peso: 12.5, repeticiones: 10 },
+    ]);
+  });
+
+  it('ignora fechas inválidas y quita solo las series vacías', () => {
+    const lista = [
+      reg('x', 'Dominadas', '2026-13-99', [[10, 10]]),
+      reg('y', 'Dominadas', 'ayer', [[10, 10]]),
+      reg('z', 'Dominadas', '2026-11-22', [[0, 0], [0, 8]]),
+    ];
+    expect(ultimaSesionEjercicio(lista, 'Dominadas')).toEqual({
+      fecha: '2026-11-22',
+      series: [{ peso: 0, repeticiones: 8 }],
+    });
+  });
+
+  it('devuelve null sin historial o con todo en 0', () => {
+    expect(ultimaSesionEjercicio([], 'Remo')).toBeNull();
+    expect(ultimaSesionEjercicio(null, 'Remo')).toBeNull();
+    expect(ultimaSesionEjercicio([reg('a', 'Remo', '2026-11-25', [[60, 10]])], '')).toBeNull();
+    expect(ultimaSesionEjercicio([reg('a', 'Remo', '2026-11-25', [[0, 0]])], 'Remo')).toBeNull();
+  });
+
+  it('corta en MAX_SERIES_REPETIR series', () => {
+    const muchas = Array.from({ length: 25 }, (_, i) => [20, i + 1]);
+    const r = ultimaSesionEjercicio([reg('a', 'Remo', '2026-11-25', muchas)], 'Remo');
+    expect(r.series).toHaveLength(MAX_SERIES_REPETIR);
+    expect(r.series[0]).toEqual({ peso: 20, repeticiones: 1 });
   });
 });

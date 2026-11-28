@@ -16,6 +16,8 @@ import OnboardingBienvenidaModal from './src/components/OnboardingBienvenidaModa
 import PanelConfiguracionLateral from './src/components/PanelConfiguracionLateral';
 import RegionAnuncios from './src/components/base/RegionAnuncios';
 import { inicializarSonidos } from './src/services/sonidos';
+import { cargarHapticos } from './src/services/preferenciaHapticos';
+import ConfirmacionGuardado from './src/components/base/ConfirmacionGuardado';
 import { ConfigMovimientoReducido } from './src/utils/movimiento';
 import {
   PERFIL_USUARIO_BASE,
@@ -23,6 +25,7 @@ import {
   cargarCambiosFisicos,
   cargarComidas,
   cargarEntrenamientos,
+  cargarAgua,
   cargarPerfilUsuario,
   obtenerDiasConActividad,
   obtenerFechaLocal,
@@ -32,6 +35,10 @@ import {
   cargarMaterias,
   cargarSesionesEstudio,
 } from './src/services/estudioStorage';
+import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
+import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
+import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
+import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS } from './src/theme/tokens';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 
@@ -39,17 +46,27 @@ function AppPrincipal() {
   const insets = useSafeInsets();
   const [entrenamientos, setEntrenamientos] = useState([]);
   const [diasConActividad, setDiasConActividad] = useState([]);
+  // Spec 034: sube cada vez que pueden cambiar los días de descanso (alternar o restaurar), para recargar la racha.
+  const [versionDescansos, setVersionDescansos] = useState(0);
   const [comidas, setComidas] = useState([]);
   const [cambiosFisicos, setCambiosFisicos] = useState([]);
   const [sesionesEstudio, setSesionesEstudio] = useState([]);
   const [materiasEstudio, setMateriasEstudio] = useState([]);
   const [datosEstudioCargados, setDatosEstudioCargados] = useState(false);
   const [perfilUsuario, setPerfilUsuario] = useState(PERFIL_USUARIO_BASE);
-  const [vistaActiva, setVistaActiva] = useState('bienvenida');
+  // Spec 078: navegación en un solo estado; `formulario` es lo que el «+» deja para abrir al llegar.
+  const [navegacion, setNavegacion] = useState(ESTADO_NAVEGACION_INICIAL);
+  const vistaActiva = navegacion.vista;
+  const registroPendiente = navegacion.formulario;
+  const navegar = useCallback((vista) => setNavegacion((n) => navegarA(n, vista)), []);
+  const registrarDesdeInicio = useCallback((tipo) => setNavegacion((n) => registrarRapido(n, tipo)), []);
   const [enLiveMode, setEnLiveMode] = useState(false);
   const [panelConfiguracionVisible, setPanelConfiguracionVisible] = useState(false);
   const [onboardingVisible, setOnboardingVisible] = useState(false);
   const [modoEdicionPerfil, setModoEdicionPerfil] = useState(false);
+  // Spec 069: asistente solo con las preguntas de metas («Recalcular») y versión para releer las metas.
+  const [modoMetas, setModoMetas] = useState(false);
+  const [versionMetas, setVersionMetas] = useState(0);
   const timerTransicionModalRef = useRef(null);
 
   // Funciones memoizadas para controlar el drawer de configuracion
@@ -70,14 +87,42 @@ function AppPrincipal() {
     if (panelConfiguracionVisible) {
       setPanelConfiguracionVisible(false);
       timerTransicionModalRef.current = setTimeout(() => {
+        setModoMetas(false);
         setModoEdicionPerfil(true);
         setOnboardingVisible(true);
       }, 220);
     } else {
+      setModoMetas(false);
       setModoEdicionPerfil(true);
       setOnboardingVisible(true);
     }
   }, [panelConfiguracionVisible]);
+
+  // Spec 069: mismo patrón (Defensa 9) para el asistente de metas.
+  const abrirRecalculoMetas = useCallback(() => {
+    if (timerTransicionModalRef.current) {
+      clearTimeout(timerTransicionModalRef.current);
+    }
+    // Sin perfil completo («Saltar por ahora»), se abre el onboarding completo en lugar del de metas.
+    const perfilListo = perfilUsuario?.onboardingCompletado === true;
+    const abrir = () => {
+      setModoEdicionPerfil(false);
+      setModoMetas(perfilListo);
+      setOnboardingVisible(true);
+    };
+    if (panelConfiguracionVisible) {
+      setPanelConfiguracionVisible(false);
+      timerTransicionModalRef.current = setTimeout(abrir, 220);
+    } else {
+      abrir();
+    }
+  }, [panelConfiguracionVisible, perfilUsuario]);
+
+  const cerrarOnboarding = useCallback(() => {
+    setOnboardingVisible(false);
+    setModoEdicionPerfil(false);
+    setModoMetas(false);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -93,73 +138,104 @@ function AppPrincipal() {
   const [anioHeatmap, setAnioHeatmap] = useState(anioActual);
   const [resumenAnioActual, setResumenAnioActual] = useState({});
   const [resumenAnual, setResumenAnual] = useState({});
+  // Spec 077: corte de RF-2 y metas, para que el resumen de un día vacío diga lo mismo que el mapa.
+  const [contextoHabitos, setContextoHabitos] = useState(null);
+
+  // Spec 077: el año del heatmap se lee desde un ref para que el aviso de hábitos no use uno viejo,
+  // y un contador descarta los refrescos que terminan después de uno más nuevo.
+  const anioHeatmapRef = useRef(anioHeatmap);
+  const peticionHabitosRef = useRef(0);
+  useEffect(() => {
+    anioHeatmapRef.current = anioHeatmap;
+  }, [anioHeatmap]);
 
   // Recálculo reactivo y concurrente de los resúmenes de hábitos
   const refrescarHabitosConcurrentes = useCallback(
-    async (nuevoAnioHeatmap = anioHeatmap) => {
-      const esMismoAnio = nuevoAnioHeatmap === anioActual;
+    async (nuevoAnioHeatmap) => {
+      const anio = nuevoAnioHeatmap ?? anioHeatmapRef.current;
+      const esMismoAnio = anio === anioActual;
+      peticionHabitosRef.current += 1;
+      const peticion = peticionHabitosRef.current;
+
+      // Metas, agua y estudio se leen una vez y se comparten entre los dos años (Spec 077).
+      const [metas, agua, sesiones] = await Promise.all([
+        cargarMetasMapaCalor(),
+        cargarAgua(),
+        cargarSesionesEstudio(),
+      ]);
+      const opciones = { ...metas, agua, sesionesEstudio: sesiones };
 
       const [delAnioActual, delAnioSeleccionado] = await Promise.all([
-        obtenerResumenAnualHabitos(anioActual),
+        obtenerResumenAnualHabitos(anioActual, opciones),
         esMismoAnio
           ? Promise.resolve(null)
-          : obtenerResumenAnualHabitos(nuevoAnioHeatmap),
+          : obtenerResumenAnualHabitos(anio, opciones),
       ]);
 
+      if (peticion !== peticionHabitosRef.current) return;
       setResumenAnioActual(delAnioActual);
       setResumenAnual(esMismoAnio ? delAnioActual : delAnioSeleccionado);
+      setContextoHabitos(calcularContextoHabitos(opciones));
     },
-    [anioHeatmap, anioActual]
+    [anioActual]
   );
 
+  // Spec 077 (RF-7): agua, metas y perfil avisan al guardar; el mapa se recalcula al momento.
+  useRefrescoHabitos(refrescarHabitosConcurrentes);
+
   const sincronizarDatos = useCallback(async () => {
-    const [
-      listaGuardada,
-      diasActivos,
-      comidasGuardadas,
-      cambiosGuardados,
-      perfilCargado,
-      sesionesCargadas,
-      materiasCargadas,
-    ] = await Promise.all([
-      cargarEntrenamientos(),
-      obtenerDiasConActividad(),
-      cargarComidas(),
-      cargarCambiosFisicos(),
-      cargarPerfilUsuario(),
-      cargarSesionesEstudio(),
-      cargarMaterias(),
-      refrescarHabitosConcurrentes(),
+    // Spec 054: el finally marca la carga como terminada aunque falle la lectura,
+    // así las vistas no se quedan sin estado vacío para siempre.
+    try {
+      const [
+        listaGuardada,
+        diasActivos,
+        comidasGuardadas,
+        cambiosGuardados,
+        perfilCargado,
+        sesionesCargadas,
+        materiasCargadas,
+      ] = await Promise.all([
+        cargarEntrenamientos(),
+        obtenerDiasConActividad(),
+        cargarComidas(),
+        cargarCambiosFisicos(),
+        cargarPerfilUsuario(),
+        cargarSesionesEstudio(),
+        cargarMaterias(),
+        refrescarHabitosConcurrentes(),
 
-    ]);
-    setEntrenamientos(listaGuardada);
-    setDiasConActividad(diasActivos);
-    setComidas(comidasGuardadas);
-    setCambiosFisicos(cambiosGuardados);
-    setPerfilUsuario(perfilCargado);
-    setSesionesEstudio(sesionesCargadas);
-    setMateriasEstudio(materiasCargadas);
-    setDatosEstudioCargados(true);
+      ]);
+      setEntrenamientos(listaGuardada);
+      setDiasConActividad(diasActivos);
+      setVersionDescansos((v) => v + 1);
+      setComidas(comidasGuardadas);
+      setCambiosFisicos(cambiosGuardados);
+      setPerfilUsuario(perfilCargado);
+      setSesionesEstudio(sesionesCargadas);
+      setMateriasEstudio(materiasCargadas);
 
-    // Defensa 7: Activar onboarding únicamente tras resolver la carga asíncrona si no se ha completado
-    if (!perfilCargado?.onboardingCompletado) {
-      setModoEdicionPerfil(false);
-      setOnboardingVisible(true);
+      // Defensa 7: Activar onboarding únicamente tras resolver la carga asíncrona si no se ha completado
+      if (!perfilCargado?.onboardingCompletado) {
+        setModoEdicionPerfil(false);
+        setOnboardingVisible(true);
+      }
+    } finally {
+      setDatosEstudioCargados(true);
     }
   }, [refrescarHabitosConcurrentes]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
-    sincronizarDatos();
+    // Spec 064: un fallo inesperado se registra en lugar de quedar como rechazo sin manejar.
+    sincronizarDatos().catch((error) => console.error('Error al sincronizar datos:', error));
   }, [sincronizarDatos]);
 
   // Soporte Android-First: BackHandler retorna a bienvenida antes de salir de la app (RF-4, Spec 010)
   useEffect(() => {
     const onBackPress = () => {
       if (onboardingVisible) {
-        if (modoEdicionPerfil) {
-          setOnboardingVisible(false);
-          setModoEdicionPerfil(false);
+        if (modoEdicionPerfil || modoMetas) {
+          cerrarOnboarding();
           return true;
         }
         return true; // Bloquea salida accidental durante la calibración inicial
@@ -172,7 +248,7 @@ function AppPrincipal() {
         return false; // LiveModeModal intercepta su propio BackHandler
       }
       if (vistaActiva !== 'bienvenida') {
-        setVistaActiva('bienvenida');
+        navegar('bienvenida');
         return true; // Intercepta el botón Atrás y regresa al dashboard de inicio
       }
       return false; // Permite el comportamiento nativo de salida en 'bienvenida'
@@ -189,11 +265,15 @@ function AppPrincipal() {
     panelConfiguracionVisible,
     onboardingVisible,
     modoEdicionPerfil,
+    modoMetas,
+    cerrarOnboarding,
+    navegar,
   ]);
 
   const manejarCambiarAnioHeatmap = useCallback(
     async (nuevoAnio) => {
       setAnioHeatmap(nuevoAnio);
+      anioHeatmapRef.current = nuevoAnio;
       await refrescarHabitosConcurrentes(nuevoAnio);
     },
     [refrescarHabitosConcurrentes]
@@ -202,6 +282,7 @@ function AppPrincipal() {
   const manejarAlternarDescanso = useCallback(
     async (fecha) => {
       await alternarDiaDescanso(fecha);
+      setVersionDescansos((v) => v + 1);
       const [diasActualizados] = await Promise.all([
         obtenerDiasConActividad(),
         refrescarHabitosConcurrentes(),
@@ -230,6 +311,21 @@ function AppPrincipal() {
   const cambiosFisicosDeHoy = useMemo(
     () => cambiosFisicos.filter((item) => item.fecha === fechaHoy),
     [cambiosFisicos, fechaHoy]
+  );
+
+  const minutosEstudioHoy = useMemo(
+    () =>
+      sesionesEstudioDeHoy.reduce((total, s) => {
+        const m = Number(s?.minutos);
+        return Number.isFinite(m) && m > 0 ? total + m : total;
+      }, 0),
+    [sesionesEstudioDeHoy]
+  );
+
+  // Spec 076: proteína de hoy para la «Siguiente acción» de Inicio.
+  const proteinasHoy = useMemo(
+    () => comidasDeHoy.reduce((acumulado, item) => acumulado + (Number(item.proteinas) || 0), 0),
+    [comidasDeHoy]
   );
 
   const caloriasHoy = useMemo(
@@ -283,6 +379,17 @@ function AppPrincipal() {
     [refrescarHabitosConcurrentes]
   );
 
+  // Spec 077: guardar, editar o borrar una sesión de estudio también recalcula el mapa.
+  const manejarSesionesEstudioActualizadas = useCallback(
+    (siguiente) => {
+      setSesionesEstudio(siguiente);
+      refrescarHabitosConcurrentes().catch((error) =>
+        console.error('Error al refrescar el mapa de calor:', error)
+      );
+    },
+    [refrescarHabitosConcurrentes]
+  );
+
   const renderizarVistaActiva = () => {
     if (vistaActiva === 'estudio') {
       return (
@@ -290,8 +397,9 @@ function AppPrincipal() {
           sesionesExternas={sesionesEstudio}
           materiasExternas={materiasEstudio}
           datosCargados={datosEstudioCargados}
-          onSesionesActualizadas={setSesionesEstudio}
+          onSesionesActualizadas={manejarSesionesEstudioActualizadas}
           onMateriasActualizadas={setMateriasEstudio}
+          abrirAlEntrar={registroPendiente === 'estudio'}
         />
       );
     }
@@ -300,12 +408,14 @@ function AppPrincipal() {
       return (
         <HeatmapView
           resumenAnual={resumenAnual}
+          contextoHabitos={contextoHabitos}
           anioSeleccionado={anioHeatmap}
           onCambiarAnio={manejarCambiarAnioHeatmap}
           fechaHoy={fechaHoy}
           onAlternarDescanso={manejarAlternarDescanso}
-          onIrAFitnessTracker={() => setVistaActiva('tracker')}
-          onIrANutricion={() => setVistaActiva('nutricion')}
+          onIrAFitnessTracker={() => navegar('tracker')}
+          onIrANutricion={() => navegar('nutricion')}
+          onVolver={() => navegar('bienvenida')}
         />
       );
     }
@@ -313,6 +423,7 @@ function AppPrincipal() {
     if (vistaActiva === 'fisico') {
       return (
         <CambioFisicoView
+          cargado={datosEstudioCargados}
           cambiosExternos={cambiosFisicos}
           entrenamientosHoy={entrenamientosDeHoy}
           comidasHoy={comidasDeHoy}
@@ -321,6 +432,7 @@ function AppPrincipal() {
           onCambioFisicoActualizado={manejarCambioFisico}
           onPerfilActualizado={setPerfilUsuario}
           onAbrirEdicionPerfil={abrirEdicionPerfil}
+          abrirAlEntrar={registroPendiente === 'peso'}
         />
       );
     }
@@ -328,10 +440,14 @@ function AppPrincipal() {
     if (vistaActiva === 'nutricion') {
       return (
         <NutricionView
+          cargado={datosEstudioCargados}
           comidasExternas={comidas}
           perfilUsuario={perfilUsuario}
           onComidaRegistrada={manejarCambioComidas}
           onAbrirEdicionPerfil={abrirEdicionPerfil}
+          versionMetas={versionMetas}
+          onRecalcularMetas={abrirRecalculoMetas}
+          abrirAlEntrar={registroPendiente === 'comida'}
         />
       );
     }
@@ -339,8 +455,10 @@ function AppPrincipal() {
     if (vistaActiva === 'tracker') {
       return (
         <EntrenamientosView
+          cargado={datosEstudioCargados}
           entrenamientos={entrenamientos}
           diasConActividad={diasConActividad}
+          recargaDescansos={versionDescansos}
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}
         />
@@ -353,14 +471,22 @@ function AppPrincipal() {
         totalEjerciciosHoy={entrenamientosDeHoy.length}
         totalDiasActivos={diasConActividad.length}
         caloriasHoy={caloriasHoy}
+        proteinasHoy={proteinasHoy}
+        minutosEstudioHoy={minutosEstudioHoy}
+        onIrAEstudio={() => navegar('estudio')}
+        onRegistrar={registrarDesdeInicio}
+        datosCargados={datosEstudioCargados}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}
         resumenAnual={resumenAnioActual}
+        contextoHabitos={contextoHabitos}
         perfilUsuario={perfilUsuario}
+        entrenamientos={entrenamientos}
+        recargaDescansos={versionDescansos}
         onAlternarDescanso={manejarAlternarDescanso}
-        onIrAFitnessTracker={() => setVistaActiva('tracker')}
-        onIrANutricion={() => setVistaActiva('nutricion')}
-        onIrACambioFisico={() => setVistaActiva('fisico')}
-        onIrAHeatmap={() => setVistaActiva('heatmap')}
+        onIrAFitnessTracker={() => navegar('tracker')}
+        onIrANutricion={() => navegar('nutricion')}
+        onIrACambioFisico={() => navegar('fisico')}
+        onIrAHeatmap={() => navegar('heatmap')}
         onAbrirConfiguracion={abrirConfiguracion}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
       />
@@ -375,8 +501,8 @@ function AppPrincipal() {
           styles.contenedorPrincipal,
           {
             paddingTop: insets.top,
-            paddingLeft: Math.max(insets.left, 16),
-            paddingRight: Math.max(insets.right, 16),
+            paddingLeft: Math.max(insets.left, TOKENS.layout.screenMargin),
+            paddingRight: Math.max(insets.right, TOKENS.layout.screenMargin),
           },
         ]}
       >
@@ -394,13 +520,15 @@ function AppPrincipal() {
         {!enLiveMode ? (
           <BarraNavegacionInferior
             vistaActiva={vistaActiva}
-            onCambiarVista={setVistaActiva}
+            onCambiarVista={navegar}
             contadorHoy={entrenamientosDeHoy.length}
             contadorComidasHoy={comidasDeHoy.length}
             contadorFisicoHoy={cambiosFisicosDeHoy.length}
             contadorEstudioHoy={sesionesEstudioDeHoy.length}
           />
         ) : null}
+        {/* Spec 075: «Comida guardada», «Peso guardado»… encima de la barra (no en Live Mode). */}
+        {!enLiveMode ? <ConfirmacionGuardado insetsBottom={insets.bottom} /> : null}
       </View>
 
       <PanelConfiguracionLateral
@@ -411,22 +539,21 @@ function AppPrincipal() {
         onAbrirOnboardingPerfil={abrirEdicionPerfil}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onDatosRestaurados={sincronizarDatos}
+        onRecalcularMetas={abrirRecalculoMetas}
       />
 
       <OnboardingBienvenidaModal
         visible={onboardingVisible}
         modoEdicion={modoEdicionPerfil}
+        modo={modoMetas ? 'metas' : 'completo'}
         perfilInicial={perfilUsuario}
         onPerfilActualizado={(nuevoPerfil) => setPerfilUsuario(nuevoPerfil)}
+        onMetasGuardadas={() => setVersionMetas((v) => v + 1)}
         onCompletado={(nuevoPerfil) => {
           if (nuevoPerfil) setPerfilUsuario(nuevoPerfil);
-          setOnboardingVisible(false);
-          setModoEdicionPerfil(false);
+          cerrarOnboarding();
         }}
-        onCerrar={() => {
-          setOnboardingVisible(false);
-          setModoEdicionPerfil(false);
-        }}
+        onCerrar={cerrarOnboarding}
       />
     </View>
   );
@@ -436,6 +563,8 @@ export default function App() {
   // Spec 024: precarga los sonidos de la interfaz una sola vez al arrancar.
   useEffect(() => {
     inicializarSonidos();
+    // Spec 075: preferencia «Vibraciones».
+    cargarHapticos();
   }, []);
 
   return (

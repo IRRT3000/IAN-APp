@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -23,12 +23,16 @@ import { textoProgresoGemini } from '../utils/progresoGemini';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { vibrarExito, vibrarError } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
+import SelectorMomento from './nutricion/SelectorMomento';
+import { momentoPorHora } from '../utils/momentoComida';
 
 export default function ModalAnalisisComida({
   visible,
   fotoUri,
   fotoBase64,
-  tipoComida = 'Comida',
+  // Spec 071: el momento se elige en la revisión; `tipoComida` queda como alias de la sugerencia.
+  momentoSugerido,
+  tipoComida,
   perfilUsuario = null,
   onCambiarFoto,
   onCerrar,
@@ -48,25 +52,46 @@ export default function ModalAnalisisComida({
   const [grasasEditadas, setGrasasEditadas] = useState('0');
   const [detallesIA, setDetallesIA] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const sugerencia = momentoSugerido || tipoComida || momentoPorHora();
+  const [momento, setMomento] = useState(sugerencia);
+
+  // Spec 070: al cambiar de foto se borra el error del análisis de la foto anterior.
+  const fotoPreviaRef = useRef(fotoUri);
+  useEffect(() => {
+    if (fotoPreviaRef.current === fotoUri) return;
+    fotoPreviaRef.current = fotoUri;
+    setErrorAnalisis('');
+  }, [fotoUri]);
 
   const ejecutarAnalisis = async () => {
     try {
       setEstadoModal('analizando');
       setErrorAnalisis('');
-      setTextoProgreso('Iniciando análisis multimodal con Gemini Vision...');
+      setTextoProgreso('Analizando la foto con Gemini…');
 
-      const resultado = await analizarComidaConGemini(fotoBase64, tipoComida, {
+      const resultado = await analizarComidaConGemini(fotoBase64, sugerencia, {
         descripcionUsuario,
         perfilUsuario,
         onProgreso: (info) => {
           setTextoProgreso(
-            textoProgresoGemini(info, `Consultando ${info.modelo} (${info.indice}/${info.total})...`)
+            textoProgresoGemini(info, `Analizando la foto con Gemini (intento ${info.indice} de ${info.total})…`)
           );
         },
       });
 
+      // Spec 070: si Gemini no ve comida, no se pasa a la revisión (no se guarda una comida vacía).
+      if (/no se ve comida/i.test(String(resultado?.nombre || '')) && !(Number(resultado?.calorias) > 0)) {
+        const aviso = 'No vemos comida en esta foto. Cambia la foto o anótala a mano.';
+        vibrarError();
+        reproducirSonido('error');
+        setErrorAnalisis(aviso);
+        anunciarError(aviso);
+        setEstadoModal('preparacion');
+        return;
+      }
+
       const saneado = sanearValoresComida({
-        nombre: resultado?.nombre || `${tipoComida} analizado`,
+        nombre: resultado?.nombre || 'Comida analizada',
         calorias: resultado?.calorias,
         proteinas: resultado?.proteinas ?? resultado?.macros?.proteinas,
         carbohidratos: resultado?.carbohidratos ?? resultado?.macros?.carbohidratos,
@@ -101,7 +126,7 @@ export default function ModalAnalisisComida({
       setGuardando(true);
       const comidaSaneada = sanearValoresComida({
         nombre: nombreEditado,
-        nombreDefault: `${tipoComida} analizado`,
+        nombreDefault: 'Comida analizada',
         calorias: caloriasEditadas,
         proteinas: proteinasEditadas,
         carbohidratos: carbohidratosEditados,
@@ -109,7 +134,7 @@ export default function ModalAnalisisComida({
         detalles: detallesIA,
       });
 
-      await onGuardar?.(comidaSaneada);
+      await onGuardar?.({ ...comidaSaneada, tipo: momento });
     } finally {
       setGuardando(false);
     }
@@ -141,14 +166,9 @@ export default function ModalAnalisisComida({
               <View style={styles.columnaCabecera}>
                 <Text style={styles.tituloCabecera}>
                   {estadoModal === 'revision'
-                    ? 'Revisión Nutricional'
-                    : 'Análisis Contextual'}
+                    ? 'Revisa y guarda'
+                    : 'Analizar comida'}
                 </Text>
-                <View style={styles.badgeTipo}>
-                  <Text style={styles.textoBadgeTipo}>
-                    {tipoComida?.toUpperCase()}
-                  </Text>
-                </View>
               </View>
 
               {estadoModal !== 'analizando' ? (
@@ -191,12 +211,15 @@ export default function ModalAnalisisComida({
                   ) : null}
 
                   <Text style={styles.etiquetaCampo}>
-                    DESCRIPCIÓN Y PORCIONES (OPCIONAL)
+                    DETALLES (OPCIONAL)
+                  </Text>
+                  <Text style={styles.textoAyudaCampo}>
+                    La IA mira la foto y usa estos detalles para afinar cantidades e ingredientes que no se ven.
                   </Text>
                   <TextInput
-                    accessibilityLabel="Descripción y porciones, opcional"
+                    accessibilityLabel="Detalles de la comida, opcional"
                     style={styles.inputMultiline}
-                    placeholder="Ej: 200g pechuga a la plancha, 1 taza arroz blanco, 1 cdta aceite de oliva..."
+                    placeholder="Ej.: 200 g de pollo, 1 taza de arroz, frito con 1 cucharada de aceite"
                     placeholderTextColor={TOKENS.colors.textMuted}
                     multiline
                     numberOfLines={3}
@@ -256,7 +279,7 @@ export default function ModalAnalisisComida({
                   </View>
 
                   <Text style={[styles.etiquetaCampo, { marginTop: 16 }]}>
-                    MACRONUTRIENTES ESTIMADOS (EDITABLES)
+                    MACROS ESTIMADOS (PUEDES CORREGIRLOS)
                   </Text>
 
                   <View style={styles.gridMacros}>
@@ -312,12 +335,16 @@ export default function ModalAnalisisComida({
                           style={{ marginRight: 6 }}
                         />
                         <Text style={styles.etiquetaDetalles}>
-                          EVALUACIÓN BIOMÉTRICA IA
+                          CÓMO ENCAJA CON TU OBJETIVO
                         </Text>
                       </View>
                       <Text style={styles.textoDetalles}>{detallesIA}</Text>
                     </View>
                   ) : null}
+
+                  {/* Spec 071: el momento del día se elige aquí, al guardar (sugerido por la hora). */}
+                  <Text style={[styles.etiquetaCampo, { marginTop: 16 }]}>MOMENTO DEL DÍA</Text>
+                  <SelectorMomento valor={momento} onCambiar={setMomento} />
                 </View>
               ) : null}
             </ScrollView>
@@ -389,7 +416,7 @@ export default function ModalAnalisisComida({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     padding: TOKENS.spacing.md,
   },
@@ -429,19 +456,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginRight: TOKENS.spacing.sm,
   },
-  badgeTipo: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderDefault,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: TOKENS.radii.sm,
-  },
-  textoBadgeTipo: {
-    ...TOKENS.typography.labelCategory,
-    fontSize: 11,
-    color: TOKENS.colors.textPrimary,
-  },
   botonCerrar: {
     width: 36,
     height: 36,
@@ -471,7 +485,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 10,
     right: 10,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: TOKENS.colors.scrim,
     borderColor: TOKENS.colors.borderStrong,
     borderWidth: 1,
     paddingHorizontal: 12,
@@ -490,6 +504,11 @@ const styles = StyleSheet.create({
     ...TOKENS.typography.labelCategory,
     fontSize: 11,
     marginBottom: 6,
+  },
+  textoAyudaCampo: {
+    ...TOKENS.typography.caption,
+    color: TOKENS.colors.textSecondary,
+    marginBottom: TOKENS.spacing.sm,
   },
   inputMultiline: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -618,7 +637,7 @@ const styles = StyleSheet.create({
   },
   botonPrimario: {
     flex: 1,
-    backgroundColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     borderRadius: TOKENS.radii.md,
     height: TOKENS.touchTarget.minHeight,
     minHeight: TOKENS.touchTarget.minSize,

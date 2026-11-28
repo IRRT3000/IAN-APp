@@ -20,6 +20,65 @@ export const SPRING_PRESS = { damping: 16, stiffness: 380, mass: 0.6 };
 
 export const EASE_OUT_STRONG = Easing.bezier(0.22, 1, 0.36, 1);
 
+// ============================================================================
+// ESCENAS DEL ASISTENTE (Spec 050): bienvenida, 6 preguntas y celebración
+// ============================================================================
+export const ESCENA_BIENVENIDA = 0;
+export const PRIMER_PASO = 1;
+export const PASO_NOMBRE = 1;
+export const PASO_SEXO = 2;
+export const PASO_NACIMIENTO = 3;
+export const PASO_MEDIDAS = 4;
+export const PASO_EXPERIENCIA = 5;
+export const PASO_OBJETIVO = 6;
+// Spec 069: preguntas para las metas y resumen editable.
+export const PASO_ACTIVIDAD = 7;
+export const PASO_DIAS = 8;
+export const PASO_RITMO = 9;
+export const PASO_PROTEINA = 10;
+export const PASO_GRASA = 11;
+export const PASO_RESUMEN = 12;
+export const PRIMER_PASO_METAS = PASO_ACTIVIDAD;
+export const ULTIMO_PASO = 12;
+export const ESCENA_CELEBRACION = 13;
+
+const PASOS_PERFIL = [PASO_NOMBRE, PASO_SEXO, PASO_NACIMIENTO, PASO_MEDIDAS, PASO_EXPERIENCIA, PASO_OBJETIVO];
+const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
+
+/**
+ * Escenas del asistente, en orden (Spec 069).
+ * - Edición del perfil: los 6 pasos de siempre.
+ * - Modo metas («Recalcular»): solo las preguntas de metas y el resumen.
+ * - Primer onboarding: los 6 pasos, las preguntas de metas y el resumen.
+ * El ritmo solo aparece si el objetivo es Definición o Volumen.
+ */
+export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo } = {}) {
+  if (modoEdicion && modo !== 'metas') return PASOS_PERFIL;
+  const metas = [PASO_ACTIVIDAD, PASO_DIAS];
+  if (OBJETIVOS_CON_RITMO.includes(objetivo)) metas.push(PASO_RITMO);
+  metas.push(PASO_PROTEINA, PASO_GRASA, PASO_RESUMEN);
+  return modo === 'metas' ? metas : [...PASOS_PERFIL, ...metas];
+}
+
+/** Preguntas de metas que se pueden saltar (el resumen no). */
+export const esPreguntaDeMeta = (escena) => escena >= PASO_ACTIVIDAD && escena <= PASO_GRASA;
+
+export const CATALOGO_ACTIVIDAD = [
+  { id: 'sedentaria', titulo: 'Sedentaria', subtitulo: 'Casi todo el día sentado: oficina, estudio, coche.' },
+  { id: 'ligera', titulo: 'Ligera', subtitulo: 'Caminas un rato cada día o pasas parte del día de pie.' },
+  { id: 'activa', titulo: 'Activa', subtitulo: 'Mucho tiempo de pie o caminando: tienda, aula, reparto.' },
+  { id: 'muy_activa', titulo: 'Muy activa', subtitulo: 'Trabajo físico la mayor parte del día: obra, campo, almacén.' },
+];
+
+export const CATALOGO_PROTEINA = [
+  { id: 'auto', titulo: 'Según mi objetivo', subtitulo: 'Elegimos la cantidad recomendada para tu objetivo.' },
+  { id: 'normal', titulo: 'Normal', subtitulo: '1,6 g por kilo de peso.' },
+  { id: 'alta', titulo: 'Alta', subtitulo: '2 g por kilo de peso.' },
+  { id: 'muy_alta', titulo: 'Muy alta', subtitulo: '2,2 g por kilo de peso.' },
+];
+
+export const PORCENTAJE_GRASA_INICIAL = 20;
+
 export const MESES_CORTOS = [
   'ENE',
   'FEB',
@@ -40,19 +99,19 @@ export const PILARES_HERO = [
     id: 'fuerza',
     icono: 'activity',
     titulo: 'Entreno de Fuerza',
-    subtitulo: 'Línea base antropométrica y antigüedad real para calibrar tu volumen y progresión.',
+    subtitulo: 'Registra series y sigue tus récords y tu progreso.',
   },
   {
     id: 'nutricion',
     icono: 'zap',
     titulo: 'Nutrición IA',
-    subtitulo: 'Ajuste metabólico por edad exacta, sexo biológico, peso base y objetivo activo.',
+    subtitulo: 'Meta de calorías y macros según tu perfil y tu objetivo.',
   },
   {
     id: 'analisis',
     icono: 'eye',
     titulo: 'Análisis Físico IA',
-    subtitulo: 'Evaluación contextualizada según tu estatura, etapa física y tiempo entrenando.',
+    subtitulo: 'Peso, fotos y evolución de tu cuerpo.',
   },
 ];
 
@@ -60,34 +119,34 @@ export const CATALOGO_OBJETIVOS = [
   {
     id: 'Volumen',
     icono: 'trending-up',
-    tag: 'SUPERÁVIT CONTROLADO',
-    subtitulo: 'Priorizar hipertrofia muscular y ganancia de fuerza con superávit calórico limpio.',
+    tag: 'GANAR MÚSCULO',
+    subtitulo: 'Ganar músculo y fuerza comiendo algo por encima de lo que gastas.',
     calibracionIA:
-      'Gemini IA priorizará densidad proteica, superávit energético sostenible y evaluación de masa magra y simetría muscular.',
+      'Meta de calorías con superávit y más proteína; los análisis se fijan en la ganancia muscular.',
   },
   {
     id: 'Definición',
     icono: 'zap',
-    tag: 'DÉFICIT PRESERVANDO MASA',
-    subtitulo: 'Reducir porcentaje graso manteniendo la masa muscular y el rendimiento en fuerza.',
+    tag: 'PERDER GRASA',
+    subtitulo: 'Perder grasa sin perder músculo ni fuerza.',
     calibracionIA:
-      'Gemini IA ajustará el análisis nutricional hacia saciedad, control calórico estricto, retención muscular y cortes de definición.',
+      'Meta de calorías con déficit; los análisis se fijan en conservar músculo y perder grasa.',
   },
   {
     id: 'Mantenimiento',
     icono: 'shield',
-    tag: 'EQUILIBRIO METABÓLICO',
-    subtitulo: 'Sostener composición corporal óptima, energía estable y consolidación atlética.',
+    tag: 'MANTENER EL PESO',
+    subtitulo: 'Mantener tu peso con energía estable.',
     calibracionIA:
-      'Gemini IA calibrará un balance normocalórico de alto rendimiento y seguimiento de estabilidad antropométrica.',
+      'Meta de calorías para mantener tu peso; los análisis siguen tu estabilidad.',
   },
   {
     id: 'Recomposición',
     icono: 'sliders',
-    tag: 'OPTIMIZACIÓN DUAL',
-    subtitulo: 'Disminuir tejido adiposo mientras se construye tejido muscular de forma simultánea.',
+    tag: 'LAS DOS COSAS',
+    subtitulo: 'Perder grasa y ganar músculo a la vez.',
     calibracionIA:
-      'Gemini IA exigirá alta precisión proteica por kg corporal y evaluará la evolución simultánea de cintura, hombros y tono muscular.',
+      'Meta de calorías ajustada y proteína alta; los análisis siguen cintura, hombros y tono.',
   },
 ];
 
@@ -118,7 +177,7 @@ export function useFadeSlideStyle(sv, distanciaY = 18) {
 }
 
 /**
- * Hook animado para cada barra de progreso segmentada (Pasos 1 a 4).
+ * Hook animado para cada barra de progreso segmentada (Pasos 1 a 6).
  */
 export function useSegmentProgressStyle(sv) {
   return useAnimatedStyle(() => ({

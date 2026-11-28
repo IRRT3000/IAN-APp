@@ -110,4 +110,22 @@ export const estilosParte3 = {
     fontSize: 13,
     fontWeight: '800',
   },
+
+  // Spec 042: cabecera v2 de Físico.
+  bloqueV2: { marginBottom: TOKENS.layout.cardGap },
+  encabezadoEnTarjetaV2: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
+  filaPerfilV2: { marginBottom: TOKENS.spacing.md },
+  columnaTituloCaptura: { flex: 1, paddingRight: TOKENS.spacing.sm },
+  tituloNuevoChequeo: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary },
+  subtituloNuevoChequeo: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary, marginTop: 2 },
+  botonCapturaV2: { flex: 1 },
+  encabezadoListaV2: { marginTop: TOKENS.spacing.sm },
+
+  // Spec 047: tarjeta de peso anotado sin fotos.
+  botonPesoRapido: { marginTop: TOKENS.spacing.sm },
+  filaSoloPeso: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.ms },
+  etiquetaSoloPeso: { ...TOKENS.typography.label, color: TOKENS.colors.textMuted },
+  bloquePesoSolo: { flexDirection: 'row', alignItems: 'baseline' },
+  valorPesoSolo: { ...TOKENS.typography.metricM, color: TOKENS.colors.textPrimary },
+  unidadPesoSolo: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginLeft: 4 },
 };

@@ -1,0 +1,202 @@
+/**
+ * Preguntas de metas y resumen editable del asistente (Spec 069).
+ * El resumen se calcula con el estado en memoria del asistente, no con lo guardado.
+ */
+import { useMemo } from 'react';
+import { guardarMetaNutricion, guardarPerfilCompletoUsuario, LIMITES_META_NUTRICION } from '../../services/storage';
+import { guardarMetaAgua } from '../../services/preferenciaMetaAgua';
+import { METAS_AGUA_ML } from '../../utils/metaAgua';
+import {
+  calcularMetaAgua,
+  detalleMetaNutricional,
+  NIVEL_ACTIVIDAD_POR_DEFECTO,
+  reescalarMacros,
+  ritmoPorDefecto,
+  ritmosPermitidos,
+} from '../../utils/metaNutricional';
+import { PASO_ACTIVIDAD, PASO_DIAS, PASO_GRASA, PASO_PROTEINA, PASO_RITMO, PORCENTAJE_GRASA_INICIAL } from './base';
+import { vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
+
+const PASO_KCAL = 50;
+const PASO_AGUA = 500;
+
+export function useAccionesMetas({
+  ajusteKcal,
+  aguaElegidaMl,
+  diasEntrenoSemana,
+  diasPorDefecto,
+  estaturaCm,
+  fechaNacimientoYYYYMMDD,
+  modo,
+  nivelActividad,
+  objetivo,
+  perfilInicial,
+  pesoInicialKg,
+  porcentajeGrasa,
+  preferenciaProteina,
+  ritmoKgSemana,
+  setAguaElegidaMl,
+  setAjusteKcal,
+  setDiasEntrenoSemana,
+  setNivelActividad,
+  setPorcentajeGrasa,
+  setPreferenciaProteina,
+  setRitmoKgSemana,
+  sexo,
+}) {
+  // En el modo metas, el peso es el actual del perfil; en el primer onboarding, el que se acaba de anotar.
+  const pesoParaMetas =
+    modo === 'metas' && Number(perfilInicial?.pesoKgActual) > 0 ? Number(perfilInicial.pesoKgActual) : pesoInicialKg;
+
+  const perfilBorrador = useMemo(
+    () => ({
+      sexo,
+      fechaNacimiento: fechaNacimientoYYYYMMDD,
+      alturaCm: estaturaCm,
+      pesoKgActual: pesoParaMetas,
+      objetivo,
+      nivelActividad,
+      diasEntrenoSemana,
+      ritmoKgSemana,
+      preferenciaProteina,
+      porcentajeGrasa,
+    }),
+    [sexo, fechaNacimientoYYYYMMDD, estaturaCm, pesoParaMetas, objetivo, nivelActividad, diasEntrenoSemana, ritmoKgSemana, preferenciaProteina, porcentajeGrasa]
+  );
+
+  const detalleMeta = useMemo(() => detalleMetaNutricional(perfilBorrador), [perfilBorrador]);
+  const menor = detalleMeta.menor;
+  const ritmosOfrecidos = useMemo(() => ritmosPermitidos(objetivo, menor), [objetivo, menor]);
+  const aguaCalculada = useMemo(() => calcularMetaAgua(perfilBorrador), [perfilBorrador]);
+
+  // Límites de los +/- de calorías: los de la meta y, para menores, nunca por debajo del 90 % del gasto.
+  const kcalMin = menor
+    ? Math.max(
+        LIMITES_META_NUTRICION.calorias.min,
+        Math.min(detalleMeta.calorias, Math.ceil((detalleMeta.gasto * 0.9) / 10) * 10)
+      )
+    : LIMITES_META_NUTRICION.calorias.min;
+  // Para menores, el «+» tampoco pasa del 10 % sobre el gasto (ajuste suave).
+  const kcalMax = menor
+    ? Math.max(detalleMeta.calorias, Math.floor((detalleMeta.gasto * 1.1) / 10) * 10)
+    : LIMITES_META_NUTRICION.calorias.max;
+  const kcalResumen = Math.min(kcalMax, Math.max(kcalMin, detalleMeta.calorias + ajusteKcal));
+  const macrosResumen =
+    kcalResumen === detalleMeta.calorias
+      ? { proteinas: detalleMeta.proteinas, carbohidratos: detalleMeta.carbohidratos, grasas: detalleMeta.grasas }
+      : reescalarMacros(detalleMeta, kcalResumen);
+  const aguaResumen = aguaElegidaMl ?? aguaCalculada;
+  const resumen = {
+    calorias: kcalResumen,
+    ...macrosResumen,
+    agua: aguaResumen,
+    gasto: detalleMeta.gasto,
+    ajusteObjetivo: detalleMeta.ajuste,
+    kcalMin,
+    kcalMax,
+    ajustada: kcalResumen !== detalleMeta.calorias,
+  };
+
+  const seleccionarActividad = (id) => {
+    vibrarToqueComparacion();
+    setNivelActividad(id);
+  };
+  const seleccionarDias = (dias) => {
+    vibrarSeleccionBascula();
+    setDiasEntrenoSemana(dias);
+  };
+  const seleccionarRitmo = (ritmo) => {
+    vibrarToqueComparacion();
+    setRitmoKgSemana(ritmo);
+  };
+  const seleccionarProteina = (id) => {
+    vibrarToqueComparacion();
+    setPreferenciaProteina(id);
+  };
+  const elegirGrasaConocida = (conocida) => {
+    vibrarToqueComparacion();
+    setPorcentajeGrasa(conocida ? porcentajeGrasa ?? PORCENTAJE_GRASA_INICIAL : null);
+  };
+  const ajustarGrasa = (delta) => {
+    vibrarSeleccionBascula();
+    setPorcentajeGrasa((prev) => Math.min(60, Math.max(5, Math.round((prev ?? PORCENTAJE_GRASA_INICIAL) + delta))));
+  };
+  const ajustarKcalResumen = (signo) => {
+    vibrarSeleccionBascula();
+    const siguiente = Math.min(kcalMax, Math.max(kcalMin, kcalResumen + signo * PASO_KCAL));
+    setAjusteKcal(siguiente - detalleMeta.calorias);
+  };
+  const ajustarAguaResumen = (signo) => {
+    vibrarSeleccionBascula();
+    const min = METAS_AGUA_ML[0];
+    const max = METAS_AGUA_ML[METAS_AGUA_ML.length - 1];
+    setAguaElegidaMl(Math.min(max, Math.max(min, aguaResumen + signo * PASO_AGUA)));
+  };
+
+  /** Al entrar en el ritmo: si el guardado no vale para el objetivo o la edad, se usa el de por defecto. */
+  const asegurarRitmo = () => {
+    if (!ritmosOfrecidos.includes(ritmoKgSemana)) setRitmoKgSemana(ritmoPorDefecto(objetivo, menor));
+  };
+
+  /** «Saltar»: la pregunta vuelve a su valor por defecto. */
+  const restablecerPregunta = (escena) => {
+    if (escena === PASO_ACTIVIDAD) setNivelActividad(NIVEL_ACTIVIDAD_POR_DEFECTO);
+    if (escena === PASO_DIAS) setDiasEntrenoSemana(diasPorDefecto);
+    if (escena === PASO_RITMO) setRitmoKgSemana(ritmoPorDefecto(objetivo, menor));
+    if (escena === PASO_PROTEINA) setPreferenciaProteina('auto');
+    if (escena === PASO_GRASA) setPorcentajeGrasa(null);
+  };
+
+  /**
+   * Guarda los datos de metas, el agua y la meta de calorías. Lanza si algo falla; al reintentar se repite entero.
+   * `actualizarPesoActual: false` evita que el guardado ponga el peso actual igual al inicial.
+   */
+  const guardarMetas = async (onPerfilGuardado) => {
+    const perfil = await guardarPerfilCompletoUsuario({
+      nivelActividad,
+      diasEntrenoSemana,
+      ritmoKgSemana: ritmosOfrecidos.includes(ritmoKgSemana) ? ritmoKgSemana : null,
+      preferenciaProteina,
+      porcentajeGrasa,
+      onboardingCompletado: true,
+      actualizarPesoActual: false,
+    });
+    // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto.
+    if (perfil?.onboardingCompletado !== true) {
+      throw new Error('No se pudo guardar el perfil.');
+    }
+    // Si luego fallan el agua o la meta, App ya tiene el perfil nuevo.
+    onPerfilGuardado?.(perfil);
+    // Spec 073: sin tocar el agua se guarda como automática (null) y sigue al perfil.
+    await guardarMetaAgua(aguaElegidaMl);
+    await guardarMetaNutricion(
+      resumen.ajustada
+        ? {
+            modo: 'manual',
+            calorias: resumen.calorias,
+            proteinas: resumen.proteinas,
+            carbohidratos: resumen.carbohidratos,
+            grasas: resumen.grasas,
+          }
+        : { modo: 'auto' }
+    );
+    return perfil;
+  };
+
+  return {
+    menor,
+    ritmosOfrecidos,
+    resumen,
+    seleccionarActividad,
+    seleccionarDias,
+    seleccionarRitmo,
+    seleccionarProteina,
+    elegirGrasaConocida,
+    ajustarGrasa,
+    ajustarKcalResumen,
+    ajustarAguaResumen,
+    asegurarRitmo,
+    restablecerPregunta,
+    guardarMetas,
+  };
+}

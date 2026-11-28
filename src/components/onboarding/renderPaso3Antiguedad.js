@@ -16,8 +16,8 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Encabezado + Botón Rápido "Empecé hoy (Usar fecha actual)" */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>PASO 03 · TIEMPO ENTRENANDO</Text>
-          <Text style={styles.stepTitle}>Experiencia bajo la barra</Text>
+          <Text style={styles.stepKicker}>EXPERIENCIA</Text>
+          <Text style={styles.stepTitle}>¿Desde cuándo entrenas?</Text>
           <Text style={styles.stepSubtitle}>
             Selecciona el día, mes y año en que comenzaste a entrenar para que tu
             antigüedad avance día a día con exactitud.
@@ -148,7 +148,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
         >
           <View style={styles.timelineLiveCard}>
             <View style={styles.timelineHeaderRow}>
-              <Text style={styles.timelineKickerLabel}>TIEMPO ENTRENANDO EN VIVO</Text>
+              <Text style={styles.timelineKickerLabel}>TIEMPO ENTRENANDO</Text>
               <View style={styles.timelineBadgePill}>
                 <Feather name="clock" size={12} color={TOKENS.colors.textInverse} />
                 <Text style={styles.timelineBadgePillText}>

@@ -14,8 +14,8 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Estatura */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>PASO 02 · ANTROPOMETRÍA BASE</Text>
-          <Text style={styles.stepTitle}>Estatura y Peso de Partida</Text>
+          <Text style={styles.stepKicker}>ESTATURA Y PESO</Text>
+          <Text style={styles.stepTitle}>Tu estatura y peso</Text>
           <Text style={styles.stepSubtitle}>
             Establece el punto cero de tu historial corporal para medir tu progreso real.
           </Text>
@@ -124,7 +124,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
   
             <View style={styles.imcFooterRow}>
               <Text style={styles.imcClassificationText}>{clasificacionImc}</Text>
-              <Text style={styles.imcNoteText}>CALIBRACIÓN IA</Text>
+              <Text style={styles.imcNoteText}>IMC</Text>
             </View>
           </View>
         </Animated.View>

@@ -25,7 +25,7 @@ const reproductores = {};
 let inicializado = false;
 let sonidosActivos = true;
 
-const leerPreferencias = async () => {
+export const leerPreferencias = async () => {
   try {
     const crudo = await AsyncStorage.getItem(CLAVE_PREFERENCIAS);
     const objeto = crudo ? JSON.parse(crudo) : null;

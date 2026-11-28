@@ -1,0 +1,150 @@
+/**
+ * Anotar el peso sin fotos ni IA (Spec 047, RF-2). Reutiliza el patrón de modal con teclado de la Spec 029.
+ */
+import React, { useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import ModalAccesible from '../ModalAccesible';
+import { Boton, Chip, Text, TextInput } from '../base';
+import { TOKENS } from '../../theme/tokens';
+import { useSafeInsets } from '../../utils/useSafeInsets';
+import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
+
+export const PESO_MIN_KG = 20;
+export const PESO_MAX_KG = 300;
+
+/** «74,5» o «74.5» → 74.5 (un decimal). null si no es un número. */
+export function parsearPeso(texto) {
+  const limpio = String(texto ?? '').trim().replace(',', '.');
+  if (!/^\d{1,3}(\.\d+)?$/.test(limpio)) return null;
+  return Math.round(Number(limpio) * 10) / 10;
+}
+
+export const pesoValido = (kg) => kg !== null && kg >= PESO_MIN_KG && kg <= PESO_MAX_KG;
+
+const aTexto = (kg) => (Number(kg) > 0 ? String(Math.round(Number(kg) * 10) / 10).replace('.', ',') : '');
+
+export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuardar }) {
+  const insets = useSafeInsets();
+  const [texto, setTexto] = useState(aTexto(pesoInicial));
+  const [momento, setMomento] = useState(() => obtenerEstadoHoraInicial().momentoDia);
+  const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const guardandoRef = useRef(false);
+
+  const guardar = async () => {
+    if (guardandoRef.current) return;
+    const kg = parsearPeso(texto);
+    if (!pesoValido(kg)) {
+      setError(`El peso debe estar entre ${PESO_MIN_KG} y ${PESO_MAX_KG} kg.`);
+      return;
+    }
+    guardandoRef.current = true;
+    setGuardando(true);
+    try {
+      await onGuardar?.(kg, momento);
+    } finally {
+      guardandoRef.current = false;
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
+      {/* Spec 029: sin insets.bottom como padding (en edge-to-edge puede incluir el teclado). */}
+      <View style={[styles.fondo, { paddingTop: insets.top + TOKENS.spacing.md }]}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.teclado}>
+          <View style={styles.tarjeta}>
+            <Text style={styles.titulo} accessibilityRole="header">
+              Anotar peso
+            </Text>
+            <Text style={styles.ayuda}>Sin fotos ni IA. Se suma a tu gráfica de peso.</Text>
+
+            <View style={styles.filaPeso}>
+              <TextInput
+                accessibilityLabel="Peso en kilogramos"
+                style={[styles.campoPeso, error ? styles.campoError : null]}
+                keyboardType="decimal-pad"
+                value={texto}
+                onChangeText={(t) => {
+                  setTexto(t.replace(/[^0-9.,]/g, ''));
+                  setError('');
+                }}
+                selectTextOnFocus
+                maxLength={6}
+                placeholder="0"
+                placeholderTextColor={TOKENS.colors.textMuted}
+              />
+              <Text style={styles.unidad}>kg</Text>
+            </View>
+            {error ? (
+              <Text style={styles.textoError} accessibilityLiveRegion="polite" accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
+
+            <Text style={styles.etiqueta}>Momento del día</Text>
+            <View style={styles.filaChips} accessibilityRole="radiogroup" accessibilityLabel="Momento del día">
+              {MOMENTOS_DIA.map((m) => (
+                <Chip key={m} etiqueta={m} seleccionado={momento === m} onPress={() => setMomento(m)} />
+              ))}
+            </View>
+
+            <View style={styles.filaAcciones}>
+              <Boton variante="secundario" tamano="mediano" texto="Cancelar" onPress={onCerrar} style={styles.accion} />
+              <Boton
+                variante="primario"
+                tamano="mediano"
+                icono="check"
+                texto="Guardar"
+                etiqueta="Guardar peso"
+                deshabilitado={guardando}
+                onPress={guardar}
+                style={styles.accion}
+              />
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </View>
+    </ModalAccesible>
+  );
+}
+
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
+const styles = StyleSheet.create({
+  fondo: { flex: 1, backgroundColor: C.scrim, justifyContent: 'flex-end' },
+  teclado: { flex: 1, justifyContent: 'flex-end' },
+  tarjeta: {
+    flexShrink: 1,
+    backgroundColor: C.surfaceElevated,
+    borderTopLeftRadius: TOKENS.radii.bar,
+    borderTopRightRadius: TOKENS.radii.bar,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderDefault,
+    padding: TOKENS.spacing.lg,
+    paddingBottom: TOKENS.spacing.xl,
+  },
+  titulo: { ...T.title2, color: C.textPrimary },
+  ayuda: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  filaPeso: { flexDirection: 'row', alignItems: 'baseline', marginTop: TOKENS.spacing.lg },
+  campoPeso: {
+    ...T.metricL,
+    color: C.textPrimary,
+    minWidth: 140,
+    minHeight: 64,
+    paddingHorizontal: TOKENS.spacing.md,
+    borderRadius: TOKENS.radii.md,
+    backgroundColor: C.surface,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderStrong,
+    textAlign: 'center',
+  },
+  campoError: { borderColor: C.danger },
+  unidad: { ...T.headline, color: C.textSecondary, marginLeft: TOKENS.spacing.sm },
+  textoError: { ...T.callout, color: C.danger, marginTop: TOKENS.spacing.sm },
+  etiqueta: { ...T.label, color: C.textMuted, marginTop: TOKENS.spacing.lg, marginBottom: TOKENS.spacing.sm },
+  filaChips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm },
+  filaAcciones: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.lg },
+  accion: { flex: 1 },
+});

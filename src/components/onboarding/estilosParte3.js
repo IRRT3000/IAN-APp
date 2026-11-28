@@ -38,7 +38,7 @@ export const estilosParte3 = {
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 18,
+    marginBottom: 20,
   },
 
   celebOuterRing: {
@@ -62,8 +62,8 @@ export const estilosParte3 = {
 
   celebHeaderBlock: {
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 22,
+    gap: TOKENS.spacing.ms,
+    marginBottom: TOKENS.spacing.lg,
   },
 
   celebMainTitle: {
@@ -87,7 +87,7 @@ export const estilosParte3 = {
     borderWidth: 1.5,
     borderColor: TOKENS.colors.borderStrong,
     borderRadius: TOKENS.radii.lg,
-    padding: 18,
+    padding: 20,
     gap: 16,
   },
 
@@ -95,7 +95,7 @@ export const estilosParte3 = {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingBottom: 14,
+    paddingBottom: TOKENS.spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
   },
@@ -105,7 +105,7 @@ export const estilosParte3 = {
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1.2,
-    marginBottom: 3,
+    marginBottom: TOKENS.spacing.xs,
   },
 
   passportOwnerName: {
@@ -117,12 +117,12 @@ export const estilosParte3 = {
   passportStatusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: TOKENS.spacing.xs,
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: TOKENS.spacing.ms,
+    paddingVertical: TOKENS.spacing.xs,
     borderRadius: 999,
   },
 
@@ -136,7 +136,7 @@ export const estilosParte3 = {
   passportGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   passportCell: {
@@ -147,7 +147,7 @@ export const estilosParte3 = {
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: 12,
     padding: 12,
-    gap: 3,
+    gap: TOKENS.spacing.xs,
   },
 
   passportCellLabel: {
@@ -196,7 +196,7 @@ export const estilosParte3 = {
     backgroundColor: TOKENS.colors.canvas,
     borderTopWidth: 1,
     borderTopColor: TOKENS.colors.borderSubtle,
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   errorBannerRow: {
@@ -221,11 +221,24 @@ export const estilosParte3 = {
   primaryCtaButton: {
     height: TOKENS.touchTarget.ctaHeight,
     borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: TOKENS.spacing.ms,
+  },
+
+  // Spec 050: «Saltar por ahora» (solo en el alta)
+  heroSkipLink: {
+    minHeight: TOKENS.touchTarget.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  heroSkipText: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 
   primaryCtaButtonDisabled: {
@@ -237,5 +250,69 @@ export const estilosParte3 = {
     fontSize: 15.5,
     fontWeight: '800',
     letterSpacing: -0.2,
+  },
+
+  // Spec 069: preguntas de metas y resumen
+  metaSaltarEnlace: {
+    minHeight: TOKENS.touchTarget.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  metaFilaDias: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: TOKENS.spacing.sm,
+  },
+
+  metaCeldaDia: {
+    flexBasis: '20%',
+    flexGrow: 1,
+  },
+
+  metaNota: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+
+  metaFilaAjuste: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.ms,
+  },
+
+  metaColumnaValor: {
+    flex: 1,
+    minWidth: 0,
+    gap: TOKENS.spacing.xs,
+  },
+
+  metaBotonesAjuste: {
+    flexDirection: 'row',
+    gap: TOKENS.spacing.sm,
+  },
+
+  metaBotonAjuste: {
+    width: TOKENS.touchTarget.minSize,
+  },
+
+  metaFilaMacros: {
+    flexDirection: 'row',
+    gap: TOKENS.spacing.ms,
+  },
+
+  metaCeldaMacro: {
+    flex: 1,
+    minWidth: 0,
+    gap: TOKENS.spacing.xs,
+  },
+
+  metaValorMacro: {
+    color: TOKENS.colors.textPrimary,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '700',
   },
 };

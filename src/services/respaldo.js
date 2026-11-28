@@ -16,13 +16,18 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   STORAGE_KEY,
+  STORAGE_KEY_AGUA,
   STORAGE_KEY_CAMBIOS_FISICOS,
   STORAGE_KEY_CATALOGO_PERSONALIZADO,
   STORAGE_KEY_COMIDAS,
   STORAGE_KEY_DIAS_DESCANSO,
   STORAGE_KEY_META_NUTRICION,
+  STORAGE_KEY_NOTAS_EJERCICIO,
   STORAGE_KEY_PERFIL,
   STORAGE_KEY_SESION_ACTIVA_DRAFT,
+  esEntradaAguaValida,
+  esMapaAguaValido,
+  esNotaEjercicioValida,
   obtenerFechaLocal,
 } from './storage';
 import {
@@ -46,6 +51,9 @@ export const MAX_BYTES_WEB = 4 * 1024 * 1024;
 
 const esLista = (v) => Array.isArray(v);
 const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** Notas por ejercicio (Spec 062): todas las entradas deben ser válidas; claves vacías y __proto__ no. */
+const esMapaNotas = (v) =>
+  esObjeto(v) && Object.entries(v).every(([clave, nota]) => esNotaEjercicioValida(clave, nota));
 const RE_DATA_URI = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const RE_BASE64 = /^[A-Za-z0-9+/=]+$/;
 const RE_RUTA_FOTO = /^fotos\/[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,80}\.jpg$/;
@@ -60,6 +68,19 @@ const CLAVES_EXACTAS = {
   [STORAGE_KEY_MATERIAS]: esLista,
   [CLAVE_PREFERENCIAS]: esObjeto,
   [STORAGE_KEY_META_NUTRICION]: esObjeto,
+  [STORAGE_KEY_NOTAS_EJERCICIO]: esMapaNotas,
+  [STORAGE_KEY_AGUA]: esMapaAguaValido,
+};
+
+// Spec 064: agua y notas se sanean al exportar (como hace la app al leer) en lugar de omitir el mapa
+// entero por una entrada dañada; si no, al restaurar se perderían también las entradas válidas.
+const filtrarMapa = (valor, esValida) =>
+  valor && typeof valor === 'object' && !Array.isArray(valor)
+    ? Object.fromEntries(Object.entries(valor).filter(([k, v]) => esValida(k, v)))
+    : {};
+const SANEADORES = {
+  [STORAGE_KEY_AGUA]: (v) => filtrarMapa(v, esEntradaAguaValida),
+  [STORAGE_KEY_NOTAS_EJERCICIO]: (v) => filtrarMapa(v, esNotaEjercicioValida),
 };
 
 const CLAVES_POR_PREFIJO = [
@@ -152,9 +173,17 @@ export const construirRespaldo = async ({ incluirFotos = false } = {}) => {
     // todo el respaldo: la app tampoco puede leerlo.
     const forma = formaDeClave(clave);
     if (forma) {
+      let parsed;
       try {
-        if (!forma(JSON.parse(valor))) return;
+        parsed = JSON.parse(valor);
       } catch {
+        return;
+      }
+      if (!forma(parsed)) {
+        const sanear = SANEADORES[clave];
+        if (!sanear) return;
+        const saneado = sanear(parsed);
+        if (Object.keys(saneado).length > 0) datos[clave] = JSON.stringify(saneado);
         return;
       }
     }

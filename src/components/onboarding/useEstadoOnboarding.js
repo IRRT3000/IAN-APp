@@ -2,15 +2,19 @@
  * Estado del formulario, valores animados, efectos de entrada y transición entre escenas.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { EASE_OUT_STRONG, SPRING_ELASTIC, SPRING_SCENE, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { EASE_OUT_STRONG, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PRIMER_PASO, PRIMER_PASO_METAS, SPRING_ELASTIC, SPRING_SCENE, SPRING_SNAPPY, ULTIMO_PASO, obtenerMaxDiasMes } from './base';
+import { cargarMetaSemanal } from '../../services/preferenciaMetaSemanal';
+import { cargarMetaAgua } from '../../services/preferenciaMetaAgua';
+import { DIAS_ENTRENO_POR_DEFECTO, NIVEL_ACTIVIDAD_POR_DEFECTO } from '../../utils/metaNutricional';
+import { anunciar } from '../../utils/accesibilidad';
 import { Keyboard } from 'react-native';
-import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE, SEXOS_PERFIL_VALIDOS, parsearFechaLocalYYYYMMDD } from '../../services/storage';
+import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE, SEXOS_PERFIL_VALIDOS, cargarMetaNutricion, parsearFechaLocalYYYYMMDD } from '../../services/storage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { cancelAnimation, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
-export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
+export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInicial, visible }) {
   const insets = useSafeInsets();
 
   const anioActual = useMemo(() => new Date().getFullYear(), []);
@@ -20,13 +24,12 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
   const maxAnioPermitido = anioActual - 10;
 
   // Escena actual:
-  // 0 = Apertura Hero (solo si !modoEdicion)
-  // 1 = Identidad y Biología
-  // 2 = Antropometría Base
-  // 3 = Tiempo Entrenando
-  // 4 = Objetivo Físico
-  // 5 = Celebración Pasaporte Biométrico
-  const [escena, setEscena] = useState(modoEdicion ? 1 : 0);
+  // 0 = Bienvenida (solo si !modoEdicion)
+  // 1 = Nombre, 2 = Sexo, 3 = Fecha de nacimiento (Spec 050: una pregunta por pantalla)
+  // 4 = Estatura y peso, 5 = Experiencia, 6 = Objetivo
+  // 7–11 = Preguntas de metas, 12 = Resumen (Spec 069), 13 = Celebración
+  const escenaDeEntrada = modo === 'metas' ? PRIMER_PASO_METAS : modoEdicion ? PRIMER_PASO : ESCENA_BIENVENIDA;
+  const [escena, setEscena] = useState(escenaDeEntrada);
 
   // Estados del formulario biométrico
   const [nombre, setNombre] = useState('');
@@ -52,6 +55,26 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
   const [diaInicio, setDiaInicio] = useState(1);
 
   const [objetivo, setObjetivo] = useState('Recomposición');
+
+  // Spec 069: datos para las metas y ajustes del resumen.
+  const [nivelActividad, setNivelActividad] = useState(NIVEL_ACTIVIDAD_POR_DEFECTO);
+
+  const [diasEntrenoSemana, setDiasEntrenoSemana] = useState(DIAS_ENTRENO_POR_DEFECTO);
+
+  const [ritmoKgSemana, setRitmoKgSemana] = useState(null);
+
+  const [preferenciaProteina, setPreferenciaProteina] = useState('auto');
+
+  const [porcentajeGrasa, setPorcentajeGrasa] = useState(null);
+
+  const [ajusteKcal, setAjusteKcal] = useState(0);
+
+  const [aguaElegidaMl, setAguaElegidaMl] = useState(null);
+
+  const [metaPropiaPrevia, setMetaPropiaPrevia] = useState(null);
+
+  // Días por defecto cuando el perfil no los tiene: la meta semanal de entrenos (Spec 034).
+  const [diasPorDefecto, setDiasPorDefecto] = useState(DIAS_ENTRENO_POR_DEFECTO);
 
   const [errorValidacion, setErrorValidacion] = useState('');
 
@@ -80,7 +103,7 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
 
   const heroCtaSV = useSharedValue(0);
 
-  // Transición de escena completa y cascada de 3 bloques internos (Pasos 1-4)
+  // Transición de escena completa y cascada de 3 bloques internos (Pasos 1-6)
   const sceneTranslateX = useSharedValue(0);
 
   const sceneScale = useSharedValue(1);
@@ -92,15 +115,6 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
   const bloque2SV = useSharedValue(1);
 
   const bloque3SV = useSharedValue(1);
-
-  // Barras de progreso segmentadas (Pasos 1 a 4)
-  const prog1SV = useSharedValue(1);
-
-  const prog2SV = useSharedValue(0);
-
-  const prog3SV = useSharedValue(0);
-
-  const prog4SV = useSharedValue(0);
 
   // Paso 1: Pulso reactivo de Edad Viva y despliegue de tarjeta biológica
   const edadPulseSV = useSharedValue(1);
@@ -144,11 +158,19 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
   // ==========================================================================
   // INICIALIZACIÓN DEL ESTADO AL ABRIR EL MODAL
   // ==========================================================================
+  // Spec 069: solo al abrir. Guardar el perfil a mitad del asistente actualiza `perfilInicial`
+  // (App guarda el perfil nuevo) y eso no debe devolver el asistente a su primer paso.
+  const inicializadoRef = useRef(false);
+  /* eslint-disable react-hooks/set-state-in-effect -- inicialización del formulario al abrir el modal (Spec 022) */
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      inicializadoRef.current = false;
+      return;
+    }
+    if (inicializadoRef.current) return;
+    inicializadoRef.current = true;
 
     guardandoRef.current = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
     setGuardando(false);
     setErrorValidacion('');
     setPerfilConsolidado(null);
@@ -217,9 +239,46 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
       OBJETIVOS_PERFIL_VALIDOS.includes(base.objetivo) ? base.objetivo : 'Recomposición'
     );
 
-    const escenaInicial = modoEdicion ? 1 : 0;
-    setEscena(escenaInicial);
-  }, [visible, modoEdicion, perfilInicial, minAnioPermitido, maxAnioPermitido]);
+    setNivelActividad(base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO);
+    setDiasEntrenoSemana(Number.isInteger(base.diasEntrenoSemana) ? base.diasEntrenoSemana : DIAS_ENTRENO_POR_DEFECTO);
+    setRitmoKgSemana(Number(base.ritmoKgSemana) > 0 ? Number(base.ritmoKgSemana) : null);
+    setPreferenciaProteina(base.preferenciaProteina || 'auto');
+    setPorcentajeGrasa(Number(base.porcentajeGrasa) > 0 ? Number(base.porcentajeGrasa) : null);
+    setAjusteKcal(0);
+    setAguaElegidaMl(null);
+    setMetaPropiaPrevia(null);
+
+    let cancelado = false;
+    // Meta propia previa (para el aviso del resumen) y meta semanal como días por defecto.
+    cargarMetaNutricion()
+      .then((meta) => {
+        if (!cancelado && meta?.modo === 'manual') setMetaPropiaPrevia(meta);
+      })
+      .catch(() => {});
+    // Spec 073: al recalcular no se pierde una meta propia de agua.
+    if (modo === 'metas') {
+      cargarMetaAgua()
+        .then((ml) => {
+          if (!cancelado && ml !== null) setAguaElegidaMl(ml);
+        })
+        .catch(() => {});
+    }
+    if (!Number.isInteger(base.diasEntrenoSemana)) {
+      cargarMetaSemanal()
+        .then((dias) => {
+          if (cancelado || !Number.isInteger(dias)) return;
+          setDiasPorDefecto(dias);
+          setDiasEntrenoSemana(dias);
+        })
+        .catch(() => {});
+    }
+
+    setEscena(escenaDeEntrada);
+    return () => {
+      cancelado = true;
+    };
+  }, [visible, modoEdicion, modo, escenaDeEntrada, perfilInicial, minAnioPermitido, maxAnioPermitido]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // ==========================================================================
   // COREOGRAFÍA DE ANIMACIONES POR ESCENA
@@ -251,7 +310,7 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
   useEffect(() => {
     if (!visible) return;
 
-    if (escena === 0) {
+    if (escena === ESCENA_BIENVENIDA) {
       // eslint-disable-next-line react-hooks/immutability -- valor animado de Reanimated (se modifica por diseño)
       heroRingPulse.value = 1;
       if (!reducirRef.current) {
@@ -280,15 +339,11 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
       heroCtaSV.value = withDelay(420, withSpring(1, SPRING_SCENE));
     }
 
-    if (escena >= 1 && escena <= 4) {
-      prog1SV.value = withSpring(escena >= 1 ? 1 : 0, SPRING_SNAPPY);
-      prog2SV.value = withSpring(escena >= 2 ? 1 : 0, SPRING_SNAPPY);
-      prog3SV.value = withSpring(escena >= 3 ? 1 : 0, SPRING_SNAPPY);
-      prog4SV.value = withSpring(escena >= 4 ? 1 : 0, SPRING_SNAPPY);
+    if (escena >= PRIMER_PASO && escena <= ULTIMO_PASO) {
       dispararCascadaBloques();
     }
 
-    if (escena === 5) {
+    if (escena === ESCENA_CELEBRACION) {
       celebCheckScale.value = 0;
       celebRingScale.value = 0.6;
       celebHeaderSV.value = 0;
@@ -330,10 +385,6 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
     heroPilar2SV,
     heroPilar3SV,
     heroCtaSV,
-    prog1SV,
-    prog2SV,
-    prog3SV,
-    prog4SV,
     dispararCascadaBloques,
     celebCheckScale,
     celebRingScale,
@@ -349,10 +400,15 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
   ]);
 
   const transicionarAEscena = useCallback(
-    (nuevaEscena, direccion = 1) => {
+    (nuevaEscena, direccion = 1, anuncio = '') => {
       // Defensa 10: Ocultar teclado inmediatamente al cambiar de paso
       Keyboard.dismiss();
       setErrorValidacion('');
+      // Spec 050: el lector de pantalla oye en qué paso está (el foco no se mueve solo al cambiar).
+      // Spec 069: el texto («Paso 3 de 11») lo calcula quien conoce el flujo.
+      if (anuncio && nuevaEscena >= PRIMER_PASO && nuevaEscena <= ULTIMO_PASO) {
+        anunciar(anuncio);
+      }
 
       // eslint-disable-next-line react-hooks/immutability -- spec futura
       sceneTranslateX.value = direccion * 28;
@@ -370,5 +426,5 @@ export function useEstadoOnboarding({ modoEdicion, perfilInicial, visible }) {
     [sceneTranslateX, sceneScale, sceneOpacity]
   );
 
-  return { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, prog1SV, prog2SV, prog3SV, prog4SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
+  return { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
 }

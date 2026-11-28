@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   Keyboard,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
@@ -20,23 +21,62 @@ import { mostrarAlerta } from '../utils/alertUtils';
 import {
   vibrarConfirmacionBorrado,
   vibrarEjercicioCompletado,
+  vibrarError,
+  vibrarExito,
   vibrarSerieAgregada,
   vibrarSeleccionBascula,
 } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { anunciar } from '../utils/accesibilidad';
+import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
+import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
-import { etiquetaCampoSerie } from '../utils/etiquetasFecha';
+import { etiquetaCampoSerie, etiquetaFecha } from '../utils/etiquetasFecha';
+import { esFechaValida, obtenerFechaLocal } from '../utils/dateUtilsLocal';
+import { seriesDeRegistro } from '../utils/progresoEjercicio';
+import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
+import FranjaDescanso from './entrenamientos/FranjaDescanso';
+import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
+import NotaEjercicio from './entrenamientos/NotaEjercicio';
+import {
+  DURACIONES_DESCANSO,
+  cargarDescansoSegundos,
+  guardarDescansoSegundos,
+} from '../services/preferenciaDescanso';
+
+/** Peso con un decimal como máximo y punto (los campos solo aceptan [0-9.]): 45.359237 → «45.4». */
+const unDecimal = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
+const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
+const nombreDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} segundos`);
 
 export default function LiveModeModal({
   visible,
   ejercicioActivo,
   draftInicial = null,
+  registroEditando = null,
+  fechaRegistro = null,
+  ultimaSesion = null,
   onTerminarEjercicio,
   onDescartarEjercicio,
 }) {
   const insets = useSafeInsets();
+  const alturaTecladoAndroid = useAlturaTecladoAndroid();
+  const esEdicion = Boolean(registroEditando);
+  // Spec 051: registrar un día pasado de la tira; sin temporizador de descanso (se anota a posteriori).
+  const fechaRegistroValida = !esEdicion && esFechaValida(fechaRegistro) ? fechaRegistro : null;
+  const registroPasado = Boolean(fechaRegistroValida) && fechaRegistroValida !== obtenerFechaLocal();
+  const sinDescanso = esEdicion || registroPasado;
+  const guardandoRef = useRef(false);
+  const eligioDuracionRef = useRef(false);
+  const [duracionDescanso, setDuracionDescanso] = useState(null);
+  const temporizador = useTemporizadorDescanso({
+    onTerminar: () => {
+      reproducirSonido('exito');
+      vibrarExito();
+      anunciar('Descanso terminado');
+    },
+  });
+  const { saltar: saltarDescanso, iniciar: iniciarDescanso } = temporizador;
   const [series, setSeries] = useState([]);
   const [errorValidacion, setErrorValidacion] = useState('');
   const [seriesInvalidas, setSeriesInvalidas] = useState([]);
@@ -65,12 +105,21 @@ export default function LiveModeModal({
       return;
     }
 
-    if (
+    if (registroEditando) {
+      // Spec 031: en edición se cargan las series guardadas y nunca el borrador.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
+      setSeries(
+        seriesDeRegistro(registroEditando).map((s, idx) => ({
+          serie: idx + 1,
+          peso: String(s.peso),
+          repeticiones: String(s.repeticiones),
+        }))
+      );
+    } else if (
       draftInicial &&
       Array.isArray(draftInicial.seriesDetalle) &&
       draftInicial.seriesDetalle.length > 0
     ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
       setSeries(draftInicial.seriesDetalle.map((s) => ({ ...s })));
     } else {
       setSeries([
@@ -83,7 +132,38 @@ export default function LiveModeModal({
     }
     setErrorValidacion('');
     setSeriesInvalidas([]);
-  }, [visible, ejercicioActivo, draftInicial]);
+  }, [visible, ejercicioActivo, draftInicial, registroEditando]);
+
+  // Spec 031: la duración del descanso se carga al abrir; hasta entonces no arranca la cuenta.
+  useEffect(() => {
+    if (!visible || esEdicion) return undefined;
+    let vigente = true;
+    eligioDuracionRef.current = false;
+    cargarDescansoSegundos().then((segundos) => {
+      // Si el usuario ya eligió antes de que cargara, se respeta su elección.
+      if (vigente && !eligioDuracionRef.current) setDuracionDescanso(segundos);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [visible, esEdicion]);
+
+  useEffect(() => {
+    if (!visible) saltarDescanso();
+  }, [visible, saltarDescanso]);
+
+  const elegirDuracion = async (segundos) => {
+    eligioDuracionRef.current = true;
+    vibrarSeleccionBascula();
+    setDuracionDescanso(segundos);
+    if (segundos === 0) saltarDescanso();
+    try {
+      await guardarDescansoSegundos(segundos);
+    } catch (err) {
+      console.error('Error al guardar la duración del descanso:', err);
+      mostrarAlerta('Error', 'No se pudo guardar la duración del descanso. Se usará solo en esta sesión.');
+    }
+  };
 
   useEffect(() => {
     return () => {
@@ -95,7 +175,7 @@ export default function LiveModeModal({
 
   const persistirDraftInmediato = useCallback(
     async (nuevasSeries) => {
-      if (!ejercicioActivo) return;
+      if (!ejercicioActivo || esEdicion) return;
       try {
         await guardarSesionActivaDraft({
           idEjercicio: ejercicioActivo.id,
@@ -104,12 +184,14 @@ export default function LiveModeModal({
           implemento: ejercicioActivo.implemento,
           seriesDetalle: nuevasSeries,
           iniciadoEn: draftInicial?.iniciadoEn || Date.now(),
+          // Spec 051: si la app se cierra a mitad, el ejercicio se guarda con este día.
+          fecha: fechaRegistroValida || obtenerFechaLocal(),
         });
       } catch (err) {
         console.error('Error al persistir borrador inmediato:', err);
       }
     },
-    [ejercicioActivo, draftInicial]
+    [ejercicioActivo, draftInicial, esEdicion, fechaRegistroValida]
   );
 
   const programarAutoSaveDebounce = useCallback(
@@ -117,16 +199,21 @@ export default function LiveModeModal({
       if (autoSaveTimerRef.current) {
         clearTimeout(autoSaveTimerRef.current);
       }
+      if (esEdicion) return;
       autoSaveTimerRef.current = setTimeout(() => {
         persistirDraftInmediato(nuevasSeries);
       }, 350);
     },
-    [persistirDraftInmediato]
+    [persistirDraftInmediato, esEdicion]
   );
 
   const agregarSerie = () => {
     vibrarSerieAgregada();
     reproducirSonido('serie');
+    if (!sinDescanso && duracionDescanso > 0) {
+      iniciarDescanso(duracionDescanso);
+      anunciar(`Descanso de ${duracionDescanso} segundos`);
+    }
     setSeries((prev) => {
       const ultimaSerie = prev.length > 0 ? prev[prev.length - 1] : null;
       const nuevaSerie = {
@@ -176,7 +263,54 @@ export default function LiveModeModal({
     setSeriesInvalidas((prev) => prev.filter((idx) => idx !== indice));
   };
 
+  // Spec 036/040: «La última vez» solo con la tabla sin tocar (una serie vacía) y fuera de edición.
+  const tablaSinTocar =
+    series.length === 1 &&
+    !String(series[0]?.peso ?? '').trim() &&
+    !String(series[0]?.repeticiones ?? '').trim();
+  const mostrarUltima = !esEdicion && Boolean(ultimaSesion?.series?.length) && tablaSinTocar;
+
+  const repetirUltimaSesion = () => {
+    if (!ultimaSesion?.series?.length) return;
+    const nuevas = ultimaSesion.series.map((s, i) => ({
+      serie: i + 1,
+      peso: unDecimal(s.peso),
+      repeticiones: String(s.repeticiones),
+    }));
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    setSeries(nuevas);
+    persistirDraftInmediato(nuevas);
+    setErrorValidacion('');
+    setSeriesInvalidas([]);
+    vibrarSeleccionBascula();
+    anunciar('Series de la última vez cargadas');
+  };
+
+  /** Valor de la vez anterior para el placeholder de la fila (Spec 040, RF-10). */
+  const anterior = (idx, campo) => {
+    if (esEdicion) return '0';
+    const v = ultimaSesion?.series?.[idx]?.[campo];
+    if (v === undefined || v === null) return '0';
+    return campo === 'peso' ? unDecimal(v) : String(v);
+  };
+
   const confirmarDescarte = () => {
+    if (esEdicion) {
+      mostrarAlerta('Descartar cambios', '¿Descartar los cambios?', [
+        { text: 'Seguir editando', style: 'cancel' },
+        {
+          text: 'Descartar',
+          style: 'destructive',
+          onPress: () => {
+            if (typeof onDescartarEjercicio === 'function') onDescartarEjercicio();
+          },
+        },
+      ]);
+      return;
+    }
     mostrarAlerta(
       'Descartar sesión activa',
       '¿Deseas descartar este ejercicio? Los datos de la sesión actual no se guardarán en tu historial.',
@@ -187,6 +321,7 @@ export default function LiveModeModal({
           style: 'destructive',
           onPress: async () => {
             try {
+              saltarDescanso();
               await eliminarSesionActivaDraft();
               if (typeof onDescartarEjercicio === 'function') {
                 onDescartarEjercicio();
@@ -224,7 +359,8 @@ export default function LiveModeModal({
     };
   }, [visible]);
 
-  const terminarSesion = () => {
+  const terminarSesion = async () => {
+    if (guardandoRef.current) return;
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
     }
@@ -266,22 +402,53 @@ export default function LiveModeModal({
       repeticiones: Math.round(Number(s.repeticiones)),
     }));
 
-    vibrarEjercicioCompletado();
-    anunciar('Ejercicio guardado');
-    reproducirSonido('exito');
-    if (typeof onTerminarEjercicio === 'function') {
-      onTerminarEjercicio({
+    if (typeof onTerminarEjercicio !== 'function') return;
+    guardandoRef.current = true;
+    let guardado = false;
+    try {
+      // Spec 031: el feedback de éxito solo sale si el guardado se confirma.
+      const resultado = await onTerminarEjercicio({
         ejercicio: ejercicioActivo.nombre,
         grupoMuscular: ejercicioActivo.grupoMuscular,
         implemento: ejercicioActivo.implemento,
         seriesDetalle: seriesLimpias,
+        idRegistro: registroEditando?.id ?? null,
       });
+      guardado = resultado !== false;
+    } catch (err) {
+      console.error('Error al guardar el ejercicio:', err);
+      guardado = false;
+    } finally {
+      guardandoRef.current = false;
+    }
+    if (guardado) {
+      saltarDescanso();
+      vibrarEjercicioCompletado();
+      anunciar(esEdicion ? 'Cambios guardados' : 'Ejercicio guardado');
+      reproducirSonido('exito');
+    } else {
+      // El autoguardado se canceló al pulsar: si falla, el último cambio va al borrador.
+      if (!esEdicion) persistirDraftInmediato(series);
+      vibrarError();
+      anunciarError('No se pudo guardar el ejercicio.');
     }
   };
 
   if (!visible || !ejercicioActivo) {
     return null;
   }
+
+  // Spec 031: la barra inferior es absoluta, así que la franja va dentro de ella (o sobre la barra del teclado).
+  const mostrarFranja = !sinDescanso && (temporizador.activo || temporizador.terminado);
+  const franjaDescanso = mostrarFranja ? (
+    <FranjaDescanso
+      restante={temporizador.restante}
+      terminado={temporizador.terminado}
+      onSumar={() => temporizador.sumar(15)}
+      onSaltar={saltarDescanso}
+      incrustada={!tecladoVisible}
+    />
+  ) : null;
 
   return (
     <ModalAccesible
@@ -291,7 +458,15 @@ export default function LiveModeModal({
       statusBarTranslucent
       onRequestClose={confirmarDescarte}
     >
-      <View style={[styles.contenedorModal, { paddingTop: insets.headerPaddingTop }]}>
+      {/* Spec 035: con edge-to-edge la ventana del Modal no encoge con el teclado. iOS usa `padding`; en Android se suma la altura del teclado. */}
+      <KeyboardAvoidingView
+        testID="teclado-live-mode"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[
+          styles.contenedorModal,
+          { paddingTop: insets.headerPaddingTop, paddingBottom: alturaTecladoAndroid },
+        ]}
+      >
         {/* Cabecera Ergonómica Despejada */}
         <View style={styles.cabeceraLive}>
           <TouchableOpacity
@@ -299,14 +474,14 @@ export default function LiveModeModal({
             style={styles.botonDescartar}
             onPress={confirmarDescarte}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            accessibilityLabel="Descartar sesión activa"
+            accessibilityLabel={esEdicion ? 'Descartar cambios' : 'Descartar sesión activa'}
           >
             <Feather name="x" size={22} color={TOKENS.colors.textSecondary} />
           </TouchableOpacity>
 
           <View style={styles.badgeLiveMode}>
             <View style={styles.puntoLiveAnimado} />
-            <Text style={styles.textoBadgeLiveMode}>LIVE MODE</Text>
+            <Text style={styles.textoBadgeLiveMode}>{esEdicion ? 'EDITANDO' : 'EN CURSO'}</Text>
           </View>
 
           {/* Elemento de balance visual para centrar perfectamente el badge */}
@@ -329,7 +504,7 @@ export default function LiveModeModal({
           style={styles.scrollContenido}
           contentContainerStyle={[
             styles.scrollInterior,
-            { paddingBottom: tecladoVisible ? 80 : 160 },
+            { paddingBottom: tecladoVisible ? 80 : mostrarFranja ? 230 : 160 },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -349,7 +524,17 @@ export default function LiveModeModal({
               </View>
             </View>
             <Text style={styles.nombreEjercicio}>{ejercicioActivo.nombre}</Text>
+            {registroPasado ? (
+              <Text style={styles.textoFechaRegistro}>
+                {`Registrando el ${etiquetaFecha(fechaRegistroValida, { conAnio: false })}`}
+              </Text>
+            ) : null}
+            <NotaEjercicio nombre={ejercicioActivo.nombre} />
           </View>
+
+          {mostrarUltima ? (
+            <TarjetaUltimaSesion ultimaSesion={ultimaSesion} onRepetir={repetirUltimaSesion} />
+          ) : null}
 
           {errorValidacion ? (
             <View style={styles.bannerError}>
@@ -404,7 +589,7 @@ export default function LiveModeModal({
                           : null,
                       ]}
                       keyboardType="numeric"
-                      placeholder="0"
+                      placeholder={anterior(idx, 'peso')}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.peso)}
                       onChangeText={(v) => actualizarCampoSerie(idx, 'peso', v)}
@@ -422,7 +607,7 @@ export default function LiveModeModal({
                           : null,
                       ]}
                       keyboardType="number-pad"
-                      placeholder="0"
+                      placeholder={anterior(idx, 'repeticiones')}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.repeticiones)}
                       onChangeText={(v) => actualizarCampoSerie(idx, 'repeticiones', v)}
@@ -449,7 +634,42 @@ export default function LiveModeModal({
               );
             })}
           </View>
+
+          {!sinDescanso ? (
+            <View style={styles.bloqueDescanso}>
+              <Text style={styles.etiquetaDescanso}>DESCANSO ENTRE SERIES</Text>
+              <View
+                style={styles.filaDescanso}
+                accessibilityRole="radiogroup"
+                accessibilityLabel="Descanso entre series"
+              >
+                {DURACIONES_DESCANSO.filter((s) => s > 0)
+                  .concat(0)
+                  .map((segundos) => {
+                    const activa = duracionDescanso === segundos;
+                    return (
+                      <TouchableOpacity
+                        key={`descanso-${segundos}`}
+                        accessibilityRole="radio"
+                        accessibilityLabel={nombreDuracion(segundos)}
+                        aria-checked={activa}
+                        style={[styles.opcionDescanso, activa && styles.opcionDescansoActiva]}
+                        onPress={() => elegirDuracion(segundos)}
+                      >
+                        <Text
+                          style={[styles.textoOpcionDescanso, activa && styles.textoOpcionDescansoActiva]}
+                        >
+                          {etiquetaDuracion(segundos)}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+              </View>
+            </View>
+          ) : null}
         </ScrollView>
+
+        {tecladoVisible ? franjaDescanso : null}
 
         {/* Barra Accesoria de Teclado (Cuando el teclado está activo) */}
         {tecladoVisible ? (
@@ -478,6 +698,7 @@ export default function LiveModeModal({
               { paddingBottom: insets.bottom + 12 },
             ]}
           >
+            {franjaDescanso}
             <TouchableOpacity
               accessibilityRole="button" accessibilityLabel="Agregar serie"
               style={styles.botonSecundarioAgregar}
@@ -494,7 +715,7 @@ export default function LiveModeModal({
             </TouchableOpacity>
 
             <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Terminar y guardar ejercicio"
+              accessibilityRole="button" accessibilityLabel={esEdicion ? 'Guardar cambios' : 'Terminar y guardar ejercicio'}
               style={styles.botonPrimarioTerminar}
               activeOpacity={0.85}
               onPress={terminarSesion}
@@ -502,11 +723,11 @@ export default function LiveModeModal({
               <Feather
                 name="check"
                 size={18}
-                color="#0A0A0A"
+                color={TOKENS.colors.textInverse}
                 style={{ marginRight: 8 }}
               />
               <Text style={styles.textoBotonPrimario}>
-                Terminar y Guardar Ejercicio
+                {esEdicion ? 'Guardar cambios' : 'Terminar y Guardar Ejercicio'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -516,7 +737,7 @@ export default function LiveModeModal({
           visible={calculadoraVisible}
           onCerrar={() => setCalculadoraVisible(false)}
         />
-      </View>
+      </KeyboardAvoidingView>
     </ModalAccesible>
   );
 }
@@ -534,7 +755,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
-    backgroundColor: TOKENS.colors.surface,
+    backgroundColor: TOKENS.colors.canvas,
   },
   botonDescartar: {
     minWidth: 40,
@@ -599,10 +820,8 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderStrong,
   },
   textoBadgeGrupo: {
+    ...TOKENS.typography.label,
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
   },
   badgeImplemento: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -613,15 +832,17 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderSubtle,
   },
   textoBadgeImplemento: {
+    ...TOKENS.typography.caption,
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
   },
   nombreEjercicio: {
+    ...TOKENS.typography.title2,
     color: TOKENS.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.4,
+  },
+  textoFechaRegistro: {
+    ...TOKENS.typography.callout,
+    color: TOKENS.colors.textSecondary,
+    marginTop: TOKENS.spacing.xs,
   },
   bannerError: {
     flexDirection: 'row',
@@ -631,7 +852,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 69, 58, 0.4)',
+    borderColor: TOKENS.colors.danger,
   },
   textoError: {
     color: TOKENS.colors.danger,
@@ -641,8 +862,8 @@ const styles = StyleSheet.create({
   },
   tablaSeries: {
     backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 12,
+    borderRadius: TOKENS.radii.lg,
+    padding: TOKENS.spacing.ms,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
@@ -656,16 +877,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   textoEncabezado: {
+    ...TOKENS.typography.label,
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
     textAlign: 'center',
   },
   filaSerie: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: TOKENS.spacing.xs,
   },
   colSerie: {
     width: 44,
@@ -674,7 +893,7 @@ const styles = StyleSheet.create({
   circuloSerie: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: TOKENS.radii.pill,
     backgroundColor: TOKENS.colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
@@ -683,12 +902,12 @@ const styles = StyleSheet.create({
   },
   circuloSerieInvalido: {
     borderColor: TOKENS.colors.danger,
-    backgroundColor: 'rgba(255, 69, 58, 0.15)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   numeroSerie: {
+    ...TOKENS.typography.caption,
+    fontWeight: '700',
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '800',
   },
   numeroSerieInvalido: {
     color: TOKENS.colors.danger,
@@ -697,21 +916,23 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 6,
   },
+  // Spec 040: números grandes y tabulares (metricM; metricL no cabe en tres columnas al 130 %).
   inputSerie: {
     backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
+    borderRadius: TOKENS.radii.md,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: TOKENS.typography.metricM.fontSize,
+    fontWeight: TOKENS.typography.metricM.fontWeight,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
-    paddingVertical: 10,
-    minHeight: 44,
+    paddingVertical: 8,
+    minHeight: 52,
   },
   inputSerieInvalido: {
     borderColor: TOKENS.colors.danger,
-    backgroundColor: 'rgba(255, 69, 58, 0.08)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   colAccion: {
     width: 40,
@@ -719,10 +940,44 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   botonEliminarFila: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  bloqueDescanso: {
+    marginTop: TOKENS.spacing.lg,
+  },
+  etiquetaDescanso: {
+    ...TOKENS.typography.labelCategory,
+    marginBottom: TOKENS.spacing.sm,
+  },
+  filaDescanso: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: TOKENS.spacing.sm,
+  },
+  opcionDescanso: {
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingHorizontal: TOKENS.spacing.md,
+    borderRadius: TOKENS.radii.md,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.borderStrong,
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  opcionDescansoActiva: {
+    backgroundColor: TOKENS.colors.accentWhite,
+    borderColor: TOKENS.colors.accentWhite,
+  },
+  textoOpcionDescanso: {
+    ...TOKENS.typography.callout,
+    fontWeight: '600',
+    color: TOKENS.colors.textSecondary,
+  },
+  textoOpcionDescansoActiva: {
+    color: TOKENS.colors.textInverse,
   },
   barraAccesoriaTeclado: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -743,26 +998,21 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderStrong,
   },
   textoOcultarTeclado: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    ...TOKENS.typography.caption,
     fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
   },
   stickyFooterThumbZone: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: TOKENS.colors.surface,
+    backgroundColor: TOKENS.colors.canvas,
     borderTopWidth: 1,
     borderTopColor: TOKENS.colors.borderDefault,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    gap: 8,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    paddingHorizontal: TOKENS.layout.screenMargin,
+    paddingTop: TOKENS.spacing.ms,
+    gap: TOKENS.spacing.sm,
   },
   botonSecundarioAgregar: {
     flexDirection: 'row',
@@ -775,27 +1025,20 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderStrong,
   },
   textoBotonSecundario: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    ...TOKENS.typography.callout,
     fontWeight: '700',
+    color: TOKENS.colors.textPrimary,
   },
   botonPrimarioTerminar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 54,
-    backgroundColor: '#FFFFFF', // Blanco total de máximo contraste
+    height: TOKENS.touchTarget.ctaHeight,
+    backgroundColor: TOKENS.colors.accentWhite,
     borderRadius: TOKENS.radii.md,
-    shadowColor: '#FFFFFF',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
   },
   textoBotonPrimario: {
-    color: '#0A0A0A',
-    fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: 0.2,
+    ...TOKENS.typography.headline,
+    color: TOKENS.colors.textInverse,
   },
 });

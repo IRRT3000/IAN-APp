@@ -13,7 +13,7 @@ import { parse } from '@babel/parser';
 
 const RAIZ = '.';
 const TACTILES_RN = ['TouchableOpacity', 'Pressable', 'TouchableHighlight', 'TouchableWithoutFeedback'];
-const ENVOLTORIOS_TACTILES = ['BotonInteractivo'];
+const ENVOLTORIOS_TACTILES = ['BotonInteractivo', 'Pulsable'];
 // Envoltorios que ya fijan accessibilityRole por dentro: en sus usos basta el nombre accesible.
 const ENVOLTORIOS_CON_ROL = ['BotonInteractivo'];
 

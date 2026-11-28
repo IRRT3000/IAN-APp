@@ -15,7 +15,10 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
+import { altoBarraPestanas } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
+import { BannerHistorial, Boton, EncabezadoPantalla, EstadoVacio } from './base';
+import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -26,6 +29,8 @@ import SesionEstudioModal from './SesionEstudioModal';
 import DetalleSesionEstudioModal from './DetalleSesionEstudioModal';
 import GestionMateriasModal from './GestionMateriasModal';
 import ResumenEstudioCard from './ResumenEstudioCard';
+import EstadisticasEstudioCard from './EstadisticasEstudioCard';
+
 
 const CONFIG_RESORTE = {
   damping: 15,
@@ -71,12 +76,13 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
         activeOpacity={0.85}
         accessibilityRole="tab"
         aria-selected={esActiva}
+        hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
       >
         {categoria ? (
           <View
             style={[
               styles.puntoCategoriaPastilla,
-              { backgroundColor: categoria === 'Escuela' ? '#FFFFFF' : '#8E8E93' },
+              { backgroundColor: categoria === 'Escuela' ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary },
             ]}
           />
         ) : (
@@ -107,6 +113,8 @@ export default function EstudioView({
   datosCargados = false,
   onSesionesActualizadas,
   onMateriasActualizadas,
+  // Spec 078: el «+» de Inicio llega con «Nueva sesión» ya abierta (solo cuenta al montar).
+  abrirAlEntrar = false,
 }) {
   const insets = useSafeInsets();
 
@@ -139,7 +147,7 @@ export default function EstudioView({
   });
 
   // Modales
-  const [modalSesionVisible, setModalSesionVisible] = useState(false);
+  const [modalSesionVisible, setModalSesionVisible] = useState(() => Boolean(abrirAlEntrar));
   const [sesionEditando, setSesionEditando] = useState(null);
   const [modalDetalleVisible, setModalDetalleVisible] = useState(false);
   const [sesionSeleccionadaDetalle, setSesionSeleccionadaDetalle] = useState(null);
@@ -153,15 +161,6 @@ export default function EstudioView({
 
   const sesionesAMostrar = materiaFiltro ? sesionesDeMateria : sesionesDelDia;
 
-  const tituloPantalla = useMemo(() => {
-    if (materiaFiltroObj) {
-      return `Materia: ${materiaFiltroObj.nombre}`;
-    }
-    if (esHoy) {
-      return 'Estudio de hoy';
-    }
-    return `Estudio del ${fechaSeleccionada.slice(8, 10)}/${fechaSeleccionada.slice(5, 7)}`;
-  }, [materiaFiltroObj, esHoy, fechaSeleccionada]);
 
   // Manejadores
   const handleAbrirNuevaSesion = useCallback(() => {
@@ -198,28 +197,20 @@ export default function EstudioView({
 
   return (
     <View style={styles.contenedor}>
-      {/* 1. Cabecera */}
-      <View style={styles.cabecera}>
-        <View style={styles.bloqueTitulo}>
-          <Text style={styles.etiquetaSeccion}>HÁBITO DE APRENDIZAJE</Text>
-          <Text style={styles.tituloPantalla} numberOfLines={1}>
-            {tituloPantalla}
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.botonCabecera}
-          onPress={() => {
+      {/* 1. Cabecera (Spec 043) */}
+      <EncabezadoPantalla
+        sinInsetSuperior
+        titulo="Estudio"
+        subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada)}
+        accion={{
+          icono: 'sliders',
+          etiqueta: 'Abrir gestión de materias',
+          onPress: () => {
             vibrarSeleccionBascula();
             setModalGestionMateriasVisible(true);
-          }}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir gestión de materias"
-        >
-          <Feather name="sliders" size={18} color={TOKENS.colors.textPrimary} />
-        </TouchableOpacity>
-      </View>
+          },
+        }}
+      />
 
       {/* 2. Selector Semanal (Visible en modo por día) */}
       {!materiaFiltro ? (
@@ -227,6 +218,14 @@ export default function EstudioView({
           fechaSeleccionada={fechaSeleccionada}
           onSeleccionarFecha={setFechaSeleccionada}
           diasConActividad={diasConSesiones}
+        />
+      ) : null}
+
+      {!materiaFiltro && !esHoy ? (
+        <BannerHistorial
+          fecha={fechaSeleccionada}
+          onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+          style={styles.banner}
         />
       ) : null}
 
@@ -284,42 +283,44 @@ export default function EstudioView({
               );
             }}
             ListEmptyComponent={
-              <View style={styles.estadoVacio}>
-                <View style={styles.iconoEstadoVacioContenedor}>
-                  <Feather
-                    name="book-open"
-                    size={36}
-                    color={TOKENS.colors.textMuted}
-                  />
-                </View>
-                <Text style={styles.textoEstadoVacio}>
-                  Sin sesiones registradas
-                </Text>
-                <Text style={styles.subtextoEstadoVacio}>
-                  {materiaFiltro
-                    ? 'No tienes registros para esta materia todavía.'
+              <EstadoVacio
+                icono="book-open"
+                frase={
+                  materiaFiltro
+                    ? 'Aún no hay sesiones de esta materia. Pulsa «Nueva sesión» para registrar una.'
                     : esHoy
-                      ? 'Comienza tu primera sesión de estudio de hoy pulsando el botón inferior.'
-                      : 'No registraste horas de estudio durante este día.'}
-                </Text>
-              </View>
+                      ? 'Aún no hay sesiones hoy. Registra la primera cuando empieces a estudiar.'
+                      : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
+                }
+              />
             }
             ListFooterComponent={
               !materiaFiltro ? (
-                <ResumenEstudioCard
-                  esHoy={esHoy}
-                  hayDatos={datosCargados}
-                  sesionesHoy={sesionesDelDia}
-                  entradaResumen={entradaResumen}
-                  analizando={analizando}
-                  progreso={progreso}
-                  onAnalizar={manejarAnalizar}
-                />
+                <>
+                  {/* Spec 033: estadísticas con todo el historial. */}
+                  <EstadisticasEstudioCard
+                    sesiones={sesionesExternas}
+                    obtenerMateriaPorId={obtenerMateriaPorId}
+                    fechaHoy={fechaHoy}
+                  />
+                  {/* Spec 043: sin sesiones ni resumen guardado no se muestra (antes era un aviso vacío). */}
+                  {sesionesDelDia.length > 0 || entradaResumen ? (
+                  <ResumenEstudioCard
+                    esHoy={esHoy}
+                    hayDatos={datosCargados}
+                    sesionesHoy={sesionesDelDia}
+                    entradaResumen={entradaResumen}
+                    analizando={analizando}
+                    progreso={progreso}
+                    onAnalizar={manejarAnalizar}
+                  />
+                  ) : null}
+                </>
               ) : null
             }
             contentContainerStyle={[
               styles.listaContenido,
-              { paddingBottom: insets.bottom + 140 },
+              { paddingBottom: altoBarraPestanas(insets.bottom) + 80 },
             ]}
             showsVerticalScrollIndicator={false}
           />
@@ -330,24 +331,18 @@ export default function EstudioView({
       <View
         style={[
           styles.stickyFooterThumbZone,
-          { bottom: Math.max(insets.bottom, 12) + 68 },
+          { bottom: altoBarraPestanas(insets.bottom) + 12 },
         ]}
       >
-        <TouchableOpacity
-          style={styles.botonPrimarioNuevaSesion}
-          activeOpacity={0.88}
+        <Boton
+          variante="primario"
+          tamano="grande"
+          anchoCompleto
+          icono="plus"
+          texto="Nueva sesión"
+          etiqueta="Registrar nueva sesión de estudio"
           onPress={handleAbrirNuevaSesion}
-          accessibilityRole="button"
-          accessibilityLabel="Registrar nueva sesión de estudio"
-        >
-          <Feather
-            name="plus"
-            size={18}
-            color={TOKENS.colors.textInverse}
-            style={{ marginRight: 8 }}
-          />
-          <Text style={styles.textoBotonPrimario}>Nueva sesión de estudio</Text>
-        </TouchableOpacity>
+        />
       </View>
 
       {/* Modal Crear / Editar Sesión */}
@@ -404,36 +399,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: TOKENS.colors.canvas,
   },
-  cabecera: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  bloqueTitulo: {
-    flex: 1,
-    marginRight: 10,
-  },
-  etiquetaSeccion: {
-    ...TOKENS.typography.labelCategory,
-    marginBottom: 2,
-  },
-  tituloPantalla: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-  },
-  botonCabecera: {
-    width: 44,
-    height: 44,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   contenedorFiltros: {
     marginBottom: 8,
     marginTop: 4,
@@ -448,26 +413,26 @@ const styles = StyleSheet.create({
   pastillaFiltro: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 38,
+    minHeight: 36,
     paddingHorizontal: 14,
-    borderRadius: TOKENS.radii.pill,
-    backgroundColor: TOKENS.colors.surface,
+    borderRadius: TOKENS.radii.md,
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderStrong,
   },
   pastillaFiltroActiva: {
     backgroundColor: TOKENS.colors.accentWhite,
     borderColor: TOKENS.colors.accentWhite,
   },
   textoPastillaFiltro: {
+    ...TOKENS.typography.callout,
+    fontWeight: '600',
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '700',
   },
   textoPastillaFiltroActiva: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
   },
+  banner: { marginBottom: TOKENS.spacing.sm },
   puntoCategoriaPastilla: {
     width: 6,
     height: 6,
@@ -492,65 +457,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 12,
   },
-  estadoVacio: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    paddingVertical: 40,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 12,
-  },
-  iconoEstadoVacioContenedor: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  textoEstadoVacio: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  subtextoEstadoVacio: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-    maxWidth: 280,
-  },
   stickyFooterThumbZone: {
     position: 'absolute',
     left: 0,
     right: 0,
     zIndex: 10,
-  },
-  botonPrimarioNuevaSesion: {
-    height: TOKENS.touchTarget.ctaHeight,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.accentWhite,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 6,
-  },
-  textoBotonPrimario: {
-    color: TOKENS.colors.textInverse,
-    fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: -0.2,
   },
 });

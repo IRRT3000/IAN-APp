@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
+  Dimensions,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -43,12 +44,15 @@ import {
   calcularTiempoEntrenando,
 } from '../services/storage';
 import { validarApiKeyGemini } from '../services/gemini';
+import { recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
+import { cargarHapticos, guardarHapticos, hapticosActivos } from '../services/preferenciaHapticos';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
   vibrarConfirmacionBorrado,
   vibrarEjercicioCompletado,
   vibrarError,
   vibrarInicioPresionBorrado,
+  vibrarToqueLigero,
 } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -60,6 +64,10 @@ import {
   reproducirSonido,
 } from '../services/sonidos';
 import SeccionRespaldo from './SeccionRespaldo';
+import EncabezadoSeccion from './base/EncabezadoSeccion';
+
+// Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
+const ES_WEB = Platform.OS === 'web';
 
 export default function PanelConfiguracionLateral({
   visible,
@@ -69,10 +77,15 @@ export default function PanelConfiguracionLateral({
   onAbrirOnboardingPerfil,
   onAbrirEdicionPerfil,
   onDatosRestaurados,
+  onRecalcularMetas,
 }) {
   const insets = useSafeInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const ANCHO_DRAWER = Math.min(Math.round(windowWidth * 0.85), 380);
+  // Spec 046: en Android (edge-to-edge) la ventana del Modal no incluye la barra de navegación; en web
+  // e iOS la pantalla puede ser más alta que lo visible, así que allí se usa la ventana.
+  const altoPantalla = Platform.OS === 'android' ? Dimensions.get('screen').height : windowHeight;
+  // Spec 046: pantalla completa (antes un panel del 85 % del ancho, máximo 380).
+  const ANCHO_DRAWER = windowWidth;
 
   const [montado, setMontado] = useState(visible);
   // Spec 024 (RF-5): interruptor de sonidos de la interfaz.
@@ -84,6 +97,19 @@ export default function PanelConfiguracionLateral({
     setSonidosActivosUI(valor);
     await establecerSonidosActivos(valor);
     if (valor) reproducirSonido('toque');
+  };
+  // Spec 075: «Vibraciones» apaga todos los hápticos de la app.
+  const [hapticosUI, setHapticosUI] = useState(null);
+  const vibracionesActivas = hapticosUI ?? hapticosActivos();
+  const alternarVibraciones = async (valor) => {
+    setHapticosUI(valor);
+    try {
+      await guardarHapticos(valor);
+      if (valor) vibrarToqueLigero();
+    } catch {
+      setHapticosUI(!valor);
+      mostrarAlerta('No se pudo guardar', 'Inténtalo de nuevo en un momento.');
+    }
   };
   const [claveInput, setClaveInput] = useState('');
   const [finClaveGuardada, setFinClaveGuardada] = useState(null);
@@ -212,7 +238,7 @@ export default function PanelConfiguracionLateral({
       }
       setMensajeEstado({
         tipo: 'error',
-        texto: 'Por favor ingresa o pega tu Gemini API Key antes de guardar.',
+        texto: 'Pega tu clave de Gemini antes de guardar.',
       });
       return;
     }
@@ -261,8 +287,8 @@ export default function PanelConfiguracionLateral({
 
   const handleEliminarClave = () => {
     mostrarAlerta(
-      'Eliminar API Key',
-      '¿Deseas eliminar tu clave de Gemini de este dispositivo? Las consultas de IA fotográfica requerirán configurarla nuevamente.',
+      'Eliminar clave',
+      `¿Eliminar tu clave de Gemini de este ${ES_WEB ? 'navegador' : 'teléfono'}? Para volver a analizar fotos tendrás que pegarla otra vez.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -409,7 +435,8 @@ export default function PanelConfiguracionLateral({
                 styles.drawerContenedor,
                 {
                   width: ANCHO_DRAWER,
-                  height: windowHeight,
+                  // Spec 046: altura de la pantalla entera (no de la ventana) para cubrir también la barra de navegación.
+                  height: altoPantalla,
                   paddingTop: insets.headerPaddingTop,
                 },
                 estiloAnimadoDrawer,
@@ -417,19 +444,15 @@ export default function PanelConfiguracionLateral({
             >
               {/* Cabecera del Panel */}
               <View style={styles.cabeceraDrawer}>
-                <View>
-                  <Text style={styles.etiquetaCategoria}>AJUSTES DEL SISTEMA</Text>
-                  <Text style={styles.tituloDrawer}>Configuración</Text>
-                </View>
                 <TouchableOpacity
                   accessibilityRole="button" accessibilityLabel="Cerrar configuración"
                   style={styles.botonCerrar}
                   activeOpacity={0.7}
                   onPress={cerrarDrawer}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Feather name="x" size={20} color="#FFFFFF" />
+                  <Feather name="arrow-left" size={20} color={TOKENS.colors.textPrimary} />
                 </TouchableOpacity>
+                <Text style={styles.tituloDrawer} accessibilityRole="header">Configuración</Text>
               </View>
 
               <KeyboardAvoidingView
@@ -446,6 +469,7 @@ export default function PanelConfiguracionLateral({
                   keyboardShouldPersistTaps="handled"
                 >
                   {/* Tarjeta Pasaporte Biométrico (Spec 010) */}
+                  <EncabezadoSeccion etiqueta="Perfil" />
                   <View style={styles.tarjetaPasaporte}>
                     <View style={styles.filaPasaporteHeader}>
                       <View style={styles.iconoPasaporteCirculo}>
@@ -457,11 +481,11 @@ export default function PanelConfiguracionLateral({
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.etiquetaPasaporteDrawer}>
-                          PASAPORTE BIOMÉTRICO
+                          TU PERFIL
                         </Text>
                         <Text
                           style={styles.nombrePasaporteDrawer}
-                          numberOfLines={1}
+                          numberOfLines={2} // Spec 054: a 130 % el nombre no se corta en una línea
                         >
                           {nombrePasaporte} · {sexoPasaporte}
                         </Text>
@@ -508,7 +532,7 @@ export default function PanelConfiguracionLateral({
                     </Text>
 
                     <TouchableOpacity
-                      accessibilityRole="button" accessibilityLabel="Recalibrar pasaporte biométrico"
+                      accessibilityRole="button" accessibilityLabel="Editar perfil"
                       style={styles.botonRecalibrarPasaporte}
                       activeOpacity={0.85}
                       onPress={handleRecalibrarPasaporte}
@@ -520,12 +544,30 @@ export default function PanelConfiguracionLateral({
                         style={{ marginRight: 8 }}
                       />
                       <Text style={styles.textoBotonRecalibrarPasaporte}>
-                        Re-calibrar Pasaporte Biométrico
+                        Editar perfil
                       </Text>
                     </TouchableOpacity>
+
+                    {/* Spec 069: recalcular calorías, macros y agua con las preguntas de metas. */}
+                    {typeof onRecalcularMetas === 'function' ? (
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel="Recalcular mis metas"
+                        style={[styles.botonRecalibrarPasaporte, styles.botonRecalcularMetas]}
+                        activeOpacity={0.85}
+                        onPress={() => {
+                          vibrarInicioPresionBorrado();
+                          onRecalcularMetas();
+                        }}
+                      >
+                        <Feather name="target" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 8 }} />
+                        <Text style={styles.textoBotonRecalibrarPasaporte}>Recalcular mis metas</Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
 
                   {/* Spec 024: sonidos sutiles de la interfaz (activados por defecto) */}
+                  <EncabezadoSeccion etiqueta="Sonido" style={styles.encabezadoSeccionV2} />
                   <View style={styles.tarjetaSonidos}>
                     <View style={styles.filaSonidos}>
                       <Feather name="volume-2" size={16} color={TOKENS.colors.textSecondary} />
@@ -546,18 +588,44 @@ export default function PanelConfiguracionLateral({
                         ios_backgroundColor={TOKENS.colors.borderStrong}
                       />
                     </View>
+                    <View style={[styles.filaSonidos, styles.filaVibraciones]}>
+                      <Feather name="smartphone" size={16} color={TOKENS.colors.textSecondary} />
+                      <View style={styles.textosSonidos}>
+                        <Text style={styles.tituloSonidos}>Vibraciones</Text>
+                        <Text style={styles.descripcionSonidos}>
+                          Toques suaves al pulsar y al guardar. Apágalas si prefieres que el teléfono no vibre.
+                        </Text>
+                      </View>
+                      <Switch
+                        accessibilityRole="switch"
+                        accessibilityLabel="Vibraciones"
+                        aria-checked={vibracionesActivas}
+                        value={vibracionesActivas}
+                        onValueChange={alternarVibraciones}
+                        trackColor={{ false: TOKENS.colors.borderStrong, true: TOKENS.colors.textPrimary }}
+                        thumbColor={vibracionesActivas ? TOKENS.colors.canvas : TOKENS.colors.textSecondary}
+                        ios_backgroundColor={TOKENS.colors.borderStrong}
+                      />
+                    </View>
                   </View>
 
                   {/* Spec 025: respaldo y restauración de datos */}
+                  <EncabezadoSeccion etiqueta="Respaldo" style={styles.encabezadoSeccionV2} />
                   <SeccionRespaldo
                     onDatosRestaurados={onDatosRestaurados}
                     onRestauradoInterno={async () => {
                       await cargarPreferenciaSonidos();
+                      // Spec 034: la meta semanal restaurada llega a Inicio y Entrenos.
+                      await recargarMetaSemanal();
+                      // Spec 075: la preferencia de vibraciones restaurada.
+                      await cargarHapticos();
                       setSonidosActivosUI(null);
+                      setHapticosUI(null);
                     }}
                   />
 
                   {/* Tarjeta de Estado de Conexión (Halo LED concéntrico + BYOK) */}
+                  <EncabezadoSeccion etiqueta="Clave de Gemini" style={styles.encabezadoSeccionV2} />
                   <View style={styles.tarjetaEstado}>
                     <View style={styles.filaEstadoEncabezado}>
                       <View
@@ -578,10 +646,10 @@ export default function PanelConfiguracionLateral({
                         />
                       </View>
                       <Text style={styles.textoTituloEstado}>
-                        {tieneClaveConfigurada ? 'CLAVE CONECTADA' : 'NO CONFIGURADA'}
+                        {tieneClaveConfigurada ? 'CLAVE CONECTADA' : 'SIN CLAVE'}
                       </Text>
                       <View style={styles.badgeByok}>
-                        <Text style={styles.textoBadgeByok}>BYOK</Text>
+                        <Text style={styles.textoBadgeByok}>PERSONAL</Text>
                       </View>
                     </View>
 
@@ -591,26 +659,26 @@ export default function PanelConfiguracionLateral({
                         <Feather
                           name="lock"
                           size={13}
-                          color="#00E676"
-                          style={{ marginRight: 6 }}
+                          color={TOKENS.colors.accent}
+                          style={{ marginRight: TOKENS.spacing.sm }}
                         />
                         <Text style={styles.textoMascaraClave}>{mascaraClave}</Text>
                         <View style={styles.microBadgeKeystore}>
-                          <Text style={styles.textoMicroBadgeKeystore}>KEYSTORE</Text>
+                          <Text style={styles.textoMicroBadgeKeystore}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
                         </View>
                       </View>
                     ) : null}
 
                     <Text style={styles.descripcionEstado}>
                       {tieneClaveConfigurada
-                        ? 'Tu clave está activa en el almacenamiento seguro del dispositivo. Las funciones de nutrición e IA fotográfica consumen tu cuota privada.'
-                        : 'Configura tu Gemini API Key personal para activar el análisis bromatológico por foto y la evaluación de cambio físico.'}
+                        ? (ES_WEB ? 'Tu clave está guardada en este navegador.' : 'Tu clave está guardada en este teléfono.') + ' Los análisis por foto usan tu cuota de Google.'
+                        : 'Añade tu clave de Gemini para analizar comidas por foto y comparar tus fotos de progreso.'}
                     </Text>
                   </View>
 
                   {/* Formulario de Configuración de Clave (Security Input Suite) */}
                   <View style={styles.seccionFormulario}>
-                    <Text style={styles.etiquetaCampo}>GEMINI API KEY</Text>
+                    <Text style={styles.etiquetaCampo}>CLAVE DE GEMINI</Text>
 
                     <View
                       style={[
@@ -630,7 +698,7 @@ export default function PanelConfiguracionLateral({
                       />
 
                       <TextInput
-                        accessibilityLabel="Clave de API de Gemini"
+                        accessibilityLabel="Clave de Gemini"
                         style={styles.inputTexto}
                         value={claveInput}
                         onChangeText={(texto) => {
@@ -728,10 +796,10 @@ export default function PanelConfiguracionLateral({
                             size={12}
                             color={
                               mensajeEstado.tipo === 'exito'
-                                ? '#00E676'
+                                ? TOKENS.colors.accent
                                 : mensajeEstado.tipo === 'error'
-                                ? '#FF5252'
-                                : '#8E8E93'
+                                ? TOKENS.colors.danger
+                                : TOKENS.colors.textSecondary
                             }
                           />
                         </View>
@@ -762,17 +830,17 @@ export default function PanelConfiguracionLateral({
                       disabled={validando}
                     >
                       {validando ? (
-                        <ActivityIndicator size="small" color="#0A0A0A" />
+                        <ActivityIndicator size="small" color={TOKENS.colors.textInverse} />
                       ) : (
                         <>
                           <Feather
                             name="check"
                             size={16}
-                            color="#0A0A0A"
+                            color={TOKENS.colors.textInverse}
                             style={{ marginRight: 8 }}
                           />
                           <Text style={styles.textoBotonGuardar}>
-                            Probar y Guardar Clave
+                            Probar y guardar clave
                           </Text>
                         </>
                       )}
@@ -789,10 +857,10 @@ export default function PanelConfiguracionLateral({
                         <Feather
                           name="trash-2"
                           size={14}
-                          color="#FF5252"
+                          color={TOKENS.colors.danger}
                           style={{ marginRight: 8 }}
                         />
-                        <Text style={styles.textoBotonEliminar}>Eliminar Clave</Text>
+                        <Text style={styles.textoBotonEliminar}>Eliminar clave</Text>
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -808,15 +876,14 @@ export default function PanelConfiguracionLateral({
                         />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.tituloAiStudio}>¿No tienes una API Key?</Text>
+                        <Text style={styles.tituloAiStudio}>¿No tienes clave?</Text>
                         <Text style={styles.subtituloAiStudio}>
                           Nivel Gratuito de Google
                         </Text>
                       </View>
                     </View>
                     <Text style={styles.descripcionAiStudio}>
-                      Google AI Studio ofrece claves gratuitas para Gemini con cuotas generosas
-                      para proyectos personales.
+                      Google AI Studio da claves gratis para Gemini, con un límite de uso diario.
                     </Text>
                     <TouchableOpacity
                       accessibilityRole="link" accessibilityLabel="Obtener clave gratis en Google AI Studio"
@@ -831,7 +898,7 @@ export default function PanelConfiguracionLateral({
                         name="external-link"
                         size={13}
                         color={TOKENS.colors.textPrimary}
-                        style={{ marginLeft: 6 }}
+                        style={{ marginLeft: TOKENS.spacing.sm }}
                       />
                     </TouchableOpacity>
                   </View>
@@ -842,18 +909,20 @@ export default function PanelConfiguracionLateral({
                       <Feather
                         name="shield"
                         size={14}
-                        color="#00E676"
+                        color={TOKENS.colors.textSecondary}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <View style={styles.filaEncabezadoSeguridad}>
-                        <Text style={styles.tituloSeguridad}>ALMACENAMIENTO SEGURO LOCAL</Text>
+                      <View style={styles.filaEncabezadoSeguridad} testID="fila-seguridad">
+                        <Text style={styles.tituloSeguridad}>{ES_WEB ? 'ALMACENAMIENTO LOCAL' : 'ALMACENAMIENTO SEGURO LOCAL'}</Text>
                         <View style={styles.badgeHardware}>
-                          <Text style={styles.textoBadgeHardware}>HARDWARE-BACKED</Text>
+                          <Text style={styles.textoBadgeHardware}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
                         </View>
                       </View>
                       <Text style={styles.textoPrivacidad}>
-                        Tu clave se guarda cifrada en el almacenamiento seguro de tu teléfono y no se incluye en copias de seguridad. Solo se envía a Google (Gemini) en cada consulta de IA.
+                        {ES_WEB
+                          ? 'Tu clave se guarda solo en este navegador y no se incluye en copias de seguridad. Solo se envía a Google (Gemini) en cada consulta de IA.'
+                          : 'Tu clave se guarda cifrada en el almacenamiento seguro de tu teléfono y no se incluye en copias de seguridad. Solo se envía a Google (Gemini) en cada consulta de IA.'}
                       </Text>
                     </View>
                   </View>
@@ -892,7 +961,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
+    padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
   filaSonidos: {
@@ -900,6 +969,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     minHeight: 44,
+  },
+  filaVibraciones: {
+    marginTop: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.md,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: TOKENS.colors.borderSubtle,
   },
   textosSonidos: {
     flex: 1,
@@ -916,7 +991,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#000000',
+    backgroundColor: TOKENS.colors.canvas,
     zIndex: 1000,
   },
   drawerContenedor: {
@@ -925,43 +1000,26 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     flexDirection: 'column',
-    backgroundColor: TOKENS.colors.surface, // Carbón mate #141414
-    borderLeftWidth: 1,
-    borderLeftColor: TOKENS.colors.borderDefault, // Hairline #262626
+    backgroundColor: TOKENS.colors.canvas, // Spec 046: pantalla completa, sin borde ni sombra
     zIndex: 1001,
-    paddingHorizontal: 16,
-    elevation: 24,
-    shadowColor: '#000000',
-    shadowOffset: { width: -4, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
+    paddingHorizontal: TOKENS.layout.screenMargin,
   },
   cabeceraDrawer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: TOKENS.colors.borderDefault,
-  },
-  etiquetaCategoria: {
-    fontSize: TOKENS.typography.labelCategory.fontSize,
-    fontWeight: TOKENS.typography.labelCategory.fontWeight,
-    letterSpacing: TOKENS.typography.labelCategory.letterSpacing,
-    color: TOKENS.colors.textSecondary,
-    textTransform: 'uppercase',
+    gap: TOKENS.spacing.ms,
+    paddingBottom: TOKENS.spacing.md,
   },
   tituloDrawer: {
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.3,
+    ...TOKENS.typography.title1,
     color: TOKENS.colors.textPrimary,
-    marginTop: 2,
+    flexShrink: 1,
   },
+  encabezadoSeccionV2: { marginTop: TOKENS.spacing.sm },
   botonCerrar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: TOKENS.touchTarget.iconButtonSize,
+    height: TOKENS.touchTarget.iconButtonSize,
+    borderRadius: TOKENS.radii.md,
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
@@ -972,15 +1030,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cuerpoScrollContenido: {
-    paddingVertical: 18,
+    paddingVertical: 20,
   },
   tarjetaPasaporte: {
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
-    marginBottom: 18,
+    padding: TOKENS.spacing.md,
+    marginBottom: 20,
   },
   filaPasaporteHeader: {
     flexDirection: 'row',
@@ -996,7 +1054,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: TOKENS.spacing.ms,
   },
   etiquetaPasaporteDrawer: {
     fontSize: 11,
@@ -1032,8 +1090,8 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.sm,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
-    paddingVertical: 10,
-    marginBottom: 10,
+    paddingVertical: TOKENS.spacing.ms,
+    marginBottom: TOKENS.spacing.ms,
   },
   celdaMetricaPasaporte: {
     flex: 1,
@@ -1071,6 +1129,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
+  botonRecalcularMetas: { marginTop: TOKENS.spacing.sm },
   textoBotonRecalibrarPasaporte: {
     color: TOKENS.colors.textPrimary,
     fontSize: 12,
@@ -1082,7 +1141,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
+    padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
   filaEstadoEncabezado: {
@@ -1099,10 +1158,10 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   haloLedConectado: {
-    backgroundColor: 'rgba(0, 230, 118, 0.15)',
+    backgroundColor: TOKENS.colors.accentSubtle,
   },
   haloLedDesconectado: {
-    backgroundColor: 'rgba(255, 82, 82, 0.15)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   puntoConexion: {
     width: 8,
@@ -1110,10 +1169,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   puntoConectado: {
-    backgroundColor: '#00E676',
+    backgroundColor: TOKENS.colors.accent,
   },
   puntoDesconectado: {
-    backgroundColor: '#FF5252',
+    backgroundColor: TOKENS.colors.danger,
   },
   textoTituloEstado: {
     fontSize: 11,
@@ -1124,7 +1183,7 @@ const styles = StyleSheet.create({
   },
   badgeByok: {
     backgroundColor: TOKENS.colors.surfaceInteractive,
-    paddingHorizontal: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
     paddingVertical: 2,
     borderRadius: 4,
     borderWidth: 1,
@@ -1143,9 +1202,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    marginBottom: 10,
+    paddingHorizontal: TOKENS.spacing.ms,
+    paddingVertical: TOKENS.spacing.sm,
+    marginBottom: TOKENS.spacing.ms,
   },
   textoMascaraClave: {
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
@@ -1156,18 +1215,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   microBadgeKeystore: {
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    backgroundColor: TOKENS.colors.accentSubtle,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    borderColor: TOKENS.colors.accent,
     borderRadius: 4,
-    paddingHorizontal: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
     paddingVertical: 2,
   },
   textoMicroBadgeKeystore: {
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.6,
-    color: '#00E676',
+    color: TOKENS.colors.accent,
   },
   descripcionEstado: {
     fontSize: 12,
@@ -1175,7 +1234,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   seccionFormulario: {
-    marginBottom: 22,
+    marginBottom: TOKENS.spacing.lg,
   },
   etiquetaCampo: {
     fontSize: 11,
@@ -1206,7 +1265,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     fontSize: 13,
-    paddingVertical: 10,
+    paddingVertical: TOKENS.spacing.ms,
   },
   grupoBotonesInput: {
     flexDirection: 'row',
@@ -1223,8 +1282,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     borderRadius: TOKENS.radii.sm,
-    padding: 10,
-    marginTop: 10,
+    padding: TOKENS.spacing.ms,
+    marginTop: TOKENS.spacing.ms,
     borderWidth: 1,
   },
   iconoMensajeCirculo: {
@@ -1237,21 +1296,21 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   iconoMensajeCirculoExito: {
-    backgroundColor: 'rgba(0, 230, 118, 0.15)',
+    backgroundColor: TOKENS.colors.accentSubtle,
   },
   iconoMensajeCirculoError: {
-    backgroundColor: 'rgba(255, 82, 82, 0.15)',
+    backgroundColor: TOKENS.colors.dangerBg,
   },
   iconoMensajeCirculoInfo: {
     backgroundColor: TOKENS.colors.surfaceInteractive,
   },
   mensajeExito: {
-    backgroundColor: 'rgba(0, 230, 118, 0.08)',
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    backgroundColor: TOKENS.colors.accentSubtle,
+    borderColor: TOKENS.colors.accent,
   },
   mensajeError: {
-    backgroundColor: 'rgba(255, 82, 82, 0.08)',
-    borderColor: 'rgba(255, 82, 82, 0.3)',
+    backgroundColor: TOKENS.colors.dangerBg,
+    borderColor: TOKENS.colors.danger,
   },
   mensajeInfo: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -1263,10 +1322,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   textoMensajeExito: {
-    color: '#00E676',
+    color: TOKENS.colors.accent,
   },
   textoMensajeError: {
-    color: '#FF5252',
+    color: TOKENS.colors.danger,
   },
   textoMensajeInfo: {
     color: TOKENS.colors.textSecondary,
@@ -1274,17 +1333,17 @@ const styles = StyleSheet.create({
   botonGuardar: {
     flexDirection: 'row',
     height: 54,
-    backgroundColor: TOKENS.colors.textPrimary, // Blanco de alto contraste #FFFFFF
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 14,
+    marginTop: TOKENS.spacing.md,
   },
   botonGuardarDeshabilitado: {
     opacity: 0.6,
   },
   textoBotonGuardar: {
-    color: '#0A0A0A',
+    color: TOKENS.colors.textInverse,
     fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.2,
@@ -1292,16 +1351,16 @@ const styles = StyleSheet.create({
   botonEliminar: {
     flexDirection: 'row',
     height: 48,
-    backgroundColor: 'rgba(255, 82, 82, 0.06)',
+    backgroundColor: TOKENS.colors.dangerBg,
     borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: TOKENS.spacing.ms,
     borderWidth: 1,
-    borderColor: 'rgba(255, 82, 82, 0.25)',
+    borderColor: TOKENS.colors.danger,
   },
   textoBotonEliminar: {
-    color: '#FF5252',
+    color: TOKENS.colors.danger,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.2,
@@ -1311,7 +1370,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
+    padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
   filaAiStudioHeader: {
@@ -1328,7 +1387,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: TOKENS.spacing.ms,
   },
   tituloAiStudio: {
     fontSize: 13,
@@ -1347,7 +1406,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
     color: TOKENS.colors.textSecondary,
-    marginBottom: 10,
+    marginBottom: TOKENS.spacing.ms,
   },
   botonAiStudio: {
     flexDirection: 'row',
@@ -1378,39 +1437,45 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(0, 230, 118, 0.1)',
+    backgroundColor: TOKENS.colors.surfaceInteractive,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.25)',
+    borderColor: TOKENS.colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: TOKENS.spacing.ms,
     marginTop: 2,
   },
   filaEncabezadoSeguridad: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    // Spec 057: si el título y el badge no caben, el badge baja de línea en vez de cortarse.
+    flexWrap: 'wrap',
+    rowGap: TOKENS.spacing.xs,
+    columnGap: TOKENS.spacing.xs,
     marginBottom: 4,
   },
   tituloSeguridad: {
+    flexShrink: 1,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
     color: TOKENS.colors.textPrimary,
   },
+  // Spec 057: badge neutro; el verde (accent) queda reservado para «meta cumplida».
   badgeHardware: {
-    backgroundColor: 'rgba(0, 230, 118, 0.1)',
-    borderRadius: 3,
-    paddingHorizontal: 5,
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderRadius: TOKENS.radii.xs,
+    paddingHorizontal: TOKENS.spacing.xs,
     paddingVertical: 1,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.25)',
+    borderColor: TOKENS.colors.borderStrong,
   },
   textoBadgeHardware: {
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
-    color: '#00E676',
+    color: TOKENS.colors.textSecondary,
   },
   textoPrivacidad: {
     fontSize: 11,

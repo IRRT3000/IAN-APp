@@ -1,18 +1,19 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Text } from './base/Texto';
-import { Feather } from '@expo/vector-icons';
+import { ScrollView, StyleSheet } from 'react-native';
+import { EncabezadoPantalla, FilaMetricas, Tarjeta } from './base';
 import MapaCalorAnual from './heatmap/MapaCalorAnual';
 import { TOKENS } from '../theme/tokens';
 
 export default function HeatmapView({
   resumenAnual = {},
+  contextoHabitos = null,
   anioSeleccionado = new Date().getFullYear(),
   onCambiarAnio,
   fechaHoy,
   onAlternarDescanso,
   onIrAFitnessTracker,
   onIrANutricion,
+  onVolver,
 }) {
   const estadisticasAnio = useMemo(() => {
     const entries = Object.values(resumenAnual);
@@ -22,7 +23,13 @@ export default function HeatmapView({
 
     for (let i = 0; i < entries.length; i += 1) {
       const e = entries[i];
-      if (e?.hasWorkout || (e?.comidasCount && e.comidasCount > 0) || e?.isRestDay) {
+      if (
+        e?.hasWorkout ||
+        (e?.comidasCount && e.comidasCount > 0) ||
+        e?.isRestDay ||
+        e?.aguaMl > 0 ||
+        e?.minutosEstudio > 0
+      ) {
         diasActivos += 1;
       }
       if (e?.score >= 1.0) {
@@ -42,42 +49,26 @@ export default function HeatmapView({
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.encabezado}>
-        <View style={styles.insigniaPestana}>
-          <Feather
-            name="calendar"
-            size={12}
-            color={TOKENS.colors.textSecondary}
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.textoInsignia}>HISTORIAL Y CONSISTENCIA</Text>
-        </View>
-        <Text style={styles.titulo}>Heatmap Anual</Text>
-        <Text style={styles.subtitulo}>
-          Seguimiento de 365 días con el motor Vaso de Agua. Cada comida, serie
-          o día de descanso alimenta tu constancia.
-        </Text>
-      </View>
+      <EncabezadoPantalla
+        sinInsetSuperior
+        titulo="Tu año"
+        subtitulo="Entreno, comida, agua y estudio de cada día"
+        volver={typeof onVolver === 'function' ? { etiqueta: 'Volver a Inicio', onPress: onVolver } : undefined}
+      />
 
-      <View style={styles.filaMetricas}>
-        <View style={styles.tarjetaMetrica}>
-          <Text style={styles.valorMetrica}>{estadisticasAnio.diasActivos}</Text>
-          <Text style={styles.etiquetaMetrica}>Días activos</Text>
-        </View>
-
-        <View style={styles.tarjetaMetrica}>
-          <Text style={styles.valorMetrica}>{estadisticasAnio.diasAlCien}</Text>
-          <Text style={styles.etiquetaMetrica}>Días al 100%</Text>
-        </View>
-
-        <View style={styles.tarjetaMetrica}>
-          <Text style={styles.valorMetrica}>{estadisticasAnio.diasDescanso}</Text>
-          <Text style={styles.etiquetaMetrica}>Descansos</Text>
-        </View>
-      </View>
+      <Tarjeta style={styles.bloque}>
+        <FilaMetricas
+          items={[
+            { etiqueta: 'Días activos', valor: String(estadisticasAnio.diasActivos) },
+            { etiqueta: 'Al 100 %', valor: String(estadisticasAnio.diasAlCien), etiquetaAccesible: `Días al 100 %: ${estadisticasAnio.diasAlCien}` },
+            { etiqueta: 'Descansos', valor: String(estadisticasAnio.diasDescanso) },
+          ]}
+        />
+      </Tarjeta>
 
       <MapaCalorAnual
         resumenAnual={resumenAnual}
+        contextoHabitos={contextoHabitos}
         year={anioSeleccionado}
         onYearChange={onCambiarAnio}
         fechaHoy={fechaHoy}
@@ -95,69 +86,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
   },
   scrollContent: {
-    paddingBottom: 110, // Scroll clearance mandatorio
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
-  encabezado: {
-    marginBottom: 16,
-  },
-  insigniaPestana: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  textoInsignia: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-  },
-  titulo: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-  },
-  subtitulo: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 4,
-  },
-  filaMetricas: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  tarjetaMetrica: {
-    flex: 1,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 12,
-    marginHorizontal: 3,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    elevation: 2,
-  },
-  valorMetrica: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-  },
-  etiquetaMetrica: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-    marginTop: 4,
-  },
+  bloque: { marginBottom: TOKENS.layout.cardGap },
 });

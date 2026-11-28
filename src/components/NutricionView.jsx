@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  ScrollView,
   Platform,
   StyleSheet,
   TouchableOpacity,
@@ -15,9 +16,32 @@ import Animated, {
 import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
 import SelectorSemanal from './SelectorSemanal';
+import {
+  BannerHistorial,
+  BarraProgreso,
+  Boton,
+  Chip,
+  EncabezadoPantalla,
+  EncabezadoSeccion,
+  EntradaSuave,
+  EstadoVacio,
+  FilaMetricas,
+  Metrica,
+  Tarjeta,
+} from './base';
+import { cargarApiKeyGemini } from '../services/apiKeyStorage';
+import { comidasDelDiaAnterior, comidasRecientes, diaAnterior } from '../utils/comidasRecientes';
+import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
+import { resumenSemanaNutricion } from '../utils/resumenNutricion';
+import { inicioSemana } from '../utils/estadisticasEstudio';
 import ModalAnalisisComida from './ModalAnalisisComida';
-import ModalComidaManual, { TIPOS_COMIDA } from './ModalComidaManual';
+import ModalComidaManual from './ModalComidaManual';
+import HojaAnadirReciente from './nutricion/HojaAnadirReciente';
+import { momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
+import TarjetaAgua from './nutricion/TarjetaAgua';
+import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
+import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, persistirFoto } from '../services/fotosStorage';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -28,9 +52,11 @@ import {
   eliminarComida,
   guardarComida,
   guardarMetaNutricion,
+  guardarVariasComidas,
   obtenerFechaLocal,
 } from '../services/storage';
 import {
+  calcularMetaAgua,
   calcularMetaNutricional,
   calcularProgreso,
   resolverMetaActiva,
@@ -46,6 +72,8 @@ import { anunciar } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 
 const DURACION_PULSACION_BORRADO_MS = 1000;
+
+const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
 function CapsulaBorradoSeguroNutricion({ onBorrar, onAvisoCorto }) {
   const progreso = useSharedValue(0);
@@ -97,7 +125,9 @@ function CapsulaBorradoSeguroNutricion({ onBorrar, onAvisoCorto }) {
       <Animated.View style={[styles.capsulaBorradoFill, estiloFill]} />
       <View style={styles.capsulaBorradoContenido}>
         <Feather name="trash-2" size={12} color={TOKENS.colors.danger} />
-        <Text style={styles.capsulaBorradoTexto}>1s</Text>
+        <Text style={styles.capsulaBorradoTexto} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          1s
+        </Text>
       </View>
     </TouchableOpacity>
   );
@@ -108,17 +138,39 @@ export default function NutricionView({
   perfilUsuario = null,
   onComidaRegistrada,
   onAbrirEdicionPerfil,
+  // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
+  cargado = true,
+  // Spec 069: al cambiar, se releen la meta y la meta de agua (tras «Recalcular»).
+  versionMetas = 0,
+  onRecalcularMetas,
+  // Spec 078: el «+» de Inicio llega con el formulario manual ya abierto (solo cuenta al montar).
+  abrirAlEntrar = false,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
-  const [tipoSeleccionado, setTipoSeleccionado] = useState('Desayuno');
+  // Spec 071: el momento del día se elige al guardar; aquí solo se guarda la sugerencia al abrir cada modal.
+  const [momentoSugerido, setMomentoSugerido] = useState(() => momentoPorHora());
+  const [hojaReciente, setHojaReciente] = useState({ visible: false, plato: null, fecha: null, apertura: 0 });
   const [comidasInternas, setComidasInternas] = useState([]);
   const [modalAnalisisVisible, setModalAnalisisVisible] = useState(false);
+  // Spec 070: una clave por apertura del modal (no por foto), para que «Cambiar foto» no borre lo escrito.
+  const [aperturaAnalisis, setAperturaAnalisis] = useState(0);
+  // `estabaAbierto` se lee al pulsar (antes de esperar al selector): cada render crea las funciones de nuevo.
+  const abrirModalAnalisis = (estabaAbierto) => {
+    if (!estabaAbierto) {
+      setAperturaAnalisis((n) => n + 1);
+      setMomentoSugerido(momentoPorHora());
+    }
+    setModalAnalisisVisible(true);
+  };
   const [borradorFoto, setBorradorFoto] = useState(null);
   const [avisoBorradoId, setAvisoBorradoId] = useState(null);
-  const [modalManual, setModalManual] = useState({ visible: false, comida: null });
+  const [modalManual, setModalManual] = useState(() => ({ visible: Boolean(abrirAlEntrar), comida: null }));
   const [modalMetaVisible, setModalMetaVisible] = useState(false);
   const [metaGuardada, setMetaGuardada] = useState({ modo: 'auto' });
   const timerAvisoRef = useRef(null);
+  const guardandoRecienteRef = useRef(false);
+  // Spec 041: sin clave de Gemini, «Manual» pasa a ser la acción principal. null = aún cargando.
+  const [tieneClave, setTieneClave] = useState(null);
 
   const fechaHoy = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === fechaHoy;
@@ -141,13 +193,53 @@ export default function NutricionView({
 
   useEffect(() => {
     let activo = true;
+    // Solo se comprueba si existe; el valor de la clave nunca se guarda en el estado ni se muestra.
+    cargarApiKeyGemini()
+      .then((clave) => {
+        if (activo) setTieneClave(Boolean(clave));
+      })
+      .catch(() => {
+        if (activo) setTieneClave(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let activo = true;
     cargarMetaNutricion().then((meta) => {
       if (activo) setMetaGuardada(meta);
     });
     return () => {
       activo = false;
     };
-  }, []);
+  }, [versionMetas]);
+
+  // Spec 073: meta propia de agua (null = automática), releída al guardar o tras «Recalcular».
+  const [versionAgua, setVersionAgua] = useState(0);
+  const [metaAgua, setMetaAgua] = useState({ guardada: null, cargada: false });
+  useEffect(() => {
+    let activo = true;
+    cargarMetaAgua().then((guardada) => {
+      if (activo) setMetaAgua({ guardada, cargada: true });
+    });
+    return () => {
+      activo = false;
+    };
+  }, [versionMetas, versionAgua]);
+
+  // Spec 069: el editor se cierra antes de abrir el asistente (dos Modal a la vez no se presentan bien).
+  const timerRecalculoRef = useRef(null);
+  useEffect(() => () => clearTimeout(timerRecalculoRef.current), []);
+  const recalcularDesdeEditor =
+    typeof onRecalcularMetas === 'function'
+      ? () => {
+          setModalMetaVisible(false);
+          clearTimeout(timerRecalculoRef.current);
+          timerRecalculoRef.current = setTimeout(() => onRecalcularMetas(), 220);
+        }
+      : undefined;
 
   const metaActiva = useMemo(
     () => resolverMetaActiva(perfilUsuario, metaGuardada),
@@ -170,11 +262,30 @@ export default function NutricionView({
     );
   }, [listaComidas]);
 
+  const recientes = useMemo(() => comidasRecientes(listaComidas, fechaHoy), [listaComidas, fechaHoy]);
+
   // Filtrar comidas del día seleccionado
   const comidasDelDia = useMemo(
     () => listaComidas.filter((item) => item.fecha === fechaSeleccionada),
     [listaComidas, fechaSeleccionada]
   );
+
+  // Spec 052: comidas del día anterior al elegido, para copiarlas si el elegido está vacío.
+  const fechaAnterior = useMemo(() => diaAnterior(fechaSeleccionada), [fechaSeleccionada]);
+  const comidasAnterior = useMemo(
+    () => comidasDelDiaAnterior(listaComidas, fechaSeleccionada),
+    [listaComidas, fechaSeleccionada]
+  );
+  const puedeCopiarAnterior = comidasAnterior.length > 0 && comidasDelDia.length === 0;
+  const origenCopiar =
+    fechaAnterior === diaAnterior(fechaHoy) ? 'de ayer' : `del ${etiquetaFecha(fechaAnterior, { conAnio: false })}`;
+  // Texto visible corto («del jueves 26»): con letra grande el nombre completo cortaba el número.
+  // La etiqueta accesible conserva la fecha completa.
+  const origenCorto = origenCopiar.split(' de ')[0];
+  const textoBotonCopiar = `Copiar comidas ${origenCorto} (${comidasAnterior.length})`;
+  const etiquetaBotonCopiar = `Copiar ${
+    comidasAnterior.length === 1 ? '1 comida' : `${comidasAnterior.length} comidas`
+  } ${origenCopiar} a este día`;
 
   // Totales calculados exclusivamente sobre la fecha seleccionada
   const totalesDia = useMemo(
@@ -197,8 +308,14 @@ export default function NutricionView({
     [comidasDelDia]
   );
 
+  // Spec 061: media de la semana (lunes a domingo) del día elegido, sin pasar de hoy.
+  const resumenSemana = useMemo(
+    () => resumenSemanaNutricion(listaComidas, fechaSeleccionada, fechaHoy),
+    [listaComidas, fechaSeleccionada, fechaHoy]
+  );
+  const esSemanaActual = inicioSemana(fechaSeleccionada) === inicioSemana(fechaHoy);
+
   const mostrarAvisoToqueCorto = (idComida) => {
-    if (!esHoy) return;
     setAvisoBorradoId(idComida);
     if (timerAvisoRef.current) {
       clearTimeout(timerAvisoRef.current);
@@ -227,7 +344,6 @@ export default function NutricionView({
   };
 
   const solicitarConfirmacionBorrado = (item) => {
-    if (!esHoy) return;
     setAvisoBorradoId(null);
     const nombreMostrar = item.nombre || item.descripcion || item.tipo;
     mostrarAlerta(
@@ -253,6 +369,7 @@ export default function NutricionView({
   };
 
   const tomarFoto = async () => {
+    const estabaAbierto = modalAnalisisVisible;
     const tienePermiso = await solicitarPermisoCamara();
     if (!tienePermiso) {
       mostrarAlerta(
@@ -272,12 +389,13 @@ export default function NutricionView({
 
     if (!resultado.canceled && resultado.assets?.[0]) {
       const asset = resultado.assets[0];
-      setBorradorFoto({ uri: asset.uri, base64: asset.base64 });
-      setModalAnalisisVisible(true);
+      setBorradorFoto({ uri: asset.uri, base64: asset.base64, origen: 'camara' });
+      abrirModalAnalisis(estabaAbierto);
     }
   };
 
   const seleccionarDeGaleria = async () => {
+    const estabaAbierto = modalAnalisisVisible;
     const resultado = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
@@ -288,10 +406,13 @@ export default function NutricionView({
 
     if (!resultado.canceled && resultado.assets?.[0]) {
       const asset = resultado.assets[0];
-      setBorradorFoto({ uri: asset.uri, base64: asset.base64 });
-      setModalAnalisisVisible(true);
+      setBorradorFoto({ uri: asset.uri, base64: asset.base64, origen: 'galeria' });
+      abrirModalAnalisis(estabaAbierto);
     }
   };
+
+  // Spec 070: «Cambiar foto» abre el mismo origen que la primera vez; si se cancela, queda la foto anterior.
+  const cambiarFoto = () => (borradorFoto?.origen === 'galeria' ? seleccionarDeGaleria() : tomarFoto());
 
   const handleGuardarComidaDesdeModal = async (comidaNormalizada) => {
     let uriFotoPersistida = '';
@@ -300,7 +421,7 @@ export default function NutricionView({
       // Copia la foto a almacenamiento permanente antes de guardar (Spec 020, plan §6).
       uriFotoPersistida = await persistirFoto(borradorFoto?.uri || '', 'comidas');
       const nuevaComida = {
-        tipo: tipoSeleccionado,
+        tipo: comidaNormalizada.tipo || momentoSugerido,
         nombre: comidaNormalizada.nombre,
         descripcion: comidaNormalizada.nombre,
         calorias: comidaNormalizada.calorias,
@@ -321,6 +442,7 @@ export default function NutricionView({
       const listaActualizada = await guardarComida(nuevaComida);
       comidaGuardada = true;
       anunciar('Comida guardada en tu día');
+      mostrarConfirmacion('Comida guardada');
       vibrarExito();
       reproducirSonido('exito');
       setFechaSeleccionada(obtenerFechaLocal());
@@ -346,6 +468,126 @@ export default function NutricionView({
     }
   };
 
+  /**
+   * Spec 041, RF-5: añade un plato reciente al día elegido, con confirmación (un toque accidental crearía un registro).
+   * Spec 051: en un día pasado de la tira se guarda en ese día y el mensaje lo nombra.
+   */
+  const anadirReciente = (plato) => {
+    vibrarSeleccionBascula();
+    // Spec 071: una hoja con el momento del día (sugerido por la hora) en lugar de la alerta.
+    setHojaReciente((h) => ({ visible: true, plato, fecha: fechaSeleccionada, apertura: h.apertura + 1, momento: momentoPorHora() }));
+  };
+
+  const cerrarHojaReciente = () => setHojaReciente((h) => ({ ...h, visible: false }));
+
+  const confirmarReciente = async (tipo) => {
+    const { plato, fecha: fechaDestino } = hojaReciente;
+    if (!plato || guardandoRecienteRef.current) {
+      cerrarHojaReciente();
+      return;
+    }
+    guardandoRecienteRef.current = true;
+    // La hoja se cierra antes de guardar: una alerta de error no queda detrás del modal en la web.
+    cerrarHojaReciente();
+    try {
+      const listaActualizada = await guardarComida({
+        nombre: plato.nombre,
+        descripcion: plato.nombre,
+        tipo,
+        calorias: plato.calorias,
+        proteinas: plato.proteinas,
+        carbohidratos: plato.carbohidratos,
+        grasas: plato.grasas,
+        uriFoto: '',
+        fotoUri: '',
+        fecha: fechaDestino,
+      });
+      anunciar(`${plato.nombre} añadida a tu día`);
+      mostrarConfirmacion('Comida guardada');
+      vibrarExito();
+      reproducirSonido('exito');
+      if (typeof onComidaRegistrada === 'function') {
+        onComidaRegistrada(listaActualizada);
+      } else {
+        setComidasInternas(listaActualizada);
+      }
+    } catch (error) {
+      mostrarAlerta('Error al guardar', error?.message || 'No se pudo guardar la comida.', [
+        { text: 'Entendido', style: 'cancel' },
+      ]);
+    } finally {
+      guardandoRecienteRef.current = false;
+    }
+  };
+
+  /**
+   * Spec 052, RF-3: copia las comidas del día anterior al día elegido, con confirmación y una sola escritura.
+   * Sin foto ni detalles de la IA: son de la comida original.
+   */
+  const copiarDiaAnterior = () => {
+    vibrarSeleccionBascula();
+    const fechaDestino = fechaSeleccionada;
+    const copias = comidasAnterior.map((c) => ({
+      nombre: c.nombre,
+      descripcion: c.nombre,
+      tipo: c.tipo,
+      calorias: c.calorias,
+      proteinas: c.proteinas,
+      carbohidratos: c.carbohidratos,
+      grasas: c.grasas,
+      uriFoto: '',
+      fotoUri: '',
+      detalles: '',
+      fecha: fechaDestino,
+    }));
+    const n = copias.length;
+    const totalKcal = copias.reduce((acc, c) => acc + c.calorias, 0);
+    const destino = fechaDestino === obtenerFechaLocal() ? 'a hoy' : `al ${etiquetaFecha(fechaDestino, { conAnio: false })}`;
+    const textoN = n === 1 ? '1 comida' : `${n} comidas`;
+    mostrarAlerta(
+      'Copiar comidas',
+      `¿Copiar ${textoN} (${totalKcal} kcal) ${origenCopiar} ${destino}?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Copiar',
+          onPress: async () => {
+            if (guardandoRecienteRef.current) return;
+            guardandoRecienteRef.current = true;
+            try {
+              // Spec 055, RF-2: se relee lo guardado; si el destino ya tiene comidas (otra copia), no se duplica.
+              const lista = await cargarComidas();
+              if (Array.isArray(lista) && lista.some((c) => c?.fecha === fechaDestino)) {
+                if (typeof onComidaRegistrada === 'function') {
+                  onComidaRegistrada(lista);
+                } else {
+                  setComidasInternas(lista);
+                }
+                anunciar('Este día ya tiene comidas');
+                return;
+              }
+              const listaActualizada = await guardarVariasComidas(copias);
+              anunciar(n === 1 ? '1 comida copiada' : `${n} comidas copiadas`);
+              vibrarExito();
+              reproducirSonido('exito');
+              if (typeof onComidaRegistrada === 'function') {
+                onComidaRegistrada(listaActualizada);
+              } else {
+                setComidasInternas(listaActualizada);
+              }
+            } catch (error) {
+              mostrarAlerta('Error al guardar', error?.message || 'No se pudieron copiar las comidas.', [
+                { text: 'Entendido', style: 'cancel' },
+              ]);
+            } finally {
+              guardandoRecienteRef.current = false;
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleGuardarManual = async (valores, tipo) => {
     const comidaEditada = modalManual.comida;
     try {
@@ -357,9 +599,11 @@ export default function NutricionView({
             tipo,
             uriFoto: '',
             fotoUri: '',
-            fecha: obtenerFechaLocal(),
+            // Spec 051: la comida nueva va al día elegido en la tira (hoy o uno pasado).
+            fecha: fechaSeleccionada,
           });
       anunciar(comidaEditada ? 'Comida actualizada' : 'Comida guardada en tu día');
+      mostrarConfirmacion(comidaEditada ? 'Comida actualizada' : 'Comida guardada');
       vibrarExito();
       reproducirSonido('exito');
       if (typeof onComidaRegistrada === 'function') {
@@ -377,11 +621,19 @@ export default function NutricionView({
     }
   };
 
-  const handleGuardarMeta = async (meta) => {
+  /**
+   * Spec 073: el editor guarda el agua y, si se tocaron, las calorías. Primero el agua y después las calorías;
+   * si falla la segunda, el editor sigue abierto y el reintento repite las dos (es idempotente).
+   */
+  const handleGuardarMeta = async ({ meta, aguaMl }) => {
     try {
-      const guardada = await guardarMetaNutricion(meta);
-      setMetaGuardada(guardada);
-      anunciar(guardada.modo === 'auto' ? 'Meta automática activada' : 'Meta guardada');
+      await guardarMetaAgua(aguaMl);
+      setVersionAgua((v) => v + 1);
+      if (meta) {
+        const guardada = await guardarMetaNutricion(meta);
+        setMetaGuardada(guardada);
+      }
+      anunciar(meta?.modo === 'auto' ? 'Meta automática activada' : 'Meta guardada');
       vibrarExito();
       setModalMetaVisible(false);
     } catch (error) {
@@ -403,239 +655,255 @@ export default function NutricionView({
     setBorradorFoto(null);
   };
 
+  const sinClave = tieneClave === false;
+  const deshabilitarCaptura = modalAnalisisVisible;
+  const botonFoto = {
+    icono: 'camera',
+    texto: 'Foto de la comida',
+    etiqueta: 'Escanear comida con la cámara',
+    onPress: tomarFoto,
+  };
+  const botonManual = {
+    icono: 'edit-3',
+    texto: 'Manual',
+    etiqueta: 'Registrar comida a mano, sin foto',
+    onPress: () => {
+      setMomentoSugerido(momentoPorHora());
+      setModalManual({ visible: true, comida: null });
+    },
+  };
+  const botonGaleria = {
+    icono: 'image',
+    texto: 'Galería',
+    etiqueta: 'Elegir foto de comida de la galería',
+    onPress: seleccionarDeGaleria,
+  };
+  // Spec 051: en un día pasado solo se registra a mano (la foto es del plato de ahora).
+  const botonManualPasado = {
+    ...botonManual,
+    texto: 'Añadir comida a mano',
+    etiqueta: `Añadir comida al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`,
+  };
+  // Spec 054: mientras no se sabe si hay clave, el registro a mano ya se puede usar y
+  // Foto y Galería esperan en un hueco de su misma altura (sin destellos ni saltos).
+  const claveDesconocida = tieneClave === null;
+  const botonManualCargando = { ...botonManual, texto: 'Añadir comida a mano' };
+  const principal = !esHoy
+    ? botonManualPasado
+    : claveDesconocida
+      ? botonManualCargando
+      : sinClave
+        ? botonManual
+        : botonFoto;
+  // Como secundario, «Foto» a secas: «Foto de la comida» no cabe en media fila con letra grande.
+  const secundarios = !esHoy || claveDesconocida
+    ? []
+    : sinClave
+      ? [{ ...botonFoto, texto: 'Foto' }, botonGaleria]
+      : [botonGaleria, botonManual];
+  const reservarSecundarios = esHoy && claveDesconocida;
+
+  const cabeceraLista = (
+    <View>
+      {!esHoy ? (
+        <BannerHistorial
+          fecha={fechaSeleccionada}
+          onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+          detalle="Puedes añadir o corregir registros de este día."
+          style={styles.bloque}
+        />
+      ) : null}
+
+      <EntradaSuave clave="nutricion-resumen" indice={0} style={styles.bloque}>
+        <Tarjeta>
+          <Metrica
+            tamano="XL"
+            etiqueta="Calorías"
+            valor={String(totalesDia.calorias)}
+            unidad="kcal"
+            etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
+            cumplida={metaActiva.calorias > 0 && totalesDia.calorias >= metaActiva.calorias}
+            animar
+          />
+          <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
+          <BarraProgreso
+            valor={totalesDia.calorias}
+            meta={metaActiva.calorias}
+            etiquetaAccesible={etiquetaProgreso}
+            color={TOKENS.colors.dato.calorias}
+            style={styles.barraKcal}
+          />
+          {progresoKcal.exceso > 0 ? (
+            <Text style={styles.textoExceso}>{`+${progresoKcal.exceso} kcal sobre la meta`}</Text>
+          ) : null}
+
+          <FilaMetricas
+            style={styles.filaMacros}
+            items={[
+              ['proteinas', 'Proteína', 'Proteínas', 'proteina'],
+              ['carbohidratos', 'Carbos', 'Carbohidratos', 'carbohidratos'],
+              ['grasas', 'Grasa', 'Grasas', 'grasa'],
+            ].map(([clave, corta, etiqueta, tono]) => ({
+              clave,
+              // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
+              etiqueta: corta,
+              etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos`,
+              valor: String(totalesDia[clave]),
+              unidad: 'g',
+              // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
+              cumplida: metaActiva[clave] > 0 && totalesDia[clave] >= metaActiva[clave],
+              pie: (
+                <View>
+                  <Text style={styles.metaMacro}>{`${totalesDia[clave]} / ${metaActiva[clave]} g`}</Text>
+                  <BarraProgreso
+                    valor={totalesDia[clave]}
+                    meta={metaActiva[clave]}
+                    altura={4}
+                    color={TOKENS.colors.dato[tono]}
+                    etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos`}
+                  />
+                </View>
+              ),
+            }))}
+          />
+
+          {resumenSemana.dias >= 2 ? (
+            <Text style={styles.textoMediaSemana}>
+              {`Media de ${esSemanaActual ? 'esta' : 'esa'} semana: ${String(resumenSemana.mediaCalorias)} kcal y ${String(
+                resumenSemana.mediaProteinas
+              )} g de proteína (${resumenSemana.dias} días registrados)`}
+            </Text>
+          ) : null}
+
+          {/* Spec 073: el agua es parte de la meta diaria (mismo bloque y mismo editor). */}
+          <TarjetaAgua
+            incrustada
+            fecha={fechaSeleccionada}
+            perfil={perfilUsuario}
+            metaGuardada={metaAgua.guardada}
+            metaCargada={metaAgua.cargada}
+          />
+
+          <Text style={styles.textoOrientativo}>
+            {metaActiva.modo === 'manual' || metaAgua.guardada !== null
+              ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
+              : 'Meta automática según tu perfil.'}{' '}Estimación
+            orientativa, no es consejo médico.
+          </Text>
+        </Tarjeta>
+      </EntradaSuave>
+
+      <>
+
+        <Boton
+          variante="primario"
+          tamano="grande"
+          anchoCompleto
+          icono={principal.icono}
+          texto={principal.texto}
+          etiqueta={principal.etiqueta}
+          onPress={principal.onPress}
+          deshabilitado={deshabilitarCaptura}
+          style={styles.bloquePequeno}
+        />
+        {secundarios.length > 0 ? (
+          <View style={styles.filaSecundarios}>
+            {secundarios.map((b) => (
+              <Boton
+                key={b.etiqueta}
+                variante="secundario"
+                tamano="mediano"
+                icono={b.icono}
+                texto={b.texto}
+                etiqueta={b.etiqueta}
+                onPress={b.onPress}
+                deshabilitado={deshabilitarCaptura}
+                style={styles.botonSecundario}
+              />
+            ))}
+          </View>
+        ) : null}
+        {reservarSecundarios ? (
+          <View
+            testID="reserva-acciones-nutricion"
+            style={[styles.filaSecundarios, styles.reservaSecundarios]}
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
+        ) : null}
+        {esHoy && sinClave ? (
+          <Text style={styles.avisoClave}>
+            Para analizar fotos con IA, añade tu clave de Gemini en Configuración.
+          </Text>
+        ) : null}
+
+        {recientes.length > 0 ? (
+          <>
+            <EncabezadoSeccion etiqueta="Recientes" style={styles.encabezadoSeccion} />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filaRecientes}
+              style={styles.scrollRecientes}
+            >
+              {recientes.map((plato) => (
+                <Chip
+                  key={plato.nombre}
+                  rol="button"
+                  icono="plus"
+                  etiqueta={`${plato.nombre} · ${plato.calorias} kcal`}
+                  etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
+                  onPress={() => anadirReciente(plato)}
+                  style={styles.chipReciente}
+                />
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+
+        {puedeCopiarAnterior ? (
+          <View style={styles.bloqueCopiar}>
+            <Boton
+              variante="secundario"
+              tamano="mediano"
+              anchoCompleto
+              icono="copy"
+              texto={textoBotonCopiar}
+              etiqueta={etiquetaBotonCopiar}
+              onPress={copiarDiaAnterior}
+            />
+          </View>
+        ) : null}
+      </>
+
+      <EncabezadoSeccion
+        etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoComidas(comidasDelDia.length)}`}
+        style={styles.encabezadoSeccion}
+      />
+    </View>
+  );
+
   return (
     <View style={styles.contenedor}>
-      <View style={styles.encabezado}>
-        <Text style={styles.titulo}>Nutrición Editorial</Text>
-        <Text style={styles.subtitulo}>
-          Ojo Nutricional Multimodal con Gemini · Fecha: {fechaSeleccionada}
-        </Text>
-
-        {/* Insignia de Calibración Biométrica IA (Spec 010) */}
-        <TouchableOpacity
-          accessibilityRole="button" accessibilityLabel="Editar perfil biométrico"
-          style={styles.insigniaCalibracionIA}
-          activeOpacity={typeof onAbrirEdicionPerfil === 'function' ? 0.8 : 1}
-          disabled={typeof onAbrirEdicionPerfil !== 'function'}
-          onPress={onAbrirEdicionPerfil}
-        >
-          <Feather
-            name="cpu"
-            size={12}
-            color={TOKENS.colors.textPrimary}
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.textoInsigniaCalibracionIA} numberOfLines={1}>
-            Calibrado IA · Objetivo: {perfilUsuario?.objetivo || 'Mantenimiento'} ·{' '}
-            {Number(
-              perfilUsuario?.pesoKgActual ?? perfilUsuario?.pesoKgBase ?? 74
-            ).toFixed(1)}{' '}
-            kg
-          </Text>
-          {typeof onAbrirEdicionPerfil === 'function' ? (
-            <Feather
-              name="sliders"
-              size={11}
-              color={TOKENS.colors.textSecondary}
-              style={{ marginLeft: 'auto' }}
-            />
-          ) : null}
-        </TouchableOpacity>
-      </View>
-
-      {/* Selector Semanal Superior (Spec 007) */}
+      <EncabezadoPantalla
+        sinInsetSuperior
+        titulo="Nutrición"
+        subtitulo={fechaEncabezado(fechaSeleccionada)}
+        accion={{ icono: 'sliders', etiqueta: 'Editar meta diaria', onPress: () => setModalMetaVisible(true) }}
+      />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConComida}
       />
 
-      {/* Banner de Modo Solo Lectura si no es hoy */}
-      {!esHoy ? (
-        <View style={styles.bannerModoHistorial}>
-          <Feather
-            name="clock"
-            size={13}
-            color={TOKENS.colors.textSecondary}
-            style={{ marginRight: 8 }}
-          />
-          <Text style={styles.textoModoHistorial}>
-            Historial ({fechaSeleccionada}) · Modo solo lectura. Días pasados no pueden modificarse.
-          </Text>
-        </View>
-      ) : null}
-
-      {/* Grid de 4 Macros Monocromos */}
-      <View style={styles.tarjetaTotales}>
-        <View style={styles.bloqueTotalPrincipal}>
-          <Text style={styles.etiquetaTotalPrincipal}>
-            {esHoy ? 'CALORÍAS TOTALES' : `CALORÍAS (${fechaSeleccionada})`}
-          </Text>
-          <Text style={styles.valorTotalPrincipal}>{totalesDia.calorias}</Text>
-          <Text style={styles.unidadTotalPrincipal}>
-            {`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}
-          </Text>
-          <View
-            style={styles.pistaProgreso}
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={etiquetaProgreso}
-            aria-valuemin={0}
-            aria-valuemax={metaActiva.calorias}
-            aria-valuenow={Math.min(totalesDia.calorias, metaActiva.calorias)}
-          >
-            <View
-              style={[styles.rellenoProgreso, { width: `${Math.round(progresoKcal.porcentaje * 100)}%` }]}
-            />
-          </View>
-          {progresoKcal.exceso > 0 ? (
-            <Text style={styles.textoExceso}>{`+${progresoKcal.exceso} kcal sobre la meta`}</Text>
-          ) : null}
-        </View>
-
-        <View style={styles.filaMacros}>
-          <View style={styles.bloqueMacro}>
-            <Text style={styles.etiquetaMacro}>PROTEÍNAS</Text>
-            <Text style={styles.valorMacro}>{totalesDia.proteinas}g</Text>
-            <Text style={styles.metaMacro}>{`${totalesDia.proteinas} / ${metaActiva.proteinas} g`}</Text>
-          </View>
-          <View style={styles.divisorMacro} />
-          <View style={styles.bloqueMacro}>
-            <Text style={styles.etiquetaMacro}>CARBOHIDRATOS</Text>
-            <Text style={styles.valorMacro}>{totalesDia.carbohidratos}g</Text>
-            <Text style={styles.metaMacro}>{`${totalesDia.carbohidratos} / ${metaActiva.carbohidratos} g`}</Text>
-          </View>
-          <View style={styles.divisorMacro} />
-          <View style={styles.bloqueMacro}>
-            <Text style={styles.etiquetaMacro}>GRASAS</Text>
-            <Text style={styles.valorMacro}>{totalesDia.grasas}g</Text>
-            <Text style={styles.metaMacro}>{`${totalesDia.grasas} / ${metaActiva.grasas} g`}</Text>
-          </View>
-        </View>
-
-        <View style={styles.pieTotales}>
-          <Text style={styles.textoOrientativo}>
-            {metaActiva.modo === 'manual' ? 'Meta propia.' : 'Meta automática según tu perfil.'} Estimación
-            orientativa, no es consejo médico.
-          </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Editar meta diaria"
-            style={styles.botonEditarMeta}
-            onPress={() => setModalMetaVisible(true)}
-          >
-            <Feather name="sliders" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
-            <Text style={styles.textoEditarMeta}>Editar meta</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Sección de Captura y Escaneo: Únicamente activa hoy */}
-      {esHoy ? (
-        <>
-          <View style={styles.seccionTipoComida}>
-            <Text style={styles.etiquetaSeccion}>TIPO DE COMIDA</Text>
-            <View style={styles.filaTiposComida}>
-              {TIPOS_COMIDA.map((tipo) => {
-                const activo = tipoSeleccionado === tipo;
-                return (
-                  <TouchableOpacity
-                    accessibilityRole="radio" accessibilityLabel={`Tipo de comida: ${tipo}`} aria-checked={activo}
-                    key={tipo}
-                    style={[
-                      styles.botonTipoComida,
-                      activo && styles.botonTipoComidaActivo,
-                    ]}
-                    onPress={() => {
-                      vibrarSeleccionBascula();
-                      setTipoSeleccionado(tipo);
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.textoTipoComida,
-                        activo && styles.textoTipoComidaActivo,
-                      ]}
-                    >
-                      {tipo}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={styles.seccionAcciones}>
-            <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Escanear comida con la cámara"
-              style={[styles.botonCaptura, styles.botonCamara]}
-              onPress={tomarFoto}
-              disabled={modalAnalisisVisible}
-              aria-disabled={modalAnalisisVisible || undefined}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="camera"
-                size={18}
-                color={TOKENS.colors.textInverse}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.textoBotonCamara}>Cámara</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Elegir foto de comida de la galería"
-              style={[styles.botonCaptura, styles.botonGaleria]}
-              onPress={seleccionarDeGaleria}
-              disabled={modalAnalisisVisible}
-              aria-disabled={modalAnalisisVisible || undefined}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="image"
-                size={18}
-                color={TOKENS.colors.textPrimary}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.textoBotonGaleria}>Galería</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Registrar comida a mano, sin foto"
-              style={[styles.botonCaptura, styles.botonGaleria, styles.botonManual]}
-              onPress={() => setModalManual({ visible: true, comida: null })}
-              disabled={modalAnalisisVisible}
-              aria-disabled={modalAnalisisVisible || undefined}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="edit-3"
-                size={18}
-                color={TOKENS.colors.textPrimary}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.textoBotonGaleria}>Manual</Text>
-            </TouchableOpacity>
-          </View>
-        </>
-      ) : null}
-
-
-
-      {/* Listado de Comidas del Día */}
-      <View style={styles.seccionHistorial}>
-        <Text style={styles.etiquetaSeccion}>
-          {esHoy
-            ? `REGISTROS DE HOY (${comidasDelDia.length})`
-            : `REGISTROS DEL DÍA (${comidasDelDia.length})`}
-        </Text>
-      </View>
-
       <FlatList
         data={comidasDelDia}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={cabeceraLista}
         renderItem={({ item }) => {
           const foto = item.uriFoto || item.fotoUri;
           const tituloComida = item.nombre || item.descripcion || item.tipo;
@@ -643,127 +911,67 @@ export default function NutricionView({
           const carb = item.carbohidratos ?? item.macros?.carbohidratos ?? 0;
           const gras = item.grasas ?? item.macros?.grasas ?? 0;
           // Solo el cuerpo es táctil: la cápsula de borrado queda fuera para no anidar botones (Spec 028).
-          const CuerpoTarjeta = esHoy ? TouchableOpacity : View;
-          const propsCuerpo = esHoy
-            ? {
-                accessibilityRole: 'button',
-                accessibilityLabel: `Editar ${tituloComida}`,
-                accessibilityHint: 'Abre el formulario para corregir nombre, tipo, calorías y macros',
-                activeOpacity: 0.8,
-                onPress: () => setModalManual({ visible: true, comida: item }),
-              }
-            : {};
+          // Spec 051: editable en cualquier día de la tira.
+          const CuerpoTarjeta = TouchableOpacity;
+          const propsCuerpo = {
+            accessibilityRole: 'button',
+            accessibilityLabel: `Editar ${tituloComida}`,
+            accessibilityHint: 'Abre el formulario para corregir nombre, tipo, calorías y macros',
+            activeOpacity: 0.8,
+            onPress: () => setModalManual({ visible: true, comida: item }),
+          };
 
           return (
             <View style={styles.tarjetaComida}>
-              <View style={styles.cabeceraComida}>
-                <View style={styles.badgeTipoComida}>
-                  <Text style={styles.textoBadgeTipoComida}>
-                    {item.tipo?.toUpperCase()}
-                  </Text>
-                </View>
-
-                {esHoy ? (
-                  <CapsulaBorradoSeguroNutricion
-                    onBorrar={() => solicitarConfirmacionBorrado(item)}
-                    onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
-                  />
-                ) : (
-                  <View style={styles.badgeSoloLecturaItem}>
-                    <Feather
-                      name="lock"
-                      size={10}
-                      color={TOKENS.colors.textMuted}
-                      style={{ marginRight: 4 }}
-                    />
-                    <Text style={styles.textoBadgeSoloLecturaItem}>Historial</Text>
+              <View style={styles.filaTarjeta}>
+                <CuerpoTarjeta style={styles.cuerpoTarjetaComida} {...propsCuerpo}>
+                  {foto ? (
+                    <FotoPersistida uri={foto} style={styles.miniaturaComida} resizeMode="cover" />
+                  ) : null}
+                  <View style={styles.infoTarjetaComida}>
+                    <Text style={styles.tipoComida}>{item.tipo}</Text>
+                    <Text style={styles.descripcionComida}>{tituloComida}</Text>
+                    <Text style={styles.textoMacrosDesglose}>{`P ${prot} g · C ${carb} g · G ${gras} g`}</Text>
                   </View>
-                )}
+                  <View style={styles.bloqueKcalComida}>
+                    <Text style={styles.valorKcalComida}>{String(item.calorias)}</Text>
+                    <Text style={styles.unidadKcalComida}>kcal</Text>
+                  </View>
+                </CuerpoTarjeta>
+                <CapsulaBorradoSeguroNutricion
+                  onBorrar={() => solicitarConfirmacionBorrado(item)}
+                  onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
+                />
               </View>
-
-              <CuerpoTarjeta
-                style={styles.cuerpoTarjetaComida}
-                {...propsCuerpo}
-              >
-                {foto ? (
-                  <FotoPersistida
-                    uri={foto}
-                    style={styles.miniaturaComida}
-                    resizeMode="cover"
-                  />
-                ) : null}
-
-                <View style={styles.infoTarjetaComida}>
-                  <Text style={styles.descripcionComida}>{tituloComida}</Text>
-
-                  <View style={styles.filaMetricasComida}>
-                    <View style={styles.bloqueKcalComida}>
-                      <Text style={styles.valorKcalComida}>{item.calorias} kcal</Text>
-                    </View>
-                    <Text style={styles.textoMacrosDesglose}>
-                      P: {prot}g · C: {carb}g · G: {gras}g
-                    </Text>
-                  </View>
-                </View>
-                {esHoy ? (
-                  <Feather name="edit-2" size={14} color={TOKENS.colors.textMuted} style={{ marginLeft: 8 }} />
-                ) : null}
-              </CuerpoTarjeta>
 
               {item.detalles && String(item.detalles).trim().length > 0 ? (
                 <View style={styles.bloqueDetallesIA}>
-                  <View style={styles.filaCabeceraDetallesIA}>
-                    <Feather
-                      name="target"
-                      size={11}
-                      color={TOKENS.colors.textSecondary}
-                      style={{ marginRight: 5 }}
-                    />
-                    <Text style={styles.etiquetaDetallesIA}>
-                      EVALUACIÓN BIOMÉTRICA IA
-                    </Text>
-                  </View>
-                  <Text style={styles.textoDetallesIA}>
-                    {String(item.detalles).trim()}
-                  </Text>
+                  <Text style={styles.etiquetaDetallesIA}>Nota de la IA</Text>
+                  <Text style={styles.textoDetallesIA}>{String(item.detalles).trim()}</Text>
                 </View>
               ) : null}
 
               {avisoBorradoId === item.id ? (
                 <View style={styles.bannerAvisoBorrado}>
-                  <Feather
-                    name="alert-circle"
-                    size={12}
-                    color={TOKENS.colors.danger}
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text style={styles.textoAvisoBorrado}>
-                    Mantén presionado 1 segundo para eliminar esta comida
-                  </Text>
+                  <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={{ marginRight: 6 }} />
+                  <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar esta comida</Text>
                 </View>
               ) : null}
             </View>
           );
         }}
         ListEmptyComponent={
-          <View style={styles.estadoVacio}>
-            <Feather
-              name="pie-chart"
-              size={32}
-              color={TOKENS.colors.textMuted}
-              style={{ marginBottom: 12 }}
+          !cargado ? null : esHoy ? (
+            <EstadoVacio
+              icono="pie-chart"
+              frase={`Aún no hay comidas hoy. Pulsa «${principal.texto}» para registrar la primera.`}
             />
-            <Text style={styles.textoVacio}>
-              {esHoy
-                ? 'No hay comidas registradas hoy.'
-                : `No registraste comidas en este día (${fechaSeleccionada}).`}
-            </Text>
-            {esHoy ? (
-              <Text style={styles.subtextoVacio}>
-                Toma una foto de tu plato para desglosar calorías y macros con IA, o regístrala a mano.
-              </Text>
-            ) : null}
-          </View>
+          ) : (
+            <EstadoVacio
+              icono="pie-chart"
+              frase={`Sin comidas este día. Pulsa «${botonManualPasado.texto}» para registrar una.`}
+            />
+          )
         }
       />
 
@@ -771,7 +979,7 @@ export default function NutricionView({
         key={`manual-${modalManual.comida?.id ?? 'nueva'}-${modalManual.visible}`}
         visible={modalManual.visible}
         comidaInicial={modalManual.comida}
-        tipoInicial={tipoSeleccionado}
+        tipoInicial={momentoSugerido}
         onCerrar={() => setModalManual({ visible: false, comida: null })}
         onGuardar={handleGuardarManual}
       />
@@ -781,474 +989,139 @@ export default function NutricionView({
         visible={modalMetaVisible}
         metaActiva={metaActiva}
         metaAutomatica={metaAutomatica}
+        metaAguaGuardada={metaAgua.guardada}
+        metaAguaAutomatica={calcularMetaAgua(perfilUsuario)}
+        metaAguaCargada={metaAgua.cargada}
         onCerrar={() => setModalMetaVisible(false)}
         onGuardar={handleGuardarMeta}
+        onRecalcular={recalcularDesdeEditor}
       />
 
       <ModalAnalisisComida
-        key={borradorFoto?.uri || 'modal-comida'}
+        key={`analisis-${aperturaAnalisis}`}
         visible={modalAnalisisVisible}
         fotoUri={borradorFoto?.uri}
         fotoBase64={borradorFoto?.base64}
-        tipoComida={tipoSeleccionado}
+        momentoSugerido={momentoSugerido}
         perfilUsuario={perfilUsuario}
-        onCambiarFoto={tomarFoto}
+        onCambiarFoto={cambiarFoto}
         onCerrar={handleCerrarModal}
         onGuardar={handleGuardarComidaDesdeModal}
+      />
+
+      <HojaAnadirReciente
+        key={`reciente-${hojaReciente.apertura}`}
+        visible={hojaReciente.visible}
+        plato={hojaReciente.plato}
+        momentoSugerido={hojaReciente.momento}
+        textoDia={
+          hojaReciente.fecha && hojaReciente.fecha !== obtenerFechaLocal()
+            ? ` · el ${etiquetaFecha(hojaReciente.fecha, { conAnio: false })}`
+            : ''
+        }
+        onCancelar={cerrarHojaReciente}
+        onAnadir={confirmarReciente}
       />
     </View>
   );
 }
 
+// Spec 041: estilos v2 (diseno.md §5 Nutrición).
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
 const styles = StyleSheet.create({
-  contenedor: {
+  contenedor: { flex: 1, backgroundColor: C.canvas },
+  bloque: { marginBottom: TOKENS.layout.cardGap },
+  bloquePequeno: { marginBottom: TOKENS.spacing.sm },
+  textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
+  barraKcal: { marginTop: TOKENS.spacing.sm },
+  textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  filaMacros: { marginTop: TOKENS.spacing.md },
+  metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
+  textoOrientativo: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.md },
+  textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
+  filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
+  botonSecundario: { flex: 1 },
+  reservaSecundarios: { minHeight: TOKENS.touchTarget.minSize },
+  avisoClave: { ...T.callout, color: C.textSecondary, marginBottom: TOKENS.layout.cardGap },
+  encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
+  scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
+  bloqueCopiar: { marginBottom: TOKENS.layout.cardGap },
+  chipReciente: { maxWidth: 240 },
+  filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md },
+  listaContenido: {
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
+  },
+  tarjetaComida: {
+    backgroundColor: C.surface,
+    borderRadius: TOKENS.radii.lg,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderDefault,
+    padding: TOKENS.spacing.ms,
+    marginBottom: TOKENS.layout.cardGap,
+  },
+  filaTarjeta: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
+  cuerpoTarjetaComida: {
     flex: 1,
-    backgroundColor: TOKENS.colors.canvas,
-  },
-  encabezado: {
-    marginBottom: 10,
-  },
-  titulo: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
-    letterSpacing: -0.4,
-  },
-  subtitulo: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  insigniaCalibracionIA: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    marginTop: 8,
-  },
-  textoInsigniaCalibracionIA: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-    flex: 1,
-    marginRight: 6,
-  },
-  bannerModoHistorial: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  textoModoHistorial: {
-    flex: 1,
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 16,
-  },
-  tarjetaTotales: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    elevation: 2,
-  },
-  bloqueTotalPrincipal: {
-    alignItems: 'center',
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: TOKENS.colors.borderSubtle,
-  },
-  etiquetaTotalPrincipal: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-  },
-  valorTotalPrincipal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 34,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-    marginVertical: 2,
-  },
-  unidadTotalPrincipal: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-  },
-  filaMacros: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 12,
-  },
-  bloqueMacro: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  divisorMacro: {
-    width: 1,
-    height: 24,
-    backgroundColor: TOKENS.colors.borderSubtle,
-  },
-  etiquetaMacro: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-  },
-  valorMacro: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
-    marginTop: 2,
-  },
-  seccionTipoComida: {
-    marginBottom: 14,
-  },
-  etiquetaSeccion: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    marginBottom: 8,
-  },
-  filaTiposComida: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  botonTipoComida: {
-    flex: 1,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    paddingVertical: 8,
-    marginHorizontal: 2,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  botonTipoComidaActivo: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
-  },
-  textoTipoComida: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  textoTipoComidaActivo: {
-    color: TOKENS.colors.textInverse,
-    fontWeight: '800',
-  },
-  seccionAcciones: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  botonCaptura: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: TOKENS.radii.md,
-    elevation: 2,
-  },
-  botonCamara: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    marginRight: 8,
-  },
-  textoBotonCamara: {
-    color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  botonManual: {
-    marginLeft: 8,
-  },
-  pistaProgreso: {
-    alignSelf: 'stretch',
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    marginTop: 10,
-    overflow: 'hidden',
-  },
-  rellenoProgreso: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: TOKENS.colors.accentWhite,
-  },
-  textoExceso: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-    marginTop: 6,
-  },
-  metaMacro: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  pieTotales: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 12,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: TOKENS.colors.borderSubtle,
-  },
-  textoOrientativo: {
-    flex: 1,
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    marginRight: 8,
-  },
-  botonEditarMeta: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: TOKENS.touchTarget.minSize,
-    paddingHorizontal: 12,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-  },
-  textoEditarMeta: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  botonGaleria: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  textoBotonGaleria: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  bloqueCarga: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 12,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  textoCarga: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '600',
-    marginLeft: 8,
-  },
-  bloqueError: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.sm,
-    padding: 12,
-    marginBottom: 14,
-  },
-  textoError: {
-    color: TOKENS.colors.danger,
-    fontSize: 12,
-    fontWeight: '600',
-    flex: 1,
-  },
-  seccionHistorial: {
-    marginBottom: 8,
-  },
-  listaContenido: {
-    paddingBottom: 110, // Scroll clearance mandatorio para barra inferior flotante
-  },
-  tarjetaComida: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  cuerpoTarjetaComida: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   miniaturaComida: {
-    width: 48,
-    height: 48,
-    borderRadius: TOKENS.radii.xs,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    marginRight: 12,
+    width: 52,
+    height: 52,
+    borderRadius: TOKENS.radii.md,
+    marginRight: TOKENS.spacing.ms,
+    backgroundColor: C.surfaceElevated,
   },
-  infoTarjetaComida: {
-    flex: 1,
+  infoTarjetaComida: { flex: 1 },
+  tipoComida: { ...T.label, color: C.textMuted },
+  descripcionComida: { ...T.headline, color: C.textPrimary },
+  textoMacrosDesglose: { ...T.caption, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
+  bloqueKcalComida: { alignItems: 'flex-end', marginLeft: TOKENS.spacing.sm },
+  valorKcalComida: { ...T.metricM, color: C.textPrimary },
+  unidadKcalComida: { ...T.caption, color: C.textSecondary },
+  bloqueDetallesIA: {
+    marginTop: TOKENS.spacing.ms,
+    paddingTop: TOKENS.spacing.ms,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: C.borderSubtle,
   },
-  cabeceraComida: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  badgeTipoComida: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  textoBadgeTipoComida: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
+  etiquetaDetallesIA: { ...T.label, color: C.textMuted, marginBottom: 4 },
+  textoDetallesIA: { ...T.callout, color: C.textSecondary },
   capsulaBorradoContenedor: {
-    width: 58,
-    height: 28,
-    borderRadius: TOKENS.radii.pill,
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 69, 58, 0.4)',
+    minHeight: TOKENS.touchTarget.minSize,
+    minWidth: 56,
+    borderRadius: TOKENS.radii.md,
+    backgroundColor: C.dangerBg,
     overflow: 'hidden',
     justifyContent: 'center',
-    alignItems: 'center',
   },
   capsulaBorradoFill: {
     position: 'absolute',
-    top: 0,
     left: 0,
+    top: 0,
     bottom: 0,
-    backgroundColor: TOKENS.colors.danger,
-    borderRadius: TOKENS.radii.pill,
+    backgroundColor: C.danger,
+    opacity: 0.35,
   },
   capsulaBorradoContenido: {
     flexDirection: 'row',
     alignItems: 'center',
-    zIndex: 2,
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: TOKENS.spacing.ms,
   },
-  capsulaBorradoTexto: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '800',
-    marginLeft: 4,
-  },
-  badgeSoloLecturaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  textoBadgeSoloLecturaItem: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  descripcionComida: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  filaMetricasComida: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  bloqueKcalComida: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  valorKcalComida: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  textoMacrosDesglose: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  bloqueDetallesIA: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    padding: 10,
-    marginTop: 10,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  filaCabeceraDetallesIA: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  etiquetaDetallesIA: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
-  textoDetallesIA: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    lineHeight: 16,
-  },
+  // Spec 054: «1s» en textPrimary; en danger sobre dangerBg no llegaba a AA.
+  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.textPrimary },
   bannerAvisoBorrado: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.xs,
-    padding: 6,
-    marginTop: 8,
+    marginTop: TOKENS.spacing.sm,
+    padding: TOKENS.spacing.sm,
+    borderRadius: TOKENS.radii.sm,
+    backgroundColor: C.dangerBg,
   },
-  textoAvisoBorrado: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '600',
-    flex: 1,
-  },
-  estadoVacio: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    marginTop: 8,
-  },
-  textoVacio: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  subtextoVacio: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    marginTop: 4,
-  },
+  textoAvisoBorrado: { ...T.caption, color: C.danger, flexShrink: 1 },
 });

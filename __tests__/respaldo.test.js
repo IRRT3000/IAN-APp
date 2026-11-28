@@ -409,3 +409,108 @@ test('un valor guardado ya dañado se deja fuera sin impedir el respaldo', async
   expect(r.datos[K.perfil]).toBeUndefined();
   expect(respaldo.validarRespaldo(JSON.parse(JSON.stringify(r))).ok).toBe(true);
 });
+
+describe('Spec 062 (CA-2): notas por ejercicio', () => {
+  const NOTAS = '@fitness_tracker_notas_ejercicio_v1';
+  const notaValida = { 'press banca': { texto: 'Asiento en 4', actualizada: '2026-11-28' } };
+
+  test('la clave es permitida y viaja en el respaldo de ida y vuelta', async () => {
+    expect(respaldo.esClavePermitida(NOTAS)).toBe(true);
+    await sembrar({ ...DATOS_BASE, [NOTAS]: JSON.stringify(notaValida) });
+    const r = await respaldo.construirRespaldo();
+    expect(JSON.parse(r.datos[NOTAS])).toEqual(notaValida);
+    await AsyncStorage.clear();
+    await respaldo.restaurarRespaldo(respaldo.validarRespaldo(JSON.parse(JSON.stringify(r))));
+    expect(JSON.parse((await volcado())[NOTAS])).toEqual(notaValida);
+  });
+
+  test('un mapa vacío es válido', () => {
+    expect(respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [NOTAS]: '{}' })).ok).toBe(true);
+  });
+
+  test.each([
+    ['una lista', []],
+    ['texto que no es cadena', { remo: { texto: 5, actualizada: '2026-11-28' } }],
+    ['texto de más de 200', { remo: { texto: 'a'.repeat(201), actualizada: '2026-11-28' } }],
+    ['texto vacío', { remo: { texto: '', actualizada: '2026-11-28' } }],
+    ['fecha fuera de formato', { remo: { texto: 'x', actualizada: '28/11/2026' } }],
+    ['fecha imposible', { remo: { texto: 'x', actualizada: '2026-02-30' } }],
+    ['valor que no es objeto', { remo: 'x' }],
+    ['clave vacía', { '': { texto: 'x', actualizada: '2026-11-28' } }],
+  ])('se rechaza %s', (_, valor) => {
+    const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [NOTAS]: JSON.stringify(valor) }));
+    expect(v).toEqual({ ok: false, error: respaldo.ERRORES_RESPALDO.danado });
+  });
+
+  test('se rechaza la clave __proto__', () => {
+    const crudo = '{"__proto__": {"texto": "x", "actualizada": "2026-11-28"}}';
+    const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [NOTAS]: crudo }));
+    expect(v.ok).toBe(false);
+    expect({}.texto).toBeUndefined();
+  });
+});
+
+describe('Spec 063 (CA-2): agua por día', () => {
+  const AGUA = '@fitness_tracker_agua_v1';
+  const aguaValida = { '2026-11-27': 1250, '2026-11-28': 250 };
+
+  test('la clave es permitida y viaja en el respaldo de ida y vuelta', async () => {
+    expect(respaldo.esClavePermitida(AGUA)).toBe(true);
+    await sembrar({ ...DATOS_BASE, [AGUA]: JSON.stringify(aguaValida) });
+    const r = await respaldo.construirRespaldo();
+    expect(JSON.parse(r.datos[AGUA])).toEqual(aguaValida);
+    await AsyncStorage.clear();
+    await respaldo.restaurarRespaldo(respaldo.validarRespaldo(JSON.parse(JSON.stringify(r))));
+    expect(JSON.parse((await volcado())[AGUA])).toEqual(aguaValida);
+  });
+
+  test('un mapa vacío es válido', () => {
+    expect(respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [AGUA]: '{}' })).ok).toBe(true);
+  });
+
+  test.each([
+    ['una lista', []],
+    ['un número', 250],
+    ['un valor en 0', { '2026-11-28': 0 }],
+    ['un valor negativo', { '2026-11-28': -250 }],
+    ['un valor decimal', { '2026-11-28': 12.5 }],
+    ['un valor de más de 10000', { '2026-11-28': 10001 }],
+    ['un valor en texto', { '2026-11-28': '250' }],
+    ['una fecha fuera de formato', { '28/11/2026': 250 }],
+    ['una fecha imposible', { '2026-02-30': 250 }],
+  ])('se rechaza %s', (_, valor) => {
+    const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [AGUA]: JSON.stringify(valor) }));
+    expect(v).toEqual({ ok: false, error: respaldo.ERRORES_RESPALDO.danado });
+  });
+
+  test('se rechaza la clave __proto__', () => {
+    const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [AGUA]: '{"__proto__": 250}' }));
+    expect(v.ok).toBe(false);
+  });
+});
+
+describe('Spec 064 (CA-1): agua y notas se sanean al exportar', () => {
+  const AGUA = '@fitness_tracker_agua_v1';
+  const NOTAS = '@fitness_tracker_notas_ejercicio_v1';
+
+  test('una entrada dañada no deja fuera las válidas y el respaldo se puede restaurar', async () => {
+    await sembrar({
+      ...DATOS_BASE,
+      [AGUA]: JSON.stringify({ '2026-11-27': 500, mala: 3 }),
+      [NOTAS]: JSON.stringify({
+        remo: { texto: 'Polea 3', actualizada: '2026-11-28' },
+        sentadilla: { texto: '', actualizada: '2026-11-28' },
+      }),
+    });
+    const r = await respaldo.construirRespaldo();
+    expect(JSON.parse(r.datos[AGUA])).toEqual({ '2026-11-27': 500 });
+    expect(JSON.parse(r.datos[NOTAS])).toEqual({ remo: { texto: 'Polea 3', actualizada: '2026-11-28' } });
+    const v = respaldo.validarRespaldo(JSON.parse(JSON.stringify(r)));
+    expect(v.ok).toBe(true);
+  });
+
+  test('si no queda ninguna entrada válida, la clave no viaja', async () => {
+    await sembrar({ ...DATOS_BASE, [AGUA]: JSON.stringify({ mala: 3 }) });
+    expect((await respaldo.construirRespaldo()).datos[AGUA]).toBeUndefined();
+  });
+});

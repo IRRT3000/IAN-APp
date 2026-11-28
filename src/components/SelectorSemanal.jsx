@@ -82,67 +82,29 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
           estaSeleccionado && styles.celdaSeleccionada,
           item.esHoy && !estaSeleccionado && styles.celdaHoy,
         ]}
-        activeOpacity={0.9}
+        activeOpacity={0.85}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
       >
         <Text
-          style={[
-            styles.textoInicial,
-            estaSeleccionado
-              ? styles.textoInicialSeleccionado
-              : item.esHoy
-                ? styles.textoInicialHoy
-                : styles.textoInicialNormal,
-          ]}
+          maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+          style={[styles.textoInicial, estaSeleccionado && styles.textoSeleccionado]}
         >
           {item.inicial}
         </Text>
-
         <Text
-          style={[
-            styles.textoDiaMes,
-            estaSeleccionado
-              ? styles.textoDiaMesSeleccionado
-              : styles.textoDiaMesNormal,
-          ]}
+          maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+          style={[styles.textoDiaMes, estaSeleccionado && styles.textoSeleccionado]}
         >
-          {item.diaMes}
+          {Number(item.diaMes)}
         </Text>
-
-        <Text
+        <View
           style={[
-            styles.textoFechaCorta,
-            estaSeleccionado
-              ? styles.textoFechaCortaSeleccionado
-              : styles.textoFechaCortaNormal,
+            styles.puntoActividad,
+            tieneActividad && (estaSeleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
           ]}
-        >
-          {item.fechaCorta}
-        </Text>
-
-        <View style={styles.contenedorIndicador}>
-          {tieneActividad ? (
-            <View
-              style={[
-                styles.puntoActividad,
-                estaSeleccionado && styles.puntoActividadSeleccionado,
-              ]}
-            />
-          ) : item.esHoy ? (
-            <Text
-              style={[
-                styles.badgeHoy,
-                estaSeleccionado && styles.badgeHoySeleccionado,
-              ]}
-            >
-              HOY
-            </Text>
-          ) : (
-            <View style={styles.espaciadorPunto} />
-          )}
-        </View>
+        />
       </TouchableOpacity>
     </Animated.View>
   );
@@ -181,106 +143,58 @@ export default function SelectorSemanal({
   );
 }
 
+// Spec 038: tira semanal v2 (diseno.md §3, TiraSemana). Sin tarjeta, sin «22/11» ni «HOY»:
+// la etiqueta accesible ya dice la fecha completa y si es hoy.
 const styles = StyleSheet.create({
   contenedor: {
-    backgroundColor: TOKENS.colors.surface, // #141414
-    borderRadius: TOKENS.radii.md,
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault, // #262626
+    marginBottom: TOKENS.spacing.ms,
   },
   filaDias: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: TOKENS.spacing.xs,
   },
   envoltorioCelda: {
     flex: 1,
-    marginHorizontal: 2,
   },
   celda: {
-    paddingVertical: 8,
-    paddingHorizontal: 2,
+    minHeight: 56,
+    paddingVertical: 6,
     borderRadius: TOKENS.radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated, // #1C1C1E
-    borderWidth: 1.5,
-    borderColor: TOKENS.colors.borderDefault, // #262626
+    borderWidth: TOKENS.borders.width,
+    borderColor: 'transparent',
   },
   celdaSeleccionada: {
-    backgroundColor: TOKENS.colors.accentWhite, // #FFFFFF
+    backgroundColor: TOKENS.colors.accentWhite,
     borderColor: TOKENS.colors.accentWhite,
   },
   celdaHoy: {
-    backgroundColor: '#222224',
-    borderColor: TOKENS.colors.borderStrong, // #3A3A3A
+    borderColor: TOKENS.colors.borderStrong,
   },
   textoInicial: {
-    fontSize: 12,
-    fontWeight: '800',
-    marginBottom: 2,
-  },
-  textoInicialNormal: {
-    color: TOKENS.colors.textSecondary, // #8E8E93
-  },
-  textoInicialHoy: {
-    color: TOKENS.colors.textSecondary, // #8E8E93
-  },
-  textoInicialSeleccionado: {
-    color: TOKENS.colors.textInverse, // #0A0A0A
-    fontWeight: '900',
+    ...TOKENS.typography.label,
+    color: TOKENS.colors.textMuted,
   },
   textoDiaMes: {
-    fontSize: 14,
-    fontWeight: '700',
+    ...TOKENS.typography.headline,
+    fontVariant: ['tabular-nums'],
+    color: TOKENS.colors.textPrimary,
   },
-  textoDiaMesNormal: {
-    color: TOKENS.colors.textPrimary, // #FFFFFF
-  },
-  textoDiaMesSeleccionado: {
-    color: TOKENS.colors.textInverse, // #0A0A0A
-    fontWeight: '900',
-  },
-  textoFechaCorta: {
-    fontSize: 11,
-    marginTop: 2,
-    fontWeight: '600',
-  },
-  textoFechaCortaNormal: {
-    color: TOKENS.colors.textMuted, // #666666
-  },
-  textoFechaCortaSeleccionado: {
-    color: TOKENS.colors.textInverse, // #0A0A0A
-    fontWeight: '700',
-  },
-  contenedorIndicador: {
-    height: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
+  textoSeleccionado: {
+    color: TOKENS.colors.textInverse,
   },
   puntoActividad: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: TOKENS.colors.accentWhite, // #FFFFFF en inactiva
+    width: 4,
+    height: 4,
+    marginTop: 2,
+    borderRadius: TOKENS.radii.xs,
+    backgroundColor: 'transparent',
   },
-  puntoActividadSeleccionado: {
-    backgroundColor: TOKENS.colors.textInverse, // #0A0A0A en activa
+  puntoVisible: {
+    backgroundColor: TOKENS.colors.textSecondary,
   },
-  badgeHoy: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: TOKENS.colors.textSecondary, // #8E8E93
-    letterSpacing: 0.3,
-  },
-  badgeHoySeleccionado: {
-    color: TOKENS.colors.textInverse, // #0A0A0A
-  },
-  espaciadorPunto: {
-    width: 5,
-    height: 5,
+  puntoSeleccionado: {
+    backgroundColor: TOKENS.colors.textInverse,
   },
 });

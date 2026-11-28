@@ -1,0 +1,145 @@
+/**
+ * Spec 050: onboarding con una pregunta por pantalla, 6 pasos y «Saltar por ahora».
+ * CA-2 (validación por paso y cabecera) y CA-3 (saltar sin guardar; no aparece en edición).
+ */
+import '../test-utils/setupComponentes';
+import React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as storage from '../src/services/storage';
+import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
+
+const AHORA = new Date(2026, 10, 23, 10, 0, 0);
+
+const avanzarTiempo = async () => {
+  await act(async () => {
+    await jest.runOnlyPendingTimersAsync();
+  });
+};
+
+const presionarTexto = async (texto) => {
+  await fireEvent.press(screen.getByText(texto));
+  await avanzarTiempo();
+};
+
+const presionarEtiqueta = async (etiqueta) => {
+  await fireEvent.press(screen.getByLabelText(etiqueta));
+  await avanzarTiempo();
+};
+
+const montar = async (props = {}) => {
+  const r = await render(<OnboardingBienvenidaModal visible {...props} />);
+  await avanzarTiempo();
+  return r;
+};
+
+let guardado;
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: AHORA, doNotFake: ['nextTick', 'queueMicrotask'] });
+  jest.spyOn(Math, 'random').mockReturnValue(0.5);
+  guardado = jest
+    .spyOn(storage, 'guardarPerfilCompletoUsuario')
+    .mockImplementation(async (perfil) => ({ ...perfil, id: 'perfil-prueba' }));
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
+  test('cada paso muestra su pregunta y la cabecera «PASO N / 11» (Spec 069: 11 pasos con Recomposición)', async () => {
+    await montar();
+    await presionarTexto('Empezar');
+    expect(screen.getByText('¿Cómo te llamas?')).toBeTruthy();
+    expect(screen.getByText('PASO 1 / 11')).toBeTruthy();
+
+    await presionarTexto('Continuar');
+    expect(screen.getByText('¿Cuál es tu sexo?')).toBeTruthy();
+    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
+
+    await presionarTexto('Continuar');
+    expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
+    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+    expect(screen.getByLabelText('Paso 3 de 11')).toBeTruthy();
+  });
+
+  test('paso 2 sin sexo válido: sale el error y no avanza', async () => {
+    await montar();
+    await presionarTexto('Empezar');
+    await presionarTexto('Continuar');
+    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
+
+    // El estado siempre parte de un sexo válido; se fuerza que la validación lo rechace.
+    jest.spyOn(storage.SEXOS_PERFIL_VALIDOS, 'includes').mockReturnValue(false);
+    await presionarTexto('Continuar');
+
+    expect(screen.getByText(/Elige tu sexo/)).toBeTruthy();
+    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
+    expect(screen.getByText('¿Cuál es tu sexo?')).toBeTruthy();
+  });
+
+  test('paso 3 con una edad fuera de rango: sale el error y no avanza', async () => {
+    await montar();
+    await presionarTexto('Empezar');
+    await presionarTexto('Continuar');
+    await presionarTexto('Continuar');
+    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+
+    // 2010-11-26 → 2016-11-26: 9 años al 2026-11-23.
+    for (let i = 0; i < 6; i += 1) {
+      await presionarEtiqueta('Aumentar año');
+    }
+    await presionarTexto('Continuar');
+
+    expect(screen.getByText(/Revisa tu fecha de nacimiento/)).toBeTruthy();
+    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+    expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
+    expect(guardado).not.toHaveBeenCalled();
+  });
+});
+
+describe('CA-3: «Saltar por ahora»', () => {
+  test('en la bienvenida cierra sin guardar', async () => {
+    const onCerrar = jest.fn();
+    await montar({ onCerrar });
+    await presionarEtiqueta('Saltar por ahora');
+    expect(onCerrar).toHaveBeenCalledTimes(1);
+    expect(guardado).not.toHaveBeenCalled();
+  });
+
+  test('en la cabecera del asistente cierra sin guardar', async () => {
+    const onCerrar = jest.fn();
+    await montar({ onCerrar });
+    await presionarTexto('Empezar');
+    await presionarTexto('Continuar');
+    await presionarEtiqueta('Saltar por ahora');
+    expect(onCerrar).toHaveBeenCalledTimes(1);
+    expect(guardado).not.toHaveBeenCalled();
+  });
+
+  test('es un botón con nombre propio', async () => {
+    await montar({ onCerrar: jest.fn() });
+    const enlace = screen.getByLabelText('Saltar por ahora');
+    expect(enlace.props.accessibilityRole).toBe('button');
+  });
+
+  test('en modo edición no aparece', async () => {
+    const perfilInicial = {
+      nombre: 'Prueba',
+      sexo: 'Mujer',
+      fechaNacimiento: '1995-04-12',
+      alturaCm: 165,
+      pesoKgBase: 60.5,
+      fechaInicioEntreno: '2024-01-15',
+      objetivo: 'Definición',
+      onboardingCompletado: true,
+    };
+    await montar({ modoEdicion: true, perfilInicial, onCerrar: jest.fn() });
+    expect(screen.getByText('PASO 1 / 6')).toBeTruthy();
+    expect(screen.queryByLabelText('Saltar por ahora')).toBeNull();
+    await presionarTexto('Continuar');
+    expect(screen.getByText('PASO 2 / 6')).toBeTruthy();
+    expect(screen.queryByLabelText('Saltar por ahora')).toBeNull();
+  });
+});

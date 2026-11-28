@@ -11,7 +11,7 @@ export const estilosParte2 = {
     alignItems: 'center',
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
     paddingVertical: 2,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderSubtle,
@@ -26,8 +26,8 @@ export const estilosParte2 = {
   circuloVeredicto: {
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: TOKENS.spacing.ms,
+    paddingVertical: TOKENS.spacing.sm,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,
@@ -53,14 +53,14 @@ export const estilosParte2 = {
   },
 
   tiraFotosRegistro: {
-    marginVertical: 10,
+    marginVertical: TOKENS.spacing.ms,
   },
 
   miniaturaTarjeta: {
     width: 60,
     height: 60,
     borderRadius: TOKENS.radii.xs,
-    marginRight: 6,
+    marginRight: TOKENS.spacing.sm,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
@@ -68,7 +68,7 @@ export const estilosParte2 = {
   bloqueResumenSimple: {
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
-    padding: 10,
+    padding: TOKENS.spacing.ms,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderSubtle,
@@ -91,7 +91,7 @@ export const estilosParte2 = {
   bloqueBalanceDia: {
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
-    padding: 10,
+    padding: TOKENS.spacing.ms,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderSubtle,
@@ -121,7 +121,7 @@ export const estilosParte2 = {
   },
 
   chipPuntoClave: {
-    marginBottom: 3,
+    marginBottom: TOKENS.spacing.xs,
   },
 
   textoPuntoClave: {
@@ -133,7 +133,7 @@ export const estilosParte2 = {
   bloqueComparacionResultado: {
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
-    padding: 10,
+    padding: TOKENS.spacing.ms,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,
@@ -172,8 +172,8 @@ export const estilosParte2 = {
     alignItems: 'center',
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: TOKENS.spacing.ms,
+    paddingVertical: TOKENS.spacing.sm,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
@@ -208,7 +208,7 @@ export const estilosParte2 = {
     borderRadius: TOKENS.radii.pill,
     backgroundColor: TOKENS.colors.dangerBg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 69, 58, 0.4)',
+    borderColor: TOKENS.colors.danger,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
@@ -241,7 +241,7 @@ export const estilosParte2 = {
     alignItems: 'center',
     backgroundColor: TOKENS.colors.dangerBg,
     borderRadius: TOKENS.radii.xs,
-    padding: 6,
+    padding: TOKENS.spacing.sm,
     marginTop: 8,
   },
 
@@ -252,28 +252,9 @@ export const estilosParte2 = {
     flex: 1,
   },
 
-  estadoVacio: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-    paddingHorizontal: 24,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    marginTop: 8,
-  },
-
-  textoVacio: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-  },
-
   fondoModal: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -283,7 +264,7 @@ export const estilosParte2 = {
     width: '100%',
     backgroundColor: TOKENS.colors.surface,
     borderRadius: TOKENS.radii.lg,
-    padding: 18,
+    padding: 20,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
@@ -363,7 +344,7 @@ export const estilosParte2 = {
 
   botonPasoPeso: {
     backgroundColor: TOKENS.colors.surfaceElevated,
-    paddingHorizontal: 10,
+    paddingHorizontal: TOKENS.spacing.ms,
     paddingVertical: 8,
     minWidth: 44,
     minHeight: 38,
@@ -401,7 +382,7 @@ export const estilosParte2 = {
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
-    marginBottom: 10,
+    marginBottom: TOKENS.spacing.ms,
   },
 
   columnaControlTiempo: {
@@ -414,7 +395,7 @@ export const estilosParte2 = {
     minHeight: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 6,
+    padding: TOKENS.spacing.sm,
   },
 
   textoFlechaTiempo: {

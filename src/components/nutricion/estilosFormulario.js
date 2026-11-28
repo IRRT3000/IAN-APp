@@ -7,7 +7,7 @@ import { TOKENS } from '../../theme/tokens';
 export const estilosFormulario = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: TOKENS.colors.scrim,
     justifyContent: 'center',
     padding: TOKENS.spacing.md,
   },
@@ -67,34 +67,10 @@ export const estilosFormulario = StyleSheet.create({
     fontSize: 14,
     marginBottom: TOKENS.spacing.md,
   },
-  filaChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: TOKENS.spacing.md,
-  },
-  chip: {
-    minHeight: TOKENS.touchTarget.minSize,
-    paddingHorizontal: 14,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    justifyContent: 'center',
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  chipActivo: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
-  },
-  textoChip: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  textoChipActivo: {
-    color: TOKENS.colors.textInverse,
-  },
+  // Spec 073
+  filaAgua: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  // Spec 071
+  selectorMomento: { marginBottom: TOKENS.spacing.md },
   gridMacros: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -163,7 +139,7 @@ export const estilosFormulario = StyleSheet.create({
   },
   botonPrimario: {
     flex: 1,
-    backgroundColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     borderRadius: TOKENS.radii.md,
     minHeight: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
@@ -171,8 +147,13 @@ export const estilosFormulario = StyleSheet.create({
     flexDirection: 'row',
     marginLeft: 6,
   },
+  // Spec 054: deshabilitado como en base/Boton (fondo accentDisabled y texto textMuted, sin opacidad).
   botonDeshabilitado: {
-    opacity: 0.4,
+    backgroundColor: TOKENS.colors.accentDisabled,
+    borderColor: TOKENS.colors.accentDisabled,
+  },
+  textoDeshabilitado: {
+    color: TOKENS.colors.textMuted,
   },
   textoBotonPrimario: {
     color: TOKENS.colors.textInverse,

@@ -8,204 +8,145 @@ import { Feather } from '@expo/vector-icons';
 import { MAX_FOTOS_POR_ANALISIS } from './base';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/storage';
 import SelectorSemanal from '../SelectorSemanal';
+import { BannerHistorial, Boton, Chip, EncabezadoSeccion, EntradaSuave, FilaMetricas, Tarjeta } from '../base';
+import { etiquetaFecha } from '../../utils/etiquetasFecha';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
+import GraficaPeso from './GraficaPeso';
+import { etiquetaPerfil, textoEdadCorto, textoEntrenoCorto, textoPesoCorto } from '../../utils/textosPerfil';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, mensajeError, onAbrirEdicionPerfil, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
+  const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
+  const objetivoActivo = perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo;
+  const n = registrosDelDia.length;
+  const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
+  const hayPesoRegistrado = Number(listaRegistros?.[0]?.pesoKg) > 0;
+  const celdasPerfil = [
+    { clave: 'edad', etiqueta: 'Edad', dato: textoEdadCorto(edadInfo.anios), pie: `Nac. ${edadInfo.fechaNacimiento}`, pieLeido: `fecha de nacimiento ${edadInfo.fechaNacimiento}` },
+    { clave: 'entreno', etiqueta: 'Entrenando', dato: textoEntrenoCorto(tiempoEntrenoInfo), pie: `Desde ${tiempoEntrenoInfo.fechaInicio}`, pieLeido: `desde el ${tiempoEntrenoInfo.fechaInicio}` },
+    { clave: 'estatura', etiqueta: 'Estatura', dato: { valor: String(alturaCmPerfil), unidad: 'cm' }, pie: sexoPerfil, pieLeido: sexoPerfil },
+    {
+      clave: 'peso',
+      etiqueta: 'Peso',
+      dato: { valor: textoPesoCorto(ultimoPesoConocido), unidad: 'kg' },
+      pie: hayPesoRegistrado ? 'Último registro' : 'Del perfil',
+      pieLeido: hayPesoRegistrado ? 'último registro' : 'del perfil',
+    },
+  ];
   const renderCabeceraLista = () => (
             <View>
-              {/* Selector Semanal Superior (Spec 007) */}
+              {/* Selector Semanal Superior (Spec 007; tira v2 en la Spec 038) */}
               <SelectorSemanal
                 fechaSeleccionada={fechaSeleccionada}
                 onSeleccionarFecha={setFechaSeleccionada}
                 diasConActividad={diasConFoto}
               />
-  
-              {/* Banner de Modo Solo Lectura si no es hoy */}
+
               {!esHoy ? (
-                <View style={styles.bannerModoHistorial}>
-                  <Feather
-                    name="calendar"
-                    size={13}
-                    color={TOKENS.colors.textSecondary}
-                    style={{ marginRight: 8 }}
-                  />
-                  <Text style={styles.textoModoHistorial}>
-                    Historial de cambio físico ({fechaSeleccionada}) · Modo solo lectura. Días pasados no pueden modificarse.
-                  </Text>
-                </View>
+                <BannerHistorial
+                  fecha={fechaSeleccionada}
+                  onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+                  style={styles.bloqueV2}
+                />
               ) : null}
-  
-              <View style={styles.tarjetaPerfil}>
-                <View style={styles.cabeceraTarjetaPerfil}>
-                  <View style={styles.tituloPasaporteFila}>
-                    <Feather
-                      name="user"
-                      size={12}
-                      color={TOKENS.colors.textSecondary}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text style={styles.etiquetaPasaporteBio}>
-                      {perfilActivo?.nombre
-                        ? `PASAPORTE BIOMÉTRICO · ${String(perfilActivo.nombre).toUpperCase()}`
-                        : 'PASAPORTE BIOMÉTRICO'}
-                    </Text>
-                  </View>
-  
-                  {typeof onAbrirEdicionPerfil === 'function' ? (
-                    <TouchableOpacity
-                      accessibilityRole="button" accessibilityLabel="Editar perfil biométrico"
-                      style={styles.botonEditarPerfilBio}
-                      activeOpacity={0.8}
-                      onPress={onAbrirEdicionPerfil}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <Feather
-                        name="sliders"
-                        size={11}
-                        color={TOKENS.colors.textPrimary}
-                        style={{ marginRight: 5 }}
-                      />
-                      <Text style={styles.textoBotonEditarPerfilBio}>
-                        Editar Perfil
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-  
-                <View style={styles.filaMetricasBio}>
-                  <View style={styles.itemBio}>
-                    <Text style={styles.etiquetaBio}>EDAD EXACTA</Text>
-                    <Text style={styles.valorBio}>{edadInfo.texto}</Text>
-                    <Text style={styles.subvalorBio}>
-                      Nac: {edadInfo.fechaNacimiento}
-                    </Text>
-                  </View>
-                  <View style={styles.itemBio}>
-                    <Text style={styles.etiquetaBio}>ENTRENANDO</Text>
-                    <Text style={styles.valorBio} numberOfLines={1}>
-                      {tiempoEntrenoInfo.texto}
-                    </Text>
-                    <Text style={styles.subvalorBio}>
-                      Desde {tiempoEntrenoInfo.fechaInicio}
-                    </Text>
-                  </View>
-                  <View style={styles.itemBio}>
-                    <Text style={styles.etiquetaBio}>PERFIL FÍSICO</Text>
-                    <Text style={styles.valorBio}>
-                      {alturaCmPerfil} cm · {ultimoPesoConocido.toFixed(1)} kg
-                    </Text>
-                    <Text style={styles.subvalorBio}>
-                      {sexoPerfil} ({alturaMetrosPerfil.toFixed(2)} m)
-                    </Text>
-                  </View>
-                </View>
-  
-                <View style={styles.bloqueObjetivo}>
-                  <Text style={styles.etiquetaObjetivo}>
-                    OBJETIVO ACTUAL:
-                  </Text>
-                  <View style={styles.filaObjetivos}>
-                    {OBJETIVOS_PERFIL_VALIDOS.map((obj) => {
-                      const activo =
-                        (perfilActivo?.objetivo ||
-                          PERFIL_USUARIO_BASE.objetivo) === obj;
-                      return (
-                        <TouchableOpacity
-                          accessibilityRole="radio" accessibilityLabel={`Objetivo ${obj}`} aria-checked={activo}
-                          key={obj}
-                          style={[
-                            styles.chipObjetivo,
-                            activo
-                              ? styles.chipObjetivoActivo
-                              : styles.chipObjetivoInactivo,
-                          ]}
-                          activeOpacity={0.85}
-                          onPress={() => cambiarObjetivo(obj)}
+
+              {/* Spec 042: «Tu perfil» sin cajas internas; la edición está en el encabezado de la pantalla. */}
+              <EntradaSuave clave="fisico-perfil" indice={0} style={styles.bloqueV2}>
+                <Tarjeta>
+                  <EncabezadoSeccion etiqueta="Tu perfil" style={styles.encabezadoEnTarjetaV2} />
+                  {/* Spec 068: rejilla 2×2 con valores cortos; el pie se lee dentro de la etiqueta de la celda. */}
+                  <FilaMetricas
+                    conDivisores={false}
+                    columnas={2}
+                    items={celdasPerfil.map((celda) => ({
+                      clave: celda.clave,
+                      etiqueta: celda.etiqueta,
+                      valor: celda.dato.valor,
+                      unidad: celda.dato.unidad,
+                      etiquetaAccesible: etiquetaPerfil(celda.etiqueta, celda.dato, celda.pieLeido),
+                      pie: (
+                        <Text
+                          style={styles.subvalorBio}
+                          numberOfLines={2}
+                          accessibilityElementsHidden
+                          importantForAccessibility="no-hide-descendants"
                         >
-                          <Text
-                            style={[
-                              styles.textoChipObjetivo,
-                              activo
-                                ? styles.textoChipObjetivoActivo
-                                : styles.textoChipObjetivoInactivo,
-                            ]}
-                          >
-                            {obj}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
+                          {celda.pie}
+                        </Text>
+                      ),
+                    }))}
+                    tamano="M"
+                    style={styles.filaPerfilV2}
+                  />
+
+                  <Text style={styles.etiquetaObjetivo}>Objetivo</Text>
+                  <View style={styles.filaObjetivos} accessibilityRole="radiogroup" accessibilityLabel="Objetivo">
+                    {OBJETIVOS_PERFIL_VALIDOS.map((obj) => (
+                      <Chip
+                        key={obj}
+                        etiqueta={obj}
+                        etiquetaAccesible={`Objetivo ${obj}`}
+                        seleccionado={objetivoActivo === obj}
+                        onPress={() => cambiarObjetivo(obj)}
+                      />
+                    ))}
                   </View>
-                </View>
-              </View>
-  
+                </Tarjeta>
+              </EntradaSuave>
+
+              {/* Spec 032: evolución del peso con todos los registros, no solo los del día elegido. */}
+              <GraficaPeso registros={listaRegistros} />
+
               {esHoy ? (
-              <View style={styles.tarjetaCaptura}>
+              <Tarjeta style={styles.bloqueV2}>
                 <View style={styles.filaTituloCaptura}>
-                  <Text style={styles.tituloSeccion}>
-                    Selecciona de 1 a 10 fotografías
-                  </Text>
+                  <View style={styles.columnaTituloCaptura}>
+                    <Text style={styles.tituloNuevoChequeo} accessibilityRole="header">Nuevo chequeo</Text>
+                    <Text style={styles.subtituloNuevoChequeo}>Elige de 1 a 10 fotos</Text>
+                  </View>
                   <View style={styles.insigniaContadorFotos}>
-                    <Text style={styles.textoContadorFotos}>
+                    <Text style={styles.textoContadorFotos} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                       {fotosSeleccionadas.length}/{MAX_FOTOS_POR_ANALISIS} fotos
                     </Text>
                   </View>
                 </View>
-  
+
                 <View style={styles.filaBotonesCaptura}>
-                  <TouchableOpacity
-                    accessibilityRole="button" accessibilityLabel="Tomar foto con la cámara"
-                    style={[
-                      styles.botonCaptura,
-                      styles.botonCamara,
-                      (analizando ||
-                        fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS) &&
-                        styles.botonDeshabilitado,
-                    ]}
-                    activeOpacity={0.85}
-                    disabled={
-                      analizando ||
-                      fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS
-                    }
+                  <Boton
+                    variante="primario"
+                    tamano="mediano"
+                    icono="camera"
+                    texto="Cámara"
+                    etiqueta="Tomar foto con la cámara"
+                    deshabilitado={limiteAlcanzado}
                     onPress={abrirCamara}
-                  >
-                    <Feather
-                      name="camera"
-                      size={16}
-                      color={TOKENS.colors.textInverse}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text style={styles.textoBotonCamara}>Cámara</Text>
-                  </TouchableOpacity>
-  
-                  <TouchableOpacity
-                    accessibilityRole="button" accessibilityLabel="Elegir fotos de la galería, hasta 10"
-                    style={[
-                      styles.botonCaptura,
-                      styles.botonGaleria,
-                      (analizando ||
-                        fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS) &&
-                        styles.botonDeshabilitado,
-                    ]}
-                    activeOpacity={0.85}
-                    disabled={
-                      analizando ||
-                      fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS
-                    }
+                    style={styles.botonCapturaV2}
+                  />
+                  <Boton
+                    variante="secundario"
+                    tamano="mediano"
+                    icono="image"
+                    texto="Galería"
+                    etiqueta="Elegir fotos de la galería, hasta 10"
+                    deshabilitado={limiteAlcanzado}
                     onPress={abrirGaleria}
-                  >
-                    <Feather
-                      name="image"
-                      size={16}
-                      color={TOKENS.colors.textPrimary}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text style={styles.textoBotonGaleria}>Galería (1–10)</Text>
-                  </TouchableOpacity>
+                    style={styles.botonCapturaV2}
+                  />
                 </View>
-  
+
+                {/* Spec 047: el peso también se puede anotar sin fotos ni IA. */}
+                <Boton
+                  variante="fantasma"
+                  tamano="mediano"
+                  icono="edit-3"
+                  texto="Anotar peso"
+                  etiqueta="Anotar peso sin fotos"
+                  deshabilitado={analizando}
+                  onPress={abrirModalPeso}
+                  anchoCompleto
+                  style={styles.botonPesoRapido}
+                />
                 {avisoLimiteFotos ? (
                   <Text style={styles.textoAvisoLimite}>{avisoLimiteFotos}</Text>
                 ) : null}
@@ -237,7 +178,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                             onPress={() => quitarFotoSeleccionada(foto.idTemp)}
                           >
-                            <Feather name="x" size={12} color="#FFFFFF" />
+                            <Feather name="x" size={12} color={TOKENS.colors.textPrimary} />
                           </TouchableOpacity>
                         </View>
                       ))}
@@ -257,10 +198,10 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                         <Feather
                           name="sliders"
                           size={16}
-                          color={TOKENS.colors.textInverse}
+                          color={analizando ? TOKENS.colors.textMuted : TOKENS.colors.textInverse}
                           style={{ marginRight: 6 }}
                         />
-                        <Text style={styles.textoBotonContinuarBascula}>
+                        <Text style={[styles.textoBotonContinuarBascula, analizando && styles.textoDeshabilitado]}>
                           Continuar a Báscula y Hora ({fotosSeleccionadas.length})
                         </Text>
                       </TouchableOpacity>
@@ -295,17 +236,13 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     {mensajeError}
                   </Text>
                 ) : null}
-              </View>
+              </Tarjeta>
               ) : null}
-  
-              <View style={styles.encabezadoHistorial}>
-                <Text style={styles.tituloSeccion}>
-                  {esHoy ? `Chequeos Físicos de Hoy (${registrosDelDia.length})` : `Chequeos del Día (${registrosDelDia.length})`}
-                </Text>
-                <Text style={styles.contadorLista}>
-                  {registrosDelDia.length} registro(s)
-                </Text>
-              </View>
+
+              <EncabezadoSeccion
+                etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoChequeos}`}
+                style={styles.encabezadoListaV2}
+              />
             </View>
     );
   return renderCabeceraLista(...args);

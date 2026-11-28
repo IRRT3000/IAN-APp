@@ -16,11 +16,11 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Encabezado */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>PASO 04 · OBJETIVO FÍSICO PRINCIPAL</Text>
-          <Text style={styles.stepTitle}>Dirección Estratégica</Text>
+          <Text style={styles.stepKicker}>OBJETIVO</Text>
+          <Text style={styles.stepTitle}>¿Cuál es tu objetivo?</Text>
           <Text style={styles.stepSubtitle}>
-            Selecciona tu meta actual. Puedes recalibrarla desde Estadísticas cuando
-            cambies de etapa física.
+            Elige tu meta actual. Puedes cambiarla cuando quieras desde Físico o desde
+            Configuración.
           </Text>
         </Animated.View>
   
@@ -114,7 +114,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
             <View style={styles.geminiCalibrationHeader}>
               <Feather name="cpu" size={14} color={TOKENS.colors.textPrimary} />
               <Text style={styles.geminiCalibrationTitle}>
-                {`CALIBRACIÓN GEMINI IA ACTIVA · ${datosObjetivoActivo.id.toUpperCase()}`}
+                {`OBJETIVO · ${datosObjetivoActivo.id.toUpperCase()}`}
               </Text>
             </View>
             <Text style={styles.geminiCalibrationBody}>

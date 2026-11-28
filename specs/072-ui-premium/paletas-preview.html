@@ -1,0 +1,150 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paletas IXN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#d8d8d8;font-family:-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,sans-serif;padding:24px}
+.pal{max-width:900px;margin:0 auto 32px;padding:24px;border:1px solid #1f1f1f;border-radius:20px;background:#000}
+header{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
+.num{font-size:13px;color:#777;letter-spacing:.1em;padding-top:6px}
+h1{font-size:22px;font-weight:600;color:#f0f0f0;letter-spacing:-.01em}
+header p{font-size:13px;color:#9a9a9a;line-height:1.5;margin-top:4px;max-width:560px}
+.cols{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.sws{flex:1;min-width:300px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-content:start}
+.sw{display:flex;gap:10px;align-items:center}
+.chip{width:34px;height:34px;border-radius:9px;border:1px solid #2a2a2a;flex:none}
+.sw b{display:block;font-size:12px;font-weight:600;color:#e6e6e6}
+.sw code{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#a0a0a0;margin-right:6px}
+.sw small{display:block;font-size:10.5px;color:#7d7d7d}
+.sw i{font-style:normal;color:#cfcfcf}.sw i.bajo{color:#c98b8b}
+.nota{grid-column:1/-1;font-size:11px;color:#7d7d7d;line-height:1.5;margin-top:6px}
+.phone{width:390px;flex:none;background:#000;border:1px solid #1a1a1a;border-radius:28px;padding:22px 16px 20px;color:var(--t1)}
+.top{padding:0 4px 14px}.saludo{font-size:13px;color:var(--t2)}
+.top h2{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.card{background:var(--s1);border:1px solid var(--b);border-radius:20px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:var(--s2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-height:92px}
+.lbl{font-size:12px;color:var(--t2);font-weight:500}
+.val{font-size:22px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.val small{font-size:12px;font-weight:500;color:var(--t3)}
+.sub{font-size:12px;color:var(--t3)}.sub.ok{color:var(--meta);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--meta)}
+.bar{height:6px;border-radius:3px;background:var(--b);overflow:hidden;margin-top:auto}.bar i{display:block;height:100%;border-radius:3px}
+.macros{margin-top:14px}.mhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.stack{display:flex;gap:3px;height:8px;border-radius:4px;overflow:hidden}.stack i{display:block}
+.leg{display:flex;gap:14px;margin-top:9px;font-size:12px;color:var(--t2)}.leg span{display:flex;align-items:center;gap:6px}.leg b{width:8px;height:8px;border-radius:2px}
+.cta{display:block;width:100%;margin-top:14px;height:52px;border:0;border-radius:16px;background:var(--ac);color:var(--on);font:inherit;font-size:16px;font-weight:650;letter-spacing:-.005em}
+body.solo .pal{display:none}body.solo .pal.on{display:block;margin:0}body.solo{padding:0}
+</style></head><body>
+<section class="pal" id="paleta-1">
+  <header><span class="num">01</span><div><h1>Grafito y salvia</h1><p>Monocroma en gris cálido con un único verde salvia apagado como acento; los macros son variaciones terrosas de baja saturación.</p></div></header>
+  <div class="cols">
+    <div class="sws">
+      <div class="sw"><span class="chip" style="background:#000000"></span><div><b>Fondo</b><code>#000000</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#121211"></span><div><b>Superficie 1</b><code>#121211</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#1C1B19"></span><div><b>Superficie 2</b><code>#1C1B19</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#2B2A27"></span><div><b>Borde</b><code>#2B2A27</code><small>#000 <i class="bajo">1,46</i> · sup. <i class="bajo">1,31</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#EDEBE6"></span><div><b>Texto 1</b><code>#EDEBE6</code><small>#000 <i class="ok">17,63</i> · sup. <i class="ok">15,73</i></small></div></div><div class="sw"><span class="chip" style="background:#A9A6A0"></span><div><b>Texto 2</b><code>#A9A6A0</code><small>#000 <i class="ok">8,65</i> · sup. <i class="ok">7,72</i></small></div></div><div class="sw"><span class="chip" style="background:#8A8780"></span><div><b>Texto 3</b><code>#8A8780</code><small>#000 <i class="ok">5,86</i> · sup. <i class="ok">5,23</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#9DB89A"></span><div><b>Acento</b><code>#9DB89A</code><small>#000 <i class="ok">9,76</i> · sup. <i class="ok">8,71</i></small></div></div><div class="sw"><span class="chip" style="background:#C2B391"></span><div><b>Proteína</b><code>#C2B391</code><small>#000 <i class="ok">10,15</i> · sup. <i class="ok">9,06</i></small></div></div><div class="sw"><span class="chip" style="background:#93A7AA"></span><div><b>Carbos</b><code>#93A7AA</code><small>#000 <i class="ok">8,35</i> · sup. <i class="ok">7,45</i></small></div></div><div class="sw"><span class="chip" style="background:#BE9C8E"></span><div><b>Grasa</b><code>#BE9C8E</code><small>#000 <i class="ok">8,34</i> · sup. <i class="ok">7,44</i></small></div></div><div class="sw"><span class="chip" style="background:#8FADBD"></span><div><b>Agua</b><code>#8FADBD</code><small>#000 <i class="ok">8,88</i> · sup. <i class="ok">7,93</i></small></div></div><div class="sw"><span class="chip" style="background:#B3D1A8"></span><div><b>Meta cumplida</b><code>#B3D1A8</code><small>#000 <i class="ok">12,60</i> · sup. <i class="ok">11,25</i></small></div></div>
+      <p class="nota">Ratios WCAG. Texto: mínimo 4,5. Gráficos (barras, acentos, meta): mínimo 3. El borde es decorativo y no necesita 3:1. Botón: texto #0E120E sobre acento = 8,78:1.</p>
+    </div>
+    <div class="phone" style="--s1:#121211;--s2:#1C1B19;--b:#2B2A27;--t1:#EDEBE6;--t2:#A9A6A0;--t3:#8A8780;--ac:#9DB89A;--on:#0E120E;--meta:#B3D1A8">
+  <div class="top"><span class="saludo">Viernes 28 de noviembre</span><h2>Hoy</h2></div>
+  <div class="card">
+    <div class="grid">
+      <div class="m"><span class="lbl">Entreno</span><span class="val">Pierna</span><span class="sub ok"><span class="dot"></span>Completado</span></div>
+      <div class="m"><span class="lbl">Calorías</span><span class="val">1450<small> / 2610 kcal</small></span><div class="bar"><i style="width:55.6%;background:var(--ac)"></i></div></div>
+      <div class="m"><span class="lbl">Agua</span><span class="val">1,25<small> / 3 L</small></span><div class="bar"><i style="width:41.7%;background:#8FADBD"></i></div></div>
+      <div class="m"><span class="lbl">Estudio</span><span class="val">45<small> min</small></span><span class="sub">Meta 60 min</span></div>
+    </div>
+    <div class="macros">
+      <div class="mhead"><span class="lbl">Macros</span><span class="sub">112 g · 160 g · 48 g</span></div>
+      <div class="stack"><i style="flex:112;background:#C2B391"></i><i style="flex:160;background:#93A7AA"></i><i style="flex:48;background:#BE9C8E"></i><i style="flex:120;background:var(--s2)"></i></div>
+      <div class="leg"><span><b style="background:#C2B391"></b>Proteína</span><span><b style="background:#93A7AA"></b>Carbos</span><span><b style="background:#BE9C8E"></b>Grasa</span></div>
+    </div>
+  </div>
+  <button class="cta">Empezar entreno</button>
+</div>
+  </div>
+</section>
+<section class="pal" id="paleta-2">
+  <header><span class="num">02</span><div><h1>Arena y bronce</h1><p>Cálida y táctil: superficies con un punto de marrón, texto marfil, acento bronce y secundarios arena, terracota y oliva.</p></div></header>
+  <div class="cols">
+    <div class="sws">
+      <div class="sw"><span class="chip" style="background:#000000"></span><div><b>Fondo</b><code>#000000</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#15120F"></span><div><b>Superficie 1</b><code>#15120F</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#201C17"></span><div><b>Superficie 2</b><code>#201C17</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#332C25"></span><div><b>Borde</b><code>#332C25</code><small>#000 <i class="bajo">1,53</i> · sup. <i class="bajo">1,36</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#F2EBE1"></span><div><b>Texto 1</b><code>#F2EBE1</code><small>#000 <i class="ok">17,75</i> · sup. <i class="ok">15,77</i></small></div></div><div class="sw"><span class="chip" style="background:#B8AD9F"></span><div><b>Texto 2</b><code>#B8AD9F</code><small>#000 <i class="ok">9,52</i> · sup. <i class="ok">8,46</i></small></div></div><div class="sw"><span class="chip" style="background:#928778"></span><div><b>Texto 3</b><code>#928778</code><small>#000 <i class="ok">5,96</i> · sup. <i class="ok">5,30</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#C9A06E"></span><div><b>Acento</b><code>#C9A06E</code><small>#000 <i class="ok">8,74</i> · sup. <i class="ok">7,76</i></small></div></div><div class="sw"><span class="chip" style="background:#C98A74"></span><div><b>Proteína</b><code>#C98A74</code><small>#000 <i class="ok">7,37</i> · sup. <i class="ok">6,55</i></small></div></div><div class="sw"><span class="chip" style="background:#D9C6A1"></span><div><b>Carbos</b><code>#D9C6A1</code><small>#000 <i class="ok">12,54</i> · sup. <i class="ok">11,15</i></small></div></div><div class="sw"><span class="chip" style="background:#A8A77C"></span><div><b>Grasa</b><code>#A8A77C</code><small>#000 <i class="ok">8,48</i> · sup. <i class="ok">7,54</i></small></div></div><div class="sw"><span class="chip" style="background:#A3B6B3"></span><div><b>Agua</b><code>#A3B6B3</code><small>#000 <i class="ok">9,90</i> · sup. <i class="ok">8,80</i></small></div></div><div class="sw"><span class="chip" style="background:#BFC88E"></span><div><b>Meta cumplida</b><code>#BFC88E</code><small>#000 <i class="ok">11,87</i> · sup. <i class="ok">10,55</i></small></div></div>
+      <p class="nota">Ratios WCAG. Texto: mínimo 4,5. Gráficos (barras, acentos, meta): mínimo 3. El borde es decorativo y no necesita 3:1. Botón: texto #1A120A sobre acento = 7,70:1.</p>
+    </div>
+    <div class="phone" style="--s1:#15120F;--s2:#201C17;--b:#332C25;--t1:#F2EBE1;--t2:#B8AD9F;--t3:#928778;--ac:#C9A06E;--on:#1A120A;--meta:#BFC88E">
+  <div class="top"><span class="saludo">Viernes 28 de noviembre</span><h2>Hoy</h2></div>
+  <div class="card">
+    <div class="grid">
+      <div class="m"><span class="lbl">Entreno</span><span class="val">Pierna</span><span class="sub ok"><span class="dot"></span>Completado</span></div>
+      <div class="m"><span class="lbl">Calorías</span><span class="val">1450<small> / 2610 kcal</small></span><div class="bar"><i style="width:55.6%;background:var(--ac)"></i></div></div>
+      <div class="m"><span class="lbl">Agua</span><span class="val">1,25<small> / 3 L</small></span><div class="bar"><i style="width:41.7%;background:#A3B6B3"></i></div></div>
+      <div class="m"><span class="lbl">Estudio</span><span class="val">45<small> min</small></span><span class="sub">Meta 60 min</span></div>
+    </div>
+    <div class="macros">
+      <div class="mhead"><span class="lbl">Macros</span><span class="sub">112 g · 160 g · 48 g</span></div>
+      <div class="stack"><i style="flex:112;background:#C98A74"></i><i style="flex:160;background:#D9C6A1"></i><i style="flex:48;background:#A8A77C"></i><i style="flex:120;background:var(--s2)"></i></div>
+      <div class="leg"><span><b style="background:#C98A74"></b>Proteína</span><span><b style="background:#D9C6A1"></b>Carbos</span><span><b style="background:#A8A77C"></b>Grasa</span></div>
+    </div>
+  </div>
+  <button class="cta">Empezar entreno</button>
+</div>
+  </div>
+</section>
+<section class="pal" id="paleta-3">
+  <header><span class="num">03</span><div><h1>Azul noche</h1><p>Análoga fría: pizarra, acero y hielo, todos desaturados; un único toque cálido (arena) para separar la grasa.</p></div></header>
+  <div class="cols">
+    <div class="sws">
+      <div class="sw"><span class="chip" style="background:#000000"></span><div><b>Fondo</b><code>#000000</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#0E1116"></span><div><b>Superficie 1</b><code>#0E1116</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#171B22"></span><div><b>Superficie 2</b><code>#171B22</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#262C36"></span><div><b>Borde</b><code>#262C36</code><small>#000 <i class="bajo">1,50</i> · sup. <i class="bajo">1,35</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#E8ECF2"></span><div><b>Texto 1</b><code>#E8ECF2</code><small>#000 <i class="ok">17,71</i> · sup. <i class="ok">15,95</i></small></div></div><div class="sw"><span class="chip" style="background:#A2ABBA"></span><div><b>Texto 2</b><code>#A2ABBA</code><small>#000 <i class="ok">9,07</i> · sup. <i class="ok">8,17</i></small></div></div><div class="sw"><span class="chip" style="background:#808A9B"></span><div><b>Texto 3</b><code>#808A9B</code><small>#000 <i class="ok">6,03</i> · sup. <i class="ok">5,43</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#93ADCF"></span><div><b>Acento</b><code>#93ADCF</code><small>#000 <i class="ok">9,12</i> · sup. <i class="ok">8,21</i></small></div></div><div class="sw"><span class="chip" style="background:#A8B0D4"></span><div><b>Proteína</b><code>#A8B0D4</code><small>#000 <i class="ok">9,83</i> · sup. <i class="ok">8,85</i></small></div></div><div class="sw"><span class="chip" style="background:#A9CAD9"></span><div><b>Carbos</b><code>#A9CAD9</code><small>#000 <i class="ok">12,14</i> · sup. <i class="ok">10,93</i></small></div></div><div class="sw"><span class="chip" style="background:#C9BEA6"></span><div><b>Grasa</b><code>#C9BEA6</code><small>#000 <i class="ok">11,40</i> · sup. <i class="ok">10,27</i></small></div></div><div class="sw"><span class="chip" style="background:#8EC3D8"></span><div><b>Agua</b><code>#8EC3D8</code><small>#000 <i class="ok">10,95</i> · sup. <i class="ok">9,86</i></small></div></div><div class="sw"><span class="chip" style="background:#9FCBB4"></span><div><b>Meta cumplida</b><code>#9FCBB4</code><small>#000 <i class="ok">11,68</i> · sup. <i class="ok">10,51</i></small></div></div>
+      <p class="nota">Ratios WCAG. Texto: mínimo 4,5. Gráficos (barras, acentos, meta): mínimo 3. El borde es decorativo y no necesita 3:1. Botón: texto #0A0F17 sobre acento = 8,34:1.</p>
+    </div>
+    <div class="phone" style="--s1:#0E1116;--s2:#171B22;--b:#262C36;--t1:#E8ECF2;--t2:#A2ABBA;--t3:#808A9B;--ac:#93ADCF;--on:#0A0F17;--meta:#9FCBB4">
+  <div class="top"><span class="saludo">Viernes 28 de noviembre</span><h2>Hoy</h2></div>
+  <div class="card">
+    <div class="grid">
+      <div class="m"><span class="lbl">Entreno</span><span class="val">Pierna</span><span class="sub ok"><span class="dot"></span>Completado</span></div>
+      <div class="m"><span class="lbl">Calorías</span><span class="val">1450<small> / 2610 kcal</small></span><div class="bar"><i style="width:55.6%;background:var(--ac)"></i></div></div>
+      <div class="m"><span class="lbl">Agua</span><span class="val">1,25<small> / 3 L</small></span><div class="bar"><i style="width:41.7%;background:#8EC3D8"></i></div></div>
+      <div class="m"><span class="lbl">Estudio</span><span class="val">45<small> min</small></span><span class="sub">Meta 60 min</span></div>
+    </div>
+    <div class="macros">
+      <div class="mhead"><span class="lbl">Macros</span><span class="sub">112 g · 160 g · 48 g</span></div>
+      <div class="stack"><i style="flex:112;background:#A8B0D4"></i><i style="flex:160;background:#A9CAD9"></i><i style="flex:48;background:#C9BEA6"></i><i style="flex:120;background:var(--s2)"></i></div>
+      <div class="leg"><span><b style="background:#A8B0D4"></b>Proteína</span><span><b style="background:#A9CAD9"></b>Carbos</span><span><b style="background:#C9BEA6"></b>Grasa</span></div>
+    </div>
+  </div>
+  <button class="cta">Empezar entreno</button>
+</div>
+  </div>
+</section>
+<section class="pal" id="paleta-4">
+  <header><span class="num">04</span><div><h1>Monocromo + champán</h1><p>Todo en grises neutros; el champán aparece solo en la acción principal y en lo cumplido. Los macros se distinguen por luminosidad, no por tono.</p></div></header>
+  <div class="cols">
+    <div class="sws">
+      <div class="sw"><span class="chip" style="background:#000000"></span><div><b>Fondo</b><code>#000000</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#111111"></span><div><b>Superficie 1</b><code>#111111</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#1B1B1B"></span><div><b>Superficie 2</b><code>#1B1B1B</code><small>superficie</small></div></div><div class="sw"><span class="chip" style="background:#2C2C2C"></span><div><b>Borde</b><code>#2C2C2C</code><small>#000 <i class="bajo">1,50</i> · sup. <i class="bajo">1,35</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#EDEDED"></span><div><b>Texto 1</b><code>#EDEDED</code><small>#000 <i class="ok">17,94</i> · sup. <i class="ok">16,13</i></small></div></div><div class="sw"><span class="chip" style="background:#A6A6A6"></span><div><b>Texto 2</b><code>#A6A6A6</code><small>#000 <i class="ok">8,63</i> · sup. <i class="ok">7,76</i></small></div></div><div class="sw"><span class="chip" style="background:#858585"></span><div><b>Texto 3</b><code>#858585</code><small>#000 <i class="ok">5,69</i> · sup. <i class="ok">5,12</i></small></div></div>
+      <div class="sw"><span class="chip" style="background:#D6C196"></span><div><b>Acento</b><code>#D6C196</code><small>#000 <i class="ok">11,93</i> · sup. <i class="ok">10,73</i></small></div></div><div class="sw"><span class="chip" style="background:#E0E0E0"></span><div><b>Proteína</b><code>#E0E0E0</code><small>#000 <i class="ok">15,91</i> · sup. <i class="ok">14,30</i></small></div></div><div class="sw"><span class="chip" style="background:#A3A3A3"></span><div><b>Carbos</b><code>#A3A3A3</code><small>#000 <i class="ok">8,33</i> · sup. <i class="ok">7,49</i></small></div></div><div class="sw"><span class="chip" style="background:#6E6E6E"></span><div><b>Grasa</b><code>#6E6E6E</code><small>#000 <i class="ok">4,12</i> · sup. <i class="ok">3,70</i></small></div></div><div class="sw"><span class="chip" style="background:#BFBFBF"></span><div><b>Agua</b><code>#BFBFBF</code><small>#000 <i class="ok">11,42</i> · sup. <i class="ok">10,27</i></small></div></div><div class="sw"><span class="chip" style="background:#D6C196"></span><div><b>Meta cumplida</b><code>#D6C196</code><small>#000 <i class="ok">11,93</i> · sup. <i class="ok">10,73</i></small></div></div>
+      <p class="nota">Ratios WCAG. Texto: mínimo 4,5. Gráficos (barras, acentos, meta): mínimo 3. El borde es decorativo y no necesita 3:1. Botón: texto #17130B sobre acento = 10,51:1.</p>
+    </div>
+    <div class="phone" style="--s1:#111111;--s2:#1B1B1B;--b:#2C2C2C;--t1:#EDEDED;--t2:#A6A6A6;--t3:#858585;--ac:#D6C196;--on:#17130B;--meta:#D6C196">
+  <div class="top"><span class="saludo">Viernes 28 de noviembre</span><h2>Hoy</h2></div>
+  <div class="card">
+    <div class="grid">
+      <div class="m"><span class="lbl">Entreno</span><span class="val">Pierna</span><span class="sub ok"><span class="dot"></span>Completado</span></div>
+      <div class="m"><span class="lbl">Calorías</span><span class="val">1450<small> / 2610 kcal</small></span><div class="bar"><i style="width:55.6%;background:var(--ac)"></i></div></div>
+      <div class="m"><span class="lbl">Agua</span><span class="val">1,25<small> / 3 L</small></span><div class="bar"><i style="width:41.7%;background:#BFBFBF"></i></div></div>
+      <div class="m"><span class="lbl">Estudio</span><span class="val">45<small> min</small></span><span class="sub">Meta 60 min</span></div>
+    </div>
+    <div class="macros">
+      <div class="mhead"><span class="lbl">Macros</span><span class="sub">112 g · 160 g · 48 g</span></div>
+      <div class="stack"><i style="flex:112;background:#E0E0E0"></i><i style="flex:160;background:#A3A3A3"></i><i style="flex:48;background:#6E6E6E"></i><i style="flex:120;background:var(--s2)"></i></div>
+      <div class="leg"><span><b style="background:#E0E0E0"></b>Proteína</span><span><b style="background:#A3A3A3"></b>Carbos</span><span><b style="background:#6E6E6E"></b>Grasa</span></div>
+    </div>
+  </div>
+  <button class="cta">Empezar entreno</button>
+</div>
+  </div>
+</section>
+<script>const m=location.hash.match(/p(\d)/);if(m){document.body.classList.add('solo');document.getElementById('paleta-'+m[1]).classList.add('on')}</script>
+</body></html>

@@ -20,7 +20,7 @@ export const estilosParte1 = {
   // ESCENA 0: HERO DE BIENVENIDA
   // ==========================================================================
   heroScrollContent: {
-    paddingHorizontal: 22,
+    paddingHorizontal: TOKENS.spacing.lg,
   },
 
   heroEmblemWrapper: {
@@ -29,7 +29,7 @@ export const estilosParte1 = {
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 14,
+    marginTop: TOKENS.spacing.md,
     marginBottom: 20,
   },
 
@@ -40,7 +40,7 @@ export const estilosParte1 = {
     borderRadius: 9999,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,
-    backgroundColor: 'rgba(255,255,255,0.02)',
+    backgroundColor: 'transparent', // Spec 044: antes rgba(255,255,255,0.02), prácticamente invisible
   },
 
   heroRingMiddle: {
@@ -66,13 +66,13 @@ export const estilosParte1 = {
 
   badgeWrapCenter: {
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: TOKENS.spacing.md,
   },
 
   whitePillBadge: {
     backgroundColor: TOKENS.colors.badgeBg,
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingVertical: TOKENS.spacing.xs,
     borderRadius: TOKENS.radii.pill,
   },
 
@@ -85,7 +85,7 @@ export const estilosParte1 = {
 
   heroTitleBlock: {
     alignItems: 'center',
-    marginBottom: 26,
+    marginBottom: 28,
   },
 
   heroMainTitle: {
@@ -94,7 +94,7 @@ export const estilosParte1 = {
     fontWeight: '800',
     letterSpacing: -0.6,
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: TOKENS.spacing.ms,
   },
 
   heroMainSubtitle: {
@@ -102,7 +102,7 @@ export const estilosParte1 = {
     fontSize: 14,
     lineHeight: 21,
     textAlign: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
   },
 
   heroPilaresList: {
@@ -117,7 +117,7 @@ export const estilosParte1 = {
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
     padding: 16,
-    gap: 14,
+    gap: TOKENS.spacing.md,
   },
 
   heroPilarIconBox: {
@@ -139,7 +139,7 @@ export const estilosParte1 = {
     color: TOKENS.colors.textPrimary,
     fontSize: 15,
     fontWeight: '700',
-    marginBottom: 3,
+    marginBottom: TOKENS.spacing.xs,
   },
 
   heroPilarSub: {
@@ -153,7 +153,7 @@ export const estilosParte1 = {
   // ==========================================================================
   wizardHeader: {
     paddingHorizontal: 20,
-    paddingBottom: 14,
+    paddingBottom: TOKENS.spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderSubtle,
     backgroundColor: TOKENS.colors.canvas,
@@ -163,7 +163,7 @@ export const estilosParte1 = {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: TOKENS.spacing.md,
   },
 
   headerIconBtn: {
@@ -180,6 +180,20 @@ export const estilosParte1 = {
   headerIconSpacer: {
     width: 44,
     height: 44,
+  },
+
+  // Spec 050: enlace «Saltar» a la derecha de la cabecera (solo en el alta)
+  headerSkipBtn: {
+    minWidth: 44,
+    height: 44,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+
+  headerSkipText: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 
   wizardStepCounterBox: {
@@ -218,16 +232,16 @@ export const estilosParte1 = {
   // ==========================================================================
   wizardScrollContent: {
     paddingHorizontal: 20,
-    paddingTop: 18,
+    paddingTop: 20,
     paddingBottom: 32,
   },
 
   stepBlocksContainer: {
-    gap: 18,
+    gap: 20,
   },
 
   stepBlock: {
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   stepKicker: {
@@ -279,8 +293,8 @@ export const estilosParte1 = {
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
-    gap: 10,
+    padding: TOKENS.spacing.md,
+    gap: TOKENS.spacing.ms,
   },
 
   inputHeaderRow: {
@@ -303,9 +317,9 @@ export const estilosParte1 = {
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: TOKENS.spacing.md,
     minHeight: 50,
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   textInputWrapperFocused: {
@@ -317,7 +331,7 @@ export const estilosParte1 = {
     color: TOKENS.colors.textPrimary,
     fontSize: 16,
     fontWeight: '600',
-    paddingVertical: 10,
+    paddingVertical: TOKENS.spacing.ms,
   },
 
   clearInputBtn: {
@@ -338,7 +352,7 @@ export const estilosParte1 = {
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 15,
+    padding: TOKENS.spacing.md,
     minHeight: 108,
     justifyContent: 'space-between',
   },
@@ -352,7 +366,7 @@ export const estilosParte1 = {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: TOKENS.spacing.ms,
   },
 
   sexCardIconCircle: {
@@ -389,7 +403,7 @@ export const estilosParte1 = {
   },
 
   sexCardMetaActive: {
-    color: '#2C2C2C',
+    color: TOKENS.colors.textInverse,
     fontWeight: '600',
   },
 
@@ -401,7 +415,7 @@ export const estilosParte1 = {
     borderColor: TOKENS.colors.borderStrong,
     borderRadius: 12,
     padding: 12,
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   bioCalibrationTextCol: {
@@ -424,7 +438,7 @@ export const estilosParte1 = {
 
   dateSpinnersGrid: {
     flexDirection: 'row',
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   dateSpinnerColumn: {
@@ -433,8 +447,10 @@ export const estilosParte1 = {
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 10,
-    alignItems: 'center',
+    padding: TOKENS.spacing.ms,
+    // Spec 054: 'stretch' para que el Pressable de BotonInteractivo ocupe la columna;
+    // con 'center' se encogía al ancho del icono (~20 dp) y el 100 % del botón no servía.
+    alignItems: 'stretch',
     gap: 8,
   },
 
@@ -443,5 +459,6 @@ export const estilosParte1 = {
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.1,
+    textAlign: 'center',
   },
 };

@@ -50,7 +50,6 @@ export function useSafeInsets() {
     left,
     right,
     headerPaddingTop: top + 10,
-    bottomBarClearance: bottom + 70,
     raw: rawInsets,
   };
 }

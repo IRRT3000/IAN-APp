@@ -3,6 +3,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { PALETA_NIVELES_VASO } from '../../utils/waterGlassEngine';
 import { etiquetaCeldaHeatmap } from '../../utils/etiquetasFecha';
+import { TOKENS } from '../../theme/tokens';
 
 /**
  * Celda individual de día en el mapa de calor anual.
@@ -50,9 +51,9 @@ function HeatmapDayCell({
   };
 
   const colorTextoDia = isFuture
-    ? '#444444'
+    ? TOKENS.colors.textMuted
     : isToday
-    ? (nivelSeguro >= 3 ? '#0A0A0A' : '#FFFFFF')
+    ? (nivelSeguro >= 3 ? TOKENS.colors.textInverse : TOKENS.colors.textPrimary)
     : estiloNivel.texto;
 
   return (
@@ -72,7 +73,7 @@ function HeatmapDayCell({
         estiloDimension,
         {
           backgroundColor: estiloNivel.fondo,
-          borderColor: isToday ? '#FFFFFF' : estiloNivel.borde,
+          borderColor: isToday ? TOKENS.colors.borderFocus : estiloNivel.borde,
           borderWidth: isToday ? (tamanoGrande ? 2 : 1.5) : 1,
         },
         isFuture && styles.celdaFutura,
@@ -145,8 +146,8 @@ const styles = StyleSheet.create({
   },
   celdaFutura: {
     opacity: 0.25,
-    backgroundColor: '#121212',
-    borderColor: '#1C1C1E',
+    backgroundColor: TOKENS.colors.surface,
+    borderColor: TOKENS.colors.borderSubtle,
   },
   textoDia: {
     fontSize: 11,
@@ -159,9 +160,9 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: TOKENS.colors.accentWhite,
     borderWidth: 0.5,
-    borderColor: '#0A0A0A',
+    borderColor: TOKENS.colors.canvas,
   },
   puntoFotoGrande: {
     position: 'absolute',
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     width: 3,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#8E8E93',
+    backgroundColor: TOKENS.colors.textSecondary,
   },
   puntoDescansoGrande: {
     position: 'absolute',
