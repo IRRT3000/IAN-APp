@@ -79,7 +79,7 @@ describe('useAccionesOnboarding: validación por paso', () => {
   const montar = async (deps) => (await renderHook(() => useAccionesOnboarding(conDefectos(deps)))).result;
 
   test.each([
-    ['sexo inválido', { escena: 1, sexo: 'Otro', edadCalculada: 30 }, false, 'Selecciona tu sexo biológico'],
+    ['sexo inválido', { escena: 1, sexo: 'Otro', edadCalculada: 30 }, false, 'Elige tu sexo'],
     ['edad menor de 10', { escena: 1, sexo: 'Hombre', edadCalculada: 5 }, false, 'Verifica tu fecha de nacimiento'],
     ['identidad válida', { escena: 1, sexo: 'Mujer', edadCalculada: 30 }, true, ''],
     ['inicio en el futuro', { escena: 3, fechaInicioEntrenoEfectiva: '2027-01-01' }, false, 'no puede ser posterior'],
