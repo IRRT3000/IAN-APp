@@ -100,7 +100,8 @@ describe('CA-6: modo metas', () => {
       actualizarPesoActual: false,
     });
     expect(payload.pesoKgBase).toBeUndefined();
-    expect(guardarAgua).toHaveBeenCalledWith(3000);
+    // Spec 073: sin tocar el agua se guarda como automática.
+    expect(guardarAgua).toHaveBeenCalledWith(null);
     expect(guardarMeta).toHaveBeenCalledWith({ modo: 'auto' });
     expect(onMetasGuardadas).toHaveBeenCalledTimes(1);
     expect(onCompletado).toHaveBeenCalledTimes(1);

@@ -1,5 +1,6 @@
 /**
- * Tarjeta «Agua» de Nutrición (Spec 063, CA-3).
+ * Tarjeta «Agua» de Nutrición (Spec 063, CA-3). Spec 073: la meta llega por props (la carga NutricionView)
+ * y la tarjeta ya no tiene selector propio; aquí se fija en 2 L con `metaGuardada`.
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
@@ -7,7 +8,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import TarjetaAgua, { formatearCantidadAgua, textoAgua } from '../src/components/nutricion/TarjetaAgua';
 import * as storage from '../src/services/storage';
-import { CLAVE_PREFERENCIAS } from '../src/services/sonidos';
 import { cargarMetaAgua } from '../src/services/preferenciaMetaAgua';
 import { vibrarExito } from '../src/services/haptics';
 import { anunciar } from '../src/utils/accesibilidad';
@@ -76,7 +76,7 @@ describe('formato', () => {
 
 describe('CA-3: tarjeta de agua', () => {
   it('con 0, «− 250 ml» está desactivado y «+ 250 ml» no', async () => {
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('0 ml de 2 L');
     expect(boton(MENOS)).toBeDisabled();
     expect(boton(MAS)).not.toBeDisabled();
@@ -85,7 +85,7 @@ describe('CA-3: tarjeta de agua', () => {
   });
 
   it('al tocar «+ 250 ml» se ve «250 ml de 2 L», se anuncia y se guarda', async () => {
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('0 ml de 2 L');
     await fireEvent.press(boton(MAS));
     expect(await esperarCifra('250 ml de 2 L')).toBeTruthy();
@@ -98,7 +98,7 @@ describe('CA-3: tarjeta de agua', () => {
 
   it('dos vasos y quitar uno; con 1,25 L la cifra va en litros', async () => {
     await sembrar({ [HOY]: 1000 });
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('1 L de 2 L');
     await fireEvent.press(boton(MAS));
     await esperarCifra('1,25 L de 2 L');
@@ -111,15 +111,15 @@ describe('CA-3: tarjeta de agua', () => {
 
   it('un día pasado muestra su propia cantidad', async () => {
     await sembrar({ [HOY]: 500, [AYER]: 1750 });
-    const vista = await render(<TarjetaAgua fecha={AYER} />);
+    const vista = await render(<TarjetaAgua fecha={AYER} metaGuardada={2000} />);
     await esperarCifra('1,75 L de 2 L');
-    await vista.rerender(<TarjetaAgua fecha={HOY} />);
+    await vista.rerender(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('500 ml de 2 L');
   });
 
   it('al llegar a 2000 ml el háptico de éxito suena una sola vez por día', async () => {
     await sembrar({ [HOY]: 1750 });
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('1,75 L de 2 L');
     await fireEvent.press(boton(MAS));
     await esperarCifra('2 L de 2 L');
@@ -136,7 +136,7 @@ describe('CA-3: tarjeta de agua', () => {
 
   it('abrir un día que ya está en la meta no hace sonar el háptico', async () => {
     await sembrar({ [HOY]: 2000 });
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('2 L de 2 L');
     await fireEvent.press(boton(MAS));
     await esperarCifra('2,25 L de 2 L');
@@ -145,7 +145,7 @@ describe('CA-3: tarjeta de agua', () => {
 
   it('con 10000 ml «+ 250 ml» queda desactivado', async () => {
     await sembrar({ [HOY]: 10000 });
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('10 L de 2 L');
     expect(boton(MAS)).toBeDisabled();
     expect(boton(MENOS)).not.toBeDisabled();
@@ -154,7 +154,7 @@ describe('CA-3: tarjeta de agua', () => {
   it('si falla el guardado aparece una alerta y la cifra no cambia', async () => {
     storage.sumarAgua.mockRejectedValueOnce(new Error('disco lleno'));
     await sembrar({ [HOY]: 500 });
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('500 ml de 2 L');
     await fireEvent.press(boton(MAS));
     expect(mostrarAlerta).toHaveBeenCalledWith('No se pudo guardar el agua', 'Inténtalo de nuevo en un momento.');
@@ -171,7 +171,7 @@ describe('CA-3: tarjeta de agua', () => {
           resolver = r;
         })
     );
-    await render(<TarjetaAgua fecha={HOY} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('0 ml de 2 L');
     await fireEvent.press(boton(MAS));
     expect(boton(MAS)).toBeDisabled();
@@ -191,10 +191,10 @@ describe('CA-3: tarjeta de agua', () => {
           resolver = r;
         })
     );
-    const vista = await render(<TarjetaAgua fecha={HOY} />);
+    const vista = await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} />);
     await esperarCifra('0 ml de 2 L');
     await fireEvent.press(boton(MAS));
-    await vista.rerender(<TarjetaAgua fecha={AYER} />);
+    await vista.rerender(<TarjetaAgua fecha={AYER} metaGuardada={2000} />);
     await esperarCifra('750 ml de 2 L');
     await act(async () => resolver({ [HOY]: 1900, [AYER]: 750 }));
     expect(screen.getByText('750 ml de 2 L')).toBeTruthy();
@@ -205,84 +205,36 @@ describe('CA-3: tarjeta de agua', () => {
   });
 });
 
-describe('CA-2: meta de agua configurable (Spec 066)', () => {
-  const CAMBIAR = 'Cambiar meta de agua';
-  const leerPreferenciasGuardadas = async () =>
-    JSON.parse((await AsyncStorage.getItem(CLAVE_PREFERENCIAS)) ?? '{}');
-
-  it('«Cambiar meta» abre el selector con los 5 chips y marca la meta actual', async () => {
-    await render(<TarjetaAgua fecha={HOY} />);
-    await esperarCifra('0 ml de 2 L');
-    expect(boton(CAMBIAR)).toBeCollapsed();
-    expect(screen.queryByLabelText('Meta diaria de agua')).toBeNull();
-    await fireEvent.press(boton(CAMBIAR));
-    expect(boton(CAMBIAR)).toBeExpanded();
-    expect(screen.getByLabelText('Meta diaria de agua')).toBeTruthy();
-    const radios = screen.getAllByRole('radio');
-    expect(radios.map((r) => r.props.accessibilityLabel)).toEqual(['1,5 L', '2 L', '2,5 L', '3 L', '3,5 L']);
-    expect(screen.getByRole('radio', { name: '2 L' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: '3 L' })).not.toBeChecked();
+describe('Spec 073: meta por props, automática según el perfil', () => {
+  it('sin meta propia, la meta sale del perfil (80 kg, 4 días → 3 L)', async () => {
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={null} perfil={{ pesoKgActual: 80, diasEntrenoSemana: 4 }} />);
+    await esperarCifra('0 ml de 3 L');
+    expect(screen.queryByLabelText('Cambiar meta de agua')).toBeNull();
   });
 
-  it('elegir «3 L» muestra «… de 3 L», guarda 3000, cierra y anuncia', async () => {
-    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ sonidos: false }));
-    await sembrar({ [HOY]: 500 });
-    await render(<TarjetaAgua fecha={HOY} />);
-    await esperarCifra('500 ml de 2 L');
-    await fireEvent.press(boton(CAMBIAR));
-    await fireEvent.press(screen.getByRole('radio', { name: '3 L' }));
-    expect(await esperarCifra('500 ml de 3 L')).toBeTruthy();
-    expect(await leerPreferenciasGuardadas()).toEqual({ sonidos: false, metaAguaMl: 3000 });
-    expect(anunciar).toHaveBeenCalledWith('Meta de agua: 3 L');
-    expect(screen.queryByLabelText('Meta diaria de agua')).toBeNull();
-    expect(screen.getByRole('progressbar', { name: 'Agua: 500 ml de 3 L' })).toBeTruthy();
-  });
-
-  it('con 2500 ml y meta de 3 L, «+» no vibra; al llegar a 3000 vibra una vez', async () => {
-    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ metaAguaMl: 3000 }));
-    await sembrar({ [HOY]: 2000 });
-    await render(<TarjetaAgua fecha={HOY} />);
-    await esperarCifra('2 L de 3 L');
-    await fireEvent.press(boton(MAS));
-    await esperarCifra('2,25 L de 3 L');
-    await fireEvent.press(boton(MAS));
+  it('con meta de 3 L, «+» no vibra en 2500 y vibra una vez al llegar a 3000', async () => {
+    await sembrar({ [HOY]: 2500 });
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={3000} />);
     await esperarCifra('2,5 L de 3 L');
-    expect(vibrarExito).not.toHaveBeenCalled();
     await fireEvent.press(boton(MAS));
     await esperarCifra('2,75 L de 3 L');
     expect(vibrarExito).not.toHaveBeenCalled();
     await fireEvent.press(boton(MAS));
     await esperarCifra('3 L de 3 L');
     expect(vibrarExito).toHaveBeenCalledTimes(1);
-    expect(anunciar).toHaveBeenLastCalledWith('Agua: 3 L de 3 L');
   });
 
-  it('si falla el guardado de la meta aparece una alerta y la meta anterior se queda', async () => {
-    await render(<TarjetaAgua fecha={HOY} />);
-    await esperarCifra('0 ml de 2 L');
-    AsyncStorage.setItem.mockImplementationOnce(() => Promise.reject(new Error('disco lleno')));
-    await fireEvent.press(boton(CAMBIAR));
-    await fireEvent.press(screen.getByRole('radio', { name: '3,5 L' }));
-    expect(mostrarAlerta).toHaveBeenCalledWith('No se pudo guardar la meta de agua', 'Inténtalo de nuevo en un momento.');
-    expect(screen.getByText('0 ml de 2 L')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: '2 L' })).toBeChecked();
+  it('mientras la meta no está cargada, los botones están desactivados', async () => {
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={null} metaCargada={false} />);
+    await act(async () => {});
+    expect(boton(MAS)).toBeDisabled();
   });
 
-  it('una carga tardía de la meta no pisa la que la persona acaba de elegir', async () => {
-    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ metaAguaMl: 1500 }));
-    let soltarCarga;
-    cargarMetaAgua.mockImplementationOnce(
-      () =>
-        new Promise((r) => {
-          soltarCarga = () => r(1500);
-        })
-    );
-    await render(<TarjetaAgua fecha={HOY} />);
+  it('incrustada no pinta su propia tarjeta y sigue sumando', async () => {
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={2000} incrustada />);
     await esperarCifra('0 ml de 2 L');
-    await fireEvent.press(boton(CAMBIAR));
-    await fireEvent.press(screen.getByRole('radio', { name: '3 L' }));
-    await esperarCifra('0 ml de 3 L');
-    await act(async () => soltarCarga());
-    expect(screen.getByText('0 ml de 3 L')).toBeTruthy();
+    await fireEvent.press(boton(MAS));
+    await esperarCifra('250 ml de 2 L');
+    expect((await leer())[HOY]).toBe(250);
   });
 });

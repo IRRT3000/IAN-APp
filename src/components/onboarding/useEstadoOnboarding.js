@@ -4,6 +4,7 @@
  */
 import { EASE_OUT_STRONG, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PRIMER_PASO, PRIMER_PASO_METAS, SPRING_ELASTIC, SPRING_SCENE, SPRING_SNAPPY, ULTIMO_PASO, obtenerMaxDiasMes } from './base';
 import { cargarMetaSemanal } from '../../services/preferenciaMetaSemanal';
+import { cargarMetaAgua } from '../../services/preferenciaMetaAgua';
 import { DIAS_ENTRENO_POR_DEFECTO, NIVEL_ACTIVIDAD_POR_DEFECTO } from '../../utils/metaNutricional';
 import { anunciar } from '../../utils/accesibilidad';
 import { Keyboard } from 'react-native';
@@ -254,6 +255,14 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
         if (!cancelado && meta?.modo === 'manual') setMetaPropiaPrevia(meta);
       })
       .catch(() => {});
+    // Spec 073: al recalcular no se pierde una meta propia de agua.
+    if (modo === 'metas') {
+      cargarMetaAgua()
+        .then((ml) => {
+          if (!cancelado && ml !== null) setAguaElegidaMl(ml);
+        })
+        .catch(() => {});
+    }
     if (!Number.isInteger(base.diasEntrenoSemana)) {
       cargarMetaSemanal()
         .then((dias) => {

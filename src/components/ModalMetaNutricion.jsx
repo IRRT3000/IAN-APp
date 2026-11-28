@@ -12,6 +12,12 @@ import { LIMITES_META_NUTRICION } from '../services/storage';
 import { anunciarError } from '../utils/accesibilidad';
 import { reescalarMacros } from '../utils/metaNutricional';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
+import { Chip } from './base';
+import { METAS_AGUA_ML } from '../utils/metaAgua';
+
+/** «2,5 L» para las opciones del agua (Spec 073). */
+const litros = (ml) => `${String(ml / 1000).replace('.', ',')} L`;
+const litrosLeidos = (ml) => `${String(ml / 1000).replace('.', ',')} litros`;
 
 const CAMPOS = [
   { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Meta de calorías en kilocalorías' },
@@ -43,6 +49,10 @@ export default function ModalMetaNutricion({
   onCerrar,
   onGuardar,
   onRecalcular,
+  // Spec 073: el agua es parte de la meta diaria. null = automática.
+  metaAguaGuardada = null,
+  metaAguaAutomatica = 2000,
+  metaAguaCargada = true,
 }) {
   const insets = useSafeInsets();
   const [valores, setValores] = useState({
@@ -52,6 +62,28 @@ export default function ModalMetaNutricion({
     grasas: String(metaActiva?.grasas ?? ''),
   });
   const [error, setError] = useState('');
+  const [aguaElegida, setAguaElegida] = useState(metaAguaGuardada);
+  // Si el editor se abrió antes de que llegara la meta de agua, se toma al llegar (si no se tocó).
+  const [aguaTocada, setAguaTocada] = useState(false);
+  const [cargaPrevia, setCargaPrevia] = useState(metaAguaCargada);
+  if (metaAguaCargada && !cargaPrevia) {
+    setCargaPrevia(true);
+    if (!aguaTocada) setAguaElegida(metaAguaGuardada);
+  }
+  const elegirAgua = (ml) => {
+    setAguaTocada(true);
+    setAguaElegida(ml);
+  };
+  // Valores con los que se abrió: si no se tocan, las calorías se quedan como estaban (automáticas o propias).
+  const inicialesRef = useRef(null);
+  if (inicialesRef.current === null) {
+    inicialesRef.current = {
+      calorias: String(metaActiva?.calorias ?? ''),
+      proteinas: String(metaActiva?.proteinas ?? ''),
+      carbohidratos: String(metaActiva?.carbohidratos ?? ''),
+      grasas: String(metaActiva?.grasas ?? ''),
+    };
+  }
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
   // Reparto del que parte el reescalado al cambiar las kcal (Spec 029, CA-4).
@@ -105,6 +137,15 @@ export default function ModalMetaNutricion({
   };
 
   const guardarPropia = () => {
+    const tocada = ['calorias', 'proteinas', 'carbohidratos', 'grasas'].some(
+      (k) => String(valores[k]) !== inicialesRef.current[k]
+    );
+    // Spec 073: cambiar solo el agua no convierte en propia una meta automática.
+    if (!tocada) {
+      setError('');
+      ejecutar({ meta: null, aguaMl: aguaElegida });
+      return;
+    }
     const mensaje = validarMetaEditada(valores);
     if (mensaje) {
       setError(mensaje);
@@ -113,11 +154,14 @@ export default function ModalMetaNutricion({
     }
     setError('');
     ejecutar({
-      modo: 'manual',
-      calorias: Math.round(aNumero(valores.calorias)),
-      proteinas: Math.round(aNumero(valores.proteinas)),
-      carbohidratos: Math.round(aNumero(valores.carbohidratos)),
-      grasas: Math.round(aNumero(valores.grasas)),
+      meta: {
+        modo: 'manual',
+        calorias: Math.round(aNumero(valores.calorias)),
+        proteinas: Math.round(aNumero(valores.proteinas)),
+        carbohidratos: Math.round(aNumero(valores.carbohidratos)),
+        grasas: Math.round(aNumero(valores.grasas)),
+      },
+      aguaMl: aguaElegida,
     });
   };
 
@@ -164,7 +208,7 @@ export default function ModalMetaNutricion({
                 accessibilityLabel="Usar meta automática"
                 aria-disabled={guardando || undefined}
                 style={styles.enlace}
-                onPress={() => ejecutar({ modo: 'auto' })}
+                onPress={() => ejecutar({ meta: { modo: 'auto' }, aguaMl: null })}
                 disabled={guardando}
               >
                 <Text style={styles.textoEnlace}>Usar meta automática</Text>
@@ -199,6 +243,24 @@ export default function ModalMetaNutricion({
                 ))}
               </View>
 
+              <Text style={styles.etiquetaCampo}>AGUA</Text>
+              <View style={styles.filaAgua} accessibilityRole="radiogroup" accessibilityLabel="Meta de agua">
+                <Chip
+                  etiqueta={`Automática (${litros(metaAguaAutomatica)})`}
+                  etiquetaAccesible={`Agua: automática, ${litrosLeidos(metaAguaAutomatica)}`}
+                  seleccionado={aguaElegida === null}
+                  onPress={() => elegirAgua(null)}
+                />
+                {METAS_AGUA_ML.map((ml) => (
+                  <Chip
+                    key={ml}
+                    etiqueta={litros(ml)}
+                    etiquetaAccesible={`Agua: ${litrosLeidos(ml)}`}
+                    seleccionado={aguaElegida === ml}
+                    onPress={() => elegirAgua(ml)}
+                  />
+                ))}
+              </View>
               {error ? (
                 <View style={styles.bloqueError}>
                   <Text style={styles.textoError}>{error}</Text>
@@ -217,14 +279,14 @@ export default function ModalMetaNutricion({
               </TouchableOpacity>
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel="Guardar meta propia"
-                aria-disabled={guardando || undefined}
+                accessibilityLabel="Guardar meta"
+                aria-disabled={guardando || !metaAguaCargada || undefined}
                 aria-busy={guardando || undefined}
-                style={[styles.botonPrimario, guardando && styles.botonDeshabilitado]}
+                style={[styles.botonPrimario, (guardando || !metaAguaCargada) && styles.botonDeshabilitado]}
                 onPress={guardarPropia}
-                disabled={guardando}
+                disabled={guardando || !metaAguaCargada}
               >
-                <Text style={[styles.textoBotonPrimario, guardando && styles.textoDeshabilitado]}>Guardar meta</Text>
+                <Text style={[styles.textoBotonPrimario, (guardando || !metaAguaCargada) && styles.textoDeshabilitado]}>Guardar meta</Text>
               </TouchableOpacity>
             </View>
           </View>

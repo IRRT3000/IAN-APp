@@ -133,7 +133,7 @@ describe('NutricionView sin IA', () => {
     await render(<NutricionView perfilUsuario={PERFIL} />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Editar meta diaria' }));
     await fireEvent.changeText(await screen.findByLabelText('Meta de calorías en kilocalorías'), '100');
-    await fireEvent.press(screen.getByRole('button', { name: 'Guardar meta propia' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar meta' }));
     expect(await screen.findByText('Las calorías deben estar entre 800 y 8000.')).toBeTruthy();
     expect(JSON.parse(await AsyncStorage.getItem(STORAGE_KEY_META_NUTRICION)).calorias).toBe(2000);
   });

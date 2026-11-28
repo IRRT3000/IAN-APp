@@ -167,7 +167,8 @@ export function useAccionesMetas({
     }
     // Si luego fallan el agua o la meta, App ya tiene el perfil nuevo.
     onPerfilGuardado?.(perfil);
-    await guardarMetaAgua(resumen.agua);
+    // Spec 073: sin tocar el agua se guarda como automática (null) y sigue al perfil.
+    await guardarMetaAgua(aguaElegidaMl);
     await guardarMetaNutricion(
       resumen.ajustada
         ? {

@@ -40,6 +40,7 @@ import HojaAnadirReciente from './nutricion/HojaAnadirReciente';
 import { momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
+import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, persistirFoto } from '../services/fotosStorage';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -54,6 +55,7 @@ import {
   obtenerFechaLocal,
 } from '../services/storage';
 import {
+  calcularMetaAgua,
   calcularMetaNutricional,
   calcularProgreso,
   resolverMetaActiva,
@@ -210,6 +212,19 @@ export default function NutricionView({
       activo = false;
     };
   }, [versionMetas]);
+
+  // Spec 073: meta propia de agua (null = automática), releída al guardar o tras «Recalcular».
+  const [versionAgua, setVersionAgua] = useState(0);
+  const [metaAgua, setMetaAgua] = useState({ guardada: null, cargada: false });
+  useEffect(() => {
+    let activo = true;
+    cargarMetaAgua().then((guardada) => {
+      if (activo) setMetaAgua({ guardada, cargada: true });
+    });
+    return () => {
+      activo = false;
+    };
+  }, [versionMetas, versionAgua]);
 
   // Spec 069: el editor se cierra antes de abrir el asistente (dos Modal a la vez no se presentan bien).
   const timerRecalculoRef = useRef(null);
@@ -600,11 +615,19 @@ export default function NutricionView({
     }
   };
 
-  const handleGuardarMeta = async (meta) => {
+  /**
+   * Spec 073: el editor guarda el agua y, si se tocaron, las calorías. Primero el agua y después las calorías;
+   * si falla la segunda, el editor sigue abierto y el reintento repite las dos (es idempotente).
+   */
+  const handleGuardarMeta = async ({ meta, aguaMl }) => {
     try {
-      const guardada = await guardarMetaNutricion(meta);
-      setMetaGuardada(guardada);
-      anunciar(guardada.modo === 'auto' ? 'Meta automática activada' : 'Meta guardada');
+      await guardarMetaAgua(aguaMl);
+      setVersionAgua((v) => v + 1);
+      if (meta) {
+        const guardada = await guardarMetaNutricion(meta);
+        setMetaGuardada(guardada);
+      }
+      anunciar(meta?.modo === 'auto' ? 'Meta automática activada' : 'Meta guardada');
       vibrarExito();
       setModalMetaVisible(false);
     } catch (error) {
@@ -740,15 +763,22 @@ export default function NutricionView({
             </Text>
           ) : null}
 
+          {/* Spec 073: el agua es parte de la meta diaria (mismo bloque y mismo editor). */}
+          <TarjetaAgua
+            incrustada
+            fecha={fechaSeleccionada}
+            perfil={perfilUsuario}
+            metaGuardada={metaAgua.guardada}
+            metaCargada={metaAgua.cargada}
+          />
+
           <Text style={styles.textoOrientativo}>
-            {metaActiva.modo === 'manual' ? 'Meta propia.' : 'Meta automática según tu perfil.'} Estimación
+            {metaActiva.modo === 'manual' || metaAgua.guardada !== null
+              ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
+              : 'Meta automática según tu perfil.'}{' '}Estimación
             orientativa, no es consejo médico.
           </Text>
         </Tarjeta>
-      </EntradaSuave>
-
-      <EntradaSuave clave="nutricion-agua" indice={1} style={styles.bloque}>
-        <TarjetaAgua key={`agua-${versionMetas}`} fecha={fechaSeleccionada} />
       </EntradaSuave>
 
       <>
@@ -947,6 +977,9 @@ export default function NutricionView({
         visible={modalMetaVisible}
         metaActiva={metaActiva}
         metaAutomatica={metaAutomatica}
+        metaAguaGuardada={metaAgua.guardada}
+        metaAguaAutomatica={calcularMetaAgua(perfilUsuario)}
+        metaAguaCargada={metaAgua.cargada}
         onCerrar={() => setModalMetaVisible(false)}
         onGuardar={handleGuardarMeta}
         onRecalcular={recalcularDesdeEditor}

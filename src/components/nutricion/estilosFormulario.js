@@ -67,6 +67,8 @@ export const estilosFormulario = StyleSheet.create({
     fontSize: 14,
     marginBottom: TOKENS.spacing.md,
   },
+  // Spec 073
+  filaAgua: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   // Spec 071
   selectorMomento: { marginBottom: TOKENS.spacing.md },
   gridMacros: {

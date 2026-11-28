@@ -9,7 +9,7 @@ import {
   calcularEdadExacta,
 } from '../services/storage';
 
-import { metaAguaMasCercana } from './metaAgua';
+import { METAS_AGUA_ML, metaAguaMasCercana } from './metaAgua';
 
 /**
  * Fórmulas documentadas en specs/069-metas-automaticas/spec.md (§3).
@@ -181,6 +181,15 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
 export function calcularMetaNutricional(perfil, fechaReferencia = new Date()) {
   const { calorias, proteinas, carbohidratos, grasas, basal, gasto } = detalleMetaNutricional(perfil, fechaReferencia);
   return { calorias, proteinas, carbohidratos, grasas, basal, gasto };
+}
+
+/**
+ * Meta de agua que se usa (Spec 073): la propia si es válida; si no, la automática del perfil.
+ * @param {number|null} guardada - de cargarMetaAgua (null = automática)
+ * @param {Object|null} perfil
+ */
+export function resolverMetaAgua(guardada, perfil) {
+  return METAS_AGUA_ML.includes(guardada) ? guardada : calcularMetaAgua(perfil);
 }
 
 /**

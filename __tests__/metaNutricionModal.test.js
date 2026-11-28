@@ -78,7 +78,7 @@ describe('ModalMetaNutricion', () => {
   it('borra el error al editar cualquier campo', async () => {
     const c = await montar();
     await fireEvent.changeText(c.kcal(), '100');
-    await fireEvent.press(screen.getByLabelText('Guardar meta propia'));
+    await fireEvent.press(screen.getByLabelText('Guardar meta'));
     expect(screen.getByText(/Las calorías deben estar entre/)).toBeTruthy();
     await fireEvent.changeText(c.gras(), '70');
     expect(screen.queryByText(/Las calorías deben estar entre/)).toBeNull();
@@ -96,5 +96,59 @@ describe('Spec 069: «Recalcular con preguntas»', () => {
     );
     await fireEvent.press(screen.getByLabelText('Recalcular con preguntas'));
     expect(onRecalcular).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Spec 073: el agua en el mismo editor', () => {
+  const montarConAgua = async (props = {}) => {
+    const onGuardar = jest.fn();
+    await render(
+      <ModalMetaNutricion
+        visible
+        metaActiva={{ ...META, modo: 'auto' }}
+        metaAutomatica={META}
+        metaAguaGuardada={null}
+        metaAguaAutomatica={3000}
+        onCerrar={jest.fn()}
+        onGuardar={onGuardar}
+        {...props}
+      />
+    );
+    return onGuardar;
+  };
+
+  it('cambiar solo el agua no convierte la meta en propia', async () => {
+    const onGuardar = await montarConAgua();
+    expect(screen.getByRole('radio', { name: 'Agua: automática, 3 litros', checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Agua: 2,5 litros' }));
+    await fireEvent.press(screen.getByLabelText('Guardar meta'));
+    expect(onGuardar).toHaveBeenCalledWith({ meta: null, aguaMl: 2500 });
+  });
+
+  it('editar las calorías guarda una meta propia junto con el agua', async () => {
+    const onGuardar = await montarConAgua({ metaAguaGuardada: 3500 });
+    await fireEvent.changeText(screen.getByLabelText('Meta de calorías en kilocalorías'), '2500');
+    await fireEvent.press(screen.getByLabelText('Guardar meta'));
+    expect(onGuardar.mock.calls[0][0]).toMatchObject({ meta: { modo: 'manual', calorias: 2500 }, aguaMl: 3500 });
+  });
+
+  it('«Usar meta automática» pone en automático las calorías y el agua', async () => {
+    const onGuardar = await montarConAgua({ metaAguaGuardada: 2000 });
+    await fireEvent.press(screen.getByLabelText('Usar meta automática'));
+    expect(onGuardar).toHaveBeenCalledWith({ meta: { modo: 'auto' }, aguaMl: null });
+  });
+
+  it('sin la meta de agua cargada, «Guardar meta» está desactivado', async () => {
+    await montarConAgua({ metaAguaCargada: false });
+    expect(screen.getByLabelText('Guardar meta')).toBeDisabled();
+  });
+});
+
+describe('Spec 073: meta de agua que llega después de abrir el editor', () => {
+  it('se toma al llegar si no se tocó', async () => {
+    const props = { visible: true, metaActiva: META, metaAutomatica: META, metaAguaAutomatica: 3000, onCerrar: jest.fn(), onGuardar: jest.fn() };
+    const vista = await render(<ModalMetaNutricion {...props} metaAguaGuardada={null} metaAguaCargada={false} />);
+    await vista.rerender(<ModalMetaNutricion {...props} metaAguaGuardada={2500} metaAguaCargada />);
+    expect(screen.getByRole('radio', { name: 'Agua: 2,5 litros', checked: true })).toBeTruthy();
   });
 });

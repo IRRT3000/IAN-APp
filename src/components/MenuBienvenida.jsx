@@ -6,6 +6,8 @@ import { TOKENS } from '../theme/tokens';
 import TarjetaMotivacion from './TarjetaMotivacion';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricionActiva';
+import { useAguaHoy } from '../utils/useAguaHoy';
+import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import {
   BarraProgreso,
@@ -50,6 +52,8 @@ export default function MenuBienvenida({
   // Spec 034: racha de entrenos y semana frente a la meta.
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga: recargaDescansos });
   const meta = useMetaNutricionActiva(perfilUsuario);
+  // Spec 073: el agua de hoy y su meta (automática según el perfil o propia).
+  const agua = useAguaHoy(perfilUsuario, fechaHoy);
   // Mes y año de fechaHoy (YYYY-MM-DD local), no de new Date(): así coinciden con el resto de la pantalla.
   const [anioHoy, mesHoy] = String(fechaHoy || '').split('-').map(Number);
   const anioActual = Number.isInteger(anioHoy) ? anioHoy : new Date().getFullYear();
@@ -87,6 +91,18 @@ export default function MenuBienvenida({
       ) : null,
     },
     {
+      clave: 'agua',
+      etiqueta: 'Agua',
+      valor: formatearCantidadAgua(agua.ml),
+      unidad: agua.meta ? `/ ${formatearCantidadAgua(agua.meta)}` : undefined,
+      etiquetaAccesible: agua.meta
+        ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}`
+        : `Agua: ${formatearCantidadAgua(agua.ml)}`,
+      pie: agua.meta ? (
+        <BarraProgreso valor={agua.ml} meta={agua.meta} etiquetaAccesible="Agua frente a la meta" altura={4} style={styles.barra} />
+      ) : null,
+    },
+    {
       clave: 'estudio',
       etiqueta: 'Estudio',
       valor: String(minutos),
@@ -117,7 +133,7 @@ export default function MenuBienvenida({
       <EntradaSuave clave="inicio-hoy" indice={0} style={styles.bloque}>
         <Tarjeta>
           <EncabezadoSeccion etiqueta="Hoy" style={styles.encabezadoEnTarjeta} />
-          <FilaMetricas items={metricas} />
+          <FilaMetricas items={metricas} columnas={2} />
         </Tarjeta>
       </EntradaSuave>
 

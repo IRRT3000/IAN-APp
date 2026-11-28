@@ -11,23 +11,31 @@ export { META_AGUA_POR_DEFECTO, METAS_AGUA_ML };
 
 export const esMetaAguaValida = (ml) => METAS_AGUA_ML.includes(ml);
 
-/** Nunca lanza: con un valor ausente o inválido devuelve 2000. */
+/**
+ * La meta propia de agua, o `null` si es automática (Spec 073): se resuelve con `resolverMetaAgua`.
+ * Nunca lanza: con un valor ausente, inválido o un fallo de lectura devuelve `null`.
+ */
 export const cargarMetaAgua = async () => {
   try {
     const preferencias = await leerPreferencias();
     const valor = preferencias.metaAguaMl;
-    return esMetaAguaValida(valor) ? valor : META_AGUA_POR_DEFECTO;
+    return esMetaAguaValida(valor) ? valor : null;
   } catch {
-    return META_AGUA_POR_DEFECTO;
+    return null;
   }
 };
 
-/** Guarda conservando el resto de preferencias. Lanza si la meta no es válida o si falla la escritura. */
+/**
+ * Guarda conservando el resto de preferencias. `null` vuelve a la meta automática (Spec 073).
+ * Lanza si la meta no es válida o si falla la escritura.
+ */
 export const guardarMetaAgua = async (ml) => {
-  if (!esMetaAguaValida(ml)) {
+  if (ml !== null && !esMetaAguaValida(ml)) {
     throw new Error('Meta de agua no válida.');
   }
   const preferencias = await leerPreferencias();
-  await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ ...preferencias, metaAguaMl: ml }));
+  const { metaAguaMl: _anterior, ...resto } = preferencias;
+  const siguiente = ml === null ? resto : { ...resto, metaAguaMl: ml };
+  await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify(siguiente));
   return ml;
 };
