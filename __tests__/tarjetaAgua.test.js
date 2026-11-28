@@ -7,6 +7,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import TarjetaAgua, { formatearCantidadAgua, textoAgua } from '../src/components/nutricion/TarjetaAgua';
 import * as storage from '../src/services/storage';
+import { CLAVE_PREFERENCIAS } from '../src/services/sonidos';
+import { cargarMetaAgua } from '../src/services/preferenciaMetaAgua';
 import { vibrarExito } from '../src/services/haptics';
 import { anunciar } from '../src/utils/accesibilidad';
 import { mostrarAlerta } from '../src/utils/alertUtils';
@@ -14,6 +16,10 @@ import { mostrarAlerta } from '../src/utils/alertUtils';
 jest.mock('../src/services/storage', () => {
   const real = jest.requireActual('../src/services/storage');
   return { ...real, sumarAgua: jest.fn((...args) => real.sumarAgua(...args)) };
+});
+jest.mock('../src/services/preferenciaMetaAgua', () => {
+  const real = jest.requireActual('../src/services/preferenciaMetaAgua');
+  return { ...real, cargarMetaAgua: jest.fn((...args) => real.cargarMetaAgua(...args)) };
 });
 jest.mock('../src/services/haptics', () => ({
   ...jest.requireActual('../src/services/haptics'),
@@ -43,6 +49,8 @@ beforeEach(async () => {
   jest.clearAllMocks();
   const real = jest.requireActual('../src/services/storage');
   storage.sumarAgua.mockImplementation((...args) => real.sumarAgua(...args));
+  const realMeta = jest.requireActual('../src/services/preferenciaMetaAgua');
+  cargarMetaAgua.mockImplementation((...args) => realMeta.cargarMetaAgua(...args));
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -194,5 +202,87 @@ describe('CA-3: tarjeta de agua', () => {
     expect(anunciar).not.toHaveBeenCalled();
     expect(vibrarExito).not.toHaveBeenCalled();
     expect(boton(MAS)).not.toBeDisabled();
+  });
+});
+
+describe('CA-2: meta de agua configurable (Spec 066)', () => {
+  const CAMBIAR = 'Cambiar meta de agua';
+  const leerPreferenciasGuardadas = async () =>
+    JSON.parse((await AsyncStorage.getItem(CLAVE_PREFERENCIAS)) ?? '{}');
+
+  it('«Cambiar meta» abre el selector con los 5 chips y marca la meta actual', async () => {
+    await render(<TarjetaAgua fecha={HOY} />);
+    await esperarCifra('0 ml de 2 L');
+    expect(boton(CAMBIAR)).toBeCollapsed();
+    expect(screen.queryByLabelText('Meta diaria de agua')).toBeNull();
+    await fireEvent.press(boton(CAMBIAR));
+    expect(boton(CAMBIAR)).toBeExpanded();
+    expect(screen.getByLabelText('Meta diaria de agua')).toBeTruthy();
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((r) => r.props.accessibilityLabel)).toEqual(['1,5 L', '2 L', '2,5 L', '3 L', '3,5 L']);
+    expect(screen.getByRole('radio', { name: '2 L' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '3 L' })).not.toBeChecked();
+  });
+
+  it('elegir «3 L» muestra «… de 3 L», guarda 3000, cierra y anuncia', async () => {
+    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ sonidos: false }));
+    await sembrar({ [HOY]: 500 });
+    await render(<TarjetaAgua fecha={HOY} />);
+    await esperarCifra('500 ml de 2 L');
+    await fireEvent.press(boton(CAMBIAR));
+    await fireEvent.press(screen.getByRole('radio', { name: '3 L' }));
+    expect(await esperarCifra('500 ml de 3 L')).toBeTruthy();
+    expect(await leerPreferenciasGuardadas()).toEqual({ sonidos: false, metaAguaMl: 3000 });
+    expect(anunciar).toHaveBeenCalledWith('Meta de agua: 3 L');
+    expect(screen.queryByLabelText('Meta diaria de agua')).toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'Agua: 500 ml de 3 L' })).toBeTruthy();
+  });
+
+  it('con 2500 ml y meta de 3 L, «+» no vibra; al llegar a 3000 vibra una vez', async () => {
+    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ metaAguaMl: 3000 }));
+    await sembrar({ [HOY]: 2000 });
+    await render(<TarjetaAgua fecha={HOY} />);
+    await esperarCifra('2 L de 3 L');
+    await fireEvent.press(boton(MAS));
+    await esperarCifra('2,25 L de 3 L');
+    await fireEvent.press(boton(MAS));
+    await esperarCifra('2,5 L de 3 L');
+    expect(vibrarExito).not.toHaveBeenCalled();
+    await fireEvent.press(boton(MAS));
+    await esperarCifra('2,75 L de 3 L');
+    expect(vibrarExito).not.toHaveBeenCalled();
+    await fireEvent.press(boton(MAS));
+    await esperarCifra('3 L de 3 L');
+    expect(vibrarExito).toHaveBeenCalledTimes(1);
+    expect(anunciar).toHaveBeenLastCalledWith('Agua: 3 L de 3 L');
+  });
+
+  it('si falla el guardado de la meta aparece una alerta y la meta anterior se queda', async () => {
+    await render(<TarjetaAgua fecha={HOY} />);
+    await esperarCifra('0 ml de 2 L');
+    AsyncStorage.setItem.mockImplementationOnce(() => Promise.reject(new Error('disco lleno')));
+    await fireEvent.press(boton(CAMBIAR));
+    await fireEvent.press(screen.getByRole('radio', { name: '3,5 L' }));
+    expect(mostrarAlerta).toHaveBeenCalledWith('No se pudo guardar la meta de agua', 'Inténtalo de nuevo en un momento.');
+    expect(screen.getByText('0 ml de 2 L')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: '2 L' })).toBeChecked();
+  });
+
+  it('una carga tardía de la meta no pisa la que la persona acaba de elegir', async () => {
+    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ metaAguaMl: 1500 }));
+    let soltarCarga;
+    cargarMetaAgua.mockImplementationOnce(
+      () =>
+        new Promise((r) => {
+          soltarCarga = () => r(1500);
+        })
+    );
+    await render(<TarjetaAgua fecha={HOY} />);
+    await esperarCifra('0 ml de 2 L');
+    await fireEvent.press(boton(CAMBIAR));
+    await fireEvent.press(screen.getByRole('radio', { name: '3 L' }));
+    await esperarCifra('0 ml de 3 L');
+    await act(async () => soltarCarga());
+    expect(screen.getByText('0 ml de 3 L')).toBeTruthy();
   });
 });
