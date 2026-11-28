@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
   },
   scrollContent: {
-    paddingBottom: 110, // Scroll clearance mandatorio
+    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
   },
   encabezado: {
     marginBottom: 16,

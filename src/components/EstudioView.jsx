@@ -15,6 +15,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
+import { altoBarraPestanas } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
@@ -328,7 +329,7 @@ export default function EstudioView({
             }
             contentContainerStyle={[
               styles.listaContenido,
-              { paddingBottom: insets.bottom + 140 },
+              { paddingBottom: altoBarraPestanas(insets.bottom) + 80 },
             ]}
             showsVerticalScrollIndicator={false}
           />
@@ -339,7 +340,7 @@ export default function EstudioView({
       <View
         style={[
           styles.stickyFooterThumbZone,
-          { bottom: Math.max(insets.bottom, 12) + 68 },
+          { bottom: altoBarraPestanas(insets.bottom) + 12 },
         ]}
       >
         <TouchableOpacity

@@ -18,7 +18,7 @@ Los nombres v1 se conservan. Se cambian valores y se añaden claves nuevas, sin 
 | canvas | `#000000` (antes `#0A0A0A`) | Fondo de pantalla y de la barra de pestañas |
 | surface | `#121212` | Tarjeta estándar |
 | surfaceElevated | `#1C1C1E` | Campos, chips inactivos, celdas, hojas modales |
-| surfaceInteractive | `#262626` | Fondo al pulsar e indicador de pestaña activa. Aquí no va texto `textMuted` |
+| surfaceInteractive | `#222222` (sin cambio) | Fondo al pulsar e indicador de pestaña activa. Se queda en v1 porque `textMuted` sobre `#262626` daba 4.4:1 (revisión del plan 038) |
 | borderSubtle | `#1A1A1A` | Divisores dentro de una tarjeta |
 | borderDefault | `#262626` | Borde de tarjetas, campos y barra |
 | borderStrong | `#3A3A3A` | Botón secundario y chip inactivo |

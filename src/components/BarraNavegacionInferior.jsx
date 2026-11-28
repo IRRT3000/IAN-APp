@@ -1,19 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import {
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import React, { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './base/Texto';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { usePreferenciaMovimiento } from '../utils/movimiento';
+import { altoBarraPestanas } from '../utils/barraPestanas';
+import { TOKENS } from '../theme/tokens';
+
+const C = TOKENS.colors;
 
 export default function BarraNavegacionInferior({
   vistaActiva,
@@ -24,7 +20,6 @@ export default function BarraNavegacionInferior({
   contadorEstudioHoy = 0,
 }) {
   const insets = useSafeInsets();
-  const { width: anchoPantalla } = useWindowDimensions();
 
   // 5 Pestañas oficiales con iconografía Feather exclusiva (CERO EMOJIS)
   const PESTANAS = [
@@ -35,40 +30,8 @@ export default function BarraNavegacionInferior({
     { id: 'estudio', etiqueta: 'Estudio', icono: 'book-open', contador: contadorEstudioHoy },
   ];
 
-  // Cálculo de ancho inicial inmediato para 0ms de parpadeo (FOUC)
-  const anchoContenedorEstimado = Math.max(300, anchoPantalla - 32 - 8);
-  const [anchoTab, setAnchoTab] = useState(anchoContenedorEstimado / PESTANAS.length);
-
   // Defensa 8: Si la vista activa no es una pestaña (ej. heatmap), se resalta 'bienvenida'
   const vistaResaltada = PESTANAS.some((t) => t.id === vistaActiva) ? vistaActiva : 'bienvenida';
-
-  const indiceActivo = Math.max(
-    0,
-    PESTANAS.findIndex((item) => item.id === vistaResaltada)
-  );
-
-  const translateX = useSharedValue(indiceActivo * anchoTab);
-
-  // Sincronización del resorte numérico en UI Thread sin rebote desbordado
-  useEffect(() => {
-    translateX.value = withSpring(indiceActivo * anchoTab, {
-      duration: 240,
-      dampingRatio: 1,
-      overshootClamping: true,
-    });
-  }, [indiceActivo, anchoTab, translateX]);
-
-  const estiloPillAnimado = useAnimatedStyle(() => ({
-    width: anchoTab,
-    transform: [{ translateX: translateX.value }],
-  }));
-
-  const manejarMedicionContenedor = (e) => {
-    const anchoReal = e.nativeEvent.layout.width - 8; // Restar padding interno
-    if (anchoReal > 0) {
-      setAnchoTab(anchoReal / PESTANAS.length);
-    }
-  };
 
   const manejarPulsarTab = (id) => {
     if (id !== vistaActiva) {
@@ -79,145 +42,123 @@ export default function BarraNavegacionInferior({
 
   return (
     <View
-      style={[
-        styles.envoltorioFlotante,
-        { bottom: Math.max(insets.bottom, 12) },
-      ]}
-      pointerEvents="box-none"
+      accessibilityRole="tablist"
+      style={[styles.barra, { paddingBottom: altoBarraPestanas(insets.bottom) - TOKENS.touchTarget.barHeight }]}
     >
-      <View
-        style={styles.contenedorBarra}
-        onLayout={manejarMedicionContenedor}
-      >
-        {/* Pastilla deslizante animada con físicas de resorte en UI Thread */}
-        <Animated.View style={[styles.pillDeslizante, estiloPillAnimado]} />
-
-        {PESTANAS.map((tab) => {
-          const esActivo = vistaResaltada === tab.id;
-          const tieneContador = tab.contador && tab.contador > 0;
-
-          return (
-            <TouchableOpacity
-              key={tab.id}
-              style={styles.botonTab}
-              activeOpacity={0.75}
-              onPress={() => manejarPulsarTab(tab.id)}
-              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-              accessibilityRole="tab"
-              aria-selected={esActivo}
-              accessibilityLabel={`${tab.etiqueta}${tieneContador ? `, ${tab.contador} registros hoy` : ''}`}
+      {PESTANAS.map((tab) => {
+        const esActivo = vistaResaltada === tab.id;
+        const tieneContador = tab.contador && tab.contador > 0;
+        return (
+          <Pressable
+            key={tab.id}
+            style={({ pressed }) => [styles.botonTab, pressed && styles.botonPulsado]}
+            onPress={() => manejarPulsarTab(tab.id)}
+            accessibilityRole="tab"
+            aria-selected={esActivo}
+            accessibilityLabel={`${tab.etiqueta}${tieneContador ? `, ${tab.contador} registros hoy` : ''}`}
+          >
+            <IndicadorPestana activo={esActivo}>
+              <Feather name={tab.icono} size={22} color={esActivo ? C.textPrimary : C.textMuted} />
+              {tieneContador ? (
+                <View style={styles.badgeContador}>
+                  <Text style={styles.textoBadge} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                    {tab.contador > 9 ? '9+' : tab.contador}
+                  </Text>
+                </View>
+              ) : null}
+            </IndicadorPestana>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+              style={[styles.etiquetaTab, esActivo ? styles.etiquetaActiva : styles.etiquetaInactiva]}
             >
-              <View style={styles.filaIcono}>
-                <Feather
-                  name={tab.icono}
-                  size={18}
-                  color={esActivo ? '#FFFFFF' : '#898989'}
-                />
-                {tieneContador ? (
-                  <View style={styles.badgeContador}>
-                    <Text style={styles.textoBadge}>{tab.contador}</Text>
-                  </View>
-                ) : null}
-              </View>
+              {tab.etiqueta}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.etiquetaTab,
-                  esActivo ? styles.etiquetaActiva : styles.etiquetaInactiva,
-                ]}
-              >
-                {tab.etiqueta}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+/** Indicador de la pestaña activa: aparece con opacidad y escala 0.9 → 1 en 160 ms (sin deslizarse). */
+function IndicadorPestana({ activo, children }) {
+  const { reducir } = usePreferenciaMovimiento();
+  const progreso = useSharedValue(activo ? 1 : 0);
+  useEffect(() => {
+    const destino = activo ? 1 : 0;
+    progreso.set(reducir ? destino : withTiming(destino, { duration: 160, easing: Easing.out(Easing.quad) }));
+  }, [activo, reducir, progreso]);
+  const estiloFondo = useAnimatedStyle(() => ({
+    opacity: progreso.value,
+    transform: [{ scale: 0.9 + progreso.value * 0.1 }],
+  }));
+  return (
+    <View style={styles.indicador}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.fondoIndicador, estiloFondo]} />
+      {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  envoltorioFlotante: {
+  barra: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    maxWidth: 500,
-    alignSelf: 'center',
+    left: 0,
+    right: 0,
+    bottom: 0,
     zIndex: 999,
-  },
-  contenedorBarra: {
-    height: 58,
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#141414',
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: '#262626',
-    paddingHorizontal: 4,
-    paddingVertical: 4,
-    // Elevación nativa para Android y sombra sutil
-    elevation: 8,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-  },
-  pillDeslizante: {
-    position: 'absolute',
-    top: 4,
-    bottom: 4,
-    left: 4,
-    backgroundColor: '#222222',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#2E2E2E',
+    backgroundColor: C.canvas,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: C.borderDefault,
   },
   botonTab: {
     flex: 1,
-    height: '100%',
+    minHeight: TOKENS.touchTarget.barHeight,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1,
+    paddingTop: 4,
   },
-  filaIcono: {
-    flexDirection: 'row',
+  botonPulsado: { opacity: 0.72 },
+  indicador: {
+    width: 56,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-    height: 22,
+  },
+  fondoIndicador: {
+    borderRadius: TOKENS.radii.pill,
+    backgroundColor: C.surfaceInteractive,
   },
   etiquetaTab: {
     fontSize: 11,
+    lineHeight: 16,
     fontWeight: '600',
     letterSpacing: 0.2,
     marginTop: 2,
   },
-  etiquetaActiva: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
-  etiquetaInactiva: {
-    color: '#898989',
-  },
+  etiquetaActiva: { color: C.textPrimary, fontWeight: '700' },
+  etiquetaInactiva: { color: C.textMuted },
   badgeContador: {
     position: 'absolute',
-    top: -4,
-    right: -10,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 8,
-    minWidth: 16,
-    height: 16,
-    paddingHorizontal: 3,
+    top: 0,
+    right: 8,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: TOKENS.radii.pill,
+    backgroundColor: C.badgeBg,
+    borderWidth: 2,
+    borderColor: C.canvas,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#0A0A0A',
   },
   textoBadge: {
-    color: '#0A0A0A',
+    color: C.badgeText,
     fontSize: 11,
-    fontWeight: '800',
     lineHeight: 13,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
 });

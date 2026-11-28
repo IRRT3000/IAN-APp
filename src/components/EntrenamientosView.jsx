@@ -842,7 +842,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   listaContenido: {
-    paddingBottom: 110, // Scroll clearance mandatorio
+    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
   },
   tarjetaEntrenamiento: {
     backgroundColor: TOKENS.colors.surface,

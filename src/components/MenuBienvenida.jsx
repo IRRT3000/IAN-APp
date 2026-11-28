@@ -136,7 +136,7 @@ export default function MenuBienvenida({
             </TouchableOpacity>
           </View>
         </View>
-        <Text style={styles.tituloHero} numberOfLines={1}>
+        <Text style={styles.tituloHero} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {tituloSaludo}
         </Text>
         <Text style={styles.subtituloEditorial}>
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingVertical: 12,
-    paddingBottom: 110, // Scroll clearance para barra inferior flotante (RF-3)
+    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
   },
   bloqueSuperior: {
     marginTop: 4,

@@ -69,7 +69,7 @@ export const estilosParte1 = {
   },
 
   contenidoLista: {
-    paddingBottom: 110, // Scroll clearance mandatorio
+    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
   },
 
   tarjetaPerfil: {

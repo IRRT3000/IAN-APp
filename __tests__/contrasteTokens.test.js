@@ -25,6 +25,16 @@ describe('Contraste WCAG AA de los tokens (Spec 023)', () => {
     }
   );
 
+  // Spec 038: el acento verde («meta cumplida») y el texto negro sobre él.
+  test.each(['canvas', 'surface', 'surfaceElevated', 'accentSubtle'])('accent sobre %s ≥ 4.5', (superficie) => {
+    expect(contraste(c.accent, c[superficie])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('textInverse sobre accent y sobre accentWhite ≥ 4.5', () => {
+    expect(contraste(c.textInverse, c.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.textInverse, c.accentWhite)).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('danger sobre dangerBg ≥ 4.5', () => {
     expect(contraste(c.danger, c.dangerBg)).toBeGreaterThanOrEqual(4.5);
   });

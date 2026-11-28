@@ -1,0 +1,80 @@
+/**
+ * Botón del sistema de diseño v2 (Spec 038, diseno.md §3). Un solo primario por pantalla.
+ */
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Text } from './Texto';
+import Pulsable from './Pulsable';
+import { TOKENS } from '../../theme/tokens';
+
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
+const TAMANOS = {
+  grande: { altura: TOKENS.touchTarget.ctaHeight, padding: 20, icono: 18, texto: T.headline, slop: 0 },
+  mediano: { altura: TOKENS.touchTarget.minSize, padding: 16, icono: 16, texto: { ...T.callout, fontWeight: '600' }, slop: 0 },
+  pequeno: { altura: 36, padding: 12, icono: 16, texto: { ...T.callout, fontWeight: '600' }, slop: 4 },
+};
+
+const VARIANTES = {
+  primario: { fondo: C.accentWhite, fondoPulsado: C.textSecondary, texto: C.textInverse, borde: C.accentWhite },
+  secundario: { fondo: C.surfaceElevated, fondoPulsado: C.surfaceInteractive, texto: C.textPrimary, borde: C.borderStrong },
+  fantasma: { fondo: 'transparent', fondoPulsado: C.surfaceElevated, texto: C.textPrimary, borde: 'transparent' },
+  peligro: { fondo: C.dangerBg, fondoPulsado: C.surfaceInteractive, texto: C.danger, borde: C.dangerBg },
+};
+
+export default function Boton({
+  variante = 'primario',
+  tamano = 'mediano',
+  icono,
+  texto,
+  etiqueta,
+  onPress,
+  deshabilitado = false,
+  anchoCompleto = false,
+  style,
+}) {
+  const t = TAMANOS[tamano] ?? TAMANOS.mediano;
+  const v = VARIANTES[variante] ?? VARIANTES.primario;
+  const colorTexto = deshabilitado ? C.textMuted : v.texto;
+  return (
+    <Pulsable
+      accessibilityRole="button"
+      accessibilityLabel={etiqueta ?? texto}
+      aria-disabled={deshabilitado}
+      disabled={deshabilitado}
+      onPress={deshabilitado ? undefined : onPress}
+      hitSlop={t.slop ? { top: t.slop, bottom: t.slop, left: 0, right: 0 } : undefined}
+      contenedorStyle={[anchoCompleto && styles.anchoCompleto, style]}
+      style={({ pressed }) => [
+        styles.base,
+        {
+          minHeight: t.altura,
+          paddingHorizontal: t.padding,
+          backgroundColor: deshabilitado ? C.accentDisabled : pressed ? v.fondoPulsado : v.fondo,
+          borderColor: deshabilitado ? C.accentDisabled : v.borde,
+        },
+      ]}
+    >
+      <View style={styles.fila}>
+        {icono ? <Feather name={icono} size={t.icono} color={colorTexto} /> : null}
+        <Text numberOfLines={1} style={[t.texto, styles.texto, { color: colorTexto }]}>
+          {texto}
+        </Text>
+      </View>
+    </Pulsable>
+  );
+}
+
+const styles = StyleSheet.create({
+  anchoCompleto: { alignSelf: 'stretch' },
+  base: {
+    borderRadius: TOKENS.radii.md,
+    borderWidth: TOKENS.borders.width,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
+  texto: { flexShrink: 1 },
+});

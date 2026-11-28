@@ -1,0 +1,53 @@
+/**
+ * Métrica (Spec 038, diseno.md §3): etiqueta arriba, valor tabular grande y unidad. Un solo nodo accesible.
+ * `cumplida` añade el check verde «Meta cumplida»; el valor no se colorea.
+ */
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Text } from './Texto';
+import { TOKENS } from '../../theme/tokens';
+
+const ESTILO_VALOR = { XL: TOKENS.typography.metricXL, L: TOKENS.typography.metricL, M: TOKENS.typography.metricM };
+
+export default function Metrica({
+  valor,
+  unidad,
+  etiqueta,
+  etiquetaAccesible,
+  tamano = 'M',
+  alineacion = 'start',
+  cumplida = false,
+  style,
+}) {
+  const centrada = alineacion === 'center';
+  const leido = etiquetaAccesible ?? `${etiqueta}: ${valor}${unidad ? ` ${unidad}` : ''}${cumplida ? ', meta cumplida' : ''}`;
+  return (
+    <View accessible accessibilityLabel={leido} style={[centrada && styles.centrada, style]}>
+      <Text style={styles.etiqueta} numberOfLines={1}>
+        {etiqueta}
+      </Text>
+      <View style={[styles.filaValor, centrada && styles.filaCentrada]}>
+        <Text style={[ESTILO_VALOR[tamano] ?? ESTILO_VALOR.M, styles.valor]}>{valor}</Text>
+        {unidad ? <Text style={styles.unidad}>{unidad}</Text> : null}
+      </View>
+      {cumplida ? (
+        <View style={[styles.filaCumplida, centrada && styles.filaCentrada]}>
+          <Feather name="check" size={14} color={TOKENS.colors.accent} />
+          <Text style={styles.textoCumplida}>Meta cumplida</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  centrada: { alignItems: 'center' },
+  etiqueta: { ...TOKENS.typography.label, color: TOKENS.colors.textMuted, marginBottom: 2 },
+  filaValor: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap' },
+  filaCentrada: { justifyContent: 'center' },
+  valor: { color: TOKENS.colors.textPrimary },
+  unidad: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginLeft: 4 },
+  filaCumplida: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  textoCumplida: { ...TOKENS.typography.caption, color: TOKENS.colors.accent },
+});

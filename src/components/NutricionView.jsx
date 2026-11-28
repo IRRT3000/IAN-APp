@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   listaContenido: {
-    paddingBottom: 110, // Scroll clearance mandatorio para barra inferior flotante
+    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
   },
   tarjetaComida: {
     backgroundColor: TOKENS.colors.surface,
