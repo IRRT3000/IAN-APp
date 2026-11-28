@@ -16,7 +16,8 @@ export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false
     <Pulsable
       accessibilityRole={rol}
       accessibilityLabel={etiquetaAccesible ?? etiqueta}
-      aria-checked={seleccionado}
+      // aria-checked solo tiene sentido en radio y checkbox; en un botón TalkBack leería «no marcado».
+      aria-checked={rol === 'radio' || rol === 'checkbox' ? seleccionado : undefined}
       onPress={onPress}
       hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
       contenedorStyle={style}

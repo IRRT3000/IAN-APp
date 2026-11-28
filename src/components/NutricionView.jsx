@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  ScrollView,
   Platform,
   StyleSheet,
   TouchableOpacity,
@@ -15,6 +16,21 @@ import Animated, {
 import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
 import SelectorSemanal from './SelectorSemanal';
+import {
+  BannerHistorial,
+  BarraProgreso,
+  Boton,
+  Chip,
+  EncabezadoPantalla,
+  EncabezadoSeccion,
+  EstadoVacio,
+  FilaMetricas,
+  Metrica,
+  Tarjeta,
+} from './base';
+import { cargarApiKeyGemini } from '../services/apiKeyStorage';
+import { comidasRecientes } from '../utils/comidasRecientes';
+import { etiquetaFecha } from '../utils/etiquetasFecha';
 import ModalAnalisisComida from './ModalAnalisisComida';
 import ModalComidaManual, { TIPOS_COMIDA } from './ModalComidaManual';
 import ModalMetaNutricion from './ModalMetaNutricion';
@@ -46,6 +62,15 @@ import { anunciar } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 
 const DURACION_PULSACION_BORRADO_MS = 1000;
+
+const capitalizar = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
+/** «sábado 28 de noviembre» → «Sábado, 28 de noviembre». */
+const fechaEncabezado = (fecha) => {
+  const texto = etiquetaFecha(fecha, { conAnio: false });
+  const i = texto.indexOf(' ');
+  return i > 0 ? `${capitalizar(texto.slice(0, i))},${texto.slice(i)}` : capitalizar(texto);
+};
+const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
 function CapsulaBorradoSeguroNutricion({ onBorrar, onAvisoCorto }) {
   const progreso = useSharedValue(0);
@@ -119,6 +144,9 @@ export default function NutricionView({
   const [modalMetaVisible, setModalMetaVisible] = useState(false);
   const [metaGuardada, setMetaGuardada] = useState({ modo: 'auto' });
   const timerAvisoRef = useRef(null);
+  const guardandoRecienteRef = useRef(false);
+  // Spec 041: sin clave de Gemini, «Manual» pasa a ser la acción principal. null = aún cargando.
+  const [tieneClave, setTieneClave] = useState(null);
 
   const fechaHoy = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === fechaHoy;
@@ -138,6 +166,21 @@ export default function NutricionView({
       sincronizarComidas();
     }
   }, [comidasExternas, sincronizarComidas]);
+
+  useEffect(() => {
+    let activo = true;
+    // Solo se comprueba si existe; el valor de la clave nunca se guarda en el estado ni se muestra.
+    cargarApiKeyGemini()
+      .then((clave) => {
+        if (activo) setTieneClave(Boolean(clave));
+      })
+      .catch(() => {
+        if (activo) setTieneClave(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   useEffect(() => {
     let activo = true;
@@ -169,6 +212,8 @@ export default function NutricionView({
       new Set(listaComidas.map((item) => item.fecha).filter(Boolean))
     );
   }, [listaComidas]);
+
+  const recientes = useMemo(() => comidasRecientes(listaComidas, fechaHoy), [listaComidas, fechaHoy]);
 
   // Filtrar comidas del día seleccionado
   const comidasDelDia = useMemo(
@@ -346,6 +391,53 @@ export default function NutricionView({
     }
   };
 
+  /** Spec 041, RF-5: añade un plato reciente a hoy, con confirmación (un toque accidental crearía un registro). */
+  const anadirReciente = (plato) => {
+    vibrarSeleccionBascula();
+    mostrarAlerta(
+      'Añadir comida',
+      `¿Añadir ${plato.nombre} (${plato.calorias} kcal) como ${tipoSeleccionado}?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Añadir',
+          onPress: async () => {
+            if (guardandoRecienteRef.current) return;
+            guardandoRecienteRef.current = true;
+            try {
+              const listaActualizada = await guardarComida({
+                nombre: plato.nombre,
+                descripcion: plato.nombre,
+                tipo: tipoSeleccionado,
+                calorias: plato.calorias,
+                proteinas: plato.proteinas,
+                carbohidratos: plato.carbohidratos,
+                grasas: plato.grasas,
+                uriFoto: '',
+                fotoUri: '',
+                fecha: obtenerFechaLocal(),
+              });
+              anunciar(`${plato.nombre} añadida a tu día`);
+              vibrarExito();
+              reproducirSonido('exito');
+              if (typeof onComidaRegistrada === 'function') {
+                onComidaRegistrada(listaActualizada);
+              } else {
+                setComidasInternas(listaActualizada);
+              }
+            } catch (error) {
+              mostrarAlerta('Error al guardar', error?.message || 'No se pudo guardar la comida.', [
+                { text: 'Entendido', style: 'cancel' },
+              ]);
+            } finally {
+              guardandoRecienteRef.current = false;
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleGuardarManual = async (valores, tipo) => {
     const comidaEditada = modalManual.comida;
     try {
@@ -403,239 +495,194 @@ export default function NutricionView({
     setBorradorFoto(null);
   };
 
+  const sinClave = tieneClave === false;
+  const deshabilitarCaptura = modalAnalisisVisible;
+  const botonFoto = {
+    icono: 'camera',
+    texto: 'Foto de la comida',
+    etiqueta: 'Escanear comida con la cámara',
+    onPress: tomarFoto,
+  };
+  const botonManual = {
+    icono: 'edit-3',
+    texto: 'Manual',
+    etiqueta: 'Registrar comida a mano, sin foto',
+    onPress: () => setModalManual({ visible: true, comida: null }),
+  };
+  const botonGaleria = {
+    icono: 'image',
+    texto: 'Galería',
+    etiqueta: 'Elegir foto de comida de la galería',
+    onPress: seleccionarDeGaleria,
+  };
+  const principal = sinClave ? botonManual : botonFoto;
+  // Como secundario, «Foto» a secas: «Foto de la comida» no cabe en media fila con letra grande.
+  const secundarios = sinClave ? [{ ...botonFoto, texto: 'Foto' }, botonGaleria] : [botonGaleria, botonManual];
+
+  const cabeceraLista = (
+    <View>
+      {!esHoy ? (
+        <BannerHistorial
+          fecha={fechaSeleccionada}
+          onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+          style={styles.bloque}
+        />
+      ) : null}
+
+      <Tarjeta style={styles.bloque}>
+        <Metrica
+          tamano="XL"
+          etiqueta="Calorías"
+          valor={String(totalesDia.calorias)}
+          unidad="kcal"
+          etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
+        />
+        <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
+        <BarraProgreso
+          valor={totalesDia.calorias}
+          meta={metaActiva.calorias}
+          etiquetaAccesible={etiquetaProgreso}
+          style={styles.barraKcal}
+        />
+        {progresoKcal.exceso > 0 ? (
+          <Text style={styles.textoExceso}>{`+${progresoKcal.exceso} kcal sobre la meta`}</Text>
+        ) : null}
+
+        <FilaMetricas
+          style={styles.filaMacros}
+          items={[
+            ['proteinas', 'Proteína', 'Proteínas'],
+            ['carbohidratos', 'Carbos', 'Carbohidratos'],
+            ['grasas', 'Grasa', 'Grasas'],
+          ].map(([clave, corta, etiqueta]) => ({
+            clave,
+            // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
+            etiqueta: corta,
+            etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos`,
+            valor: String(totalesDia[clave]),
+            unidad: 'g',
+            pie: (
+              <View>
+                <Text style={styles.metaMacro}>{`${totalesDia[clave]} / ${metaActiva[clave]} g`}</Text>
+                <BarraProgreso
+                  valor={totalesDia[clave]}
+                  meta={metaActiva[clave]}
+                  altura={4}
+                  etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos`}
+                />
+              </View>
+            ),
+          }))}
+        />
+
+        <Text style={styles.textoOrientativo}>
+          {metaActiva.modo === 'manual' ? 'Meta propia.' : 'Meta automática según tu perfil.'} Estimación
+          orientativa, no es consejo médico.
+        </Text>
+      </Tarjeta>
+
+      {esHoy ? (
+        <>
+          <View style={styles.filaChips} accessibilityRole="radiogroup" accessibilityLabel="Tipo de comida">
+            {TIPOS_COMIDA.map((tipo) => (
+              <Chip
+                key={tipo}
+                etiqueta={tipo}
+                etiquetaAccesible={`Tipo de comida: ${tipo}`}
+                seleccionado={tipoSeleccionado === tipo}
+                onPress={() => {
+                  vibrarSeleccionBascula();
+                  setTipoSeleccionado(tipo);
+                }}
+              />
+            ))}
+          </View>
+
+          <Boton
+            variante="primario"
+            tamano="grande"
+            anchoCompleto
+            icono={principal.icono}
+            texto={principal.texto}
+            etiqueta={principal.etiqueta}
+            onPress={principal.onPress}
+            deshabilitado={deshabilitarCaptura}
+            style={styles.bloquePequeno}
+          />
+          <View style={styles.filaSecundarios}>
+            {secundarios.map((b) => (
+              <Boton
+                key={b.etiqueta}
+                variante="secundario"
+                tamano="mediano"
+                icono={b.icono}
+                texto={b.texto}
+                etiqueta={b.etiqueta}
+                onPress={b.onPress}
+                deshabilitado={deshabilitarCaptura}
+                style={styles.botonSecundario}
+              />
+            ))}
+          </View>
+          {sinClave ? (
+            <Text style={styles.avisoClave}>
+              Para analizar fotos con IA, añade tu clave de Gemini en Configuración.
+            </Text>
+          ) : null}
+
+          {recientes.length > 0 ? (
+            <>
+              <EncabezadoSeccion etiqueta="Recientes" style={styles.encabezadoSeccion} />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.filaRecientes}
+                style={styles.scrollRecientes}
+              >
+                {recientes.map((plato) => (
+                  <Chip
+                    key={plato.nombre}
+                    rol="button"
+                    icono="plus"
+                    etiqueta={`${plato.nombre} · ${plato.calorias} kcal`}
+                    etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
+                    onPress={() => anadirReciente(plato)}
+                    style={styles.chipReciente}
+                  />
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
+        </>
+      ) : null}
+
+      <EncabezadoSeccion
+        etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoComidas(comidasDelDia.length)}`}
+        style={styles.encabezadoSeccion}
+      />
+    </View>
+  );
+
   return (
     <View style={styles.contenedor}>
-      <View style={styles.encabezado}>
-        <Text style={styles.titulo}>Nutrición Editorial</Text>
-        <Text style={styles.subtitulo}>
-          Ojo Nutricional Multimodal con Gemini · Fecha: {fechaSeleccionada}
-        </Text>
-
-        {/* Insignia de Calibración Biométrica IA (Spec 010) */}
-        <TouchableOpacity
-          accessibilityRole="button" accessibilityLabel="Editar perfil biométrico"
-          style={styles.insigniaCalibracionIA}
-          activeOpacity={typeof onAbrirEdicionPerfil === 'function' ? 0.8 : 1}
-          disabled={typeof onAbrirEdicionPerfil !== 'function'}
-          onPress={onAbrirEdicionPerfil}
-        >
-          <Feather
-            name="cpu"
-            size={12}
-            color={TOKENS.colors.textPrimary}
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.textoInsigniaCalibracionIA} numberOfLines={1}>
-            Calibrado IA · Objetivo: {perfilUsuario?.objetivo || 'Mantenimiento'} ·{' '}
-            {Number(
-              perfilUsuario?.pesoKgActual ?? perfilUsuario?.pesoKgBase ?? 74
-            ).toFixed(1)}{' '}
-            kg
-          </Text>
-          {typeof onAbrirEdicionPerfil === 'function' ? (
-            <Feather
-              name="sliders"
-              size={11}
-              color={TOKENS.colors.textSecondary}
-              style={{ marginLeft: 'auto' }}
-            />
-          ) : null}
-        </TouchableOpacity>
-      </View>
-
-      {/* Selector Semanal Superior (Spec 007) */}
+      <EncabezadoPantalla
+        sinInsetSuperior
+        titulo="Nutrición"
+        subtitulo={fechaEncabezado(fechaSeleccionada)}
+        accion={{ icono: 'sliders', etiqueta: 'Editar meta diaria', onPress: () => setModalMetaVisible(true) }}
+      />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConComida}
       />
 
-      {/* Banner de Modo Solo Lectura si no es hoy */}
-      {!esHoy ? (
-        <View style={styles.bannerModoHistorial}>
-          <Feather
-            name="clock"
-            size={13}
-            color={TOKENS.colors.textSecondary}
-            style={{ marginRight: 8 }}
-          />
-          <Text style={styles.textoModoHistorial}>
-            Historial ({fechaSeleccionada}) · Modo solo lectura. Días pasados no pueden modificarse.
-          </Text>
-        </View>
-      ) : null}
-
-      {/* Grid de 4 Macros Monocromos */}
-      <View style={styles.tarjetaTotales}>
-        <View style={styles.bloqueTotalPrincipal}>
-          <Text style={styles.etiquetaTotalPrincipal}>
-            {esHoy ? 'CALORÍAS TOTALES' : `CALORÍAS (${fechaSeleccionada})`}
-          </Text>
-          <Text style={styles.valorTotalPrincipal}>{totalesDia.calorias}</Text>
-          <Text style={styles.unidadTotalPrincipal}>
-            {`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}
-          </Text>
-          <View
-            style={styles.pistaProgreso}
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={etiquetaProgreso}
-            aria-valuemin={0}
-            aria-valuemax={metaActiva.calorias}
-            aria-valuenow={Math.min(totalesDia.calorias, metaActiva.calorias)}
-          >
-            <View
-              style={[styles.rellenoProgreso, { width: `${Math.round(progresoKcal.porcentaje * 100)}%` }]}
-            />
-          </View>
-          {progresoKcal.exceso > 0 ? (
-            <Text style={styles.textoExceso}>{`+${progresoKcal.exceso} kcal sobre la meta`}</Text>
-          ) : null}
-        </View>
-
-        <View style={styles.filaMacros}>
-          <View style={styles.bloqueMacro}>
-            <Text style={styles.etiquetaMacro}>PROTEÍNAS</Text>
-            <Text style={styles.valorMacro}>{totalesDia.proteinas}g</Text>
-            <Text style={styles.metaMacro}>{`${totalesDia.proteinas} / ${metaActiva.proteinas} g`}</Text>
-          </View>
-          <View style={styles.divisorMacro} />
-          <View style={styles.bloqueMacro}>
-            <Text style={styles.etiquetaMacro}>CARBOHIDRATOS</Text>
-            <Text style={styles.valorMacro}>{totalesDia.carbohidratos}g</Text>
-            <Text style={styles.metaMacro}>{`${totalesDia.carbohidratos} / ${metaActiva.carbohidratos} g`}</Text>
-          </View>
-          <View style={styles.divisorMacro} />
-          <View style={styles.bloqueMacro}>
-            <Text style={styles.etiquetaMacro}>GRASAS</Text>
-            <Text style={styles.valorMacro}>{totalesDia.grasas}g</Text>
-            <Text style={styles.metaMacro}>{`${totalesDia.grasas} / ${metaActiva.grasas} g`}</Text>
-          </View>
-        </View>
-
-        <View style={styles.pieTotales}>
-          <Text style={styles.textoOrientativo}>
-            {metaActiva.modo === 'manual' ? 'Meta propia.' : 'Meta automática según tu perfil.'} Estimación
-            orientativa, no es consejo médico.
-          </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Editar meta diaria"
-            style={styles.botonEditarMeta}
-            onPress={() => setModalMetaVisible(true)}
-          >
-            <Feather name="sliders" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
-            <Text style={styles.textoEditarMeta}>Editar meta</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Sección de Captura y Escaneo: Únicamente activa hoy */}
-      {esHoy ? (
-        <>
-          <View style={styles.seccionTipoComida}>
-            <Text style={styles.etiquetaSeccion}>TIPO DE COMIDA</Text>
-            <View style={styles.filaTiposComida}>
-              {TIPOS_COMIDA.map((tipo) => {
-                const activo = tipoSeleccionado === tipo;
-                return (
-                  <TouchableOpacity
-                    accessibilityRole="radio" accessibilityLabel={`Tipo de comida: ${tipo}`} aria-checked={activo}
-                    key={tipo}
-                    style={[
-                      styles.botonTipoComida,
-                      activo && styles.botonTipoComidaActivo,
-                    ]}
-                    onPress={() => {
-                      vibrarSeleccionBascula();
-                      setTipoSeleccionado(tipo);
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.textoTipoComida,
-                        activo && styles.textoTipoComidaActivo,
-                      ]}
-                    >
-                      {tipo}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={styles.seccionAcciones}>
-            <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Escanear comida con la cámara"
-              style={[styles.botonCaptura, styles.botonCamara]}
-              onPress={tomarFoto}
-              disabled={modalAnalisisVisible}
-              aria-disabled={modalAnalisisVisible || undefined}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="camera"
-                size={18}
-                color={TOKENS.colors.textInverse}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.textoBotonCamara}>Cámara</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Elegir foto de comida de la galería"
-              style={[styles.botonCaptura, styles.botonGaleria]}
-              onPress={seleccionarDeGaleria}
-              disabled={modalAnalisisVisible}
-              aria-disabled={modalAnalisisVisible || undefined}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="image"
-                size={18}
-                color={TOKENS.colors.textPrimary}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.textoBotonGaleria}>Galería</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Registrar comida a mano, sin foto"
-              style={[styles.botonCaptura, styles.botonGaleria, styles.botonManual]}
-              onPress={() => setModalManual({ visible: true, comida: null })}
-              disabled={modalAnalisisVisible}
-              aria-disabled={modalAnalisisVisible || undefined}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="edit-3"
-                size={18}
-                color={TOKENS.colors.textPrimary}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.textoBotonGaleria}>Manual</Text>
-            </TouchableOpacity>
-          </View>
-        </>
-      ) : null}
-
-
-
-      {/* Listado de Comidas del Día */}
-      <View style={styles.seccionHistorial}>
-        <Text style={styles.etiquetaSeccion}>
-          {esHoy
-            ? `REGISTROS DE HOY (${comidasDelDia.length})`
-            : `REGISTROS DEL DÍA (${comidasDelDia.length})`}
-        </Text>
-      </View>
-
       <FlatList
         data={comidasDelDia}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={cabeceraLista}
         renderItem={({ item }) => {
           const foto = item.uriFoto || item.fotoUri;
           const tituloComida = item.nombre || item.descripcion || item.tipo;
@@ -656,114 +703,47 @@ export default function NutricionView({
 
           return (
             <View style={styles.tarjetaComida}>
-              <View style={styles.cabeceraComida}>
-                <View style={styles.badgeTipoComida}>
-                  <Text style={styles.textoBadgeTipoComida}>
-                    {item.tipo?.toUpperCase()}
-                  </Text>
-                </View>
-
+              <View style={styles.filaTarjeta}>
+                <CuerpoTarjeta style={styles.cuerpoTarjetaComida} {...propsCuerpo}>
+                  {foto ? (
+                    <FotoPersistida uri={foto} style={styles.miniaturaComida} resizeMode="cover" />
+                  ) : null}
+                  <View style={styles.infoTarjetaComida}>
+                    <Text style={styles.tipoComida}>{item.tipo}</Text>
+                    <Text style={styles.descripcionComida}>{tituloComida}</Text>
+                    <Text style={styles.textoMacrosDesglose}>{`P ${prot} g · C ${carb} g · G ${gras} g`}</Text>
+                  </View>
+                  <View style={styles.bloqueKcalComida}>
+                    <Text style={styles.valorKcalComida}>{String(item.calorias)}</Text>
+                    <Text style={styles.unidadKcalComida}>kcal</Text>
+                  </View>
+                </CuerpoTarjeta>
                 {esHoy ? (
                   <CapsulaBorradoSeguroNutricion
                     onBorrar={() => solicitarConfirmacionBorrado(item)}
                     onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
                   />
-                ) : (
-                  <View style={styles.badgeSoloLecturaItem}>
-                    <Feather
-                      name="lock"
-                      size={10}
-                      color={TOKENS.colors.textMuted}
-                      style={{ marginRight: 4 }}
-                    />
-                    <Text style={styles.textoBadgeSoloLecturaItem}>Historial</Text>
-                  </View>
-                )}
+                ) : null}
               </View>
-
-              <CuerpoTarjeta
-                style={styles.cuerpoTarjetaComida}
-                {...propsCuerpo}
-              >
-                {foto ? (
-                  <FotoPersistida
-                    uri={foto}
-                    style={styles.miniaturaComida}
-                    resizeMode="cover"
-                  />
-                ) : null}
-
-                <View style={styles.infoTarjetaComida}>
-                  <Text style={styles.descripcionComida}>{tituloComida}</Text>
-
-                  <View style={styles.filaMetricasComida}>
-                    <View style={styles.bloqueKcalComida}>
-                      <Text style={styles.valorKcalComida}>{item.calorias} kcal</Text>
-                    </View>
-                    <Text style={styles.textoMacrosDesglose}>
-                      P: {prot}g · C: {carb}g · G: {gras}g
-                    </Text>
-                  </View>
-                </View>
-                {esHoy ? (
-                  <Feather name="edit-2" size={14} color={TOKENS.colors.textMuted} style={{ marginLeft: 8 }} />
-                ) : null}
-              </CuerpoTarjeta>
 
               {item.detalles && String(item.detalles).trim().length > 0 ? (
                 <View style={styles.bloqueDetallesIA}>
-                  <View style={styles.filaCabeceraDetallesIA}>
-                    <Feather
-                      name="target"
-                      size={11}
-                      color={TOKENS.colors.textSecondary}
-                      style={{ marginRight: 5 }}
-                    />
-                    <Text style={styles.etiquetaDetallesIA}>
-                      EVALUACIÓN BIOMÉTRICA IA
-                    </Text>
-                  </View>
-                  <Text style={styles.textoDetallesIA}>
-                    {String(item.detalles).trim()}
-                  </Text>
+                  <Text style={styles.etiquetaDetallesIA}>Nota de la IA</Text>
+                  <Text style={styles.textoDetallesIA}>{String(item.detalles).trim()}</Text>
                 </View>
               ) : null}
 
               {avisoBorradoId === item.id ? (
                 <View style={styles.bannerAvisoBorrado}>
-                  <Feather
-                    name="alert-circle"
-                    size={12}
-                    color={TOKENS.colors.danger}
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text style={styles.textoAvisoBorrado}>
-                    Mantén presionado 1 segundo para eliminar esta comida
-                  </Text>
+                  <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={{ marginRight: 6 }} />
+                  <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar esta comida</Text>
                 </View>
               ) : null}
             </View>
           );
         }}
         ListEmptyComponent={
-          <View style={styles.estadoVacio}>
-            <Feather
-              name="pie-chart"
-              size={32}
-              color={TOKENS.colors.textMuted}
-              style={{ marginBottom: 12 }}
-            />
-            <Text style={styles.textoVacio}>
-              {esHoy
-                ? 'No hay comidas registradas hoy.'
-                : `No registraste comidas en este día (${fechaSeleccionada}).`}
-            </Text>
-            {esHoy ? (
-              <Text style={styles.subtextoVacio}>
-                Toma una foto de tu plato para desglosar calorías y macros con IA, o regístrala a mano.
-              </Text>
-            ) : null}
-          </View>
+          <EstadoVacio icono="pie-chart" frase={esHoy ? 'Aún no hay comidas hoy.' : 'Sin comidas este día.'} />
         }
       />
 
@@ -800,455 +780,99 @@ export default function NutricionView({
   );
 }
 
+// Spec 041: estilos v2 (diseno.md §5 Nutrición).
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
 const styles = StyleSheet.create({
-  contenedor: {
-    flex: 1,
-    backgroundColor: TOKENS.colors.canvas,
-  },
-  encabezado: {
-    marginBottom: 10,
-  },
-  titulo: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
-    letterSpacing: -0.4,
-  },
-  subtitulo: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  insigniaCalibracionIA: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    marginTop: 8,
-  },
-  textoInsigniaCalibracionIA: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-    flex: 1,
-    marginRight: 6,
-  },
-  bannerModoHistorial: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  textoModoHistorial: {
-    flex: 1,
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 16,
-  },
-  tarjetaTotales: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    elevation: 2,
-  },
-  bloqueTotalPrincipal: {
-    alignItems: 'center',
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: TOKENS.colors.borderSubtle,
-  },
-  etiquetaTotalPrincipal: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-  },
-  valorTotalPrincipal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 34,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-    marginVertical: 2,
-  },
-  unidadTotalPrincipal: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-  },
-  filaMacros: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 12,
-  },
-  bloqueMacro: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  divisorMacro: {
-    width: 1,
-    height: 24,
-    backgroundColor: TOKENS.colors.borderSubtle,
-  },
-  etiquetaMacro: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-  },
-  valorMacro: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
-    marginTop: 2,
-  },
-  seccionTipoComida: {
-    marginBottom: 14,
-  },
-  etiquetaSeccion: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    marginBottom: 8,
-  },
-  filaTiposComida: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  botonTipoComida: {
-    flex: 1,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    paddingVertical: 8,
-    marginHorizontal: 2,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  botonTipoComidaActivo: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
-  },
-  textoTipoComida: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  textoTipoComidaActivo: {
-    color: TOKENS.colors.textInverse,
-    fontWeight: '800',
-  },
-  seccionAcciones: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  botonCaptura: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: TOKENS.radii.md,
-    elevation: 2,
-  },
-  botonCamara: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    marginRight: 8,
-  },
-  textoBotonCamara: {
-    color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  botonManual: {
-    marginLeft: 8,
-  },
-  pistaProgreso: {
-    alignSelf: 'stretch',
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    marginTop: 10,
-    overflow: 'hidden',
-  },
-  rellenoProgreso: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: TOKENS.colors.accentWhite,
-  },
-  textoExceso: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-    marginTop: 6,
-  },
-  metaMacro: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  pieTotales: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 12,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: TOKENS.colors.borderSubtle,
-  },
-  textoOrientativo: {
-    flex: 1,
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    marginRight: 8,
-  },
-  botonEditarMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: TOKENS.touchTarget.minSize,
-    paddingHorizontal: 12,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-  },
-  textoEditarMeta: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  botonGaleria: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  textoBotonGaleria: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  bloqueCarga: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 12,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  textoCarga: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '600',
-    marginLeft: 8,
-  },
-  bloqueError: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.sm,
-    padding: 12,
-    marginBottom: 14,
-  },
-  textoError: {
-    color: TOKENS.colors.danger,
-    fontSize: 12,
-    fontWeight: '600',
-    flex: 1,
-  },
-  seccionHistorial: {
-    marginBottom: 8,
-  },
+  contenedor: { flex: 1, backgroundColor: C.canvas },
+  bloque: { marginBottom: TOKENS.layout.cardGap },
+  bloquePequeno: { marginBottom: TOKENS.spacing.sm },
+  textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
+  barraKcal: { marginTop: TOKENS.spacing.sm },
+  textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  filaMacros: { marginTop: TOKENS.spacing.md },
+  metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
+  textoOrientativo: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.md },
+  filaChips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.ms },
+  filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
+  botonSecundario: { flex: 1 },
+  avisoClave: { ...T.callout, color: C.textSecondary, marginBottom: TOKENS.layout.cardGap },
+  encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
+  scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
+  chipReciente: { maxWidth: 240 },
+  filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md },
   listaContenido: {
     paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
   },
   tarjetaComida: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    backgroundColor: C.surface,
+    borderRadius: TOKENS.radii.lg,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderDefault,
+    padding: TOKENS.spacing.ms,
+    marginBottom: TOKENS.layout.cardGap,
   },
+  filaTarjeta: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
   cuerpoTarjetaComida: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TOKENS.touchTarget.minSize,
   },
   miniaturaComida: {
-    width: 48,
-    height: 48,
-    borderRadius: TOKENS.radii.xs,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    marginRight: 12,
+    width: 52,
+    height: 52,
+    borderRadius: TOKENS.radii.md,
+    marginRight: TOKENS.spacing.ms,
+    backgroundColor: C.surfaceElevated,
   },
-  infoTarjetaComida: {
-    flex: 1,
+  infoTarjetaComida: { flex: 1 },
+  tipoComida: { ...T.label, color: C.textMuted },
+  descripcionComida: { ...T.headline, color: C.textPrimary },
+  textoMacrosDesglose: { ...T.caption, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
+  bloqueKcalComida: { alignItems: 'flex-end', marginLeft: TOKENS.spacing.sm },
+  valorKcalComida: { ...T.metricM, color: C.textPrimary },
+  unidadKcalComida: { ...T.caption, color: C.textSecondary },
+  bloqueDetallesIA: {
+    marginTop: TOKENS.spacing.ms,
+    paddingTop: TOKENS.spacing.ms,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: C.borderSubtle,
   },
-  cabeceraComida: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  badgeTipoComida: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  textoBadgeTipoComida: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
+  etiquetaDetallesIA: { ...T.label, color: C.textMuted, marginBottom: 4 },
+  textoDetallesIA: { ...T.callout, color: C.textSecondary },
   capsulaBorradoContenedor: {
-    width: 58,
-    height: 28,
-    borderRadius: TOKENS.radii.pill,
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 69, 58, 0.4)',
+    minHeight: TOKENS.touchTarget.minSize,
+    minWidth: 56,
+    borderRadius: TOKENS.radii.md,
+    backgroundColor: C.dangerBg,
     overflow: 'hidden',
     justifyContent: 'center',
-    alignItems: 'center',
   },
   capsulaBorradoFill: {
     position: 'absolute',
-    top: 0,
     left: 0,
+    top: 0,
     bottom: 0,
-    backgroundColor: TOKENS.colors.danger,
-    borderRadius: TOKENS.radii.pill,
+    backgroundColor: C.danger,
+    opacity: 0.35,
   },
   capsulaBorradoContenido: {
     flexDirection: 'row',
     alignItems: 'center',
-    zIndex: 2,
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: TOKENS.spacing.ms,
   },
-  capsulaBorradoTexto: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '800',
-    marginLeft: 4,
-  },
-  badgeSoloLecturaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  textoBadgeSoloLecturaItem: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  descripcionComida: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  filaMetricasComida: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  bloqueKcalComida: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  valorKcalComida: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  textoMacrosDesglose: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  bloqueDetallesIA: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    padding: 10,
-    marginTop: 10,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  filaCabeceraDetallesIA: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  etiquetaDetallesIA: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
-  textoDetallesIA: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    lineHeight: 16,
-  },
+  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.danger },
   bannerAvisoBorrado: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.xs,
-    padding: 6,
-    marginTop: 8,
+    marginTop: TOKENS.spacing.sm,
+    padding: TOKENS.spacing.sm,
+    borderRadius: TOKENS.radii.sm,
+    backgroundColor: C.dangerBg,
   },
-  textoAvisoBorrado: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '600',
-    flex: 1,
-  },
-  estadoVacio: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    marginTop: 8,
-  },
-  textoVacio: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  subtextoVacio: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    marginTop: 4,
-  },
+  textoAvisoBorrado: { ...T.caption, color: C.danger, flexShrink: 1 },
 });

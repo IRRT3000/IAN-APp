@@ -59,6 +59,11 @@ describe('Chip', () => {
     await fireEvent.press(cena);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it('con rol button no expone aria-checked', async () => {
+    await render(<Chip etiqueta="Avena · 350 kcal" rol="button" onPress={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Avena · 350 kcal' }).props['aria-checked']).toBeUndefined();
+  });
 });
 
 describe('BarraProgreso', () => {
