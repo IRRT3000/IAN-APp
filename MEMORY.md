@@ -3,7 +3,6 @@ Memoria viva del proyecto entre sesiones. Máximo ~50 líneas: resumir o elimina
 
 ## Estado Actual (2026-11-28)
 - **Dónde nos quedamos (28/11/2026):** `main` (v2.3.0) tiene las Specs 027–030. En la rama local `noche/mejoras-2026-11-28` (sin push) están las Specs 031–035, la 036 (repetir última sesión, cerrada dentro de la 040) y el **rediseño completo de la interfaz** (Spec 037: investigación y `diseno.md`; fases 038 base, 039 Inicio, 040 Entrenos y Live Mode, 041 Nutrición con «Recientes» y estado sin clave, 042 Físico, 043 Estudio, 044 «Tu año», Configuración y colores sueltos, 045 movimiento sutil, 046 Configuración a pantalla completa, 047 anotar peso sin fotos, 048 onboarding sin jerga; ronda 3: 049 perfil real, 050 onboarding de 6 preguntas con «Saltar por ahora», 051 registrar y editar días pasados, 052 copiar comidas del día anterior, 053 celebración de la meta semanal, 054 pulido visual). Falta que el dueño lo revise. Supabase queda fuera por decisión del dueño.
-- La rama local `claude/app-status-c09be7` (una "Spec 020" de accesibilidad paralela) quedó **obsoleta**: lo útil se portó a la 026. No fusionarla.
 - Specs completadas: 001–011, 013–035 con `CODIGO_APROBADO`. La 012 está archivada: la app es BYOK por decisión del dueño (Q16).
 - **020 Seguridad:** CSP y cabeceras en `vercel.json`, `public/index.html` (`lang="es"`) y manifiesto PWA. `scripts/test-gate.js` existe porque Jest ignoraba los worktrees. SDK 58.0.26 y `npm audit` en 0 altas. Fotos permanentes en `fotosStorage.js` (`foto-doc:` en nativo, `foto-local:` en web con tope de 80). Los guardados lanzan el error en vez de devolver `[]`.
 - **021 Gemini:** un único motor `ejecutarConFailover` con reintentos, tope de 90 s, `thinkingLevel: 'low'` y mensajes claros. Cadena: `3.5-flash-lite` → `3.6-flash` → `3-flash-preview`. Con clave gratuita, Flash-Lite acertó 10/12 dentro de los rangos USDA.
@@ -11,7 +10,6 @@ Memoria viva del proyecto entre sesiones. Máximo ~50 líneas: resumir o elimina
 - **023 Accesibilidad:** 0 táctiles sin nombre o rol (test AST); `textMuted` en `#898989` (AA); anuncios con `anunciar`/`RegionAnuncios`; `base/Texto` limita la escala de letra a 1.4×; acción accesible «Borrar».
 - **024 Movimiento y feedback:** `usePreferenciaMovimiento` (una suscripción compartida) y `<ConfigMovimientoReducido/>` en `App.js`, que aplica el cambio en vivo a todas las animaciones; hápticos de éxito y error; 5 sonidos sintetizados (`expo-audio` sin micrófono) con interruptor en Configuración. Q14 (opacidad de pulsación) está **pendiente** de que el usuario vea un video.
 - **025 Respaldo:** `services/respaldo.js` + `SeccionRespaldo` en Configuración. Lista cerrada de claves (nunca la API key), validación de archivos no confiables, restauración atómica con vuelta atrás y fotos opcionales con topes (8 MB por foto, 45 MB en total). Usa `expo-sharing` y `File.pickFileAsync`.
-- **026 Accesibilidad (complementos):** rama `claude/spec-026-accesibilidad-complementos` sobre la del PR #11. Etiqueta en los 19 campos (Live Mode: «Peso en kilogramos, serie N»), fechas legibles (`utils/etiquetasFecha.js`), estado solo con `aria-*` (RNW 0.21 ignora `accessibilityState`), `ModalAccesible` (web: `#root` inert, foco al título en `onShow` y de vuelta con pila de `utils/gestorModales.js`, región de anuncios en el modal superior) y texto mínimo de 11 px (`tamanoTexto.test.js`). Probada en preview de Vercel y en Android (emulador, Expo Go).
 - **Pendiente del usuario:**
   - aceptar la enmienda de CA-4 de la 020 (parche de SDK);
   - probar en un teléfono real: TalkBack/VoiceOver, caché de fotos, «Quitar animaciones», sonidos, análisis con Gemini y restaurar un respaldo (en el emulador ya se probaron flujos, persistencia, exportar respaldo y el árbol de accesibilidad);
@@ -38,20 +36,11 @@ Memoria viva del proyecto entre sesiones. Máximo ~50 líneas: resumir o elimina
 - **Antes de cada PR:** probar la preview de Vercel de la rama (enlace compartible por el conector) y Android con Expo Go (`npx expo start` + emulador `medium_phone` vía `adb`), y dejar el QR listo para el usuario.
 - **Puerta de calidad** (`npm run gate`): lint → `test-gate` (falla si no corre ninguna suite) → `bundle:check`.
 - **Claves:** nunca en el código ni en la URL. En nativo, SecureStore; en web, AsyncStorage protegido por la CSP (`connect-src` solo permite Gemini).
-- **Gemini con clave gratuita:**
-  - Las peticiones con imagen dan 503/429 con frecuencia: usar Flash-Lite con reintentos.
-  - Gemini 4 necesita facturación.
-  - `3.8-flash`/`3.7-flash` siguen prohibidos (503).
+- **Gemini con clave gratuita:** las peticiones con imagen dan 503/429 a menudo (Flash-Lite con reintentos); Gemini 4 necesita facturación; `3.8-flash`/`3.7-flash` prohibidos (503).
 - **Fechas:** siempre locales `YYYY-MM-DD` (`obtenerFechaLocal()`). Prohibido `toISOString()`.
 - **Persistencia:** inmutable, con claves mensuales para estudio (CursorWindow). Las fotos nunca van dentro de las listas.
-- **Componentes partidos (Spec 022):**
-  - Los renders se invocan como funciones con `ctxRender`.
-  - `contextoRender.test.js` vigila que el contexto esté completo.
-  - Cualquier cambio visual debe actualizar los snapshots y justificar el diff.
-- **Accesibilidad:**
-  - Todo táctil lleva `accessibilityLabel` + `accessibilityRole`.
-  - Los radios y casillas usan `aria-checked`; las pestañas, `aria-selected`.
-  - El texto se importa de `components/base/Texto`, no de `react-native`.
+- **Componentes partidos (Spec 022):** renders invocados como funciones con `ctxRender` (lo vigila `contextoRender.test.js`); todo cambio visual actualiza snapshots y justifica el diff.
+- **Accesibilidad:** todo táctil con `accessibilityLabel` + `accessibilityRole`; radios y casillas con `aria-checked`, pestañas con `aria-selected`; el texto se importa de `components/base/Texto`.
 - **Alertas:** usar siempre `mostrarAlerta` (`Alert.alert` no muestra nada en web).
 - **Tests de componentes:** importar `test-utils/setupComponentes`, con RNTL 14 (API async) y el resolver de Jest de Reanimated.
 - **UI:** cero emojis, iconos `Feather`, tokens Dark Luxury OLED. Objetivos táctiles ≥ 44 pt y acciones primarias en la zona del pulgar.
