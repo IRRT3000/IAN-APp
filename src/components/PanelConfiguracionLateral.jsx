@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
+  Dimensions,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -61,6 +62,7 @@ import {
   reproducirSonido,
 } from '../services/sonidos';
 import SeccionRespaldo from './SeccionRespaldo';
+import EncabezadoSeccion from './base/EncabezadoSeccion';
 
 export default function PanelConfiguracionLateral({
   visible,
@@ -73,7 +75,11 @@ export default function PanelConfiguracionLateral({
 }) {
   const insets = useSafeInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const ANCHO_DRAWER = Math.min(Math.round(windowWidth * 0.85), 380);
+  // Spec 046: en Android (edge-to-edge) la ventana del Modal no incluye la barra de navegación; en web
+  // e iOS la pantalla puede ser más alta que lo visible, así que allí se usa la ventana.
+  const altoPantalla = Platform.OS === 'android' ? Dimensions.get('screen').height : windowHeight;
+  // Spec 046: pantalla completa (antes un panel del 85 % del ancho, máximo 380).
+  const ANCHO_DRAWER = windowWidth;
 
   const [montado, setMontado] = useState(visible);
   // Spec 024 (RF-5): interruptor de sonidos de la interfaz.
@@ -410,7 +416,8 @@ export default function PanelConfiguracionLateral({
                 styles.drawerContenedor,
                 {
                   width: ANCHO_DRAWER,
-                  height: windowHeight,
+                  // Spec 046: altura de la pantalla entera (no de la ventana) para cubrir también la barra de navegación.
+                  height: altoPantalla,
                   paddingTop: insets.headerPaddingTop,
                 },
                 estiloAnimadoDrawer,
@@ -418,18 +425,15 @@ export default function PanelConfiguracionLateral({
             >
               {/* Cabecera del Panel */}
               <View style={styles.cabeceraDrawer}>
-                <View>
-                  <Text style={styles.tituloDrawer} accessibilityRole="header">Configuración</Text>
-                </View>
                 <TouchableOpacity
                   accessibilityRole="button" accessibilityLabel="Cerrar configuración"
                   style={styles.botonCerrar}
                   activeOpacity={0.7}
                   onPress={cerrarDrawer}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
+                  <Feather name="arrow-left" size={20} color={TOKENS.colors.textPrimary} />
                 </TouchableOpacity>
+                <Text style={styles.tituloDrawer} accessibilityRole="header">Configuración</Text>
               </View>
 
               <KeyboardAvoidingView
@@ -446,6 +450,7 @@ export default function PanelConfiguracionLateral({
                   keyboardShouldPersistTaps="handled"
                 >
                   {/* Tarjeta Pasaporte Biométrico (Spec 010) */}
+                  <EncabezadoSeccion etiqueta="Perfil" />
                   <View style={styles.tarjetaPasaporte}>
                     <View style={styles.filaPasaporteHeader}>
                       <View style={styles.iconoPasaporteCirculo}>
@@ -526,6 +531,7 @@ export default function PanelConfiguracionLateral({
                   </View>
 
                   {/* Spec 024: sonidos sutiles de la interfaz (activados por defecto) */}
+                  <EncabezadoSeccion etiqueta="Sonido" style={styles.encabezadoSeccionV2} />
                   <View style={styles.tarjetaSonidos}>
                     <View style={styles.filaSonidos}>
                       <Feather name="volume-2" size={16} color={TOKENS.colors.textSecondary} />
@@ -549,6 +555,7 @@ export default function PanelConfiguracionLateral({
                   </View>
 
                   {/* Spec 025: respaldo y restauración de datos */}
+                  <EncabezadoSeccion etiqueta="Respaldo" style={styles.encabezadoSeccionV2} />
                   <SeccionRespaldo
                     onDatosRestaurados={onDatosRestaurados}
                     onRestauradoInterno={async () => {
@@ -560,6 +567,7 @@ export default function PanelConfiguracionLateral({
                   />
 
                   {/* Tarjeta de Estado de Conexión (Halo LED concéntrico + BYOK) */}
+                  <EncabezadoSeccion etiqueta="Clave de Gemini" style={styles.encabezadoSeccionV2} />
                   <View style={styles.tarjetaEstado}>
                     <View style={styles.filaEstadoEncabezado}>
                       <View
@@ -927,33 +935,26 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     flexDirection: 'column',
-    backgroundColor: TOKENS.colors.surface, // Carbón mate #141414
-    borderLeftWidth: 1,
-    borderLeftColor: TOKENS.colors.borderDefault, // Hairline #262626
+    backgroundColor: TOKENS.colors.canvas, // Spec 046: pantalla completa, sin borde ni sombra
     zIndex: 1001,
-    paddingHorizontal: 16,
-    elevation: 24,
-    shadowColor: TOKENS.colors.canvas,
-    shadowOffset: { width: -4, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
+    paddingHorizontal: TOKENS.layout.screenMargin,
   },
   cabeceraDrawer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: TOKENS.colors.borderDefault,
+    gap: TOKENS.spacing.ms,
+    paddingBottom: TOKENS.spacing.md,
   },
   tituloDrawer: {
-    ...TOKENS.typography.title2,
+    ...TOKENS.typography.title1,
     color: TOKENS.colors.textPrimary,
+    flexShrink: 1,
   },
+  encabezadoSeccionV2: { marginTop: TOKENS.spacing.sm },
   botonCerrar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: TOKENS.touchTarget.iconButtonSize,
+    height: TOKENS.touchTarget.iconButtonSize,
+    borderRadius: TOKENS.radii.md,
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,

@@ -1,0 +1,47 @@
+/**
+ * Configuración como pantalla completa (Spec 046, CA-1).
+ */
+import '../test-utils/setupComponentes';
+import React from 'react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import PanelConfiguracionLateral from '../src/components/PanelConfiguracionLateral';
+
+jest.mock('../src/services/apiKeyStorage', () => ({
+  ...jest.requireActual('../src/services/apiKeyStorage'),
+  cargarApiKeyGemini: jest.fn(() => Promise.resolve(null)),
+}));
+jest.mock('../src/components/SeccionRespaldo', () => () => null);
+// Gesture Handler 3 instala enlaces de Worklets en un setImmediate que fallan en Jest: se simula el gesto.
+jest.mock('react-native-gesture-handler', () => {
+  const React = require('react');
+  const encadenable = () => new Proxy({}, { get: () => () => encadenable() });
+  return {
+    GestureHandlerRootView: ({ children, style }) => React.createElement(require('react-native').View, { style }, children),
+    GestureDetector: ({ children }) => children,
+    Gesture: { Pan: encadenable, Tap: encadenable },
+  };
+});
+
+const PERFIL = {
+  nombre: 'Prueba',
+  sexo: 'Hombre',
+  fechaNacimiento: '1996-05-10',
+  alturaCm: 178,
+  pesoKgBase: 80,
+  fechaInicioEntreno: '2024-02-01',
+  objetivo: 'Mantenimiento',
+};
+
+describe('CA-1: Configuración v2', () => {
+  it('encabezado, secciones y volver', async () => {
+    const onCerrar = jest.fn();
+    await render(<PanelConfiguracionLateral visible onCerrar={onCerrar} perfilUsuario={PERFIL} />);
+    await act(async () => {});
+    expect(screen.getByRole('header', { name: 'Configuración' })).toBeTruthy();
+    ['Perfil', 'Sonido', 'Respaldo', 'Clave de Gemini'].forEach((s) =>
+      expect(screen.getByRole('header', { name: s })).toBeTruthy()
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Cerrar configuración' }));
+    await waitFor(() => expect(onCerrar).toHaveBeenCalledTimes(1));
+  });
+});
