@@ -16,6 +16,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   STORAGE_KEY,
+  STORAGE_KEY_AGUA,
   STORAGE_KEY_CAMBIOS_FISICOS,
   STORAGE_KEY_CATALOGO_PERSONALIZADO,
   STORAGE_KEY_COMIDAS,
@@ -24,6 +25,7 @@ import {
   STORAGE_KEY_NOTAS_EJERCICIO,
   STORAGE_KEY_PERFIL,
   STORAGE_KEY_SESION_ACTIVA_DRAFT,
+  esMapaAguaValido,
   esNotaEjercicioValida,
   obtenerFechaLocal,
 } from './storage';
@@ -66,6 +68,7 @@ const CLAVES_EXACTAS = {
   [CLAVE_PREFERENCIAS]: esObjeto,
   [STORAGE_KEY_META_NUTRICION]: esObjeto,
   [STORAGE_KEY_NOTAS_EJERCICIO]: esMapaNotas,
+  [STORAGE_KEY_AGUA]: esMapaAguaValido,
 };
 
 const CLAVES_POR_PREFIJO = [

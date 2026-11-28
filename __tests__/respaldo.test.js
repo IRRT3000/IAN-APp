@@ -449,3 +449,42 @@ describe('Spec 062 (CA-2): notas por ejercicio', () => {
     expect({}.texto).toBeUndefined();
   });
 });
+
+describe('Spec 063 (CA-2): agua por día', () => {
+  const AGUA = '@fitness_tracker_agua_v1';
+  const aguaValida = { '2026-11-27': 1250, '2026-11-28': 250 };
+
+  test('la clave es permitida y viaja en el respaldo de ida y vuelta', async () => {
+    expect(respaldo.esClavePermitida(AGUA)).toBe(true);
+    await sembrar({ ...DATOS_BASE, [AGUA]: JSON.stringify(aguaValida) });
+    const r = await respaldo.construirRespaldo();
+    expect(JSON.parse(r.datos[AGUA])).toEqual(aguaValida);
+    await AsyncStorage.clear();
+    await respaldo.restaurarRespaldo(respaldo.validarRespaldo(JSON.parse(JSON.stringify(r))));
+    expect(JSON.parse((await volcado())[AGUA])).toEqual(aguaValida);
+  });
+
+  test('un mapa vacío es válido', () => {
+    expect(respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [AGUA]: '{}' })).ok).toBe(true);
+  });
+
+  test.each([
+    ['una lista', []],
+    ['un número', 250],
+    ['un valor en 0', { '2026-11-28': 0 }],
+    ['un valor negativo', { '2026-11-28': -250 }],
+    ['un valor decimal', { '2026-11-28': 12.5 }],
+    ['un valor de más de 10000', { '2026-11-28': 10001 }],
+    ['un valor en texto', { '2026-11-28': '250' }],
+    ['una fecha fuera de formato', { '28/11/2026': 250 }],
+    ['una fecha imposible', { '2026-02-30': 250 }],
+  ])('se rechaza %s', (_, valor) => {
+    const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [AGUA]: JSON.stringify(valor) }));
+    expect(v).toEqual({ ok: false, error: respaldo.ERRORES_RESPALDO.danado });
+  });
+
+  test('se rechaza la clave __proto__', () => {
+    const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [AGUA]: '{"__proto__": 250}' }));
+    expect(v.ok).toBe(false);
+  });
+});

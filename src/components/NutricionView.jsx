@@ -37,6 +37,7 @@ import { inicioSemana } from '../utils/estadisticasEstudio';
 import ModalAnalisisComida from './ModalAnalisisComida';
 import ModalComidaManual, { TIPOS_COMIDA } from './ModalComidaManual';
 import ModalMetaNutricion from './ModalMetaNutricion';
+import TarjetaAgua from './nutricion/TarjetaAgua';
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, persistirFoto } from '../services/fotosStorage';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -709,6 +710,10 @@ export default function NutricionView({
             orientativa, no es consejo médico.
           </Text>
         </Tarjeta>
+      </EntradaSuave>
+
+      <EntradaSuave clave="nutricion-agua" indice={1} style={styles.bloque}>
+        <TarjetaAgua fecha={fechaSeleccionada} />
       </EntradaSuave>
 
       <>

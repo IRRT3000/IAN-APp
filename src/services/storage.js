@@ -20,6 +20,9 @@ export const STORAGE_KEY_NOTAS_EJERCICIO =
   '@fitness_tracker_notas_ejercicio_v1';
 /** Largo máximo de una nota por ejercicio (Spec 062). */
 export const MAX_LARGO_NOTA_EJERCICIO = 200;
+export const STORAGE_KEY_AGUA = '@fitness_tracker_agua_v1';
+/** Tope diario de agua en mililitros (Spec 063). */
+export const MAX_AGUA_ML = 10000;
 
 export const OBJETIVOS_PERFIL_VALIDOS = [
   'Mantenimiento',
@@ -1669,4 +1672,80 @@ export const guardarNotaEjercicio = async (nombre, texto) => {
     throw error;
   }
   return { ...nuevas };
+};
+
+/** ¿La entrada de agua de un día es válida? Entero de 1 a 10000; el 0 nunca se guarda (Spec 063). */
+export const esEntradaAguaValida = (fecha, ml) =>
+  typeof fecha === 'string' &&
+  fecha !== '__proto__' &&
+  esFechaValida(fecha) &&
+  Number.isInteger(ml) &&
+  ml >= 1 &&
+  ml <= MAX_AGUA_ML;
+
+/** ¿El mapa de agua es válido entero? Lo usa el respaldo (validador estricto, Spec 063). */
+export const esMapaAguaValido = (v) =>
+  v !== null &&
+  typeof v === 'object' &&
+  !Array.isArray(v) &&
+  Object.entries(v).every(([fecha, ml]) => esEntradaAguaValida(fecha, ml));
+
+/** Lee el mapa de agua; un fallo de lectura se propaga (los datos dañados dan `{}`). */
+const leerAgua = async () => {
+  const jsonValue = await AsyncStorage.getItem(STORAGE_KEY_AGUA);
+  if (!jsonValue) return {};
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonValue);
+  } catch {
+    return {};
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(parsed).filter(([fecha, ml]) => esEntradaAguaValida(fecha, ml))
+  );
+};
+
+/**
+ * Carga el agua bebida por día (Spec 063).
+ * @returns {Promise<Record<string, number>>} Mapa `{ 'YYYY-MM-DD': ml }`; `{}` si no hay datos,
+ *   si están dañados o si falla la lectura.
+ */
+export const cargarAgua = async () => {
+  try {
+    return await leerAgua();
+  } catch (error) {
+    console.error('Error al cargar el agua desde AsyncStorage:', error);
+    return {};
+  }
+};
+
+/**
+ * Suma (o resta, con un delta negativo) agua a un día (Spec 063). Inmutable.
+ * El total se limita a 0–10000 ml y, si queda en 0, se borra la entrada.
+ * Lanza un error si la fecha no es válida y si falla la lectura o la escritura (INC-014).
+ * @param {string} fecha Fecha local `YYYY-MM-DD`
+ * @param {number} deltaMl
+ * @returns {Promise<Record<string, number>>} Mapa nuevo
+ */
+export const sumarAgua = async (fecha, deltaMl) => {
+  if (typeof fecha !== 'string' || fecha === '__proto__' || !esFechaValida(fecha)) {
+    throw new Error('Fecha no válida para registrar agua');
+  }
+  const delta = Math.trunc(Number(deltaMl)) || 0;
+  // Si falla la lectura no se escribe: guardar sobre un `{}` borraría los demás días.
+  const actuales = await leerAgua();
+  const total = Math.min(MAX_AGUA_ML, Math.max(0, (actuales[fecha] ?? 0) + delta));
+  const sinFecha = Object.fromEntries(Object.entries(actuales).filter(([f]) => f !== fecha));
+  const nuevo = total > 0 ? { ...sinFecha, [fecha]: total } : sinFecha;
+
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify(nuevo));
+  } catch (error) {
+    console.error('Error al guardar el agua en AsyncStorage:', error);
+    throw error;
+  }
+  return { ...nuevo };
 };
