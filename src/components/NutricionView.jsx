@@ -32,6 +32,8 @@ import {
 import { cargarApiKeyGemini } from '../services/apiKeyStorage';
 import { comidasDelDiaAnterior, comidasRecientes, diaAnterior } from '../utils/comidasRecientes';
 import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
+import { resumenSemanaNutricion } from '../utils/resumenNutricion';
+import { inicioSemana } from '../utils/estadisticasEstudio';
 import ModalAnalisisComida from './ModalAnalisisComida';
 import ModalComidaManual, { TIPOS_COMIDA } from './ModalComidaManual';
 import ModalMetaNutricion from './ModalMetaNutricion';
@@ -257,6 +259,13 @@ export default function NutricionView({
       ),
     [comidasDelDia]
   );
+
+  // Spec 061: media de la semana (lunes a domingo) del día elegido, sin pasar de hoy.
+  const resumenSemana = useMemo(
+    () => resumenSemanaNutricion(listaComidas, fechaSeleccionada, fechaHoy),
+    [listaComidas, fechaSeleccionada, fechaHoy]
+  );
+  const esSemanaActual = inicioSemana(fechaSeleccionada) === inicioSemana(fechaHoy);
 
   const mostrarAvisoToqueCorto = (idComida) => {
     setAvisoBorradoId(idComida);
@@ -687,6 +696,14 @@ export default function NutricionView({
             }))}
           />
 
+          {resumenSemana.dias >= 2 ? (
+            <Text style={styles.textoMediaSemana}>
+              {`Media de ${esSemanaActual ? 'esta' : 'esa'} semana: ${String(resumenSemana.mediaCalorias)} kcal y ${String(
+                resumenSemana.mediaProteinas
+              )} g de proteína (${resumenSemana.dias} días registrados)`}
+            </Text>
+          ) : null}
+
           <Text style={styles.textoOrientativo}>
             {metaActiva.modo === 'manual' ? 'Meta propia.' : 'Meta automática según tu perfil.'} Estimación
             orientativa, no es consejo médico.
@@ -937,6 +954,7 @@ const styles = StyleSheet.create({
   filaMacros: { marginTop: TOKENS.spacing.md },
   metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
   textoOrientativo: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.md },
+  textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
   filaChips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.ms },
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   botonSecundario: { flex: 1 },
