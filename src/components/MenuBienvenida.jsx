@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import DaySummaryModal from './heatmap/DaySummaryModal';
 import MonthBlock from './heatmap/MonthBlock';
@@ -14,6 +14,9 @@ import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
 import BotonRegistrar, { TAMANO_BOTON_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
+import TarjetaConsejoDelDia from './inicio/TarjetaConsejoDelDia';
+import { construirContextoConsejo } from '../utils/consejoDiario';
+import { useConsejoDelDia } from '../utils/useConsejoDelDia';
 import { siguienteAccion } from '../utils/siguienteAccion';
 
 const MESES = [
@@ -45,6 +48,8 @@ export default function MenuBienvenida({
   onIrANutricion,
   onIrAEstudio,
   onRegistrar,
+  // Spec 079: el consejo del día se pide cuando App terminó de leer los datos.
+  datosCargados = false,
   onIrAHeatmap,
   onAbrirConfiguracion,
   onAbrirEdicionPerfil,
@@ -140,6 +145,29 @@ export default function MenuBienvenida({
 
   const puedeRegistrar = typeof onRegistrar === 'function';
 
+  // Spec 079: consejo del día (una llamada al día; sin clave o sin red no aparece).
+  const contextoConsejo = useMemo(
+    () =>
+      construirContextoConsejo({
+        fechaHoy,
+        resumenAnual,
+        hoy: { ejercicios, kcal, proteinas: proteinasHoy, aguaMl: agua.ml, minutosEstudio: minutos },
+        metas: { kcal: metaKcal, proteinas: metaProteinas, agua: agua.meta, diasSemana: motivacion.meta },
+        perfil: perfilUsuario,
+        hora: new Date().getHours(),
+      }),
+    [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario]
+  );
+  const consejo = useConsejoDelDia({
+    habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado),
+    fechaHoy,
+    contexto: contextoConsejo,
+  });
+  const irARegistro = (tipo, alternativa) => () => {
+    if (puedeRegistrar) onRegistrar(tipo);
+    else alternativa?.();
+  };
+
   return (
     <View style={styles.raiz}>
     <ScrollView style={styles.scrollView} contentContainerStyle={[styles.scrollContent, puedeRegistrar && styles.huecoBotonRegistrar]} showsVerticalScrollIndicator={false}>
@@ -176,7 +204,23 @@ export default function MenuBienvenida({
         ) : null}
       </EntradaSuave>
 
-      <EntradaSuave clave="inicio-semana" indice={2}>
+      {consejo ? (
+        <EntradaSuave clave="inicio-consejo" indice={2} style={styles.bloque}>
+          <TarjetaConsejoDelDia
+            consejo={consejo}
+            fechaHoy={fechaHoy}
+            onAguaSumada={agua.fijarMl}
+            manejadores={{
+              entreno: onIrAFitnessTracker,
+              comida: irARegistro('comida', onIrANutricion),
+              estudio: irARegistro('estudio', onIrAEstudio),
+              semana: onIrAHeatmap,
+            }}
+          />
+        </EntradaSuave>
+      ) : null}
+
+      <EntradaSuave clave="inicio-semana" indice={3}>
         <TarjetaMotivacion {...motivacion} />
       </EntradaSuave>
 

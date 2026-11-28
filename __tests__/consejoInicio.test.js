@@ -1,0 +1,68 @@
+/**
+ * Spec 079 (CA-4): la tarjeta «Consejo del día» dentro de Inicio, con el hook simulado.
+ */
+import '../test-utils/setupComponentes';
+import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import MenuBienvenida from '../src/components/MenuBienvenida';
+import { obtenerFechaLocal } from '../src/services/storage';
+import * as hook from '../src/utils/useConsejoDelDia';
+
+jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
+
+const PERFIL = {
+  nombre: 'Ian',
+  alturaCm: 180,
+  pesoKgActual: 80,
+  pesoKgBase: 80,
+  sexo: 'Hombre',
+  objetivo: 'Mantenimiento',
+  fechaNacimiento: '1996-01-01',
+  diasEntrenoSemana: 4,
+  nivelActividad: 'ligera',
+  onboardingCompletado: true,
+};
+const consejoCon = (accion) => ({ titulo: 'Título', consejo: 'Texto del consejo.', area: 'agua', accion });
+
+const montar = async (props = {}) => {
+  const h = { onIrANutricion: jest.fn(), onIrAEstudio: jest.fn(), onIrAFitnessTracker: jest.fn(), onRegistrar: jest.fn() };
+  await render(
+    <MenuBienvenida fechaHoy={obtenerFechaLocal()} entrenamientos={[]} resumenAnual={{}} perfilUsuario={PERFIL} datosCargados {...h} {...props} />
+  );
+  await act(async () => {});
+  return h;
+};
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+test('sin consejo, Inicio no muestra la tarjeta', async () => {
+  jest.spyOn(hook, 'useConsejoDelDia').mockReturnValue(null);
+  await montar();
+  expect(screen.queryByText('Consejo del día')).toBeNull();
+});
+
+test('se habilita solo con los datos cargados', async () => {
+  const espia = jest.spyOn(hook, 'useConsejoDelDia').mockReturnValue(null);
+  await montar({ datosCargados: false });
+  expect(espia.mock.calls.every(([args]) => args.habilitado === false)).toBe(true);
+  await montar({ datosCargados: true });
+  expect(espia.mock.calls.some(([args]) => args.habilitado === true)).toBe(true);
+});
+
+test('comida y estudio van por onRegistrar; sin él, a su pestaña', async () => {
+  const espia = jest.spyOn(hook, 'useConsejoDelDia').mockReturnValue(consejoCon('comida'));
+  const h = await montar();
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida' }));
+  expect(h.onRegistrar).toHaveBeenCalledWith('comida');
+
+  espia.mockReturnValue(consejoCon('estudio'));
+  const h2 = await montar({ onRegistrar: undefined });
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrar estudio' }));
+  expect(h2.onIrAEstudio).toHaveBeenCalled();
+});

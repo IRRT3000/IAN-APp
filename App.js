@@ -475,6 +475,7 @@ function AppPrincipal() {
         minutosEstudioHoy={minutosEstudioHoy}
         onIrAEstudio={() => navegar('estudio')}
         onRegistrar={registrarDesdeInicio}
+        datosCargados={datosEstudioCargados}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}
         resumenAnual={resumenAnioActual}
         contextoHabitos={contextoHabitos}

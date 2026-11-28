@@ -31,6 +31,7 @@ import {
   formatearHora12h,
   normalizarResumenEstudio,
 } from '../utils/resumenEstudio';
+import { ESQUEMA_CONSEJO, construirPromptConsejo, validarConsejo } from '../utils/consejoDiario';
 
 const GEMINI_API_BASE_URL =
   'https://generativelanguage.googleapis.com/v1beta/models';
@@ -462,6 +463,7 @@ export const NIVEL_RAZONAMIENTO = {
   fisico: 'low',
   comparacion: 'low',
   estudio: 'low',
+  consejo: 'low',
 };
 
 /** Tope de tokens de salida para que el razonamiento no se coma la respuesta (RF-7). */
@@ -513,6 +515,7 @@ const ejecutarLlamadaGemini = async ({
   timeoutMs = TIMEOUT_POR_PETICION_MS,
   nivelRazonamiento = null,
   imagenPrimero = false,
+  esquemaRespuesta = null,
 }) => {
   const endpoint = `${GEMINI_API_BASE_URL}/${modelo}:generateContent`;
 
@@ -530,6 +533,10 @@ const ejecutarLlamadaGemini = async ({
   };
   if (nivelRazonamiento) {
     generationConfig.thinkingConfig = { thinkingLevel: nivelRazonamiento };
+  }
+  // Spec 079: salida estructurada con esquema (solo quien lo pide; el resto no cambia).
+  if (esquemaRespuesta) {
+    generationConfig.response_schema = esquemaRespuesta;
   }
 
   const payload = {
@@ -748,6 +755,7 @@ const ejecutarConFailover = async ({
           temperature: peticion.temperature,
           nivelRazonamiento: usarRazonamiento ? peticion.nivelRazonamiento ?? null : null,
           imagenPrimero: Boolean(peticion.imagenPrimero),
+          esquemaRespuesta: peticion.esquemaRespuesta ?? null,
           timeoutMs: Math.min(timeoutMs, restante),
         });
         return interpretar(json, modelo);
@@ -1234,6 +1242,36 @@ export const analizarEstudioDelDiaConGemini = async (
     },
     onProgreso,
     timeoutMs,
+    entorno: opciones.entorno,
+  });
+};
+
+/** Spec 079: tiempo máximo por petición del consejo diario (no bloquea nada en la interfaz). */
+export const TIMEOUT_CONSEJO_MS = 30000;
+
+/**
+ * Consejo del día (Spec 079): una petición con salida JSON y esquema; la app valida de nuevo.
+ * @param {Object} contexto - de `construirContextoConsejo`
+ * @returns {Promise<{ consejo: Object, modeloUsado: string }>}
+ */
+export const pedirConsejoDelDiaConGemini = async (contexto, opciones = {}) => {
+  const apiKey = await obtenerApiKeyActiva();
+  const promptTexto = construirPromptConsejo(contexto);
+  return ejecutarConFailover({
+    apiKey,
+    contexto: 'consejo',
+    construirPeticion: () => ({
+      promptTexto,
+      temperature: 0.4,
+      nivelRazonamiento: NIVEL_RAZONAMIENTO.consejo,
+      esquemaRespuesta: ESQUEMA_CONSEJO,
+    }),
+    interpretar: (json, modelo) => {
+      const consejo = validarConsejo(json);
+      if (!consejo) throw respuestaIncompleta('consejo del día');
+      return { consejo, modeloUsado: modelo };
+    },
+    timeoutMs: opciones.timeoutMs ?? TIMEOUT_CONSEJO_MS,
     entorno: opciones.entorno,
   });
 };
