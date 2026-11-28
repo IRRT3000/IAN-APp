@@ -143,6 +143,13 @@ export default function NutricionView({
   const [tipoSeleccionado, setTipoSeleccionado] = useState('Desayuno');
   const [comidasInternas, setComidasInternas] = useState([]);
   const [modalAnalisisVisible, setModalAnalisisVisible] = useState(false);
+  // Spec 070: una clave por apertura del modal (no por foto), para que «Cambiar foto» no borre lo escrito.
+  const [aperturaAnalisis, setAperturaAnalisis] = useState(0);
+  // `estabaAbierto` se lee al pulsar (antes de esperar al selector): cada render crea las funciones de nuevo.
+  const abrirModalAnalisis = (estabaAbierto) => {
+    if (!estabaAbierto) setAperturaAnalisis((n) => n + 1);
+    setModalAnalisisVisible(true);
+  };
   const [borradorFoto, setBorradorFoto] = useState(null);
   const [avisoBorradoId, setAvisoBorradoId] = useState(null);
   const [modalManual, setModalManual] = useState({ visible: false, comida: null });
@@ -337,6 +344,7 @@ export default function NutricionView({
   };
 
   const tomarFoto = async () => {
+    const estabaAbierto = modalAnalisisVisible;
     const tienePermiso = await solicitarPermisoCamara();
     if (!tienePermiso) {
       mostrarAlerta(
@@ -356,12 +364,13 @@ export default function NutricionView({
 
     if (!resultado.canceled && resultado.assets?.[0]) {
       const asset = resultado.assets[0];
-      setBorradorFoto({ uri: asset.uri, base64: asset.base64 });
-      setModalAnalisisVisible(true);
+      setBorradorFoto({ uri: asset.uri, base64: asset.base64, origen: 'camara' });
+      abrirModalAnalisis(estabaAbierto);
     }
   };
 
   const seleccionarDeGaleria = async () => {
+    const estabaAbierto = modalAnalisisVisible;
     const resultado = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
@@ -372,10 +381,13 @@ export default function NutricionView({
 
     if (!resultado.canceled && resultado.assets?.[0]) {
       const asset = resultado.assets[0];
-      setBorradorFoto({ uri: asset.uri, base64: asset.base64 });
-      setModalAnalisisVisible(true);
+      setBorradorFoto({ uri: asset.uri, base64: asset.base64, origen: 'galeria' });
+      abrirModalAnalisis(estabaAbierto);
     }
   };
+
+  // Spec 070: «Cambiar foto» abre el mismo origen que la primera vez; si se cancela, queda la foto anterior.
+  const cambiarFoto = () => (borradorFoto?.origen === 'galeria' ? seleccionarDeGaleria() : tomarFoto());
 
   const handleGuardarComidaDesdeModal = async (comidaNormalizada) => {
     let uriFotoPersistida = '';
@@ -947,13 +959,13 @@ export default function NutricionView({
       />
 
       <ModalAnalisisComida
-        key={borradorFoto?.uri || 'modal-comida'}
+        key={`analisis-${aperturaAnalisis}`}
         visible={modalAnalisisVisible}
         fotoUri={borradorFoto?.uri}
         fotoBase64={borradorFoto?.base64}
         tipoComida={tipoSeleccionado}
         perfilUsuario={perfilUsuario}
-        onCambiarFoto={tomarFoto}
+        onCambiarFoto={cambiarFoto}
         onCerrar={handleCerrarModal}
         onGuardar={handleGuardarComidaDesdeModal}
       />

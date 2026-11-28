@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -49,6 +49,14 @@ export default function ModalAnalisisComida({
   const [detallesIA, setDetallesIA] = useState('');
   const [guardando, setGuardando] = useState(false);
 
+  // Spec 070: al cambiar de foto se borra el error del análisis de la foto anterior.
+  const fotoPreviaRef = useRef(fotoUri);
+  useEffect(() => {
+    if (fotoPreviaRef.current === fotoUri) return;
+    fotoPreviaRef.current = fotoUri;
+    setErrorAnalisis('');
+  }, [fotoUri]);
+
   const ejecutarAnalisis = async () => {
     try {
       setEstadoModal('analizando');
@@ -64,6 +72,17 @@ export default function ModalAnalisisComida({
           );
         },
       });
+
+      // Spec 070: si Gemini no ve comida, no se pasa a la revisión (no se guarda una comida vacía).
+      if (/no se ve comida/i.test(String(resultado?.nombre || '')) && !(Number(resultado?.calorias) > 0)) {
+        const aviso = 'No vemos comida en esta foto. Cambia la foto o anótala a mano.';
+        vibrarError();
+        reproducirSonido('error');
+        setErrorAnalisis(aviso);
+        anunciarError(aviso);
+        setEstadoModal('preparacion');
+        return;
+      }
 
       const saneado = sanearValoresComida({
         nombre: resultado?.nombre || `${tipoComida} analizado`,
@@ -141,8 +160,8 @@ export default function ModalAnalisisComida({
               <View style={styles.columnaCabecera}>
                 <Text style={styles.tituloCabecera}>
                   {estadoModal === 'revision'
-                    ? 'Revisión Nutricional'
-                    : 'Análisis Contextual'}
+                    ? 'Revisa y guarda'
+                    : 'Analizar comida'}
                 </Text>
                 <View style={styles.badgeTipo}>
                   <Text style={styles.textoBadgeTipo}>
@@ -191,12 +210,15 @@ export default function ModalAnalisisComida({
                   ) : null}
 
                   <Text style={styles.etiquetaCampo}>
-                    DESCRIPCIÓN Y PORCIONES (OPCIONAL)
+                    DETALLES (OPCIONAL)
+                  </Text>
+                  <Text style={styles.textoAyudaCampo}>
+                    La IA mira la foto y usa estos detalles para afinar cantidades e ingredientes que no se ven.
                   </Text>
                   <TextInput
-                    accessibilityLabel="Descripción y porciones, opcional"
+                    accessibilityLabel="Detalles de la comida, opcional"
                     style={styles.inputMultiline}
-                    placeholder="Ej: 200g pechuga a la plancha, 1 taza arroz blanco, 1 cdta aceite de oliva..."
+                    placeholder="Ej.: 200 g de pollo, 1 taza de arroz, frito con 1 cucharada de aceite"
                     placeholderTextColor={TOKENS.colors.textMuted}
                     multiline
                     numberOfLines={3}
@@ -490,6 +512,11 @@ const styles = StyleSheet.create({
     ...TOKENS.typography.labelCategory,
     fontSize: 11,
     marginBottom: 6,
+  },
+  textoAyudaCampo: {
+    ...TOKENS.typography.caption,
+    color: TOKENS.colors.textSecondary,
+    marginBottom: TOKENS.spacing.sm,
   },
   inputMultiline: {
     backgroundColor: TOKENS.colors.surfaceElevated,
