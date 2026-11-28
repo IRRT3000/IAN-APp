@@ -1,5 +1,6 @@
 /**
- * Barra de progreso (Spec 038, diseno.md §3). Blanca en curso y verde (accent) al llegar a la meta.
+ * Barra de progreso (Spec 038, diseno.md §3). En curso usa `color` (Spec 074: tono de dato; por defecto, blanco cálido)
+ * y pasa al acento salvia al llegar a la meta.
  * Sin anillos: sin SVG son frágiles en web y con letra grande.
  * Spec 045: la anchura se anima 300 ms con desaceleración; el color cambia al instante al cruzar
  * la meta. Con «reducir movimiento», la anchura salta al valor nuevo.
@@ -12,7 +13,7 @@ import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
 const ANIMACION = { duration: 300, easing: Easing.out(Easing.quad) };
 
-export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, altura = 6, style }) {
+export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, altura = 6, color, style }) {
   const { reducir } = usePreferenciaMovimiento();
   const v = Math.max(0, Number(valor) || 0);
   const m = Math.max(0, Number(meta) || 0);
@@ -38,7 +39,7 @@ export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, 
       <Animated.View
         style={[
           styles.relleno,
-          { backgroundColor: cumplida ? TOKENS.colors.accent : TOKENS.colors.accentWhite },
+          { backgroundColor: cumplida ? TOKENS.colors.accent : color || TOKENS.colors.accentWhite },
           estiloAnimado,
         ]}
       />

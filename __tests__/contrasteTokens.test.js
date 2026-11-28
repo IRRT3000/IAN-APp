@@ -35,6 +35,23 @@ describe('Contraste WCAG AA de los tokens (Spec 023)', () => {
     expect(contraste(c.textInverse, c.accentWhite)).toBeGreaterThanOrEqual(4.5);
   });
 
+  // Spec 074: un solo acento salvia; texto sobre él y tonos de dato (también se usan en leyendas).
+  test('onAccent sobre accent y sobre accentPressed ≥ 4.5', () => {
+    expect(contraste(c.onAccent, c.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.onAccent, c.accentPressed)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test.each(Object.keys(c.dato).flatMap((d) => ['surface', 'surfaceElevated'].map((s) => [d, s])))(
+    'dato.%s sobre %s ≥ 4.5',
+    (dato, superficie) => {
+      expect(contraste(c.dato[dato], c[superficie])).toBeGreaterThanOrEqual(4.5);
+    }
+  );
+
+  test('accent sobre surfaceElevated (pestaña activa) ≥ 4.5', () => {
+    expect(contraste(c.accent, c.surfaceElevated)).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('danger sobre dangerBg ≥ 4.5', () => {
     expect(contraste(c.danger, c.dangerBg)).toBeGreaterThanOrEqual(4.5);
   });

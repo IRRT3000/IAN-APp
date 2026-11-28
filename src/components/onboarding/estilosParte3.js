@@ -221,7 +221,7 @@ export const estilosParte3 = {
   primaryCtaButton: {
     height: TOKENS.touchTarget.ctaHeight,
     borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

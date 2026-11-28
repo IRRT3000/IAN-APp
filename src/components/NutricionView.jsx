@@ -716,12 +716,14 @@ export default function NutricionView({
             valor={String(totalesDia.calorias)}
             unidad="kcal"
             etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
+            cumplida={metaActiva.calorias > 0 && totalesDia.calorias >= metaActiva.calorias}
           />
           <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
           <BarraProgreso
             valor={totalesDia.calorias}
             meta={metaActiva.calorias}
             etiquetaAccesible={etiquetaProgreso}
+            color={TOKENS.colors.dato.calorias}
             style={styles.barraKcal}
           />
           {progresoKcal.exceso > 0 ? (
@@ -731,16 +733,18 @@ export default function NutricionView({
           <FilaMetricas
             style={styles.filaMacros}
             items={[
-              ['proteinas', 'Proteína', 'Proteínas'],
-              ['carbohidratos', 'Carbos', 'Carbohidratos'],
-              ['grasas', 'Grasa', 'Grasas'],
-            ].map(([clave, corta, etiqueta]) => ({
+              ['proteinas', 'Proteína', 'Proteínas', 'proteina'],
+              ['carbohidratos', 'Carbos', 'Carbohidratos', 'carbohidratos'],
+              ['grasas', 'Grasa', 'Grasas', 'grasa'],
+            ].map(([clave, corta, etiqueta, tono]) => ({
               clave,
               // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
               etiqueta: corta,
               etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos`,
               valor: String(totalesDia[clave]),
               unidad: 'g',
+              // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
+              cumplida: metaActiva[clave] > 0 && totalesDia[clave] >= metaActiva[clave],
               pie: (
                 <View>
                   <Text style={styles.metaMacro}>{`${totalesDia[clave]} / ${metaActiva[clave]} g`}</Text>
@@ -748,6 +752,7 @@ export default function NutricionView({
                     valor={totalesDia[clave]}
                     meta={metaActiva[clave]}
                     altura={4}
+                    color={TOKENS.colors.dato[tono]}
                     etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos`}
                   />
                 </View>

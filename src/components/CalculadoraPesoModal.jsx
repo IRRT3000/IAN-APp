@@ -25,7 +25,7 @@ import { useSafeInsets } from '../utils/useSafeInsets';
  * 
  * Reglas de diseño del proyecto:
  * - Cero emojis: iconografía exclusiva con Feather (`repeat`, `check`, `x`).
- * - Tokens Dark Luxury OLED (#0A0A0A, #141414, #1C1C1E, #262626, #FFFFFF, #8E8E93).
+ * - Tokens de la paleta v3 (src/theme/tokens.js).
  * - Touch targets >= 44x44pt.
  * - Despliegue superior seguro sobre insets para evitar solapamiento con teclado.
  */

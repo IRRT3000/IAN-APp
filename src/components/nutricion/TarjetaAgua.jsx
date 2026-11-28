@@ -7,6 +7,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
+import { Feather } from '@expo/vector-icons';
 import Boton from '../base/Boton';
 import BarraProgreso from '../base/BarraProgreso';
 import Tarjeta from '../base/Tarjeta';
@@ -120,7 +121,13 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         <Text style={incrustada ? styles.tituloIncrustado : styles.titulo}>Agua</Text>
         <Text style={styles.cifra}>{texto}</Text>
       </View>
-      <BarraProgreso valor={ml} meta={meta} etiquetaAccesible={`Agua: ${texto}`} style={styles.barra} />
+      <BarraProgreso valor={ml} meta={meta} etiquetaAccesible={`Agua: ${texto}`} color={C.dato.agua} style={styles.barra} />
+      {listo && meta > 0 && ml >= meta ? (
+        <View style={styles.filaCumplida}>
+          <Feather name="check" size={14} color={C.accent} />
+          <Text style={styles.textoCumplida}>Meta cumplida</Text>
+        </View>
+      ) : null}
       <View style={styles.filaBotones}>
         <Boton
           variante="fantasma"
@@ -166,6 +173,8 @@ const styles = StyleSheet.create({
   tituloIncrustado: { ...T.label, color: C.textMuted },
   cifra: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   barra: { marginTop: TOKENS.spacing.sm },
+  filaCumplida: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.xs },
+  textoCumplida: { ...T.caption, color: C.accent },
   filaBotones: {
     flexDirection: 'row',
     flexWrap: 'wrap',

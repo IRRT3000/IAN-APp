@@ -18,7 +18,8 @@ const TAMANOS = {
 };
 
 const VARIANTES = {
-  primario: { fondo: C.accentWhite, fondoPulsado: C.textSecondary, texto: C.textInverse, borde: C.accentWhite },
+  // Spec 074: la acción principal lleva el único acento (salvia).
+  primario: { fondo: C.accent, fondoPulsado: C.accentPressed, texto: C.onAccent, borde: C.accent },
   secundario: { fondo: C.surfaceElevated, fondoPulsado: C.surfaceInteractive, texto: C.textPrimary, borde: C.borderStrong },
   fantasma: { fondo: 'transparent', fondoPulsado: C.surfaceElevated, texto: C.textPrimary, borde: 'transparent' },
   peligro: { fondo: C.dangerBg, fondoPulsado: C.surfaceInteractive, texto: C.danger, borde: C.dangerBg },

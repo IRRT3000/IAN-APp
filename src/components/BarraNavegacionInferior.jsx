@@ -58,7 +58,8 @@ export default function BarraNavegacionInferior({
             accessibilityLabel={`${tab.etiqueta}${tieneContador ? `, ${tab.contador} registros hoy` : ''}`}
           >
             <IndicadorPestana activo={esActivo}>
-              <Feather name={tab.icono} size={22} color={esActivo ? C.textPrimary : C.textMuted} />
+              {/* Spec 074: la pestaña activa lleva el acento salvia. */}
+              <Feather name={tab.icono} size={22} color={esActivo ? C.accent : C.textMuted} />
               {tieneContador ? (
                 <View style={styles.badgeContador}>
                   <Text style={styles.textoBadge} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
     marginTop: 2,
   },
-  etiquetaActiva: { color: C.textPrimary, fontWeight: '700' },
+  etiquetaActiva: { color: C.accent, fontWeight: '700' },
   etiquetaInactiva: { color: C.textMuted },
   badgeContador: {
     position: 'absolute',

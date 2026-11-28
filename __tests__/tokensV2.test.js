@@ -25,12 +25,14 @@ describe('CA-1: tokens v2', () => {
 
   it('tiene los valores nuevos de diseno.md', () => {
     expect(TOKENS.colors).toMatchObject({
+      // Spec 074: paleta v3 «Grafito y salvia».
       canvas: '#000000',
-      surface: '#121212',
-      textSecondary: '#AEAEB2',
-      accent: '#4ADE80',
-      accentSubtle: '#0F2A1A',
-      trackProgress: '#262626',
+      surface: '#121211',
+      textSecondary: '#A9A6A0',
+      accent: '#9DB89A',
+      onAccent: '#0E120E',
+      accentSubtle: '#16201A',
+      trackProgress: '#2B2A27',
     });
     expect(TOKENS.radii).toMatchObject({ md: 12, lg: 16, pill: 9999 });
     expect(TOKENS.spacing.ms).toBe(12);

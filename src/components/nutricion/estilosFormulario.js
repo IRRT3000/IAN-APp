@@ -139,7 +139,7 @@ export const estilosFormulario = StyleSheet.create({
   },
   botonPrimario: {
     flex: 1,
-    backgroundColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     borderRadius: TOKENS.radii.md,
     minHeight: TOKENS.touchTarget.minSize,
     justifyContent: 'center',

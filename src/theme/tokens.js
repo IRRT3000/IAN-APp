@@ -1,67 +1,89 @@
 /**
  * Tokens de diseño centralizados para IXN.
- * Spec 006: Rediseño Total Monocromo Matte Luxury (Android-First Edition).
- * Spec 009: Adaptación Ergonómica Mobile-First (iOS & Android).
- * 
- * Reglas de diseño:
- * - Fondo negro profundo (#0A0A0A) y superficies carbón (#141414, #1C1C1E).
- * - Bordes hairline de 1px (#262626) para evitar el empastamiento (black crush) en pantallas AMOLED.
- * - Tipografía de alto contraste con jerarquía editorial de lujo (#FFFFFF, #8E8E93, #666666).
- * - Cero emojis: todo elemento gráfico se construye con trazos geométricos y Feather icons.
+ * Paleta v3 «Grafito y salvia» (Spec 074; decisión en specs/072-ui-premium/decision-paleta.md):
+ * - Fondo negro OLED (#000) y superficies grafito cálido (#121211, #1C1B19); bordes de 1 px.
+ * - Texto en blanco y grises cálidos (#EDEBE6, #A9A6A0, #8A8780), todos AA.
+ * - Un solo acento salvia (#9DB89A): acción principal, pestaña activa y «meta cumplida» (siempre con check).
+ * - Tonos de dato apagados solo en barras y leyendas (proteína, carbohidratos, grasa y agua).
+ * - Cero emojis: iconos Feather.
  */
 
 export const TOKENS = {
+  // Spec 074: paleta v3 «Grafito y salvia» (specs/072-ui-premium/decision-paleta.md). Mismos nombres
+  // de token que en v1/v2 para no romper el código; cambian los valores. Un solo acento (salvia).
   colors: {
-    // Fondos y Superficies
-    canvas: '#000000', // Spec 038: negro OLED puro (vuelta atrás: '#0A0A0A')
-    surface: '#121212',
-    surfaceElevated: '#1C1C1E',
-    surfaceInteractive: '#222222', // fondo al pulsar e indicador de pestaña (se queda en v1: textMuted cumple AA encima)
+    // Fondos y superficies (grafito cálido)
+    canvas: '#000000',
+    surface: '#121211',
+    surfaceElevated: '#1C1B19',
+    surfaceInteractive: '#21201D', // fondo al pulsar e indicador de pestaña: textMuted encima cumple AA (4,54:1)
 
-    // Bordes Estructurales
-    borderSubtle: '#1A1A1A',
-    borderDefault: '#262626',
-    borderStrong: '#3A3A3A',
-    borderFocus: '#FFFFFF',
+    // Bordes
+    borderSubtle: '#1F1E1C',
+    borderDefault: '#2B2A27',
+    borderStrong: '#3D3B37',
+    borderFocus: '#EDEBE6',
 
-    // Tipografía Monocroma
-    textPrimary: '#FFFFFF',
-    textSecondary: '#AEAEB2', // Spec 038: se distingue de textMuted (≥ 7:1)
-    textMuted: '#898989', // Spec 023: antes #666666 (contraste 2.77–3.45); #898989 cumple WCAG AA (≥ 4.5) en todas las superficies
+    // Texto (blanco y grises cálidos)
+    textPrimary: '#EDEBE6',
+    textSecondary: '#A9A6A0',
+    textMuted: '#8A8780', // AA (≥ 4,5:1) sobre canvas, surface, surfaceElevated y surfaceInteractive
     textInverse: '#000000',
 
-    // Acciones y Estados
-    accentWhite: '#FFFFFF',
-    accentDisabled: '#222222', // Spec 054: textMuted encima cumple AA (4,5:1)
-    danger: '#FF453A',
-    dangerBg: '#2C1515',
+    // Acciones y estados
+    accentWhite: '#EDEBE6', // selección (chips, tarjetas elegidas): blanco cálido
+    accentDisabled: '#21201D',
+    danger: '#E07B6F',
+    dangerBg: '#2A1714',
 
-    // Spec 038: único acento de color, con un solo significado: «meta cumplida».
-    accent: '#4ADE80',
-    accentSubtle: '#0F2A1A',
-    trackProgress: '#262626',
+    // Único acento: salvia. Es la marca (botón principal) y también «meta cumplida» (Spec 074, Q2),
+    // que siempre lleva además su check y su texto para no depender solo del color.
+    accent: '#9DB89A',
+    onAccent: '#0E120E', // texto sobre el acento (8,78:1)
+    accentPressed: '#87A384', // acento al pulsar (onAccent encima: 6,84:1)
+    accentSubtle: '#16201A',
+    trackProgress: '#2B2A27',
     scrim: 'rgba(0,0,0,0.72)',
 
-    // Badges / Insignias
-    badgeBg: '#FFFFFF',
-    badgeText: '#000000',
-
-    // Spec 043: escala de comprensión de las sesiones de estudio (antes copiada en tres componentes).
-    // Spec 054: cada texto cumple 4,5:1 sobre su fondo (AA para texto normal); se comprueba en contrasteTokens.
-    escalaComprension: {
-      Bien: { bg: '#FFFFFF', border: '#FFFFFF', text: '#000000' },
-      'Más o menos': { bg: '#3D3D3D', border: '#525252', text: '#FFFFFF' },
-      'No tanto': { bg: '#242424', border: '#333333', text: '#B8B8B8' },
-      Nada: { bg: '#181818', border: '#262626', text: '#898989' }, // Spec 054: AA
+    // Tonos de dato (solo en barras, segmentos y leyendas; nunca en fondos grandes).
+    dato: {
+      calorias: '#EDEBE6', // en curso, blanco cálido: al cumplir la barra pasa a salvia (distinguible)
+      proteina: '#C2B391',
+      carbohidratos: '#93A7AA',
+      grasa: '#BE9C8E',
+      agua: '#8FADBD',
     },
 
-    // Escala de 5 Niveles para el Mapa de Calor (Inversión tipográfica en niveles 3 y 4)
+    // Grupos musculares de las miniaturas de ejercicios: tonos apagados, ninguno igual al acento.
+    grupoMuscular: {
+      Pecho: '#BE9C8E',
+      Espalda: '#8FADBD',
+      Pierna: '#A8A77C',
+      Hombro: '#C2B391',
+      Brazo: '#B5A99C',
+      Core: '#93A7AA',
+      Otro: '#8A8780',
+    },
+
+    // Badges / Insignias
+    badgeBg: '#EDEBE6',
+    badgeText: '#000000',
+
+    // Spec 043: escala de comprensión de las sesiones de estudio; cada texto cumple 4,5:1 sobre su fondo.
+    escalaComprension: {
+      Bien: { bg: '#EDEBE6', border: '#EDEBE6', text: '#000000' },
+      'Más o menos': { bg: '#3B3A36', border: '#504E49', text: '#EDEBE6' },
+      'No tanto': { bg: '#23221F', border: '#33322E', text: '#B5B2AB' },
+      Nada: { bg: '#181816', border: '#2B2A27', text: '#8A8780' },
+    },
+
+    // Escala de 5 niveles del mapa de calor (inversión tipográfica en los niveles 3 y 4).
     heatmap: {
-      level0: { bg: '#121212', border: '#222222', text: '#898989' },
-      level1: { bg: '#2C2C2C', border: '#3D3D3D', text: '#D4D4D4' },
-      level2: { bg: '#525252', border: '#666666', text: '#FFFFFF' },
-      level3: { bg: '#9E9E9E', border: '#B8B8B8', text: '#0A0A0A' },
-      level4: { bg: '#FFFFFF', border: '#FFFFFF', text: '#0A0A0A' },
+      level0: { bg: '#121211', border: '#21201D', text: '#8A8780' },
+      level1: { bg: '#2C2B28', border: '#3D3B37', text: '#D6D3CC' },
+      level2: { bg: '#4F4D48', border: '#63605A', text: '#EDEBE6' },
+      level3: { bg: '#9C9890', border: '#B5B2AB', text: '#0B0B0A' },
+      level4: { bg: '#EDEBE6', border: '#EDEBE6', text: '#0B0B0A' },
     },
   },
 

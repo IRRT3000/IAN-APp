@@ -85,9 +85,10 @@ export default function MenuBienvenida({
       etiqueta: 'Calorías',
       valor: formatearEntero(kcal),
       unidad: metaKcal ? `/ ${metaKcal} kcal` : 'kcal',
+      cumplida: metaKcal > 0 && kcal >= metaKcal,
       etiquetaAccesible: metaKcal ? `Calorías: ${kcal} / ${metaKcal} kcal` : `Calorías: ${kcal} kcal`,
       pie: metaKcal ? (
-        <BarraProgreso valor={kcal} meta={metaKcal} etiquetaAccesible="Calorías frente a la meta" altura={4} style={styles.barra} />
+        <BarraProgreso valor={kcal} meta={metaKcal} etiquetaAccesible="Calorías frente a la meta" altura={4} color={TOKENS.colors.dato.calorias} style={styles.barra} />
       ) : null,
     },
     {
@@ -95,11 +96,12 @@ export default function MenuBienvenida({
       etiqueta: 'Agua',
       valor: formatearCantidadAgua(agua.ml),
       unidad: agua.meta ? `/ ${formatearCantidadAgua(agua.meta)}` : undefined,
+      cumplida: Boolean(agua.meta) && agua.ml >= agua.meta,
       etiquetaAccesible: agua.meta
         ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}`
         : `Agua: ${formatearCantidadAgua(agua.ml)}`,
       pie: agua.meta ? (
-        <BarraProgreso valor={agua.ml} meta={agua.meta} etiquetaAccesible="Agua frente a la meta" altura={4} style={styles.barra} />
+        <BarraProgreso valor={agua.ml} meta={agua.meta} etiquetaAccesible="Agua frente a la meta" altura={4} color={TOKENS.colors.dato.agua} style={styles.barra} />
       ) : null,
     },
     {

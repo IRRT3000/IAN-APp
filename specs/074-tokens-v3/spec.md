@@ -1,13 +1,13 @@
-# Spec 074 (BORRADOR): Tokens de color v3 «Grafito y salvia»
+# Spec 074: Tokens de color v3 «Grafito y salvia»
 
-> Borrador redactado por Claude Code el 2026-11-28. El dueño eligió la paleta «Grafito y salvia» (`specs/072-ui-premium/decision-paleta.md`). Del grill-me ya están cerradas Q2 (la salvia es a la vez el acento de marca y «meta cumplida»: un solo acento, sin segundo verde), Q3 (movimiento sobrio y premium, Spec 075) y los tonos neutros para Entreno, Físico y Estudio. Q4 a Q7 siguen pendientes (estructura de Inicio, relación entre áreas, «+» y orden); no afectan a los tokens salvo lo marcado **[pendiente]**.
+> Borrador redactado por Claude Code el 2026-11-28. El dueño eligió la paleta «Grafito y salvia» (`specs/072-ui-premium/decision-paleta.md`). Del grill-me ya están cerradas Q2 (la salvia es a la vez el acento de marca y «meta cumplida»: un solo acento, sin segundo verde), Q3 (movimiento sobrio y premium, Spec 075) y los tonos neutros para Entreno, Físico y Estudio. El grill-me quedó cerrado a las 13:00 UTC; Q4–Q7 no cambian los tokens.
 
 ## 1. Problema
 La paleta v2 es negro con grises fríos (`#121212`, `#AEAEB2`), un blanco puro para la acción principal y un único verde brillante (`#4ADE80`) para «meta cumplida». El dueño la ve correcta pero poco premium y sin relación entre las áreas. Eligió una paleta sobria y armónica: grises cálidos, un acento salvia apagado y tonos tierra para los datos de nutrición.
 
 ## 2. Requerimientos Funcionales
 - **RF-1. Base cálida.** Se cambian los valores de los tokens base, con los mismos nombres para no romper el código:
-  - `surface` `#121211`, `surfaceElevated` `#1C1B19`, `surfaceInteractive` el tono intermedio que cumpla AA con `textMuted`;
+  - `surface` `#121211`, `surfaceElevated` `#1C1B19`, `surfaceInteractive` y `accentDisabled` `#21201D` (`textMuted` encima: 4,54:1);
   - bordes `borderSubtle`, `borderDefault` y `borderStrong` en grafito cálido (el valor central es `#2B2A27`);
   - `textPrimary` `#EDEBE6`, `textSecondary` `#A9A6A0`, `textMuted` `#8A8780`;
   - `trackProgress` `#2B2A27`.
@@ -22,8 +22,10 @@ La paleta v2 es negro con grises fríos (`#121212`, `#AEAEB2`), un blanco puro p
 - **RF-4. Tonos de dato.** Bloque nuevo `TOKENS.colors.dato`:
   - `proteina` `#C2B391`, `carbohidratos` `#93A7AA`, `grasa` `#BE9C8E`, `agua` `#8FADBD`, `calorias` = `accent`.
   - Se usan en las barras de macros y de agua de Nutrición y de «Hoy» en Inicio, y en sus leyendas.
-  - Entreno, Físico y Estudio van en neutro (`textPrimary`), por decisión del dueño. **[pendiente Q4/Q5]** solo si la estructura de Inicio pide otra cosa.
+  - Entreno, Físico y Estudio van en neutro (`textPrimary`), por decisión del dueño.
+- **RF-4b. Selección en blanco cálido.** `accentWhite`, `badgeBg` y `borderFocus` pasan a `#EDEBE6` (texto negro encima: 17,63:1). Así los chips y tarjetas seleccionados siguen en blanco, pero cálido, y la salvia queda solo para la acción principal y lo cumplido. `BarraProgreso` acepta `color` (por defecto, el blanco cálido) y pasa a `accent` al cumplir.
 - **RF-5. Estados.** `danger` se desatura para encajar (propuesta `#E07B6F`, AA sobre las dos superficies) y `dangerBg` va a su tinte cálido. El mapa de calor y la escala de comprensión pasan a grises cálidos con el mismo contraste.
+- **RF-5b. Grupos musculares.** Los colores de las miniaturas de ejercicios (`COLORES_GRUPOS`, antes saturados: rojo, azul, verde neón…) pasan a tonos apagados de la paleta, que se distinguen por su icono y su nombre.
 - **RF-6. Sin hex sueltos.** Ningún componente escribe colores a mano. Lo vigila el test de la Spec 038, que se mantiene.
 
 ## 3. Fuera de alcance

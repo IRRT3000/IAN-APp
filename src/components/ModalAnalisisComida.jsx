@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
   },
   botonPrimario: {
     flex: 1,
-    backgroundColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     borderRadius: TOKENS.radii.md,
     height: TOKENS.touchTarget.minHeight,
     minHeight: TOKENS.touchTarget.minSize,

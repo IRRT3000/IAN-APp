@@ -1290,7 +1290,7 @@ const styles = StyleSheet.create({
   botonGuardar: {
     flexDirection: 'row',
     height: 54,
-    backgroundColor: TOKENS.colors.textPrimary, // Blanco de alto contraste #FFFFFF
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
     borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',

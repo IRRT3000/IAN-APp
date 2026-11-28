@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   botonPrimario: {
-    backgroundColor: TOKENS.colors.textPrimary,
+    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
   },
   botonSecundario: {
     borderWidth: 1,

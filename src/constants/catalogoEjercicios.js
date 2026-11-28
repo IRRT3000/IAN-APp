@@ -1,3 +1,4 @@
+import { TOKENS } from '../theme/tokens';
 /**
  * Catálogo estático de ejercicios y grupos musculares para IXN.
  * Spec 003: Registro de Entrenamientos Activo (RF-5, RF-6).
@@ -22,15 +23,8 @@ export const GRUPOS_MUSCULARES_REGISTRO = [
   'Core',
 ];
 
-export const COLORES_GRUPOS = {
-  Pecho: '#FF5252',
-  Espalda: '#448AFF',
-  Pierna: '#00E676',
-  Hombro: '#FFAB00',
-  Brazo: '#E040FB',
-  Core: '#FF6D00',
-  Otro: '#9E9E9E',
-};
+// Spec 074: tonos apagados de la paleta «Grafito y salvia» (antes, colores saturados).
+export const COLORES_GRUPOS = TOKENS.colors.grupoMuscular;
 
 export const IMPLEMENTOS = [
   'Barra',
