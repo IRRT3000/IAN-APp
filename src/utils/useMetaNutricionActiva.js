@@ -8,8 +8,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { cargarMetaNutricion } from '../services/storage';
 import { resolverMetaActiva } from './metaNutricional';
 
+/**
+ * Spec 049: un perfil cuenta como real solo si el usuario terminó el onboarding; `cargarPerfilUsuario`
+ * devuelve un perfil por defecto (182 cm, 74 kg) cuando no hay ninguno guardado.
+ */
 export const perfilCompleto = (perfil) =>
-  Number(perfil?.alturaCm) > 0 && Number(perfil?.pesoKgActual ?? perfil?.pesoKgBase) > 0;
+  perfil?.onboardingCompletado === true &&
+  Number(perfil?.alturaCm) > 0 &&
+  Number(perfil?.pesoKgActual ?? perfil?.pesoKgBase) > 0;
 
 export function resolverMetaParaMostrar(perfil, guardada) {
   if (guardada?.modo !== 'manual' && !perfilCompleto(perfil)) return null;

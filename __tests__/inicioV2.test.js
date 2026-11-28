@@ -6,7 +6,7 @@ import React from 'react';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MenuBienvenida from '../src/components/MenuBienvenida';
-import { guardarMetaNutricion, obtenerFechaLocal } from '../src/services/storage';
+import { PERFIL_USUARIO_BASE, guardarMetaNutricion, obtenerFechaLocal } from '../src/services/storage';
 import {
   perfilCompleto,
   resolverMetaParaMostrar,
@@ -23,6 +23,7 @@ const PERFIL = {
   sexo: 'Hombre',
   objetivo: 'Mantenimiento',
   fechaNacimiento: '2000-01-01',
+  onboardingCompletado: true,
 };
 
 const montar = async (props = {}) => {
@@ -91,6 +92,17 @@ describe('CA-2: sin perfil', () => {
   });
 });
 
+describe('Spec 049: perfil por defecto', () => {
+  it('con el perfil por defecto pide completar el perfil y no muestra la meta', async () => {
+    const h = await montar({ perfilUsuario: { ...PERFIL_USUARIO_BASE }, caloriasHoy: 400 });
+    expect(screen.getByRole('button', { name: 'Completar perfil' })).toBeTruthy();
+    expect(screen.getByLabelText('Calorías: 400 kcal')).toBeTruthy();
+    expect(screen.queryByRole('progressbar', { name: 'Calorías frente a la meta' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Completar perfil' }));
+    expect(h.onAbrirEdicionPerfil).toHaveBeenCalled();
+  });
+});
+
 describe('CA-3: enlaces', () => {
   it('«Ver año» y configuración', async () => {
     const h = await montar({ perfilUsuario: PERFIL });
@@ -106,6 +118,9 @@ describe('CA-5: meta para mostrar', () => {
     expect(perfilCompleto(null)).toBe(false);
     expect(perfilCompleto({ alturaCm: 180 })).toBe(false);
     expect(perfilCompleto(PERFIL)).toBe(true);
+    // Spec 049: el perfil por defecto (sin onboarding) no cuenta como real.
+    expect(perfilCompleto({ ...PERFIL, onboardingCompletado: false })).toBe(false);
+    expect(perfilCompleto(PERFIL_USUARIO_BASE)).toBe(false);
     expect(resolverMetaParaMostrar(null, { modo: 'auto' })).toBeNull();
     expect(resolverMetaParaMostrar(PERFIL, { modo: 'auto' })).toMatchObject({ modo: 'auto' });
     expect(resolverMetaParaMostrar(null, { modo: 'manual', calorias: 2000 })).toMatchObject({

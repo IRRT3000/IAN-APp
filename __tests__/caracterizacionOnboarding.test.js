@@ -18,7 +18,7 @@ const avanzarTiempo = async () => {
 };
 
 // Spec 048: ninguna escena del recorrido muestra jerga de la versión anterior.
-const JERGA = /BIOMÉTRIC|biométric|CALIBRA|Calibra|calibra|PASAPORTE|Antropometr|Coeficiente basal|EN VIVO|Dirección Estratégica|arquitectura física|PARÁMETROS|metabólica basal|Gemini IA|CONTEXT SYNC/;
+const JERGA = /BIOMÉTRIC|biométric|CALIBRA|Calibra|calibra|PASAPORTE|Antropometr|Coeficiente basal|EN VIVO|Dirección Estratégica|arquitectura física|PARÁMETROS|metabólica basal|Gemini IA|CONTEXT SYNC|tejido adiposo|OPTIMIZACIÓN DUAL|SUPERÁVIT CONTROLADO|consolidación atlética|DÉFICIT PRESERVANDO MASA/;
 const sinJerga = (arbol) => expect(JSON.stringify(arbol)).not.toMatch(JERGA);
 
 const presionarTexto = async (texto) => {

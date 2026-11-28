@@ -60,16 +60,16 @@ export const CATALOGO_OBJETIVOS = [
   {
     id: 'Volumen',
     icono: 'trending-up',
-    tag: 'SUPERÁVIT CONTROLADO',
-    subtitulo: 'Priorizar hipertrofia muscular y ganancia de fuerza con superávit calórico limpio.',
+    tag: 'GANAR MÚSCULO',
+    subtitulo: 'Ganar músculo y fuerza comiendo algo por encima de lo que gastas.',
     calibracionIA:
       'Meta de calorías con superávit y más proteína; los análisis se fijan en la ganancia muscular.',
   },
   {
     id: 'Definición',
     icono: 'zap',
-    tag: 'DÉFICIT PRESERVANDO MASA',
-    subtitulo: 'Reducir porcentaje graso manteniendo la masa muscular y el rendimiento en fuerza.',
+    tag: 'PERDER GRASA',
+    subtitulo: 'Perder grasa sin perder músculo ni fuerza.',
     calibracionIA:
       'Meta de calorías con déficit; los análisis se fijan en conservar músculo y perder grasa.',
   },
@@ -77,15 +77,15 @@ export const CATALOGO_OBJETIVOS = [
     id: 'Mantenimiento',
     icono: 'shield',
     tag: 'MANTENER EL PESO',
-    subtitulo: 'Sostener composición corporal óptima, energía estable y consolidación atlética.',
+    subtitulo: 'Mantener tu peso con energía estable.',
     calibracionIA:
       'Meta de calorías para mantener tu peso; los análisis siguen tu estabilidad.',
   },
   {
     id: 'Recomposición',
     icono: 'sliders',
-    tag: 'OPTIMIZACIÓN DUAL',
-    subtitulo: 'Disminuir tejido adiposo mientras se construye tejido muscular de forma simultánea.',
+    tag: 'LAS DOS COSAS',
+    subtitulo: 'Perder grasa y ganar músculo a la vez.',
     calibracionIA:
       'Meta de calorías ajustada y proteína alta; los análisis siguen cintura, hombros y tono.',
   },

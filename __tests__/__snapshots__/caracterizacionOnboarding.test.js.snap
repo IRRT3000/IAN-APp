@@ -6197,7 +6197,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              SUPERÁVIT CONTROLADO
+                              GANAR MÚSCULO
                             </Text>
                             <Text
                               maxFontSizeMultiplier={1.4}
@@ -6246,7 +6246,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Priorizar hipertrofia muscular y ganancia de fuerza con superávit calórico limpio.
+                        Ganar músculo y fuerza comiendo algo por encima de lo que gastas.
                       </Text>
                     </View>
                   </View>
@@ -6379,7 +6379,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              DÉFICIT PRESERVANDO MASA
+                              PERDER GRASA
                             </Text>
                             <Text
                               maxFontSizeMultiplier={1.4}
@@ -6428,7 +6428,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Reducir porcentaje graso manteniendo la masa muscular y el rendimiento en fuerza.
+                        Perder grasa sin perder músculo ni fuerza.
                       </Text>
                     </View>
                   </View>
@@ -6648,7 +6648,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Sostener composición corporal óptima, energía estable y consolidación atlética.
+                        Mantener tu peso con energía estable.
                       </Text>
                     </View>
                   </View>
@@ -6781,7 +6781,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              OPTIMIZACIÓN DUAL
+                              LAS DOS COSAS
                             </Text>
                             <Text
                               maxFontSizeMultiplier={1.4}
@@ -6830,7 +6830,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Disminuir tejido adiposo mientras se construye tejido muscular de forma simultánea.
+                        Perder grasa y ganar músculo a la vez.
                       </Text>
                     </View>
                   </View>
