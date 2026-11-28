@@ -10,7 +10,6 @@ import Boton from '../base/Boton';
 import BarraProgreso from '../base/BarraProgreso';
 import Tarjeta from '../base/Tarjeta';
 import Chip from '../base/Chip';
-import { HIT_SLOP_META } from '../TarjetaMotivacion';
 import { TOKENS } from '../../theme/tokens';
 import { MAX_AGUA_ML, cargarAgua, sumarAgua } from '../../services/storage';
 import { META_AGUA_POR_DEFECTO, METAS_AGUA_ML, cargarMetaAgua, guardarMetaAgua } from '../../services/preferenciaMetaAgua';
@@ -156,7 +155,7 @@ export default function TarjetaAgua({ fecha }) {
             accessibilityLabel="Cambiar meta de agua"
             aria-expanded={eligiendo}
             style={styles.botonMeta}
-            hitSlop={HIT_SLOP_META}
+            hitSlop={TOKENS.hitSlop.textoCompacto}
             onPress={() => setEligiendo((v) => !v)}
           >
             <Text style={styles.textoBotonMeta}>Cambiar meta</Text>

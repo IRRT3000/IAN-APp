@@ -105,6 +105,11 @@ export const TOKENS = {
     metricM: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
   },
 
+  // Spec 067: área táctil extra para botones de texto compactos (12 = spacing.ms; con 20 de alto suman 44).
+  hitSlop: {
+    textoCompacto: { top: 12, bottom: 12, left: 12, right: 12 },
+  },
+
   touchTarget: {
     minSize: 44,
     androidMinSize: 48,

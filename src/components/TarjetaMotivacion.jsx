@@ -61,7 +61,7 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
           accessibilityLabel="Cambiar meta semanal"
           aria-expanded={eligiendo}
           style={styles.botonMeta}
-          hitSlop={HIT_SLOP_META}
+          hitSlop={TOKENS.hitSlop.textoCompacto}
           onPress={() => setEligiendo((v) => !v)}
         >
           <Text style={styles.textoBotonMeta}>Cambiar meta</Text>
@@ -159,9 +159,6 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
 const TAMANO_PUNTO = 12;
 const C = TOKENS.colors;
 const TY = TOKENS.typography;
-// Spec 054: «Cambiar meta» mide 20 de alto y el hitSlop completa los 44 del área táctil.
-// Spec 066: se exporta para que la tarjeta «Agua» use la misma área táctil.
-export const HIT_SLOP_META = { top: TOKENS.spacing.ms, bottom: TOKENS.spacing.ms, left: TOKENS.spacing.ms, right: TOKENS.spacing.ms };
 // Alto aproximado de la tarjeta cargada: cabecera, cifras, días y estado.
 const ALTO_TARJETA_RESERVADA =
   TOKENS.layout.cardPadding * 2 +
