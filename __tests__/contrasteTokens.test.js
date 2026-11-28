@@ -39,9 +39,18 @@ describe('Contraste WCAG AA de los tokens (Spec 023)', () => {
     expect(contraste(c.danger, c.dangerBg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  // Spec 043: escala de comprensión de estudio (texto corto en una pastilla: 3:1).
-  test.each(Object.entries(c.escalaComprension))('comprensión %s: texto sobre fondo ≥ 3', (_nivel, { bg, text }) => {
-    expect(contraste(text, bg)).toBeGreaterThanOrEqual(3);
+  // Spec 043 → Spec 054 (CA-3): la escala de comprensión es texto normal, así que exige 4,5:1.
+  test.each(Object.entries(c.escalaComprension))('comprensión %s: texto sobre fondo ≥ 4.5', (_nivel, { bg, text }) => {
+    expect(contraste(text, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Spec 054 (CA-3): el texto de los botones deshabilitados y el «1s» de la cápsula de borrar.
+  test('textMuted sobre accentDisabled ≥ 4.5', () => {
+    expect(contraste(c.textMuted, c.accentDisabled)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('textPrimary sobre dangerBg ≥ 4.5', () => {
+    expect(contraste(c.textPrimary, c.dangerBg)).toBeGreaterThanOrEqual(4.5);
   });
 
   // Los números del mapa de calor son texto grande/corto: WCAG exige 3:1 para texto grande.

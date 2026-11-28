@@ -466,7 +466,7 @@ export default function PanelConfiguracionLateral({
                         </Text>
                         <Text
                           style={styles.nombrePasaporteDrawer}
-                          numberOfLines={1}
+                          numberOfLines={2} // Spec 054: a 130 % el nombre no se corta en una línea
                         >
                           {nombrePasaporte} · {sexoPasaporte}
                         </Text>

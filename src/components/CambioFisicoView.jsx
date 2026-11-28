@@ -20,6 +20,8 @@ export default function CambioFisicoView({
   onCambioFisicoActualizado,
   onPerfilActualizado,
   onAbrirEdicionPerfil,
+  // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
+  cargado = true,
 }) {
   const { fechaHoy, fechaSeleccionada, setFechaSeleccionada, setRegistrosInternos, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, avisoBorradoId, setAvisoBorradoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, timerAvisoRef, esHoy, listaRegistros, perfilActivo, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, ultimoPesoConocido } = useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario });
   const { guardarPesoRapido, cambiarObjetivo, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, solicitarConfirmacionBorrado } = useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, periodo12, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoBorradoId, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, timerAvisoRef, ultimoPesoConocido });
@@ -71,7 +73,15 @@ export default function CambioFisicoView({
         contentContainerStyle={styles.contenidoLista}
         ListHeaderComponent={renderCabeceraLista()}
         ListEmptyComponent={
-          <EstadoVacio icono="camera" frase={esHoy ? 'Sin chequeos hoy.' : 'Sin chequeos este día.'} />
+          !cargado ? null : esHoy ? (
+            <EstadoVacio
+              icono="camera"
+              frase="Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio."
+              boton={{ icono: 'edit-3', texto: 'Anotar peso', onPress: abrirModalPeso }}
+            />
+          ) : (
+            <EstadoVacio icono="camera" frase="Sin chequeos este día." />
+          )
         }
       />
 

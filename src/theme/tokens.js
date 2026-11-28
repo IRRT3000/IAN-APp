@@ -32,7 +32,7 @@ export const TOKENS = {
 
     // Acciones y Estados
     accentWhite: '#FFFFFF',
-    accentDisabled: '#262626',
+    accentDisabled: '#222222', // Spec 054: textMuted encima cumple AA (4,5:1)
     danger: '#FF453A',
     dangerBg: '#2C1515',
 
@@ -47,12 +47,12 @@ export const TOKENS = {
     badgeText: '#000000',
 
     // Spec 043: escala de comprensión de las sesiones de estudio (antes copiada en tres componentes).
-    // Texto corto sobre fondo propio: WCAG exige 3:1 (texto grande); se comprueba en contrasteTokens.
+    // Spec 054: cada texto cumple 4,5:1 sobre su fondo (AA para texto normal); se comprueba en contrasteTokens.
     escalaComprension: {
       Bien: { bg: '#FFFFFF', border: '#FFFFFF', text: '#000000' },
       'Más o menos': { bg: '#3D3D3D', border: '#525252', text: '#FFFFFF' },
       'No tanto': { bg: '#242424', border: '#333333', text: '#B8B8B8' },
-      Nada: { bg: '#181818', border: '#262626', text: '#7A7A7A' },
+      Nada: { bg: '#181818', border: '#262626', text: '#898989' }, // Spec 054: AA
     },
 
     // Escala de 5 Niveles para el Mapa de Calor (Inversión tipográfica en niveles 3 y 4)

@@ -6,10 +6,13 @@ import { TOKENS } from '../../theme/tokens';
 
 /** Parte 2 de 3 de los estilos (mismo orden que el original). */
 export const estilosParte2 = {
+  // Spec 054: al menos 44 dp de ancho (touchTarget.minSize) y radio de la escala.
   spinnerTouchBtn: {
     width: '100%',
-    minHeight: 44,
-    borderRadius: 10,
+    minWidth: TOKENS.touchTarget.minSize,
+    alignSelf: 'stretch',
+    minHeight: TOKENS.touchTarget.minSize,
+    borderRadius: TOKENS.radii.md,
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,

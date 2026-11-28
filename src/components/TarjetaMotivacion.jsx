@@ -30,7 +30,19 @@ export const textoImagenSemana = (semana) => {
 
 export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambiarMeta }) {
   const [eligiendo, setEligiendo] = useState(false);
-  if (!cargado || !semana) return null;
+  // Spec 054: mientras carga se reserva la altura para que la tarjeta no aparezca de golpe.
+  if (!cargado) {
+    return (
+      <View
+        testID="reserva-tarjeta-motivacion"
+        style={[styles.tarjeta, styles.reserva]}
+        aria-hidden
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      />
+    );
+  }
+  if (!semana) return null;
 
   const elegir = (n) => {
     setEligiendo(false);
@@ -49,6 +61,7 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
           accessibilityLabel="Cambiar meta semanal"
           aria-expanded={eligiendo}
           style={styles.botonMeta}
+          hitSlop={HIT_SLOP_META}
           onPress={() => setEligiendo((v) => !v)}
         >
           <Text style={styles.textoBotonMeta}>Cambiar meta</Text>
@@ -145,6 +158,23 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
 
 const TAMANO_PUNTO = 12;
 const C = TOKENS.colors;
+const TY = TOKENS.typography;
+// Spec 054: «Cambiar meta» mide 20 de alto y el hitSlop completa los 44 del área táctil.
+const HIT_SLOP_META = { top: TOKENS.spacing.ms, bottom: TOKENS.spacing.ms, left: TOKENS.spacing.ms, right: TOKENS.spacing.ms };
+// Alto aproximado de la tarjeta cargada: cabecera, cifras, días y estado.
+const ALTO_TARJETA_RESERVADA =
+  TOKENS.layout.cardPadding * 2 +
+  TY.callout.lineHeight +
+  TOKENS.spacing.xs +
+  TY.label.lineHeight +
+  TY.headline.lineHeight +
+  TY.caption.lineHeight +
+  TOKENS.spacing.md +
+  TAMANO_PUNTO +
+  TOKENS.spacing.xs +
+  TY.caption.lineHeight +
+  TOKENS.spacing.ms +
+  TY.callout.lineHeight;
 
 // Spec 039: lenguaje v2 (sin cajas internas; verde solo con la meta de la semana cumplida).
 const styles = StyleSheet.create({
@@ -158,7 +188,8 @@ const styles = StyleSheet.create({
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.xs },
   etiqueta: { ...TOKENS.typography.label, color: C.textMuted, flexShrink: 1 },
-  botonMeta: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingLeft: TOKENS.spacing.ms },
+  reserva: { minHeight: ALTO_TARJETA_RESERVADA },
+  botonMeta: { minHeight: TY.callout.lineHeight, justifyContent: 'center', paddingLeft: TOKENS.spacing.ms },
   textoBotonMeta: { ...TOKENS.typography.callout, fontWeight: '600', color: C.textPrimary },
   filaCifras: {
     flexDirection: 'row',
@@ -169,7 +200,7 @@ const styles = StyleSheet.create({
   },
   cifraPrincipal: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 },
   cifraValor: { ...TOKENS.typography.metricL, color: C.textPrimary },
-  cifraUnidad: { ...TOKENS.typography.callout, color: C.textSecondary, marginLeft: 6 },
+  cifraUnidad: { ...TOKENS.typography.callout, color: C.textSecondary, marginLeft: TOKENS.spacing.xs },
   cifraRacha: { alignItems: 'flex-end' },
   cifraTitulo: { ...TOKENS.typography.label, color: C.textMuted },
   cifraRachaValor: { ...TOKENS.typography.headline, fontVariant: ['tabular-nums'], color: C.textPrimary },

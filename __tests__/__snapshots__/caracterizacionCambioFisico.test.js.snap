@@ -71,7 +71,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
   <RCTScrollView
     ListEmptyComponent={
       <EstadoVacio
-        frase="Sin chequeos hoy."
+        boton={
+          {
+            "icono": "edit-3",
+            "onPress": [Function],
+            "texto": "Anotar peso",
+          }
+        }
+        frase="Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio."
         icono="camera"
       />
     }
@@ -418,7 +425,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
     }
     contentContainerStyle={
       {
-        "paddingBottom": 110,
+        "paddingBottom": 112,
       }
     }
     data={
@@ -1745,7 +1752,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -1760,7 +1767,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -1847,7 +1854,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -1862,7 +1869,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -1949,7 +1956,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -1964,7 +1971,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -2051,7 +2058,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#FFFFFF",
@@ -2066,7 +2073,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -2102,7 +2109,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 "borderColor": "#262626",
                 "borderRadius": 16,
                 "borderWidth": 1,
-                "marginBottom": 16,
+                "marginBottom": 12,
                 "padding": 16,
               }
             }
@@ -2167,8 +2174,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -2185,8 +2193,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -2230,7 +2240,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     "alignItems": "center",
                     "backgroundColor": "#FFFFFF",
                     "borderColor": "#FFFFFF",
-                    "borderRadius": 9999,
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -2247,8 +2257,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       {
                         "color": "#000000",
@@ -2292,8 +2304,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -2310,8 +2323,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -2353,8 +2368,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -2371,8 +2387,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -4282,7 +4300,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
     }
     contentContainerStyle={
       {
-        "paddingBottom": 110,
+        "paddingBottom": 112,
       }
     }
     data={[]}
@@ -5733,7 +5751,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -5748,7 +5766,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -5835,7 +5853,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -5850,7 +5868,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -5937,7 +5955,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -5952,7 +5970,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -6039,7 +6057,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#FFFFFF",
@@ -6054,7 +6072,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -6090,7 +6108,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 "borderColor": "#262626",
                 "borderRadius": 16,
                 "borderWidth": 1,
-                "marginBottom": 16,
+                "marginBottom": 12,
                 "padding": 16,
               }
             }
@@ -6155,8 +6173,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -6173,8 +6192,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -6218,7 +6239,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     "alignItems": "center",
                     "backgroundColor": "#FFFFFF",
                     "borderColor": "#FFFFFF",
-                    "borderRadius": 9999,
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -6235,8 +6256,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       {
                         "color": "#000000",
@@ -6280,8 +6303,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -6298,8 +6322,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -6341,8 +6367,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -6359,8 +6386,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -6561,7 +6590,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
   <RCTScrollView
     ListEmptyComponent={
       <EstadoVacio
-        frase="Sin chequeos hoy."
+        boton={
+          {
+            "icono": "edit-3",
+            "onPress": [Function],
+            "texto": "Anotar peso",
+          }
+        }
+        frase="Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio."
         icono="camera"
       />
     }
@@ -6992,11 +7028,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 />
                 <Text
                   style={
-                    {
-                      "color": "#000000",
-                      "fontSize": 13,
-                      "fontWeight": "800",
-                    }
+                    [
+                      {
+                        "color": "#000000",
+                        "fontSize": 13,
+                        "fontWeight": "800",
+                      },
+                      false,
+                    ]
                   }
                 >
                   Continuar a Báscula y Hora (
@@ -7047,7 +7086,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     }
     contentContainerStyle={
       {
-        "paddingBottom": 110,
+        "paddingBottom": 112,
       }
     }
     data={[]}
@@ -8331,7 +8370,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -8346,7 +8385,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -8433,7 +8472,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -8448,7 +8487,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -8535,7 +8574,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -8550,7 +8589,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -8637,7 +8676,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#FFFFFF",
@@ -8652,7 +8691,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -8688,7 +8727,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 "borderColor": "#262626",
                 "borderRadius": 16,
                 "borderWidth": 1,
-                "marginBottom": 16,
+                "marginBottom": 12,
                 "padding": 16,
               }
             }
@@ -8753,8 +8792,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -8771,8 +8811,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -8816,7 +8858,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     "alignItems": "center",
                     "backgroundColor": "#FFFFFF",
                     "borderColor": "#FFFFFF",
-                    "borderRadius": 9999,
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -8833,8 +8875,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       {
                         "color": "#000000",
@@ -8878,8 +8922,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -8896,8 +8941,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -8939,8 +8986,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -8957,8 +9005,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -9680,11 +9730,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   <Text
                     maxFontSizeMultiplier={1.4}
                     style={
-                      {
-                        "color": "#000000",
-                        "fontSize": 13,
-                        "fontWeight": "800",
-                      }
+                      [
+                        {
+                          "color": "#000000",
+                          "fontSize": 13,
+                          "fontWeight": "800",
+                        },
+                        false,
+                      ]
                     }
                   >
                     Continuar a Báscula y Hora (
@@ -9850,8 +9903,131 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             }
           }
         >
-          Sin chequeos hoy.
+          Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio.
         </Text>
+        <View
+          style={
+            [
+              [
+                false,
+                {
+                  "marginTop": 16,
+                },
+              ],
+              {
+                "transform": [
+                  {
+                    "scale": 1,
+                  },
+                ],
+              },
+            ]
+          }
+        >
+          <View
+            accessibilityLabel="Anotar peso"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              [
+                {
+                  "alignItems": "center",
+                  "borderRadius": 12,
+                  "borderWidth": 1,
+                  "justifyContent": "center",
+                },
+                {
+                  "backgroundColor": "#1C1C1E",
+                  "borderColor": "#3A3A3A",
+                  "minHeight": 44,
+                  "paddingHorizontal": 16,
+                },
+              ]
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 8,
+                }
+              }
+            >
+              <Text
+                allowFontScaling={false}
+                selectable={false}
+                style={
+                  [
+                    {
+                      "color": "#FFFFFF",
+                      "fontSize": 16,
+                    },
+                    undefined,
+                    {
+                      "fontFamily": "feather",
+                      "fontStyle": "normal",
+                      "fontWeight": "normal",
+                    },
+                    {},
+                  ]
+                }
+              >
+                
+              </Text>
+              <Text
+                maxFontSizeMultiplier={1.4}
+                numberOfLines={1}
+                style={
+                  [
+                    {
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "letterSpacing": 0,
+                      "lineHeight": 20,
+                    },
+                    {
+                      "flexShrink": 1,
+                    },
+                    {
+                      "color": "#FFFFFF",
+                    },
+                  ]
+                }
+              >
+                Anotar peso
+              </Text>
+            </View>
+          </View>
+        </View>
       </View>
     </View>
   </RCTScrollView>
@@ -11283,11 +11459,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 <Text
                   maxFontSizeMultiplier={1.4}
                   style={
-                    {
-                      "color": "#000000",
-                      "fontSize": 13,
-                      "fontWeight": "800",
-                    }
+                    [
+                      {
+                        "color": "#000000",
+                        "fontSize": 13,
+                        "fontWeight": "800",
+                      },
+                      false,
+                    ]
                   }
                 >
                   Analizar con Gemini
@@ -11373,7 +11552,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
   <RCTScrollView
     ListEmptyComponent={
       <EstadoVacio
-        frase="Sin chequeos hoy."
+        boton={
+          {
+            "icono": "edit-3",
+            "onPress": [Function],
+            "texto": "Anotar peso",
+          }
+        }
+        frase="Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio."
         icono="camera"
       />
     }
@@ -11675,7 +11861,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     }
     contentContainerStyle={
       {
-        "paddingBottom": 110,
+        "paddingBottom": 112,
       }
     }
     data={[]}
@@ -12959,7 +13145,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -12974,7 +13160,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -13061,7 +13247,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -13076,7 +13262,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -13163,7 +13349,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#1C1C1E",
@@ -13178,7 +13364,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -13265,7 +13451,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderWidth": 1,
                           "justifyContent": "center",
                           "minHeight": 36,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 12,
                         },
                         {
                           "backgroundColor": "#FFFFFF",
@@ -13280,7 +13466,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         {
                           "alignItems": "center",
                           "flexDirection": "row",
-                          "gap": 6,
+                          "gap": 8,
                         }
                       }
                     >
@@ -13316,7 +13502,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 "borderColor": "#262626",
                 "borderRadius": 16,
                 "borderWidth": 1,
-                "marginBottom": 16,
+                "marginBottom": 12,
                 "padding": 16,
               }
             }
@@ -13381,8 +13567,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -13399,8 +13586,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -13444,7 +13633,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     "alignItems": "center",
                     "backgroundColor": "#FFFFFF",
                     "borderColor": "#FFFFFF",
-                    "borderRadius": 9999,
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -13461,8 +13650,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       {
                         "color": "#000000",
@@ -13506,8 +13697,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -13524,8 +13716,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -13567,8 +13761,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 style={
                   {
                     "alignItems": "center",
-                    "borderColor": "#262626",
-                    "borderRadius": 9999,
+                    "backgroundColor": "#1C1C1E",
+                    "borderColor": "#3A3A3A",
+                    "borderRadius": 12,
                     "borderWidth": 1,
                     "flex": 1,
                     "justifyContent": "center",
@@ -13585,8 +13780,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     [
                       {
                         "color": "#AEAEB2",
-                        "fontSize": 13,
+                        "fontSize": 14,
                         "fontWeight": "600",
+                        "letterSpacing": 0,
+                        "lineHeight": 20,
                       },
                       false,
                     ]
@@ -14185,8 +14382,131 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             }
           }
         >
-          Sin chequeos hoy.
+          Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio.
         </Text>
+        <View
+          style={
+            [
+              [
+                false,
+                {
+                  "marginTop": 16,
+                },
+              ],
+              {
+                "transform": [
+                  {
+                    "scale": 1,
+                  },
+                ],
+              },
+            ]
+          }
+        >
+          <View
+            accessibilityLabel="Anotar peso"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              [
+                {
+                  "alignItems": "center",
+                  "borderRadius": 12,
+                  "borderWidth": 1,
+                  "justifyContent": "center",
+                },
+                {
+                  "backgroundColor": "#1C1C1E",
+                  "borderColor": "#3A3A3A",
+                  "minHeight": 44,
+                  "paddingHorizontal": 16,
+                },
+              ]
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 8,
+                }
+              }
+            >
+              <Text
+                allowFontScaling={false}
+                selectable={false}
+                style={
+                  [
+                    {
+                      "color": "#FFFFFF",
+                      "fontSize": 16,
+                    },
+                    undefined,
+                    {
+                      "fontFamily": "feather",
+                      "fontStyle": "normal",
+                      "fontWeight": "normal",
+                    },
+                    {},
+                  ]
+                }
+              >
+                
+              </Text>
+              <Text
+                maxFontSizeMultiplier={1.4}
+                numberOfLines={1}
+                style={
+                  [
+                    {
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "letterSpacing": 0,
+                      "lineHeight": 20,
+                    },
+                    {
+                      "flexShrink": 1,
+                    },
+                    {
+                      "color": "#FFFFFF",
+                    },
+                  ]
+                }
+              >
+                Anotar peso
+              </Text>
+            </View>
+          </View>
+        </View>
       </View>
     </View>
   </RCTScrollView>

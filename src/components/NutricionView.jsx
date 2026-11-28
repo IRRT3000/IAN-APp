@@ -117,7 +117,9 @@ function CapsulaBorradoSeguroNutricion({ onBorrar, onAvisoCorto }) {
       <Animated.View style={[styles.capsulaBorradoFill, estiloFill]} />
       <View style={styles.capsulaBorradoContenido}>
         <Feather name="trash-2" size={12} color={TOKENS.colors.danger} />
-        <Text style={styles.capsulaBorradoTexto}>1s</Text>
+        <Text style={styles.capsulaBorradoTexto} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          1s
+        </Text>
       </View>
     </TouchableOpacity>
   );
@@ -128,6 +130,8 @@ export default function NutricionView({
   perfilUsuario = null,
   onComidaRegistrada,
   onAbrirEdicionPerfil,
+  // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
+  cargado = true,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   const [tipoSeleccionado, setTipoSeleccionado] = useState('Desayuno');
@@ -595,13 +599,24 @@ export default function NutricionView({
     texto: 'Añadir comida a mano',
     etiqueta: `Añadir comida al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`,
   };
-  const principal = !esHoy ? botonManualPasado : sinClave ? botonManual : botonFoto;
+  // Spec 054: mientras no se sabe si hay clave, el registro a mano ya se puede usar y
+  // Foto y Galería esperan en un hueco de su misma altura (sin destellos ni saltos).
+  const claveDesconocida = tieneClave === null;
+  const botonManualCargando = { ...botonManual, texto: 'Añadir comida a mano' };
+  const principal = !esHoy
+    ? botonManualPasado
+    : claveDesconocida
+      ? botonManualCargando
+      : sinClave
+        ? botonManual
+        : botonFoto;
   // Como secundario, «Foto» a secas: «Foto de la comida» no cabe en media fila con letra grande.
-  const secundarios = !esHoy
+  const secundarios = !esHoy || claveDesconocida
     ? []
     : sinClave
       ? [{ ...botonFoto, texto: 'Foto' }, botonGaleria]
       : [botonGaleria, botonManual];
+  const reservarSecundarios = esHoy && claveDesconocida;
 
   const cabeceraLista = (
     <View>
@@ -711,6 +726,15 @@ export default function NutricionView({
               />
             ))}
           </View>
+        ) : null}
+        {reservarSecundarios ? (
+          <View
+            testID="reserva-acciones-nutricion"
+            style={[styles.filaSecundarios, styles.reservaSecundarios]}
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          />
         ) : null}
         {esHoy && sinClave ? (
           <Text style={styles.avisoClave}>
@@ -841,7 +865,18 @@ export default function NutricionView({
           );
         }}
         ListEmptyComponent={
-          <EstadoVacio icono="pie-chart" frase={esHoy ? 'Aún no hay comidas hoy.' : 'Sin comidas este día.'} />
+          !cargado ? null : esHoy ? (
+            <EstadoVacio
+              icono="pie-chart"
+              frase={`Aún no hay comidas hoy. Pulsa «${principal.texto}» para registrar la primera.`}
+            />
+          ) : (
+            <EstadoVacio
+              icono="pie-chart"
+              frase="Sin comidas este día."
+              boton={{ icono: 'plus', texto: 'Añadir comida', onPress: botonManualPasado.onPress }}
+            />
+          )
         }
       />
 
@@ -895,6 +930,7 @@ const styles = StyleSheet.create({
   filaChips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.ms },
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   botonSecundario: { flex: 1 },
+  reservaSecundarios: { minHeight: TOKENS.touchTarget.minSize },
   avisoClave: { ...T.callout, color: C.textSecondary, marginBottom: TOKENS.layout.cardGap },
   encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
   scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
@@ -902,7 +938,7 @@ const styles = StyleSheet.create({
   chipReciente: { maxWidth: 240 },
   filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md },
   listaContenido: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   tarjetaComida: {
     backgroundColor: C.surface,
@@ -964,7 +1000,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: TOKENS.spacing.ms,
   },
-  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.danger },
+  // Spec 054: «1s» en textPrimary; en danger sobre dangerBg no llegaba a AA.
+  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.textPrimary },
   bannerAvisoBorrado: {
     flexDirection: 'row',
     alignItems: 'center',

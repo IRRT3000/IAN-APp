@@ -78,7 +78,8 @@ describe('CA-1: lista de hoy', () => {
   it('vacío: una frase sin botón extra', async () => {
     await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} />);
     await act(async () => {});
-    expect(screen.getByText('Aún no hay ejercicios hoy.')).toBeTruthy();
+    // Spec 054: el vacío dice qué hacer.
+    expect(screen.getByText('Aún no hay ejercicios hoy. Pulsa «Empezar ejercicio» para registrar el primero.')).toBeTruthy();
     expect(screen.getByText('Hoy · 0 ejercicios')).toBeTruthy();
   });
 });

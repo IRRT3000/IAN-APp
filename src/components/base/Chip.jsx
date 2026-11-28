@@ -40,7 +40,7 @@ export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false
 const styles = StyleSheet.create({
   chip: {
     minHeight: 36,
-    paddingHorizontal: 14,
+    paddingHorizontal: TOKENS.spacing.ms,
     borderRadius: TOKENS.radii.md,
     borderWidth: TOKENS.borders.width,
     justifyContent: 'center',
@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
   inactivo: { backgroundColor: C.surfaceElevated, borderColor: C.borderStrong },
   activo: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
   pulsado: { backgroundColor: C.surfaceInteractive },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
   texto: { ...TOKENS.typography.callout, fontWeight: '600' },
 });

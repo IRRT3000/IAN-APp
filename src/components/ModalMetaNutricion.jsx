@@ -210,7 +210,7 @@ export default function ModalMetaNutricion({
                 onPress={guardarPropia}
                 disabled={guardando}
               >
-                <Text style={styles.textoBotonPrimario}>Guardar meta</Text>
+                <Text style={[styles.textoBotonPrimario, guardando && styles.textoDeshabilitado]}>Guardar meta</Text>
               </TouchableOpacity>
             </View>
           </View>

@@ -187,10 +187,10 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                         <Feather
                           name="sliders"
                           size={16}
-                          color={TOKENS.colors.textInverse}
+                          color={analizando ? TOKENS.colors.textMuted : TOKENS.colors.textInverse}
                           style={{ marginRight: 6 }}
                         />
-                        <Text style={styles.textoBotonContinuarBascula}>
+                        <Text style={[styles.textoBotonContinuarBascula, analizando && styles.textoDeshabilitado]}>
                           Continuar a Báscula y Hora ({fotosSeleccionadas.length})
                         </Text>
                       </TouchableOpacity>

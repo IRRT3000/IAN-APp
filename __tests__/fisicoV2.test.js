@@ -45,7 +45,9 @@ describe('CA-1: Físico v2', () => {
     expect(screen.getByText('Nuevo chequeo')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tomar foto con la cámara' })).toBeTruthy();
     expect(screen.getByText('Hoy · 0 chequeos')).toBeTruthy();
-    expect(screen.getByText('Sin chequeos hoy.')).toBeTruthy();
+    // Spec 054: el vacío dice qué hacer y trae «Anotar peso».
+    expect(screen.getByText('Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Anotar peso' })).toBeTruthy();
     ['Cambio Físico Editorial', 'PASAPORTE BIOMÉTRICO', 'Editar Perfil'].forEach((t) => expect(screen.queryByText(t)).toBeNull());
     expect(screen.queryByText(/registro\(s\)/)).toBeNull();
     expect(screen.queryByText(new RegExp(obtenerFechaLocal()))).toBeNull();

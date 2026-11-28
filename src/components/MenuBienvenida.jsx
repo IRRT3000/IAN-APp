@@ -182,7 +182,7 @@ export default function MenuBienvenida({
 const styles = StyleSheet.create({
   scrollView: { flex: 1 },
   scrollContent: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
   encabezadoEnTarjeta: { minHeight: 0, marginBottom: TOKENS.spacing.ms },
@@ -192,5 +192,5 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
     marginBottom: TOKENS.spacing.ms,
   },
-  encabezadoMes: { marginTop: TOKENS.spacing.lg },
+  encabezadoMes: { marginTop: TOKENS.spacing.sm },
 });

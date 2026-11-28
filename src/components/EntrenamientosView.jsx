@@ -122,7 +122,9 @@ function CapsulaBorradoSeguro({ onBorrar, onAvisoCorto }) {
       <Animated.View style={[styles.capsulaBorradoFill, estiloFill]} />
       <View style={styles.capsulaBorradoContenido}>
         <Feather name="trash-2" size={12} color={TOKENS.colors.danger} />
-        <Text style={styles.capsulaBorradoTexto}>1s</Text>
+        <Text style={styles.capsulaBorradoTexto} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          1s
+        </Text>
       </View>
     </TouchableOpacity>
   );
@@ -200,8 +202,10 @@ function TarjetaEntrenamientoItem({
             activeOpacity={0.7}
             onPress={() => onVerProgreso(item.ejercicio)}
           >
-            <Feather name="trending-up" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
-            <Text style={styles.textoAccionTarjeta}>Ver progreso</Text>
+            <Feather name="trending-up" size={14} color={TOKENS.colors.textPrimary} style={styles.iconoAccionTarjeta} />
+            <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+              Ver progreso
+            </Text>
           </TouchableOpacity>
         ) : null}
         {typeof onEditar === 'function' ? (
@@ -212,8 +216,10 @@ function TarjetaEntrenamientoItem({
             activeOpacity={0.7}
             onPress={() => onEditar(item)}
           >
-            <Feather name="edit-2" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
-            <Text style={styles.textoAccionTarjeta}>Editar</Text>
+            <Feather name="edit-2" size={14} color={TOKENS.colors.textPrimary} style={styles.iconoAccionTarjeta} />
+            <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+              Editar
+            </Text>
           </TouchableOpacity>
         ) : null}
         <View style={styles.espaciadorAcciones} />
@@ -250,7 +256,7 @@ function TarjetaEntrenamientoItem({
 
       {mostrandoAviso ? (
         <View style={styles.bannerAvisoBorrado}>
-          <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={{ marginRight: 6 }} />
+          <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={styles.iconoAccionTarjeta} />
           <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar este ejercicio</Text>
         </View>
       ) : null}
@@ -264,6 +270,8 @@ export default function EntrenamientosView({
   onEntrenamientosActualizados,
   onLiveModeChange,
   recargaDescansos,
+  // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
+  cargado = true,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
@@ -617,7 +625,18 @@ export default function EntrenamientosView({
           </View>
         }
         ListEmptyComponent={
-          <EstadoVacio icono="activity" frase={esHoy ? 'Aún no hay ejercicios hoy.' : 'Sin entrenos este día.'} />
+          !cargado ? null : esHoy ? (
+            <EstadoVacio
+              icono="activity"
+              frase="Aún no hay ejercicios hoy. Pulsa «Empezar ejercicio» para registrar el primero."
+            />
+          ) : (
+            <EstadoVacio
+              icono="activity"
+              frase="Sin entrenos este día."
+              boton={{ icono: 'plus', texto: 'Añadir ejercicio', onPress: () => abrirCatalogoConModo(false) }}
+            />
+          )
         }
       />
 
@@ -679,7 +698,7 @@ const styles = StyleSheet.create({
   textoMotivacion: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
   encabezadoLista: { marginTop: TOKENS.spacing.sm },
   listaContenido: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   tarjetaEntrenamiento: {
     backgroundColor: C.surface,
@@ -701,7 +720,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: C.badgeBg,
     borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
     paddingVertical: 2,
   },
   textoBadgeRecordTarjeta: { ...T.caption, fontWeight: '700', color: C.badgeText },
@@ -723,6 +742,7 @@ const styles = StyleSheet.create({
     borderColor: C.borderStrong,
   },
   textoAccionTarjeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
+  iconoAccionTarjeta: { marginRight: TOKENS.spacing.sm },
   espaciadorAcciones: { flexGrow: 1 },
   capsulaBorradoContenedor: {
     minHeight: TOKENS.touchTarget.minSize,
@@ -747,7 +767,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: TOKENS.spacing.ms,
   },
-  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.danger },
+  // Spec 054: «1s» en textPrimary; en danger sobre dangerBg no llegaba a AA.
+  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.textPrimary },
   seccionDesglose: {
     marginTop: TOKENS.spacing.ms,
     borderTopWidth: TOKENS.borders.width,
@@ -764,11 +785,11 @@ const styles = StyleSheet.create({
   chipSerieDetalle: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: TOKENS.spacing.sm,
     backgroundColor: C.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
     paddingHorizontal: TOKENS.spacing.sm,
-    paddingVertical: 6,
+    paddingVertical: TOKENS.spacing.sm,
   },
   numeroSerieChip: { ...T.caption, color: C.textMuted, fontWeight: '700' },
   textoSerieChip: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'] },

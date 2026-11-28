@@ -287,9 +287,10 @@ export default function EstudioView({
                   materiaFiltro
                     ? 'Aún no hay sesiones de esta materia.'
                     : esHoy
-                      ? 'Aún no hay sesiones hoy.'
+                      ? 'Aún no hay sesiones hoy. Registra la primera cuando empieces a estudiar.'
                       : 'Sin sesiones este día.'
                 }
+                boton={{ icono: 'plus', texto: 'Registrar sesión', onPress: handleAbrirNuevaSesion }}
               />
             }
             ListFooterComponent={

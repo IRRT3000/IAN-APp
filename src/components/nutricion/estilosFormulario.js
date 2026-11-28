@@ -171,8 +171,13 @@ export const estilosFormulario = StyleSheet.create({
     flexDirection: 'row',
     marginLeft: 6,
   },
+  // Spec 054: deshabilitado como en base/Boton (fondo accentDisabled y texto textMuted, sin opacidad).
   botonDeshabilitado: {
-    opacity: 0.4,
+    backgroundColor: TOKENS.colors.accentDisabled,
+    borderColor: TOKENS.colors.accentDisabled,
+  },
+  textoDeshabilitado: {
+    color: TOKENS.colors.textMuted,
   },
   textoBotonPrimario: {
     color: TOKENS.colors.textInverse,

@@ -18,7 +18,7 @@ const C = TOKENS.colors;
 export default function EncabezadoPantalla({ titulo, subtitulo, accion, volver, grande = false, sinInsetSuperior = false, style }) {
   const insets = useSafeInsets();
   return (
-    <View style={[styles.contenedor, { paddingTop: (sinInsetSuperior ? 0 : insets.top) + 12 }, style]}>
+    <View style={[styles.contenedor, { paddingTop: (sinInsetSuperior ? 0 : insets.top) + TOKENS.spacing.ms }, style]}>
       {volver ? (
         <Pulsable
           accessibilityRole="button"
@@ -65,7 +65,8 @@ const styles = StyleSheet.create({
   titulo: { color: C.textPrimary },
   subtitulo: { ...TOKENS.typography.callout, color: C.textSecondary, marginTop: 4 },
   accionContenedor: { marginLeft: TOKENS.spacing.ms },
-  volverContenedor: { marginRight: TOKENS.spacing.ms, alignSelf: 'center' },
+  // Spec 054: el botón de volver se alinea con la primera línea del título.
+  volverContenedor: { marginRight: TOKENS.spacing.ms, alignSelf: 'flex-start' },
   accion: {
     width: TOKENS.touchTarget.iconButtonSize,
     height: TOKENS.touchTarget.iconButtonSize,

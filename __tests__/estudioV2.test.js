@@ -46,7 +46,9 @@ describe('CA-1: Estudio v2', () => {
     expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Abrir gestión de materias' })).toBeTruthy();
     expect(screen.queryByText('HÁBITO DE APRENDIZAJE')).toBeNull();
-    expect(screen.getByText('Aún no hay sesiones hoy.')).toBeTruthy();
+    // Spec 054: el vacío dice qué hacer y trae su botón.
+    expect(screen.getByText('Aún no hay sesiones hoy. Registra la primera cuando empieces a estudiar.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Registrar sesión' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Registrar nueva sesión de estudio' })).toBeTruthy();
     expect(screen.queryByText('Resumen de estudio de hoy')).toBeNull();
   });

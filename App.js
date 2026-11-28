@@ -115,39 +115,44 @@ function AppPrincipal() {
   );
 
   const sincronizarDatos = useCallback(async () => {
-    const [
-      listaGuardada,
-      diasActivos,
-      comidasGuardadas,
-      cambiosGuardados,
-      perfilCargado,
-      sesionesCargadas,
-      materiasCargadas,
-    ] = await Promise.all([
-      cargarEntrenamientos(),
-      obtenerDiasConActividad(),
-      cargarComidas(),
-      cargarCambiosFisicos(),
-      cargarPerfilUsuario(),
-      cargarSesionesEstudio(),
-      cargarMaterias(),
-      refrescarHabitosConcurrentes(),
+    // Spec 054: el finally marca la carga como terminada aunque falle la lectura,
+    // así las vistas no se quedan sin estado vacío para siempre.
+    try {
+      const [
+        listaGuardada,
+        diasActivos,
+        comidasGuardadas,
+        cambiosGuardados,
+        perfilCargado,
+        sesionesCargadas,
+        materiasCargadas,
+      ] = await Promise.all([
+        cargarEntrenamientos(),
+        obtenerDiasConActividad(),
+        cargarComidas(),
+        cargarCambiosFisicos(),
+        cargarPerfilUsuario(),
+        cargarSesionesEstudio(),
+        cargarMaterias(),
+        refrescarHabitosConcurrentes(),
 
-    ]);
-    setEntrenamientos(listaGuardada);
-    setDiasConActividad(diasActivos);
-    setVersionDescansos((v) => v + 1);
-    setComidas(comidasGuardadas);
-    setCambiosFisicos(cambiosGuardados);
-    setPerfilUsuario(perfilCargado);
-    setSesionesEstudio(sesionesCargadas);
-    setMateriasEstudio(materiasCargadas);
-    setDatosEstudioCargados(true);
+      ]);
+      setEntrenamientos(listaGuardada);
+      setDiasConActividad(diasActivos);
+      setVersionDescansos((v) => v + 1);
+      setComidas(comidasGuardadas);
+      setCambiosFisicos(cambiosGuardados);
+      setPerfilUsuario(perfilCargado);
+      setSesionesEstudio(sesionesCargadas);
+      setMateriasEstudio(materiasCargadas);
 
-    // Defensa 7: Activar onboarding únicamente tras resolver la carga asíncrona si no se ha completado
-    if (!perfilCargado?.onboardingCompletado) {
-      setModoEdicionPerfil(false);
-      setOnboardingVisible(true);
+      // Defensa 7: Activar onboarding únicamente tras resolver la carga asíncrona si no se ha completado
+      if (!perfilCargado?.onboardingCompletado) {
+        setModoEdicionPerfil(false);
+        setOnboardingVisible(true);
+      }
+    } finally {
+      setDatosEstudioCargados(true);
     }
   }, [refrescarHabitosConcurrentes]);
 
@@ -327,6 +332,7 @@ function AppPrincipal() {
     if (vistaActiva === 'fisico') {
       return (
         <CambioFisicoView
+          cargado={datosEstudioCargados}
           cambiosExternos={cambiosFisicos}
           entrenamientosHoy={entrenamientosDeHoy}
           comidasHoy={comidasDeHoy}
@@ -342,6 +348,7 @@ function AppPrincipal() {
     if (vistaActiva === 'nutricion') {
       return (
         <NutricionView
+          cargado={datosEstudioCargados}
           comidasExternas={comidas}
           perfilUsuario={perfilUsuario}
           onComidaRegistrada={manejarCambioComidas}
@@ -353,6 +360,7 @@ function AppPrincipal() {
     if (vistaActiva === 'tracker') {
       return (
         <EntrenamientosView
+          cargado={datosEstudioCargados}
           entrenamientos={entrenamientos}
           diasConActividad={diasConActividad}
           recargaDescansos={versionDescansos}

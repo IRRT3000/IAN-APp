@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
   },
   scrollContent: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
 });

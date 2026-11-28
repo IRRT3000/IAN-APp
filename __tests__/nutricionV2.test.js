@@ -44,7 +44,8 @@ describe('CA-2: encabezado y acción principal', () => {
     expect(screen.getByRole('button', { name: 'Escanear comida con la cámara' })).toBeTruthy();
     expect(screen.getByText('Foto de la comida')).toBeTruthy();
     expect(screen.queryByText(/añade tu clave de Gemini/)).toBeNull();
-    expect(screen.getByText('Aún no hay comidas hoy.')).toBeTruthy();
+    // Spec 054: el vacío nombra la acción principal visible.
+    expect(screen.getByText('Aún no hay comidas hoy. Pulsa «Foto de la comida» para registrar la primera.')).toBeTruthy();
   });
 
   it('sin clave: «Manual» pasa a principal y se avisa', async () => {

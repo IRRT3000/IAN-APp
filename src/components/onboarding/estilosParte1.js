@@ -448,7 +448,9 @@ export const estilosParte1 = {
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
     padding: 10,
-    alignItems: 'center',
+    // Spec 054: 'stretch' para que el Pressable de BotonInteractivo ocupe la columna;
+    // con 'center' se encogía al ancho del icono (~20 dp) y el 100 % del botón no servía.
+    alignItems: 'stretch',
     gap: 8,
   },
 
@@ -457,5 +459,6 @@ export const estilosParte1 = {
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1.1,
+    textAlign: 'center',
   },
 };

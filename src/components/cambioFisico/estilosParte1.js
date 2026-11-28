@@ -30,7 +30,7 @@ export const estilosParte1 = {
   },
 
   contenidoLista: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + 30, // Spec 038: hueco para la barra de pestañas anclada
+    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
 
   subvalorBio: {
@@ -76,8 +76,13 @@ export const estilosParte1 = {
     gap: TOKENS.spacing.sm,
   },
 
+  // Spec 054: deshabilitado como en base/Boton (fondo accentDisabled y texto textMuted, sin opacidad).
   botonDeshabilitado: {
-    opacity: 0.4,
+    backgroundColor: TOKENS.colors.accentDisabled,
+    borderColor: TOKENS.colors.accentDisabled,
+  },
+  textoDeshabilitado: {
+    color: TOKENS.colors.textMuted,
   },
 
   textoAvisoLimite: {

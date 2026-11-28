@@ -180,10 +180,10 @@ export default function ModalComidaManual({
                 <Feather
                   name="check"
                   size={16}
-                  color={TOKENS.colors.textInverse}
+                  color={deshabilitado ? TOKENS.colors.textMuted : TOKENS.colors.textInverse}
                   style={{ marginRight: 6 }}
                 />
-                <Text style={styles.textoBotonPrimario}>
+                <Text style={[styles.textoBotonPrimario, deshabilitado && styles.textoDeshabilitado]}>
                   {esEdicion ? 'Guardar cambios' : 'Guardar'}
                 </Text>
               </TouchableOpacity>
