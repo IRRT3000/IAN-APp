@@ -42,7 +42,7 @@ import {
   seriesDeRegistro,
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
-import { etiquetaFecha } from '../utils/etiquetasFecha';
+import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
 import {
   BannerHistorial,
   Boton,
@@ -53,13 +53,6 @@ import {
   Tarjeta,
 } from './base';
 
-const capitalizar = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
-/** «sábado 28 de noviembre» → «Sábado, 28 de noviembre». */
-const fechaEncabezado = (fecha) => {
-  const texto = etiquetaFecha(fecha, { conAnio: false });
-  const i = texto.indexOf(' ');
-  return i > 0 ? `${capitalizar(texto.slice(0, i))},${texto.slice(i)}` : capitalizar(texto);
-};
 const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 
 const DURACION_PULSACION_BORRADO_MS = 1000;

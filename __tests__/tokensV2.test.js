@@ -58,6 +58,10 @@ describe('CA-3: sin hex literales en la base, la barra y la tira', () => {
       .map((f) => path.join(dirBase, f)),
     path.join(process.cwd(), 'src/components/BarraNavegacionInferior.jsx'),
     path.join(process.cwd(), 'src/components/SelectorSemanal.jsx'),
+    // Spec 043: Estudio sin paleta propia.
+    ...['EstudioView', 'TarjetaSesionEstudio', 'ResumenEstudioCard', 'DetalleSesionEstudioModal'].map((n) =>
+      path.join(process.cwd(), `src/components/${n}.jsx`)
+    ),
   ];
   it.each(archivos.map((a) => [path.basename(a), a]))('%s', (_nombre, archivo) => {
     const codigo = fs.readFileSync(archivo, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');

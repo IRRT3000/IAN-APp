@@ -6,7 +6,7 @@ import { TOKENS } from '../theme/tokens';
 import TarjetaMotivacion from './TarjetaMotivacion';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricionActiva';
-import { etiquetaFecha } from '../utils/etiquetasFecha';
+import { fechaEncabezado } from '../utils/etiquetasFecha';
 import {
   BarraProgreso,
   Boton,
@@ -22,13 +22,6 @@ const MESES = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
-const capitalizar = (texto) => (texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : '');
-/** «sábado 28 de noviembre» → «Sábado, 28 de noviembre». */
-const fechaEncabezado = (fecha) => {
-  const texto = etiquetaFecha(fecha, { conAnio: false });
-  const espacio = texto.indexOf(' ');
-  return espacio > 0 ? `${capitalizar(texto.slice(0, espacio))},${texto.slice(espacio)}` : capitalizar(texto);
-};
 const formatearEntero = (n) => String(Math.round(Number(n) || 0));
 const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 

@@ -51,3 +51,12 @@ export function etiquetaCampoSerie({ campo, serie, unidad = 'kg' }) {
   if (campo === 'repeticiones') return `Repeticiones, serie ${serie}`;
   return `Peso en ${unidad === 'lb' ? 'libras' : 'kilogramos'}, serie ${serie}`;
 }
+
+/** «Sábado, 28 de noviembre»: subtítulo de los encabezados de pantalla (Specs 039–043). */
+export function fechaEncabezado(fechaLocal) {
+  const texto = etiquetaFecha(fechaLocal, { conAnio: false });
+  const i = texto.indexOf(' ');
+  if (!texto) return '';
+  const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  return i > 0 ? `${mayus(texto.slice(0, i))},${texto.slice(i)}` : mayus(texto);
+}

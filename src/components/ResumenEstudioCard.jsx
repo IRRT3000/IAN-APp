@@ -16,28 +16,8 @@ import {
   textoSesionesSinAnalizar,
 } from '../utils/resumenEstudio';
 
-const ESTILOS_COMPRENSION = {
-  Bien: {
-    bg: '#FFFFFF',
-    border: '#FFFFFF',
-    text: '#0A0A0A',
-  },
-  'Más o menos': {
-    bg: '#3D3D3D',
-    border: '#525252',
-    text: '#FFFFFF',
-  },
-  'No tanto': {
-    bg: '#242424',
-    border: '#333333',
-    text: '#B8B8B8',
-  },
-  Nada: {
-    bg: '#181818',
-    border: '#262626',
-    text: '#7A7A7A',
-  },
-};
+// Spec 043: la escala vive en los tokens.
+const ESTILOS_COMPRENSION = TOKENS.colors.escalaComprension;
 
 /**
  * Tarjeta de Resumen con IA del Día de Estudio (Spec 016).
@@ -222,7 +202,7 @@ export default function ResumenEstudioCard({
           <Feather
             name="info"
             size={14}
-            color="#D4A343"
+            color={TOKENS.colors.textSecondary}
             style={styles.iconoBannerDesactualizado}
           />
           <Text style={styles.textoBannerDesactualizado}>
@@ -292,7 +272,7 @@ export default function ResumenEstudioCard({
                   styles.puntoCategoriaChip,
                   {
                     backgroundColor:
-                      mat.categoria === 'Escuela' ? '#FFFFFF' : '#8E8E93',
+                      mat.categoria === 'Escuela' ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary,
                   },
                 ]}
               />
@@ -584,7 +564,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.accentWhite,
   },
   botonCtaDeshabilitado: {
-    backgroundColor: '#181818',
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
@@ -619,9 +599,9 @@ const styles = StyleSheet.create({
   bannerDesactualizado: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E1A12',
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: '#3D3219',
+    borderColor: TOKENS.colors.borderStrong,
     borderRadius: TOKENS.radii.sm,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -633,7 +613,7 @@ const styles = StyleSheet.create({
   textoBannerDesactualizado: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#E5C282',
+    color: TOKENS.colors.textPrimary,
     flex: 1,
     lineHeight: 16,
   },
@@ -697,7 +677,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '500',
-    color: '#D4D4D4',
+    color: TOKENS.colors.textPrimary,
   },
 
   /* Sección Métricas */
@@ -774,7 +754,7 @@ const styles = StyleSheet.create({
 
   /* Temas por Repasar */
   tarjetaItemRepaso: {
-    backgroundColor: '#181818',
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderSubtle,
@@ -817,7 +797,7 @@ const styles = StyleSheet.create({
   bloqueSugerenciaPedagogica: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#121212',
+    backgroundColor: TOKENS.colors.surface,
     borderRadius: 6,
     borderLeftWidth: 2,
     borderLeftColor: TOKENS.colors.borderStrong,
@@ -832,7 +812,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
     fontWeight: '500',
-    color: '#CCCCCC',
+    color: TOKENS.colors.textSecondary,
     flex: 1,
   },
 
@@ -846,7 +826,7 @@ const styles = StyleSheet.create({
   chipDominado: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#181818',
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderSubtle,
@@ -856,7 +836,7 @@ const styles = StyleSheet.create({
   textoChipDominado: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#D4D4D4',
+    color: TOKENS.colors.textPrimary,
   },
 
   /* Puntos Clave y Recomendaciones */
@@ -877,7 +857,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     fontWeight: '500',
-    color: '#CCCCCC',
+    color: TOKENS.colors.textSecondary,
     flex: 1,
   },
   filaRecomendacion: {
@@ -893,7 +873,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     fontWeight: '500',
-    color: '#CCCCCC',
+    color: TOKENS.colors.textSecondary,
     flex: 1,
   },
 
@@ -909,7 +889,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#181818',
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderSubtle,
@@ -922,7 +902,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   cajaDetalleExpandido: {
-    backgroundColor: '#121212',
+    backgroundColor: TOKENS.colors.surface,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderSubtle,
@@ -933,7 +913,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 19,
     fontWeight: '400',
-    color: '#BBBBBB',
+    color: TOKENS.colors.textSecondary,
   },
 
   /* Pie de Tarjeta */

@@ -15,28 +15,8 @@ const CONFIG_RESORTE = {
   stiffness: 250,
 };
 
-const ESTILOS_COMPRENSION = {
-  Bien: {
-    bg: '#FFFFFF',
-    border: '#FFFFFF',
-    text: '#0A0A0A',
-  },
-  'Más o menos': {
-    bg: '#3D3D3D',
-    border: '#525252',
-    text: '#FFFFFF',
-  },
-  'No tanto': {
-    bg: '#242424',
-    border: '#333333',
-    text: '#B8B8B8',
-  },
-  Nada: {
-    bg: '#181818',
-    border: '#262626',
-    text: '#7A7A7A',
-  },
-};
+// Spec 043: la escala vive en los tokens.
+const ESTILOS_COMPRENSION = TOKENS.colors.escalaComprension;
 
 const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
   sesion,
@@ -98,13 +78,13 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
               <Feather
                 name={esEscuela ? 'book' : 'compass'}
                 size={9}
-                color={esEscuela ? '#E0E0E0' : '#A0A0A0'}
+                color={esEscuela ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary}
                 style={styles.iconoCategoria}
               />
               <Text
                 style={[
                   styles.textoBadgeCategoria,
-                  { color: esEscuela ? '#E0E0E0' : '#A0A0A0' },
+                  { color: esEscuela ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary },
                 ]}
               >
                 {categoriaMateria.toUpperCase()}
@@ -215,12 +195,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   badgeEscuela: {
-    backgroundColor: '#1C1C1E',
-    borderColor: '#3A3A3A',
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderColor: TOKENS.colors.borderStrong,
   },
   badgePersonal: {
-    backgroundColor: '#161616',
-    borderColor: '#2E2E2E',
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderColor: TOKENS.colors.borderDefault,
   },
   iconoCategoria: {
     marginRight: 4,
@@ -251,7 +231,7 @@ const styles = StyleSheet.create({
   tema: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#D4D4D4',
+    color: TOKENS.colors.textPrimary,
     lineHeight: 19,
     marginBottom: TOKENS.spacing.sm,
   },

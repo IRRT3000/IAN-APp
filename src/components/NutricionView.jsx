@@ -30,7 +30,7 @@ import {
 } from './base';
 import { cargarApiKeyGemini } from '../services/apiKeyStorage';
 import { comidasRecientes } from '../utils/comidasRecientes';
-import { etiquetaFecha } from '../utils/etiquetasFecha';
+import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
 import ModalAnalisisComida from './ModalAnalisisComida';
 import ModalComidaManual, { TIPOS_COMIDA } from './ModalComidaManual';
 import ModalMetaNutricion from './ModalMetaNutricion';
@@ -63,13 +63,6 @@ import { reproducirSonido } from '../services/sonidos';
 
 const DURACION_PULSACION_BORRADO_MS = 1000;
 
-const capitalizar = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
-/** «sábado 28 de noviembre» → «Sábado, 28 de noviembre». */
-const fechaEncabezado = (fecha) => {
-  const texto = etiquetaFecha(fecha, { conAnio: false });
-  const i = texto.indexOf(' ');
-  return i > 0 ? `${capitalizar(texto.slice(0, i))},${texto.slice(i)}` : capitalizar(texto);
-};
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
 function CapsulaBorradoSeguroNutricion({ onBorrar, onAvisoCorto }) {

@@ -46,6 +46,15 @@ export const TOKENS = {
     badgeBg: '#FFFFFF',
     badgeText: '#000000',
 
+    // Spec 043: escala de comprensión de las sesiones de estudio (antes copiada en tres componentes).
+    // Texto corto sobre fondo propio: WCAG exige 3:1 (texto grande); se comprueba en contrasteTokens.
+    escalaComprension: {
+      Bien: { bg: '#FFFFFF', border: '#FFFFFF', text: '#000000' },
+      'Más o menos': { bg: '#3D3D3D', border: '#525252', text: '#FFFFFF' },
+      'No tanto': { bg: '#242424', border: '#333333', text: '#B8B8B8' },
+      Nada: { bg: '#181818', border: '#262626', text: '#7A7A7A' },
+    },
+
     // Escala de 5 Niveles para el Mapa de Calor (Inversión tipográfica en niveles 3 y 4)
     heatmap: {
       level0: { bg: '#121212', border: '#222222', text: '#898989' },

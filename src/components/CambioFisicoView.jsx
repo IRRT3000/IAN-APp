@@ -1,6 +1,6 @@
 import { FlatList, View } from 'react-native';
 import { EncabezadoPantalla, EstadoVacio } from './base';
-import { etiquetaFecha } from '../utils/etiquetasFecha';
+import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { styles } from './cambioFisico/estilos';
 import { useEstadoCambioFisico } from './cambioFisico/useEstadoCambioFisico';
 import { useAccionesCambioFisico } from './cambioFisico/useAccionesCambioFisico';
@@ -8,13 +8,6 @@ import { crearRenderizarTarjetaCambio } from './cambioFisico/renderizarTarjetaCa
 import { crearRenderCabeceraLista } from './cambioFisico/renderCabeceraLista';
 import { crearRenderModalBascula } from './cambioFisico/renderModalBascula';
 
-const capitalizar = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
-/** «sábado 28 de noviembre» → «Sábado, 28 de noviembre». */
-const fechaEncabezado = (fecha) => {
-  const texto = etiquetaFecha(fecha, { conAnio: false });
-  const i = texto.indexOf(' ');
-  return i > 0 ? `${capitalizar(texto.slice(0, i))},${texto.slice(i)}` : capitalizar(texto);
-};
 
 export default function CambioFisicoView({
   cambiosExternos,

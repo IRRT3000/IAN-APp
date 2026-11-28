@@ -39,6 +39,11 @@ describe('Contraste WCAG AA de los tokens (Spec 023)', () => {
     expect(contraste(c.danger, c.dangerBg)).toBeGreaterThanOrEqual(4.5);
   });
 
+  // Spec 043: escala de comprensión de estudio (texto corto en una pastilla: 3:1).
+  test.each(Object.entries(c.escalaComprension))('comprensión %s: texto sobre fondo ≥ 3', (_nivel, { bg, text }) => {
+    expect(contraste(text, bg)).toBeGreaterThanOrEqual(3);
+  });
+
   // Los números del mapa de calor son texto grande/corto: WCAG exige 3:1 para texto grande.
   test.each(Object.entries(c.heatmap))('heatmap %s: texto sobre fondo ≥ 3', (_nivel, { bg, text }) => {
     expect(contraste(text, bg)).toBeGreaterThanOrEqual(3);
