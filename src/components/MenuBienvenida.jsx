@@ -73,6 +73,7 @@ export default function MenuBienvenida({
   const metricas = [
     {
       clave: 'entreno',
+      animar: true,
       etiqueta: 'Entreno',
       valor: String(ejercicios),
       etiquetaAccesible: `Entreno: ${textoEjercicios(ejercicios)}`,
@@ -82,6 +83,7 @@ export default function MenuBienvenida({
     },
     {
       clave: 'calorias',
+      animar: true,
       etiqueta: 'Calorías',
       valor: formatearEntero(kcal),
       unidad: metaKcal ? `/ ${metaKcal} kcal` : 'kcal',
@@ -106,6 +108,7 @@ export default function MenuBienvenida({
     },
     {
       clave: 'estudio',
+      animar: true,
       etiqueta: 'Estudio',
       valor: String(minutos),
       unidad: 'min',

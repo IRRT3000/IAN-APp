@@ -1,12 +1,16 @@
 import { Platform, Vibration } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { hapticosActivos } from '../utils/estadoHapticos';
+
+// Spec 075: sin hápticos en la web ni con «Vibraciones» apagado en Configuración.
+const sinHapticos = () => Platform.OS === 'web' || !hapticosActivos();
 
 /**
  * Emite el primer pulso háptico ligero al iniciar la presión del botón de eliminar (onPressIn).
  * Usa expo-haptics y cae en Vibration.vibrate(30) si el motor háptico no está disponible.
  */
 export const vibrarInicioPresionBorrado = async () => {
-  if (Platform.OS === 'web') {
+  if (sinHapticos()) {
     return;
   }
 
@@ -26,7 +30,7 @@ export const vibrarInicioPresionBorrado = async () => {
  * Usa expo-haptics (Warning) y además refuerza con Vibration.vibrate(120) en caso de fallo.
  */
 export const vibrarConfirmacionBorrado = async () => {
-  if (Platform.OS === 'web') {
+  if (sinHapticos()) {
     return;
   }
 
@@ -46,7 +50,7 @@ export const vibrarConfirmacionBorrado = async () => {
  * "Comparar con registro anterior" (RF-15).
  */
 export const vibrarToqueComparacion = async () => {
-  if (Platform.OS === 'web') {
+  if (sinHapticos()) {
     return;
   }
 
@@ -66,7 +70,7 @@ export const vibrarToqueComparacion = async () => {
  * o al cambiar la hora/momento del día (RF-9, RF-10).
  */
 export const vibrarSeleccionBascula = async () => {
-  if (Platform.OS === 'web') {
+  if (sinHapticos()) {
     return;
   }
 
@@ -87,7 +91,7 @@ export const vibrarAjusteBascula = vibrarSeleccionBascula;
  * Emite un pulso háptico ligero al añadir una nueva serie en Live Mode (RF-10).
  */
 export const vibrarSerieAgregada = async () => {
-  if (Platform.OS === 'web') {
+  if (sinHapticos()) {
     return;
   }
 
@@ -106,7 +110,7 @@ export const vibrarSerieAgregada = async () => {
  * Emite un pulso háptico de notificación exitosa al concluir y consolidar un ejercicio (RF-15).
  */
 export const vibrarEjercicioCompletado = async () => {
-  if (Platform.OS === 'web') {
+  if (sinHapticos()) {
     return;
   }
 
@@ -128,7 +132,7 @@ export const vibrarEjercicioCompletado = async () => {
  * @param {'Success'|'Error'|'Warning'} tipo
  */
 const vibrarNotificacion = async (tipo) => {
-  if (Platform.OS === 'web') {
+  if (sinHapticos()) {
     return;
   }
 
@@ -142,3 +146,19 @@ const vibrarNotificacion = async (tipo) => {
 export const vibrarExito = () => vibrarNotificacion('Success');
 export const vibrarError = () => vibrarNotificacion('Error');
 export const vibrarAviso = () => vibrarNotificacion('Warning');
+
+/**
+ * Spec 075: toque ligero al pulsar (botón principal y tarjetas). Como mucho uno cada 80 ms.
+ */
+let ultimoToque = 0;
+export const vibrarToqueLigero = () => {
+  if (sinHapticos()) return;
+  const ahora = Date.now();
+  if (ahora - ultimoToque < 80) return;
+  ultimoToque = ahora;
+  Haptics.selectionAsync().catch(() => {});
+};
+
+export const __reiniciarToqueLigeroParaTests = () => {
+  ultimoToque = 0;
+};

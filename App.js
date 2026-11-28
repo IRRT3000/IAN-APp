@@ -16,6 +16,8 @@ import OnboardingBienvenidaModal from './src/components/OnboardingBienvenidaModa
 import PanelConfiguracionLateral from './src/components/PanelConfiguracionLateral';
 import RegionAnuncios from './src/components/base/RegionAnuncios';
 import { inicializarSonidos } from './src/services/sonidos';
+import { cargarHapticos } from './src/services/preferenciaHapticos';
+import ConfirmacionGuardado from './src/components/base/ConfirmacionGuardado';
 import { ConfigMovimientoReducido } from './src/utils/movimiento';
 import {
   PERFIL_USUARIO_BASE,
@@ -462,6 +464,8 @@ function AppPrincipal() {
             contadorEstudioHoy={sesionesEstudioDeHoy.length}
           />
         ) : null}
+        {/* Spec 075: «Comida guardada», «Peso guardado»… encima de la barra (no en Live Mode). */}
+        {!enLiveMode ? <ConfirmacionGuardado insetsBottom={insets.bottom} /> : null}
       </View>
 
       <PanelConfiguracionLateral
@@ -496,6 +500,8 @@ export default function App() {
   // Spec 024: precarga los sonidos de la interfaz una sola vez al arrancar.
   useEffect(() => {
     inicializarSonidos();
+    // Spec 075: preferencia «Vibraciones».
+    cargarHapticos();
   }, []);
 
   return (

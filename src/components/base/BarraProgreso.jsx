@@ -5,9 +5,9 @@
  * Spec 045: la anchura se anima 300 ms con desaceleración; el color cambia al instante al cruzar
  * la meta. Con «reducir movimiento», la anchura salta al valor nuevo.
  */
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { TOKENS } from '../../theme/tokens';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
@@ -24,7 +24,17 @@ export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, 
   useEffect(() => {
     progreso.set(reducir ? fraccion : withTiming(fraccion, ANIMACION));
   }, [fraccion, reducir, progreso]);
-  const estiloAnimado = useAnimatedStyle(() => ({ width: `${progreso.value * 100}%` }));
+  // Spec 075: un pulso de luz al pasar a cumplida (nunca al montar ni mientras siga cumplida).
+  const brillo = useSharedValue(1);
+  const cumplidaPreviaRef = useRef(cumplida);
+  useEffect(() => {
+    const antes = cumplidaPreviaRef.current;
+    cumplidaPreviaRef.current = cumplida;
+    if (cumplida && !antes && !reducir) {
+      brillo.set(withSequence(withTiming(0.7, { duration: 200 }), withTiming(1, { duration: 200 })));
+    }
+  }, [cumplida, reducir, brillo]);
+  const estiloAnimado = useAnimatedStyle(() => ({ width: `${progreso.value * 100}%`, opacity: brillo.value }));
 
   return (
     <View

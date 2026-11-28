@@ -8,6 +8,10 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import { TOKENS } from '../../theme/tokens';
 
+import ContadorAnimado from './ContadorAnimado';
+
+const conPuntosDeMiles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
 const ESTILO_VALOR = { XL: TOKENS.typography.metricXL, L: TOKENS.typography.metricL, M: TOKENS.typography.metricM };
 
 export default function Metrica({
@@ -18,6 +22,7 @@ export default function Metrica({
   tamano = 'M',
   alineacion = 'start',
   cumplida = false,
+  animar = false,
   style,
 }) {
   const centrada = alineacion === 'center';
@@ -28,7 +33,16 @@ export default function Metrica({
         {etiqueta}
       </Text>
       <View style={[styles.filaValor, centrada && styles.filaCentrada]}>
-        <Text style={[ESTILO_VALOR[tamano] ?? ESTILO_VALOR.M, styles.valor]}>{valor}</Text>
+        {animar && /^\d{1,3}(\.\d{3})*$|^\d+$/.test(String(valor)) ? (
+          // Spec 075: la cifra cuenta hasta su valor; los puntos de miles se mantienen.
+          <ContadorAnimado
+            valor={Number(String(valor).replace(/\./g, ''))}
+            formato={String(valor).includes('.') ? conPuntosDeMiles : String}
+            style={[ESTILO_VALOR[tamano] ?? ESTILO_VALOR.M, styles.valor]}
+          />
+        ) : (
+          <Text style={[ESTILO_VALOR[tamano] ?? ESTILO_VALOR.M, styles.valor]}>{valor}</Text>
+        )}
         {unidad ? <Text style={styles.unidad}>{unidad}</Text> : null}
       </View>
       {cumplida ? (

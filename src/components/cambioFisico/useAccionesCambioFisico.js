@@ -18,6 +18,7 @@ import {
   vibrarAviso,
 } from '../../services/haptics';
 import { anunciar } from '../../utils/accesibilidad';
+import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { reproducirSonido } from '../../services/sonidos';
 
 export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, periodo12, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoBorradoId, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, timerAvisoRef, ultimoPesoConocido }) {
@@ -216,6 +217,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     }
     // Ya está guardado: lo que falle a partir de aquí no debe invitar a guardarlo otra vez.
     anunciar(`Peso guardado: ${Number(pesoKg).toFixed(1).replace('.', ',')} kg`);
+    mostrarConfirmacion('Peso guardado');
     vibrarExito();
     reproducirSonido('exito');
     const listaActualizada = listaGuardada;

@@ -82,3 +82,18 @@ describe('Spec 069: «Recalcular mis metas»', () => {
     expect(onRecalcularMetas).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Spec 075: «Vibraciones»', () => {
+  it('el interruptor guarda la preferencia', async () => {
+    const pref = require('../src/services/preferenciaHapticos');
+    const guardar = jest.spyOn(pref, 'guardarHapticos').mockResolvedValue(false);
+    await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
+    await act(async () => {});
+    const interruptor = screen.getByRole('switch', { name: 'Vibraciones' });
+    await act(async () => {
+      await fireEvent(interruptor, 'valueChange', false);
+    });
+    expect(guardar).toHaveBeenCalledWith(false);
+    guardar.mockRestore();
+  });
+});

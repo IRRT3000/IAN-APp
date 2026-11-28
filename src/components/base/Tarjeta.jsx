@@ -15,6 +15,7 @@ export default function Tarjeta({ variante = 'base', onPress, etiqueta, children
         accessibilityRole="button"
         accessibilityLabel={etiqueta}
         onPress={onPress}
+        haptico="ligero"
         style={({ pressed }) => [estilo, pressed && variante !== 'plana' && styles.pulsada, style]}
       >
         {children}

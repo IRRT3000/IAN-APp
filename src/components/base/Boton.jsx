@@ -45,6 +45,7 @@ export default function Boton({
       accessibilityLabel={etiqueta ?? texto}
       aria-disabled={deshabilitado}
       disabled={deshabilitado}
+      haptico={variante === 'primario' ? 'ligero' : false}
       onPress={deshabilitado ? undefined : onPress}
       hitSlop={t.slop ? { top: t.slop, bottom: t.slop, left: 0, right: 0 } : undefined}
       contenedorStyle={[anchoCompleto && styles.anchoCompleto, style]}

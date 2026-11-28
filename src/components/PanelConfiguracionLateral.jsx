@@ -45,12 +45,14 @@ import {
 } from '../services/storage';
 import { validarApiKeyGemini } from '../services/gemini';
 import { recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
+import { cargarHapticos, guardarHapticos, hapticosActivos } from '../services/preferenciaHapticos';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
   vibrarConfirmacionBorrado,
   vibrarEjercicioCompletado,
   vibrarError,
   vibrarInicioPresionBorrado,
+  vibrarToqueLigero,
 } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -95,6 +97,19 @@ export default function PanelConfiguracionLateral({
     setSonidosActivosUI(valor);
     await establecerSonidosActivos(valor);
     if (valor) reproducirSonido('toque');
+  };
+  // Spec 075: «Vibraciones» apaga todos los hápticos de la app.
+  const [hapticosUI, setHapticosUI] = useState(null);
+  const vibracionesActivas = hapticosUI ?? hapticosActivos();
+  const alternarVibraciones = async (valor) => {
+    setHapticosUI(valor);
+    try {
+      await guardarHapticos(valor);
+      if (valor) vibrarToqueLigero();
+    } catch {
+      setHapticosUI(!valor);
+      mostrarAlerta('No se pudo guardar', 'Inténtalo de nuevo en un momento.');
+    }
   };
   const [claveInput, setClaveInput] = useState('');
   const [finClaveGuardada, setFinClaveGuardada] = useState(null);
@@ -573,6 +588,25 @@ export default function PanelConfiguracionLateral({
                         ios_backgroundColor={TOKENS.colors.borderStrong}
                       />
                     </View>
+                    <View style={[styles.filaSonidos, styles.filaVibraciones]}>
+                      <Feather name="smartphone" size={16} color={TOKENS.colors.textSecondary} />
+                      <View style={styles.textosSonidos}>
+                        <Text style={styles.tituloSonidos}>Vibraciones</Text>
+                        <Text style={styles.descripcionSonidos}>
+                          Toques suaves al pulsar y al guardar. Apágalas si prefieres que el teléfono no vibre.
+                        </Text>
+                      </View>
+                      <Switch
+                        accessibilityRole="switch"
+                        accessibilityLabel="Vibraciones"
+                        aria-checked={vibracionesActivas}
+                        value={vibracionesActivas}
+                        onValueChange={alternarVibraciones}
+                        trackColor={{ false: TOKENS.colors.borderStrong, true: TOKENS.colors.textPrimary }}
+                        thumbColor={vibracionesActivas ? TOKENS.colors.canvas : TOKENS.colors.textSecondary}
+                        ios_backgroundColor={TOKENS.colors.borderStrong}
+                      />
+                    </View>
                   </View>
 
                   {/* Spec 025: respaldo y restauración de datos */}
@@ -583,7 +617,10 @@ export default function PanelConfiguracionLateral({
                       await cargarPreferenciaSonidos();
                       // Spec 034: la meta semanal restaurada llega a Inicio y Entrenos.
                       await recargarMetaSemanal();
+                      // Spec 075: la preferencia de vibraciones restaurada.
+                      await cargarHapticos();
                       setSonidosActivosUI(null);
+                      setHapticosUI(null);
                     }}
                   />
 
@@ -932,6 +969,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     minHeight: 44,
+  },
+  filaVibraciones: {
+    marginTop: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.md,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: TOKENS.colors.borderSubtle,
   },
   textosSonidos: {
     flex: 1,

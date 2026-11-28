@@ -40,6 +40,7 @@ import HojaAnadirReciente from './nutricion/HojaAnadirReciente';
 import { momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
+import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, persistirFoto } from '../services/fotosStorage';
@@ -439,6 +440,7 @@ export default function NutricionView({
       const listaActualizada = await guardarComida(nuevaComida);
       comidaGuardada = true;
       anunciar('Comida guardada en tu día');
+      mostrarConfirmacion('Comida guardada');
       vibrarExito();
       reproducirSonido('exito');
       setFechaSeleccionada(obtenerFechaLocal());
@@ -499,6 +501,7 @@ export default function NutricionView({
         fecha: fechaDestino,
       });
       anunciar(`${plato.nombre} añadida a tu día`);
+      mostrarConfirmacion('Comida guardada');
       vibrarExito();
       reproducirSonido('exito');
       if (typeof onComidaRegistrada === 'function') {
@@ -598,6 +601,7 @@ export default function NutricionView({
             fecha: fechaSeleccionada,
           });
       anunciar(comidaEditada ? 'Comida actualizada' : 'Comida guardada en tu día');
+      mostrarConfirmacion(comidaEditada ? 'Comida actualizada' : 'Comida guardada');
       vibrarExito();
       reproducirSonido('exito');
       if (typeof onComidaRegistrada === 'function') {
@@ -717,6 +721,7 @@ export default function NutricionView({
             unidad="kcal"
             etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
             cumplida={metaActiva.calorias > 0 && totalesDia.calorias >= metaActiva.calorias}
+            animar
           />
           <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
           <BarraProgreso
