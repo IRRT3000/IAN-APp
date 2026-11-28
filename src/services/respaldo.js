@@ -370,6 +370,34 @@ export const restaurarRespaldo = async (validado) => {
 
 export const nombreArchivoRespaldo = () => `respaldo-fitness-${obtenerFechaLocal()}.json`;
 
+const PREFIJO_RESPALDO = 'respaldo-fitness-';
+let exportacionesEnCurso = 0;
+
+const borrarSiExiste = (archivo) => {
+  try {
+    if (archivo.exists) archivo.delete();
+  } catch {
+    // la caché la limpia el sistema
+  }
+};
+
+/**
+ * Spec 086: borra de la caché los respaldos de exportaciones anteriores (`respaldo-fitness-*.json`).
+ * No hace nada en la web ni mientras haya una exportación en curso, y nunca lanza.
+ */
+export const limpiarRespaldosTemporales = () => {
+  if (esWeb() || exportacionesEnCurso > 0) return;
+  try {
+    const { Directory, File, Paths } = cargarFileSystem();
+    new Directory(Paths.cache)
+      .list()
+      .filter((h) => h instanceof File && h.name.startsWith(PREFIJO_RESPALDO) && h.name.endsWith('.json'))
+      .forEach(borrarSiExiste);
+  } catch {
+    // sin caché que listar: nada que limpiar
+  }
+};
+
 const descargarEnWeb = (texto, nombre) => {
   const blob = new Blob([texto], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -403,8 +431,12 @@ export const exportarRespaldo = async ({ incluirFotos = false } = {}) => {
   if (esWeb()) {
     descargarEnWeb(texto, nombre);
   } else {
+    // Spec 086: el respaldo recién compartido se queda en la caché (Android lo lee después de que
+    // `shareAsync` resuelva); el de la vez anterior se borra aquí (al abrir la app no: Drive puede seguir subiéndolo).
+    limpiarRespaldosTemporales();
     const { File, Paths } = cargarFileSystem();
     const archivo = new File(Paths.cache, nombre);
+    exportacionesEnCurso += 1;
     try {
       await archivo.write(texto);
       const Sharing = require('expo-sharing');
@@ -413,13 +445,12 @@ export const exportarRespaldo = async ({ incluirFotos = false } = {}) => {
         dialogTitle: 'Guardar respaldo',
         UTI: 'public.json',
       });
+    } catch (error) {
+      // Nadie lo va a leer: no se deja en la caché.
+      borrarSiExiste(archivo);
+      throw error;
     } finally {
-      // El archivo lleva todos los datos: no se deja en la caché después de compartirlo.
-      try {
-        if (archivo.exists) archivo.delete();
-      } catch {
-        // la caché la limpia el sistema
-      }
+      exportacionesEnCurso -= 1;
     }
   }
   return { resumen: comprobado.resumen, fotosOmitidas: omitidas };

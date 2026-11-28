@@ -51,5 +51,5 @@
 ### INC-019: Campos opcionales en `null` que se leen como 0 (Spec 069)
 - **Causa Raíz:** `Number(null)` es `0` y pasa `Number.isInteger`: un perfil antiguo con `diasEntrenoSemana: null` se calculaba con 0 días y bajaba la meta un 16 %. Los tests no lo vieron porque sus perfiles no traían la clave (`undefined` → `NaN`).
 - **Solución:** comprobar `null`/`''` antes de convertir y probar siempre con el objeto tal como lo devuelve `cargarPerfilUsuario`.
-### INC-020: Borrar el archivo justo después de `Sharing.shareAsync` (Spec 085)
-- **Causa Raíz:** en Android `shareAsync` resuelve al volver de la hoja de compartir, pero Drive, Gmail o Telegram leen el `content://` después: si se borra, el envío falla sin aviso. **Solución:** no borrar el archivo recién compartido; borrar el anterior en la siguiente captura o dejarlo en la caché. Pendiente: `respaldo.js` borra el respaldo justo después de compartirlo y puede tener el mismo fallo.
+### INC-020: Borrar el archivo justo después de `Sharing.shareAsync` (Specs 085 y 086)
+- **Causa Raíz:** en Android `shareAsync` resuelve al volver de la hoja de compartir, pero Drive, Gmail o Telegram leen el `content://` después: si se borra, el envío falla sin aviso. **Solución:** no borrar el archivo recién compartido; borrar el anterior en la siguiente captura o dejarlo en la caché. El respaldo tenía el mismo fallo: arreglado en la Spec 086 (`limpiarRespaldosTemporales` solo al empezar la siguiente exportación; nunca al montar una pantalla).

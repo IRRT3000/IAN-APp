@@ -336,7 +336,7 @@ describe('correcciones de la revisión de código', () => {
     const { fotosOmitidas } = await respaldo.exportarRespaldo({ incluirFotos: true });
     expect(fotosOmitidas).toBe(0);
     const { uri, contenido } = mockCompartidos[0];
-    expect(mockArchivos.has(uri)).toBe(false); // no queda en la caché
+    expect(mockArchivos.has(uri)).toBe(true); // Spec 086: se queda hasta la próxima exportación
     mockArchivos.clear();
     await AsyncStorage.clear();
     const v = respaldo.validarRespaldo(JSON.parse(contenido));
@@ -512,5 +512,69 @@ describe('Spec 064 (CA-1): agua y notas se sanean al exportar', () => {
   test('si no queda ninguna entrada válida, la clave no viaja', async () => {
     await sembrar({ ...DATOS_BASE, [AGUA]: JSON.stringify({ mala: 3 }) });
     expect((await respaldo.construirRespaldo()).datos[AGUA]).toBeUndefined();
+  });
+});
+
+describe('Spec 086: respaldo temporal en la caché', () => {
+  const { Directory } = require('expo-file-system');
+  const enCache = () => [...mockArchivos.keys()].filter((k) => k.startsWith('file:///cache/'));
+
+  beforeEach(async () => {
+    Platform.OS = 'android';
+    mockArchivos.clear();
+    mockCompartidos.length = 0;
+    await sembrar(DATOS_BASE);
+  });
+
+  test('CA-1: el compartido se queda; en la siguiente exportación se borra el anterior', async () => {
+    mockArchivos.set('file:///cache/respaldo-fitness-2020-01-01.json', '{}');
+    await respaldo.exportarRespaldo();
+    const { uri } = mockCompartidos[0];
+    expect(enCache()).toEqual([uri]);
+    await respaldo.exportarRespaldo();
+    expect(enCache()).toEqual([uri]);
+  });
+
+  test('CA-2: si compartir falla, el archivo no queda y el error llega al llamador', async () => {
+    require('expo-sharing').shareAsync.mockRejectedValueOnce(new Error('sin menú'));
+    await expect(respaldo.exportarRespaldo()).rejects.toThrow('sin menú');
+    expect(enCache()).toEqual([]);
+  });
+
+  test('CA-3: solo borra respaldo-fitness-*.json y no lanza si no puede listar', () => {
+    mockArchivos.set('file:///cache/respaldo-fitness-2020-01-01.json', '{}');
+    mockArchivos.set('file:///cache/respaldo-fitness-x.txt', 'a');
+    mockArchivos.set('file:///cache/captura.png', 'b');
+    respaldo.limpiarRespaldosTemporales();
+    expect(enCache().sort()).toEqual(['file:///cache/captura.png', 'file:///cache/respaldo-fitness-x.txt']);
+    const espia = jest.spyOn(Directory.prototype, 'list').mockImplementation(() => {
+      throw new Error('no existe');
+    });
+    expect(() => respaldo.limpiarRespaldosTemporales()).not.toThrow();
+    espia.mockRestore();
+  });
+
+  test('no limpia mientras hay una exportación en curso', async () => {
+    let soltar;
+    require('expo-sharing').shareAsync.mockImplementationOnce(
+      (uri) =>
+        new Promise((r) => {
+          mockCompartidos.push({ uri });
+          soltar = r;
+        })
+    );
+    const exportando = respaldo.exportarRespaldo();
+    await new Promise((r) => setTimeout(r, 0));
+    respaldo.limpiarRespaldosTemporales();
+    expect(enCache()).toEqual([mockCompartidos[0].uri]);
+    soltar();
+    await exportando;
+  });
+
+  test('en la web no hace nada', () => {
+    Platform.OS = 'web';
+    mockArchivos.set('file:///cache/respaldo-fitness-2020-01-01.json', '{}');
+    respaldo.limpiarRespaldosTemporales();
+    expect(enCache()).toHaveLength(1);
   });
 });
