@@ -5,6 +5,8 @@
  * Celebra solo cuando la semana pasa de «no cumplida» a «cumplida» porque subieron los días entrenados
  * (un registro), nunca al montar ni al bajar la meta. Una vez por semana: el lunes celebrado se guarda
  * en AsyncStorage. Esta clave no viaja en el respaldo (es un recuerdo de interfaz).
+ * `silenciarSi` (Spec 059, RF-3) es opcional: si devuelve verdadero justo antes de celebrar, se salta la
+ * vibración y el sonido (ya sonaron con el guardado de Live Mode), pero se mantienen el anuncio y la franja.
  */
 import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -25,8 +27,13 @@ const leerCelebraciones = async () => {
   }
 };
 
-export function useCelebracionMetaSemanal({ semana, cargado } = {}) {
+export function useCelebracionMetaSemanal({ semana, cargado, silenciarSi } = {}) {
   const [celebrando, setCelebrando] = useState(false);
+  // La última función recibida, sin volver a lanzar el efecto de la semana cuando cambia.
+  const silenciarRef = useRef(silenciarSi);
+  useEffect(() => {
+    silenciarRef.current = silenciarSi;
+  });
   // Último estado visto de la semana: null hasta que `semana` existe (no se celebra al montar).
   const previoRef = useRef(null);
   const montadoRef = useRef(true);
@@ -66,8 +73,11 @@ export function useCelebracionMetaSemanal({ semana, cargado } = {}) {
           console.error('Error al guardar la celebración de la meta semanal:', error);
         }
         if (!montadoRef.current) return;
-        vibrarExito();
-        reproducirSonido('exito').catch(() => {});
+        const silenciar = typeof silenciarRef.current === 'function' && silenciarRef.current() === true;
+        if (!silenciar) {
+          vibrarExito();
+          reproducirSonido('exito').catch(() => {});
+        }
         anunciar(MENSAJE_META_CUMPLIDA);
         setCelebrando(true);
       } finally {

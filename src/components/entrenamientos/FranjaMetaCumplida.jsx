@@ -1,5 +1,6 @@
 /**
- * Franja «¡Meta de la semana cumplida!» de Entrenos (Spec 053, RF-2).
+ * Franja de logro de Entrenos: «¡Meta de la semana cumplida!» (Spec 053, RF-2) y, con la prop `texto`,
+ * «¡Nuevo récord en {ejercicio}!» (Spec 059, RF-4). La etiqueta accesible es igual al texto.
  * Aparece con escala 0.9 → 1 y opacidad (resorte suave de 300 ms) usando valores compartidos, no una
  * animación de layout `entering` (en web dejaba los bloques apilados, INC-018).
  * Con «reducir movimiento» aparece sin escala.
@@ -13,11 +14,13 @@ import { TOKENS } from '../../theme/tokens';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
 export const TEXTO_META_CUMPLIDA = '¡Meta de la semana cumplida!';
+/** Texto de la franja de récord (Spec 059, RF-2). */
+export const textoNuevoRecord = (ejercicio) => `¡Nuevo récord en ${ejercicio}!`;
 const ESCALA_INICIAL = 0.9;
 const DURACION = 300;
 const RESORTE_SUAVE = { duration: DURACION, dampingRatio: 0.8 };
 
-export default function FranjaMetaCumplida({ style }) {
+export default function FranjaMetaCumplida({ texto = TEXTO_META_CUMPLIDA, style }) {
   const { reducir } = usePreferenciaMovimiento();
   const escala = useSharedValue(reducir ? 1 : ESCALA_INICIAL);
   const opacidad = useSharedValue(0);
@@ -39,10 +42,10 @@ export default function FranjaMetaCumplida({ style }) {
       style={[styles.franja, style, estiloAnimado]}
       accessible
       accessibilityRole="text"
-      accessibilityLabel={TEXTO_META_CUMPLIDA}
+      accessibilityLabel={texto}
     >
       <Feather name="award" size={16} color={TOKENS.colors.accent} style={styles.icono} />
-      <Text style={styles.texto}>{TEXTO_META_CUMPLIDA}</Text>
+      <Text style={styles.texto}>{texto}</Text>
     </Animated.View>
   );
 }

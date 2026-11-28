@@ -17,10 +17,11 @@ import CatalogoEjerciciosModal from './CatalogoEjerciciosModal';
 import LiveModeModal from './LiveModeModal';
 import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
-import FranjaMetaCumplida from './entrenamientos/FranjaMetaCumplida';
+import FranjaMetaCumplida, { textoNuevoRecord } from './entrenamientos/FranjaMetaCumplida';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useCelebracionMetaSemanal } from '../utils/useCelebracionMetaSemanal';
 import { mostrarAlerta } from '../utils/alertUtils';
+import { anunciar } from '../utils/accesibilidad';
 import {
   actualizarEntrenamiento,
   cargarCatalogoPersonalizado,
@@ -56,6 +57,9 @@ import {
   FilaMetricas,
   Tarjeta,
 } from './base';
+
+// Spec 059: tras un guardado desde Live Mode (que ya vibra y suena), la meta semanal que se cumpla en este margen no vuelve a vibrar ni a sonar.
+const VENTANA_GUARDADO_MS = 3000;
 
 // Spec 051: la tira semanal muestra hoy y los 6 días anteriores (fechas locales, comparación de texto).
 const fechaEnTira = (fecha, hoy) => {
@@ -286,6 +290,10 @@ export default function EntrenamientosView({
   // Spec 051: día con el que Live Mode guarda el ejercicio nuevo (puede ser un día pasado de la tira).
   const [fechaRegistro, setFechaRegistro] = useState(null);
   const timerAvisoRef = useRef(null);
+  // Spec 059: récord del último ejercicio guardado ({ ejercicio, marca }) y hora del último guardado nuevo (RF-3).
+  const [recordReciente, setRecordReciente] = useState(null);
+  const guardadoEnRef = useRef(0);
+  const silenciarMeta = useCallback(() => Date.now() - guardadoEnRef.current < VENTANA_GUARDADO_MS, []);
 
   const hoyDinamico = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === hoyDinamico;
@@ -296,7 +304,12 @@ export default function EntrenamientosView({
     recarga: recargaDescansos ?? diasConActividad,
   });
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
-  const { celebrando } = useCelebracionMetaSemanal({ semana: motivacion.semana, cargado });
+  // Spec 059, RF-3: si el mismo guardado fue récord, la meta no vuelve a vibrar ni a sonar.
+  const { celebrando } = useCelebracionMetaSemanal({
+    semana: motivacion.semana,
+    cargado,
+    silenciarSi: silenciarMeta,
+  });
 
   const abrirCatalogoConModo = (enfocar) => {
     setAbrirConBusqueda(enfocar);
@@ -437,6 +450,8 @@ export default function EntrenamientosView({
           datosEjercicio.seriesDetalle
         );
         cerrarEdicion();
+        // Spec 059: la franja de récord se queda solo hasta el siguiente guardado.
+        setRecordReciente(null);
         if (typeof onEntrenamientosActualizados === 'function') {
           onEntrenamientosActualizados(listaActualizada);
         }
@@ -450,6 +465,8 @@ export default function EntrenamientosView({
     try {
       // Spec 051: el día elegido al abrir Live Mode (o el del borrador restaurado).
       const fechaConsolidacion = esFechaValida(fechaRegistro) ? fechaRegistro : obtenerFechaLocal();
+      // Spec 059, RF-1: la lista de antes de guardar, para que el propio registro no cuente.
+      const antes = entrenamientos;
 
       const listaActualizada = await guardarEntrenamiento({
         ejercicio: datosEjercicio.ejercicio,
@@ -466,6 +483,26 @@ export default function EntrenamientosView({
       setDraftSesion(null);
       setFechaRegistro(null);
       if (fechaEnTira(fechaConsolidacion, obtenerFechaLocal())) setFechaSeleccionada(fechaConsolidacion);
+
+      // Spec 059: Live Mode ya vibra y suena al guardar. Se marca el guardado para que la meta
+      // semanal no repita háptico ni sonido; el récord solo anuncia y muestra su franja.
+      guardadoEnRef.current = Date.now();
+      // Spec 059: aparte, para que un fallo aquí no muestre «No se pudo guardar».
+      try {
+        const esRecord = registroEsRecord(antes, {
+          ejercicio: datosEjercicio.ejercicio,
+          seriesDetalle: datosEjercicio.seriesDetalle,
+          fecha: fechaConsolidacion,
+        });
+        if (esRecord) {
+          anunciar(`Nuevo récord en ${datosEjercicio.ejercicio}`);
+          setRecordReciente({ ejercicio: datosEjercicio.ejercicio, marca: guardadoEnRef.current });
+        } else {
+          setRecordReciente(null);
+        }
+      } catch (errorRecord) {
+        console.error('Error al comprobar el récord:', errorRecord);
+      }
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
@@ -605,6 +642,9 @@ export default function EntrenamientosView({
                       }`}
                     </Text>
                   </View>
+                ) : null}
+                {recordReciente ? (
+                  <FranjaMetaCumplida key={recordReciente.marca} texto={textoNuevoRecord(recordReciente.ejercicio)} />
                 ) : null}
                 {celebrando ? <FranjaMetaCumplida /> : null}
               </Tarjeta>
