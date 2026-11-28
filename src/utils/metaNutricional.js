@@ -9,9 +9,17 @@ import {
   calcularEdadExacta,
 } from '../services/storage';
 
-/** Gasto diario = basal × este factor (actividad moderada: el usuario entrena). */
+import { metaAguaMasCercana } from './metaAgua';
+
+/**
+ * Fórmulas documentadas en specs/069-metas-automaticas/spec.md (§3).
+ * Compatibilidad campo a campo: un perfil sin los datos nuevos da los números de la Spec 028.
+ */
+
+/** Factor de la Spec 028 (perfil sin actividad ni días de entreno). */
 export const FACTOR_ACTIVIDAD = 1.55;
 
+/** Ajustes en % de la Spec 028 (perfil sin ritmo). */
 export const AJUSTE_POR_OBJETIVO = {
   Mantenimiento: 0,
   Volumen: 0.1,
@@ -19,10 +27,151 @@ export const AJUSTE_POR_OBJETIVO = {
   'Recomposición': -0.1,
 };
 
+/** Factor base por actividad diaria fuera del gimnasio. */
+export const NIVELES_ACTIVIDAD = { sedentaria: 1.2, ligera: 1.3, activa: 1.4, muy_activa: 1.5 };
+export const NIVEL_ACTIVIDAD_POR_DEFECTO = 'ligera';
+export const FACTOR_POR_DIA_ENTRENO = 0.05;
+export const DIAS_ENTRENO_POR_DEFECTO = 3;
+const FACTOR_MIN = 1.2;
+const FACTOR_MAX = 1.9;
+
+/** kcal por kg de peso corporal; ritmo × 7700 / 7 = kcal al día. */
+export const KCAL_POR_KG = 7700;
+export const RITMOS_POR_OBJETIVO = {
+  'Definición': [0.25, 0.5, 0.75],
+  Volumen: [0.25, 0.5],
+};
+const RITMO_POR_DEFECTO = { 'Definición': 0.5, Volumen: 0.25 };
+
+export const PROTEINA_G_KG = { normal: 1.6, alta: 2.0, muy_alta: 2.2 };
+export const PROTEINA_AUTO_POR_OBJETIVO = {
+  Mantenimiento: 1.6,
+  Volumen: 1.8,
+  'Definición': 2.0,
+  'Recomposición': 2.0,
+};
+const PROTEINA_LEGADO_G_KG = 2;
+
+const LIMITES_KCAL = { min: 800, max: 8000 };
+const PISO_KCAL_ADULTO = { Hombre: 1500, Mujer: 1200 };
+export const EDAD_ADULTA = 18;
+
 const numeroPositivo = (valor, respaldo) => {
   const n = Number(valor);
   return Number.isFinite(n) && n > 0 ? n : respaldo;
 };
+
+const acotar = (n, min, max) => Math.min(max, Math.max(min, n));
+
+/** Días de entreno válidos (0–7) o null. null y '' son «sin dato» (Number(null) daría 0). */
+const diasValidos = (valor) => {
+  if (valor === null || valor === undefined || valor === '') return null;
+  const n = Number(valor);
+  return Number.isInteger(n) && n >= 0 && n <= 7 ? n : null;
+};
+
+/** @returns {number} años cumplidos */
+export function edadDelPerfil(perfil, fechaReferencia = new Date()) {
+  return calcularEdadExacta(
+    fechaReferencia,
+    perfil?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
+  ).anios;
+}
+
+export function esMenorDeEdad(perfil, fechaReferencia = new Date()) {
+  return edadDelPerfil(perfil, fechaReferencia) < EDAD_ADULTA;
+}
+
+/** Ritmos que se ofrecen: los del objetivo, o solo 0,25 kg/semana para menores; [] sin ritmo. */
+export function ritmosPermitidos(objetivo, menor) {
+  const lista = RITMOS_POR_OBJETIVO[objetivo] || [];
+  return menor ? lista.filter((r) => r === 0.25) : lista;
+}
+
+export function ritmoPorDefecto(objetivo, menor) {
+  const permitidos = ritmosPermitidos(objetivo, menor);
+  if (permitidos.length === 0) return null;
+  const preferido = RITMO_POR_DEFECTO[objetivo];
+  return permitidos.includes(preferido) ? preferido : permitidos[0];
+}
+
+const factorActividad = (p) => {
+  const tieneNivel = Object.prototype.hasOwnProperty.call(NIVELES_ACTIVIDAD, p.nivelActividad);
+  const dias = diasValidos(p.diasEntrenoSemana);
+  if (!tieneNivel && dias === null) return FACTOR_ACTIVIDAD;
+  const base = NIVELES_ACTIVIDAD[tieneNivel ? p.nivelActividad : NIVEL_ACTIVIDAD_POR_DEFECTO];
+  const diasUsados = dias ?? DIAS_ENTRENO_POR_DEFECTO;
+  return acotar(Math.round((base + FACTOR_POR_DIA_ENTRENO * diasUsados) * 1000) / 1000, FACTOR_MIN, FACTOR_MAX);
+};
+
+/**
+ * Meta con el detalle del cálculo (para el resumen del onboarding).
+ * @param {Object|null} perfil
+ * @param {Date} [fechaReferencia=new Date()]
+ * @returns {{calorias:number, proteinas:number, carbohidratos:number, grasas:number, basal:number, gasto:number, ajuste:number, factor:number, menor:boolean}}
+ */
+export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
+  const p = perfil || {};
+  const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
+  const altura = numeroPositivo(p.alturaCm, PERFIL_USUARIO_BASE.alturaCm);
+  const sexo = SEXOS_PERFIL_VALIDOS.includes(p.sexo) ? p.sexo : PERFIL_USUARIO_BASE.sexo;
+  const objetivo = OBJETIVOS_PERFIL_VALIDOS.includes(p.objetivo) ? p.objetivo : 'Mantenimiento';
+  const edad = edadDelPerfil(p, fechaReferencia);
+  const menor = edad < EDAD_ADULTA;
+
+  // 1. Basal: Katch-McArdle si hay % de grasa válido; si no, Mifflin-St Jeor.
+  const grasaPct = Number(p.porcentajeGrasa);
+  const basal =
+    p.porcentajeGrasa != null && Number.isFinite(grasaPct) && grasaPct >= 5 && grasaPct <= 60
+      ? Math.round(370 + 21.6 * peso * (1 - grasaPct / 100))
+      : Math.round(10 * peso + 6.25 * altura - 5 * edad + (sexo === 'Mujer' ? -161 : 5));
+
+  // 2-3. Gasto diario.
+  const factor = factorActividad(p);
+  const gasto = Math.round(basal * factor);
+
+  // 4. Ajuste por objetivo: ritmo en kg/semana o % de la Spec 028.
+  const ritmos = RITMOS_POR_OBJETIVO[objetivo] || [];
+  const ritmo = Number(p.ritmoKgSemana);
+  let ajuste;
+  if (ritmos.length > 0 && ritmos.includes(ritmo)) {
+    const kcalDia = (ritmo * KCAL_POR_KG) / 7;
+    ajuste = objetivo === 'Volumen' ? kcalDia : -kcalDia;
+  } else {
+    ajuste = gasto * (AJUSTE_POR_OBJETIVO[objetivo] ?? 0);
+  }
+
+  // 5. Límites seguros.
+  const topeDeficit = gasto * (menor ? 0.1 : 0.25);
+  const topeSuperavit = gasto * (menor ? 0.1 : 0.15);
+  ajuste = acotar(ajuste, -topeDeficit, topeSuperavit);
+  let calorias = gasto + ajuste;
+  const piso = menor ? Math.max(basal, gasto * 0.9) : Math.max(basal, PISO_KCAL_ADULTO[sexo] ?? 1500);
+  // Los pisos solo frenan un déficit: nunca convierten la meta en superávit.
+  if (calorias < gasto) calorias = Math.max(calorias, Math.min(piso, gasto));
+  calorias = acotar(Math.round(calorias / 10) * 10, LIMITES_KCAL.min, LIMITES_KCAL.max);
+
+  // 6-8. Macros.
+  const pref = p.preferenciaProteina;
+  const gKg = PROTEINA_G_KG[pref] ?? (pref === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG);
+  const proteinas = Math.round(peso * gKg);
+  const kcalGrasa = Math.max(calorias * 0.25, 0.6 * peso * 9);
+  const grasas = Math.round(kcalGrasa / 9);
+  const carbohidratos = Math.max(0, Math.round((calorias - proteinas * 4 - kcalGrasa) / 4));
+
+  return {
+    calorias,
+    proteinas,
+    carbohidratos,
+    grasas,
+    basal,
+    gasto,
+    // Diferencias menores de 10 kcal salen solo del redondeo: no son un ajuste por objetivo.
+    ajuste: Math.abs(calorias - gasto) < 10 ? 0 : Math.round(calorias - gasto),
+    factor,
+    menor,
+  };
+}
 
 /**
  * @param {Object|null} perfil
@@ -30,25 +179,20 @@ const numeroPositivo = (valor, respaldo) => {
  * @returns {{calorias:number, proteinas:number, carbohidratos:number, grasas:number, basal:number, gasto:number}}
  */
 export function calcularMetaNutricional(perfil, fechaReferencia = new Date()) {
+  const { calorias, proteinas, carbohidratos, grasas, basal, gasto } = detalleMetaNutricional(perfil, fechaReferencia);
+  return { calorias, proteinas, carbohidratos, grasas, basal, gasto };
+}
+
+/**
+ * Meta de agua en ml (§3.9): 35 ml/kg + 500 ml × días/7 + extra por actividad, a la opción más cercana.
+ * @param {Object|null} perfil
+ */
+export function calcularMetaAgua(perfil) {
   const p = perfil || {};
   const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
-  const altura = numeroPositivo(p.alturaCm, PERFIL_USUARIO_BASE.alturaCm);
-  const sexo = SEXOS_PERFIL_VALIDOS.includes(p.sexo) ? p.sexo : PERFIL_USUARIO_BASE.sexo;
-  const objetivo = OBJETIVOS_PERFIL_VALIDOS.includes(p.objetivo) ? p.objetivo : 'Mantenimiento';
-  const edad = calcularEdadExacta(
-    fechaReferencia,
-    p.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
-  ).anios;
-
-  const basal = Math.round(10 * peso + 6.25 * altura - 5 * edad + (sexo === 'Mujer' ? -161 : 5));
-  const gasto = Math.round(basal * FACTOR_ACTIVIDAD);
-  const calorias = Math.round((gasto * (1 + (AJUSTE_POR_OBJETIVO[objetivo] ?? 0))) / 10) * 10;
-  const proteinas = Math.round(peso * 2);
-  const kcalGrasa = calorias * 0.25;
-  const grasas = Math.round(kcalGrasa / 9);
-  const carbohidratos = Math.max(0, Math.round((calorias - proteinas * 4 - kcalGrasa) / 4));
-
-  return { calorias, proteinas, carbohidratos, grasas, basal, gasto };
+  const diasUsados = diasValidos(p.diasEntrenoSemana) ?? DIAS_ENTRENO_POR_DEFECTO;
+  const extra = p.nivelActividad === 'muy_activa' ? 500 : p.nivelActividad === 'activa' ? 250 : 0;
+  return metaAguaMasCercana(35 * peso + (500 * diasUsados) / 7 + extra);
 }
 
 /**

@@ -251,4 +251,68 @@ export const estilosParte3 = {
     fontWeight: '800',
     letterSpacing: -0.2,
   },
+
+  // Spec 069: preguntas de metas y resumen
+  metaSaltarEnlace: {
+    minHeight: TOKENS.touchTarget.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  metaFilaDias: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: TOKENS.spacing.sm,
+  },
+
+  metaCeldaDia: {
+    flexBasis: '20%',
+    flexGrow: 1,
+  },
+
+  metaNota: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+
+  metaFilaAjuste: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.ms,
+  },
+
+  metaColumnaValor: {
+    flex: 1,
+    minWidth: 0,
+    gap: TOKENS.spacing.xs,
+  },
+
+  metaBotonesAjuste: {
+    flexDirection: 'row',
+    gap: TOKENS.spacing.sm,
+  },
+
+  metaBotonAjuste: {
+    width: TOKENS.touchTarget.minSize,
+  },
+
+  metaFilaMacros: {
+    flexDirection: 'row',
+    gap: TOKENS.spacing.ms,
+  },
+
+  metaCeldaMacro: {
+    flex: 1,
+    minWidth: 0,
+    gap: TOKENS.spacing.xs,
+  },
+
+  metaValorMacro: {
+    color: TOKENS.colors.textPrimary,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '700',
+  },
 };

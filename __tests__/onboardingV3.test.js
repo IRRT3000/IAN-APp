@@ -48,34 +48,34 @@ afterEach(() => {
 });
 
 describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
-  test('cada paso muestra su pregunta y la cabecera «PASO N / 6»', async () => {
+  test('cada paso muestra su pregunta y la cabecera «PASO N / 11» (Spec 069: 11 pasos con Recomposición)', async () => {
     await montar();
     await presionarTexto('Empezar');
     expect(screen.getByText('¿Cómo te llamas?')).toBeTruthy();
-    expect(screen.getByText('PASO 1 / 6')).toBeTruthy();
+    expect(screen.getByText('PASO 1 / 11')).toBeTruthy();
 
     await presionarTexto('Continuar');
     expect(screen.getByText('¿Cuál es tu sexo?')).toBeTruthy();
-    expect(screen.getByText('PASO 2 / 6')).toBeTruthy();
+    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
 
     await presionarTexto('Continuar');
     expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
-    expect(screen.getByText('PASO 3 / 6')).toBeTruthy();
-    expect(screen.getByLabelText('Paso 3 de 6')).toBeTruthy();
+    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+    expect(screen.getByLabelText('Paso 3 de 11')).toBeTruthy();
   });
 
   test('paso 2 sin sexo válido: sale el error y no avanza', async () => {
     await montar();
     await presionarTexto('Empezar');
     await presionarTexto('Continuar');
-    expect(screen.getByText('PASO 2 / 6')).toBeTruthy();
+    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
 
     // El estado siempre parte de un sexo válido; se fuerza que la validación lo rechace.
     jest.spyOn(storage.SEXOS_PERFIL_VALIDOS, 'includes').mockReturnValue(false);
     await presionarTexto('Continuar');
 
     expect(screen.getByText(/Elige tu sexo/)).toBeTruthy();
-    expect(screen.getByText('PASO 2 / 6')).toBeTruthy();
+    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
     expect(screen.getByText('¿Cuál es tu sexo?')).toBeTruthy();
   });
 
@@ -84,7 +84,7 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     await presionarTexto('Empezar');
     await presionarTexto('Continuar');
     await presionarTexto('Continuar');
-    expect(screen.getByText('PASO 3 / 6')).toBeTruthy();
+    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
 
     // 2010-11-26 → 2016-11-26: 9 años al 2026-11-23.
     for (let i = 0; i < 6; i += 1) {
@@ -93,7 +93,7 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     await presionarTexto('Continuar');
 
     expect(screen.getByText(/Revisa tu fecha de nacimiento/)).toBeTruthy();
-    expect(screen.getByText('PASO 3 / 6')).toBeTruthy();
+    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
     expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
     expect(guardado).not.toHaveBeenCalled();
   });

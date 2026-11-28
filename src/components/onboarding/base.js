@@ -31,9 +31,53 @@ export const PASO_NACIMIENTO = 3;
 export const PASO_MEDIDAS = 4;
 export const PASO_EXPERIENCIA = 5;
 export const PASO_OBJETIVO = 6;
-export const ULTIMO_PASO = 6;
-export const TOTAL_PASOS = 6;
-export const ESCENA_CELEBRACION = 7;
+// Spec 069: preguntas para las metas y resumen editable.
+export const PASO_ACTIVIDAD = 7;
+export const PASO_DIAS = 8;
+export const PASO_RITMO = 9;
+export const PASO_PROTEINA = 10;
+export const PASO_GRASA = 11;
+export const PASO_RESUMEN = 12;
+export const PRIMER_PASO_METAS = PASO_ACTIVIDAD;
+export const ULTIMO_PASO = 12;
+export const ESCENA_CELEBRACION = 13;
+
+const PASOS_PERFIL = [PASO_NOMBRE, PASO_SEXO, PASO_NACIMIENTO, PASO_MEDIDAS, PASO_EXPERIENCIA, PASO_OBJETIVO];
+const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
+
+/**
+ * Escenas del asistente, en orden (Spec 069).
+ * - Edición del perfil: los 6 pasos de siempre.
+ * - Modo metas («Recalcular»): solo las preguntas de metas y el resumen.
+ * - Primer onboarding: los 6 pasos, las preguntas de metas y el resumen.
+ * El ritmo solo aparece si el objetivo es Definición o Volumen.
+ */
+export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo } = {}) {
+  if (modoEdicion && modo !== 'metas') return PASOS_PERFIL;
+  const metas = [PASO_ACTIVIDAD, PASO_DIAS];
+  if (OBJETIVOS_CON_RITMO.includes(objetivo)) metas.push(PASO_RITMO);
+  metas.push(PASO_PROTEINA, PASO_GRASA, PASO_RESUMEN);
+  return modo === 'metas' ? metas : [...PASOS_PERFIL, ...metas];
+}
+
+/** Preguntas de metas que se pueden saltar (el resumen no). */
+export const esPreguntaDeMeta = (escena) => escena >= PASO_ACTIVIDAD && escena <= PASO_GRASA;
+
+export const CATALOGO_ACTIVIDAD = [
+  { id: 'sedentaria', titulo: 'Sedentaria', subtitulo: 'Casi todo el día sentado: oficina, estudio, coche.' },
+  { id: 'ligera', titulo: 'Ligera', subtitulo: 'Caminas un rato cada día o pasas parte del día de pie.' },
+  { id: 'activa', titulo: 'Activa', subtitulo: 'Mucho tiempo de pie o caminando: tienda, aula, reparto.' },
+  { id: 'muy_activa', titulo: 'Muy activa', subtitulo: 'Trabajo físico la mayor parte del día: obra, campo, almacén.' },
+];
+
+export const CATALOGO_PROTEINA = [
+  { id: 'auto', titulo: 'Según mi objetivo', subtitulo: 'Elegimos la cantidad recomendada para tu objetivo.' },
+  { id: 'normal', titulo: 'Normal', subtitulo: '1,6 g por kilo de peso.' },
+  { id: 'alta', titulo: 'Alta', subtitulo: '2 g por kilo de peso.' },
+  { id: 'muy_alta', titulo: 'Muy alta', subtitulo: '2,2 g por kilo de peso.' },
+];
+
+export const PORCENTAJE_GRASA_INICIAL = 20;
 
 export const MESES_CORTOS = [
   'ENE',

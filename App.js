@@ -52,6 +52,9 @@ function AppPrincipal() {
   const [panelConfiguracionVisible, setPanelConfiguracionVisible] = useState(false);
   const [onboardingVisible, setOnboardingVisible] = useState(false);
   const [modoEdicionPerfil, setModoEdicionPerfil] = useState(false);
+  // Spec 069: asistente solo con las preguntas de metas («Recalcular») y versión para releer las metas.
+  const [modoMetas, setModoMetas] = useState(false);
+  const [versionMetas, setVersionMetas] = useState(0);
   const timerTransicionModalRef = useRef(null);
 
   // Funciones memoizadas para controlar el drawer de configuracion
@@ -72,14 +75,42 @@ function AppPrincipal() {
     if (panelConfiguracionVisible) {
       setPanelConfiguracionVisible(false);
       timerTransicionModalRef.current = setTimeout(() => {
+        setModoMetas(false);
         setModoEdicionPerfil(true);
         setOnboardingVisible(true);
       }, 220);
     } else {
+      setModoMetas(false);
       setModoEdicionPerfil(true);
       setOnboardingVisible(true);
     }
   }, [panelConfiguracionVisible]);
+
+  // Spec 069: mismo patrón (Defensa 9) para el asistente de metas.
+  const abrirRecalculoMetas = useCallback(() => {
+    if (timerTransicionModalRef.current) {
+      clearTimeout(timerTransicionModalRef.current);
+    }
+    // Sin perfil completo («Saltar por ahora»), se abre el onboarding completo en lugar del de metas.
+    const perfilListo = perfilUsuario?.onboardingCompletado === true;
+    const abrir = () => {
+      setModoEdicionPerfil(false);
+      setModoMetas(perfilListo);
+      setOnboardingVisible(true);
+    };
+    if (panelConfiguracionVisible) {
+      setPanelConfiguracionVisible(false);
+      timerTransicionModalRef.current = setTimeout(abrir, 220);
+    } else {
+      abrir();
+    }
+  }, [panelConfiguracionVisible, perfilUsuario]);
+
+  const cerrarOnboarding = useCallback(() => {
+    setOnboardingVisible(false);
+    setModoEdicionPerfil(false);
+    setModoMetas(false);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -165,9 +196,8 @@ function AppPrincipal() {
   useEffect(() => {
     const onBackPress = () => {
       if (onboardingVisible) {
-        if (modoEdicionPerfil) {
-          setOnboardingVisible(false);
-          setModoEdicionPerfil(false);
+        if (modoEdicionPerfil || modoMetas) {
+          cerrarOnboarding();
           return true;
         }
         return true; // Bloquea salida accidental durante la calibración inicial
@@ -197,6 +227,8 @@ function AppPrincipal() {
     panelConfiguracionVisible,
     onboardingVisible,
     modoEdicionPerfil,
+    modoMetas,
+    cerrarOnboarding,
   ]);
 
   const manejarCambiarAnioHeatmap = useCallback(
@@ -353,6 +385,8 @@ function AppPrincipal() {
           perfilUsuario={perfilUsuario}
           onComidaRegistrada={manejarCambioComidas}
           onAbrirEdicionPerfil={abrirEdicionPerfil}
+          versionMetas={versionMetas}
+          onRecalcularMetas={abrirRecalculoMetas}
         />
       );
     }
@@ -438,22 +472,21 @@ function AppPrincipal() {
         onAbrirOnboardingPerfil={abrirEdicionPerfil}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onDatosRestaurados={sincronizarDatos}
+        onRecalcularMetas={abrirRecalculoMetas}
       />
 
       <OnboardingBienvenidaModal
         visible={onboardingVisible}
         modoEdicion={modoEdicionPerfil}
+        modo={modoMetas ? 'metas' : 'completo'}
         perfilInicial={perfilUsuario}
         onPerfilActualizado={(nuevoPerfil) => setPerfilUsuario(nuevoPerfil)}
+        onMetasGuardadas={() => setVersionMetas((v) => v + 1)}
         onCompletado={(nuevoPerfil) => {
           if (nuevoPerfil) setPerfilUsuario(nuevoPerfil);
-          setOnboardingVisible(false);
-          setModoEdicionPerfil(false);
+          cerrarOnboarding();
         }}
-        onCerrar={() => {
-          setOnboardingVisible(false);
-          setModoEdicionPerfil(false);
-        }}
+        onCerrar={cerrarOnboarding}
       />
     </View>
   );

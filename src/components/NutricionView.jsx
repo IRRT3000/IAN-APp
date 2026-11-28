@@ -135,6 +135,9 @@ export default function NutricionView({
   onAbrirEdicionPerfil,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
   cargado = true,
+  // Spec 069: al cambiar, se releen la meta y la meta de agua (tras «Recalcular»).
+  versionMetas = 0,
+  onRecalcularMetas,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   const [tipoSeleccionado, setTipoSeleccionado] = useState('Desayuno');
@@ -192,7 +195,19 @@ export default function NutricionView({
     return () => {
       activo = false;
     };
-  }, []);
+  }, [versionMetas]);
+
+  // Spec 069: el editor se cierra antes de abrir el asistente (dos Modal a la vez no se presentan bien).
+  const timerRecalculoRef = useRef(null);
+  useEffect(() => () => clearTimeout(timerRecalculoRef.current), []);
+  const recalcularDesdeEditor =
+    typeof onRecalcularMetas === 'function'
+      ? () => {
+          setModalMetaVisible(false);
+          clearTimeout(timerRecalculoRef.current);
+          timerRecalculoRef.current = setTimeout(() => onRecalcularMetas(), 220);
+        }
+      : undefined;
 
   const metaActiva = useMemo(
     () => resolverMetaActiva(perfilUsuario, metaGuardada),
@@ -713,7 +728,7 @@ export default function NutricionView({
       </EntradaSuave>
 
       <EntradaSuave clave="nutricion-agua" indice={1} style={styles.bloque}>
-        <TarjetaAgua fecha={fechaSeleccionada} />
+        <TarjetaAgua key={`agua-${versionMetas}`} fecha={fechaSeleccionada} />
       </EntradaSuave>
 
       <>
@@ -928,6 +943,7 @@ export default function NutricionView({
         metaAutomatica={metaAutomatica}
         onCerrar={() => setModalMetaVisible(false)}
         onGuardar={handleGuardarMeta}
+        onRecalcular={recalcularDesdeEditor}
       />
 
       <ModalAnalisisComida

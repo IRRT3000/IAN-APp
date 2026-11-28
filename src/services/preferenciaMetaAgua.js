@@ -5,9 +5,9 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CLAVE_PREFERENCIAS, leerPreferencias } from './sonidos';
+import { META_AGUA_POR_DEFECTO, METAS_AGUA_ML } from '../utils/metaAgua';
 
-export const METAS_AGUA_ML = [1500, 2000, 2500, 3000, 3500];
-export const META_AGUA_POR_DEFECTO = 2000;
+export { META_AGUA_POR_DEFECTO, METAS_AGUA_ML };
 
 export const esMetaAguaValida = (ml) => METAS_AGUA_ML.includes(ml);
 

@@ -75,6 +75,7 @@ export default function PanelConfiguracionLateral({
   onAbrirOnboardingPerfil,
   onAbrirEdicionPerfil,
   onDatosRestaurados,
+  onRecalcularMetas,
 }) {
   const insets = useSafeInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -531,6 +532,23 @@ export default function PanelConfiguracionLateral({
                         Editar perfil
                       </Text>
                     </TouchableOpacity>
+
+                    {/* Spec 069: recalcular calorías, macros y agua con las preguntas de metas. */}
+                    {typeof onRecalcularMetas === 'function' ? (
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel="Recalcular mis metas"
+                        style={[styles.botonRecalibrarPasaporte, styles.botonRecalcularMetas]}
+                        activeOpacity={0.85}
+                        onPress={() => {
+                          vibrarInicioPresionBorrado();
+                          onRecalcularMetas();
+                        }}
+                      >
+                        <Feather name="target" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 8 }} />
+                        <Text style={styles.textoBotonRecalibrarPasaporte}>Recalcular mis metas</Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
 
                   {/* Spec 024: sonidos sutiles de la interfaz (activados por defecto) */}
@@ -1068,6 +1086,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
+  botonRecalcularMetas: { marginTop: TOKENS.spacing.sm },
   textoBotonRecalibrarPasaporte: {
     color: TOKENS.colors.textPrimary,
     fontSize: 12,

@@ -76,7 +76,7 @@ describe('useDerivadosOnboarding: edad e IMC', () => {
 });
 
 describe('useAccionesOnboarding: validación por paso', () => {
-  const montar = async (deps) => (await renderHook(() => useAccionesOnboarding(conDefectos(deps)))).result;
+  const montar = async (deps) => (await renderHook(() => useAccionesOnboarding(conDefectos({ flujo: [1, 2, 3, 4, 5, 6], ...deps })))).result;
 
   test.each([
     ['paso 1 (nombre) sin reglas', { escena: 1, sexo: 'Otro', edadCalculada: 5 }, true, ''],

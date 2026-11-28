@@ -47,8 +47,41 @@ export const PERFIL_USUARIO_BASE = {
   fechaNacimiento: '2010-11-26',
   fechaInicioEntreno: '2025-11-01',
   objetivo: 'Mantenimiento',
+  // Spec 069: datos para las metas; null = no respondido (se usan las fórmulas de la Spec 028).
+  nivelActividad: null,
+  diasEntrenoSemana: null,
+  ritmoKgSemana: null,
+  preferenciaProteina: null,
+  porcentajeGrasa: null,
   onboardingCompletado: false,
   actualizadoEn: null,
+};
+
+/** Spec 069 (RF-6): valores admitidos de los datos de metas. */
+export const NIVELES_ACTIVIDAD_VALIDOS = ['sedentaria', 'ligera', 'activa', 'muy_activa'];
+export const RITMOS_VALIDOS = [0.25, 0.5, 0.75];
+export const PREFERENCIAS_PROTEINA_VALIDAS = ['auto', 'normal', 'alta', 'muy_alta'];
+
+/** Sanea los 5 datos de metas; un valor inválido queda en null. */
+export const sanearCamposMeta = (datos = {}) => {
+  const dias = Number(datos.diasEntrenoSemana);
+  const ritmo = Number(datos.ritmoKgSemana);
+  const grasa = Number(datos.porcentajeGrasa);
+  return {
+    nivelActividad: NIVELES_ACTIVIDAD_VALIDOS.includes(datos.nivelActividad) ? datos.nivelActividad : null,
+    diasEntrenoSemana:
+      datos.diasEntrenoSemana !== null && datos.diasEntrenoSemana !== '' && Number.isInteger(dias) && dias >= 0 && dias <= 7
+        ? dias
+        : null,
+    ritmoKgSemana: RITMOS_VALIDOS.includes(ritmo) ? ritmo : null,
+    preferenciaProteina: PREFERENCIAS_PROTEINA_VALIDAS.includes(datos.preferenciaProteina)
+      ? datos.preferenciaProteina
+      : null,
+    porcentajeGrasa:
+      datos.porcentajeGrasa !== null && datos.porcentajeGrasa !== '' && Number.isFinite(grasa) && grasa >= 5 && grasa <= 60
+        ? Math.round(grasa * 10) / 10
+        : null,
+  };
 };
 
 const sanitizarNombrePerfil = (nombre) =>
@@ -347,6 +380,7 @@ export const cargarPerfilUsuario = async () => {
       pesoKgBase: pesoKgBaseResuelto,
       pesoKgActual: pesoKgActualResuelto,
       objetivo: objetivoGuardado,
+      ...sanearCamposMeta(parsed),
       onboardingCompletado: Boolean(parsed.onboardingCompletado),
       actualizadoEn: Number(parsed.actualizadoEn) || null,
     };
@@ -457,6 +491,15 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
       pesoKgBase: pesoKgBaseResuelto,
       pesoKgActual: pesoKgActualResuelto,
       objetivo: objetivoResuelto,
+      // Spec 069: cada dato de metas se sanea si viene; si no, se conserva el guardado.
+      ...sanearCamposMeta(
+        Object.fromEntries(
+          ['nivelActividad', 'diasEntrenoSemana', 'ritmoKgSemana', 'preferenciaProteina', 'porcentajeGrasa'].map((k) => [
+            k,
+            datosPerfil[k] !== undefined ? datosPerfil[k] : perfilActual[k],
+          ])
+        )
+      ),
       onboardingCompletado: true,
       actualizadoEn: Date.now(),
     };

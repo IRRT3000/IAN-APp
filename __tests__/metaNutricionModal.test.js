@@ -84,3 +84,17 @@ describe('ModalMetaNutricion', () => {
     expect(screen.queryByText(/Las calorías deben estar entre/)).toBeNull();
   });
 });
+
+describe('Spec 069: «Recalcular con preguntas»', () => {
+  it('solo aparece con onRecalcular y lo llama al pulsarlo', async () => {
+    await montar();
+    expect(screen.queryByLabelText('Recalcular con preguntas')).toBeNull();
+
+    const onRecalcular = jest.fn();
+    await render(
+      <ModalMetaNutricion visible metaActiva={META} metaAutomatica={META} onCerrar={jest.fn()} onGuardar={jest.fn()} onRecalcular={onRecalcular} />
+    );
+    await fireEvent.press(screen.getByLabelText('Recalcular con preguntas'));
+    expect(onRecalcular).toHaveBeenCalledTimes(1);
+  });
+});

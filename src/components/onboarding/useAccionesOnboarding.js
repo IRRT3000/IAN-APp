@@ -4,11 +4,11 @@
  */
 import { Keyboard } from 'react-native';
 import { SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario, parsearFechaLocalYYYYMMDD } from '../../services/storage';
-import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_NACIMIENTO, PASO_SEXO, PRIMER_PASO, SPRING_SNAPPY, ULTIMO_PASO, obtenerMaxDiasMes } from './base';
+import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, edadCalculada, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, perfilConsolidado, pesoInicialKg, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioInicioSeguro, anioNac, bioBannerSV, edadCalculada, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, perfilConsolidado, pesoInicialKg, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   // ==========================================================================
   // MANEJADORES DE INTERACCIÓN Y CONTROLES TÁCTILES
   // ==========================================================================
@@ -173,67 +173,123 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
     return true;
   };
 
+  // Spec 069: el orden de los pasos sale de `flujo` (pasosDelFlujo), que depende del modo y del objetivo.
+  const indiceActual = flujo.indexOf(escena);
+  const anuncioDe = (destino) => `Paso ${flujo.indexOf(destino) + 1} de ${flujo.length}`;
+  const irA = (destino, direccion) => transicionarAEscena(destino, direccion, anuncioDe(destino));
+  const irAlSiguiente = () => {
+    const siguiente = flujo[indiceActual + 1];
+    if (siguiente === PASO_RITMO) asegurarRitmo();
+    vibrarInicioPresionBorrado();
+    irA(siguiente, 1);
+  };
+
+  /** Guarda los 6 datos del perfil (como antes de la Spec 069). Lanza si no se pudo. */
+  const guardarPerfilBase = async () => {
+    const nombreSanitizado = String(nombre || '')
+      .replace(/[\r\n]+/g, ' ')
+      .trim()
+      .slice(0, 40);
+    const alturaRedondeada = Math.round(estaturaCm);
+    const pesoRedondeado = Number(pesoInicialKg.toFixed(1));
+
+    const payloadPerfil = {
+      nombre: nombreSanitizado,
+      sexo,
+      fechaNacimiento: fechaNacimientoYYYYMMDD,
+      alturaCm: alturaRedondeada,
+      estaturaCm: alturaRedondeada,
+      pesoKgBase: pesoRedondeado,
+      pesoInicialKg: pesoRedondeado,
+      fechaInicioEntreno: fechaInicioEntrenoEfectiva,
+      objetivo,
+      onboardingCompletado: true,
+    };
+
+    const perfilGuardado = await guardarPerfilCompletoUsuario(payloadPerfil);
+    // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto (Spec 069).
+    if (perfilGuardado?.onboardingCompletado !== true) throw new Error('No se pudo guardar el perfil.');
+    setPerfilConsolidado(perfilGuardado);
+    onPerfilActualizado?.(perfilGuardado);
+  };
+
+  const conCandado = async (accion, mensajeError) => {
+    // Defensa 8: bloqueo síncrono contra doble tap
+    if (guardandoRef.current) return;
+    guardandoRef.current = true;
+    setGuardando(true);
+    setErrorValidacion('');
+    Keyboard.dismiss();
+    let terminado = false;
+    try {
+      terminado = await accion();
+    } catch {
+      setErrorValidacion(mensajeError);
+    } finally {
+      // Tras la celebración no se vuelve a guardar: el candado solo se suelta si se sigue en el asistente.
+      if (!terminado) guardandoRef.current = false;
+      setGuardando(false);
+    }
+  };
+
   const handleAvanzarPaso = async () => {
     if (escena === ESCENA_BIENVENIDA) {
       vibrarToqueComparacion();
-      transicionarAEscena(PRIMER_PASO, 1);
+      irA(flujo[0], 1);
       return;
     }
 
     if (!validarPasoActual()) return;
 
-    if (escena >= PRIMER_PASO && escena < ULTIMO_PASO) {
-      vibrarInicioPresionBorrado();
-      transicionarAEscena(escena + 1, 1);
+    const esUltimo = indiceActual === flujo.length - 1;
+
+    // El perfil se guarda al pasar «Objetivo», también en el primer onboarding:
+    // salir a mitad de las preguntas de metas no pierde nada.
+    if (escena === PASO_OBJETIVO && modo !== 'metas') {
+      await conCandado(async () => {
+        await guardarPerfilBase();
+        if (esUltimo) {
+          await vibrarEjercicioCompletado();
+          transicionarAEscena(ESCENA_CELEBRACION, 1);
+          return true;
+        }
+        irAlSiguiente();
+        return false;
+      }, 'No se pudo guardar el perfil. Inténtalo de nuevo.');
       return;
     }
 
-    if (escena === ULTIMO_PASO) {
-      // Defensa 8: bloqueo síncrono contra doble tap
-      if (guardandoRef.current) return;
-      guardandoRef.current = true;
-      setGuardando(true);
-      setErrorValidacion('');
-      Keyboard.dismiss();
-
-      try {
-        const nombreSanitizado = String(nombre || '')
-          .replace(/[\r\n]+/g, ' ')
-          .trim()
-          .slice(0, 40);
-        const alturaRedondeada = Math.round(estaturaCm);
-        const pesoRedondeado = Number(pesoInicialKg.toFixed(1));
-
-        const payloadPerfil = {
-          nombre: nombreSanitizado,
-          sexo,
-          fechaNacimiento: fechaNacimientoYYYYMMDD,
-          alturaCm: alturaRedondeada,
-          estaturaCm: alturaRedondeada,
-          pesoKgBase: pesoRedondeado,
-          pesoInicialKg: pesoRedondeado,
-          fechaInicioEntreno: fechaInicioEntrenoEfectiva,
-          objetivo,
-          onboardingCompletado: true,
-        };
-
-        const perfilGuardado = await guardarPerfilCompletoUsuario(payloadPerfil);
-        setPerfilConsolidado(perfilGuardado);
-        onPerfilActualizado?.(perfilGuardado);
+    if (esUltimo) {
+      await conCandado(async () => {
+        const perfil = await guardarMetas((guardado) => {
+          setPerfilConsolidado(guardado);
+          onPerfilActualizado?.(guardado);
+        });
+        onMetasGuardadas?.();
         await vibrarEjercicioCompletado();
-        transicionarAEscena(ESCENA_CELEBRACION, 1);
-      } catch {
-        setErrorValidacion('No se pudo guardar el perfil. Inténtalo de nuevo.');
-        guardandoRef.current = false;
-      } finally {
-        setGuardando(false);
-      }
+        if (modo === 'metas') {
+          onCompletado?.(perfil);
+        } else {
+          transicionarAEscena(ESCENA_CELEBRACION, 1);
+        }
+        return true;
+      }, 'No se pudieron guardar tus metas. Inténtalo de nuevo.');
+      return;
     }
+
+    irAlSiguiente();
+  };
+
+  /** «Saltar» en una pregunta de metas: se queda el valor por defecto y se pasa a la siguiente. */
+  const saltarPregunta = () => {
+    vibrarSeleccionBascula();
+    restablecerPregunta(escena);
+    irAlSiguiente();
   };
 
   const handleRetrocederPaso = () => {
-    if (escena === PRIMER_PASO) {
-      if (!modoEdicion) {
+    if (indiceActual <= 0) {
+      if (!modoEdicion && modo !== 'metas') {
         vibrarInicioPresionBorrado();
         transicionarAEscena(ESCENA_BIENVENIDA, -1);
       } else if (onCerrar) {
@@ -243,10 +299,8 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
       }
       return;
     }
-    if (escena > PRIMER_PASO && escena <= ULTIMO_PASO) {
-      vibrarInicioPresionBorrado();
-      transicionarAEscena(escena - 1, -1);
-    }
+    vibrarInicioPresionBorrado();
+    irA(flujo[indiceActual - 1], -1);
   };
 
   // Spec 050 (RF-3): cierra el onboarding sin guardar nada; el perfil sigue sin completar.
@@ -281,5 +335,5 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
     onCompletado?.(perfilFinal);
   };
 
-  return { seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, handleFinalizarCelebracion };
+  return { seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion };
 }

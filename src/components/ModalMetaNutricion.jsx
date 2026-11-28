@@ -42,6 +42,7 @@ export default function ModalMetaNutricion({
   metaAutomatica,
   onCerrar,
   onGuardar,
+  onRecalcular,
 }) {
   const insets = useSafeInsets();
   const [valores, setValores] = useState({
@@ -168,6 +169,19 @@ export default function ModalMetaNutricion({
               >
                 <Text style={styles.textoEnlace}>Usar meta automática</Text>
               </TouchableOpacity>
+              {/* Spec 069: recalcular con las preguntas de actividad, días, ritmo, proteína y grasa. */}
+              {typeof onRecalcular === 'function' ? (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Recalcular con preguntas"
+                  aria-disabled={guardando || undefined}
+                  style={styles.enlace}
+                  onPress={onRecalcular}
+                  disabled={guardando}
+                >
+                  <Text style={styles.textoEnlace}>Recalcular con preguntas</Text>
+                </TouchableOpacity>
+              ) : null}
 
               <Text style={styles.etiquetaCampo}>META PROPIA</Text>
               <View style={styles.gridMacros}>

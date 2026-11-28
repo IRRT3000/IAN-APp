@@ -72,3 +72,13 @@ describe('Spec 058: la clave de Gemini sin jerga', () => {
     expect(screen.getByLabelText('Clave de Gemini')).toBeTruthy();
   });
 });
+
+describe('Spec 069: «Recalcular mis metas»', () => {
+  it('llama a onRecalcularMetas', async () => {
+    const onRecalcularMetas = jest.fn();
+    await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} onRecalcularMetas={onRecalcularMetas} />);
+    await act(async () => {});
+    await fireEvent.press(screen.getByRole('button', { name: 'Recalcular mis metas' }));
+    expect(onRecalcularMetas).toHaveBeenCalledTimes(1);
+  });
+});
