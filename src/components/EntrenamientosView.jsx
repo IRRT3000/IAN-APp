@@ -496,7 +496,11 @@ export default function EntrenamientosView({
         });
         if (esRecord) {
           anunciar(`Nuevo récord en ${datosEjercicio.ejercicio}`);
-          setRecordReciente({ ejercicio: datosEjercicio.ejercicio, marca: guardadoEnRef.current });
+          setRecordReciente({
+            ejercicio: datosEjercicio.ejercicio,
+            marca: guardadoEnRef.current,
+            fecha: fechaConsolidacion,
+          });
         } else {
           setRecordReciente(null);
         }
@@ -643,10 +647,13 @@ export default function EntrenamientosView({
                     </Text>
                   </View>
                 ) : null}
-                {recordReciente ? (
+                {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
+                {recordReciente && recordReciente.fecha === fechaSeleccionada ? (
                   <FranjaMetaCumplida key={recordReciente.marca} texto={textoNuevoRecord(recordReciente.ejercicio)} />
                 ) : null}
-                {celebrando ? <FranjaMetaCumplida /> : null}
+                {celebrando && motivacion.semana?.dias?.[0]?.fecha && fechaSeleccionada >= motivacion.semana.dias[0].fecha ? (
+                  <FranjaMetaCumplida />
+                ) : null}
               </Tarjeta>
             </EntradaSuave>
 

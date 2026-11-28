@@ -157,8 +157,8 @@ function AppPrincipal() {
   }, [refrescarHabitosConcurrentes]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
-    sincronizarDatos();
+    // Spec 064: un fallo inesperado se registra en lugar de quedar como rechazo sin manejar.
+    sincronizarDatos().catch((error) => console.error('Error al sincronizar datos:', error));
   }, [sincronizarDatos]);
 
   // Soporte Android-First: BackHandler retorna a bienvenida antes de salir de la app (RF-4, Spec 010)

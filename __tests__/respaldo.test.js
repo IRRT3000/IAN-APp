@@ -488,3 +488,29 @@ describe('Spec 063 (CA-2): agua por día', () => {
     expect(v.ok).toBe(false);
   });
 });
+
+describe('Spec 064 (CA-1): agua y notas se sanean al exportar', () => {
+  const AGUA = '@fitness_tracker_agua_v1';
+  const NOTAS = '@fitness_tracker_notas_ejercicio_v1';
+
+  test('una entrada dañada no deja fuera las válidas y el respaldo se puede restaurar', async () => {
+    await sembrar({
+      ...DATOS_BASE,
+      [AGUA]: JSON.stringify({ '2026-11-27': 500, mala: 3 }),
+      [NOTAS]: JSON.stringify({
+        remo: { texto: 'Polea 3', actualizada: '2026-11-28' },
+        sentadilla: { texto: '', actualizada: '2026-11-28' },
+      }),
+    });
+    const r = await respaldo.construirRespaldo();
+    expect(JSON.parse(r.datos[AGUA])).toEqual({ '2026-11-27': 500 });
+    expect(JSON.parse(r.datos[NOTAS])).toEqual({ remo: { texto: 'Polea 3', actualizada: '2026-11-28' } });
+    const v = respaldo.validarRespaldo(JSON.parse(JSON.stringify(r)));
+    expect(v.ok).toBe(true);
+  });
+
+  test('si no queda ninguna entrada válida, la clave no viaja', async () => {
+    await sembrar({ ...DATOS_BASE, [AGUA]: JSON.stringify({ mala: 3 }) });
+    expect((await respaldo.construirRespaldo()).datos[AGUA]).toBeUndefined();
+  });
+});

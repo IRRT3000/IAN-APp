@@ -25,6 +25,7 @@ import {
   STORAGE_KEY_NOTAS_EJERCICIO,
   STORAGE_KEY_PERFIL,
   STORAGE_KEY_SESION_ACTIVA_DRAFT,
+  esEntradaAguaValida,
   esMapaAguaValido,
   esNotaEjercicioValida,
   obtenerFechaLocal,
@@ -69,6 +70,17 @@ const CLAVES_EXACTAS = {
   [STORAGE_KEY_META_NUTRICION]: esObjeto,
   [STORAGE_KEY_NOTAS_EJERCICIO]: esMapaNotas,
   [STORAGE_KEY_AGUA]: esMapaAguaValido,
+};
+
+// Spec 064: agua y notas se sanean al exportar (como hace la app al leer) en lugar de omitir el mapa
+// entero por una entrada dañada; si no, al restaurar se perderían también las entradas válidas.
+const filtrarMapa = (valor, esValida) =>
+  valor && typeof valor === 'object' && !Array.isArray(valor)
+    ? Object.fromEntries(Object.entries(valor).filter(([k, v]) => esValida(k, v)))
+    : {};
+const SANEADORES = {
+  [STORAGE_KEY_AGUA]: (v) => filtrarMapa(v, esEntradaAguaValida),
+  [STORAGE_KEY_NOTAS_EJERCICIO]: (v) => filtrarMapa(v, esNotaEjercicioValida),
 };
 
 const CLAVES_POR_PREFIJO = [
@@ -161,9 +173,17 @@ export const construirRespaldo = async ({ incluirFotos = false } = {}) => {
     // todo el respaldo: la app tampoco puede leerlo.
     const forma = formaDeClave(clave);
     if (forma) {
+      let parsed;
       try {
-        if (!forma(JSON.parse(valor))) return;
+        parsed = JSON.parse(valor);
       } catch {
+        return;
+      }
+      if (!forma(parsed)) {
+        const sanear = SANEADORES[clave];
+        if (!sanear) return;
+        const saneado = sanear(parsed);
+        if (Object.keys(saneado).length > 0) datos[clave] = JSON.stringify(saneado);
         return;
       }
     }

@@ -145,3 +145,38 @@ describe('CA-3: récord y meta semanal en el mismo guardado', () => {
     expect(iMeta).toBeGreaterThan(iRecord);
   });
 });
+
+describe('Spec 064 (CA-2): cada franja solo en sus días', () => {
+  beforeEach(() => {
+    // Solo se finge la fecha (miércoles 25): la tira (19–25) incluye días de la semana anterior.
+    jest.useFakeTimers({
+      doNotFake: [
+        'nextTick', 'setImmediate', 'clearImmediate', 'setTimeout', 'clearTimeout', 'setInterval',
+        'clearInterval', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame',
+        'requestIdleCallback', 'cancelIdleCallback', 'hrtime', 'performance',
+      ],
+    });
+    jest.setSystemTime(new Date(2026, 10, 25, 12, 0, 0));
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('la meta solo en días de esta semana y el récord solo en su día', async () => {
+    await fijarMeta(1);
+    await guardarDesdeLiveMode([reg('p1', '2026-10-20', 60)], 70);
+    await waitFor(() => expect(screen.getByText(TEXTO_META_CUMPLIDA)).toBeTruthy());
+    expect(screen.getByText(TEXTO_RECORD)).toBeTruthy();
+
+    const dia = (nombre) => screen.getByRole('radio', { name: new RegExp(`^${nombre}`) });
+    await fireEvent.press(dia('lunes 23 de noviembre'));
+    expect(screen.getByText(TEXTO_META_CUMPLIDA)).toBeTruthy();
+    expect(screen.queryByText(TEXTO_RECORD)).toBeNull();
+
+    await fireEvent.press(dia('domingo 22 de noviembre'));
+    expect(screen.queryByText(TEXTO_META_CUMPLIDA)).toBeNull();
+    expect(screen.queryByText(TEXTO_RECORD)).toBeNull();
+
+    await fireEvent.press(dia('miércoles 25 de noviembre'));
+    expect(screen.getByText(TEXTO_META_CUMPLIDA)).toBeTruthy();
+    expect(screen.getByText(TEXTO_RECORD)).toBeTruthy();
+  });
+});
