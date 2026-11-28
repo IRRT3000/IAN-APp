@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { eliminarFotos } from './fotosStorage';
 import { calcularScoreVaso, obtenerNivelColor } from '../utils/waterGlassEngine';
 import { esFechaValida } from '../utils/dateUtilsLocal';
+import { normalizarNombre } from '../utils/progresoEjercicio';
 
 export const STORAGE_KEY = '@fitness_tracker_entrenamientos_v1';
 export const STORAGE_KEY_COMIDAS = '@fitness_tracker_comidas_v1';
@@ -15,6 +16,10 @@ export const STORAGE_KEY_DIAS_DESCANSO =
   '@fitness_tracker_dias_descanso_v1';
 export const STORAGE_KEY_META_NUTRICION =
   '@fitness_tracker_meta_nutricion_v1';
+export const STORAGE_KEY_NOTAS_EJERCICIO =
+  '@fitness_tracker_notas_ejercicio_v1';
+/** Largo máximo de una nota por ejercicio (Spec 062). */
+export const MAX_LARGO_NOTA_EJERCICIO = 200;
 
 export const OBJETIVOS_PERFIL_VALIDOS = [
   'Mantenimiento',
@@ -1587,4 +1592,81 @@ export const obtenerResumenAnualHabitos = async (
     console.error('Error al obtener resumen anual de hábitos:', error);
     return {};
   }
+};
+
+/** ¿La entrada de una nota por ejercicio tiene la forma esperada? (Spec 062) */
+export const esNotaEjercicioValida = (clave, nota) =>
+  typeof clave === 'string' &&
+  clave !== '' &&
+  clave !== '__proto__' &&
+  nota !== null &&
+  typeof nota === 'object' &&
+  !Array.isArray(nota) &&
+  typeof nota.texto === 'string' &&
+  nota.texto !== '' &&
+  nota.texto.length <= MAX_LARGO_NOTA_EJERCICIO &&
+  esFechaValida(nota.actualizada);
+
+/**
+ * Carga las notas fijas por ejercicio (Spec 062).
+ * @returns {Promise<Record<string, { texto: string, actualizada: string }>>}
+ *   Mapa por nombre normalizado; `{}` si no hay notas o los datos están dañados.
+ */
+/** Lee el mapa de notas; un fallo de lectura se propaga (los datos dañados dan `{}`). */
+const leerNotasEjercicio = async () => {
+  const jsonValue = await AsyncStorage.getItem(STORAGE_KEY_NOTAS_EJERCICIO);
+  if (!jsonValue) return {};
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonValue);
+  } catch {
+    return {};
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(parsed).filter(([clave, nota]) => esNotaEjercicioValida(clave, nota))
+  );
+};
+
+export const cargarNotasEjercicio = async () => {
+  try {
+    return await leerNotasEjercicio();
+  } catch (error) {
+    console.error('Error al cargar notas de ejercicio desde AsyncStorage:', error);
+    return {};
+  }
+};
+
+/**
+ * Guarda (o borra, con texto vacío) la nota fija de un ejercicio (Spec 062).
+ * El texto se corta a 200 caracteres y después se recorta con trim().
+ * Con un nombre que queda vacío al normalizarse no escribe nada.
+ * Si la escritura falla, lanza el error (INC-014).
+ * @param {string} nombre
+ * @param {string} texto
+ * @returns {Promise<Record<string, { texto: string, actualizada: string }>>} Mapa nuevo
+ */
+export const guardarNotaEjercicio = async (nombre, texto) => {
+  const clave = normalizarNombre(nombre);
+  // Si falla la lectura no se escribe: guardar sobre un `{}` borraría las notas de otros ejercicios.
+  const actuales = await leerNotasEjercicio();
+  if (!clave || clave === '__proto__') return actuales;
+
+  const textoLimpio = String(texto ?? '').slice(0, MAX_LARGO_NOTA_EJERCICIO).trim();
+  const sinClave = Object.fromEntries(
+    Object.entries(actuales).filter(([k]) => k !== clave)
+  );
+  const nuevas = textoLimpio
+    ? { ...sinClave, [clave]: { texto: textoLimpio, actualizada: obtenerFechaLocal() } }
+    : sinClave;
+
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY_NOTAS_EJERCICIO, JSON.stringify(nuevas));
+  } catch (error) {
+    console.error('Error al guardar la nota de ejercicio en AsyncStorage:', error);
+    throw error;
+  }
+  return { ...nuevas };
 };

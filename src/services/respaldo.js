@@ -21,8 +21,10 @@ import {
   STORAGE_KEY_COMIDAS,
   STORAGE_KEY_DIAS_DESCANSO,
   STORAGE_KEY_META_NUTRICION,
+  STORAGE_KEY_NOTAS_EJERCICIO,
   STORAGE_KEY_PERFIL,
   STORAGE_KEY_SESION_ACTIVA_DRAFT,
+  esNotaEjercicioValida,
   obtenerFechaLocal,
 } from './storage';
 import {
@@ -46,6 +48,9 @@ export const MAX_BYTES_WEB = 4 * 1024 * 1024;
 
 const esLista = (v) => Array.isArray(v);
 const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** Notas por ejercicio (Spec 062): todas las entradas deben ser válidas; claves vacías y __proto__ no. */
+const esMapaNotas = (v) =>
+  esObjeto(v) && Object.entries(v).every(([clave, nota]) => esNotaEjercicioValida(clave, nota));
 const RE_DATA_URI = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const RE_BASE64 = /^[A-Za-z0-9+/=]+$/;
 const RE_RUTA_FOTO = /^fotos\/[a-z0-9_-]{1,40}\/[a-z0-9_-]{1,80}\.jpg$/;
@@ -60,6 +65,7 @@ const CLAVES_EXACTAS = {
   [STORAGE_KEY_MATERIAS]: esLista,
   [CLAVE_PREFERENCIAS]: esObjeto,
   [STORAGE_KEY_META_NUTRICION]: esObjeto,
+  [STORAGE_KEY_NOTAS_EJERCICIO]: esMapaNotas,
 };
 
 const CLAVES_POR_PREFIJO = [

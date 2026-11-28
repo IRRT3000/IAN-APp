@@ -1,6 +1,6 @@
 /**
  * Escala de 4 pt (Spec 056, CA-1).
- * En estos cinco archivos toda propiedad de espaciado con valor numérico literal debe valer
+ * En estos archivos toda propiedad de espaciado con valor numérico literal debe valer
  * 0, 1, 2 (ajuste óptico) o un múltiplo de 4. Los comentarios se quitan antes de buscar.
  */
 import fs from 'fs';
@@ -12,6 +12,7 @@ const ARCHIVOS = [
   'src/components/onboarding/estilosParte2.js',
   'src/components/onboarding/estilosParte3.js',
   'src/components/cambioFisico/estilosParte2.js',
+  'src/components/entrenamientos/NotaEjercicio.jsx', // Spec 062
 ];
 
 // Excepciones justificadas por altura fija ('archivo:propiedad:valor' → motivo).

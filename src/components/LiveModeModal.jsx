@@ -37,6 +37,7 @@ import { seriesDeRegistro } from '../utils/progresoEjercicio';
 import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
 import FranjaDescanso from './entrenamientos/FranjaDescanso';
 import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
+import NotaEjercicio from './entrenamientos/NotaEjercicio';
 import {
   DURACIONES_DESCANSO,
   cargarDescansoSegundos,
@@ -528,6 +529,7 @@ export default function LiveModeModal({
                 {`Registrando el ${etiquetaFecha(fechaRegistroValida, { conAnio: false })}`}
               </Text>
             ) : null}
+            <NotaEjercicio nombre={ejercicioActivo.nombre} />
           </View>
 
           {mostrarUltima ? (
