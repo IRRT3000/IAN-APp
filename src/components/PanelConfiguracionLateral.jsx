@@ -602,7 +602,7 @@ export default function PanelConfiguracionLateral({
                           name="lock"
                           size={13}
                           color={TOKENS.colors.accent}
-                          style={{ marginRight: 6 }}
+                          style={{ marginRight: TOKENS.spacing.sm }}
                         />
                         <Text style={styles.textoMascaraClave}>{mascaraClave}</Text>
                         <View style={styles.microBadgeKeystore}>
@@ -841,7 +841,7 @@ export default function PanelConfiguracionLateral({
                         name="external-link"
                         size={13}
                         color={TOKENS.colors.textPrimary}
-                        style={{ marginLeft: 6 }}
+                        style={{ marginLeft: TOKENS.spacing.sm }}
                       />
                     </TouchableOpacity>
                   </View>
@@ -902,7 +902,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
+    padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
   filaSonidos: {
@@ -965,15 +965,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cuerpoScrollContenido: {
-    paddingVertical: 18,
+    paddingVertical: 20,
   },
   tarjetaPasaporte: {
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
-    marginBottom: 18,
+    padding: TOKENS.spacing.md,
+    marginBottom: 20,
   },
   filaPasaporteHeader: {
     flexDirection: 'row',
@@ -989,7 +989,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: TOKENS.spacing.ms,
   },
   etiquetaPasaporteDrawer: {
     fontSize: 11,
@@ -1025,8 +1025,8 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.sm,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
-    paddingVertical: 10,
-    marginBottom: 10,
+    paddingVertical: TOKENS.spacing.ms,
+    marginBottom: TOKENS.spacing.ms,
   },
   celdaMetricaPasaporte: {
     flex: 1,
@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
+    padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
   filaEstadoEncabezado: {
@@ -1117,7 +1117,7 @@ const styles = StyleSheet.create({
   },
   badgeByok: {
     backgroundColor: TOKENS.colors.surfaceInteractive,
-    paddingHorizontal: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
     paddingVertical: 2,
     borderRadius: 4,
     borderWidth: 1,
@@ -1136,9 +1136,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    marginBottom: 10,
+    paddingHorizontal: TOKENS.spacing.ms,
+    paddingVertical: TOKENS.spacing.sm,
+    marginBottom: TOKENS.spacing.ms,
   },
   textoMascaraClave: {
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
@@ -1153,7 +1153,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.accent,
     borderRadius: 4,
-    paddingHorizontal: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
     paddingVertical: 2,
   },
   textoMicroBadgeKeystore: {
@@ -1168,7 +1168,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   seccionFormulario: {
-    marginBottom: 22,
+    marginBottom: TOKENS.spacing.lg,
   },
   etiquetaCampo: {
     fontSize: 11,
@@ -1199,7 +1199,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     fontSize: 13,
-    paddingVertical: 10,
+    paddingVertical: TOKENS.spacing.ms,
   },
   grupoBotonesInput: {
     flexDirection: 'row',
@@ -1216,8 +1216,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     borderRadius: TOKENS.radii.sm,
-    padding: 10,
-    marginTop: 10,
+    padding: TOKENS.spacing.ms,
+    marginTop: TOKENS.spacing.ms,
     borderWidth: 1,
   },
   iconoMensajeCirculo: {
@@ -1271,7 +1271,7 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 14,
+    marginTop: TOKENS.spacing.md,
   },
   botonGuardarDeshabilitado: {
     opacity: 0.6,
@@ -1289,7 +1289,7 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: TOKENS.spacing.ms,
     borderWidth: 1,
     borderColor: TOKENS.colors.danger,
   },
@@ -1304,7 +1304,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 14,
+    padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
   filaAiStudioHeader: {
@@ -1321,7 +1321,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: TOKENS.spacing.ms,
   },
   tituloAiStudio: {
     fontSize: 13,
@@ -1340,7 +1340,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
     color: TOKENS.colors.textSecondary,
-    marginBottom: 10,
+    marginBottom: TOKENS.spacing.ms,
   },
   botonAiStudio: {
     flexDirection: 'row',
@@ -1376,7 +1376,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: TOKENS.spacing.ms,
     marginTop: 2,
   },
   filaEncabezadoSeguridad: {
@@ -1394,7 +1394,7 @@ const styles = StyleSheet.create({
   badgeHardware: {
     backgroundColor: TOKENS.colors.accentSubtle,
     borderRadius: 3,
-    paddingHorizontal: 5,
+    paddingHorizontal: TOKENS.spacing.xs,
     paddingVertical: 1,
     borderWidth: 1,
     borderColor: TOKENS.colors.accent,

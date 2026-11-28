@@ -28,7 +28,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
         contentContainerStyle={
           [
             {
-              "paddingHorizontal": 22,
+              "paddingHorizontal": 24,
             },
             {
               "paddingBottom": 24,
@@ -47,7 +47,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 "height": 112,
                 "justifyContent": "center",
                 "marginBottom": 20,
-                "marginTop": 14,
+                "marginTop": 16,
                 "width": 112,
               }
             }
@@ -139,7 +139,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               [
                 {
                   "alignItems": "center",
-                  "marginBottom": 14,
+                  "marginBottom": 16,
                 },
                 {
                   "opacity": 0,
@@ -158,7 +158,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "backgroundColor": "#FFFFFF",
                   "borderRadius": 9999,
                   "paddingHorizontal": 12,
-                  "paddingVertical": 5,
+                  "paddingVertical": 4,
                 }
               }
             >
@@ -182,7 +182,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               [
                 {
                   "alignItems": "center",
-                  "marginBottom": 26,
+                  "marginBottom": 28,
                 },
                 {
                   "opacity": 0,
@@ -203,7 +203,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontSize": 28,
                   "fontWeight": "800",
                   "letterSpacing": -0.6,
-                  "marginBottom": 10,
+                  "marginBottom": 12,
                   "textAlign": "center",
                 }
               }
@@ -217,7 +217,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "color": "#AEAEB2",
                   "fontSize": 14,
                   "lineHeight": 21,
-                  "paddingHorizontal": 6,
+                  "paddingHorizontal": 8,
                   "textAlign": "center",
                 }
               }
@@ -242,7 +242,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "borderRadius": 12,
                     "borderWidth": 1,
                     "flexDirection": "row",
-                    "gap": 14,
+                    "gap": 16,
                     "padding": 16,
                   },
                   {
@@ -306,7 +306,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#FFFFFF",
                       "fontSize": 15,
                       "fontWeight": "700",
-                      "marginBottom": 3,
+                      "marginBottom": 4,
                     }
                   }
                 >
@@ -336,7 +336,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "borderRadius": 12,
                     "borderWidth": 1,
                     "flexDirection": "row",
-                    "gap": 14,
+                    "gap": 16,
                     "padding": 16,
                   },
                   {
@@ -400,7 +400,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#FFFFFF",
                       "fontSize": 15,
                       "fontWeight": "700",
-                      "marginBottom": 3,
+                      "marginBottom": 4,
                     }
                   }
                 >
@@ -430,7 +430,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "borderRadius": 12,
                     "borderWidth": 1,
                     "flexDirection": "row",
-                    "gap": 14,
+                    "gap": 16,
                     "padding": 16,
                   },
                   {
@@ -494,7 +494,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#FFFFFF",
                       "fontSize": 15,
                       "fontWeight": "700",
-                      "marginBottom": 3,
+                      "marginBottom": 4,
                     }
                   }
                 >
@@ -524,7 +524,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -583,7 +583,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "backgroundColor": "#FFFFFF",
                   "borderRadius": 12,
                   "flexDirection": "row",
-                  "gap": 10,
+                  "gap": 12,
                   "height": 52,
                   "justifyContent": "center",
                 },
@@ -741,7 +741,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderBottomColor": "#1A1A1A",
               "borderBottomWidth": 1,
-              "paddingBottom": 14,
+              "paddingBottom": 16,
               "paddingHorizontal": 20,
             },
             {
@@ -756,7 +756,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "alignItems": "center",
               "flexDirection": "row",
               "justifyContent": "space-between",
-              "marginBottom": 14,
+              "marginBottom": 16,
             }
           }
         >
@@ -1075,7 +1075,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           {
             "paddingBottom": 32,
             "paddingHorizontal": 20,
-            "paddingTop": 18,
+            "paddingTop": 20,
           }
         }
         keyboardShouldPersistTaps="handled"
@@ -1100,7 +1100,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             <View
               style={
                 {
-                  "gap": 18,
+                  "gap": 20,
                 }
               }
             >
@@ -1108,7 +1108,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -1168,8 +1168,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderColor": "#262626",
                       "borderRadius": 12,
                       "borderWidth": 1,
-                      "gap": 10,
-                      "padding": 14,
+                      "gap": 12,
+                      "padding": 16,
                     }
                   }
                 >
@@ -1222,9 +1222,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "flexDirection": "row",
-                          "gap": 10,
+                          "gap": 12,
                           "minHeight": 50,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 16,
                         },
                         false,
                       ]
@@ -1268,7 +1268,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           "flex": 1,
                           "fontSize": 16,
                           "fontWeight": "600",
-                          "paddingVertical": 10,
+                          "paddingVertical": 12,
                         }
                       }
                       value=""
@@ -1287,7 +1287,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -1339,7 +1339,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "backgroundColor": "#FFFFFF",
                     "borderRadius": 12,
                     "flexDirection": "row",
-                    "gap": 10,
+                    "gap": 12,
                     "height": 52,
                     "justifyContent": "center",
                   },
@@ -1434,7 +1434,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderBottomColor": "#1A1A1A",
               "borderBottomWidth": 1,
-              "paddingBottom": 14,
+              "paddingBottom": 16,
               "paddingHorizontal": 20,
             },
             {
@@ -1449,7 +1449,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "alignItems": "center",
               "flexDirection": "row",
               "justifyContent": "space-between",
-              "marginBottom": 14,
+              "marginBottom": 16,
             }
           }
         >
@@ -1768,7 +1768,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           {
             "paddingBottom": 32,
             "paddingHorizontal": 20,
-            "paddingTop": 18,
+            "paddingTop": 20,
           }
         }
         keyboardShouldPersistTaps="handled"
@@ -1793,7 +1793,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             <View
               style={
                 {
-                  "gap": 18,
+                  "gap": 20,
                 }
               }
             >
@@ -1801,7 +1801,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -1913,7 +1913,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderWidth": 1,
                                 "justifyContent": "space-between",
                                 "minHeight": 108,
-                                "padding": 15,
+                                "padding": 16,
                               },
                               {
                                 "backgroundColor": "#FFFFFF",
@@ -1936,7 +1936,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "alignItems": "center",
                               "flexDirection": "row",
                               "justifyContent": "space-between",
-                              "marginBottom": 10,
+                              "marginBottom": 12,
                             }
                           }
                         >
@@ -2094,7 +2094,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderWidth": 1,
                                 "justifyContent": "space-between",
                                 "minHeight": 108,
-                                "padding": 15,
+                                "padding": 16,
                               },
                               false,
                             ],
@@ -2114,7 +2114,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "alignItems": "center",
                               "flexDirection": "row",
                               "justifyContent": "space-between",
-                              "marginBottom": 10,
+                              "marginBottom": 12,
                             }
                           }
                         >
@@ -2198,7 +2198,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -2221,7 +2221,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderRadius": 12,
                         "borderWidth": 1,
                         "flexDirection": "row",
-                        "gap": 10,
+                        "gap": 12,
                         "padding": 12,
                       },
                       {
@@ -2303,7 +2303,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -2355,7 +2355,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "backgroundColor": "#FFFFFF",
                     "borderRadius": 12,
                     "flexDirection": "row",
-                    "gap": 10,
+                    "gap": 12,
                     "height": 52,
                     "justifyContent": "center",
                   },
@@ -2450,7 +2450,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderBottomColor": "#1A1A1A",
               "borderBottomWidth": 1,
-              "paddingBottom": 14,
+              "paddingBottom": 16,
               "paddingHorizontal": 20,
             },
             {
@@ -2465,7 +2465,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "alignItems": "center",
               "flexDirection": "row",
               "justifyContent": "space-between",
-              "marginBottom": 14,
+              "marginBottom": 16,
             }
           }
         >
@@ -2784,7 +2784,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           {
             "paddingBottom": 32,
             "paddingHorizontal": 20,
-            "paddingTop": 18,
+            "paddingTop": 20,
           }
         }
         keyboardShouldPersistTaps="handled"
@@ -2809,7 +2809,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             <View
               style={
                 {
-                  "gap": 18,
+                  "gap": 20,
                 }
               }
             >
@@ -2817,7 +2817,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -2913,7 +2913,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "flexDirection": "row",
-                      "gap": 10,
+                      "gap": 12,
                     }
                   }
                 >
@@ -2927,7 +2927,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
-                        "padding": 10,
+                        "padding": 12,
                       }
                     }
                   >
@@ -3143,7 +3143,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
-                        "padding": 10,
+                        "padding": 12,
                       }
                     }
                   >
@@ -3374,7 +3374,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
-                        "padding": 10,
+                        "padding": 12,
                       }
                     }
                   >
@@ -3586,7 +3586,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -3611,7 +3611,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "flexDirection": "row",
                         "justifyContent": "space-between",
                         "paddingHorizontal": 16,
-                        "paddingVertical": 14,
+                        "paddingVertical": 16,
                       },
                       {
                         "transform": [
@@ -3627,7 +3627,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     style={
                       {
                         "flex": 1,
-                        "paddingRight": 10,
+                        "paddingRight": 12,
                       }
                     }
                   >
@@ -3662,7 +3662,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       {
                         "backgroundColor": "#FFFFFF",
                         "borderRadius": 10,
-                        "paddingHorizontal": 14,
+                        "paddingHorizontal": 16,
                         "paddingVertical": 8,
                       }
                     }
@@ -3696,7 +3696,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -3748,7 +3748,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "backgroundColor": "#FFFFFF",
                     "borderRadius": 12,
                     "flexDirection": "row",
-                    "gap": 10,
+                    "gap": 12,
                     "height": 52,
                     "justifyContent": "center",
                   },
@@ -3843,7 +3843,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderBottomColor": "#1A1A1A",
               "borderBottomWidth": 1,
-              "paddingBottom": 14,
+              "paddingBottom": 16,
               "paddingHorizontal": 20,
             },
             {
@@ -3858,7 +3858,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "alignItems": "center",
               "flexDirection": "row",
               "justifyContent": "space-between",
-              "marginBottom": 14,
+              "marginBottom": 16,
             }
           }
         >
@@ -4177,7 +4177,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           {
             "paddingBottom": 32,
             "paddingHorizontal": 20,
-            "paddingTop": 18,
+            "paddingTop": 20,
           }
         }
         keyboardShouldPersistTaps="handled"
@@ -4202,7 +4202,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             <View
               style={
                 {
-                  "gap": 18,
+                  "gap": 20,
                 }
               }
             >
@@ -4210,7 +4210,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -4270,7 +4270,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderColor": "#262626",
                       "borderRadius": 12,
                       "borderWidth": 1,
-                      "gap": 14,
+                      "gap": 16,
                       "padding": 16,
                     }
                   }
@@ -4317,7 +4317,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "baseline",
                           "flexDirection": "row",
-                          "gap": 5,
+                          "gap": 4,
                         }
                       }
                     >
@@ -4687,7 +4687,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -4707,7 +4707,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderColor": "#262626",
                       "borderRadius": 12,
                       "borderWidth": 1,
-                      "gap": 14,
+                      "gap": 16,
                       "padding": 16,
                     }
                   }
@@ -4754,7 +4754,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "baseline",
                           "flexDirection": "row",
-                          "gap": 5,
+                          "gap": 4,
                         }
                       }
                     >
@@ -5284,7 +5284,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -5311,7 +5311,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderColor": "#3A3A3A",
                       "borderRadius": 12,
                       "borderWidth": 1,
-                      "gap": 14,
+                      "gap": 16,
                       "padding": 16,
                     }
                   }
@@ -5534,7 +5534,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -5586,7 +5586,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "backgroundColor": "#FFFFFF",
                     "borderRadius": 12,
                     "flexDirection": "row",
-                    "gap": 10,
+                    "gap": 12,
                     "height": 52,
                     "justifyContent": "center",
                   },
@@ -5681,7 +5681,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderBottomColor": "#1A1A1A",
               "borderBottomWidth": 1,
-              "paddingBottom": 14,
+              "paddingBottom": 16,
               "paddingHorizontal": 20,
             },
             {
@@ -5696,7 +5696,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "alignItems": "center",
               "flexDirection": "row",
               "justifyContent": "space-between",
-              "marginBottom": 14,
+              "marginBottom": 16,
             }
           }
         >
@@ -6015,7 +6015,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           {
             "paddingBottom": 32,
             "paddingHorizontal": 20,
-            "paddingTop": 18,
+            "paddingTop": 20,
           }
         }
         keyboardShouldPersistTaps="handled"
@@ -6040,7 +6040,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             <View
               style={
                 {
-                  "gap": 18,
+                  "gap": 20,
                 }
               }
             >
@@ -6048,7 +6048,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -6145,7 +6145,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "borderRadius": 12,
                             "borderWidth": 1,
                             "flexDirection": "row",
-                            "gap": 10,
+                            "gap": 12,
                             "justifyContent": "center",
                             "minHeight": 50,
                             "paddingHorizontal": 16,
@@ -6206,7 +6206,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -6262,7 +6262,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "flexDirection": "row",
-                      "gap": 10,
+                      "gap": 12,
                     }
                   }
                 >
@@ -6276,7 +6276,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
-                        "padding": 10,
+                        "padding": 12,
                       }
                     }
                   >
@@ -6492,7 +6492,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
-                        "padding": 10,
+                        "padding": 12,
                       }
                     }
                   >
@@ -6723,7 +6723,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
-                        "padding": 10,
+                        "padding": 12,
                       }
                     }
                   >
@@ -6935,7 +6935,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -6998,9 +6998,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           "backgroundColor": "#FFFFFF",
                           "borderRadius": 999,
                           "flexDirection": "row",
-                          "gap": 6,
-                          "paddingHorizontal": 10,
-                          "paddingVertical": 5,
+                          "gap": 8,
+                          "paddingHorizontal": 12,
+                          "paddingVertical": 4,
                         }
                       }
                     >
@@ -7107,7 +7107,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -7159,7 +7159,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "backgroundColor": "#FFFFFF",
                     "borderRadius": 12,
                     "flexDirection": "row",
-                    "gap": 10,
+                    "gap": 12,
                     "height": 52,
                     "justifyContent": "center",
                   },
@@ -7254,7 +7254,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderBottomColor": "#1A1A1A",
               "borderBottomWidth": 1,
-              "paddingBottom": 14,
+              "paddingBottom": 16,
               "paddingHorizontal": 20,
             },
             {
@@ -7269,7 +7269,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "alignItems": "center",
               "flexDirection": "row",
               "justifyContent": "space-between",
-              "marginBottom": 14,
+              "marginBottom": 16,
             }
           }
         >
@@ -7588,7 +7588,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           {
             "paddingBottom": 32,
             "paddingHorizontal": 20,
-            "paddingTop": 18,
+            "paddingTop": 20,
           }
         }
         keyboardShouldPersistTaps="handled"
@@ -7613,7 +7613,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             <View
               style={
                 {
-                  "gap": 18,
+                  "gap": 20,
                 }
               }
             >
@@ -7621,7 +7621,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -7679,7 +7679,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -7695,7 +7695,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 <View
                   style={
                     {
-                      "gap": 10,
+                      "gap": 12,
                     }
                   }
                 >
@@ -7742,7 +7742,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 12,
                               "borderWidth": 1,
                               "gap": 8,
-                              "padding": 15,
+                              "padding": 16,
                             },
                             false,
                           ],
@@ -7924,7 +7924,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 12,
                               "borderWidth": 1,
                               "gap": 8,
-                              "padding": 15,
+                              "padding": 16,
                             },
                             false,
                           ],
@@ -8106,7 +8106,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 12,
                               "borderWidth": 1,
                               "gap": 8,
-                              "padding": 15,
+                              "padding": 16,
                             },
                             {
                               "backgroundColor": "#FFFFFF",
@@ -8326,7 +8326,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 12,
                               "borderWidth": 1,
                               "gap": 8,
-                              "padding": 15,
+                              "padding": 16,
                             },
                             false,
                           ],
@@ -8471,7 +8471,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -8499,8 +8499,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderColor": "#3A3A3A",
                       "borderRadius": 12,
                       "borderWidth": 1,
-                      "gap": 6,
-                      "padding": 15,
+                      "gap": 8,
+                      "padding": 16,
                     }
                   }
                 >
@@ -8573,7 +8573,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -8625,7 +8625,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "backgroundColor": "#FFFFFF",
                     "borderRadius": 12,
                     "flexDirection": "row",
-                    "gap": 10,
+                    "gap": 12,
                     "height": 52,
                     "justifyContent": "center",
                   },
@@ -8729,7 +8729,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 "alignSelf": "center",
                 "height": 96,
                 "justifyContent": "center",
-                "marginBottom": 18,
+                "marginBottom": 20,
                 "width": 96,
               }
             }
@@ -8806,8 +8806,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               [
                 {
                   "alignItems": "center",
-                  "gap": 10,
-                  "marginBottom": 22,
+                  "gap": 12,
+                  "marginBottom": 24,
                 },
                 {
                   "opacity": 0,
@@ -8826,7 +8826,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "backgroundColor": "#FFFFFF",
                   "borderRadius": 9999,
                   "paddingHorizontal": 12,
-                  "paddingVertical": 5,
+                  "paddingVertical": 4,
                 }
               }
             >
@@ -8882,7 +8882,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "borderRadius": 16,
                   "borderWidth": 1.5,
                   "gap": 16,
-                  "padding": 18,
+                  "padding": 20,
                 },
                 {
                   "borderColor": undefined,
@@ -8898,7 +8898,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "borderBottomWidth": 1,
                   "flexDirection": "row",
                   "justifyContent": "space-between",
-                  "paddingBottom": 14,
+                  "paddingBottom": 16,
                 }
               }
             >
@@ -8911,7 +8911,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "fontSize": 11,
                       "fontWeight": "800",
                       "letterSpacing": 1.2,
-                      "marginBottom": 3,
+                      "marginBottom": 4,
                     }
                   }
                 >
@@ -8939,9 +8939,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     "borderRadius": 999,
                     "borderWidth": 1,
                     "flexDirection": "row",
-                    "gap": 5,
-                    "paddingHorizontal": 10,
-                    "paddingVertical": 5,
+                    "gap": 4,
+                    "paddingHorizontal": 12,
+                    "paddingVertical": 4,
                   }
                 }
               >
@@ -8986,7 +8986,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 {
                   "flexDirection": "row",
                   "flexWrap": "wrap",
-                  "gap": 10,
+                  "gap": 12,
                 }
               }
             >
@@ -8999,7 +8999,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderRadius": 12,
                       "borderWidth": 1,
                       "flexGrow": 1,
-                      "gap": 3,
+                      "gap": 4,
                       "padding": 12,
                       "width": "47%",
                     },
@@ -9052,7 +9052,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderRadius": 12,
                       "borderWidth": 1,
                       "flexGrow": 1,
-                      "gap": 3,
+                      "gap": 4,
                       "padding": 12,
                       "width": "47%",
                     },
@@ -9119,7 +9119,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderRadius": 12,
                       "borderWidth": 1,
                       "flexGrow": 1,
-                      "gap": 3,
+                      "gap": 4,
                       "padding": 12,
                       "width": "47%",
                     },
@@ -9172,7 +9172,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderRadius": 12,
                       "borderWidth": 1,
                       "flexGrow": 1,
-                      "gap": 3,
+                      "gap": 4,
                       "padding": 12,
                       "width": "47%",
                     },
@@ -9225,7 +9225,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderRadius": 12,
                       "borderWidth": 1,
                       "flexGrow": 1,
-                      "gap": 3,
+                      "gap": 4,
                       "padding": 12,
                       "width": "47%",
                     },
@@ -9292,7 +9292,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "borderRadius": 12,
                       "borderWidth": 1,
                       "flexGrow": 1,
-                      "gap": 3,
+                      "gap": 4,
                       "padding": 12,
                       "width": "47%",
                     },
@@ -9395,7 +9395,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -9454,7 +9454,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "backgroundColor": "#FFFFFF",
                   "borderRadius": 12,
                   "flexDirection": "row",
-                  "gap": 10,
+                  "gap": 12,
                   "height": 52,
                   "justifyContent": "center",
                 },
@@ -9562,7 +9562,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
               "backgroundColor": "#000000",
               "borderBottomColor": "#1A1A1A",
               "borderBottomWidth": 1,
-              "paddingBottom": 14,
+              "paddingBottom": 16,
               "paddingHorizontal": 20,
             },
             {
@@ -9577,7 +9577,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
               "alignItems": "center",
               "flexDirection": "row",
               "justifyContent": "space-between",
-              "marginBottom": 14,
+              "marginBottom": 16,
             }
           }
         >
@@ -9767,7 +9767,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
           {
             "paddingBottom": 32,
             "paddingHorizontal": 20,
-            "paddingTop": 18,
+            "paddingTop": 20,
           }
         }
         keyboardShouldPersistTaps="handled"
@@ -9792,7 +9792,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
             <View
               style={
                 {
-                  "gap": 18,
+                  "gap": 20,
                 }
               }
             >
@@ -9800,7 +9800,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                 style={
                   [
                     {
-                      "gap": 10,
+                      "gap": 12,
                     },
                     {
                       "opacity": 1,
@@ -9860,8 +9860,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                       "borderColor": "#262626",
                       "borderRadius": 12,
                       "borderWidth": 1,
-                      "gap": 10,
-                      "padding": 14,
+                      "gap": 12,
+                      "padding": 16,
                     }
                   }
                 >
@@ -9914,9 +9914,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "flexDirection": "row",
-                          "gap": 10,
+                          "gap": 12,
                           "minHeight": 50,
-                          "paddingHorizontal": 14,
+                          "paddingHorizontal": 16,
                         },
                         false,
                       ]
@@ -9960,7 +9960,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                           "flex": 1,
                           "fontSize": 16,
                           "fontWeight": "600",
-                          "paddingVertical": 10,
+                          "paddingVertical": 12,
                         }
                       }
                       value="Prueba"
@@ -10040,7 +10040,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
               "backgroundColor": "#000000",
               "borderTopColor": "#1A1A1A",
               "borderTopWidth": 1,
-              "gap": 10,
+              "gap": 12,
               "paddingHorizontal": 20,
               "paddingTop": 12,
             },
@@ -10092,7 +10092,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                     "backgroundColor": "#FFFFFF",
                     "borderRadius": 12,
                     "flexDirection": "row",
-                    "gap": 10,
+                    "gap": 12,
                     "height": 52,
                     "justifyContent": "center",
                   },

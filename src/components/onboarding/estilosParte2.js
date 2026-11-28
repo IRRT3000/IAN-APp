@@ -49,12 +49,12 @@ export const estilosParte2 = {
     borderColor: TOKENS.colors.borderStrong,
     borderRadius: TOKENS.radii.md,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: TOKENS.spacing.md,
   },
 
   liveAgeLeft: {
     flex: 1,
-    paddingRight: 10,
+    paddingRight: TOKENS.spacing.ms,
   },
 
   liveAgeLabel: {
@@ -72,7 +72,7 @@ export const estilosParte2 = {
 
   liveAgeBadge: {
     backgroundColor: TOKENS.colors.accentWhite,
-    paddingHorizontal: 14,
+    paddingHorizontal: TOKENS.spacing.md,
     paddingVertical: 8,
     borderRadius: 10,
   },
@@ -91,7 +91,7 @@ export const estilosParte2 = {
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
     padding: 16,
-    gap: 14,
+    gap: TOKENS.spacing.md,
   },
 
   instrumentTopRow: {
@@ -109,7 +109,7 @@ export const estilosParte2 = {
   instrumentReadoutRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 5,
+    gap: TOKENS.spacing.xs,
   },
 
   instrumentBigValue: {
@@ -176,7 +176,7 @@ export const estilosParte2 = {
     borderColor: TOKENS.colors.borderStrong,
     borderRadius: TOKENS.radii.md,
     padding: 16,
-    gap: 14,
+    gap: TOKENS.spacing.md,
   },
 
   anthroMetricsRow: {
@@ -257,7 +257,7 @@ export const estilosParte2 = {
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   startedTodayButtonActive: {
@@ -304,10 +304,10 @@ export const estilosParte2 = {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: TOKENS.colors.accentWhite,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: TOKENS.spacing.ms,
+    paddingVertical: TOKENS.spacing.xs,
     borderRadius: 999,
-    gap: 6,
+    gap: TOKENS.spacing.sm,
   },
 
   timelineBadgePillText: {
@@ -348,7 +348,7 @@ export const estilosParte2 = {
 
   // PASO 4: Objetivo Físico
   objectivesStack: {
-    gap: 10,
+    gap: TOKENS.spacing.ms,
   },
 
   objectiveCard: {
@@ -356,7 +356,7 @@ export const estilosParte2 = {
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
-    padding: 15,
+    padding: TOKENS.spacing.md,
     gap: 8,
   },
 
@@ -445,7 +445,7 @@ export const estilosParte2 = {
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,
     borderRadius: TOKENS.radii.md,
-    padding: 15,
-    gap: 6,
+    padding: TOKENS.spacing.md,
+    gap: TOKENS.spacing.sm,
   },
 };

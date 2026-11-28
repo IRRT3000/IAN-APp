@@ -2993,7 +2993,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "borderRadius": 4,
                       "borderWidth": 1,
                       "flexDirection": "row",
-                      "paddingHorizontal": 6,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 2,
                     }
                   }
@@ -3020,7 +3020,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "borderRadius": 4,
                       "borderWidth": 1,
                       "flexDirection": "row",
-                      "paddingHorizontal": 6,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 2,
                     }
                   }
@@ -3071,7 +3071,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "borderRadius": 4,
                       "borderWidth": 1,
                       "flexDirection": "row",
-                      "paddingHorizontal": 6,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 2,
                     }
                   }
@@ -3122,8 +3122,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   "borderColor": "#3A3A3A",
                   "borderRadius": 8,
                   "borderWidth": 1,
-                  "paddingHorizontal": 10,
-                  "paddingVertical": 6,
+                  "paddingHorizontal": 12,
+                  "paddingVertical": 8,
                 }
               }
             >
@@ -3171,7 +3171,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             showsHorizontalScrollIndicator={false}
             style={
               {
-                "marginVertical": 10,
+                "marginVertical": 12,
               }
             }
           >
@@ -3189,7 +3189,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     "borderRadius": 4,
                     "borderWidth": 1,
                     "height": 60,
-                    "marginRight": 6,
+                    "marginRight": 8,
                     "width": 60,
                   }
                 }
@@ -3204,7 +3204,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 "borderRadius": 8,
                 "borderWidth": 1,
                 "marginBottom": 8,
-                "padding": 10,
+                "padding": 12,
               }
             }
           >
@@ -3243,7 +3243,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 "borderRadius": 8,
                 "borderWidth": 1,
                 "marginBottom": 8,
-                "padding": 10,
+                "padding": 12,
               }
             }
           >
@@ -3316,7 +3316,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             <View
               style={
                 {
-                  "marginBottom": 3,
+                  "marginBottom": 4,
                 }
               }
             >
@@ -3384,8 +3384,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   "borderWidth": 1,
                   "flexDirection": "row",
                   "opacity": 1,
-                  "paddingHorizontal": 10,
-                  "paddingVertical": 6,
+                  "paddingHorizontal": 12,
+                  "paddingVertical": 8,
                 }
               }
             >
@@ -3629,7 +3629,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "borderRadius": 4,
                       "borderWidth": 1,
                       "flexDirection": "row",
-                      "paddingHorizontal": 6,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 2,
                     }
                   }
@@ -3656,7 +3656,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "borderRadius": 4,
                       "borderWidth": 1,
                       "flexDirection": "row",
-                      "paddingHorizontal": 6,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 2,
                     }
                   }
@@ -3707,7 +3707,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "borderRadius": 4,
                       "borderWidth": 1,
                       "flexDirection": "row",
-                      "paddingHorizontal": 6,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 2,
                     }
                   }
@@ -3758,8 +3758,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   "borderColor": "#3A3A3A",
                   "borderRadius": 8,
                   "borderWidth": 1,
-                  "paddingHorizontal": 10,
-                  "paddingVertical": 6,
+                  "paddingHorizontal": 12,
+                  "paddingVertical": 8,
                 }
               }
             >
@@ -3810,7 +3810,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 "borderRadius": 8,
                 "borderWidth": 1,
                 "marginBottom": 8,
-                "padding": 10,
+                "padding": 12,
               }
             }
           >
@@ -10056,7 +10056,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             "borderColor": "#262626",
             "borderRadius": 16,
             "borderWidth": 1,
-            "padding": 18,
+            "padding": 20,
             "width": "100%",
           }
         }
@@ -10255,7 +10255,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "minHeight": 38,
                       "minWidth": 44,
                       "opacity": 1,
-                      "paddingHorizontal": 10,
+                      "paddingHorizontal": 12,
                       "paddingVertical": 8,
                     }
                   }
@@ -10322,7 +10322,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "minHeight": 38,
                       "minWidth": 44,
                       "opacity": 1,
-                      "paddingHorizontal": 10,
+                      "paddingHorizontal": 12,
                       "paddingVertical": 8,
                     }
                   }
@@ -10389,7 +10389,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "minHeight": 38,
                       "minWidth": 44,
                       "opacity": 1,
-                      "paddingHorizontal": 10,
+                      "paddingHorizontal": 12,
                       "paddingVertical": 8,
                     }
                   }
@@ -10456,7 +10456,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "minHeight": 38,
                       "minWidth": 44,
                       "opacity": 1,
-                      "paddingHorizontal": 10,
+                      "paddingHorizontal": 12,
                       "paddingVertical": 8,
                     }
                   }
@@ -10523,7 +10523,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "minHeight": 38,
                       "minWidth": 44,
                       "opacity": 1,
-                      "paddingHorizontal": 10,
+                      "paddingHorizontal": 12,
                       "paddingVertical": 8,
                     }
                   }
@@ -10590,7 +10590,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "minHeight": 38,
                       "minWidth": 44,
                       "opacity": 1,
-                      "paddingHorizontal": 10,
+                      "paddingHorizontal": 12,
                       "paddingVertical": 8,
                     }
                   }
@@ -10641,7 +10641,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     "borderWidth": 1,
                     "flexDirection": "row",
                     "justifyContent": "center",
-                    "marginBottom": 10,
+                    "marginBottom": 12,
                     "paddingVertical": 8,
                   }
                 }
@@ -10699,7 +10699,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "minHeight": 36,
                         "minWidth": 44,
                         "opacity": 1,
-                        "padding": 6,
+                        "padding": 8,
                       }
                     }
                   >
@@ -10783,7 +10783,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "minHeight": 36,
                         "minWidth": 44,
                         "opacity": 1,
-                        "padding": 6,
+                        "padding": 8,
                       }
                     }
                   >
@@ -10876,7 +10876,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "minHeight": 36,
                         "minWidth": 44,
                         "opacity": 1,
-                        "padding": 6,
+                        "padding": 8,
                       }
                     }
                   >
@@ -10951,7 +10951,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "minHeight": 36,
                         "minWidth": 44,
                         "opacity": 1,
-                        "padding": 6,
+                        "padding": 8,
                       }
                     }
                   >
