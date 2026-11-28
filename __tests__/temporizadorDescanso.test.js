@@ -94,6 +94,27 @@ describe('useTemporizadorDescanso', () => {
     expect(onTerminar).not.toHaveBeenCalled();
   });
 
+  it('si el intervalo llega antes que el listener, cierra en silencio', async () => {
+    const { result, onTerminar } = await montar();
+    await act(async () => result.current.iniciar(60));
+    await act(async () => {
+      jest.setSystemTime(Date.now() + 120000);
+    });
+    await avanzar(250);
+    expect(result.current).toMatchObject({ activo: false, terminado: false });
+    expect(onTerminar).not.toHaveBeenCalled();
+  });
+
+  it('en segundo plano el intervalo no termina la cuenta', async () => {
+    const { result, onTerminar } = await montar();
+    const original = AppState.currentState;
+    AppState.currentState = 'background';
+    await act(async () => result.current.iniciar(1));
+    await avanzar(2000);
+    expect(onTerminar).not.toHaveBeenCalled();
+    AppState.currentState = original;
+  });
+
   it('al desmontar no quedan timers ni oyentes', async () => {
     const { result, unmount, onTerminar } = await montar();
     const espiaClear = jest.spyOn(global, 'clearInterval');

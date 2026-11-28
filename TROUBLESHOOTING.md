@@ -34,10 +34,6 @@
 - **Causa Raíz:** `activeOffsetX([10, 500])` cancelaba toques en `ACTION_DOWN` (`translationX = 0 < 10`). Además faltaba `expo-clipboard`.
 - **Solución:** Configurar `.activeOffsetX(25)`, `.cancelsTouchesInView(false)`, `TouchableOpacity` de RNGH e instalar `expo-clipboard`.
 
-### INC-008: Pruebas de assets de imagen en Jest (Spec 014)
-- **Causa Raíz:** `jest-expo` transforma `require` de imagen a `1`, comparar `require` no detecta un mapa cruzado.
-- **Solución:** comparar ids y leer texto del mapa y cabecera con `fs` relativo a la raíz (sin `__dirname`/`process`).
-
 ### INC-011: Error 404 en Assets de Metro por Junction Cruzada (C: y D:)
 - **Causa Raíz:** Junction NTFS (`C:` a `D:`) genera URLs con `unstable_path=.%2FD%3A%2F...`; Metro rechaza rutas relativas con unidad Windows.
 - **Solución:** `metro.config.js` con `enhanceMiddleware` que normaliza `unstable_path` y sirve el asset mediante `fs.createReadStream`.
@@ -53,3 +49,7 @@
 ### INC-016: Tarjeta de modal con bloque vacío al abrir el teclado en Android
 - **Causa Raíz:** con edge-to-edge (SDK 58) el `insets.bottom` dentro del `Modal` crece con el teclado; usado como `paddingBottom` de la tarjeta, encogía el contenido a una franja. `KeyboardAvoidingView` sin `behavior` en Android no compensaba nada.
 - **Solución:** padding fijo en la tarjeta, solo `insets.top` en el fondo, `behavior` `height` en Android y `flexShrink: 1` en lugar de `maxHeight: '92%'` (Spec 029).
+
+### INC-017: Elemento nuevo invisible en Live Mode (Spec 031)
+- **Causa Raíz:** la barra inferior (`stickyFooterThumbZone`) es `position: absolute`; lo que se pinte entre el `ScrollView` y la barra queda tapado. Los tests de RNTL pasan igual porque no miden el solape.
+- **Solución:** la franja de descanso va dentro de la barra (o encima de la barra del teclado) y el scroll suma padding. Todo lo visual nuevo se confirma en el emulador.

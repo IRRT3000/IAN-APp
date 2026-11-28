@@ -53,6 +53,7 @@ export default function LiveModeModal({
   const insets = useSafeInsets();
   const esEdicion = Boolean(registroEditando);
   const guardandoRef = useRef(false);
+  const eligioDuracionRef = useRef(false);
   const [duracionDescanso, setDuracionDescanso] = useState(null);
   const temporizador = useTemporizadorDescanso({
     onTerminar: () => {
@@ -123,8 +124,10 @@ export default function LiveModeModal({
   useEffect(() => {
     if (!visible || esEdicion) return undefined;
     let vigente = true;
+    eligioDuracionRef.current = false;
     cargarDescansoSegundos().then((segundos) => {
-      if (vigente) setDuracionDescanso(segundos);
+      // Si el usuario ya eligió antes de que cargara, se respeta su elección.
+      if (vigente && !eligioDuracionRef.current) setDuracionDescanso(segundos);
     });
     return () => {
       vigente = false;
@@ -136,6 +139,7 @@ export default function LiveModeModal({
   }, [visible, saltarDescanso]);
 
   const elegirDuracion = async (segundos) => {
+    eligioDuracionRef.current = true;
     vibrarSeleccionBascula();
     setDuracionDescanso(segundos);
     if (segundos === 0) saltarDescanso();
@@ -373,6 +377,8 @@ export default function LiveModeModal({
       anunciar(esEdicion ? 'Cambios guardados' : 'Ejercicio guardado');
       reproducirSonido('exito');
     } else {
+      // El autoguardado se canceló al pulsar: si falla, el último cambio va al borrador.
+      if (!esEdicion) persistirDraftInmediato(series);
       vibrarError();
       anunciarError('No se pudo guardar el ejercicio.');
     }
@@ -381,6 +387,18 @@ export default function LiveModeModal({
   if (!visible || !ejercicioActivo) {
     return null;
   }
+
+  // Spec 031: la barra inferior es absoluta, así que la franja va dentro de ella (o sobre la barra del teclado).
+  const mostrarFranja = !esEdicion && (temporizador.activo || temporizador.terminado);
+  const franjaDescanso = mostrarFranja ? (
+    <FranjaDescanso
+      restante={temporizador.restante}
+      terminado={temporizador.terminado}
+      onSumar={() => temporizador.sumar(15)}
+      onSaltar={saltarDescanso}
+      incrustada={!tecladoVisible}
+    />
+  ) : null;
 
   return (
     <ModalAccesible
@@ -428,7 +446,7 @@ export default function LiveModeModal({
           style={styles.scrollContenido}
           contentContainerStyle={[
             styles.scrollInterior,
-            { paddingBottom: tecladoVisible ? 80 : 160 },
+            { paddingBottom: tecladoVisible ? 80 : mostrarFranja ? 230 : 160 },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -583,14 +601,7 @@ export default function LiveModeModal({
           ) : null}
         </ScrollView>
 
-        {!esEdicion && (temporizador.activo || temporizador.terminado) ? (
-          <FranjaDescanso
-            restante={temporizador.restante}
-            terminado={temporizador.terminado}
-            onSumar={() => temporizador.sumar(15)}
-            onSaltar={saltarDescanso}
-          />
-        ) : null}
+        {tecladoVisible ? franjaDescanso : null}
 
         {/* Barra Accesoria de Teclado (Cuando el teclado está activo) */}
         {tecladoVisible ? (
@@ -619,6 +630,7 @@ export default function LiveModeModal({
               { paddingBottom: insets.bottom + 12 },
             ]}
           >
+            {franjaDescanso}
             <TouchableOpacity
               accessibilityRole="button" accessibilityLabel="Agregar serie"
               style={styles.botonSecundarioAgregar}

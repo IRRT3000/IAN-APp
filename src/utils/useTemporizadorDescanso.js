@@ -16,6 +16,7 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
   const intervaloRef = useRef(null);
   const cierreRef = useRef(null);
   const onTerminarRef = useRef(onTerminar);
+  const saltarRef = useRef(null);
 
   useEffect(() => {
     onTerminarRef.current = onTerminar;
@@ -34,8 +35,19 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
     setEstado({ activo: false, terminado: false, restante: 0 });
   }, [limpiar]);
 
+  useEffect(() => {
+    saltarRef.current = saltar;
+  }, [saltar]);
+
   const tick = useCallback(() => {
     if (finRef.current === null) return;
+    // En segundo plano no se termina: lo decide el listener de AppState al volver.
+    if (AppState.currentState === 'background') return;
+    // Si el fin pasó hace rato (el intervalo llegó antes que el listener), se cierra en silencio.
+    if (Date.now() - finRef.current > 2 * TICK_MS) {
+      saltarRef.current?.();
+      return;
+    }
     const restante = restanteDesde(finRef.current);
     if (restante > 0) {
       setEstado((prev) => (prev.restante === restante ? prev : { ...prev, restante }));

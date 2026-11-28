@@ -214,22 +214,22 @@ function TarjetaEntrenamientoItem({
 
       <View style={styles.filaMetricasTarjeta}>
         <View style={styles.bloqueMetrica}>
-          <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>SERIES</Text>
+          <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>SERIES</Text>
           <Text style={styles.valorMetrica}>{item.series}</Text>
         </View>
         <View style={styles.bloqueMetrica}>
-          <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>REPS</Text>
+          <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>REPS</Text>
           <Text style={styles.valorMetrica}>{item.repeticiones}</Text>
         </View>
         <View style={[styles.bloqueMetrica, styles.bloqueMetricaAcento]}>
-          <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>PESO MÁX</Text>
+          <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>PESO MÁX</Text>
           <Text style={[styles.valorMetrica, styles.valorMetricaAcento]}>
             {item.pesoMaximo ?? item.peso} kg
           </Text>
         </View>
         {item.volumenTotal ? (
           <View style={styles.bloqueMetrica}>
-            <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>VOLUMEN</Text>
+            <Text style={styles.etiquetaMetrica} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>VOLUMEN</Text>
             <Text style={styles.valorMetrica}>{item.volumenTotal} kg</Text>
           </View>
         ) : null}

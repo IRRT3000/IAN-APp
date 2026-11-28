@@ -13,10 +13,10 @@ export const formatearCuenta = (segundos) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar }) {
+export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar, incrustada = false }) {
   return (
-    <View style={[styles.franja, terminado && styles.franjaTerminada]}>
-      <View style={styles.bloqueTexto} accessible accessibilityLabel={terminado ? 'Descanso terminado' : 'Descanso en curso'}>
+    <View style={[styles.franja, incrustada && styles.franjaIncrustada, terminado && styles.franjaTerminada]}>
+      <View style={styles.bloqueTexto} accessible accessibilityRole="timer" accessibilityLabel={terminado ? 'Descanso terminado' : 'Descanso en curso'}>
         <Feather
           name={terminado ? 'check-circle' : 'clock'}
           size={16}
@@ -67,6 +67,13 @@ const styles = StyleSheet.create({
     borderTopColor: TOKENS.colors.borderDefault,
     paddingHorizontal: TOKENS.spacing.md,
     paddingVertical: TOKENS.spacing.sm,
+  },
+  // Dentro de la barra inferior de Live Mode: tarjeta redondeada en lugar de borde superior.
+  franjaIncrustada: {
+    borderTopWidth: 0,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.borderDefault,
+    borderRadius: TOKENS.radii.md,
   },
   franjaTerminada: { backgroundColor: TOKENS.colors.accentWhite },
   bloqueTexto: { flexDirection: 'row', alignItems: 'center', minHeight: TOKENS.touchTarget.minSize },
