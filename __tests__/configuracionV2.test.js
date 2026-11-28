@@ -3,6 +3,7 @@
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import PanelConfiguracionLateral from '../src/components/PanelConfiguracionLateral';
 
@@ -43,5 +44,16 @@ describe('CA-1: Configuración v2', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Cerrar configuración' }));
     await waitFor(() => expect(onCerrar).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('Spec 057: badge de almacenamiento seguro', () => {
+  it('CA-1 y CA-2: dice «CIFRADA», sin jerga, y la fila permite saltar de línea', async () => {
+    await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
+    await act(async () => {});
+    expect(screen.getByText('CIFRADA')).toBeTruthy();
+    expect(screen.queryByText('HARDWARE-BACKED')).toBeNull();
+    const fila = screen.getByTestId('fila-seguridad');
+    expect(StyleSheet.flatten(fila.props.style).flexWrap).toBe('wrap');
   });
 });

@@ -852,14 +852,14 @@ export default function PanelConfiguracionLateral({
                       <Feather
                         name="shield"
                         size={14}
-                        color={TOKENS.colors.accent}
+                        color={TOKENS.colors.textSecondary}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <View style={styles.filaEncabezadoSeguridad}>
+                      <View style={styles.filaEncabezadoSeguridad} testID="fila-seguridad">
                         <Text style={styles.tituloSeguridad}>ALMACENAMIENTO SEGURO LOCAL</Text>
                         <View style={styles.badgeHardware}>
-                          <Text style={styles.textoBadgeHardware}>HARDWARE-BACKED</Text>
+                          <Text style={styles.textoBadgeHardware}>CIFRADA</Text>
                         </View>
                       </View>
                       <Text style={styles.textoPrivacidad}>
@@ -1371,9 +1371,9 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: TOKENS.colors.accentSubtle,
+    backgroundColor: TOKENS.colors.surfaceInteractive,
     borderWidth: 1,
-    borderColor: TOKENS.colors.accent,
+    borderColor: TOKENS.colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: TOKENS.spacing.ms,
@@ -1383,27 +1383,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    // Spec 057: si el título y el badge no caben, el badge baja de línea en vez de cortarse.
+    flexWrap: 'wrap',
+    rowGap: TOKENS.spacing.xs,
+    columnGap: TOKENS.spacing.xs,
     marginBottom: 4,
   },
   tituloSeguridad: {
+    flexShrink: 1,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
     color: TOKENS.colors.textPrimary,
   },
+  // Spec 057: badge neutro; el verde (accent) queda reservado para «meta cumplida».
   badgeHardware: {
-    backgroundColor: TOKENS.colors.accentSubtle,
-    borderRadius: 3,
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderRadius: TOKENS.radii.xs,
     paddingHorizontal: TOKENS.spacing.xs,
     paddingVertical: 1,
     borderWidth: 1,
-    borderColor: TOKENS.colors.accent,
+    borderColor: TOKENS.colors.borderStrong,
   },
   textoBadgeHardware: {
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
-    color: TOKENS.colors.accent,
+    color: TOKENS.colors.textSecondary,
   },
   textoPrivacidad: {
     fontSize: 11,
