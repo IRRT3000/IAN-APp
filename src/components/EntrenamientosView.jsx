@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Platform,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -17,6 +18,9 @@ import CatalogoEjerciciosModal from './CatalogoEjerciciosModal';
 import LiveModeModal from './LiveModeModal';
 import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
+import ModalCompartirEntreno from './entrenamientos/ModalCompartirEntreno';
+import { resumenParaCompartir } from '../utils/tarjetaCompartir';
+import * as Sharing from 'expo-sharing';
 import FranjaMetaCumplida, { textoNuevoRecord } from './entrenamientos/FranjaMetaCumplida';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useCelebracionMetaSemanal } from '../utils/useCelebracionMetaSemanal';
@@ -288,6 +292,22 @@ export default function EntrenamientosView({
   const [ejerciciosPersonalizados, setEjerciciosPersonalizados] = useState([]);
   const [avisoBorradoId, setAvisoBorradoId] = useState(null);
   const [progresoDe, setProgresoDe] = useState(null);
+  // Spec 085: la acción «Compartir» solo existe si el sistema tiene menú de compartir (nunca en la web).
+  const [puedeCompartir, setPuedeCompartir] = useState(false);
+  const [compartiendo, setCompartiendo] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web') return undefined;
+    let vigente = true;
+    Promise.resolve()
+      .then(() => Sharing.isAvailableAsync())
+      .catch(() => false)
+      .then((disponible) => {
+        if (vigente) setPuedeCompartir(disponible === true);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
   const [registroEditando, setRegistroEditando] = useState(null);
   // Spec 051: día con el que Live Mode guarda el ejercicio nuevo (puede ser un día pasado de la tira).
   const [fechaRegistro, setFechaRegistro] = useState(null);
@@ -686,6 +706,15 @@ export default function EntrenamientosView({
             <EncabezadoSeccion
               etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoEjercicios(entrenamientosFecha.length)}`}
               style={styles.encabezadoLista}
+              accion={
+                puedeCompartir && entrenamientosFecha.length > 0
+                  ? {
+                      texto: 'Compartir',
+                      etiqueta: 'Compartir entreno del día como imagen',
+                      onPress: () => setCompartiendo(true),
+                    }
+                  : null
+              }
             />
           </View>
         }
@@ -736,6 +765,20 @@ export default function EntrenamientosView({
           nombreEjercicio={progresoDe}
           entrenamientos={entrenamientos}
           onCerrar={() => setProgresoDe(null)}
+        />
+      ) : null}
+
+      {compartiendo && entrenamientosFecha.length > 0 ? (
+        <ModalCompartirEntreno
+          visible
+          fecha={fechaSeleccionada}
+          resumen={resumenParaCompartir({
+            registros: entrenamientosFecha,
+            idsRecord,
+            // La racha de hoy no es la de un día pasado.
+            racha: esHoy && motivacion.cargado ? motivacion.racha?.actual : null,
+          })}
+          onCerrar={() => setCompartiendo(false)}
         />
       ) : null}
     </View>

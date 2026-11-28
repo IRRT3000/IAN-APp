@@ -40,6 +40,15 @@ jest.mock('expo-audio', () => ({
   })),
 }));
 
+// Spec 085: compartir imagen. Por defecto no hay menú de compartir (la acción no aparece).
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn(() => Promise.resolve(false)),
+  shareAsync: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('react-native-view-shot', () => ({
+  captureRef: jest.fn(() => Promise.resolve('file://captura.png')),
+}));
+
 // Spec 045: EntradaSuave recuerda a nivel de módulo qué claves ya animó; se reinicia antes de cada
 // test para que los snapshots no dependan del orden de ejecución.
 beforeEach(() => {
