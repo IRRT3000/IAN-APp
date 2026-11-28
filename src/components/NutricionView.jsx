@@ -23,6 +23,7 @@ import {
   Chip,
   EncabezadoPantalla,
   EncabezadoSeccion,
+  EntradaSuave,
   EstadoVacio,
   FilaMetricas,
   Metrica,
@@ -522,57 +523,59 @@ export default function NutricionView({
         />
       ) : null}
 
-      <Tarjeta style={styles.bloque}>
-        <Metrica
-          tamano="XL"
-          etiqueta="Calorías"
-          valor={String(totalesDia.calorias)}
-          unidad="kcal"
-          etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
-        />
-        <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
-        <BarraProgreso
-          valor={totalesDia.calorias}
-          meta={metaActiva.calorias}
-          etiquetaAccesible={etiquetaProgreso}
-          style={styles.barraKcal}
-        />
-        {progresoKcal.exceso > 0 ? (
-          <Text style={styles.textoExceso}>{`+${progresoKcal.exceso} kcal sobre la meta`}</Text>
-        ) : null}
+      <EntradaSuave clave="nutricion-resumen" indice={0} style={styles.bloque}>
+        <Tarjeta>
+          <Metrica
+            tamano="XL"
+            etiqueta="Calorías"
+            valor={String(totalesDia.calorias)}
+            unidad="kcal"
+            etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
+          />
+          <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
+          <BarraProgreso
+            valor={totalesDia.calorias}
+            meta={metaActiva.calorias}
+            etiquetaAccesible={etiquetaProgreso}
+            style={styles.barraKcal}
+          />
+          {progresoKcal.exceso > 0 ? (
+            <Text style={styles.textoExceso}>{`+${progresoKcal.exceso} kcal sobre la meta`}</Text>
+          ) : null}
 
-        <FilaMetricas
-          style={styles.filaMacros}
-          items={[
-            ['proteinas', 'Proteína', 'Proteínas'],
-            ['carbohidratos', 'Carbos', 'Carbohidratos'],
-            ['grasas', 'Grasa', 'Grasas'],
-          ].map(([clave, corta, etiqueta]) => ({
-            clave,
-            // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
-            etiqueta: corta,
-            etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos`,
-            valor: String(totalesDia[clave]),
-            unidad: 'g',
-            pie: (
-              <View>
-                <Text style={styles.metaMacro}>{`${totalesDia[clave]} / ${metaActiva[clave]} g`}</Text>
-                <BarraProgreso
-                  valor={totalesDia[clave]}
-                  meta={metaActiva[clave]}
-                  altura={4}
-                  etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos`}
-                />
-              </View>
-            ),
-          }))}
-        />
+          <FilaMetricas
+            style={styles.filaMacros}
+            items={[
+              ['proteinas', 'Proteína', 'Proteínas'],
+              ['carbohidratos', 'Carbos', 'Carbohidratos'],
+              ['grasas', 'Grasa', 'Grasas'],
+            ].map(([clave, corta, etiqueta]) => ({
+              clave,
+              // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
+              etiqueta: corta,
+              etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos`,
+              valor: String(totalesDia[clave]),
+              unidad: 'g',
+              pie: (
+                <View>
+                  <Text style={styles.metaMacro}>{`${totalesDia[clave]} / ${metaActiva[clave]} g`}</Text>
+                  <BarraProgreso
+                    valor={totalesDia[clave]}
+                    meta={metaActiva[clave]}
+                    altura={4}
+                    etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos`}
+                  />
+                </View>
+              ),
+            }))}
+          />
 
-        <Text style={styles.textoOrientativo}>
-          {metaActiva.modo === 'manual' ? 'Meta propia.' : 'Meta automática según tu perfil.'} Estimación
-          orientativa, no es consejo médico.
-        </Text>
-      </Tarjeta>
+          <Text style={styles.textoOrientativo}>
+            {metaActiva.modo === 'manual' ? 'Meta propia.' : 'Meta automática según tu perfil.'} Estimación
+            orientativa, no es consejo médico.
+          </Text>
+        </Tarjeta>
+      </EntradaSuave>
 
       {esHoy ? (
         <>

@@ -1,16 +1,30 @@
 /**
  * Barra de progreso (Spec 038, diseno.md §3). Blanca en curso y verde (accent) al llegar a la meta.
  * Sin anillos: sin SVG son frágiles en web y con letra grande.
+ * Spec 045: la anchura se anima 300 ms con desaceleración; el color cambia al instante al cruzar
+ * la meta. Con «reducir movimiento», la anchura salta al valor nuevo.
  */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { TOKENS } from '../../theme/tokens';
+import { usePreferenciaMovimiento } from '../../utils/movimiento';
+
+const ANIMACION = { duration: 300, easing: Easing.out(Easing.quad) };
 
 export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, altura = 6, style }) {
+  const { reducir } = usePreferenciaMovimiento();
   const v = Math.max(0, Number(valor) || 0);
   const m = Math.max(0, Number(meta) || 0);
   const fraccion = m > 0 ? Math.min(v / m, 1) : 0;
   const cumplida = m > 0 && v >= m;
+
+  const progreso = useSharedValue(fraccion);
+  useEffect(() => {
+    progreso.set(reducir ? fraccion : withTiming(fraccion, ANIMACION));
+  }, [fraccion, reducir, progreso]);
+  const estiloAnimado = useAnimatedStyle(() => ({ width: `${progreso.value * 100}%` }));
+
   return (
     <View
       accessible
@@ -21,10 +35,11 @@ export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, 
       aria-valuenow={m > 0 ? Math.min(v, m) : undefined}
       style={[styles.pista, { height: altura }, style]}
     >
-      <View
+      <Animated.View
         style={[
           styles.relleno,
-          { width: `${fraccion * 100}%`, backgroundColor: cumplida ? TOKENS.colors.accent : TOKENS.colors.accentWhite },
+          { backgroundColor: cumplida ? TOKENS.colors.accent : TOKENS.colors.accentWhite },
+          estiloAnimado,
         ]}
       />
     </View>

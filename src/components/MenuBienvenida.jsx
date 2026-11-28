@@ -12,6 +12,7 @@ import {
   Boton,
   EncabezadoPantalla,
   EncabezadoSeccion,
+  EntradaSuave,
   FilaMetricas,
   Tarjeta,
   Text,
@@ -113,20 +114,23 @@ export default function MenuBienvenida({
         }
       />
 
-      <Tarjeta style={styles.bloque}>
-        <EncabezadoSeccion etiqueta="Hoy" style={styles.encabezadoEnTarjeta} />
-        <FilaMetricas items={metricas} />
-      </Tarjeta>
+      <EntradaSuave clave="inicio-hoy" indice={0} style={styles.bloque}>
+        <Tarjeta>
+          <EncabezadoSeccion etiqueta="Hoy" style={styles.encabezadoEnTarjeta} />
+          <FilaMetricas items={metricas} />
+        </Tarjeta>
+      </EntradaSuave>
 
-      <Boton
-        variante="primario"
-        tamano="grande"
-        anchoCompleto
-        texto={accionPrincipal.texto}
-        icono={accionPrincipal.icono}
-        onPress={accionPrincipal.onPress}
-        style={styles.bloque}
-      />
+      <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
+        <Boton
+          variante="primario"
+          tamano="grande"
+          anchoCompleto
+          texto={accionPrincipal.texto}
+          icono={accionPrincipal.icono}
+          onPress={accionPrincipal.onPress}
+        />
+      </EntradaSuave>
 
       {!tienePerfil && !meta ? (
         <Tarjeta style={styles.bloque}>
@@ -135,7 +139,9 @@ export default function MenuBienvenida({
         </Tarjeta>
       ) : null}
 
-      <TarjetaMotivacion {...motivacion} />
+      <EntradaSuave clave="inicio-semana" indice={2}>
+        <TarjetaMotivacion {...motivacion} />
+      </EntradaSuave>
 
       <EncabezadoSeccion
         etiqueta={`${MESES[mesActualIndex]} ${anioActual}`}

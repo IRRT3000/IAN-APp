@@ -11,3 +11,4 @@ export { default as FilaMetricas } from './FilaMetricas';
 export { default as BarraProgreso } from './BarraProgreso';
 export { default as EstadoVacio } from './EstadoVacio';
 export { default as BannerHistorial } from './BannerHistorial';
+export { default as EntradaSuave } from './EntradaSuave';

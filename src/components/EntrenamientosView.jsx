@@ -48,6 +48,7 @@ import {
   Boton,
   EncabezadoPantalla,
   EncabezadoSeccion,
+  EntradaSuave,
   EstadoVacio,
   FilaMetricas,
   Tarjeta,
@@ -546,33 +547,35 @@ export default function EntrenamientosView({
               />
             ) : null}
 
-            <Tarjeta style={styles.bloque}>
-              <FilaMetricas
-                items={[
-                  { etiqueta: 'Ejercicios', valor: String(entrenamientosFecha.length) },
-                  { etiqueta: 'Series', valor: String(resumenDia.series) },
-                  { etiqueta: 'Volumen', valor: formatearKg(resumenDia.volumen), unidad: 'kg' },
-                ]}
-              />
-              {esHoy && motivacion.cargado && motivacion.semana ? (
-                <View
-                  style={styles.filaMotivacion}
-                  accessible
-                  accessibilityLabel={`Esta semana ${motivacion.semana.diasEntrenados} de ${
-                    motivacion.semana.meta === 1 ? '1 día' : `${motivacion.semana.meta} días`
-                  }. Racha de ${
-                    motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
-                  }`}
-                >
-                  <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
-                  <Text style={styles.textoMotivacion}>
-                    {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta} · Racha ${
+            <EntradaSuave clave="entrenos-resumen" indice={0} style={styles.bloque}>
+              <Tarjeta>
+                <FilaMetricas
+                  items={[
+                    { etiqueta: 'Ejercicios', valor: String(entrenamientosFecha.length) },
+                    { etiqueta: 'Series', valor: String(resumenDia.series) },
+                    { etiqueta: 'Volumen', valor: formatearKg(resumenDia.volumen), unidad: 'kg' },
+                  ]}
+                />
+                {esHoy && motivacion.cargado && motivacion.semana ? (
+                  <View
+                    style={styles.filaMotivacion}
+                    accessible
+                    accessibilityLabel={`Esta semana ${motivacion.semana.diasEntrenados} de ${
+                      motivacion.semana.meta === 1 ? '1 día' : `${motivacion.semana.meta} días`
+                    }. Racha de ${
                       motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
                     }`}
-                  </Text>
-                </View>
-              ) : null}
-            </Tarjeta>
+                  >
+                    <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
+                    <Text style={styles.textoMotivacion}>
+                      {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta} · Racha ${
+                        motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
+                      }`}
+                    </Text>
+                  </View>
+                ) : null}
+              </Tarjeta>
+            </EntradaSuave>
 
             {esHoy ? (
               <Boton

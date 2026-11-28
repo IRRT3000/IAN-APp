@@ -8,7 +8,7 @@ import { Feather } from '@expo/vector-icons';
 import { MAX_FOTOS_POR_ANALISIS } from './base';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/storage';
 import SelectorSemanal from '../SelectorSemanal';
-import { BannerHistorial, Boton, Chip, EncabezadoSeccion, FilaMetricas, Tarjeta } from '../base';
+import { BannerHistorial, Boton, Chip, EncabezadoSeccion, EntradaSuave, FilaMetricas, Tarjeta } from '../base';
 import { etiquetaFecha } from '../../utils/etiquetasFecha';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
@@ -38,49 +38,51 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               ) : null}
 
               {/* Spec 042: «Tu perfil» sin cajas internas; la edición está en el encabezado de la pantalla. */}
-              <Tarjeta style={styles.bloqueV2}>
-                <EncabezadoSeccion etiqueta="Tu perfil" style={styles.encabezadoEnTarjetaV2} />
-                <FilaMetricas
-                  conDivisores={false}
-                  items={[
-                    {
-                      clave: 'edad',
-                      etiqueta: 'Edad',
-                      valor: edadInfo.texto,
-                      pie: <Text style={styles.subvalorBio}>{`Nac: ${edadInfo.fechaNacimiento}`}</Text>,
-                    },
-                    {
-                      clave: 'entreno',
-                      etiqueta: 'Entrenando',
-                      valor: tiempoEntrenoInfo.texto,
-                      pie: <Text style={styles.subvalorBio}>{`Desde ${tiempoEntrenoInfo.fechaInicio}`}</Text>,
-                    },
-                    {
-                      clave: 'cuerpo',
-                      etiqueta: 'Cuerpo',
-                      valor: `${alturaCmPerfil} cm · ${ultimoPesoConocido.toFixed(1).replace('.', ',')} kg`,
-                      pie: (
-                        <Text style={styles.subvalorBio}>{`${sexoPerfil} (${alturaMetrosPerfil.toFixed(2).replace('.', ',')} m)`}</Text>
-                      ),
-                    },
-                  ]}
-                  tamano="M"
-                  style={styles.filaPerfilV2}
-                />
+              <EntradaSuave clave="fisico-perfil" indice={0} style={styles.bloqueV2}>
+                <Tarjeta>
+                  <EncabezadoSeccion etiqueta="Tu perfil" style={styles.encabezadoEnTarjetaV2} />
+                  <FilaMetricas
+                    conDivisores={false}
+                    items={[
+                      {
+                        clave: 'edad',
+                        etiqueta: 'Edad',
+                        valor: edadInfo.texto,
+                        pie: <Text style={styles.subvalorBio}>{`Nac: ${edadInfo.fechaNacimiento}`}</Text>,
+                      },
+                      {
+                        clave: 'entreno',
+                        etiqueta: 'Entrenando',
+                        valor: tiempoEntrenoInfo.texto,
+                        pie: <Text style={styles.subvalorBio}>{`Desde ${tiempoEntrenoInfo.fechaInicio}`}</Text>,
+                      },
+                      {
+                        clave: 'cuerpo',
+                        etiqueta: 'Cuerpo',
+                        valor: `${alturaCmPerfil} cm · ${ultimoPesoConocido.toFixed(1).replace('.', ',')} kg`,
+                        pie: (
+                          <Text style={styles.subvalorBio}>{`${sexoPerfil} (${alturaMetrosPerfil.toFixed(2).replace('.', ',')} m)`}</Text>
+                        ),
+                      },
+                    ]}
+                    tamano="M"
+                    style={styles.filaPerfilV2}
+                  />
 
-                <Text style={styles.etiquetaObjetivo}>Objetivo</Text>
-                <View style={styles.filaObjetivos} accessibilityRole="radiogroup" accessibilityLabel="Objetivo">
-                  {OBJETIVOS_PERFIL_VALIDOS.map((obj) => (
-                    <Chip
-                      key={obj}
-                      etiqueta={obj}
-                      etiquetaAccesible={`Objetivo ${obj}`}
-                      seleccionado={objetivoActivo === obj}
-                      onPress={() => cambiarObjetivo(obj)}
-                    />
-                  ))}
-                </View>
-              </Tarjeta>
+                  <Text style={styles.etiquetaObjetivo}>Objetivo</Text>
+                  <View style={styles.filaObjetivos} accessibilityRole="radiogroup" accessibilityLabel="Objetivo">
+                    {OBJETIVOS_PERFIL_VALIDOS.map((obj) => (
+                      <Chip
+                        key={obj}
+                        etiqueta={obj}
+                        etiquetaAccesible={`Objetivo ${obj}`}
+                        seleccionado={objetivoActivo === obj}
+                        onPress={() => cambiarObjetivo(obj)}
+                      />
+                    ))}
+                  </View>
+                </Tarjeta>
+              </EntradaSuave>
 
               {/* Spec 032: evolución del peso con todos los registros, no solo los del día elegido. */}
               <GraficaPeso registros={listaRegistros} />
