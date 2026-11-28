@@ -64,6 +64,7 @@ import {
   reproducirSonido,
 } from '../services/sonidos';
 import SeccionRespaldo from './SeccionRespaldo';
+import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
 import EncabezadoSeccion from './base/EncabezadoSeccion';
 
 // Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
@@ -78,6 +79,8 @@ export default function PanelConfiguracionLateral({
   onAbrirEdicionPerfil,
   onDatosRestaurados,
   onRecalcularMetas,
+  horaRecordatorioAutomatica,
+  onCambioRecordatorios,
 }) {
   const insets = useSafeInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -92,6 +95,8 @@ export default function PanelConfiguracionLateral({
   // null = sin cambio local: se lee del servicio en cada render, porque la preferencia guardada
   // puede cargarse después de montar el panel.
   const [sonidosActivosUI, setSonidosActivosUI] = useState(null);
+  // Spec 087: sube al restaurar un respaldo para que el recordatorio se relea.
+  const [versionRecordatoriosUI, setVersionRecordatoriosUI] = useState(0);
   const sonidosActivos = sonidosActivosUI ?? obtenerSonidosActivos();
   const alternarSonidos = async (valor) => {
     setSonidosActivosUI(valor);
@@ -609,6 +614,18 @@ export default function PanelConfiguracionLateral({
                     </View>
                   </View>
 
+                  {/* Spec 087: recordatorio diario local (no existe en la web) */}
+                  {!ES_WEB ? (
+                    <>
+                      <EncabezadoSeccion etiqueta="Recordatorios" style={styles.encabezadoSeccionV2} />
+                      <SeccionRecordatorios
+                        horaAutomatica={horaRecordatorioAutomatica}
+                        onCambio={onCambioRecordatorios}
+                        version={versionRecordatoriosUI}
+                      />
+                    </>
+                  ) : null}
+
                   {/* Spec 025: respaldo y restauración de datos */}
                   <EncabezadoSeccion etiqueta="Respaldo" style={styles.encabezadoSeccionV2} />
                   <SeccionRespaldo
@@ -621,6 +638,9 @@ export default function PanelConfiguracionLateral({
                       await cargarHapticos();
                       setSonidosActivosUI(null);
                       setHapticosUI(null);
+                      // Spec 087: el recordatorio restaurado se reprograma.
+                      setVersionRecordatoriosUI((v) => v + 1);
+                      onCambioRecordatorios?.();
                     }}
                   />
 

@@ -37,6 +37,8 @@ import {
 } from './src/services/estudioStorage';
 import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
 import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
+import { useRecordatorios } from './src/utils/useRecordatorios';
+import { horaHabitual } from './src/utils/recordatorios';
 import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
 import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS } from './src/theme/tokens';
@@ -67,6 +69,9 @@ function AppPrincipal() {
   // Spec 069: asistente solo con las preguntas de metas («Recalcular») y versión para releer las metas.
   const [modoMetas, setModoMetas] = useState(false);
   const [versionMetas, setVersionMetas] = useState(0);
+  // Spec 087: sube al cambiar el recordatorio diario para reprogramarlo.
+  const [versionRecordatorios, setVersionRecordatorios] = useState(0);
+  const avisarCambioRecordatorios = useCallback(() => setVersionRecordatorios((v) => v + 1), []);
   const timerTransicionModalRef = useRef(null);
 
   // Funciones memoizadas para controlar el drawer de configuracion
@@ -328,6 +333,19 @@ function AppPrincipal() {
     [comidasDeHoy]
   );
 
+  // Spec 087: recordatorio diario (solo dispara; los datos se leen frescos al reprogramar).
+  useRecordatorios({
+    datosCargados: datosEstudioCargados,
+    entrenamientos,
+    comidas,
+    sesionesEstudio,
+    version: versionRecordatorios,
+  });
+  const horaRecordatorioAutomatica = useMemo(
+    () => horaHabitual([...entrenamientos, ...comidas], fechaHoy),
+    [entrenamientos, comidas, fechaHoy]
+  );
+
   const caloriasHoy = useMemo(
     () =>
       comidasDeHoy.reduce(
@@ -540,6 +558,8 @@ function AppPrincipal() {
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onDatosRestaurados={sincronizarDatos}
         onRecalcularMetas={abrirRecalculoMetas}
+        horaRecordatorioAutomatica={horaRecordatorioAutomatica}
+        onCambioRecordatorios={avisarCambioRecordatorios}
       />
 
       <OnboardingBienvenidaModal

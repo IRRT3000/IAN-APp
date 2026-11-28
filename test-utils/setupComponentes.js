@@ -49,6 +49,18 @@ jest.mock('react-native-view-shot', () => ({
   captureRef: jest.fn(() => Promise.resolve('file://captura.png')),
 }));
 
+// Spec 087: notificaciones locales simuladas (sin permiso por defecto).
+jest.mock('expo-notifications', () => ({
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false })),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve()),
+  getAllScheduledNotificationsAsync: jest.fn(() => Promise.resolve([])),
+  cancelScheduledNotificationAsync: jest.fn(() => Promise.resolve()),
+  scheduleNotificationAsync: jest.fn(() => Promise.resolve('id')),
+  AndroidImportance: { DEFAULT: 3 },
+  SchedulableTriggerInputTypes: { DATE: 'date' },
+}));
+
 // Spec 045: EntradaSuave recuerda a nivel de módulo qué claves ya animó; se reinicia antes de cada
 // test para que los snapshots no dependan del orden de ejecución.
 beforeEach(() => {

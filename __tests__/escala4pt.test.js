@@ -14,6 +14,7 @@ const ARCHIVOS = [
   'src/components/cambioFisico/estilosParte2.js',
   'src/components/entrenamientos/NotaEjercicio.jsx', // Spec 062
   'src/components/nutricion/TarjetaAgua.jsx', // Spec 063
+  'src/components/configuracion/SeccionRecordatorios.jsx', // Spec 087
 ];
 
 // Excepciones justificadas por altura fija ('archivo:propiedad:valor' → motivo).
