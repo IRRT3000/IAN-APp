@@ -58,3 +58,42 @@ export function comidasRecientes(comidas, hoy, { dias = 30, max = 8 } = {}) {
   }
   return resultado;
 }
+
+/** Macro con un decimal (como se guarda), para copiar sin perder precisión. */
+const macroExacta = (item, clave) => {
+  const v = Number(item?.[clave] ?? item?.macros?.[clave] ?? 0);
+  return Number.isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : 0;
+};
+
+/** Día anterior a `fecha` (aritmética local). '' si la fecha no es válida. */
+export function diaAnterior(fecha) {
+  if (!esFechaValida(fecha)) return '';
+  const { anio, monthIndex, dia } = parsearFechaLocal(fecha);
+  return obtenerFechaLocal(new Date(anio, monthIndex, dia - 1));
+}
+
+/**
+ * Spec 052, RF-1: comidas del día anterior a `fecha`, en el orden en que se registraron
+ * (la primera, la más antigua). La lista guardada va de más nueva a más antigua, así que se invierte.
+ * No deduplica. Ignora nombres vacíos y calorías no válidas.
+ * @returns {Array<{ nombre, tipo, calorias, proteinas, carbohidratos, grasas }>}
+ */
+export function comidasDelDiaAnterior(comidas, fecha) {
+  const anterior = diaAnterior(fecha);
+  if (!Array.isArray(comidas) || !anterior) return [];
+  return comidas
+    .filter((item) => {
+      const kcal = Number(item?.calorias);
+      const nombre = String(item?.nombre || item?.descripcion || '').trim();
+      return item?.fecha === anterior && nombre && Number.isFinite(kcal) && kcal > 0;
+    })
+    .reverse()
+    .map((item) => ({
+      nombre: String(item.nombre || item.descripcion).trim(),
+      tipo: String(item.tipo || 'Comida').trim() || 'Comida',
+      calorias: Math.round(Number(item.calorias)),
+      proteinas: macroExacta(item, 'proteinas'),
+      carbohidratos: macroExacta(item, 'carbohidratos'),
+      grasas: macroExacta(item, 'grasas'),
+    }));
+}

@@ -30,7 +30,7 @@ import {
   Tarjeta,
 } from './base';
 import { cargarApiKeyGemini } from '../services/apiKeyStorage';
-import { comidasRecientes } from '../utils/comidasRecientes';
+import { comidasDelDiaAnterior, comidasRecientes, diaAnterior } from '../utils/comidasRecientes';
 import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
 import ModalAnalisisComida from './ModalAnalisisComida';
 import ModalComidaManual, { TIPOS_COMIDA } from './ModalComidaManual';
@@ -45,6 +45,7 @@ import {
   eliminarComida,
   guardarComida,
   guardarMetaNutricion,
+  guardarVariasComidas,
   obtenerFechaLocal,
 } from '../services/storage';
 import {
@@ -214,6 +215,23 @@ export default function NutricionView({
     () => listaComidas.filter((item) => item.fecha === fechaSeleccionada),
     [listaComidas, fechaSeleccionada]
   );
+
+  // Spec 052: comidas del día anterior al elegido, para copiarlas si el elegido está vacío.
+  const fechaAnterior = useMemo(() => diaAnterior(fechaSeleccionada), [fechaSeleccionada]);
+  const comidasAnterior = useMemo(
+    () => comidasDelDiaAnterior(listaComidas, fechaSeleccionada),
+    [listaComidas, fechaSeleccionada]
+  );
+  const puedeCopiarAnterior = comidasAnterior.length > 0 && comidasDelDia.length === 0;
+  const origenCopiar =
+    fechaAnterior === diaAnterior(fechaHoy) ? 'de ayer' : `del ${etiquetaFecha(fechaAnterior, { conAnio: false })}`;
+  // Texto visible corto («del jueves 26»): con letra grande el nombre completo cortaba el número.
+  // La etiqueta accesible conserva la fecha completa.
+  const origenCorto = origenCopiar.split(' de ')[0];
+  const textoBotonCopiar = `Copiar comidas ${origenCorto} (${comidasAnterior.length})`;
+  const etiquetaBotonCopiar = `Copiar ${
+    comidasAnterior.length === 1 ? '1 comida' : `${comidasAnterior.length} comidas`
+  } ${origenCopiar} a este día`;
 
   // Totales calculados exclusivamente sobre la fecha seleccionada
   const totalesDia = useMemo(
@@ -425,6 +443,63 @@ export default function NutricionView({
               }
             } catch (error) {
               mostrarAlerta('Error al guardar', error?.message || 'No se pudo guardar la comida.', [
+                { text: 'Entendido', style: 'cancel' },
+              ]);
+            } finally {
+              guardandoRecienteRef.current = false;
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  /**
+   * Spec 052, RF-3: copia las comidas del día anterior al día elegido, con confirmación y una sola escritura.
+   * Sin foto ni detalles de la IA: son de la comida original.
+   */
+  const copiarDiaAnterior = () => {
+    vibrarSeleccionBascula();
+    const fechaDestino = fechaSeleccionada;
+    const copias = comidasAnterior.map((c) => ({
+      nombre: c.nombre,
+      descripcion: c.nombre,
+      tipo: c.tipo,
+      calorias: c.calorias,
+      proteinas: c.proteinas,
+      carbohidratos: c.carbohidratos,
+      grasas: c.grasas,
+      uriFoto: '',
+      fotoUri: '',
+      detalles: '',
+      fecha: fechaDestino,
+    }));
+    const n = copias.length;
+    const totalKcal = copias.reduce((acc, c) => acc + c.calorias, 0);
+    const destino = fechaDestino === obtenerFechaLocal() ? 'a hoy' : `al ${etiquetaFecha(fechaDestino, { conAnio: false })}`;
+    const textoN = n === 1 ? '1 comida' : `${n} comidas`;
+    mostrarAlerta(
+      'Copiar comidas',
+      `¿Copiar ${textoN} (${totalKcal} kcal) ${origenCopiar} ${destino}?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Copiar',
+          onPress: async () => {
+            if (guardandoRecienteRef.current) return;
+            guardandoRecienteRef.current = true;
+            try {
+              const listaActualizada = await guardarVariasComidas(copias);
+              anunciar(n === 1 ? '1 comida copiada' : `${n} comidas copiadas`);
+              vibrarExito();
+              reproducirSonido('exito');
+              if (typeof onComidaRegistrada === 'function') {
+                onComidaRegistrada(listaActualizada);
+              } else {
+                setComidasInternas(listaActualizada);
+              }
+            } catch (error) {
+              mostrarAlerta('Error al guardar', error?.message || 'No se pudieron copiar las comidas.', [
                 { text: 'Entendido', style: 'cancel' },
               ]);
             } finally {
@@ -666,6 +741,20 @@ export default function NutricionView({
             </ScrollView>
           </>
         ) : null}
+
+        {puedeCopiarAnterior ? (
+          <View style={styles.bloqueCopiar}>
+            <Boton
+              variante="secundario"
+              tamano="mediano"
+              anchoCompleto
+              icono="copy"
+              texto={textoBotonCopiar}
+              etiqueta={etiquetaBotonCopiar}
+              onPress={copiarDiaAnterior}
+            />
+          </View>
+        ) : null}
       </>
 
       <EncabezadoSeccion
@@ -809,6 +898,7 @@ const styles = StyleSheet.create({
   avisoClave: { ...T.callout, color: C.textSecondary, marginBottom: TOKENS.layout.cardGap },
   encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
   scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
+  bloqueCopiar: { marginBottom: TOKENS.layout.cardGap },
   chipReciente: { maxWidth: 240 },
   filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md },
   listaContenido: {

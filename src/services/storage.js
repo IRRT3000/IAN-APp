@@ -886,59 +886,71 @@ export const cargarComidas = async () => {
 };
 
 /**
- * Guarda un nuevo registro de comida de manera inmutable en AsyncStorage.
+ * Normaliza una comida nueva antes de guardarla (compartido por `guardarComida` y `guardarVariasComidas`).
  * Esquema: { id, fecha, tipo, nombre, calorias, proteinas, carbohidratos, grasas, uriFoto }
+ * @param {Object} nuevaComida
+ * @returns {Object} Comida normalizada (nuevo objeto)
+ */
+export const normalizarComidaNueva = (nuevaComida) => {
+  const fechaLocal = nuevaComida?.fecha || obtenerFechaLocal(new Date());
+
+  const nombreFinal = String(
+    nuevaComida?.nombre || nuevaComida?.descripcion || 'Platillo registrado'
+  ).trim();
+  const uriFotoFinal = String(
+    nuevaComida?.uriFoto || nuevaComida?.fotoUri || ''
+  );
+  const caloriasFinal = Math.round(Number(nuevaComida?.calorias) || 0);
+  const proteinasFinal =
+    Math.round(
+      (Number(nuevaComida?.proteinas ?? nuevaComida?.macros?.proteinas) || 0) * 10
+    ) / 10;
+  const carbohidratosFinal =
+    Math.round(
+      (Number(
+        nuevaComida?.carbohidratos ?? nuevaComida?.macros?.carbohidratos
+      ) || 0) * 10
+    ) / 10;
+  const grasasFinal =
+    Math.round(
+      (Number(nuevaComida?.grasas ?? nuevaComida?.macros?.grasas) || 0) * 10
+    ) / 10;
+
+  return {
+    id:
+      nuevaComida?.id ||
+      `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+    fecha: fechaLocal,
+    tipo: String(nuevaComida?.tipo ?? 'Comida').trim(),
+    nombre: nombreFinal,
+    descripcion: nombreFinal,
+    calorias: caloriasFinal,
+    proteinas: proteinasFinal,
+    carbohidratos: carbohidratosFinal,
+    grasas: grasasFinal,
+    macros: {
+      proteinas: proteinasFinal,
+      carbohidratos: carbohidratosFinal,
+      grasas: grasasFinal,
+    },
+    detalles: String(nuevaComida?.detalles || '').trim(),
+    uriFoto: uriFotoFinal,
+    fotoUri: uriFotoFinal,
+  };
+};
+
+const ERROR_GUARDAR_COMIDA =
+  'No se pudo guardar la comida. Es posible que el almacenamiento del dispositivo esté lleno.';
+
+/**
+ * Guarda un nuevo registro de comida de manera inmutable en AsyncStorage.
  * @param {Object} nuevaComida
  * @returns {Promise<Array<Object>>} Lista actualizada e inmutable de comidas
  */
 export const guardarComida = async (nuevaComida) => {
   try {
     const comidasActuales = await cargarComidas();
-    const fechaLocal = nuevaComida?.fecha || obtenerFechaLocal(new Date());
-
-    const nombreFinal = String(
-      nuevaComida?.nombre || nuevaComida?.descripcion || 'Platillo registrado'
-    ).trim();
-    const uriFotoFinal = String(
-      nuevaComida?.uriFoto || nuevaComida?.fotoUri || ''
-    );
-    const caloriasFinal = Math.round(Number(nuevaComida?.calorias) || 0);
-    const proteinasFinal =
-      Math.round(
-        (Number(nuevaComida?.proteinas ?? nuevaComida?.macros?.proteinas) || 0) * 10
-      ) / 10;
-    const carbohidratosFinal =
-      Math.round(
-        (Number(
-          nuevaComida?.carbohidratos ?? nuevaComida?.macros?.carbohidratos
-        ) || 0) * 10
-      ) / 10;
-    const grasasFinal =
-      Math.round(
-        (Number(nuevaComida?.grasas ?? nuevaComida?.macros?.grasas) || 0) * 10
-      ) / 10;
-
-    const comidaNormalizada = {
-      id:
-        nuevaComida?.id ||
-        `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-      fecha: fechaLocal,
-      tipo: String(nuevaComida?.tipo ?? 'Comida').trim(),
-      nombre: nombreFinal,
-      descripcion: nombreFinal,
-      calorias: caloriasFinal,
-      proteinas: proteinasFinal,
-      carbohidratos: carbohidratosFinal,
-      grasas: grasasFinal,
-      macros: {
-        proteinas: proteinasFinal,
-        carbohidratos: carbohidratosFinal,
-        grasas: grasasFinal,
-      },
-      detalles: String(nuevaComida?.detalles || '').trim(),
-      uriFoto: uriFotoFinal,
-      fotoUri: uriFotoFinal,
-    };
+    const comidaNormalizada = normalizarComidaNueva(nuevaComida);
 
     const nuevaListaInmutable = [
       comidaNormalizada,
@@ -954,9 +966,53 @@ export const guardarComida = async (nuevaComida) => {
   } catch (error) {
     // Antes devolvía [] y la vista lo tomaba como éxito: la lista desaparecía y el registro se perdía.
     console.error('Error al guardar comida en AsyncStorage:', error);
-    throw new Error(
-      'No se pudo guardar la comida. Es posible que el almacenamiento del dispositivo esté lleno.'
+    throw new Error(ERROR_GUARDAR_COMIDA);
+  }
+};
+
+/**
+ * Guarda varias comidas de una vez con una sola escritura (Spec 052, RF-4).
+ * Cada comida se normaliza igual que en `guardarComida`, con su `fecha` y su `tipo` y un id nuevo.
+ * `lista` va en orden de registro (la primera es la más antigua); como la lista guardada
+ * está de más nueva a más antigua, se anteponen en orden inverso.
+ * Si la escritura falla, lanza el mismo error que `guardarComida` y no guarda ninguna.
+ * @param {Array<Object>} lista
+ * @returns {Promise<Array<Object>>} Lista actualizada e inmutable de comidas
+ */
+export const guardarVariasComidas = async (lista) => {
+  const entrada = Array.isArray(lista) ? lista : [];
+  try {
+    const comidasActuales = await cargarComidas();
+    if (entrada.length === 0) {
+      return comidasActuales.map((item) => ({ ...item }));
+    }
+    const marca = Date.now();
+    const nuevas = entrada.map((comida, i) => {
+      const normalizada = normalizarComidaNueva({
+        ...comida,
+        id: `${marca}-${i}-${Math.random().toString(36).substring(2, 8)}`,
+      });
+      return {
+        ...normalizada,
+        fecha: comida?.fecha || normalizada.fecha,
+        tipo: String(comida?.tipo ?? normalizada.tipo).trim(),
+      };
+    });
+
+    const nuevaListaInmutable = [
+      ...[...nuevas].reverse(),
+      ...comidasActuales.map((item) => ({ ...item })),
+    ];
+
+    await AsyncStorage.setItem(
+      STORAGE_KEY_COMIDAS,
+      JSON.stringify(nuevaListaInmutable)
     );
+
+    return nuevaListaInmutable.map((item) => ({ ...item }));
+  } catch (error) {
+    console.error('Error al guardar varias comidas en AsyncStorage:', error);
+    throw new Error(ERROR_GUARDAR_COMIDA);
   }
 };
 
