@@ -12,7 +12,6 @@ import NutricionView from '../src/components/NutricionView';
 import * as storage from '../src/services/storage';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
-import * as alertas from '../src/utils/alertUtils';
 import { anunciar } from '../src/utils/accesibilidad';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 
@@ -220,14 +219,13 @@ describe('CA-3: Nutrición en un día pasado', () => {
   });
 
   it('un reciente pide confirmación con el día y guarda en ese día', async () => {
-    const alerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
+    // Spec 071: la hoja dice el día y el momento se elige en ella.
     await montarEnAyer();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Tipo de comida: Cena' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));
-    const [, mensaje, botones] = alerta.mock.calls[0];
-    expect(mensaje).toBe(`¿Añadir Pollo con arroz (800 kcal) como Cena el ${legibleAyer()}?`);
+    expect(screen.getByText(`Pollo con arroz · 800 kcal · el ${legibleAyer()}`)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Momento del día: Cena' }));
     await act(async () => {
-      await botones.find((b) => b.text === 'Añadir').onPress();
+      await fireEvent.press(screen.getByRole('button', { name: 'Añadir como Cena' }));
     });
     const deAyer = (await real.cargarComidas()).filter((c) => c.fecha === ayer());
     expect(deAyer).toHaveLength(2);

@@ -67,34 +67,8 @@ export const estilosFormulario = StyleSheet.create({
     fontSize: 14,
     marginBottom: TOKENS.spacing.md,
   },
-  filaChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: TOKENS.spacing.md,
-  },
-  chip: {
-    minHeight: TOKENS.touchTarget.minSize,
-    paddingHorizontal: 14,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    justifyContent: 'center',
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  chipActivo: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
-  },
-  textoChip: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  textoChipActivo: {
-    color: TOKENS.colors.textInverse,
-  },
+  // Spec 071
+  selectorMomento: { marginBottom: TOKENS.spacing.md },
   gridMacros: {
     flexDirection: 'row',
     flexWrap: 'wrap',

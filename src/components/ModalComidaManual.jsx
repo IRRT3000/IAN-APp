@@ -12,7 +12,11 @@ import { useSafeInsets } from '../utils/useSafeInsets';
 import { LIMITE_NOMBRE_COMIDA, sanearValoresComida } from '../utils/validacionComida';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 
-export const TIPOS_COMIDA = ['Desayuno', 'Comida', 'Cena', 'Snack'];
+// Spec 071: la lista vive en utils/momentoComida; se reexporta para no romper imports.
+import { TIPOS_COMIDA } from '../utils/momentoComida';
+import SelectorMomento from './nutricion/SelectorMomento';
+
+export { TIPOS_COMIDA };
 
 const aTexto = (v) => (v === undefined || v === null || Number(v) === 0 ? '' : String(v));
 
@@ -118,24 +122,8 @@ export default function ModalComidaManual({
                 placeholderTextColor={TOKENS.colors.textMuted}
               />
 
-              <Text style={styles.etiquetaCampo}>TIPO DE COMIDA</Text>
-              <View style={styles.filaChips} accessibilityRole="radiogroup">
-                {TIPOS_COMIDA.map((t) => {
-                  const activo = tipo === t;
-                  return (
-                    <TouchableOpacity
-                      key={t}
-                      accessibilityRole="radio"
-                      accessibilityLabel={`Tipo de comida: ${t}`}
-                      aria-checked={activo}
-                      style={[styles.chip, activo && styles.chipActivo]}
-                      onPress={() => setTipo(t)}
-                    >
-                      <Text style={[styles.textoChip, activo && styles.textoChipActivo]}>{t}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              <Text style={styles.etiquetaCampo}>MOMENTO DEL DÍA</Text>
+              <SelectorMomento valor={tipo} onCambiar={setTipo} style={styles.selectorMomento} />
 
               <Text style={styles.etiquetaCampo}>CALORÍAS Y MACROS (OPCIONALES)</Text>
               <View style={styles.gridMacros}>

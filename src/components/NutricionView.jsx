@@ -35,7 +35,9 @@ import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
 import { resumenSemanaNutricion } from '../utils/resumenNutricion';
 import { inicioSemana } from '../utils/estadisticasEstudio';
 import ModalAnalisisComida from './ModalAnalisisComida';
-import ModalComidaManual, { TIPOS_COMIDA } from './ModalComidaManual';
+import ModalComidaManual from './ModalComidaManual';
+import HojaAnadirReciente from './nutricion/HojaAnadirReciente';
+import { momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import FotoPersistida from './FotoPersistida';
@@ -140,14 +142,19 @@ export default function NutricionView({
   onRecalcularMetas,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
-  const [tipoSeleccionado, setTipoSeleccionado] = useState('Desayuno');
+  // Spec 071: el momento del día se elige al guardar; aquí solo se guarda la sugerencia al abrir cada modal.
+  const [momentoSugerido, setMomentoSugerido] = useState(() => momentoPorHora());
+  const [hojaReciente, setHojaReciente] = useState({ visible: false, plato: null, fecha: null, apertura: 0 });
   const [comidasInternas, setComidasInternas] = useState([]);
   const [modalAnalisisVisible, setModalAnalisisVisible] = useState(false);
   // Spec 070: una clave por apertura del modal (no por foto), para que «Cambiar foto» no borre lo escrito.
   const [aperturaAnalisis, setAperturaAnalisis] = useState(0);
   // `estabaAbierto` se lee al pulsar (antes de esperar al selector): cada render crea las funciones de nuevo.
   const abrirModalAnalisis = (estabaAbierto) => {
-    if (!estabaAbierto) setAperturaAnalisis((n) => n + 1);
+    if (!estabaAbierto) {
+      setAperturaAnalisis((n) => n + 1);
+      setMomentoSugerido(momentoPorHora());
+    }
     setModalAnalisisVisible(true);
   };
   const [borradorFoto, setBorradorFoto] = useState(null);
@@ -396,7 +403,7 @@ export default function NutricionView({
       // Copia la foto a almacenamiento permanente antes de guardar (Spec 020, plan §6).
       uriFotoPersistida = await persistirFoto(borradorFoto?.uri || '', 'comidas');
       const nuevaComida = {
-        tipo: tipoSeleccionado,
+        tipo: comidaNormalizada.tipo || momentoSugerido,
         nombre: comidaNormalizada.nombre,
         descripcion: comidaNormalizada.nombre,
         calorias: comidaNormalizada.calorias,
@@ -448,51 +455,49 @@ export default function NutricionView({
    */
   const anadirReciente = (plato) => {
     vibrarSeleccionBascula();
-    const fechaDestino = fechaSeleccionada;
-    const sufijoDia =
-      fechaDestino === obtenerFechaLocal() ? '' : ` el ${etiquetaFecha(fechaDestino, { conAnio: false })}`;
-    mostrarAlerta(
-      'Añadir comida',
-      `¿Añadir ${plato.nombre} (${plato.calorias} kcal) como ${tipoSeleccionado}${sufijoDia}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Añadir',
-          onPress: async () => {
-            if (guardandoRecienteRef.current) return;
-            guardandoRecienteRef.current = true;
-            try {
-              const listaActualizada = await guardarComida({
-                nombre: plato.nombre,
-                descripcion: plato.nombre,
-                tipo: tipoSeleccionado,
-                calorias: plato.calorias,
-                proteinas: plato.proteinas,
-                carbohidratos: plato.carbohidratos,
-                grasas: plato.grasas,
-                uriFoto: '',
-                fotoUri: '',
-                fecha: fechaDestino,
-              });
-              anunciar(`${plato.nombre} añadida a tu día`);
-              vibrarExito();
-              reproducirSonido('exito');
-              if (typeof onComidaRegistrada === 'function') {
-                onComidaRegistrada(listaActualizada);
-              } else {
-                setComidasInternas(listaActualizada);
-              }
-            } catch (error) {
-              mostrarAlerta('Error al guardar', error?.message || 'No se pudo guardar la comida.', [
-                { text: 'Entendido', style: 'cancel' },
-              ]);
-            } finally {
-              guardandoRecienteRef.current = false;
-            }
-          },
-        },
-      ]
-    );
+    // Spec 071: una hoja con el momento del día (sugerido por la hora) en lugar de la alerta.
+    setHojaReciente((h) => ({ visible: true, plato, fecha: fechaSeleccionada, apertura: h.apertura + 1, momento: momentoPorHora() }));
+  };
+
+  const cerrarHojaReciente = () => setHojaReciente((h) => ({ ...h, visible: false }));
+
+  const confirmarReciente = async (tipo) => {
+    const { plato, fecha: fechaDestino } = hojaReciente;
+    if (!plato || guardandoRecienteRef.current) {
+      cerrarHojaReciente();
+      return;
+    }
+    guardandoRecienteRef.current = true;
+    // La hoja se cierra antes de guardar: una alerta de error no queda detrás del modal en la web.
+    cerrarHojaReciente();
+    try {
+      const listaActualizada = await guardarComida({
+        nombre: plato.nombre,
+        descripcion: plato.nombre,
+        tipo,
+        calorias: plato.calorias,
+        proteinas: plato.proteinas,
+        carbohidratos: plato.carbohidratos,
+        grasas: plato.grasas,
+        uriFoto: '',
+        fotoUri: '',
+        fecha: fechaDestino,
+      });
+      anunciar(`${plato.nombre} añadida a tu día`);
+      vibrarExito();
+      reproducirSonido('exito');
+      if (typeof onComidaRegistrada === 'function') {
+        onComidaRegistrada(listaActualizada);
+      } else {
+        setComidasInternas(listaActualizada);
+      }
+    } catch (error) {
+      mostrarAlerta('Error al guardar', error?.message || 'No se pudo guardar la comida.', [
+        { text: 'Entendido', style: 'cancel' },
+      ]);
+    } finally {
+      guardandoRecienteRef.current = false;
+    }
   };
 
   /**
@@ -633,7 +638,10 @@ export default function NutricionView({
     icono: 'edit-3',
     texto: 'Manual',
     etiqueta: 'Registrar comida a mano, sin foto',
-    onPress: () => setModalManual({ visible: true, comida: null }),
+    onPress: () => {
+      setMomentoSugerido(momentoPorHora());
+      setModalManual({ visible: true, comida: null });
+    },
   };
   const botonGaleria = {
     icono: 'image',
@@ -744,20 +752,6 @@ export default function NutricionView({
       </EntradaSuave>
 
       <>
-        <View style={styles.filaChips} accessibilityRole="radiogroup" accessibilityLabel="Tipo de comida">
-          {TIPOS_COMIDA.map((tipo) => (
-            <Chip
-              key={tipo}
-              etiqueta={tipo}
-              etiquetaAccesible={`Tipo de comida: ${tipo}`}
-              seleccionado={tipoSeleccionado === tipo}
-              onPress={() => {
-                vibrarSeleccionBascula();
-                setTipoSeleccionado(tipo);
-              }}
-            />
-          ))}
-        </View>
 
         <Boton
           variante="primario"
@@ -943,7 +937,7 @@ export default function NutricionView({
         key={`manual-${modalManual.comida?.id ?? 'nueva'}-${modalManual.visible}`}
         visible={modalManual.visible}
         comidaInicial={modalManual.comida}
-        tipoInicial={tipoSeleccionado}
+        tipoInicial={momentoSugerido}
         onCerrar={() => setModalManual({ visible: false, comida: null })}
         onGuardar={handleGuardarManual}
       />
@@ -963,11 +957,25 @@ export default function NutricionView({
         visible={modalAnalisisVisible}
         fotoUri={borradorFoto?.uri}
         fotoBase64={borradorFoto?.base64}
-        tipoComida={tipoSeleccionado}
+        momentoSugerido={momentoSugerido}
         perfilUsuario={perfilUsuario}
         onCambiarFoto={cambiarFoto}
         onCerrar={handleCerrarModal}
         onGuardar={handleGuardarComidaDesdeModal}
+      />
+
+      <HojaAnadirReciente
+        key={`reciente-${hojaReciente.apertura}`}
+        visible={hojaReciente.visible}
+        plato={hojaReciente.plato}
+        momentoSugerido={hojaReciente.momento}
+        textoDia={
+          hojaReciente.fecha && hojaReciente.fecha !== obtenerFechaLocal()
+            ? ` · el ${etiquetaFecha(hojaReciente.fecha, { conAnio: false })}`
+            : ''
+        }
+        onCancelar={cerrarHojaReciente}
+        onAnadir={confirmarReciente}
       />
     </View>
   );
@@ -988,7 +996,6 @@ const styles = StyleSheet.create({
   metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
   textoOrientativo: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.md },
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
-  filaChips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.ms },
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   botonSecundario: { flex: 1 },
   reservaSecundarios: { minHeight: TOKENS.touchTarget.minSize },

@@ -232,7 +232,7 @@ CÓMO COMBINAR LA FOTO Y LOS DETALLES:
 
   return `
 Actúa como un nutricionista clínico experto en estimar alimentos a partir de fotografías.
-Junto a este texto recibes UNA fotografía de comida del tiempo de comida: "${tipoComida}".
+Junto a este texto recibes UNA fotografía de comida. Momento probable del día (sugerido por la hora): "${tipoComida}".
 
 PERFIL Y OBJETIVO DEL USUARIO:
 - Sexo: ${sexo}

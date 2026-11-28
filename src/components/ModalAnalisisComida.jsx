@@ -23,12 +23,16 @@ import { textoProgresoGemini } from '../utils/progresoGemini';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { vibrarExito, vibrarError } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
+import SelectorMomento from './nutricion/SelectorMomento';
+import { momentoPorHora } from '../utils/momentoComida';
 
 export default function ModalAnalisisComida({
   visible,
   fotoUri,
   fotoBase64,
-  tipoComida = 'Comida',
+  // Spec 071: el momento se elige en la revisión; `tipoComida` queda como alias de la sugerencia.
+  momentoSugerido,
+  tipoComida,
   perfilUsuario = null,
   onCambiarFoto,
   onCerrar,
@@ -48,6 +52,8 @@ export default function ModalAnalisisComida({
   const [grasasEditadas, setGrasasEditadas] = useState('0');
   const [detallesIA, setDetallesIA] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const sugerencia = momentoSugerido || tipoComida || momentoPorHora();
+  const [momento, setMomento] = useState(sugerencia);
 
   // Spec 070: al cambiar de foto se borra el error del análisis de la foto anterior.
   const fotoPreviaRef = useRef(fotoUri);
@@ -63,7 +69,7 @@ export default function ModalAnalisisComida({
       setErrorAnalisis('');
       setTextoProgreso('Analizando la foto con Gemini…');
 
-      const resultado = await analizarComidaConGemini(fotoBase64, tipoComida, {
+      const resultado = await analizarComidaConGemini(fotoBase64, sugerencia, {
         descripcionUsuario,
         perfilUsuario,
         onProgreso: (info) => {
@@ -85,7 +91,7 @@ export default function ModalAnalisisComida({
       }
 
       const saneado = sanearValoresComida({
-        nombre: resultado?.nombre || `${tipoComida} analizado`,
+        nombre: resultado?.nombre || 'Comida analizada',
         calorias: resultado?.calorias,
         proteinas: resultado?.proteinas ?? resultado?.macros?.proteinas,
         carbohidratos: resultado?.carbohidratos ?? resultado?.macros?.carbohidratos,
@@ -120,7 +126,7 @@ export default function ModalAnalisisComida({
       setGuardando(true);
       const comidaSaneada = sanearValoresComida({
         nombre: nombreEditado,
-        nombreDefault: `${tipoComida} analizado`,
+        nombreDefault: 'Comida analizada',
         calorias: caloriasEditadas,
         proteinas: proteinasEditadas,
         carbohidratos: carbohidratosEditados,
@@ -128,7 +134,7 @@ export default function ModalAnalisisComida({
         detalles: detallesIA,
       });
 
-      await onGuardar?.(comidaSaneada);
+      await onGuardar?.({ ...comidaSaneada, tipo: momento });
     } finally {
       setGuardando(false);
     }
@@ -163,11 +169,6 @@ export default function ModalAnalisisComida({
                     ? 'Revisa y guarda'
                     : 'Analizar comida'}
                 </Text>
-                <View style={styles.badgeTipo}>
-                  <Text style={styles.textoBadgeTipo}>
-                    {tipoComida?.toUpperCase()}
-                  </Text>
-                </View>
               </View>
 
               {estadoModal !== 'analizando' ? (
@@ -334,12 +335,16 @@ export default function ModalAnalisisComida({
                           style={{ marginRight: 6 }}
                         />
                         <Text style={styles.etiquetaDetalles}>
-                          EVALUACIÓN BIOMÉTRICA IA
+                          CÓMO ENCAJA CON TU OBJETIVO
                         </Text>
                       </View>
                       <Text style={styles.textoDetalles}>{detallesIA}</Text>
                     </View>
                   ) : null}
+
+                  {/* Spec 071: el momento del día se elige aquí, al guardar (sugerido por la hora). */}
+                  <Text style={[styles.etiquetaCampo, { marginTop: 16 }]}>MOMENTO DEL DÍA</Text>
+                  <SelectorMomento valor={momento} onCambiar={setMomento} />
                 </View>
               ) : null}
             </ScrollView>
@@ -450,19 +455,6 @@ const styles = StyleSheet.create({
     ...TOKENS.typography.title,
     fontSize: 16,
     marginRight: TOKENS.spacing.sm,
-  },
-  badgeTipo: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderDefault,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: TOKENS.radii.sm,
-  },
-  textoBadgeTipo: {
-    ...TOKENS.typography.labelCategory,
-    fontSize: 11,
-    color: TOKENS.colors.textPrimary,
   },
   botonCerrar: {
     width: 36,

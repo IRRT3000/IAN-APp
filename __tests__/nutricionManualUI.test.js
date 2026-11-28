@@ -66,7 +66,7 @@ describe('NutricionView sin IA', () => {
     await fireEvent.changeText(screen.getByLabelText('Nombre del plato, obligatorio'), 'Avena');
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '350');
     await fireEvent.changeText(screen.getByLabelText('Proteínas en gramos'), '12,5');
-    const chipsSnack = screen.getAllByRole('radio', { name: 'Tipo de comida: Snack' });
+    const chipsSnack = screen.getAllByRole('radio', { name: 'Momento del día: Snack' });
     await fireEvent.press(chipsSnack[chipsSnack.length - 1]);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
 

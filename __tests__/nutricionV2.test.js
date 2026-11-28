@@ -76,17 +76,17 @@ describe('CA-3: recientes', () => {
 
   it('al confirmar guarda una comida de hoy con el tipo elegido y los macros', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-ficticia-de-prueba');
+    // Spec 071: una hoja con el momento del día en lugar de la alerta.
     const alerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
     await sembrar([PLATO_AYER]);
     await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Tipo de comida: Cena' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));
-    expect(alerta).toHaveBeenCalledTimes(1);
-    const [titulo, mensaje, botones] = alerta.mock.calls[0];
-    expect(titulo).toBe('Añadir comida');
-    expect(mensaje).toBe('¿Añadir Pollo con arroz (800 kcal) como Cena?');
+    expect(alerta).not.toHaveBeenCalled();
+    expect(screen.getByText('Añadir comida')).toBeTruthy();
+    expect(screen.getAllByText('Pollo con arroz · 800 kcal').length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Momento del día: Cena' }));
     await act(async () => {
-      await botones.find((b) => b.text === 'Añadir').onPress();
+      await fireEvent.press(screen.getByRole('button', { name: 'Añadir como Cena' }));
     });
     const guardadas = await cargarComidas();
     const nueva = guardadas.find((c) => c.fecha === HOY);
@@ -96,12 +96,10 @@ describe('CA-3: recientes', () => {
 
   it('cancelar no guarda nada y en un día pasado los recientes nombran ese día', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-ficticia-de-prueba');
-    const alerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
     await sembrar([PLATO_AYER]);
     await montar();
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));
-    const botones = alerta.mock.calls[0][2];
-    expect(botones.find((b) => b.text === 'Cancelar').onPress).toBeUndefined();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect((await cargarComidas()).filter((c) => c.fecha === HOY)).toHaveLength(0);
 
     const dias = screen.getAllByRole('radio').filter((r) => /noviembre|diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre/.test(r.props.accessibilityLabel || ''));
@@ -109,7 +107,8 @@ describe('CA-3: recientes', () => {
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     // Spec 051: el día pasado admite recientes; la confirmación dice a qué día va.
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));
-    expect(alerta.mock.calls[1][1]).toMatch(/ el .+\?$/);
+    expect(screen.getByText(/^Pollo con arroz · 800 kcal · el .+$/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.getByText(/· 1 comida$/)).toBeTruthy();
   });
 });
