@@ -5,55 +5,42 @@
 ### INC-001/010: API Key ausente en APK y expuesta por `EXPO_PUBLIC_*`
 - **Causa Raíz:** `.env` no viaja a builds remotos, y toda variable `EXPO_PUBLIC_*` queda incrustada en texto plano en el bundle.
 - **Solución:** BYOK con `apiKeyStorage.js` (SecureStore; en web, AsyncStorage protegido por CSP), sin fallbacks públicos en `gemini.js` y con barrera en `bundle-check.js`.
-
 ### INC-013: `npm test` en verde sin ejecutar ninguna prueba dentro de worktrees
 - **Causa Raíz:** `testPathIgnorePatterns: "/.claude/"` coincidía con la ruta `.claude/worktrees/…` de todo el worktree.
 - **Solución:** Patrones con `<rootDir>/.claude/` y `scripts/test-gate.js`, que falla si no corrió ninguna suite.
-
 ### INC-014: Registros que desaparecen en web al llenarse `localStorage` (~5 MB)
 - **Causa Raíz:** `guardarComida`/`guardarCambioFisico` devolvían `[]` ante un error de escritura y la vista lo tomaba como éxito.
 - **Solución:** Los guardados lanzan el error y la vista muestra `mostrarAlerta`. Las miniaturas web tienen tope de 80 con rotación (`fotosStorage.js`); al rotar, las fotos antiguas muestran un marcador gris.
-
 ### INC-003: `setup-android@v3` choca en GitHub Actions
 - **Solución:** `ubuntu-latest` ya trae el SDK; usar `gradle/actions/setup-gradle@v4` con JDK 17 y `./gradlew assembleRelease`.
-
 ### INC-004: Permisos Nativos de Cámara y Galería en Android 13/14+ (`app.json`)
 - **Causa Raíz:** `expo-image-picker` faltaba en el arreglo `plugins` de `app.json`.
 - **Solución:** Declarar `expo-image-picker` en `plugins` de `app.json` con `photosPermission` y `cameraPermission`.
-
 ### INC-005: Botón de Engrane Inoperante en APK Android (Hit-testing & Modal)
 - **Causa Raíz:** `Animated.View` exterior rotaba el contenedor provocando `ACTION_CANCEL` en `ScrollView`.
 - **Solución:** Invertir jerarquía (`TouchableOpacity` estático exterior con `hitSlop: 12` + `Animated.View` interior).
-
 ### INC-006: Desbordamiento de Drawer y Colisión con Safe Areas / Teclado
 - **Causa Raíz:** `GestureHandlerRootView` con `absoluteFillObject` dentro de `Modal` rompía layout de flexión; dimensiones estáticas y sin insets seguros.
 - **Solución:** `useSafeInsets` con pisos defensivos, `GestureHandlerRootView` con `flex: 1`, `useWindowDimensions()` y `KeyboardAvoidingView`.
-
 ### INC-007: Inoperancia de Botones dentro de Drawer en Android (RNGH Pan Gesture)
 - **Causa Raíz:** `activeOffsetX([10, 500])` cancelaba toques en `ACTION_DOWN` (`translationX = 0 < 10`). Además faltaba `expo-clipboard`.
 - **Solución:** Configurar `.activeOffsetX(25)`, `.cancelsTouchesInView(false)`, `TouchableOpacity` de RNGH e instalar `expo-clipboard`.
-
 ### INC-011: Error 404 en Assets de Metro por Junction Cruzada (C: y D:)
 - **Causa Raíz:** Junction NTFS (`C:` a `D:`) genera URLs con `unstable_path=.%2FD%3A%2F...`; Metro rechaza rutas relativas con unidad Windows.
 - **Solución:** `metro.config.js` con `enhanceMiddleware` que normaliza `unstable_path` y sirve el asset mediante `fs.createReadStream`.
-
 ### INC-012: Incompatibilidad de SecureStore y Alert.alert en Expo Web
 - **Causa Raíz:** `expo-secure-store` no existe en Web; `Alert.alert` ignora callbacks de botones en `react-native-web`.
 - **Solución:** Fallback web a `AsyncStorage` en `apiKeyStorage.js` y puente `mostrarAlerta` (`alertUtils.js`) con `window.confirm`.
-
 ### INC-015: Estado y foco de modales en web (react-native-web 0.21)
 - **Causa Raíz:** RNW ignora `accessibilityState` (solo traduce `aria-*`), y su `ModalFocusTrap` del modal de abajo recupera el foco si se enfoca un submodal antes de que termine su animación.
 - **Solución:** estado con `aria-checked/selected/disabled/busy`; `ModalAccesible` enfoca el título en `onShow`. La prueba estática prohíbe `accessibilityState`.
-
 ### INC-016: Tarjeta de modal con bloque vacío al abrir el teclado en Android
 - **Causa Raíz:** con edge-to-edge (SDK 58) el `insets.bottom` dentro del `Modal` crece con el teclado; usado como `paddingBottom` de la tarjeta, encogía el contenido a una franja. `KeyboardAvoidingView` sin `behavior` en Android no compensaba nada.
 - **Solución:** padding fijo en la tarjeta, solo `insets.top` en el fondo, `behavior` `height` en Android y `flexShrink: 1` en lugar de `maxHeight: '92%'` (Spec 029).
 - **Modales opacos a pantalla completa (Spec 035):** ahí `behavior="height"` no encoge nada. Usar `useAlturaTecladoAndroid` como `paddingBottom` (mide `altoPantalla − screenY`; `endCoordinates.height` se queda corto por la barra de navegación). Fast Refresh no vuelve a montar los oyentes del teclado: cerrar y abrir Expo Go.
-
 ### INC-017: Elemento nuevo invisible en Live Mode (Spec 031)
 - **Causa Raíz:** la barra inferior (`stickyFooterThumbZone`) es `position: absolute`; lo que se pinte entre el `ScrollView` y la barra queda tapado. Los tests de RNTL pasan igual porque no miden el solape.
 - **Solución:** la franja de descanso va dentro de la barra (o encima de la barra del teclado) y el scroll suma padding. Todo lo visual nuevo se confirma en el emulador.
-
 ### INC-018: Rediseño v2 — trampas de maquetación (Specs 038–039)
 - `MonthBlock` calcula sus celdas como `(ancho − 86) / 7` y dibuja su propia caja: no envolverlo en `Tarjeta` (se desborda y queda caja dentro de caja).
 - Tras cambios grandes, Fast Refresh puede no aplicarlos en Expo Go: reiniciar Expo Go antes de las capturas (`am force-stop` y volver a abrir `exp://10.0.2.2:8082`; en Git Bash con `MSYS_NO_PATHCONV=1`).
