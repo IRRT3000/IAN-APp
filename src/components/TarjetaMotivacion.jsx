@@ -4,6 +4,7 @@
  */
 import React, { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
@@ -109,7 +110,15 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
         ))}
       </View>
 
-      <Text style={[styles.estado, semana.cumplida && styles.estadoCumplido]}>{textoEstadoSemana(semana)}</Text>
+      {semana.cumplida ? (
+        // Spec 053, RF-3: icono de logro delante del estado cumplido (sin háptico).
+        <View style={styles.filaEstado}>
+          <Feather name="award" size={16} color={C.accent} style={styles.iconoEstado} />
+          <Text style={[styles.estado, styles.estadoCumplido, styles.estadoConIcono]}>{textoEstadoSemana(semana)}</Text>
+        </View>
+      ) : (
+        <Text style={styles.estado}>{textoEstadoSemana(semana)}</Text>
+      )}
 
       {eligiendo ? (
         <View style={styles.selector} accessibilityRole="radiogroup" accessibilityLabel="Meta semanal de días">
@@ -181,6 +190,9 @@ const styles = StyleSheet.create({
   inicialHoy: { color: C.textPrimary, fontWeight: '700' },
   estado: { ...TOKENS.typography.callout, color: C.textSecondary },
   estadoCumplido: { color: C.accent },
+  filaEstado: { flexDirection: 'row', alignItems: 'center' },
+  iconoEstado: { marginRight: TOKENS.spacing.sm },
+  estadoConIcono: { flexShrink: 1 },
   selector: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
   opcion: {
     minWidth: TOKENS.touchTarget.minSize,

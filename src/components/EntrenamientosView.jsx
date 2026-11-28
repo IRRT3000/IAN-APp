@@ -17,7 +17,9 @@ import CatalogoEjerciciosModal from './CatalogoEjerciciosModal';
 import LiveModeModal from './LiveModeModal';
 import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
+import FranjaMetaCumplida from './entrenamientos/FranjaMetaCumplida';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
+import { useCelebracionMetaSemanal } from '../utils/useCelebracionMetaSemanal';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
   actualizarEntrenamiento,
@@ -285,6 +287,8 @@ export default function EntrenamientosView({
     fechaHoy: hoyDinamico,
     recarga: recargaDescansos ?? diasConActividad,
   });
+  // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
+  const { celebrando } = useCelebracionMetaSemanal({ semana: motivacion.semana });
 
   const abrirCatalogoConModo = (enfocar) => {
     setAbrirConBusqueda(enfocar);
@@ -587,6 +591,7 @@ export default function EntrenamientosView({
                     </Text>
                   </View>
                 ) : null}
+                {celebrando ? <FranjaMetaCumplida /> : null}
               </Tarjeta>
             </EntradaSuave>
 

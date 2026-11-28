@@ -62,6 +62,8 @@ describe('CA-3: sin hex literales en la base, la barra y la tira', () => {
     ...['EstudioView', 'TarjetaSesionEstudio', 'ResumenEstudioCard', 'DetalleSesionEstudioModal'].map((n) =>
       path.join(process.cwd(), `src/components/${n}.jsx`)
     ),
+    // Spec 053: franja de meta cumplida.
+    path.join(process.cwd(), 'src/components/entrenamientos/FranjaMetaCumplida.jsx'),
   ];
   it.each(archivos.map((a) => [path.basename(a), a]))('%s', (_nombre, archivo) => {
     const codigo = fs.readFileSync(archivo, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
