@@ -58,3 +58,4 @@
 - `MonthBlock` calcula sus celdas como `(ancho − 86) / 7` y dibuja su propia caja: no envolverlo en `Tarjeta` (se desborda y queda caja dentro de caja).
 - Tras cambios grandes, Fast Refresh puede no aplicarlos en Expo Go: reiniciar Expo Go antes de las capturas (`am force-stop` y volver a abrir `exp://10.0.2.2:8082`; en Git Bash con `MSYS_NO_PATHCONV=1`).
 - Un `const` usado antes de declararse en una rama temprana de un render pasa los tests (Jest y Android lo compilan a `var`) pero en web lanza `ReferenceError` (Spec 047). Declarar las variables antes de cualquier `return` anticipado.
+- En web, las animaciones `entering` de Reanimated 4.7 dentro de otra vista con `entering` dejaban los bloques en `position: absolute`, apilados: `EntradaSuave` no anima en web. Probar cada cambio de movimiento también en el navegador (Metro en `localhost:8082`).

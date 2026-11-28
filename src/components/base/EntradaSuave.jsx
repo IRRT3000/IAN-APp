@@ -5,6 +5,7 @@
  * Con «reducir movimiento», <ConfigMovimientoReducido/> fuerza ReduceMotion en Reanimated.
  */
 import React, { useState } from 'react';
+import { Platform } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 
 const DURACION = 220;
@@ -27,6 +28,9 @@ const crearEntrada = (indice) =>
 export default function EntradaSuave({ clave, indice = 0, style, children }) {
   // Se decide y se marca en el primer render: un re-render o un remontaje no la vuelve a animar.
   const [entrada] = useState(() => {
+    // En web (react-native-web 0.21 + Reanimated 4.7) la animación de entrada dejaba los bloques con
+    // `position: absolute` encima unos de otros: se omite y el bloque aparece sin animación.
+    if (Platform.OS === 'web') return undefined;
     if (!clave || clavesVistas.has(clave)) return undefined;
     clavesVistas.add(clave);
     return crearEntrada(indice);

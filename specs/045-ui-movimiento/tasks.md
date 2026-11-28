@@ -14,3 +14,4 @@
 - Revisión de código (Opus): `CODIGO_APROBADO`. Arreglado: `test-utils/setupComponentes` reinicia las claves de `EntradaSuave` antes de cada test (los snapshots ya no dependen del orden).
 - Emulador: las cinco pestañas se ven igual que en la fase anterior (capturas en `specs/037-rediseno-ui/capturas/fase8/`); la entrada de 220 ms no se aprecia en una captura fija. Con «Quitar animaciones» la cubre `ConfigMovimientoReducido` (Spec 024).
 - Queda como propuesta: háptico al cumplir una meta.
+- Prueba de humo en web (después del commit de cierre): la entrada animada dejaba los bloques de Inicio apilados con `position: absolute`. Arreglo: `EntradaSuave` no anima en web (commit de corrección aparte). Las cinco pestañas en web sin errores de consola.
