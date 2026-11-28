@@ -4,6 +4,7 @@
  * NutricionView y llega por props: `metaGuardada` (null = automática) se resuelve con el perfil.
  * Con `incrustada` se pinta sin tarjeta propia, como una sección más del bloque de la meta diaria.
  */
+import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
@@ -25,13 +26,8 @@ const T = TOKENS.typography;
 export { META_AGUA_POR_DEFECTO };
 export const VASO_ML = 250;
 
-/** «250 ml» por debajo de 1 L; desde 1 L, litros con coma y como mucho dos decimales («1,25 L»). */
-export const formatearCantidadAgua = (ml) => {
-  const valor = Math.max(0, Number(ml) || 0);
-  if (valor < 1000) return `${valor} ml`;
-  const litros = (valor / 1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
-  return `${litros} L`;
-};
+// Spec 077: el formateador vive en utils para que el mapa de calor no cargue esta tarjeta.
+export { formatearCantidadAgua };
 
 /** Cadena común de la cifra, el anuncio y la barra: «250 ml de 2 L». */
 export const textoAgua = (ml, meta = META_AGUA_POR_DEFECTO) =>

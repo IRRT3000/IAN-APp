@@ -9,6 +9,7 @@ import { TOKENS } from '../../theme/tokens';
 
 export default function MapaCalorAnual({
   resumenAnual = {},
+  contextoHabitos = null,
   year = new Date().getFullYear(),
   onYearChange,
   fechaHoy,
@@ -111,12 +112,16 @@ export default function MapaCalorAnual({
           ))}
           <Text style={styles.textoExtremoLeyenda}>100%</Text>
         </View>
+        <Text style={styles.textoAreasLeyenda}>
+          Cada día suma 4 áreas: entreno o descanso, comida, agua y estudio.
+        </Text>
       </View>
 
       <DaySummaryModal
         visible={Boolean(fechaSeleccionada)}
         fechaStr={fechaSeleccionada}
         resumen={fechaSeleccionada ? resumenAnual[fechaSeleccionada] : null}
+        contextoHabitos={contextoHabitos}
         fechaHoy={fechaHoy}
         onClose={handleCloseModal}
         onAlternarDescanso={onAlternarDescanso}
@@ -209,6 +214,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     marginHorizontal: 6,
+  },
+  textoAreasLeyenda: {
+    marginTop: TOKENS.spacing.sm,
+    color: TOKENS.colors.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
+    textAlign: 'center',
   },
   cuadroLeyenda: {
     width: 14,

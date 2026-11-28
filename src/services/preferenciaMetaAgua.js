@@ -6,6 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CLAVE_PREFERENCIAS, leerPreferencias } from './sonidos';
 import { META_AGUA_POR_DEFECTO, METAS_AGUA_ML } from '../utils/metaAgua';
+import { avisarCambioHabitos } from '../utils/avisoHabitos';
 
 export { META_AGUA_POR_DEFECTO, METAS_AGUA_ML };
 
@@ -37,5 +38,6 @@ export const guardarMetaAgua = async (ml) => {
   const { metaAguaMl: _anterior, ...resto } = preferencias;
   const siguiente = ml === null ? resto : { ...resto, metaAguaMl: ml };
   await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify(siguiente));
+  avisarCambioHabitos();
   return ml;
 };

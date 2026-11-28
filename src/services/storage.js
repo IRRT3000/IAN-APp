@@ -1,8 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { eliminarFotos } from './fotosStorage';
-import { calcularScoreVaso, obtenerNivelColor } from '../utils/waterGlassEngine';
+import {
+  calcularAreasDia,
+  calcularContextoHabitos,
+  calcularScoreVaso,
+  contextoDeFecha,
+  obtenerNivelColor,
+} from '../utils/waterGlassEngine';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { normalizarNombre } from '../utils/progresoEjercicio';
+import { avisarCambioHabitos } from '../utils/avisoHabitos';
+import { META_AGUA_POR_DEFECTO } from '../utils/metaAgua';
+import { cargarSesionesEstudio } from './estudioStorage';
 
 export const STORAGE_KEY = '@fitness_tracker_entrenamientos_v1';
 export const STORAGE_KEY_COMIDAS = '@fitness_tracker_comidas_v1';
@@ -505,6 +514,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
     };
 
     await AsyncStorage.setItem(STORAGE_KEY_PERFIL, JSON.stringify(nuevoPerfil));
+    avisarCambioHabitos();
     return { ...nuevoPerfil };
   } catch (error) {
     console.error('Error al guardar el perfil completo del usuario:', error);
@@ -531,6 +541,7 @@ export const actualizarObjetivoPerfil = async (nuevoObjetivo) => {
     };
 
     await AsyncStorage.setItem(STORAGE_KEY_PERFIL, JSON.stringify(nuevoPerfil));
+    avisarCambioHabitos();
     return { ...nuevoPerfil };
   } catch (error) {
     console.error('Error al actualizar el objetivo del perfil:', error);
@@ -1185,6 +1196,7 @@ export const guardarMetaNutricion = async (meta = {}) => {
     console.error('Error al guardar la meta nutricional:', error);
     throw new Error('No se pudo guardar la meta. Inténtalo de nuevo.');
   }
+  avisarCambioHabitos();
   return { ...aGuardar };
 };
 
@@ -1545,17 +1557,23 @@ export const alternarDiaDescanso = async (fecha = obtenerFechaLocal()) => {
  * @returns {Promise<Record<string, Object>>} Diccionario indexado por 'YYYY-MM-DD'
  */
 export const obtenerResumenAnualHabitos = async (
-  year = new Date().getFullYear()
+  year = new Date().getFullYear(),
+  opciones = {}
 ) => {
   try {
     const prefijoAnio = `${year}-`;
+    const metaKcal = opciones?.metaKcal ?? null;
+    const metaAgua = opciones?.metaAgua ?? META_AGUA_POR_DEFECTO;
 
-    const [entrenamientos, comidas, cambiosFisicos, diasDescanso] =
+    // Spec 077: el agua y las sesiones pueden llegar ya leídas (App las lee una vez por refresco).
+    const [entrenamientos, comidas, cambiosFisicos, diasDescanso, agua, sesionesEstudio] =
       await Promise.all([
         cargarEntrenamientos(),
         cargarComidas(),
         cargarCambiosFisicos(),
         cargarDiasDescanso(),
+        opciones?.agua ?? cargarAgua(),
+        opciones?.sesionesEstudio ?? cargarSesionesEstudio(),
       ]);
 
     const mapaResumen = {};
@@ -1572,6 +1590,9 @@ export const obtenerResumenAnualHabitos = async (
           isRestDay: false,
           hasPhoto: false,
           fotosCount: 0,
+          aguaMl: 0,
+          minutosEstudio: 0,
+          sesionesEstudioCount: 0,
           score: 0.0,
           nivelColor: 0,
         };
@@ -1624,12 +1645,37 @@ export const obtenerResumenAnualHabitos = async (
       }
     }
 
-    // 5. Calcular score y nivel de color para cada día con actividad/descanso
+    // 5. Agua del día (Spec 077). El corte de RF-2 mira todo el historial, no solo el año.
+    const contextoHabitos = calcularContextoHabitos({ agua, sesionesEstudio, metaKcal, metaAgua });
+    const mapaAgua = agua && typeof agua === 'object' ? agua : {};
+    Object.entries(mapaAgua).forEach(([fecha, ml]) => {
+      if (!(Number(ml) > 0) || !esFechaValida(fecha)) return;
+      if (fecha.startsWith(prefijoAnio)) obtenerOCrearEntrada(fecha).aguaMl = Number(ml);
+    });
+
+    // 6. Estudio del día (Spec 077): cuenta si hay alguna sesión con minutos.
+    const listaSesiones = Array.isArray(sesionesEstudio) ? sesionesEstudio : [];
+    for (let i = 0; i < listaSesiones.length; i += 1) {
+      const s = listaSesiones[i];
+      const minutos = Number(s?.minutos);
+      if (typeof s?.fecha !== 'string' || !esFechaValida(s.fecha) || !(minutos > 0)) continue;
+      if (s.fecha.startsWith(prefijoAnio)) {
+        const entry = obtenerOCrearEntrada(s.fecha);
+        entry.minutosEstudio += minutos;
+        entry.sesionesEstudioCount += 1;
+      }
+    }
+
+    // 7. Áreas, score y nivel de color de cada día con algún registro
     const fechas = Object.keys(mapaResumen);
     for (let i = 0; i < fechas.length; i += 1) {
       const fecha = fechas[i];
       const entry = mapaResumen[fecha];
-      entry.score = calcularScoreVaso(entry);
+      const contexto = contextoDeFecha(contextoHabitos, fecha);
+      entry.areas = calcularAreasDia(entry, contexto);
+      entry.metaAgua = metaAgua;
+      entry.metaKcal = metaKcal;
+      entry.score = calcularScoreVaso(entry, contexto);
       entry.nivelColor = obtenerNivelColor(entry.score);
     }
 
@@ -1790,5 +1836,6 @@ export const sumarAgua = async (fecha, deltaMl) => {
     console.error('Error al guardar el agua en AsyncStorage:', error);
     throw error;
   }
+  avisarCambioHabitos();
   return { ...nuevo };
 };

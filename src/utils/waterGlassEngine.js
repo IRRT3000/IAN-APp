@@ -1,39 +1,94 @@
+import { TOKENS } from '../theme/tokens';
+
 /**
- * Motor Matemático y Proporcional del "Vaso de Agua" (Spec 004).
- * Evalúa el llenado diario (0.0 a 1.0) combinando nutrición (50%) y entrenamiento o descanso (50%).
+ * Motor del llenado diario del mapa de calor (Spec 004, ampliado en la Spec 077).
+ * Cuatro áreas con el mismo peso: entreno o descanso, comida, agua y estudio.
  * Fotos de progreso se tratan como insignia sin penalizar el score.
  */
 
+const numeroPositivo = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
 /**
- * Calcula el llenado del Vaso de Agua para una fecha dada (0.0 a 1.0).
- * 
- * @param {Object} [resumenDia={}]
- * @param {number} [resumenDia.comidasCount=0] - Cantidad de comidas registradas (0 a 3+)
- * @param {boolean} [resumenDia.hasWorkout=false] - Si hubo al menos un ejercicio completado
- * @param {boolean} [resumenDia.isRestDay=false] - Si la fecha fue marcada como día de descanso
- * @returns {number} Score continuo entre 0.0 y 1.0 (redondeado a 2 decimales)
+ * Fracción 0–1 de cada área del día (Spec 077, RF-1). El agua y el estudio valen `null`
+ * cuando todavía no cuentan (RF-2: antes del primer registro), así no apagan los días antiguos.
+ *
+ * @param {Object} [dia]
+ * @param {{ metaKcal?: number|null, metaAgua?: number|null, aguaCuenta?: boolean, estudioCuenta?: boolean }} [contexto]
+ * @returns {{ entreno: number, comida: number, agua: number|null, estudio: number|null }}
  */
-export function calcularScoreVaso(resumenDia = {}) {
+export function calcularAreasDia(dia = {}, contexto = {}) {
+  const d = dia && typeof dia === 'object' ? dia : {};
+  const c = contexto && typeof contexto === 'object' ? contexto : {};
+
+  const entreno = d.hasWorkout || d.isRestDay ? 1 : 0;
+
+  const porComidas = Math.min(numeroPositivo(d.comidasCount) / 3, 1);
+  const metaKcal = numeroPositivo(c.metaKcal);
+  const kcal = numeroPositivo(d.calorias);
+  let porKcal = 0;
+  if (metaKcal > 0) porKcal = kcal >= 0.9 * metaKcal ? 1 : kcal / metaKcal;
+  const comida = Math.max(porComidas, porKcal);
+
+  const metaAgua = numeroPositivo(c.metaAgua);
+  const agua = c.aguaCuenta && metaAgua > 0 ? Math.min(numeroPositivo(d.aguaMl) / metaAgua, 1) : null;
+
+  const estudio = c.estudioCuenta ? (numeroPositivo(d.minutosEstudio) > 0 ? 1 : 0) : null;
+
+  return { entreno, comida, agua, estudio };
+}
+
+const fechaValida = (f) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f);
+
+/**
+ * Corte de RF-2 y metas con las que se mide cada día (Spec 077). Lo usan el resumen anual
+ * y el resumen de un día vacío, para que ambos digan lo mismo.
+ *
+ * @param {{ agua?: Record<string, number>, sesionesEstudio?: Array, metaKcal?: number|null, metaAgua?: number|null }} datos
+ * @returns {{ primeraFechaAgua: string|null, primeraFechaEstudio: string|null, metaKcal: number|null, metaAgua: number|null }}
+ */
+export function calcularContextoHabitos({ agua = {}, sesionesEstudio = [], metaKcal = null, metaAgua = null } = {}) {
+  let primeraFechaAgua = null;
+  Object.entries(agua && typeof agua === 'object' ? agua : {}).forEach(([fecha, ml]) => {
+    if (!(Number(ml) > 0) || !fechaValida(fecha)) return;
+    if (primeraFechaAgua === null || fecha < primeraFechaAgua) primeraFechaAgua = fecha;
+  });
+  let primeraFechaEstudio = null;
+  (Array.isArray(sesionesEstudio) ? sesionesEstudio : []).forEach((s) => {
+    if (!fechaValida(s?.fecha) || !(Number(s?.minutos) > 0)) return;
+    if (primeraFechaEstudio === null || s.fecha < primeraFechaEstudio) primeraFechaEstudio = s.fecha;
+  });
+  return { primeraFechaAgua, primeraFechaEstudio, metaKcal, metaAgua };
+}
+
+/** Contexto de `calcularAreasDia` para una fecha concreta. */
+export function contextoDeFecha(contextoHabitos, fecha) {
+  const c = contextoHabitos || {};
+  return {
+    metaKcal: c.metaKcal ?? null,
+    metaAgua: c.metaAgua ?? null,
+    aguaCuenta: Boolean(c.primeraFechaAgua) && fecha >= c.primeraFechaAgua,
+    estudioCuenta: Boolean(c.primeraFechaEstudio) && fecha >= c.primeraFechaEstudio,
+  };
+}
+
+/**
+ * Llenado del día (0.0 a 1.0): la media de las áreas que cuentan (Spec 077).
+ * Sin contexto solo cuentan entreno y comida, al 50 % cada uno, como antes (Spec 004).
+ *
+ * @param {Object} [resumenDia={}]
+ * @param {Object} [contexto={}] - ver `calcularAreasDia`
+ * @returns {number} Score entre 0.0 y 1.0 (redondeado a 2 decimales)
+ */
+export function calcularScoreVaso(resumenDia = {}, contexto = {}) {
   if (!resumenDia || typeof resumenDia !== 'object') {
     return 0.0;
   }
-
-  const { comidasCount = 0, hasWorkout = false, isRestDay = false } = resumenDia;
-
-  let score = 0;
-
-  // 1. Nutrición: hasta 0.50 (proporcional: ~0.1667 por comida hasta 3)
-  const countNumerico = Math.max(0, Number(comidasCount) || 0);
-  const proporcionComidas = Math.min(countNumerico / 3, 1.0);
-  score += proporcionComidas * 0.50;
-
-  // 2. Gimnasio o Descanso Muscular: 0.50 sin penalización
-  if (Boolean(hasWorkout) || Boolean(isRestDay)) {
-    score += 0.50;
-  }
-
-  const scoreFinal = Math.min(Number(score.toFixed(2)), 1.0);
-  return Math.max(0.0, scoreFinal);
+  const valores = Object.values(calcularAreasDia(resumenDia, contexto)).filter((v) => v !== null);
+  const media = valores.reduce((a, b) => a + b, 0) / valores.length;
+  return Math.max(0, Math.min(Number(media.toFixed(2)), 1));
 }
 
 /**
@@ -56,44 +111,18 @@ export function obtenerNivelColor(score) {
   return 4;
 }
 
+const nivelDeTokens = (n, etiqueta, descripcion) => {
+  const t = TOKENS.colors.heatmap[`level${n}`];
+  return { fondo: t.bg, borde: t.border, texto: t.text, etiqueta, descripcion };
+};
+
 /**
- * Paleta de colores para los 5 niveles del Vaso de Agua.
- * Spec 006: Escala Monocromo Matte Luxury con inversión tipográfica automática en niveles 3 y 4.
+ * Paleta de los 5 niveles (Spec 077, RF-4): sale de los tonos cálidos v3 «Grafito y salvia».
  */
 export const PALETA_NIVELES_VASO = {
-  0: {
-    fondo: '#141414',
-    borde: '#222222',
-    texto: '#898989',
-    etiqueta: '0% Vacío',
-    descripcion: 'Sin actividad',
-  },
-  1: {
-    fondo: '#2C2C2C',
-    borde: '#3D3D3D',
-    texto: '#D4D4D4',
-    etiqueta: '17% - 33%',
-    descripcion: 'Progreso inicial',
-  },
-  2: {
-    fondo: '#525252',
-    borde: '#666666',
-    texto: '#FFFFFF',
-    etiqueta: '50% - 66%',
-    descripcion: 'Medio vaso',
-  },
-  3: {
-    fondo: '#9E9E9E',
-    borde: '#B8B8B8',
-    texto: '#0A0A0A',
-    etiqueta: '67% - 83%',
-    descripcion: 'Casi lleno',
-  },
-  4: {
-    fondo: '#FFFFFF',
-    borde: '#FFFFFF',
-    texto: '#0A0A0A',
-    etiqueta: '100% Vaso Lleno',
-    descripcion: 'Meta diaria cumplida',
-  },
+  0: nivelDeTokens(0, '0 de 4 áreas', 'Sin actividad'),
+  1: nivelDeTokens(1, '1 de 4 áreas', 'Progreso inicial'),
+  2: nivelDeTokens(2, '2 de 4 áreas', 'Medio día'),
+  3: nivelDeTokens(3, '3 de 4 áreas', 'Casi completo'),
+  4: nivelDeTokens(4, '4 de 4 áreas', 'Día completo'),
 };

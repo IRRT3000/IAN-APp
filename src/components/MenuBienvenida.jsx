@@ -34,6 +34,7 @@ export default function MenuBienvenida({
   proteinasHoy = 0,
   minutosEstudioHoy = 0,
   resumenAnual = {},
+  contextoHabitos = null,
   perfilUsuario = null,
   entrenamientos,
   recargaDescansos,
@@ -197,6 +198,7 @@ export default function MenuBienvenida({
           visible={Boolean(fechaSeleccionada)}
           fechaStr={fechaSeleccionada}
           resumen={resumenAnual[fechaSeleccionada] || null}
+          contextoHabitos={contextoHabitos}
           fechaHoy={fechaHoy}
           onClose={() => setFechaSeleccionada(null)}
           onAlternarDescanso={onAlternarDescanso}

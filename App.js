@@ -25,6 +25,7 @@ import {
   cargarCambiosFisicos,
   cargarComidas,
   cargarEntrenamientos,
+  cargarAgua,
   cargarPerfilUsuario,
   obtenerDiasConActividad,
   obtenerFechaLocal,
@@ -34,6 +35,9 @@ import {
   cargarMaterias,
   cargarSesionesEstudio,
 } from './src/services/estudioStorage';
+import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
+import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
+import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
 import { TOKENS } from './src/theme/tokens';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 
@@ -128,24 +132,50 @@ function AppPrincipal() {
   const [anioHeatmap, setAnioHeatmap] = useState(anioActual);
   const [resumenAnioActual, setResumenAnioActual] = useState({});
   const [resumenAnual, setResumenAnual] = useState({});
+  // Spec 077: corte de RF-2 y metas, para que el resumen de un día vacío diga lo mismo que el mapa.
+  const [contextoHabitos, setContextoHabitos] = useState(null);
+
+  // Spec 077: el año del heatmap se lee desde un ref para que el aviso de hábitos no use uno viejo,
+  // y un contador descarta los refrescos que terminan después de uno más nuevo.
+  const anioHeatmapRef = useRef(anioHeatmap);
+  const peticionHabitosRef = useRef(0);
+  useEffect(() => {
+    anioHeatmapRef.current = anioHeatmap;
+  }, [anioHeatmap]);
 
   // Recálculo reactivo y concurrente de los resúmenes de hábitos
   const refrescarHabitosConcurrentes = useCallback(
-    async (nuevoAnioHeatmap = anioHeatmap) => {
-      const esMismoAnio = nuevoAnioHeatmap === anioActual;
+    async (nuevoAnioHeatmap) => {
+      const anio = nuevoAnioHeatmap ?? anioHeatmapRef.current;
+      const esMismoAnio = anio === anioActual;
+      peticionHabitosRef.current += 1;
+      const peticion = peticionHabitosRef.current;
+
+      // Metas, agua y estudio se leen una vez y se comparten entre los dos años (Spec 077).
+      const [metas, agua, sesiones] = await Promise.all([
+        cargarMetasMapaCalor(),
+        cargarAgua(),
+        cargarSesionesEstudio(),
+      ]);
+      const opciones = { ...metas, agua, sesionesEstudio: sesiones };
 
       const [delAnioActual, delAnioSeleccionado] = await Promise.all([
-        obtenerResumenAnualHabitos(anioActual),
+        obtenerResumenAnualHabitos(anioActual, opciones),
         esMismoAnio
           ? Promise.resolve(null)
-          : obtenerResumenAnualHabitos(nuevoAnioHeatmap),
+          : obtenerResumenAnualHabitos(anio, opciones),
       ]);
 
+      if (peticion !== peticionHabitosRef.current) return;
       setResumenAnioActual(delAnioActual);
       setResumenAnual(esMismoAnio ? delAnioActual : delAnioSeleccionado);
+      setContextoHabitos(calcularContextoHabitos(opciones));
     },
-    [anioHeatmap, anioActual]
+    [anioActual]
   );
+
+  // Spec 077 (RF-7): agua, metas y perfil avisan al guardar; el mapa se recalcula al momento.
+  useRefrescoHabitos(refrescarHabitosConcurrentes);
 
   const sincronizarDatos = useCallback(async () => {
     // Spec 054: el finally marca la carga como terminada aunque falle la lectura,
@@ -236,6 +266,7 @@ function AppPrincipal() {
   const manejarCambiarAnioHeatmap = useCallback(
     async (nuevoAnio) => {
       setAnioHeatmap(nuevoAnio);
+      anioHeatmapRef.current = nuevoAnio;
       await refrescarHabitosConcurrentes(nuevoAnio);
     },
     [refrescarHabitosConcurrentes]
@@ -341,6 +372,17 @@ function AppPrincipal() {
     [refrescarHabitosConcurrentes]
   );
 
+  // Spec 077: guardar, editar o borrar una sesión de estudio también recalcula el mapa.
+  const manejarSesionesEstudioActualizadas = useCallback(
+    (siguiente) => {
+      setSesionesEstudio(siguiente);
+      refrescarHabitosConcurrentes().catch((error) =>
+        console.error('Error al refrescar el mapa de calor:', error)
+      );
+    },
+    [refrescarHabitosConcurrentes]
+  );
+
   const renderizarVistaActiva = () => {
     if (vistaActiva === 'estudio') {
       return (
@@ -348,7 +390,7 @@ function AppPrincipal() {
           sesionesExternas={sesionesEstudio}
           materiasExternas={materiasEstudio}
           datosCargados={datosEstudioCargados}
-          onSesionesActualizadas={setSesionesEstudio}
+          onSesionesActualizadas={manejarSesionesEstudioActualizadas}
           onMateriasActualizadas={setMateriasEstudio}
         />
       );
@@ -358,6 +400,7 @@ function AppPrincipal() {
       return (
         <HeatmapView
           resumenAnual={resumenAnual}
+          contextoHabitos={contextoHabitos}
           anioSeleccionado={anioHeatmap}
           onCambiarAnio={manejarCambiarAnioHeatmap}
           fechaHoy={fechaHoy}
@@ -423,6 +466,7 @@ function AppPrincipal() {
         onIrAEstudio={() => setVistaActiva('estudio')}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}
         resumenAnual={resumenAnioActual}
+        contextoHabitos={contextoHabitos}
         perfilUsuario={perfilUsuario}
         entrenamientos={entrenamientos}
         recargaDescansos={versionDescansos}

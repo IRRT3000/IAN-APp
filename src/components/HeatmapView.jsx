@@ -6,6 +6,7 @@ import { TOKENS } from '../theme/tokens';
 
 export default function HeatmapView({
   resumenAnual = {},
+  contextoHabitos = null,
   anioSeleccionado = new Date().getFullYear(),
   onCambiarAnio,
   fechaHoy,
@@ -22,7 +23,13 @@ export default function HeatmapView({
 
     for (let i = 0; i < entries.length; i += 1) {
       const e = entries[i];
-      if (e?.hasWorkout || (e?.comidasCount && e.comidasCount > 0) || e?.isRestDay) {
+      if (
+        e?.hasWorkout ||
+        (e?.comidasCount && e.comidasCount > 0) ||
+        e?.isRestDay ||
+        e?.aguaMl > 0 ||
+        e?.minutosEstudio > 0
+      ) {
         diasActivos += 1;
       }
       if (e?.score >= 1.0) {
@@ -45,7 +52,7 @@ export default function HeatmapView({
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Tu año"
-        subtitulo="Entrenos, comidas y descansos de cada día"
+        subtitulo="Entreno, comida, agua y estudio de cada día"
         volver={typeof onVolver === 'function' ? { etiqueta: 'Volver a Inicio', onPress: onVolver } : undefined}
       />
 
@@ -61,6 +68,7 @@ export default function HeatmapView({
 
       <MapaCalorAnual
         resumenAnual={resumenAnual}
+        contextoHabitos={contextoHabitos}
         year={anioSeleccionado}
         onYearChange={onCambiarAnio}
         fechaHoy={fechaHoy}
