@@ -3,6 +3,8 @@
  * Lógica pura: sin AsyncStorage ni objetos Date (las fechas son cadenas locales YYYY-MM-DD).
  */
 
+import { esFechaValida } from './dateUtilsLocal';
+
 export const REPS_MAX_1RM = 12;
 
 const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
@@ -128,6 +130,31 @@ export function registroEsRecord(entrenamientos, registro, indice = null) {
   const mejorPeso = Math.max(...anteriores.map((d) => d.pesoMaximo));
   const mejor1RM = Math.max(...anteriores.map((d) => d.mejor1RM));
   return propio.pesoMaximo > mejorPeso || propio.mejor1RM > mejor1RM;
+}
+
+export const MAX_SERIES_REPETIR = 20;
+
+/**
+ * Series de la última fecha en que se hizo el ejercicio (Spec 036, RF-1).
+ * Junta los registros de ese día por `creadoEn` ascendente y quita las series vacías (peso y reps en 0).
+ * Devuelve `{ fecha, series }` o null.
+ */
+export function ultimaSesionEjercicio(entrenamientos, nombre) {
+  const clave = normalizarNombre(nombre);
+  if (!clave || !Array.isArray(entrenamientos)) return null;
+  const delEjercicio = entrenamientos.filter(
+    (r) => esFechaValida(r?.fecha) && normalizarNombre(r?.ejercicio) === clave
+  );
+  if (delEjercicio.length === 0) return null;
+  const fecha = delEjercicio.reduce((max, r) => (r.fecha > max ? r.fecha : max), delEjercicio[0].fecha);
+  const series = delEjercicio
+    .filter((r) => r.fecha === fecha)
+    .map((r, idx) => ({ r, idx, t: Number(r.creadoEn) || 0 }))
+    .sort((a, b) => a.t - b.t || a.idx - b.idx)
+    .flatMap(({ r }) => seriesDeRegistro(r))
+    .filter((s) => s.peso > 0 || s.repeticiones > 0)
+    .slice(0, MAX_SERIES_REPETIR);
+  return series.length > 0 ? { fecha, series } : null;
 }
 
 /** «116,5», «100» o «12 345»: coma decimal, sin ceros sobrantes y espacio de miles desde 10 000. */
