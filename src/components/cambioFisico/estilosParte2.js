@@ -252,25 +252,6 @@ export const estilosParte2 = {
     flex: 1,
   },
 
-  estadoVacio: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-    paddingHorizontal: 24,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    marginTop: 8,
-  },
-
-  textoVacio: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-  },
-
   fondoModal: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.85)',

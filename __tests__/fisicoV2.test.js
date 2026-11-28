@@ -1,0 +1,65 @@
+/**
+ * Físico v2 (Spec 042, CA-1).
+ */
+import '../test-utils/setupComponentes';
+import React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import CambioFisicoView from '../src/components/CambioFisicoView';
+import { obtenerFechaLocal } from '../src/services/storage';
+
+const PERFIL = {
+  nombre: 'Prueba',
+  sexo: 'Hombre',
+  fechaNacimiento: '1996-05-10',
+  alturaCm: 178,
+  pesoKgBase: 80,
+  fechaInicioEntreno: '2024-02-01',
+  objetivo: 'Recomposición',
+  onboardingCompletado: true,
+};
+
+const montar = async (props = {}) => {
+  await render(
+    <CambioFisicoView
+      cambiosExternos={[]}
+      entrenamientosHoy={[]}
+      comidasHoy={[]}
+      perfilExterno={PERFIL}
+      perfilUsuario={PERFIL}
+      {...props}
+    />
+  );
+  await act(async () => {});
+};
+
+describe('CA-1: Físico v2', () => {
+  it('encabezado con acción de perfil, «Tu perfil», objetivo, nuevo chequeo y sección', async () => {
+    const onPerfil = jest.fn();
+    await montar({ onAbrirEdicionPerfil: onPerfil });
+    expect(screen.getByRole('header', { name: 'Físico' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Editar perfil biométrico' }));
+    expect(onPerfil).toHaveBeenCalled();
+    expect(screen.getByText('Tu perfil')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Objetivo Recomposición' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Objetivo Volumen' })).not.toBeChecked();
+    expect(screen.getByText('Nuevo chequeo')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tomar foto con la cámara' })).toBeTruthy();
+    expect(screen.getByText('Hoy · 0 chequeos')).toBeTruthy();
+    expect(screen.getByText('Sin chequeos hoy.')).toBeTruthy();
+    ['Cambio Físico Editorial', 'PASAPORTE BIOMÉTRICO', 'Editar Perfil'].forEach((t) => expect(screen.queryByText(t)).toBeNull());
+    expect(screen.queryByText(/registro\(s\)/)).toBeNull();
+    expect(screen.queryByText(new RegExp(obtenerFechaLocal()))).toBeNull();
+  });
+
+  it('día pasado: banner con «Volver a hoy» y sin captura', async () => {
+    await montar();
+    expect(screen.queryByRole('button', { name: 'Editar perfil biométrico' })).toBeNull();
+    const dias = screen.getAllByRole('radio').filter((r) => !/^Objetivo /.test(r.props.accessibilityLabel || ''));
+    await fireEvent.press(dias[5]);
+    expect(screen.getByText(/^Viendo el /)).toBeTruthy();
+    expect(screen.queryByText('Nuevo chequeo')).toBeNull();
+    expect(screen.getByText('Sin chequeos este día.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
+    expect(screen.getByText('Nuevo chequeo')).toBeTruthy();
+  });
+});
