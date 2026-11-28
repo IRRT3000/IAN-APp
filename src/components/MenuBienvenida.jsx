@@ -20,6 +20,8 @@ import {
   formatearFechaLegible,
 } from '../utils/dateUtilsLocal';
 import { TOKENS } from '../theme/tokens';
+import TarjetaMotivacion from './TarjetaMotivacion';
+import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 
 /**
  * Pantalla principal de Inicio / Bienvenida (Spec 006: Rediseño Monocromo Matte Luxury).
@@ -35,6 +37,8 @@ export default function MenuBienvenida({
   ultimoEjercicioHoy = null,
   resumenAnual = {},
   perfilUsuario = null,
+  entrenamientos,
+  recargaDescansos,
   onAlternarDescanso,
   onIrAFitnessTracker,
   onIrANutricion,
@@ -44,6 +48,8 @@ export default function MenuBienvenida({
   onAbrirEdicionPerfil,
 }) {
   const metaCumplidaHoy = totalEjerciciosHoy > 0;
+  // Spec 034: racha de entrenos y semana frente a la meta.
+  const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga: recargaDescansos });
   const mesActualIndex = new Date().getMonth();
   const anioActual = new Date().getFullYear();
 
@@ -191,6 +197,9 @@ export default function MenuBienvenida({
           <Text style={styles.etiquetaKpi}>Kcal Hoy</Text>
         </View>
       </View>
+
+      {/* Spec 034: racha y meta semanal */}
+      <TarjetaMotivacion {...motivacion} />
 
       {/* 3. Acciones Rápidas y Último Ejercicio */}
       <View style={styles.tarjetaAccesoRapido}>

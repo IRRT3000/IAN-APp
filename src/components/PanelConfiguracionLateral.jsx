@@ -43,6 +43,7 @@ import {
   calcularTiempoEntrenando,
 } from '../services/storage';
 import { validarApiKeyGemini } from '../services/gemini';
+import { recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
   vibrarConfirmacionBorrado,
@@ -553,6 +554,8 @@ export default function PanelConfiguracionLateral({
                     onDatosRestaurados={onDatosRestaurados}
                     onRestauradoInterno={async () => {
                       await cargarPreferenciaSonidos();
+                      // Spec 034: la meta semanal restaurada llega a Inicio y Entrenos.
+                      await recargarMetaSemanal();
                       setSonidosActivosUI(null);
                     }}
                   />

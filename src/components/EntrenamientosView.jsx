@@ -18,6 +18,7 @@ import LiveModeModal from './LiveModeModal';
 import CalculadoraPesoModal from './CalculadoraPesoModal';
 import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
+import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
   actualizarEntrenamiento,
@@ -329,6 +330,7 @@ export default function EntrenamientosView({
   diasConActividad = [],
   onEntrenamientosActualizados,
   onLiveModeChange,
+  recargaDescansos,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
@@ -345,6 +347,12 @@ export default function EntrenamientosView({
 
   const hoyDinamico = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === hoyDinamico;
+  // Spec 034: la misma racha y meta que en Inicio (la meta se sincroniza por suscripción).
+  const motivacion = useMotivacionEntrenos({
+    entrenamientos,
+    fechaHoy: hoyDinamico,
+    recarga: recargaDescansos ?? diasConActividad,
+  });
 
   const abrirCatalogoConModo = (enfocar) => {
     setAbrirConBusqueda(enfocar);
@@ -615,6 +623,24 @@ export default function EntrenamientosView({
           <Text style={styles.contadorLista}>
             {entrenamientosFecha.length} ejercicio(s)
           </Text>
+          {esHoy && motivacion.cargado && motivacion.semana ? (
+            <View
+              style={styles.filaMotivacion}
+              accessible
+              accessibilityLabel={`Esta semana ${motivacion.semana.diasEntrenados} de ${
+                motivacion.semana.meta === 1 ? '1 día' : `${motivacion.semana.meta} días`
+              }. Racha de ${
+                motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
+              }`}
+            >
+              <Feather name="zap" size={12} color={TOKENS.colors.textSecondary} style={{ marginRight: 4 }} />
+              <Text style={styles.textoMotivacion}>
+                {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta} · Racha ${
+                  motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
+                }`}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         <TouchableOpacity
@@ -889,6 +915,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
+  filaMotivacion: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  textoMotivacion: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: TOKENS.colors.textSecondary },
   filaAccionesTarjeta: {
     flexDirection: 'row',
     flexWrap: 'wrap',
