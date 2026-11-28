@@ -47,3 +47,6 @@
 - Un `const` usado antes de declararse en una rama temprana de un render pasa los tests (Jest y Android lo compilan a `var`) pero en web lanza `ReferenceError` (Spec 047). Declarar las variables antes de cualquier `return` anticipado.
 - En web, las animaciones `entering` de Reanimated 4.7 dentro de otra vista con `entering` dejaban los bloques en `position: absolute`, apilados: `EntradaSuave` no anima en web. Probar cada cambio de movimiento también en el navegador (Metro en `localhost:8082`).
 - Un contenedor con `alignItems: 'center'` encoge el `Pressable` de `BotonInteractivo` al ancho del icono y anula su `width: '100%'` (botones +/– del onboarding de ~20 dp, Spec 054): usar `alignItems: 'stretch'` en la columna. En el emulador, `keyevent 4` (atrás) abre el diálogo de descartar de Live Mode o sale de la app: cerrar el teclado tocando un texto, no con atrás.
+### INC-019: Campos opcionales en `null` que se leen como 0 (Spec 069)
+- **Causa Raíz:** `Number(null)` es `0` y pasa `Number.isInteger`: un perfil antiguo con `diasEntrenoSemana: null` se calculaba con 0 días y bajaba la meta un 16 %. Los tests no lo vieron porque sus perfiles no traían la clave (`undefined` → `NaN`).
+- **Solución:** comprobar `null`/`''` antes de convertir y probar siempre con el objeto tal como lo devuelve `cargarPerfilUsuario`.
