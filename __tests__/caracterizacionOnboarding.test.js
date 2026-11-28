@@ -17,6 +17,10 @@ const avanzarTiempo = async () => {
   });
 };
 
+// Spec 048: ninguna escena del recorrido muestra jerga de la versión anterior.
+const JERGA = /BIOMÉTRIC|biométric|CALIBRA|Calibra|calibra|PASAPORTE|Antropometr|Coeficiente basal|EN VIVO|Dirección Estratégica|arquitectura física|PARÁMETROS|metabólica basal|Gemini IA|CONTEXT SYNC/;
+const sinJerga = (arbol) => expect(JSON.stringify(arbol)).not.toMatch(JERGA);
+
 const presionarTexto = async (texto) => {
   await fireEvent.press(screen.getByText(texto));
   await avanzarTiempo();
@@ -44,24 +48,30 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     );
     await avanzarTiempo();
     expect(toJSON()).toMatchSnapshot('escena 0 - bienvenida');
+    sinJerga(toJSON());
 
-    await presionarTexto('Configurar mi Perfil');
+    await presionarTexto('Empezar');
     expect(toJSON()).toMatchSnapshot('escena 1 - identidad');
+    sinJerga(toJSON());
 
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 2 - antropometria');
+    sinJerga(toJSON());
 
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 3 - antiguedad');
+    sinJerga(toJSON());
 
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 4 - objetivo');
+    sinJerga(toJSON());
 
-    await presionarTexto('Guardar y Calibrar IA');
+    await presionarTexto('Guardar perfil');
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(guardado.mock.calls[0][0]).toMatchSnapshot('perfil enviado a guardarPerfilCompletoUsuario');
     expect(onPerfilActualizado).toHaveBeenCalledTimes(1);
     expect(toJSON()).toMatchSnapshot('escena 5 - celebracion');
+    sinJerga(toJSON());
 
     unmount();
   });

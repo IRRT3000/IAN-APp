@@ -32,16 +32,15 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
   
           <Animated.View style={[styles.badgeWrapCenter, heroBadgeAnimStyle]}>
             <View style={styles.whitePillBadge}>
-              <Text style={styles.whitePillBadgeText}>CALIBRACIÓN BIOMÉTRICA IA</Text>
+              <Text style={styles.whitePillBadgeText}>BIENVENIDA</Text>
             </View>
           </Animated.View>
   
           <Animated.View style={[styles.heroTitleBlock, heroTitleAnimStyle]}>
-            <Text style={styles.heroMainTitle}>Precisión Biométrica Personalizada</Text>
+            <Text style={styles.heroMainTitle}>Configura tu perfil</Text>
             <Text style={styles.heroMainSubtitle}>
-              Configura tu arquitectura física base en 4 pasos. Estos parámetros alimentan
-              en tiempo real tus entrenamientos, cálculos metabólicos y los modelos de
-              Gemini IA.
+              Cuatro pasos rápidos. Con estos datos la app calcula tu meta de calorías, tu progreso y
+              tus análisis.
             </Text>
           </Animated.View>
   
@@ -78,11 +77,11 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           ]}
         >
           <BotonInteractivo
-            accessibilityLabel="Configurar mi Perfil"
+            accessibilityLabel="Empezar"
             onPress={handleAvanzarPaso}
             style={styles.primaryCtaButton}
           >
-            <Text style={styles.primaryCtaText}>Configurar mi Perfil</Text>
+            <Text style={styles.primaryCtaText}>Empezar</Text>
             <Feather name="arrow-right" size={18} color={TOKENS.colors.textInverse} />
           </BotonInteractivo>
         </Animated.View>

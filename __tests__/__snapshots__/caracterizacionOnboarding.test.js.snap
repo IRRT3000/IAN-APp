@@ -173,7 +173,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                CALIBRACIÓN BIOMÉTRICA IA
+                BIENVENIDA
               </Text>
             </View>
           </View>
@@ -208,7 +208,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Precisión Biométrica Personalizada
+              Configura tu perfil
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -222,7 +222,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Configura tu arquitectura física base en 4 pasos. Estos parámetros alimentan en tiempo real tus entrenamientos, cálculos metabólicos y los modelos de Gemini IA.
+              Cuatro pasos rápidos. Con estos datos la app calcula tu meta de calorías, tu progreso y tus análisis.
             </Text>
           </View>
           <View
@@ -322,7 +322,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Línea base antropométrica y antigüedad real para calibrar tu volumen y progresión.
+                  Registra series y sigue tus récords y tu progreso.
                 </Text>
               </View>
             </View>
@@ -416,7 +416,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Ajuste metabólico por edad exacta, sexo biológico, peso base y objetivo activo.
+                  Meta de calorías y macros según tu perfil y tu objetivo.
                 </Text>
               </View>
             </View>
@@ -510,7 +510,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Evaluación contextualizada según tu estatura, etapa física y tiempo entrenando.
+                  Peso, fotos y evolución de tu cuerpo.
                 </Text>
               </View>
             </View>
@@ -543,7 +543,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
         }
       >
         <View
-          accessibilityLabel="Configurar mi Perfil"
+          accessibilityLabel="Empezar"
           accessibilityRole="button"
           accessibilityState={
             {
@@ -608,7 +608,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Configurar mi Perfil
+              Empezar
             </Text>
             <Text
               allowFontScaling={false}
@@ -793,7 +793,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              CALIBRACIÓN INICIAL
+              PRIMEROS PASOS
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -970,7 +970,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  PASO 01 · IDENTIDAD Y BIOLOGÍA
+                  SOBRE TI
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -996,7 +996,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Tu identidad, sexo biológico y edad exacta determinan tu tasa metabólica basal.
+                  Con tu sexo y tu fecha de nacimiento se calcula cuántas calorías gastas.
                 </Text>
                 <View
                   style={
@@ -1328,7 +1328,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             ]
                           }
                         >
-                          Coeficiente basal masculino
+                          Para estimar tus calorías
                         </Text>
                       </View>
                     </View>
@@ -1477,7 +1477,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             ]
                           }
                         >
-                          Coeficiente basal femenino
+                          Para estimar tus calorías
                         </Text>
                       </View>
                     </View>
@@ -1547,7 +1547,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      BIOLOGÍA CALIBRADA · PARÁMETROS METABÓLICOS ACTIVOS
+                      PARA TU META DE CALORÍAS
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -1559,7 +1559,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      Ajuste hormonal y de masa magra de referencia para estimación calórica masculina.
+                      Se usa solo para estimar tu gasto de calorías.
                     </Text>
                   </View>
                 </View>
@@ -2321,7 +2321,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      EDAD BIOLÓGICA EN VIVO
+                      TU EDAD
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -2638,7 +2638,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              CALIBRACIÓN INICIAL
+              PRIMEROS PASOS
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -2815,7 +2815,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  PASO 02 · ANTROPOMETRÍA BASE
+                  ESTATURA Y PESO
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -2828,7 +2828,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Estatura y Peso de Partida
+                  Tu estatura y peso
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -4085,7 +4085,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      RANGO ATLÉTICO BASE · ÓPTIMO
+                      NORMAL
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -4098,7 +4098,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      CALIBRACIÓN IA
+                      IMC
                     </Text>
                   </View>
                 </View>
@@ -4378,7 +4378,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              CALIBRACIÓN INICIAL
+              PRIMEROS PASOS
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -4555,7 +4555,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  PASO 03 · TIEMPO ENTRENANDO
+                  EXPERIENCIA
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -4568,7 +4568,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Experiencia bajo la barra
+                  ¿Desde cuándo entrenas?
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -5456,7 +5456,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      TIEMPO ENTRENANDO EN VIVO
+                      TIEMPO ENTRENANDO
                     </Text>
                     <View
                       style={
@@ -5547,7 +5547,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    INTERMEDIO · HIPERTROFIA ACTIVA
+                    INTERMEDIO
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
@@ -5559,7 +5559,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    Gemini IA ajustará el volumen efectivo semanal y mayor precisión de macronutrientes.
+                    Ya tienes base: el volumen semanal y la proteína marcan la diferencia.
                   </Text>
                 </View>
               </View>
@@ -5838,7 +5838,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              CALIBRACIÓN INICIAL
+              PRIMEROS PASOS
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -6015,7 +6015,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  PASO 04 · OBJETIVO FÍSICO PRINCIPAL
+                  OBJETIVO
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -6028,7 +6028,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Dirección Estratégica
+                  ¿Cuál es tu objetivo?
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -6041,7 +6041,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Selecciona tu meta actual. Puedes recalibrarla desde Estadísticas cuando cambies de etapa física.
+                  Elige tu meta actual. Puedes cambiarla cuando quieras desde Físico o desde Configuración.
                 </Text>
               </View>
               <View
@@ -6569,7 +6569,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              EQUILIBRIO METABÓLICO
+                              MANTENER EL PESO
                             </Text>
                             <Text
                               maxFontSizeMultiplier={1.4}
@@ -6914,7 +6914,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      CALIBRACIÓN GEMINI IA ACTIVA · MANTENIMIENTO
+                      OBJETIVO · MANTENIMIENTO
                     </Text>
                   </View>
                   <Text
@@ -6927,7 +6927,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    Gemini IA calibrará un balance normocalórico de alto rendimiento y seguimiento de estabilidad antropométrica.
+                    Meta de calorías para mantener tu peso; los análisis siguen tu estabilidad.
                   </Text>
                 </View>
               </View>
@@ -6953,7 +6953,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
         }
       >
         <View
-          accessibilityLabel="Guardar y Calibrar IA"
+          accessibilityLabel="Guardar perfil"
           accessibilityRole="button"
           accessibilityState={
             {
@@ -7021,7 +7021,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Guardar y Calibrar IA
+              Guardar perfil
             </Text>
             <Text
               allowFontScaling={false}
@@ -7210,7 +7210,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                PASAPORTE BIOMÉTRICO OFICIAL
+                TU PERFIL
               </Text>
             </View>
             <Text
@@ -7225,7 +7225,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PERFIL BIOMÉTRICO CALIBRADO
+              PERFIL LISTO
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -7239,7 +7239,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Tus parámetros dinámicos han quedado vinculados a las estadísticas de fuerza, registro corporal y contexto de Gemini IA.
+              Ya puedes registrar entrenos, comidas y tu peso. Tu meta de calorías está calculada.
             </Text>
           </View>
           <View
@@ -7284,7 +7284,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  IXN · PASAPORTE DE ATLETA
+                  IXN · PERFIL
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -7687,7 +7687,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  OBJETIVO IA
+                  OBJETIVO
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -7751,7 +7751,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                GEMINI IA CONTEXT SYNC · PARÁMETROS LISTOS
+                PERFIL GUARDADO EN ESTE TELÉFONO
               </Text>
             </View>
           </View>
@@ -7977,7 +7977,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                 }
               }
             >
-              EDICIÓN BIOMÉTRICA
+              EDITAR PERFIL
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -8154,7 +8154,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                     }
                   }
                 >
-                  PASO 01 · IDENTIDAD Y BIOLOGÍA
+                  SOBRE TI
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -8180,7 +8180,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                     }
                   }
                 >
-                  Tu identidad, sexo biológico y edad exacta determinan tu tasa metabólica basal.
+                  Con tu sexo y tu fecha de nacimiento se calcula cuántas calorías gastas.
                 </Text>
                 <View
                   style={
@@ -8541,7 +8541,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                             ]
                           }
                         >
-                          Coeficiente basal masculino
+                          Para estimar tus calorías
                         </Text>
                       </View>
                     </View>
@@ -8722,7 +8722,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                             ]
                           }
                         >
-                          Coeficiente basal femenino
+                          Para estimar tus calorías
                         </Text>
                       </View>
                     </View>
@@ -8792,7 +8792,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                         }
                       }
                     >
-                      BIOLOGÍA CALIBRADA · PARÁMETROS METABÓLICOS ACTIVOS
+                      PARA TU META DE CALORÍAS
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -8804,7 +8804,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                         }
                       }
                     >
-                      Ajuste metabólico y de distribución corporal de referencia para estimación femenina.
+                      Se usa solo para estimar tu gasto de calorías.
                     </Text>
                   </View>
                 </View>
@@ -9566,7 +9566,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                         }
                       }
                     >
-                      EDAD BIOLÓGICA EN VIVO
+                      TU EDAD
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}

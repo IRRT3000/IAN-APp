@@ -143,7 +143,7 @@ export function useAccionesOnboarding({ anioInicioSeguro, anioNac, bioBannerSV, 
   const validarPasoActual = () => {
     if (escena === 1) {
       if (!SEXOS_PERFIL_VALIDOS.includes(sexo)) {
-        setErrorValidacion('Selecciona tu sexo biológico para calibrar las fórmulas.');
+        setErrorValidacion('Elige tu sexo para poder calcular tus calorías.');
         vibrarInicioPresionBorrado();
         return false;
       }

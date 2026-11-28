@@ -46,8 +46,8 @@ export default function OnboardingBienvenidaModal({
 
   const etiquetaCtaWizard = () => {
     if (escena < 4) return 'Continuar';
-    if (guardando) return 'Calibrando Perfil...';
-    return modoEdicion ? 'Guardar Cambios' : 'Guardar y Calibrar IA';
+    if (guardando) return 'Guardando…';
+    return modoEdicion ? 'Guardar cambios' : 'Guardar perfil';
   };
 
   Object.assign(ctxRender, { ajustarAnioInicio, ajustarAnioNacimiento, ajustarDiaInicio, ajustarDiaNacimiento, ajustarEstatura, ajustarMesInicio, ajustarMesNacimiento, ajustarPesoInicial, anioInicioSeguro, anioNac, bioBannerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, clasificacionImc, datosObjetivoActivo, diaInicioSeguro, diaSeguro, edadBadgeAnimStyle, edadCalculada, errorValidacion, esFechaInicioHoy, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, focoNombre, handleAvanzarPaso, handleFinalizarCelebracion, handleRetrocederPaso, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, imcCalculado, imcFillAnimStyle, insets, mesInicioSeguro, mesNac, metricaCardAnimStyle, modoEdicion, nivelExperienciaIA, nombre, objetivo, objetivoBannerAnimStyle, onCerrar, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, resumenTiempoEntreno, seg1Style, seg2Style, seg3Style, seg4Style, seleccionarEmpeceHoy, seleccionarObjetivo, seleccionarSexo, setErrorValidacion, setFocoNombre, setNombre, sexo, timelineAnimStyle });

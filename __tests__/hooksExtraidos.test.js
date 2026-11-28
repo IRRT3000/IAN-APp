@@ -51,9 +51,9 @@ afterEach(() => {
 
 describe('useDerivadosOnboarding: edad e IMC', () => {
   test.each([
-    [175, 70, 22.9, 'RANGO ATLÉTICO BASE · ÓPTIMO'],
-    [170, 50, 17.3, 'DENSIDAD LIGERA · PRIORIZAR MASA'],
-    [180, 100, 30.9, 'PRIORIDAD RECOMPOSICIÓN METABÓLICA'],
+    [175, 70, 22.9, 'NORMAL'],
+    [170, 50, 17.3, 'BAJO · PRIORIZAR MASA'],
+    [180, 100, 30.9, 'MUY ALTO · PRIORIZAR RECOMPOSICIÓN'],
   ])('%i cm y %i kg → IMC %f (%s)', async (estaturaCm, pesoInicialKg, imc, clasificacion) => {
     const { result } = await renderHook(() => useDerivadosOnboarding(depsDerivados({ estaturaCm, pesoInicialKg })));
     expect(result.current.imcCalculado).toBe(imc);

@@ -18,10 +18,10 @@ export const crearRenderPaso1Identidad = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Encabezado + Nombre */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>PASO 01 · IDENTIDAD Y BIOLOGÍA</Text>
+          <Text style={styles.stepKicker}>SOBRE TI</Text>
           <Text style={styles.stepTitle}>¿Quién entrena hoy?</Text>
           <Text style={styles.stepSubtitle}>
-            Tu identidad, sexo biológico y edad exacta determinan tu tasa metabólica basal.
+            Con tu sexo y tu fecha de nacimiento se calcula cuántas calorías gastas.
           </Text>
   
           <View style={styles.inputSectionCard}>
@@ -123,9 +123,7 @@ export const crearRenderPaso1Identidad = (ctx) => (...args) => {
                       {opcionSexo}
                     </Text>
                     <Text style={[styles.sexCardMeta, activo && styles.sexCardMetaActive]}>
-                      {opcionSexo === 'Hombre'
-                        ? 'Coeficiente basal masculino'
-                        : 'Coeficiente basal femenino'}
+                      Para estimar tus calorías
                     </Text>
                   </BotonInteractivo>
                 </View>
@@ -137,12 +135,10 @@ export const crearRenderPaso1Identidad = (ctx) => (...args) => {
             <Feather name="sliders" size={14} color={TOKENS.colors.textPrimary} />
             <View style={styles.bioCalibrationTextCol}>
               <Text style={styles.bioCalibrationTag}>
-                BIOLOGÍA CALIBRADA · PARÁMETROS METABÓLICOS ACTIVOS
+                PARA TU META DE CALORÍAS
               </Text>
               <Text style={styles.bioCalibrationDesc}>
-                {sexo === 'Hombre'
-                  ? 'Ajuste hormonal y de masa magra de referencia para estimación calórica masculina.'
-                  : 'Ajuste metabólico y de distribución corporal de referencia para estimación femenina.'}
+                Se usa solo para estimar tu gasto de calorías.
               </Text>
             </View>
           </Animated.View>
@@ -241,7 +237,7 @@ export const crearRenderPaso1Identidad = (ctx) => (...args) => {
           {/* Panel de Edad en Vivo */}
           <Animated.View style={[styles.liveAgePanel, edadBadgeAnimStyle]}>
             <View style={styles.liveAgeLeft}>
-              <Text style={styles.liveAgeLabel}>EDAD BIOLÓGICA EN VIVO</Text>
+              <Text style={styles.liveAgeLabel}>TU EDAD</Text>
               <Text style={styles.liveAgeSub}>
                 Se actualiza automáticamente cada cumpleaños
               </Text>

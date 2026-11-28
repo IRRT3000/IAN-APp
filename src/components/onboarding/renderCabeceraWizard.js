@@ -33,7 +33,7 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
   
             <View style={styles.wizardStepCounterBox}>
               <Text style={styles.wizardStepCategory}>
-                {modoEdicion ? 'EDICIÓN BIOMÉTRICA' : 'CALIBRACIÓN INICIAL'}
+                {modoEdicion ? 'EDITAR PERFIL' : 'PRIMEROS PASOS'}
               </Text>
               <Text style={styles.wizardStepCounterText}>
                 {`PASO 0${escena} / 04`}

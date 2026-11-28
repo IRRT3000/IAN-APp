@@ -40,19 +40,19 @@ export const PILARES_HERO = [
     id: 'fuerza',
     icono: 'activity',
     titulo: 'Entreno de Fuerza',
-    subtitulo: 'Línea base antropométrica y antigüedad real para calibrar tu volumen y progresión.',
+    subtitulo: 'Registra series y sigue tus récords y tu progreso.',
   },
   {
     id: 'nutricion',
     icono: 'zap',
     titulo: 'Nutrición IA',
-    subtitulo: 'Ajuste metabólico por edad exacta, sexo biológico, peso base y objetivo activo.',
+    subtitulo: 'Meta de calorías y macros según tu perfil y tu objetivo.',
   },
   {
     id: 'analisis',
     icono: 'eye',
     titulo: 'Análisis Físico IA',
-    subtitulo: 'Evaluación contextualizada según tu estatura, etapa física y tiempo entrenando.',
+    subtitulo: 'Peso, fotos y evolución de tu cuerpo.',
   },
 ];
 
@@ -63,7 +63,7 @@ export const CATALOGO_OBJETIVOS = [
     tag: 'SUPERÁVIT CONTROLADO',
     subtitulo: 'Priorizar hipertrofia muscular y ganancia de fuerza con superávit calórico limpio.',
     calibracionIA:
-      'Gemini IA priorizará densidad proteica, superávit energético sostenible y evaluación de masa magra y simetría muscular.',
+      'Meta de calorías con superávit y más proteína; los análisis se fijan en la ganancia muscular.',
   },
   {
     id: 'Definición',
@@ -71,15 +71,15 @@ export const CATALOGO_OBJETIVOS = [
     tag: 'DÉFICIT PRESERVANDO MASA',
     subtitulo: 'Reducir porcentaje graso manteniendo la masa muscular y el rendimiento en fuerza.',
     calibracionIA:
-      'Gemini IA ajustará el análisis nutricional hacia saciedad, control calórico estricto, retención muscular y cortes de definición.',
+      'Meta de calorías con déficit; los análisis se fijan en conservar músculo y perder grasa.',
   },
   {
     id: 'Mantenimiento',
     icono: 'shield',
-    tag: 'EQUILIBRIO METABÓLICO',
+    tag: 'MANTENER EL PESO',
     subtitulo: 'Sostener composición corporal óptima, energía estable y consolidación atlética.',
     calibracionIA:
-      'Gemini IA calibrará un balance normocalórico de alto rendimiento y seguimiento de estabilidad antropométrica.',
+      'Meta de calorías para mantener tu peso; los análisis siguen tu estabilidad.',
   },
   {
     id: 'Recomposición',
@@ -87,7 +87,7 @@ export const CATALOGO_OBJETIVOS = [
     tag: 'OPTIMIZACIÓN DUAL',
     subtitulo: 'Disminuir tejido adiposo mientras se construye tejido muscular de forma simultánea.',
     calibracionIA:
-      'Gemini IA exigirá alta precisión proteica por kg corporal y evaluará la evolución simultánea de cintura, hombros y tono muscular.',
+      'Meta de calorías ajustada y proteína alta; los análisis siguen cintura, hombros y tono.',
   },
 ];
 

@@ -65,13 +65,13 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
             <Animated.View style={[styles.celebHeaderBlock, celebHeaderAnimStyle]}>
               <View style={styles.whitePillBadge}>
                 <Text style={styles.whitePillBadgeText}>
-                  PASAPORTE BIOMÉTRICO OFICIAL
+                  TU PERFIL
                 </Text>
               </View>
-              <Text style={styles.celebMainTitle}>PERFIL BIOMÉTRICO CALIBRADO</Text>
+              <Text style={styles.celebMainTitle}>PERFIL LISTO</Text>
               <Text style={styles.celebSubtitle}>
-                Tus parámetros dinámicos han quedado vinculados a las estadísticas de
-                fuerza, registro corporal y contexto de Gemini IA.
+                Ya puedes registrar entrenos, comidas y tu peso. Tu meta de calorías está
+                calculada.
               </Text>
             </Animated.View>
   
@@ -82,7 +82,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
               <View style={styles.passportTopHeader}>
                 <View>
                   <Text style={styles.passportSerialLabel}>
-                    IXN · PASAPORTE DE ATLETA
+                    IXN · PERFIL
                   </Text>
                   <Text style={styles.passportOwnerName}>
                     {perfilFinal.nombre || 'Atleta'}
@@ -137,7 +137,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem6Style]}>
-                  <Text style={styles.passportCellLabel}>OBJETIVO IA</Text>
+                  <Text style={styles.passportCellLabel}>OBJETIVO</Text>
                   <Text style={styles.passportCellValue}>{perfilFinal.objetivo}</Text>
                 </Animated.View>
               </View>
@@ -145,7 +145,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
               <View style={styles.passportFooter}>
                 <Feather name="cpu" size={13} color={TOKENS.colors.textSecondary} />
                 <Text style={styles.passportFooterText}>
-                  GEMINI IA CONTEXT SYNC · PARÁMETROS LISTOS
+                  PERFIL GUARDADO EN ESTE TELÉFONO
                 </Text>
               </View>
             </Animated.View>
@@ -161,7 +161,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
             <BotonInteractivo
               accessibilityLabel={
                 modoEdicion
-                  ? 'Volver con Perfil Actualizado'
+                  ? 'Guardar y volver'
                   : 'Entrar a IXN'
               }
               onPress={handleFinalizarCelebracion}
@@ -169,7 +169,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
             >
               <Text style={styles.primaryCtaText}>
                 {modoEdicion
-                  ? 'Volver con Perfil Actualizado'
+                  ? 'Guardar y volver'
                   : 'Entrar a IXN'}
               </Text>
               <Feather name="check" size={18} color={TOKENS.colors.textInverse} />
