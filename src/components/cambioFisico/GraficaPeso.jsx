@@ -1,7 +1,8 @@
 /**
  * Tarjeta «Evolución del peso» de Físico (Spec 032, RF-2). Gráfica de barras con View, sin dependencias.
+ * Spec 081: marca de tendencia por barra, ritmo semanal y fecha estimada de la meta de peso.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
@@ -9,6 +10,18 @@ import { TOKENS } from '../../theme/tokens';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { formatearKg } from '../../utils/progresoEjercicio';
 import { muestrearPuntos, resumenPeso, seriePeso } from '../../utils/evolucionPeso';
+import {
+  DIAS_DATO_VIEJO,
+  diasEntre,
+  estimarFechaMeta,
+  fechaCortaConAnio,
+  formatearRitmo,
+  ritmoSemanal,
+  serieTendencia,
+} from '../../utils/tendenciaPeso';
+import { cargarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
+import ModalPesoObjetivo from './ModalPesoObjetivo';
+import { Boton } from '../base';
 
 export const RANGOS_PESO = [
   { dias: 30, titulo: '30 d', nombre: 'Últimos 30 días', frase: 'en los últimos 30 días' },
@@ -45,6 +58,41 @@ export function textoResumenPeso(resumen, frase) {
   )} ${resumen.cambio < 0 ? 'menos' : 'más'}`;
 }
 
+/** Línea de tendencia: «Tendencia: 78,4 kg · −0,4 kg por semana» y su lectura accesible. */
+export function textoTendencia(tendenciaKg, ritmo) {
+  const base = `Tendencia: ${formatearKg(tendenciaKg)} kg`;
+  const leidoBase = `Tendencia: ${formatearKg(tendenciaKg)} kilos`;
+  if (ritmo === null || ritmo === undefined) return { texto: base, leido: leidoBase };
+  if (ritmo === 0 || formatearRitmo(ritmo) === '0') {
+    return { texto: `${base} · 0 kg por semana`, leido: `${leidoBase}, sin cambio por semana` };
+  }
+  const signo = ritmo < 0 ? '−' : '+';
+  return {
+    texto: `${base} · ${signo}${formatearRitmo(ritmo)} kg por semana`,
+    leido: `${leidoBase}, ${ritmo < 0 ? 'bajando' : 'subiendo'} ${formatearRitmo(ritmo)} kilos por semana`,
+  };
+}
+
+/** Frase de la meta según `estimarFechaMeta` (Spec 081, RF-4). */
+export function textoFechaMeta(estimacion, metaKg) {
+  if (!estimacion) return '';
+  const meta = `${formatearKg(metaKg)} kg`;
+  switch (estimacion.estado) {
+    case 'alcanzada':
+      return `Ya estás en tu meta de ${meta}`;
+    case 'fecha':
+      return `A este ritmo llegas a ${meta} hacia el ${fechaCortaConAnio(estimacion.fecha)}`;
+    case 'lejos':
+      return `Tu meta de ${meta} está a más de 2 años a este ritmo`;
+    case 'sentidoContrario':
+      return `Ahora te alejas de tu meta de ${meta}`;
+    case 'estable':
+      return 'Tu peso está estable';
+    default:
+      return '';
+  }
+}
+
 function Cifra({ titulo, nombre, valor }) {
   return (
     <View style={styles.cifra} accessible accessibilityLabel={`${nombre}: ${valor.replace(' kg', ' kilos')}`}>
@@ -66,11 +114,60 @@ function Cifra({ titulo, nombre, valor }) {
 
 export default function GraficaPeso({ registros, hoy }) {
   const [dias, setDias] = useState(90);
+  const [pesoObjetivo, setPesoObjetivo] = useState(null);
+  const [modalMeta, setModalMeta] = useState(false);
   const fechaHoy = hoy || obtenerFechaLocal();
   const puntos = useMemo(() => seriePeso(registros, { dias, hoy: fechaHoy }), [registros, dias, fechaHoy]);
   const resumen = useMemo(() => resumenPeso(puntos), [puntos]);
   const rango = RANGOS_PESO.find((r) => r.dias === dias) ?? RANGOS_PESO[1];
   const barras = useMemo(() => muestrearPuntos(puntos, MAX_BARRAS_PESO), [puntos]);
+
+  // Spec 081: la tendencia, el ritmo y la fecha salen siempre de todo el historial (no del rango elegido).
+  const tendencia = useMemo(
+    () => serieTendencia(seriePeso(registros, { dias: 0, hoy: fechaHoy })),
+    [registros, fechaHoy]
+  );
+  const tendenciaPorFecha = useMemo(() => new Map(tendencia.map((p) => [p.fecha, p])), [tendencia]);
+  const ultimoTendencia = tendencia.length > 0 ? tendencia[tendencia.length - 1] : null;
+  const diasDesdeUltimo = ultimoTendencia ? diasEntre(ultimoTendencia.fecha, fechaHoy) : 0;
+  const datoViejo = diasDesdeUltimo > DIAS_DATO_VIEJO;
+  const ritmo = useMemo(() => ritmoSemanal(tendencia), [tendencia]);
+  const estimacion = useMemo(
+    () =>
+      ultimoTendencia && !datoViejo
+        ? estimarFechaMeta({
+            tendenciaKg: ultimoTendencia.tendenciaExacta,
+            ritmoKgSemana: ritmo,
+            pesoObjetivoKg: pesoObjetivo,
+            desde: ultimoTendencia.fecha,
+            hoy: fechaHoy,
+          })
+        : null,
+    [ultimoTendencia, datoViejo, ritmo, pesoObjetivo, fechaHoy]
+  );
+  const lineaTendencia = ultimoTendencia ? textoTendencia(ultimoTendencia.tendenciaKg, datoViejo ? null : ritmo) : null;
+  const lineaMeta = textoFechaMeta(estimacion, pesoObjetivo);
+
+  // Escala de las barras: pesos y tendencias visibles juntos (MÍN y MÁX siguen siendo solo pesos).
+  const escala = useMemo(() => {
+    const valores = barras.flatMap((p) => {
+      const t = tendenciaPorFecha.get(p.fecha);
+      return t ? [p.pesoKg, t.tendenciaKg] : [p.pesoKg];
+    });
+    return valores.length > 0 ? { min: Math.min(...valores), max: Math.max(...valores) } : { min: 0, max: 0 };
+  }, [barras, tendenciaPorFecha]);
+
+  // Si el usuario guarda antes de que termine la carga, la carga tardía no pisa la meta nueva.
+  const metaTocadaRef = useRef(false);
+  useEffect(() => {
+    let activo = true;
+    cargarPesoObjetivo().then((kg) => {
+      if (activo && !metaTocadaRef.current) setPesoObjetivo(kg);
+    });
+    return () => {
+      activo = false;
+    };
+  }, []);
   const cruzaAnio = barras.length > 0 && barras[0].fecha.slice(0, 4) !== barras[barras.length - 1].fecha.slice(0, 4);
   // Con muchas barras, la fecha solo va en algunas (siempre la primera y la última).
   const pasoEtiqueta = pasoEtiquetas(barras.length, cruzaAnio);
@@ -151,7 +248,9 @@ export default function GraficaPeso({ registros, hoy }) {
             style={styles.grafica}
             accessible
             accessibilityRole="image"
-            accessibilityLabel={textoResumenPeso(resumen, rango.frase)}
+            accessibilityLabel={`${textoResumenPeso(resumen, rango.frase)}${
+              lineaTendencia ? `. ${lineaTendencia.leido}` : ''
+            }`}
           >
             {barras.map((p, indice) => (
               <View
@@ -167,9 +266,21 @@ export default function GraficaPeso({ registros, hoy }) {
                     style={[
                       styles.barra,
                       indice === ultima && styles.barraActual,
-                      { height: alturaBarra(p.pesoKg, resumen.minimo, resumen.maximo) },
+                      { height: alturaBarra(p.pesoKg, escala.min, escala.max) },
                     ]}
                   />
+                  {tendenciaPorFecha.has(p.fecha) ? (
+                    <View
+                      testID={`tendencia-peso-${indice}`}
+                      style={[
+                        styles.marcaTendencia,
+                        {
+                          bottom:
+                            alturaBarra(tendenciaPorFecha.get(p.fecha).tendenciaKg, escala.min, escala.max) - 1,
+                        },
+                      ]}
+                    />
+                  ) : null}
                 </View>
                 <Text
                   style={[
@@ -187,6 +298,43 @@ export default function GraficaPeso({ registros, hoy }) {
           </View>
         </>
       )}
+
+      {lineaTendencia && tendencia.length >= 2 ? (
+        <Text style={styles.lineaTendencia} accessibilityLabel={lineaTendencia.leido}>
+          {lineaTendencia.texto}
+        </Text>
+      ) : null}
+      {tendencia.length < 2 ? null : datoViejo ? (
+        <Text style={styles.lineaMeta}>
+          {`Tu último peso es de hace ${diasDesdeUltimo} días. Anota uno nuevo para ver tu ritmo.`}
+        </Text>
+      ) : lineaMeta ? (
+        <Text style={styles.lineaMeta}>{lineaMeta}</Text>
+      ) : null}
+
+      <Boton
+        variante="secundario"
+        tamano="pequeno"
+        icono="flag"
+        texto={pesoObjetivo === null ? 'Fijar meta de peso' : `Meta: ${formatearKg(pesoObjetivo)} kg`}
+        etiqueta={
+          pesoObjetivo === null ? 'Fijar meta de peso' : `Meta de peso: ${formatearKg(pesoObjetivo)} kilos. Cambiar`
+        }
+        onPress={() => setModalMeta(true)}
+        style={styles.botonMeta}
+      />
+      {modalMeta ? (
+        <ModalPesoObjetivo
+          visible
+          metaActual={pesoObjetivo}
+          onCerrar={() => setModalMeta(false)}
+          onGuardado={(kg) => {
+            metaTocadaRef.current = true;
+            setPesoObjetivo(kg);
+            setModalMeta(false);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -233,6 +381,17 @@ const styles = StyleSheet.create({
   zonaBarra: { height: ALTURA_MAXIMA, justifyContent: 'flex-end', width: '100%' },
   barra: { width: '100%', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
   barraActual: { backgroundColor: TOKENS.colors.accentWhite },
+  marcaTendencia: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: TOKENS.colors.accent,
+  },
+  lineaTendencia: { ...TOKENS.typography.callout, color: TOKENS.colors.textPrimary, marginTop: TOKENS.spacing.md },
+  lineaMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
+  botonMeta: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.md },
   fecha: {
     fontSize: 11,
     color: TOKENS.colors.textMuted,
