@@ -516,6 +516,27 @@ export const cargarEntrenamientos = async () => {
 };
 
 /**
+ * Sanea las series y calcula los agregados de un registro con detalle (Spec 031).
+ * No captura errores: lo comparten guardarEntrenamiento y actualizarEntrenamiento.
+ */
+const normalizarSeriesYAgregados = (seriesDetalle) => {
+  const sanitizadas = seriesDetalle.map((s, idx) => ({
+    serie: Number(s.serie) || idx + 1,
+    peso: Math.max(0, parseFloat(s.peso) || 0),
+    repeticiones: Math.max(0, parseInt(s.repeticiones, 10) || 0),
+  }));
+  const pesoMaximo = sanitizadas.reduce((max, cur) => Math.max(max, cur.peso), 0);
+  return {
+    seriesDetalle: sanitizadas,
+    series: sanitizadas.length,
+    repeticiones: sanitizadas.reduce((acc, cur) => acc + cur.repeticiones, 0),
+    peso: pesoMaximo,
+    pesoMaximo,
+    volumenTotal: sanitizadas.reduce((acc, cur) => acc + cur.peso * cur.repeticiones, 0),
+  };
+};
+
+/**
  * Guarda un nuevo registro de entrenamiento de manera inmutable en AsyncStorage.
  * Soporta tanto estructura híbrida nueva (con seriesDetalle) como legado (series, repeticiones, peso).
  * @param {Object} nuevoRegistro - Datos del entrenamiento
@@ -533,31 +554,12 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
     let registroNormalizado;
 
     if (tieneSeriesDetalle) {
-      const seriesDetalleSanitizadas = nuevoRegistro.seriesDetalle.map(
-        (s, idx) => {
-          const pesoNum = Math.max(0, parseFloat(s.peso) || 0);
-          const repsNum = Math.max(0, parseInt(s.repeticiones, 10) || 0);
-          return {
-            serie: Number(s.serie) || idx + 1,
-            peso: pesoNum,
-            repeticiones: repsNum,
-          };
-        }
-      );
-
-      const totalSeries = seriesDetalleSanitizadas.length;
-      const repsTotales = seriesDetalleSanitizadas.reduce(
-        (acc, cur) => acc + cur.repeticiones,
-        0
-      );
-      const maxPeso = seriesDetalleSanitizadas.reduce(
-        (max, cur) => Math.max(max, cur.peso),
-        0
-      );
-      const volTotal = seriesDetalleSanitizadas.reduce(
-        (acc, cur) => acc + cur.peso * cur.repeticiones,
-        0
-      );
+      const agregados = normalizarSeriesYAgregados(nuevoRegistro.seriesDetalle);
+      const seriesDetalleSanitizadas = agregados.seriesDetalle;
+      const totalSeries = agregados.series;
+      const repsTotales = agregados.repeticiones;
+      const maxPeso = agregados.pesoMaximo;
+      const volTotal = agregados.volumenTotal;
 
       registroNormalizado = {
         id:
@@ -625,6 +627,33 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
     console.error('Error al guardar entrenamiento en AsyncStorage:', error);
     return [];
   }
+};
+
+/**
+ * Actualiza las series de un registro guardado (Spec 031, RF-3).
+ * Conserva id, fecha, creadoEn, ejercicio, grupo e implemento; recalcula los agregados.
+ * Lanza si el id no existe, si no hay series o si falla la escritura.
+ */
+export const actualizarEntrenamiento = async (id, seriesDetalle) => {
+  if (!Array.isArray(seriesDetalle) || seriesDetalle.length === 0) {
+    throw new Error('Debes registrar al menos 1 serie.');
+  }
+  const actuales = await cargarEntrenamientos();
+  const indice = actuales.findIndex((r) => String(r.id) === String(id));
+  if (indice === -1) {
+    throw new Error('No se encontró el ejercicio que quieres editar.');
+  }
+  const agregados = normalizarSeriesYAgregados(seriesDetalle);
+  const nuevaLista = actuales.map((registro, idx) =>
+    idx === indice ? { ...registro, ...agregados } : registro
+  );
+  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
+  return nuevaLista.map((item) => ({
+    ...item,
+    seriesDetalle: Array.isArray(item.seriesDetalle)
+      ? item.seriesDetalle.map((s) => ({ ...s }))
+      : [],
+  }));
 };
 
 /**

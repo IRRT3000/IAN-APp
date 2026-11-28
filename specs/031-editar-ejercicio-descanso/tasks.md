@@ -1,0 +1,12 @@
+# Tareas — Spec 031
+- [ ] T1 `normalizarSeriesYAgregados` + `actualizarEntrenamiento` + tests (CA-1)
+- [ ] T2 `preferenciaDescanso.js` + tests (CA-5)
+- [ ] T3 `useTemporizadorDescanso` + tests (CA-4)
+- [ ] T4 `FranjaDescanso` y fila de duración en Live Mode (RF-4, RF-5)
+- [ ] T5 Modo edición en Live Mode (RF-2)
+- [ ] T6 Botón Editar y guardado en `EntrenamientosView` (RF-1, RF-3); etiquetas de métricas (RF-6)
+- [ ] T7 Tests de UI (CA-2, CA-3, CA-6)
+- [ ] T8 `npm run gate` (CA-7)
+- [ ] T9 Revisión de código (Opus)
+- [ ] T9b Emulador (CA-8)
+- [ ] T10 `MEMORY.md` / `TROUBLESHOOTING.md`

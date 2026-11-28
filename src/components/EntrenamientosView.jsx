@@ -20,6 +20,7 @@ import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
+  actualizarEntrenamiento,
   cargarCatalogoPersonalizado,
   cargarSesionActivaDraft,
   eliminarEntrenamiento,
@@ -125,6 +126,7 @@ function TarjetaEntrenamientoItem({
   onBorrar,
   onAvisoCorto,
   onVerProgreso,
+  onEditar,
 }) {
   const [expandido, setExpandido] = useState(false);
   const tieneSeriesDetalle =
@@ -212,27 +214,28 @@ function TarjetaEntrenamientoItem({
 
       <View style={styles.filaMetricasTarjeta}>
         <View style={styles.bloqueMetrica}>
-          <Text style={styles.etiquetaMetrica}>SERIES</Text>
+          <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>SERIES</Text>
           <Text style={styles.valorMetrica}>{item.series}</Text>
         </View>
         <View style={styles.bloqueMetrica}>
-          <Text style={styles.etiquetaMetrica}>REPS</Text>
+          <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>REPS</Text>
           <Text style={styles.valorMetrica}>{item.repeticiones}</Text>
         </View>
         <View style={[styles.bloqueMetrica, styles.bloqueMetricaAcento]}>
-          <Text style={styles.etiquetaMetrica}>PESO MÁX</Text>
+          <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>PESO MÁX</Text>
           <Text style={[styles.valorMetrica, styles.valorMetricaAcento]}>
             {item.pesoMaximo ?? item.peso} kg
           </Text>
         </View>
         {item.volumenTotal ? (
           <View style={styles.bloqueMetrica}>
-            <Text style={styles.etiquetaMetrica}>VOLUMEN</Text>
+            <Text style={styles.etiquetaMetrica} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>VOLUMEN</Text>
             <Text style={styles.valorMetrica}>{item.volumenTotal} kg</Text>
           </View>
         ) : null}
       </View>
 
+      <View style={styles.filaAccionesTarjeta}>
       {String(item.ejercicio ?? '').trim() && typeof onVerProgreso === 'function' ? (
         <TouchableOpacity
           accessibilityRole="button"
@@ -250,6 +253,24 @@ function TarjetaEntrenamientoItem({
           <Text style={styles.textoVerProgreso}>Ver progreso</Text>
         </TouchableOpacity>
       ) : null}
+      {esHoy && typeof onEditar === 'function' ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Editar ${item.ejercicio}`}
+          style={styles.botonVerProgreso}
+          activeOpacity={0.7}
+          onPress={() => onEditar(item)}
+        >
+          <Feather
+            name="edit-2"
+            size={14}
+            color={TOKENS.colors.textSecondary}
+            style={{ marginRight: 6 }}
+          />
+          <Text style={styles.textoVerProgreso}>Editar</Text>
+        </TouchableOpacity>
+      ) : null}
+      </View>
 
       {tieneSeriesDetalle ? (
         <View style={styles.seccionDesglose}>
@@ -319,6 +340,7 @@ export default function EntrenamientosView({
   const [ejerciciosPersonalizados, setEjerciciosPersonalizados] = useState([]);
   const [avisoBorradoId, setAvisoBorradoId] = useState(null);
   const [progresoDe, setProgresoDe] = useState(null);
+  const [registroEditando, setRegistroEditando] = useState(null);
   const timerAvisoRef = useRef(null);
 
   const hoyDinamico = obtenerFechaLocal();
@@ -401,7 +423,44 @@ export default function EntrenamientosView({
     cambiarEstadoLiveMode(true);
   };
 
+  const iniciarEdicion = (registro) => {
+    vibrarSeleccionBascula();
+    setRegistroEditando(registro);
+    setDraftSesion(null);
+    setEjercicioActivo({
+      id: null,
+      nombre: registro.ejercicio,
+      grupoMuscular: registro.grupoMuscular,
+      implemento: registro.implemento,
+    });
+    cambiarEstadoLiveMode(true);
+  };
+
+  const cerrarEdicion = () => {
+    cambiarEstadoLiveMode(false);
+    setEjercicioActivo(null);
+    setRegistroEditando(null);
+  };
+
   const manejarTerminarLiveMode = async (datosEjercicio) => {
+    if (registroEditando) {
+      // Spec 031: guardar la edición sin tocar el borrador ni la fecha seleccionada.
+      try {
+        const listaActualizada = await actualizarEntrenamiento(
+          registroEditando.id,
+          datosEjercicio.seriesDetalle
+        );
+        cerrarEdicion();
+        if (typeof onEntrenamientosActualizados === 'function') {
+          onEntrenamientosActualizados(listaActualizada);
+        }
+        return true;
+      } catch (err) {
+        console.error('Error al guardar la edición:', err);
+        mostrarAlerta('Error', err?.message || 'No se pudieron guardar los cambios.');
+        return false;
+      }
+    }
     try {
       const fechaConsolidacion = obtenerFechaLocal();
 
@@ -423,12 +482,14 @@ export default function EntrenamientosView({
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
       }
+      return true;
     } catch (err) {
       console.error('Error al terminar sesión activa:', err);
       mostrarAlerta(
         'Error',
         'No se pudo guardar el entrenamiento en el almacenamiento local.'
       );
+      return false;
     }
   };
 
@@ -436,6 +497,7 @@ export default function EntrenamientosView({
     cambiarEstadoLiveMode(false);
     setEjercicioActivo(null);
     setDraftSesion(null);
+    setRegistroEditando(null);
   };
 
   const mostrarAvisoToqueCorto = (idEntrenamiento) => {
@@ -588,6 +650,7 @@ export default function EntrenamientosView({
             onBorrar={solicitarConfirmacionBorrado}
             onAvisoCorto={mostrarAvisoToqueCorto}
             onVerProgreso={setProgresoDe}
+            onEditar={iniciarEdicion}
           />
         )}
         contentContainerStyle={styles.listaContenido}
@@ -632,6 +695,7 @@ export default function EntrenamientosView({
         visible={liveModeVisible}
         ejercicioActivo={ejercicioActivo}
         draftInicial={draftSesion}
+        registroEditando={registroEditando}
         onTerminarEjercicio={manejarTerminarLiveMode}
         onDescartarEjercicio={manejarDescartarLiveMode}
       />
@@ -824,6 +888,11 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.badgeText,
     fontSize: 11,
     fontWeight: '700',
+  },
+  filaAccionesTarjeta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 16,
   },
   botonVerProgreso: {
     flexDirection: 'row',

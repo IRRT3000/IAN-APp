@@ -1,0 +1,87 @@
+/**
+ * Franja del descanso entre series en Live Mode (Spec 031, RF-4). Sin lógica: la cuenta la lleva el hook.
+ * No es región en vivo: los anuncios los hace Live Mode al empezar y al terminar.
+ */
+import React from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Text } from '../base/Texto';
+import { TOKENS } from '../../theme/tokens';
+
+export const formatearCuenta = (segundos) => {
+  const s = Math.max(0, Math.floor(Number(segundos) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar }) {
+  return (
+    <View style={[styles.franja, terminado && styles.franjaTerminada]}>
+      <View style={styles.bloqueTexto} accessible accessibilityLabel={terminado ? 'Descanso terminado' : 'Descanso en curso'}>
+        <Feather
+          name={terminado ? 'check-circle' : 'clock'}
+          size={16}
+          color={terminado ? TOKENS.colors.textInverse : TOKENS.colors.textPrimary}
+          style={{ marginRight: 8 }}
+        />
+        <Text
+          style={[styles.texto, terminado && styles.textoTerminado]}
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          {terminado ? 'Descanso terminado' : `Descanso ${formatearCuenta(restante)}`}
+        </Text>
+      </View>
+      {terminado ? null : (
+        <View style={styles.acciones}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Sumar 15 segundos"
+            style={styles.boton}
+            onPress={onSumar}
+          >
+            <Text style={styles.textoBoton}>+15 s</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Saltar descanso"
+            style={styles.boton}
+            onPress={onSaltar}
+          >
+            <Text style={styles.textoBoton}>Saltar</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  franja: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderTopWidth: 1,
+    borderTopColor: TOKENS.colors.borderDefault,
+    paddingHorizontal: TOKENS.spacing.md,
+    paddingVertical: TOKENS.spacing.sm,
+  },
+  franjaTerminada: { backgroundColor: TOKENS.colors.accentWhite },
+  bloqueTexto: { flexDirection: 'row', alignItems: 'center', minHeight: TOKENS.touchTarget.minSize },
+  texto: { fontSize: 16, fontWeight: '700', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
+  textoTerminado: { color: TOKENS.colors.textInverse },
+  acciones: { flexDirection: 'row', gap: TOKENS.spacing.sm },
+  boton: {
+    minHeight: TOKENS.touchTarget.minSize,
+    minWidth: TOKENS.touchTarget.minSize,
+    paddingHorizontal: TOKENS.spacing.md,
+    borderRadius: TOKENS.radii.pill,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.borderStrong,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textoBoton: { fontSize: 13, fontWeight: '700', color: TOKENS.colors.textPrimary },
+});
