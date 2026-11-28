@@ -1,9 +1,9 @@
 /**
  * Formulario para registrar una comida a mano o editar una de hoy (Spec 028, RF-1 y RF-2).
- * No usa foto ni Gemini.
+ * Spec 084: con clave de Gemini, «Calcular con IA» estima las cifras a partir del texto y deja ajustar los gramos.
  */
-import React, { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
@@ -15,6 +15,23 @@ import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 // Spec 071: la lista vive en utils/momentoComida; se reexporta para no romper imports.
 import { TIPOS_COMIDA } from '../utils/momentoComida';
 import SelectorMomento from './nutricion/SelectorMomento';
+import ListaIngredientes from './nutricion/ListaIngredientes';
+import { analizarComidaPorTexto, GeminiError, LIMITE_DESCRIPCION_COMIDA } from '../services/gemini';
+import { aplicarCambioIngredientes } from '../utils/ingredientes';
+import { anunciar, anunciarError } from '../utils/accesibilidad';
+import { vibrarError, vibrarExito } from '../services/haptics';
+import { reproducirSonido } from '../services/sonidos';
+
+export const AVISO_NO_ES_COMIDA =
+  'No entendimos una comida en ese texto. Escribe qué comiste, por ejemplo "2 huevos y una tostada".';
+export const AVISO_TEXTO_CAMBIADO = 'Cambiaste el texto mientras calculábamos: vuelve a calcular.';
+
+/** Texto que se manda a la IA: nombre y descripción unidos (Spec 084). */
+export const textoParaIA = (nombre, descripcion) =>
+  [nombre, descripcion]
+    .map((t) => String(t || '').trim())
+    .filter(Boolean)
+    .join('. ');
 
 export { TIPOS_COMIDA };
 
@@ -31,6 +48,8 @@ export default function ModalComidaManual({
   visible,
   comidaInicial = null,
   tipoInicial = 'Desayuno',
+  conIA = false,
+  perfilUsuario = null,
   onCerrar,
   onGuardar,
 }) {
@@ -50,6 +69,85 @@ export default function ModalComidaManual({
   });
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
+  // Spec 084
+  const [descripcion, setDescripcion] = useState('');
+  const [calculando, setCalculando] = useState(false);
+  const [errorIA, setErrorIA] = useState('');
+  const [ingredientes, setIngredientes] = useState([]);
+  const montadoRef = useRef(true);
+  const textoActualRef = useRef('');
+  useEffect(() => {
+    textoActualRef.current = textoParaIA(nombre, descripcion);
+  }, [nombre, descripcion]);
+  useEffect(
+    () => () => {
+      montadoRef.current = false;
+    },
+    []
+  );
+  const puedeCalcular = conIA && textoParaIA(nombre, descripcion).length > 0 && !calculando;
+
+  const calcularConIA = async () => {
+    if (!puedeCalcular) return;
+    Keyboard.dismiss();
+    const enviado = textoParaIA(nombre, descripcion);
+    setCalculando(true);
+    setErrorIA('');
+    try {
+      const r = await analizarComidaPorTexto(enviado, tipo, { perfilUsuario });
+      if (!montadoRef.current) return;
+      if (textoActualRef.current !== enviado) {
+        vibrarError();
+        setErrorIA(AVISO_TEXTO_CAMBIADO);
+        anunciarError(AVISO_TEXTO_CAMBIADO);
+        return;
+      }
+      if (/no es una comida/i.test(String(r?.nombre || '')) && !(Number(r?.calorias) > 0)) {
+        vibrarError();
+        reproducirSonido('error');
+        setErrorIA(AVISO_NO_ES_COMIDA);
+        anunciarError(AVISO_NO_ES_COMIDA);
+        return;
+      }
+      const saneado = sanearValoresComida({ nombre: r?.nombre, ...r });
+      setValores({
+        calorias: String(saneado.calorias),
+        proteinas: String(saneado.proteinas),
+        carbohidratos: String(saneado.carbohidratos),
+        grasas: String(saneado.grasas),
+      });
+      if (!nombre.trim()) setNombre(Array.from(saneado.nombre).slice(0, LIMITE_NOMBRE_COMIDA).join(''));
+      setIngredientes(Array.isArray(r?.ingredientes) ? r.ingredientes : []);
+      vibrarExito();
+      reproducirSonido('exito');
+      anunciar(`Calculado: ${saneado.calorias} kilocalorías`);
+    } catch (error) {
+      if (!montadoRef.current) return;
+      const mensaje =
+        error instanceof GeminiError && error.message
+          ? error.message
+          : 'No se pudo calcular. Revisa tu conexión y vuelve a intentarlo.';
+      vibrarError();
+      reproducirSonido('error');
+      setErrorIA(mensaje);
+      anunciarError(mensaje);
+    } finally {
+      if (montadoRef.current) setCalculando(false);
+    }
+  };
+
+  const cambiarIngredientes = (nueva, anterior) => {
+    const totales = aplicarCambioIngredientes(valores, anterior, nueva);
+    setIngredientes(nueva);
+    setValores({
+      calorias: String(totales.calorias),
+      proteinas: String(totales.proteinas),
+      carbohidratos: String(totales.carbohidratos),
+      grasas: String(totales.grasas),
+    });
+    const cambiado = nueva.find((ing, i) => ing.gramos !== anterior[i]?.gramos);
+    if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} gramos. Total: ${totales.calorias} kilocalorías`);
+  };
 
   const nombreValido = nombre.trim().length > 0;
   const deshabilitado = !nombreValido || guardando;
@@ -122,6 +220,39 @@ export default function ModalComidaManual({
                 placeholderTextColor={TOKENS.colors.textMuted}
               />
 
+              {conIA ? (
+                <>
+                  <Text style={styles.etiquetaCampo}>QUÉ COMISTE (OPCIONAL)</Text>
+                  <TextInput
+                    accessibilityLabel="Qué comiste, para calcular con IA"
+                    style={[styles.inputSimple, propios.multilinea]}
+                    value={descripcion}
+                    onChangeText={setDescripcion}
+                    maxLength={LIMITE_DESCRIPCION_COMIDA}
+                    multiline
+                    placeholder="Ej. 150 g de pollo, una taza de arroz y ensalada con aceite"
+                    placeholderTextColor={TOKENS.colors.textMuted}
+                  />
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={calculando ? 'Calculando con IA' : 'Calcular calorías y macros con IA'}
+                    aria-disabled={!puedeCalcular || undefined}
+                    aria-busy={calculando || undefined}
+                    disabled={!puedeCalcular}
+                    onPress={calcularConIA}
+                    style={[styles.botonSecundario, propios.botonIA, !puedeCalcular && propios.botonIAApagado]}
+                  >
+                    <Feather name="zap" size={16} color={TOKENS.colors.textPrimary} style={propios.iconoIA} />
+                    <Text style={styles.textoBotonSecundario}>{calculando ? 'Calculando…' : 'Calcular con IA'}</Text>
+                  </TouchableOpacity>
+                  {errorIA ? (
+                    <Text style={propios.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                      {errorIA}
+                    </Text>
+                  ) : null}
+                </>
+              ) : null}
+
               <Text style={styles.etiquetaCampo}>MOMENTO DEL DÍA</Text>
               <SelectorMomento valor={tipo} onCambiar={setTipo} style={styles.selectorMomento} />
 
@@ -142,6 +273,7 @@ export default function ModalComidaManual({
                   </View>
                 ))}
               </View>
+              <ListaIngredientes ingredientes={ingredientes} onCambiar={cambiarIngredientes} style={propios.lista} />
               {!nombreValido ? (
                 <Text style={styles.textoAyuda}>Escribe el nombre del plato para poder guardar.</Text>
               ) : null}
@@ -182,3 +314,12 @@ export default function ModalComidaManual({
     </ModalAccesible>
   );
 }
+
+const propios = StyleSheet.create({
+  multilinea: { minHeight: 72, textAlignVertical: 'top', paddingTop: TOKENS.spacing.sm },
+  iconoIA: { marginRight: TOKENS.spacing.xs },
+  botonIA: { flex: 0, marginRight: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: TOKENS.spacing.md },
+  botonIAApagado: { opacity: 0.5 },
+  error: { ...TOKENS.typography.callout, color: TOKENS.colors.danger, marginBottom: TOKENS.spacing.md },
+  lista: { marginTop: TOKENS.spacing.md },
+});

@@ -24,6 +24,8 @@ import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { vibrarExito, vibrarError } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import SelectorMomento from './nutricion/SelectorMomento';
+import ListaIngredientes from './nutricion/ListaIngredientes';
+import { aplicarCambioIngredientes } from '../utils/ingredientes';
 import { momentoPorHora } from '../utils/momentoComida';
 
 export default function ModalAnalisisComida({
@@ -51,6 +53,8 @@ export default function ModalAnalisisComida({
   const [carbohidratosEditados, setCarbohidratosEditados] = useState('0');
   const [grasasEditadas, setGrasasEditadas] = useState('0');
   const [detallesIA, setDetallesIA] = useState('');
+  // Spec 084: ingredientes de la respuesta para ajustar los gramos (solo mientras el modal está abierto).
+  const [ingredientes, setIngredientes] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const sugerencia = momentoSugerido || tipoComida || momentoPorHora();
   const [momento, setMomento] = useState(sugerencia);
@@ -67,6 +71,7 @@ export default function ModalAnalisisComida({
     try {
       setEstadoModal('analizando');
       setErrorAnalisis('');
+      setIngredientes([]);
       setTextoProgreso('Analizando la foto con Gemini…');
 
       const resultado = await analizarComidaConGemini(fotoBase64, sugerencia, {
@@ -105,6 +110,7 @@ export default function ModalAnalisisComida({
       setCarbohidratosEditados(String(saneado.carbohidratos));
       setGrasasEditadas(String(saneado.grasas));
       setDetallesIA(saneado.detalles);
+      setIngredientes(Array.isArray(resultado?.ingredientes) ? resultado.ingredientes : []);
       setEstadoModal('revision');
       anunciar(`Análisis listo: ${saneado.nombre}, ${saneado.calorias} kilocalorías`);
       vibrarExito();
@@ -118,6 +124,21 @@ export default function ModalAnalisisComida({
       anunciarError(mensajeError);
       setEstadoModal('preparacion'); // Preserva foto y descripción (Defensa 1)
     }
+  };
+
+  const cambiarIngredientes = (nueva, anterior) => {
+    const totales = aplicarCambioIngredientes(
+      { calorias: caloriasEditadas, proteinas: proteinasEditadas, carbohidratos: carbohidratosEditados, grasas: grasasEditadas },
+      anterior,
+      nueva
+    );
+    setIngredientes(nueva);
+    setCaloriasEditadas(String(totales.calorias));
+    setProteinasEditadas(String(totales.proteinas));
+    setCarbohidratosEditados(String(totales.carbohidratos));
+    setGrasasEditadas(String(totales.grasas));
+    const cambiado = nueva.find((ing, i) => ing.gramos !== anterior[i]?.gramos);
+    if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} gramos. Total: ${totales.calorias} kilocalorías`);
   };
 
   const handleConfirmarGuardado = async () => {
@@ -325,6 +346,12 @@ export default function ModalAnalisisComida({
                     </View>
                   </View>
 
+                  <ListaIngredientes
+                    ingredientes={ingredientes}
+                    onCambiar={cambiarIngredientes}
+                    style={styles.listaIngredientes}
+                  />
+
                   {detallesIA ? (
                     <View style={styles.bloqueDetallesIA}>
                       <View style={styles.filaCabeceraDetalles}>
@@ -414,6 +441,7 @@ export default function ModalAnalisisComida({
 }
 
 const styles = StyleSheet.create({
+  listaIngredientes: { marginTop: TOKENS.spacing.md },
   backdrop: {
     flex: 1,
     backgroundColor: TOKENS.colors.scrim,

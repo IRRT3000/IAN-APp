@@ -980,6 +980,8 @@ export default function NutricionView({
         visible={modalManual.visible}
         comidaInicial={modalManual.comida}
         tipoInicial={momentoSugerido}
+        conIA={tieneClave === true}
+        perfilUsuario={perfilUsuario}
         onCerrar={() => setModalManual({ visible: false, comida: null })}
         onGuardar={handleGuardarManual}
       />
