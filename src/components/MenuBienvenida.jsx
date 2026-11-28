@@ -19,6 +19,7 @@ import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useConsejoDelDia } from '../utils/useConsejoDelDia';
 import { siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
+import { ejercicioEstancado } from '../utils/objetivoSerie';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -134,6 +135,9 @@ export default function MenuBienvenida({
     [datosCargados, resumenAnual, fechaHoy]
   );
 
+  // Spec 083: el ejercicio reciente que lleva 3 sesiones sin mejorar.
+  const ejercicioEstancadoHoy = useMemo(() => ejercicioEstancado(entrenamientos, fechaHoy), [entrenamientos, fechaHoy]);
+
   const sugerencia = siguienteAccion(
     {
       perfilCompleto: tienePerfil,
@@ -148,6 +152,7 @@ export default function MenuBienvenida({
       // Spec 082: los datos de hoy llegan en vivo; el resumen anual solo se mira para días anteriores.
       hoyHayActividad: ejercicios > 0 || kcal > 0 || agua.ml > 0 || minutos > 0 || hayActividad(resumenAnual?.[fechaHoy]),
       diasSinActividad: diasSinActividadHoy,
+      estancado: ejercicioEstancadoHoy,
     },
     new Date().getHours()
   );

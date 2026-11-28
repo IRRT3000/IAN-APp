@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
   Keyboard,
@@ -34,6 +34,7 @@ import { reproducirSonido } from '../services/sonidos';
 import { etiquetaCampoSerie, etiquetaFecha } from '../utils/etiquetasFecha';
 import { esFechaValida, obtenerFechaLocal } from '../utils/dateUtilsLocal';
 import { seriesDeRegistro } from '../utils/progresoEjercicio';
+import { objetivoDeHoy } from '../utils/objetivoSerie';
 import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
 import FranjaDescanso from './entrenamientos/FranjaDescanso';
 import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
@@ -56,6 +57,7 @@ export default function LiveModeModal({
   registroEditando = null,
   fechaRegistro = null,
   ultimaSesion = null,
+  estancado = null,
   onTerminarEjercicio,
   onDescartarEjercicio,
 }) {
@@ -287,6 +289,27 @@ export default function LiveModeModal({
     setSeriesInvalidas([]);
     vibrarSeleccionBascula();
     anunciar('Series de la última vez cargadas');
+  };
+
+  // Spec 083: objetivo de hoy por doble progresión; «Usar objetivo» lo carga como «Repetir».
+  const objetivo = useMemo(() => (esEdicion ? null : objetivoDeHoy(ultimaSesion)), [esEdicion, ultimaSesion]);
+  const usarObjetivo = () => {
+    if (!objetivo?.series?.length) return;
+    const nuevas = objetivo.series.map((s, i) => ({
+      serie: i + 1,
+      peso: unDecimal(s.peso),
+      repeticiones: String(s.repeticiones),
+    }));
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    setSeries(nuevas);
+    persistirDraftInmediato(nuevas);
+    setErrorValidacion('');
+    setSeriesInvalidas([]);
+    vibrarSeleccionBascula();
+    anunciar('Objetivo de hoy cargado');
   };
 
   /** Valor de la vez anterior para el placeholder de la fila (Spec 040, RF-10). */
@@ -533,7 +556,13 @@ export default function LiveModeModal({
           </View>
 
           {mostrarUltima ? (
-            <TarjetaUltimaSesion ultimaSesion={ultimaSesion} onRepetir={repetirUltimaSesion} />
+            <TarjetaUltimaSesion
+              ultimaSesion={ultimaSesion}
+              onRepetir={repetirUltimaSesion}
+              objetivo={objetivo}
+              onUsarObjetivo={usarObjetivo}
+              estancado={esEdicion ? null : estancado}
+            />
           ) : null}
 
           {errorValidacion ? (

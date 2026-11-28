@@ -11,17 +11,28 @@ import { formatearKg } from '../../utils/progresoEjercicio';
 
 export const MAX_SERIES_RESUMEN = 5;
 
-/** «60 × 10 · 60 × 8 kg», con «+N» si hay más de cinco series. */
+/**
+ * «60 × 10 · 60 × 8 kg», con «+N» si hay más de cinco series. Spec 083: una serie sin peso se escribe «× 9»
+ * y « kg» solo va si hay alguna serie con peso.
+ */
 export function resumenSeriesCorto(series) {
   const lista = Array.isArray(series) ? series : [];
   if (lista.length === 0) return '';
   const visibles = lista
     .slice(0, MAX_SERIES_RESUMEN)
-    .map((s) => `${formatearKg(s.peso)} × ${s.repeticiones}`)
+    .map((s) => (Number(s.peso) > 0 ? `${formatearKg(s.peso)} × ${s.repeticiones}` : `× ${s.repeticiones}`))
     .join(' · ');
+  const conKg = lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;
   const resto = lista.length - MAX_SERIES_RESUMEN;
-  return resto > 0 ? `${visibles} kg · +${resto}` : `${visibles} kg`;
+  return resto > 0 ? `${conKg} · +${resto}` : conKg;
 }
+
+/** Spec 083: explicación corta del objetivo. */
+export const explicacionObjetivo = (objetivo) =>
+  objetivo?.tipo === 'peso' ? 'Llegaste a 12: toca subir peso' : 'Una repetición más que la última vez';
+
+export const TEXTO_ESTANCAMIENTO =
+  'Llevas 3 sesiones sin mejorar en este ejercicio. Prueba bajar un poco el peso y sumar repeticiones.';
 
 export function etiquetaRepetir(ultimaSesion) {
   const n = ultimaSesion?.series?.length ?? 0;
@@ -29,7 +40,7 @@ export function etiquetaRepetir(ultimaSesion) {
   return n === 1 ? `Repetir la serie del ${fecha}` : `Repetir las ${n} series del ${fecha}`;
 }
 
-export default function TarjetaUltimaSesion({ ultimaSesion, onRepetir }) {
+export default function TarjetaUltimaSesion({ ultimaSesion, onRepetir, objetivo = null, onUsarObjetivo, estancado = null }) {
   if (!ultimaSesion?.series?.length) return null;
   const fecha = etiquetaFecha(ultimaSesion.fecha, { conAnio: false });
   return (
@@ -42,7 +53,26 @@ export default function TarjetaUltimaSesion({ ultimaSesion, onRepetir }) {
           </Text>
         </View>
         <Text style={styles.resumen}>{resumenSeriesCorto(ultimaSesion.series)}</Text>
+        {objetivo ? (
+          <View style={styles.bloqueObjetivo}>
+            <Text style={styles.objetivo}>{`Objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}</Text>
+            <Text style={styles.explicacion}>{explicacionObjetivo(objetivo)}</Text>
+          </View>
+        ) : null}
+        {estancado ? <Text style={styles.explicacion}>{TEXTO_ESTANCAMIENTO}</Text> : null}
       </View>
+      {objetivo && typeof onUsarObjetivo === 'function' ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Usar el objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}
+          style={[styles.boton, styles.botonSecundario]}
+          onPress={onUsarObjetivo}
+          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+        >
+          <Feather name="trending-up" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
+          <Text style={[styles.textoBoton, styles.textoBotonSecundario]}>Usar objetivo</Text>
+        </TouchableOpacity>
+      ) : null}
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel={etiquetaRepetir(ultimaSesion)}
@@ -85,4 +115,13 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.accentWhite,
   },
   textoBoton: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textInverse },
+  bloqueObjetivo: { marginTop: TOKENS.spacing.sm },
+  objetivo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
+  explicacion: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
+  botonSecundario: {
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderWidth: TOKENS.borders.width,
+    borderColor: TOKENS.colors.borderStrong,
+  },
+  textoBotonSecundario: { color: TOKENS.colors.textPrimary },
 });

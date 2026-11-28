@@ -18,6 +18,7 @@ const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.'
  * @param {number} d.aguaMl
  * @param {number|null} d.metaAgua
  * @param {boolean} [d.hoyHayActividad] - Spec 082: algo registrado hoy (entreno, comida, agua o estudio)
+ * @param {{ nombre: string }|null} [d.estancado] - Spec 083: ejercicio reciente sin mejorar en 3 sesiones
  * @param {number|null} [d.diasSinActividad] - Spec 082: días desde la última actividad antes de hoy
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string } }}
@@ -64,6 +65,14 @@ export function siguienteAccion(d, hora) {
       id: 'agua',
       texto: `Te faltan ${formatearLitros(metaAgua - agua)} de agua hoy.`,
       accion: { id: 'agua', texto: '+ 250 ml', icono: 'droplet' },
+    };
+  }
+  // Spec 083, RF-4: sin alarma; sugiere cómo salir del estancamiento.
+  if (d.estancado?.nombre) {
+    return {
+      id: 'estancamiento',
+      texto: `${d.estancado.nombre} lleva 3 sesiones sin mejorar. Prueba bajar un poco el peso y sumar repeticiones.`,
+      accion: { id: 'entreno', texto: 'Ir a Entrenos', icono: 'trending-up' },
     };
   }
   return {

@@ -40,12 +40,14 @@ import { TOKENS } from '../theme/tokens';
 import { reproducirSonido } from '../services/sonidos';
 import {
   formatearKg,
+  historialEjercicio,
   indexarHistoriales,
   registroEsRecord,
   seriesDeRegistro,
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
 import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
+import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import {
   BannerHistorial,
@@ -402,16 +404,25 @@ export default function EntrenamientosView({
   // Spec 036/040: series de la última vez para «Repetir» y los valores en gris de Live Mode.
   const nombreActivo = ejercicioActivo?.nombre;
   // Spec 055, RF-4: al registrar un día pasado, solo cuentan las sesiones anteriores a ese día.
-  const ultimaSesion = useMemo(() => {
+  // Sesiones que ve Live Mode: en un día pasado, solo las anteriores a ese día (Specs 040 y 059).
+  const fuenteLiveMode = useMemo(() => {
     if (registroEditando || !nombreActivo) return null;
     const esPasado = esFechaValida(fechaRegistro) && fechaRegistro !== hoyDinamico;
-    const fuente = esPasado
+    return esPasado
       ? (Array.isArray(entrenamientos) ? entrenamientos : []).filter(
           (r) => esFechaValida(r?.fecha) && r.fecha < fechaRegistro
         )
       : entrenamientos;
-    return ultimaSesionEjercicio(fuente, nombreActivo);
   }, [entrenamientos, nombreActivo, registroEditando, fechaRegistro, hoyDinamico]);
+  const ultimaSesion = useMemo(
+    () => (fuenteLiveMode ? ultimaSesionEjercicio(fuenteLiveMode, nombreActivo) : null),
+    [fuenteLiveMode, nombreActivo]
+  );
+  // Spec 083: estancamiento del ejercicio activo con la misma fuente.
+  const estancado = useMemo(
+    () => (fuenteLiveMode ? detectarEstancamiento(historialEjercicio(fuenteLiveMode, nombreActivo)) : null),
+    [fuenteLiveMode, nombreActivo]
+  );
 
   const manejarSeleccionarEjercicio = (ejercicio) => {
     setCatalogoModalVisible(false);
@@ -713,6 +724,7 @@ export default function EntrenamientosView({
         registroEditando={registroEditando}
         fechaRegistro={registroEditando ? null : fechaRegistro}
         ultimaSesion={ultimaSesion}
+        estancado={estancado}
         onTerminarEjercicio={manejarTerminarLiveMode}
         onDescartarEjercicio={manejarDescartarLiveMode}
       />
