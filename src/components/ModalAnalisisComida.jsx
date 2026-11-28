@@ -53,14 +53,14 @@ export default function ModalAnalisisComida({
     try {
       setEstadoModal('analizando');
       setErrorAnalisis('');
-      setTextoProgreso('Iniciando análisis multimodal con Gemini Vision...');
+      setTextoProgreso('Analizando la foto con Gemini…');
 
       const resultado = await analizarComidaConGemini(fotoBase64, tipoComida, {
         descripcionUsuario,
         perfilUsuario,
         onProgreso: (info) => {
           setTextoProgreso(
-            textoProgresoGemini(info, `Consultando ${info.modelo} (${info.indice}/${info.total})...`)
+            textoProgresoGemini(info, `Analizando la foto con Gemini (intento ${info.indice} de ${info.total})…`)
           );
         },
       });
@@ -256,7 +256,7 @@ export default function ModalAnalisisComida({
                   </View>
 
                   <Text style={[styles.etiquetaCampo, { marginTop: 16 }]}>
-                    MACRONUTRIENTES ESTIMADOS (EDITABLES)
+                    MACROS ESTIMADOS (PUEDES CORREGIRLOS)
                   </Text>
 
                   <View style={styles.gridMacros}>

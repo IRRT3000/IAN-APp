@@ -202,7 +202,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                 ) : null}
 
                 <Text style={styles.nota}>
-                  El 1RM es una estimación (fórmula de Epley) con series de hasta 12 repeticiones.
+                  1RM: el peso que podrías levantar una sola vez, estimado con tus series (hasta 12 repeticiones).
                 </Text>
               </>
             )}

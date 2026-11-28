@@ -37,7 +37,7 @@ describe('CA-1: Físico v2', () => {
     const onPerfil = jest.fn();
     await montar({ onAbrirEdicionPerfil: onPerfil });
     expect(screen.getByRole('header', { name: 'Físico' })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Editar perfil biométrico' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Editar perfil' }));
     expect(onPerfil).toHaveBeenCalled();
     expect(screen.getByText('Tu perfil')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Objetivo Recomposición' })).toBeChecked();
@@ -55,7 +55,7 @@ describe('CA-1: Físico v2', () => {
 
   it('día pasado: banner con «Volver a hoy» y sin captura', async () => {
     await montar();
-    expect(screen.queryByRole('button', { name: 'Editar perfil biométrico' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Editar perfil' })).toBeNull();
     const dias = screen.getAllByRole('radio').filter((r) => !/^Objetivo /.test(r.props.accessibilityLabel || ''));
     await fireEvent.press(dias[5]);
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();

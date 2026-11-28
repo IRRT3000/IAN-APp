@@ -480,7 +480,7 @@ export default function LiveModeModal({
 
           <View style={styles.badgeLiveMode}>
             <View style={styles.puntoLiveAnimado} />
-            <Text style={styles.textoBadgeLiveMode}>{esEdicion ? 'EDITANDO' : 'LIVE MODE'}</Text>
+            <Text style={styles.textoBadgeLiveMode}>{esEdicion ? 'EDITANDO' : 'EN CURSO'}</Text>
           </View>
 
           {/* Elemento de balance visual para centrar perfectamente el badge */}

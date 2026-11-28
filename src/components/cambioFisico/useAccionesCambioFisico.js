@@ -290,7 +290,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
             setTextoProgreso(
               textoProgresoGemini(
                 info,
-                `Evaluando ${imagenesBase64.length} foto(s) con ${info.modelo} (${info.indice}/${info.total})...`
+                `Evaluando ${imagenesBase64.length === 1 ? '1 foto' : `${imagenesBase64.length} fotos`} con Gemini (intento ${info.indice} de ${info.total})…`
               )
             );
           },

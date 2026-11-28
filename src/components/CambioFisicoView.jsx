@@ -60,7 +60,7 @@ export default function CambioFisicoView({
         subtitulo={fechaEncabezado(fechaSeleccionada)}
         accion={
           typeof onAbrirEdicionPerfil === 'function'
-            ? { icono: 'user', etiqueta: 'Editar perfil biométrico', onPress: onAbrirEdicionPerfil }
+            ? { icono: 'user', etiqueta: 'Editar perfil', onPress: onAbrirEdicionPerfil }
             : undefined
         }
       />

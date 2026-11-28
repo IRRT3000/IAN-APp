@@ -122,6 +122,9 @@ const montarLive = (props = {}) =>
 describe('CA-3: repetir la última sesión', () => {
   it('la tarjeta carga las series, guarda el borrador y desaparece', async () => {
     const vista = await montarLive({ ultimaSesion: ULTIMA });
+    // Spec 060: badge sin anglicismo.
+    expect(screen.getByText('EN CURSO')).toBeTruthy();
+    expect(screen.queryByText('LIVE MODE')).toBeNull();
     expect(screen.getByText(/^La última vez · /)).toBeTruthy();
     expect(screen.getByText('60 × 10 · 60 × 8 · 55,5 × 8 kg')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Repetir las 3 series del / }));
