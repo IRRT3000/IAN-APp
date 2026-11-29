@@ -163,7 +163,7 @@ describe('exportar (CA-1, CA-2)', () => {
 
   test('el resumen cuenta los registros para la confirmación', () => {
     const v = respaldo.validarRespaldo(respaldoValido());
-    expect(v.resumen).toEqual({ entrenamientos: 1, comidas: 2, cambiosFisicos: 0, sesionesEstudio: 1, fotos: 0 });
+    expect(v.resumen).toEqual({ entrenamientos: 1, comidas: 2, cambiosFisicos: 0, sesionesEstudio: 1, fotos: 0, omitidos: 0 });
     expect(v.creado).toBe('2026-11-24 19:30');
   });
 });

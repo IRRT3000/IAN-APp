@@ -34,6 +34,34 @@ export const soloFuerza = (lista) => (Array.isArray(lista) ? lista.filter((r) =>
 const actividadValida = (id) => ACTIVIDADES_CARDIO.some((a) => a.id === id);
 export const etiquetaActividad = (id) => ACTIVIDADES_CARDIO.find((a) => a.id === id)?.etiqueta ?? '';
 
+// Spec 105 (RF-f3): palabras de búsqueda que son cardio, ya normalizadas (sin acentos y en minúsculas).
+const PALABRAS_CARDIO = [
+  ['caminar', ['caminar', 'caminata', 'andar', 'pasear']],
+  ['correr', ['correr', 'trotar', 'carrera']],
+  ['bici', ['bici', 'bicicleta', 'ciclismo']],
+  ['nadar', ['nadar', 'natacion']],
+];
+
+// Igual que `normalizarNombre` de progresoEjercicio (que importa este archivo: copiarla evita el ciclo).
+const normalizarBusqueda = (texto) =>
+  String(texto ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+/**
+ * Actividad de cardio que busca alguien en el catálogo de fuerza («Caminata» → 'caminar'), o null.
+ * Coincide si la búsqueda es una de las palabras o empieza por ella.
+ */
+export function actividadCardioDeBusqueda(texto) {
+  const busqueda = normalizarBusqueda(texto);
+  if (!busqueda) return null;
+  const encontrada = PALABRAS_CARDIO.find(([, palabras]) => palabras.some((p) => busqueda.startsWith(p)));
+  return encontrada ? encontrada[0] : null;
+}
+
 /**
  * Valida el formulario de cardio sobre el texto crudo (Spec 092: nada se corrige en silencio).
  * @returns {{ valido: true, datos: { actividad, ejercicio, minutos, distanciaKm } } | { valido: false, errores: Object }}
@@ -129,9 +157,11 @@ export function textoEntrenoDia(lista) {
 }
 
 /** Estado inicial del formulario: vacío al crear o con los datos del registro al editar. */
-export function formularioCardioInicial(registro) {
+export function formularioCardioInicial(registro, actividadInicial = null) {
   if (!esCardio(registro)) {
-    return { actividad: ACTIVIDAD_POR_DEFECTO, nombreOtra: '', minutosTexto: '', distanciaTexto: '' };
+    // Spec 105 (RF-f3): al venir de la búsqueda del catálogo, con esa actividad ya elegida (solo al crear).
+    const actividad = actividadValida(actividadInicial) ? actividadInicial : ACTIVIDAD_POR_DEFECTO;
+    return { actividad, nombreOtra: '', minutosTexto: '', distanciaTexto: '' };
   }
   const actividad = actividadValida(registro.actividad) ? registro.actividad : 'otra';
   return {

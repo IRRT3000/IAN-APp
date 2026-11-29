@@ -94,7 +94,7 @@ export function validarSesionEstudio(datos, { fechaHoy, materiasExistentes = [],
   const materiaId = datos?.materiaId;
   const materiaExiste = materiasExistentes.some((m) => m.id === materiaId);
   if (!materiaId || !materiaExiste) {
-    errores.materiaId = 'Debes seleccionar una materia existente.';
+    errores.materiaId = 'Elige una materia o crea una nueva.';
   }
 
   const temaSanitizado = sanitizarTextoLinea(datos?.tema);

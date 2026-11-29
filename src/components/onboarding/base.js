@@ -5,8 +5,7 @@
 import Animated, { Easing, interpolate, interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Pressable } from 'react-native';
 import { TOKENS } from '../../theme/tokens';
-import { parsearFechaLocalYYYYMMDD } from '../../services/storage';
-import { partesFechaISO } from '../../utils/validacionAlta';
+import { partesFechaISO, validarFechaAlta } from '../../utils/validacionAlta';
 
 // ============================================================================
 // CONSTANTES DE RESORTE Y TIMING (UI THREAD - REACT NATIVE REANIMATED)
@@ -178,12 +177,24 @@ export function obtenerMaxDiasMes(anio, mes1a12) {
 
 /**
  * Formatea una cadena YYYY-MM-DD a DD/MM/AAAA para lectura editorial.
+ * Spec 105 (RF-e4): con `{ anioMin, anioMax, hoyISO }`, una fecha fuera del rango del paso (1800, 2030)
+ * también da «--/--/----». Se arma desde `partesFechaISO`, sin `parsearFechaLocalYYYYMMDD`, que con un año
+ * fuera de su rango cae en 26/11/2010.
  */
-export function formatearFechaLegible(fechaYYYYMMDD) {
+export function formatearFechaLegible(fechaYYYYMMDD, rango) {
   // Spec 095: sin fecha válida, «--/--/----» (antes caía en la fecha por defecto 26/11/2010).
-  if (!partesFechaISO(fechaYYYYMMDD)) return '--/--/----';
-  const f = parsearFechaLocalYYYYMMDD(fechaYYYYMMDD);
-  return f?.legible || '--/--/----';
+  const partes = partesFechaISO(fechaYYYYMMDD);
+  if (!partes) return '--/--/----';
+  if (rango && !fechaEnRangoAlta(partes, rango)) return '--/--/----';
+  const dd = String(partes.dia).padStart(2, '0');
+  const mm = String(partes.mes).padStart(2, '0');
+  return `${dd}/${mm}/${partes.anio}`;
+}
+
+/** Spec 105 (RF-e4): ¿la fecha pasa la validación del paso (año en rango y no futura)? */
+export function fechaEnRangoAlta(partes, { anioMin, anioMax, hoyISO } = {}) {
+  if (!partes) return false;
+  return !validarFechaAlta(partes, { anioMin, anioMax, hoyISO, nombre: 'nacimiento' }).mensaje;
 }
 
 /**

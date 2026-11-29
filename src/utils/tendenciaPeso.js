@@ -11,6 +11,10 @@ export const SEMANAS_MAXIMAS = 104;
 export const DIAS_MINIMOS_RITMO = 7;
 export const DIAS_OBJETIVO_RITMO = 14;
 export const DIAS_DATO_VIEJO = 21;
+/** Spec 105 (D4): cuánto puede mover un peso la tendencia por cada día desde el anterior (hasta 7 días). */
+export const SALTO_MAX_TENDENCIA_KG = 1.5;
+/** Spec 105 (D4): días mínimos entre el primer y el último peso para estimar la fecha de la meta. */
+export const DIAS_MINIMOS_FECHA_META = 14;
 
 const redondear1 = (n) => Math.round(n * 10) / 10;
 const redondear2 = (n) => Math.round(n * 100) / 100;
@@ -34,6 +38,10 @@ export function sumarDias(fecha, dias) {
 /**
  * Media móvil exponencial sobre la serie diaria de `seriePeso` (ascendente). Con `g` días entre registros,
  * α_g = 1 − (1 − α)^g. `tendenciaExacta` va sin redondear (para calcular); `tendenciaKg`, a 1 decimal.
+ *
+ * Spec 105 (D4): el peso que entra en la media se acota a ±1,5 kg × min(g, 7) de la tendencia previa.
+ * Un día hinchado (o un dato mal tecleado) no cambia la tendencia ni la fecha de la meta; quien se pesa
+ * cada 2–3 semanas conserva su ritmo real (10,5 kg de margen). `pesoKg` del punto sigue siendo el real.
  */
 export function serieTendencia(puntos) {
   if (!Array.isArray(puntos)) return [];
@@ -46,7 +54,9 @@ export function serieTendencia(puntos) {
     } else {
       const g = Math.max(1, diasEntre(fechaPrevia, fecha));
       const alfa = 1 - (1 - ALFA_TENDENCIA) ** g;
-      exacta = previa + alfa * (pesoKg - previa);
+      const tope = SALTO_MAX_TENDENCIA_KG * Math.min(g, 7);
+      const salto = Math.min(tope, Math.max(-tope, pesoKg - previa));
+      exacta = previa + alfa * salto;
     }
     previa = exacta;
     fechaPrevia = fecha;

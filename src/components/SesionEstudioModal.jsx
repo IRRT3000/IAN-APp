@@ -163,7 +163,11 @@ export default function SesionEstudioModal({
     }
   };
 
-  const handleGuardarNuevaMateriaRapida = async () => {
+  /**
+   * Crea la materia del bloque «Nueva materia». Devuelve `{ creada, materias }` (la lista ya con ella)
+   * o null si falla; en ese caso deja su error a la vista.
+   */
+  const crearMateriaPendiente = async () => {
     setErrorNuevaMateria('');
     try {
       const actualizadas = await onCrearMateria({
@@ -182,16 +186,35 @@ export default function SesionEstudioModal({
       setMostrandoNuevaMateria(false);
       setNombreNuevaMateria('');
       setCategoriaNuevaMateria('Escuela');
+      return creada ? { creada, materias: actualizadas } : null;
     } catch (err) {
       setErrorNuevaMateria(err.message || 'Error al crear materia.');
+      return null;
     }
+  };
+
+  const handleGuardarNuevaMateriaRapida = async () => {
+    await crearMateriaPendiente();
   };
 
   const handleGuardar = async () => {
     if (guardandoRef.current) return;
 
+    // Spec 105 (RF-f1): una materia escrita en «Nueva materia» sin tocar el check, y sin otra elegida,
+    // se crea primero y la sesión se guarda con ella. El candado se toma antes de crearla.
+    let materiaIdEfectiva = materiaId;
+    let materiasExistentes = materias;
+    if (mostrandoNuevaMateria && nombreNuevaMateria.trim() && !materiaId) {
+      guardandoRef.current = true;
+      const resultado = await crearMateriaPendiente();
+      guardandoRef.current = false;
+      if (!resultado) return;
+      materiaIdEfectiva = resultado.creada.id;
+      materiasExistentes = resultado.materias;
+    }
+
     const datos = {
-      materiaId,
+      materiaId: materiaIdEfectiva,
       tema,
       comprension,
       minutos,
@@ -202,7 +225,7 @@ export default function SesionEstudioModal({
 
     const validacion = validarSesionEstudio(datos, {
       fechaHoy,
-      materiasExistentes: materias,
+      materiasExistentes,
       esEdicion,
     });
 
@@ -346,6 +369,8 @@ export default function SesionEstudioModal({
                   value={nombreNuevaMateria}
                   onChangeText={setNombreNuevaMateria}
                   maxLength={60}
+                  returnKeyType="done"
+                  onSubmitEditing={handleGuardarNuevaMateriaRapida}
                 />
 
                 <View style={styles.filaCategoriaNuevaMateria}>

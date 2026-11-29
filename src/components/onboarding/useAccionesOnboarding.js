@@ -47,8 +47,12 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
+  // Spec 105 (RF-e3): corregir un campo quita también el aviso general rojo del paso.
+  const limpiarAvisoPaso = () => setErrorValidacion('');
+
   // Spec 095 (RF-4): al escribir (o con un +/−) el campo deja de estar marcado como inválido.
   const limpiarError = (clave) => {
+    limpiarAvisoPaso();
     setErroresCampos((prev) => {
       if (!prev || !prev[clave]) return prev;
       const { [clave]: _quitado, ...resto } = prev;

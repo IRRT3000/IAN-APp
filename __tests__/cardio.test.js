@@ -8,6 +8,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import CatalogoEjerciciosModal from '../src/components/CatalogoEjerciciosModal';
 import {
   MENSAJES_CARDIO,
+  actividadCardioDeBusqueda,
   esCardio,
   formatearKm,
   formularioCardioCambiado,
@@ -291,6 +292,30 @@ describe('CA-4: la fuerza queda intacta', () => {
     expect(soloFuerza(null)).toEqual([]);
     expect(esCardio(remo)).toBe(false);
     expect(esCardio(otraRemo)).toBe(true);
+  });
+});
+
+describe('Spec 105 (CA-f3): buscar cardio', () => {
+  test('actividadCardioDeBusqueda reconoce las palabras sin acentos ni mayúsculas', () => {
+    expect(actividadCardioDeBusqueda('caminar')).toBe('caminar');
+    expect(actividadCardioDeBusqueda('Caminata')).toBe('caminar');
+    expect(actividadCardioDeBusqueda('pasear')).toBe('caminar');
+    expect(actividadCardioDeBusqueda('  andar ')).toBe('caminar');
+    expect(actividadCardioDeBusqueda('trotar')).toBe('correr');
+    expect(actividadCardioDeBusqueda('Carrera')).toBe('correr');
+    expect(actividadCardioDeBusqueda('Ciclismo')).toBe('bici');
+    expect(actividadCardioDeBusqueda('bicicleta estática')).toBe('bici');
+    expect(actividadCardioDeBusqueda('natación')).toBe('nadar');
+    expect(actividadCardioDeBusqueda('press')).toBeNull();
+    expect(actividadCardioDeBusqueda('remo')).toBeNull();
+    expect(actividadCardioDeBusqueda('')).toBeNull();
+  });
+
+  test('formularioCardioInicial usa la actividad inicial solo al crear', () => {
+    expect(formularioCardioInicial(null, 'nadar').actividad).toBe('nadar');
+    expect(formularioCardioInicial(null, 'inventada').actividad).toBe('caminar');
+    const editando = { id: 'k', tipo: 'cardio', actividad: 'correr', minutos: 20 };
+    expect(formularioCardioInicial(editando, 'nadar').actividad).toBe('correr');
   });
 });
 

@@ -10,9 +10,9 @@ import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { PESO_MIN_KG, PESO_MAX_KG } from '../../utils/entradaNumerica';
 
-export const PESO_MIN_KG = 20;
-export const PESO_MAX_KG = 300;
+export { PESO_MIN_KG, PESO_MAX_KG };
 
 /** «74,5» o «74.5» → 74.5 (un decimal). null si no es un número. */
 export function parsearPeso(texto) {

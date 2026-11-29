@@ -22,7 +22,8 @@ import MiniaturaEjercicio from './MiniaturaEjercicio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { soloFuerza } from '../utils/cardio';
+import { actividadCardioDeBusqueda, etiquetaActividad, soloFuerza } from '../utils/cardio';
+import Boton from './base/Boton';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 const obtenerIconoImplementoFeather = (implemento) => {
@@ -50,6 +51,7 @@ export default function CatalogoEjerciciosModal({
   onEjercicioPersonalizadoCreado,
   entrenamientos = [],
   enfocarBusqueda = false,
+  onRegistrarCardio,
 }) {
   const insets = useSafeInsets();
   const inputBusquedaRef = useRef(null);
@@ -154,9 +156,25 @@ export default function CatalogoEjerciciosModal({
     );
   }, [ejerciciosRecientes, busqueda, grupoFiltro]);
 
+  // Spec 105 (RF-f3, D6): buscar «caminar», «correr», «bici» o «nadar» ofrece registrarlo como cardio.
+  const actividadCardio = typeof onRegistrarCardio === 'function' ? actividadCardioDeBusqueda(busqueda) : null;
+
   const renderListHeader = () => {
-    if (recientesFiltrados.length === 0) {
-      return null;
+    const botonCardio = actividadCardio ? (
+      <View style={styles.contenedorBotonCardio}>
+        <Boton
+          variante="secundario"
+          icono="activity"
+          texto={`Registrar «${etiquetaActividad(actividadCardio)}» como cardio`}
+          anchoCompleto
+          onPress={() => onRegistrarCardio(actividadCardio)}
+        />
+      </View>
+    ) : null;
+
+    // Con una búsqueda escrita no hay recientes, así que el botón y los recientes nunca salen juntos.
+    if (botonCardio || recientesFiltrados.length === 0) {
+      return botonCardio;
     }
 
     return (
@@ -784,6 +802,10 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textInverse,
     fontSize: 14,
     fontWeight: '800',
+  },
+  contenedorBotonCardio: {
+    marginBottom: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.xs,
   },
   seccionRecientesContenedor: {
     marginBottom: TOKENS.spacing.md,

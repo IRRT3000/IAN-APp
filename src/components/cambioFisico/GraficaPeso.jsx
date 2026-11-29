@@ -12,6 +12,7 @@ import { formatearKg } from '../../utils/progresoEjercicio';
 import { muestrearPuntos, resumenPeso, seriePeso } from '../../utils/evolucionPeso';
 import {
   DIAS_DATO_VIEJO,
+  DIAS_MINIMOS_FECHA_META,
   diasEntre,
   estimarFechaMeta,
   fechaCortaConAnio,
@@ -83,7 +84,7 @@ export function textoFechaMeta(estimacion, metaKg) {
     case 'fecha':
       return `A este ritmo llegas a ${meta} hacia el ${fechaCortaConAnio(estimacion.fecha)}`;
     case 'lejos':
-      return `Tu meta de ${meta} está a más de 2 años a este ritmo`;
+      return `A este ritmo, tu meta de ${meta} aún queda lejos`;
     case 'sentidoContrario':
       return `Ahora te alejas de tu meta de ${meta}`;
     case 'estable':
@@ -132,9 +133,11 @@ export default function GraficaPeso({ registros, hoy }) {
   const diasDesdeUltimo = ultimoTendencia ? diasEntre(ultimoTendencia.fecha, fechaHoy) : 0;
   const datoViejo = diasDesdeUltimo > DIAS_DATO_VIEJO;
   const ritmo = useMemo(() => ritmoSemanal(tendencia), [tendencia]);
+  // Spec 105 (D4): sin 14 días entre el primer y el último peso no hay fecha de meta (pocos datos).
+  const diasHistorial = ultimoTendencia ? diasEntre(tendencia[0].fecha, ultimoTendencia.fecha) : 0;
   const estimacion = useMemo(
     () =>
-      ultimoTendencia && !datoViejo
+      ultimoTendencia && !datoViejo && diasHistorial >= DIAS_MINIMOS_FECHA_META
         ? estimarFechaMeta({
             tendenciaKg: ultimoTendencia.tendenciaExacta,
             ritmoKgSemana: ritmo,
@@ -143,7 +146,7 @@ export default function GraficaPeso({ registros, hoy }) {
             hoy: fechaHoy,
           })
         : null,
-    [ultimoTendencia, datoViejo, ritmo, pesoObjetivo, fechaHoy]
+    [ultimoTendencia, datoViejo, diasHistorial, ritmo, pesoObjetivo, fechaHoy]
   );
   const lineaTendencia = ultimoTendencia ? textoTendencia(ultimoTendencia.tendenciaKg, datoViejo ? null : ritmo) : null;
   const lineaMeta = textoFechaMeta(estimacion, pesoObjetivo);

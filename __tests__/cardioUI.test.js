@@ -19,7 +19,18 @@ import { reiniciarDeshacerParaTests } from '../src/utils/deshacer';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { MENSAJES_CARDIO } from '../src/utils/cardio';
 
-jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
+// Spec 105 (CA-f3): el doble del catálogo solo expone «Registrar como cardio» (lo que pasa la búsqueda).
+jest.mock('../src/components/CatalogoEjerciciosModal', () => {
+  const { Pressable, Text: TextoRN } = require('react-native');
+  return function CatalogoDoble({ visible, onRegistrarCardio }) {
+    if (!visible) return null;
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel="Doble cardio nadar" onPress={() => onRegistrarCardio('nadar')}>
+        <TextoRN>CATÁLOGO ABIERTO</TextoRN>
+      </Pressable>
+    );
+  };
+});
 jest.mock('../src/components/MiniaturaEjercicio', () => () => null);
 jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
 // Live Mode se sustituye por una marca visible: así se ve que editar un cardio no lo abre.
@@ -189,6 +200,23 @@ describe('CA-5: crear', () => {
     expect(espiaAlerta).toHaveBeenCalledWith('Error al guardar', 'lleno', expect.any(Array));
     expect(screen.getByRole('header', { name: 'Registrar cardio' })).toBeTruthy();
     expect(espiaConfirmacion).not.toHaveBeenCalled();
+  });
+});
+
+describe('Spec 105 (CA-f3): desde la búsqueda del catálogo', () => {
+  test('«Registrar como cardio» cierra el catálogo y abre cardio con esa actividad marcada', async () => {
+    await montar([]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Iniciar nuevo ejercicio' }));
+    expect(screen.getByText('CATÁLOGO ABIERTO')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Doble cardio nadar' }));
+    expect(screen.queryByText('CATÁLOGO ABIERTO')).toBeNull();
+    expect(screen.getByRole('header', { name: 'Registrar cardio' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Nadar' })).toBeChecked();
+    // Abrir cardio después de forma normal vuelve a «Caminar».
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    await vaciar();
+    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    expect(screen.getByRole('radio', { name: 'Caminar' })).toBeChecked();
   });
 });
 

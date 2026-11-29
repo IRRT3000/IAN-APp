@@ -45,12 +45,29 @@ const datosPerfilParaRegistro = (perfilReal, perfilActivo) => {
 export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
+    // Spec 105 (RF-d3): tocar el objetivo que ya está elegido no hace nada. Sin perfil real ningún chip
+    // está elegido (RF-d4), así que cualquiera cambia.
+    const anterior = perfilReal ? perfilActivo?.objetivo ?? null : null;
+    if (anterior && nuevoObjetivo === anterior) return;
     vibrarSeleccionBascula();
     const actualizado = await actualizarObjetivoPerfil(nuevoObjetivo);
     setPerfilInterno(actualizado);
     if (typeof onPerfilActualizado === 'function') {
       onPerfilActualizado(actualizado);
     }
+    // Un toque cambia las metas automáticas: se ofrece «Deshacer» con el mecanismo único de la Spec 094.
+    if (!anterior || actualizado?.objetivo !== nuevoObjetivo) return;
+    ofrecerDeshacer({
+      texto: `Objetivo: ${nuevoObjetivo}. Tus metas se recalculan`,
+      textoDeshecho: `Objetivo: ${anterior}`,
+      onDeshacer: async () => {
+        const restaurado = await actualizarObjetivoPerfil(anterior);
+        setPerfilInterno(restaurado);
+        if (typeof onPerfilActualizado === 'function') {
+          onPerfilActualizado(restaurado);
+        }
+      },
+    });
   };
 
   const agregarActivosSeleccionados = (assets = []) => {

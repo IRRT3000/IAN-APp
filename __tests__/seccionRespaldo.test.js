@@ -74,6 +74,18 @@ describe('SeccionRespaldo', () => {
     });
     expect(orden).toEqual(['restaurar', 'interno', 'recargar']);
     expect(onDatosRestaurados).toHaveBeenCalledTimes(1);
+    expect(mensaje).not.toContain('fuera de rango');
+  });
+
+  test('Spec 105 (CA-d1): el diálogo avisa de los registros fuera de rango', async () => {
+    jest
+      .spyOn(respaldo, 'elegirYLeerRespaldo')
+      .mockResolvedValue({ ...VALIDADO, resumen: { ...VALIDADO.resumen, omitidos: 5 } });
+    const alerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
+    await render(<SeccionRespaldo />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Restaurar respaldo' }));
+    await act(async () => {});
+    expect(alerta.mock.calls[0][1]).toContain('5 registros fuera de rango no se restaurarán.');
   });
 
   test('si recargar la pantalla falla, avisa que sí se restauró y pide reabrir', async () => {

@@ -4,13 +4,13 @@
  * Spec 095: cada dato puede ser `null` (sin responder). Las fechas se arman con los valores crudos
  * (B1) y valen `null` si falta alguno; los `*Seguro` solo acotan los +/−.
  */
-import { CATALOGO_OBJETIVOS, PASO_MEDIDAS, PASO_NACIMIENTO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
-import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/storage';
+import { CATALOGO_OBJETIVOS, PASO_MEDIDAS, PASO_NACIMIENTO, SPRING_SNAPPY, fechaEnRangoAlta, formatearFechaLegible, obtenerMaxDiasMes } from './base';
+import { calcularEdadExacta, calcularTiempoEntrenando, obtenerFechaLocal } from '../../services/storage';
 import { fechaISOoNull, partesFechaISO } from '../../utils/validacionAlta';
 import { useCallback, useEffect, useMemo } from 'react';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaInicio, diaNac, edadPulseSV, escena, estaturaCm, imcProgressSV, mesInicio, mesNac, metricaPulseSV, objetivo, pesoInicialKg }) {
+export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaInicio, diaNac, edadPulseSV, escena, estaturaCm, imcProgressSV, maxAnioPermitido, mesInicio, mesNac, metricaPulseSV, minAnioPermitido, objetivo, pesoInicialKg }) {
   // ==========================================================================
   // CÁLCULOS DERIVADOS EN TIEMPO REAL
   // ==========================================================================
@@ -28,9 +28,19 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
     [anioNac, mesNac, diaNac]
   );
 
+  // Spec 105 (RF-e4): la vista previa («FECHA ELEGIDA» y la edad) solo con una fecha dentro del rango del
+  // paso; con 15/06/1800 o 15/06/2030, «--/--/----» y sin edad (antes 26/11/2010 · 16 AÑOS o 0 AÑOS).
+  const rangoNacimiento = useMemo(
+    () => ({ anioMin: minAnioPermitido, anioMax: maxAnioPermitido, hoyISO: obtenerFechaLocal() }),
+    [minAnioPermitido, maxAnioPermitido]
+  );
+  const fechaNacimientoLegible = formatearFechaLegible(fechaNacimientoYYYYMMDD, rangoNacimiento);
   const edadCalculada = useMemo(
-    () => (partesFechaISO(fechaNacimientoYYYYMMDD) ? calcularEdadExacta(new Date(), fechaNacimientoYYYYMMDD)?.anios ?? null : null),
-    [fechaNacimientoYYYYMMDD]
+    () =>
+      fechaEnRangoAlta(partesFechaISO(fechaNacimientoYYYYMMDD), rangoNacimiento)
+        ? calcularEdadExacta(new Date(), fechaNacimientoYYYYMMDD)?.anios ?? null
+        : null,
+    [fechaNacimientoYYYYMMDD, rangoNacimiento]
   );
 
   // Pulso en vivo cuando cambia la edad calculada
@@ -168,5 +178,5 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
     [objetivo]
   );
 
-  return { maxDiasMesActual, diaSeguro, fechaNacimientoYYYYMMDD, edadCalculada, imcCalculado, clasificacionImc, minAnioInicioPermitido, maxAnioInicioPermitido, obtenerMaxMesInicio, obtenerMaxDiaInicio, anioInicioSeguro, maxMesInicioActual, mesInicioSeguro, maxDiaInicioActual, diaInicioSeguro, fechaInicioEntrenoEfectiva, esFechaInicioHoy, resumenTiempoEntreno, nivelExperienciaIA, datosObjetivoActivo };
+  return { maxDiasMesActual, diaSeguro, fechaNacimientoYYYYMMDD, fechaNacimientoLegible, edadCalculada, imcCalculado, clasificacionImc, minAnioInicioPermitido, maxAnioInicioPermitido, obtenerMaxMesInicio, obtenerMaxDiaInicio, anioInicioSeguro, maxMesInicioActual, mesInicioSeguro, maxDiaInicioActual, diaInicioSeguro, fechaInicioEntrenoEfectiva, esFechaInicioHoy, resumenTiempoEntreno, nivelExperienciaIA, datosObjetivoActivo };
 }

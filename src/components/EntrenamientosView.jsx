@@ -233,6 +233,8 @@ export default function EntrenamientosView({
   // Spec 097: modal de cardio (crear en el día seleccionado o editar uno guardado).
   const [cardioAbierto, setCardioAbierto] = useState(false);
   const [cardioEditando, setCardioEditando] = useState(null);
+  // Spec 105 (RF-f3): actividad elegida al venir desde la búsqueda del catálogo («Caminar»).
+  const [actividadCardioInicial, setActividadCardioInicial] = useState(null);
   const [aperturaCardio, setAperturaCardio] = useState(0);
   // Spec 101: pantalla de rutinas y rutina en curso en Live Mode ({ id, nombre, ejercicios, indice } o null).
   const [rutinasVisible, setRutinasVisible] = useState(false);
@@ -388,8 +390,9 @@ export default function EntrenamientosView({
     cambiarEstadoLiveMode(true);
   };
 
-  const abrirCardio = (registro = null) => {
+  const abrirCardio = (registro = null, actividadInicial = null) => {
     setCardioEditando(registro);
+    setActividadCardioInicial(registro ? null : actividadInicial);
     setAperturaCardio((n) => n + 1);
     setCardioAbierto(true);
   };
@@ -834,6 +837,11 @@ export default function EntrenamientosView({
         onEjercicioPersonalizadoCreado={setEjerciciosPersonalizados}
         entrenamientos={entrenamientos}
         enfocarBusqueda={abrirConBusqueda}
+        onRegistrarCardio={(actividad) => {
+          setCatalogoModalVisible(false);
+          setAbrirConBusqueda(false);
+          abrirCardio(null, actividad);
+        }}
       />
 
       {rutinasVisible ? (
@@ -880,6 +888,7 @@ export default function EntrenamientosView({
           visible
           fecha={fechaSeleccionada}
           registroEditando={cardioEditando}
+          actividadInicial={actividadCardioInicial}
           onGuardado={manejarCardioGuardado}
           onCerrar={cerrarCardio}
         />

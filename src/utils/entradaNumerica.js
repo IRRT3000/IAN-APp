@@ -4,6 +4,9 @@
 export const PESO_SERIE_MAX = 1000;
 export const REPS_MAX = 200;
 export const MAX_SERIES = 20;
+/** Peso corporal anotado en Físico (Spec 047; compartido con el respaldo en la Spec 105). */
+export const PESO_MIN_KG = 20;
+export const PESO_MAX_KG = 300;
 
 /**
  * Limpia lo que se teclea en un campo decimal: «82,5» → «82.5».

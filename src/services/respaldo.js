@@ -42,6 +42,13 @@ import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from
 import { STORAGE_KEY_RUTINAS } from './rutinas';
 import { esListaRutinasValida, sanearListaRutinas } from '../utils/rutinas';
 import { TAMANOS_TEXTO } from '../utils/estadoPantalla';
+import {
+  cambioFisicoEnRango,
+  comidaEnRango,
+  entrenoEnRango,
+  filtrarEnRango,
+  sesionEstudioEnRango,
+} from '../utils/topesRespaldo';
 
 export const APP_RESPALDO = 'mi-fitness-app';
 export const VERSION_RESPALDO = 1;
@@ -101,6 +108,16 @@ const sanearPreferencias = (v) => {
   if ('quitarAnimaciones' in copia && typeof copia.quitarAnimaciones !== 'boolean') delete copia.quitarAnimaciones;
   return copia;
 };
+
+// Spec 105 (RF-d1): al restaurar, los registros fuera de los topes de la app se quitan y se cuentan.
+// Exportar no filtra: el respaldo es la red de seguridad.
+const TOPES_POR_CLAVE = {
+  [STORAGE_KEY]: entrenoEnRango,
+  [STORAGE_KEY_COMIDAS]: comidaEnRango,
+  [STORAGE_KEY_CAMBIOS_FISICOS]: cambioFisicoEnRango,
+};
+const topesDeClave = (clave) =>
+  TOPES_POR_CLAVE[clave] ?? (clave.startsWith(PREFIJO_SESIONES_ESTUDIO) ? sesionEstudioEnRango : null);
 
 const CLAVES_POR_PREFIJO = [
   { prefijo: PREFIJO_SESIONES_ESTUDIO, sufijo: /^\d{4}-\d{2}$/, forma: esLista },
@@ -269,6 +286,7 @@ export const validarRespaldo = (objeto) => {
 
   const datos = Object.create(null);
   let bytes = 0;
+  let omitidos = 0;
   for (const clave of Object.keys(objeto.datos)) {
     const valor = objeto.datos[clave];
     if (esClaveFotoWeb(clave)) {
@@ -291,7 +309,16 @@ export const validarRespaldo = (objeto) => {
       return fallo(ERRORES_RESPALDO.danado);
     }
     if (!forma(parseado)) return fallo(ERRORES_RESPALDO.danado);
-    const guardado = clave === CLAVE_PREFERENCIAS ? JSON.stringify(sanearPreferencias(parseado)) : valor;
+    let guardado = clave === CLAVE_PREFERENCIAS ? JSON.stringify(sanearPreferencias(parseado)) : valor;
+    const enRango = topesDeClave(clave);
+    if (enRango) {
+      const filtrado = filtrarEnRango(enRango, parseado);
+      // Sin omitidos, el valor viaja tal cual (sin re-serializar).
+      if (filtrado.omitidos > 0) {
+        guardado = JSON.stringify(filtrado.lista);
+        omitidos += filtrado.omitidos;
+      }
+    }
     datos[clave] = guardado;
     bytes += guardado.length;
   }
@@ -318,7 +345,7 @@ export const validarRespaldo = (objeto) => {
     datos: { ...datos },
     fotos,
     creado: typeof objeto.creado === 'string' ? objeto.creado.slice(0, 16) : '',
-    resumen: resumir(datos, fotos),
+    resumen: { ...resumir(datos, fotos), omitidos },
   };
 };
 
