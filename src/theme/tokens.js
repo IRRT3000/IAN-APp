@@ -23,6 +23,9 @@ export const TOKENS = {
     borderDefault: '#2B2A27',
     borderStrong: '#3D3B37',
     borderFocus: '#EDEBE6',
+    // Spec 104 (WCAG 1.4.11): borde de controles (campos, pista de anillos, celdas del mapa).
+    // 4,07:1 sobre canvas, 3,63:1 sobre surface, 3,34:1 sobre surfaceElevated y 3,16:1 sobre surfaceInteractive.
+    borderControl: '#706D67',
 
     // Texto (blanco y grises cálidos)
     textPrimary: '#EDEBE6',
@@ -78,10 +81,11 @@ export const TOKENS = {
     },
 
     // Escala de 5 niveles del mapa de calor (inversión tipográfica en los niveles 3 y 4).
+    // Spec 104: el borde de los niveles 0 a 2 es borderControl (#706D67, ≥ 3:1 sobre surface).
     heatmap: {
-      level0: { bg: '#121211', border: '#21201D', text: '#8A8780' },
-      level1: { bg: '#2C2B28', border: '#3D3B37', text: '#D6D3CC' },
-      level2: { bg: '#4F4D48', border: '#63605A', text: '#EDEBE6' },
+      level0: { bg: '#121211', border: '#706D67', text: '#8A8780' },
+      level1: { bg: '#2C2B28', border: '#706D67', text: '#D6D3CC' },
+      level2: { bg: '#4F4D48', border: '#706D67', text: '#EDEBE6' },
       level3: { bg: '#9C9890', border: '#B5B2AB', text: '#0B0B0A' },
       level4: { bg: '#EDEBE6', border: '#EDEBE6', text: '#0B0B0A' },
     },

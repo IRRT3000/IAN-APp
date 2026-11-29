@@ -298,16 +298,20 @@ export const estilosParte3 = {
     width: TOKENS.touchTarget.minSize,
   },
 
+  // Spec 104 (RF-8): tres filas (nombre a la izquierda, gramos a la derecha); ningún nombre se parte.
   metaFilaMacros: {
-    flexDirection: 'row',
-    gap: TOKENS.spacing.ms,
+    flexDirection: 'column',
+    gap: TOKENS.spacing.sm,
   },
 
   metaCeldaMacro: {
-    flex: 1,
-    minWidth: 0,
-    gap: TOKENS.spacing.xs,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: TOKENS.spacing.sm,
   },
+
+  metaNombreMacro: { flexShrink: 1 },
 
   metaValorMacro: {
     color: TOKENS.colors.textPrimary,
@@ -324,7 +328,7 @@ export const estilosParte3 = {
     paddingHorizontal: TOKENS.spacing.xs,
     borderRadius: TOKENS.radii.sm,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     backgroundColor: TOKENS.colors.canvas,
     color: TOKENS.colors.textPrimary,
     fontSize: 20,

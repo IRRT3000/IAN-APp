@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     color: C.textPrimary,
     backgroundColor: C.surfaceElevated,
     borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
+    borderColor: C.borderControl,
     borderRadius: TOKENS.radii.md,
     paddingHorizontal: TOKENS.spacing.ms,
     paddingVertical: TOKENS.spacing.ms,

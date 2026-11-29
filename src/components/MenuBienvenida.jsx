@@ -32,6 +32,8 @@ import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
 import { estadoMeta } from '../utils/estadoMeta';
 import { textoEntrenoDia } from '../utils/cardio';
+import { textoCifraAnillo } from '../utils/anillosInicio';
+import LeyendaNiveles from './heatmap/LeyendaNiveles';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -137,7 +139,8 @@ export default function MenuBienvenida({
       icono: 'activity',
       valor: ejercicios,
       meta: 1,
-      cifra: ejercicios,
+      // Spec 104: sin meta numérica; «Hecho» con al menos un registro hoy.
+      cifra: textoCifraAnillo('entreno', { valor: ejercicios }).valor,
       etiquetaAccesible: `Entreno: ${textoEntrenoHoy}. Abrir Entrenos`,
       onPress: onIrAFitnessTracker,
     },
@@ -151,6 +154,7 @@ export default function MenuBienvenida({
       // Spec 092: en rango (90–110 %) cuenta como cumplida; por encima, sin check.
       cumplida: estadoKcal === 'cumplida',
       cifra: kcal,
+      metaTexto: textoCifraAnillo('calorias', { valor: kcal, meta: metaKcal }).meta,
       etiquetaAccesible: metaKcal
         ? `Calorías: ${kcal} de ${metaKcal} kilocalorías${
             estadoKcal === 'por-encima' ? ', por encima de la meta' : ''
@@ -164,8 +168,9 @@ export default function MenuBienvenida({
       icono: 'droplet',
       valor: agua.ml,
       meta: agua.meta ?? 0,
-      color: TOKENS.colors.dato.agua,
+      // Spec 104: el trazo va en blanco cálido (el azul daría 2,2:1 sobre la pista).
       cifra: formatearCantidadAgua(agua.ml),
+      metaTexto: textoCifraAnillo('agua', { valor: agua.ml, meta: agua.meta }).meta,
       etiquetaAccesible: agua.meta
         ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}. Abrir Nutrición`
         : `Agua: ${formatearCantidadAgua(agua.ml)}. Abrir Nutrición`,
@@ -178,7 +183,7 @@ export default function MenuBienvenida({
       valor: minutos,
       meta: META_ESTUDIO_MIN,
       cifra: minutos,
-      formato: (n) => `${n} min`,
+      metaTexto: textoCifraAnillo('estudio', { valor: minutos, meta: META_ESTUDIO_MIN }).meta,
       etiquetaAccesible: `Estudio: ${minutos} de ${META_ESTUDIO_MIN} minutos. Abrir Estudio`,
       onPress: onIrAEstudio,
     },
@@ -188,7 +193,8 @@ export default function MenuBienvenida({
       icono: 'smile',
       valor: animoHoy ?? 0,
       meta: 5,
-      cifra: animoHoy === null ? '–' : `${animoHoy}/5`,
+      cifra: textoCifraAnillo('animo', { valor: animoHoy }).valor,
+      metaTexto: textoCifraAnillo('animo', { valor: animoHoy }).meta,
       etiquetaAccesible: `Ánimo: ${
         animoHoy === null ? 'sin registrar' : `${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}`
       }. Registrar ánimo y sueño`,
@@ -200,7 +206,8 @@ export default function MenuBienvenida({
       icono: 'moon',
       valor: suenoHoy ?? 0,
       meta: HORAS_SUENO_AREA,
-      cifra: suenoHoy === null ? '–' : textoSueno(suenoHoy),
+      cifra: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).valor,
+      metaTexto: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).meta,
       etiquetaAccesible: `Sueño: ${suenoHoy === null ? 'sin registrar' : textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
       onPress: irACheckin,
     },
@@ -360,6 +367,7 @@ export default function MenuBienvenida({
           mostrarTitulo={false}
         />
       </View>
+      <LeyendaNiveles style={styles.leyendaMes} />
 
       {/* Modal de desglose del día al tocar una celda */}
       {fechaSeleccionada ? (
@@ -406,4 +414,5 @@ const styles = StyleSheet.create({
   bloque: { marginBottom: TOKENS.layout.cardGap },
   bloqueSuperior: { marginTop: TOKENS.layout.cardGap },
   encabezadoMes: { marginTop: TOKENS.spacing.sm },
+  leyendaMes: { marginTop: TOKENS.spacing.ms },
 });

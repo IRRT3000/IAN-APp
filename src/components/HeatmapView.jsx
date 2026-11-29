@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { EncabezadoPantalla, FilaMetricas, Tarjeta } from './base';
 import MapaCalorAnual from './heatmap/MapaCalorAnual';
 import { TOKENS } from '../theme/tokens';
+import { AREAS_DEL_DIA } from '../utils/waterGlassEngine';
 
 export default function HeatmapView({
   resumenAnual = {},
@@ -55,7 +56,7 @@ export default function HeatmapView({
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Tu año"
-        subtitulo="Entreno, comida, agua y estudio de cada día"
+        subtitulo={`Las ${AREAS_DEL_DIA.length} áreas de cada día`}
         volver={typeof onVolver === 'function' ? { etiqueta: 'Volver a Inicio', onPress: onVolver } : undefined}
       />
 

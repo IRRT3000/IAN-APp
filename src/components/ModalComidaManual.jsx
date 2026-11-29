@@ -322,12 +322,12 @@ export default function ModalComidaManual({
               <Text style={styles.etiquetaCampo}>CALORÍAS Y MACROS (OPCIONALES)</Text>
               <View style={styles.gridMacros}>
                 {CAMPOS_NUMERICOS.map((campo) => (
-                  <View key={campo.clave} style={styles.cajaMacro}>
+                  <View key={campo.clave} style={[styles.cajaMacro, erroresCampos[campo.clave] && propios.cajaConError]}>
                     <Text style={styles.etiquetaMacroInput}>{campo.titulo}</Text>
                     <TextInput
                       accessibilityLabel={campo.etiqueta}
                       aria-invalid={Boolean(erroresCampos[campo.clave]) || undefined}
-                      style={[styles.inputMacro, erroresCampos[campo.clave] && propios.inputConError]}
+                      style={styles.inputMacro}
                       keyboardType={campo.teclado}
                       value={valores[campo.clave]}
                       onChangeText={(texto) => cambiarValor(campo.clave, texto)}
@@ -403,6 +403,7 @@ const propios = StyleSheet.create({
   error: { ...TOKENS.typography.callout, color: TOKENS.colors.danger, marginBottom: TOKENS.spacing.md },
   lista: { marginTop: TOKENS.spacing.md },
   errorCampo: { ...TOKENS.typography.caption, color: TOKENS.colors.danger, marginTop: TOKENS.spacing.xs },
-  inputConError: { borderColor: TOKENS.colors.danger },
+  // Spec 104: el borde lo dibuja la caja de la macro, así que el error la pone en rojo a ella.
+  cajaConError: { borderColor: TOKENS.colors.danger },
   botonEscanear: { marginBottom: TOKENS.spacing.md },
 });

@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.sm,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
   },
   inputBusqueda: {
     flex: 1,
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     color: TOKENS.colors.textPrimary,
     fontSize: 14,
     paddingHorizontal: 12,

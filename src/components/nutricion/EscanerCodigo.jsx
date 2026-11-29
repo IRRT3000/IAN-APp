@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.surfaceElevated,
     borderRadius: TOKENS.radii.md,
     borderWidth: TOKENS.borders.width,
-    borderColor: C.borderDefault,
+    borderColor: C.borderControl,
     paddingHorizontal: S.md,
     fontVariant: ['tabular-nums'],
   },
@@ -283,6 +283,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     backgroundColor: C.surfaceElevated,
     borderRadius: TOKENS.radii.md,
+    borderWidth: TOKENS.borders.width, // Spec 104 (RF-4): todo campo con borde de 3:1
+    borderColor: C.borderControl,
     fontVariant: ['tabular-nums'],
   },
   unidad: { ...T.callout, color: C.textSecondary },

@@ -4,7 +4,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import MenuBienvenida from '../src/components/MenuBienvenida';
 import AnilloProgreso, { fraccionAnillo } from '../src/components/base/AnilloProgreso';
 import * as storage from '../src/services/storage';
@@ -59,8 +59,13 @@ describe('Spec 090, CA-5: anillos de ánimo y sueño', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));
     expect(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sueño: 7 horas. Registrar ánimo y sueño' })).toBeTruthy();
-    expect(screen.getByText('4/5')).toBeTruthy();
-    expect(screen.getByText('7 h')).toBeTruthy();
+    // Spec 104: el valor y « / meta» van en dos textos bajo el anillo.
+    const animo = within(screen.getByTestId('anillo-celda-animo'));
+    expect(animo.getByText('4')).toBeTruthy();
+    expect(animo.getByText('/ 5')).toBeTruthy();
+    const sueno = within(screen.getByTestId('anillo-celda-sueno'));
+    expect(sueno.getByText('7')).toBeTruthy();
+    expect(sueno.getByText('/ 7 h')).toBeTruthy();
     // Con los dos datos la tarjeta queda compacta; el anillo la abre en edición.
     expect(screen.queryByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' }));
@@ -81,7 +86,7 @@ describe('CA-2: anillos tocables', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Estudio: 30 de 60 minutos. Abrir Estudio' }));
     expect(h.onIrAEstudio).toHaveBeenCalled();
     // Entreno (2 ≥ 1) y calorías (2100 ≥ 2000) cumplidos: dos checks.
-    expect(screen.getAllByTestId('anillo-cumplido')).toHaveLength(2);
+    expect(screen.getAllByTestId('anillo-cumplido', { includeHiddenElements: true })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: /Abrir|Registrar ánimo y sueño$/ }).filter((b) => /^(Entreno|Calorías|Agua|Estudio|Ánimo|Sueño):/.test(b.props.accessibilityLabel ?? ''))).toHaveLength(6);
     expect(screen.queryByText('HOY')).toBeNull();
   });
@@ -128,8 +133,8 @@ describe('CA-4: AnilloProgreso', () => {
     expect(fraccionAnillo(-5, 100)).toBe(0);
     expect(fraccionAnillo(5, 0)).toBe(0);
     const vista = await render(<AnilloProgreso valor={50} meta={100} />);
-    expect(screen.queryByTestId('anillo-cumplido')).toBeNull();
+    expect(screen.queryByTestId('anillo-cumplido', { includeHiddenElements: true })).toBeNull();
     await vista.rerender(<AnilloProgreso valor={100} meta={100} />);
-    expect(screen.getByTestId('anillo-cumplido')).toBeTruthy();
+    expect(screen.getByTestId('anillo-cumplido', { includeHiddenElements: true })).toBeTruthy();
   });
 });

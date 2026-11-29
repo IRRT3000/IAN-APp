@@ -1421,7 +1421,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "center",
                           "backgroundColor": "#000000",
-                          "borderColor": "#2B2A27",
+                          "borderColor": "#706D67",
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "flexDirection": "row",
@@ -3413,7 +3413,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -3650,7 +3650,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -3902,7 +3902,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -4858,7 +4858,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -5322,7 +5322,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -5928,7 +5928,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -7200,7 +7200,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -7437,7 +7437,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -7689,7 +7689,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "stretch",
                               "backgroundColor": "#000000",
-                              "borderColor": "#2B2A27",
+                              "borderColor": "#706D67",
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
@@ -15060,8 +15060,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   <View
                     style={
                       {
-                        "flexDirection": "row",
-                        "gap": 12,
+                        "flexDirection": "column",
+                        "gap": 8,
                       }
                     }
                   >
@@ -15070,22 +15070,28 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       accessible={true}
                       style={
                         {
-                          "flex": 1,
-                          "gap": 4,
-                          "minWidth": 0,
+                          "alignItems": "baseline",
+                          "flexDirection": "row",
+                          "gap": 8,
+                          "justifyContent": "space-between",
                         }
                       }
                     >
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
-                          {
-                            "color": "#A9A6A0",
-                            "fontSize": 11,
-                            "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
-                          }
+                          [
+                            {
+                              "color": "#A9A6A0",
+                              "fontSize": 11,
+                              "fontWeight": "700",
+                              "letterSpacing": 1.1,
+                              "textTransform": "uppercase",
+                            },
+                            {
+                              "flexShrink": 1,
+                            },
+                          ]
                         }
                       >
                         PROTEÍNA
@@ -15109,22 +15115,28 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       accessible={true}
                       style={
                         {
-                          "flex": 1,
-                          "gap": 4,
-                          "minWidth": 0,
+                          "alignItems": "baseline",
+                          "flexDirection": "row",
+                          "gap": 8,
+                          "justifyContent": "space-between",
                         }
                       }
                     >
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
-                          {
-                            "color": "#A9A6A0",
-                            "fontSize": 11,
-                            "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
-                          }
+                          [
+                            {
+                              "color": "#A9A6A0",
+                              "fontSize": 11,
+                              "fontWeight": "700",
+                              "letterSpacing": 1.1,
+                              "textTransform": "uppercase",
+                            },
+                            {
+                              "flexShrink": 1,
+                            },
+                          ]
                         }
                       >
                         CARBOHIDRATOS
@@ -15148,22 +15160,28 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       accessible={true}
                       style={
                         {
-                          "flex": 1,
-                          "gap": 4,
-                          "minWidth": 0,
+                          "alignItems": "baseline",
+                          "flexDirection": "row",
+                          "gap": 8,
+                          "justifyContent": "space-between",
                         }
                       }
                     >
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
-                          {
-                            "color": "#A9A6A0",
-                            "fontSize": 11,
-                            "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
-                          }
+                          [
+                            {
+                              "color": "#A9A6A0",
+                              "fontSize": 11,
+                              "fontWeight": "700",
+                              "letterSpacing": 1.1,
+                              "textTransform": "uppercase",
+                            },
+                            {
+                              "flexShrink": 1,
+                            },
+                          ]
                         }
                       >
                         GRASA
@@ -16834,7 +16852,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                         {
                           "alignItems": "center",
                           "backgroundColor": "#000000",
-                          "borderColor": "#2B2A27",
+                          "borderColor": "#706D67",
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "flexDirection": "row",

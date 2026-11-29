@@ -8,6 +8,26 @@ import { TOKENS } from '../theme/tokens';
 
 const fechaValida = (f) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f);
 
+/**
+ * Las áreas de cada día (Spec 104, RF-6), en el orden de `calcularAreasDia`. Es la única lista:
+ * la leyenda del mapa y «Tu año» toman de aquí el número y los nombres.
+ */
+export const AREAS_DEL_DIA = Object.freeze([
+  { clave: 'entreno', nombre: 'entreno o descanso' },
+  { clave: 'comida', nombre: 'comida' },
+  { clave: 'agua', nombre: 'agua' },
+  { clave: 'estudio', nombre: 'estudio' },
+  { clave: 'animo', nombre: 'ánimo' },
+  { clave: 'sueno', nombre: 'sueño' },
+]);
+
+/** «Cada día suma 6 áreas: entreno o descanso, comida, agua, estudio, ánimo y sueño.» */
+export const textoAreasDelDia = () => {
+  const nombres = AREAS_DEL_DIA.map((a) => a.nombre);
+  const lista = `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+  return `Cada día suma ${AREAS_DEL_DIA.length} áreas: ${lista}.`;
+};
+
 /** Horas de sueño con las que el área se llena (Spec 090; las mismas que `UMBRAL_SUENO` de los descubrimientos). */
 export const HORAS_SUENO_AREA = 7;
 
@@ -134,18 +154,24 @@ export function obtenerNivelColor(score) {
   return 4;
 }
 
-const nivelDeTokens = (n, etiqueta, descripcion) => {
-  const t = TOKENS.colors.heatmap[`level${n}`];
-  return { fondo: t.bg, borde: t.border, texto: t.text, etiqueta, descripcion };
+const H = TOKENS.colors.heatmap;
+// Spec 104: color del porcentaje y de la barra del resumen del día. Va de más apagado a más claro, es
+// distinto en cada nivel (el borde de los niveles 0 a 2 ahora es el mismo) y da ≥ 4,5:1 sobre surface.
+const TINTA_NIVEL = [TOKENS.colors.textMuted, TOKENS.colors.textSecondary, H.level3.border, H.level1.text, TOKENS.colors.textPrimary];
+
+const nivelDeTokens = (n, etiqueta, descripcion, leyenda) => {
+  const t = H[`level${n}`];
+  return { fondo: t.bg, borde: t.border, texto: t.text, tinta: TINTA_NIVEL[n], etiqueta, descripcion, leyenda };
 };
 
 /**
  * Paleta de los 5 niveles (Spec 077, RF-4): sale de los tonos cálidos v3 «Grafito y salvia».
+ * Spec 104: `leyenda` es el texto corto de cada nivel en `LeyendaNiveles`.
  */
 export const PALETA_NIVELES_VASO = {
-  0: nivelDeTokens(0, 'Nivel 0 de 4', 'Sin actividad'),
-  1: nivelDeTokens(1, 'Nivel 1 de 4', 'Progreso inicial'),
-  2: nivelDeTokens(2, 'Nivel 2 de 4', 'Medio día'),
-  3: nivelDeTokens(3, 'Nivel 3 de 4', 'Casi completo'),
-  4: nivelDeTokens(4, 'Nivel 4 de 4', 'Día completo'),
+  0: nivelDeTokens(0, 'Nivel 0 de 4', 'Sin actividad', 'Nada'),
+  1: nivelDeTokens(1, 'Nivel 1 de 4', 'Progreso inicial', 'Poco'),
+  2: nivelDeTokens(2, 'Nivel 2 de 4', 'Medio día', 'La mitad'),
+  3: nivelDeTokens(3, 'Nivel 3 de 4', 'Casi completo', 'Casi'),
+  4: nivelDeTokens(4, 'Nivel 4 de 4', 'Día completo', 'Completo'),
 };

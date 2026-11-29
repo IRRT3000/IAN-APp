@@ -1153,7 +1153,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.md,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.typography.metricM.fontSize,
     fontWeight: TOKENS.typography.metricM.fontWeight,

@@ -515,7 +515,7 @@ export default function SesionEstudioModal({
                 );
               })}
 
-              <View style={styles.contenedorInputMinutosManual}>
+              <View style={[styles.contenedorInputMinutosManual, errores.minutos && styles.inputConError]}>
                 <Feather
                   name="clock"
                   size={12}
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
     borderRadius: TOKENS.radii.sm,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 12,
     color: TOKENS.colors.textPrimary,
     fontSize: 14,
@@ -817,7 +817,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
     borderRadius: TOKENS.radii.md,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 14,
     color: TOKENS.colors.textPrimary,
     fontSize: 14,
@@ -890,7 +890,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
     borderRadius: TOKENS.radii.sm,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 8,
   },
   inputMinutosManual: {
@@ -907,7 +907,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
     borderRadius: TOKENS.radii.md,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 14,
     paddingVertical: 12,
     color: TOKENS.colors.textPrimary,

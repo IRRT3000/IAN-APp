@@ -310,7 +310,7 @@ export const crearRenderPasoResumen = (ctx) =>
               { clave: 'G', nombre: 'Grasa', valor: resumen.grasas },
             ].map((m) => (
               <View key={m.clave} style={styles.metaCeldaMacro} accessible accessibilityLabel={`${m.nombre}: ${m.valor} gramos`}>
-                <Text style={styles.fieldLabel}>{m.nombre.toUpperCase()}</Text>
+                <Text style={[styles.fieldLabel, styles.metaNombreMacro]}>{m.nombre.toUpperCase()}</Text>
                 <Text style={styles.metaValorMacro}>{`${m.valor} g`}</Text>
               </View>
             ))}

@@ -2,6 +2,7 @@
  * Anillo de progreso (Spec 076, RF-5) con react-native-svg. Se llena en 600 ms en el hilo de UI
  * (`useAnimatedProps`); con «reducir movimiento» salta al valor. Al cumplir la meta pasa a salvia
  * y muestra un check (no depende solo del color). Sin meta, solo la pista.
+ * Spec 104: rol `progressbar` con `aria-valuemin/max/now` y pista en `borderControl` (≥ 3:1).
  */
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -19,7 +20,9 @@ export const fraccionAnillo = (valor, meta) => {
   return Math.max(0, Math.min(1, (Number(valor) || 0) / m));
 };
 
-export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64, grosor = 6, cumplida: cumplidaExterna, children }) {
+// Spec 104: dentro de un botón que ya dice valor y meta (Inicio) el anillo va oculto al lector y a axe;
+// usado suelto, `etiqueta` le da nombre al progressbar.
+export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64, grosor = 6, cumplida: cumplidaExterna, etiqueta, children }) {
   const { reducir } = usePreferenciaMovimiento();
   const fraccion = fraccionAnillo(valor, meta);
   // Spec 092: `cumplida` desde fuera (p. ej. calorías en rango); sin ella, valor ≥ meta.
@@ -39,9 +42,18 @@ export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64
 
   const colorTrazo = cumplida ? TOKENS.colors.accent : color || TOKENS.colors.accentWhite;
   return (
-    <View style={{ width: tamano, height: tamano }} testID="anillo-progreso" aria-valuenow={Math.round(fraccion * 100)}>
+    <View
+      style={{ width: tamano, height: tamano }}
+      testID="anillo-progreso"
+      accessibilityRole="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(fraccion * 100)}
+      aria-label={etiqueta || undefined}
+      aria-hidden={etiqueta ? undefined : true}
+    >
       <Svg width={tamano} height={tamano} style={styles.girado}>
-        <Circle cx={tamano / 2} cy={tamano / 2} r={radio} stroke={TOKENS.colors.trackProgress} strokeWidth={grosor} fill="none" />
+        <Circle cx={tamano / 2} cy={tamano / 2} r={radio} stroke={TOKENS.colors.borderControl} strokeWidth={grosor} fill="none" />
         {/* Sin progreso no se pinta el trazo: con extremos redondeados quedaría un punto. */}
         {Number(meta) > 0 && fraccion > 0 ? (
           <CirculoAnimado

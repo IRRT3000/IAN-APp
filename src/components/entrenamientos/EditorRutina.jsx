@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   etiquetaEjercicios: { marginTop: TOKENS.spacing.lg },
   input: {
     backgroundColor: C.surfaceElevated,
-    borderColor: C.borderDefault,
+    borderColor: C.borderControl,
     borderWidth: TOKENS.borders.width,
     borderRadius: TOKENS.radii.md,
     color: C.textPrimary,

@@ -4,7 +4,8 @@ import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import MonthBlock from './MonthBlock';
 import DaySummaryModal from './DaySummaryModal';
-import { PALETA_NIVELES_VASO } from '../../utils/waterGlassEngine';
+import LeyendaNiveles from './LeyendaNiveles';
+import { anunciar } from '../../utils/accesibilidad';
 import { TOKENS } from '../../theme/tokens';
 
 export default function MapaCalorAnual({
@@ -26,12 +27,14 @@ export default function MapaCalorAnual({
   const handlePrevYear = () => {
     if (typeof onYearChange === 'function') {
       onYearChange(year - 1);
+      anunciar(`Mostrando ${year - 1}`);
     }
   };
 
   const handleNextYear = () => {
     if (puedeAvanzarAnio && typeof onYearChange === 'function') {
       onYearChange(year + 1);
+      anunciar(`Mostrando ${year + 1}`);
     }
   };
 
@@ -62,7 +65,9 @@ export default function MapaCalorAnual({
             <Feather name="chevron-left" size={16} color={TOKENS.colors.textPrimary} />
           </TouchableOpacity>
 
-          <Text style={styles.textoAnioActual}>{year}</Text>
+          <Text style={styles.textoAnioActual} accessibilityRole="img" accessibilityLabel={`Año ${year}`}>
+            {year}
+          </Text>
 
           <TouchableOpacity
             accessibilityRole="button" accessibilityLabel="Año siguiente" aria-disabled={!puedeAvanzarAnio || undefined}
@@ -94,27 +99,9 @@ export default function MapaCalorAnual({
         ))}
       </View>
 
+      {/* Spec 104: la misma leyenda que Inicio (LeyendaNiveles). */}
       <View style={styles.seccionLeyenda}>
-        <Text style={styles.tituloLeyenda}>ESCALA DE CONSISTENCIA</Text>
-        <View style={styles.filaMuestrasLeyenda}>
-          <Text style={styles.textoExtremoLeyenda}>0%</Text>
-          {[0, 1, 2, 3, 4].map((nivel) => (
-            <View
-              key={`leyenda-${nivel}`}
-              style={[
-                styles.cuadroLeyenda,
-                {
-                  backgroundColor: PALETA_NIVELES_VASO[nivel].fondo,
-                  borderColor: PALETA_NIVELES_VASO[nivel].borde,
-                },
-              ]}
-            />
-          ))}
-          <Text style={styles.textoExtremoLeyenda}>100%</Text>
-        </View>
-        <Text style={styles.textoAreasLeyenda}>
-          Cada día suma 6 áreas: entreno o descanso, comida, agua, estudio, ánimo y sueño.
-        </Text>
+        <LeyendaNiveles />
       </View>
 
       <DaySummaryModal
@@ -197,36 +184,5 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: TOKENS.colors.borderSubtle,
     alignItems: 'center',
-  },
-  tituloLeyenda: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    marginBottom: 8,
-  },
-  filaMuestrasLeyenda: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  textoExtremoLeyenda: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-    marginHorizontal: 6,
-  },
-  textoAreasLeyenda: {
-    marginTop: TOKENS.spacing.sm,
-    color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 17,
-    textAlign: 'center',
-  },
-  cuadroLeyenda: {
-    width: 14,
-    height: 14,
-    borderRadius: 3,
-    marginHorizontal: 3,
-    borderWidth: 1,
   },
 });

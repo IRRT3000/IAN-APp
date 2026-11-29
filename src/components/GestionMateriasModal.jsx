@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
     borderRadius: TOKENS.radii.sm,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 12,
     color: TOKENS.colors.textPrimary,
     fontSize: 14,

@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.md,
     backgroundColor: C.surface,
     borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
+    borderColor: C.borderControl,
     textAlign: 'center',
   },
   campoError: { borderColor: C.danger },

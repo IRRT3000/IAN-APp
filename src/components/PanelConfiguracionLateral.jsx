@@ -1429,7 +1429,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     borderRadius: TOKENS.radii.md,
     paddingHorizontal: 12,
     minHeight: 50,

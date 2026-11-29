@@ -177,7 +177,7 @@ export default function DaySummaryModal({
               <View style={styles.seccionVaso}>
                 <View style={styles.filaVasoHeader}>
                   <Text style={styles.etiquetaVaso}>DÍA COMPLETO</Text>
-                  <Text style={[styles.porcentajeVaso, { color: nivel === 0 ? TOKENS.colors.textMuted : estiloNivel.borde }]}>
+                  <Text style={[styles.porcentajeVaso, { color: estiloNivel.tinta }]}>
                     {porcentaje} %
                   </Text>
                 </View>
@@ -185,11 +185,12 @@ export default function DaySummaryModal({
                 {/* Barra de progreso continua */}
                 <View style={styles.contenedorBarra}>
                   <View
+                    testID="barra-dia"
                     style={[
                       styles.barraProgreso,
                       {
                         width: `${Math.min(100, Math.max(4, porcentaje))}%`,
-                        backgroundColor: estiloNivel.borde,
+                        backgroundColor: estiloNivel.tinta,
                       },
                     ]}
                   />

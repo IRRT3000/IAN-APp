@@ -74,4 +74,22 @@ describe('Contraste WCAG AA de los tokens (Spec 023)', () => {
   test.each(Object.entries(c.heatmap))('heatmap %s: texto sobre fondo ≥ 3', (_nivel, { bg, text }) => {
     expect(contraste(text, bg)).toBeGreaterThanOrEqual(3);
   });
+
+  // Spec 104 (CA-5, WCAG 1.4.11): bordes de controles, pista de los anillos y celdas del mapa ≥ 3:1.
+  test.each(SUPERFICIES)('borderControl sobre %s ≥ 3', (superficie) => {
+    expect(contraste(c.borderControl, c[superficie])).toBeGreaterThanOrEqual(3);
+  });
+
+  test('accentWhite (trazo en curso) sobre borderControl (pista) ≥ 3', () => {
+    expect(contraste(c.accentWhite, c.borderControl)).toBeGreaterThanOrEqual(3);
+  });
+
+  test.each(['level0', 'level1', 'level2'])('heatmap %s: borde = borderControl y ≥ 3 sobre surface', (nivel) => {
+    expect(c.heatmap[nivel].border).toBe(c.borderControl);
+    expect(contraste(c.heatmap[nivel].border, c.surface)).toBeGreaterThanOrEqual(3);
+  });
+
+  test.each(['level3', 'level4'])('heatmap %s: fondo ≥ 3 sobre surface', (nivel) => {
+    expect(contraste(c.heatmap[nivel].bg, c.surface)).toBeGreaterThanOrEqual(3);
+  });
 });

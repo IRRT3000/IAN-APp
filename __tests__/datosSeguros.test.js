@@ -186,11 +186,11 @@ describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
 
   test('anillo de Inicio: con cumplida=false no hay check aunque pase la meta', async () => {
     const { unmount, rerender } = await render(<AnilloProgreso valor={2000} meta={1740} cumplida={false} />);
-    expect(screen.queryByTestId('anillo-cumplido')).toBeNull();
+    expect(screen.queryByTestId('anillo-cumplido', { includeHiddenElements: true })).toBeNull();
     await rerender(<AnilloProgreso valor={1890} meta={1740} cumplida />);
-    expect(screen.getByTestId('anillo-cumplido')).toBeTruthy();
+    expect(screen.getByTestId('anillo-cumplido', { includeHiddenElements: true })).toBeTruthy();
     await rerender(<AnilloProgreso valor={2000} meta={1740} />);
-    expect(screen.getByTestId('anillo-cumplido')).toBeTruthy();
+    expect(screen.getByTestId('anillo-cumplido', { includeHiddenElements: true })).toBeTruthy();
     await unmount();
   });
 });

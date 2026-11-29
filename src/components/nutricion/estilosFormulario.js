@@ -58,7 +58,7 @@ export const estilosFormulario = StyleSheet.create({
   },
   inputSimple: {
     backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     borderWidth: 1,
     borderRadius: TOKENS.radii.md,
     color: TOKENS.colors.textPrimary,
@@ -79,7 +79,7 @@ export const estilosFormulario = StyleSheet.create({
   cajaMacro: {
     width: '48%',
     backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderDefault,
+    borderColor: TOKENS.colors.borderControl,
     borderWidth: 1,
     borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.sm,
