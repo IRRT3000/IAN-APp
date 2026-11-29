@@ -614,3 +614,50 @@ describe('Spec 097 (CA-10): el cardio viaja en el respaldo sin clave nueva', () 
     expect(JSON.parse(restaurado[K.entrenamientos])).toEqual([CARDIO, LEGADO]);
   });
 });
+
+describe('Spec 101 (CA-6): las rutinas viajan en el respaldo', () => {
+  const K_RUTINAS = '@fitness_tracker_rutinas_v1';
+  const rutina = (id, nombre = `Rutina ${id}`) => ({
+    id,
+    nombre,
+    ejercicios: [
+      { ejercicio: 'Press de banca plano con barra', grupoMuscular: 'Pecho', implemento: 'Barra', series: 3, repeticiones: 8 },
+      { ejercicio: 'Remo con barra pronado', grupoMuscular: 'Espalda', implemento: 'Barra', series: 4, repeticiones: null },
+    ],
+    creadoEn: 1700000000000,
+    actualizadoEn: 1700000000001,
+  });
+
+  test('un respaldo con rutinas pasa la validación y se restaura idéntico', async () => {
+    const datos = { ...DATOS_BASE, [K_RUTINAS]: JSON.stringify([rutina('r1'), rutina('r2')]) };
+    await sembrar(datos);
+    const r = await respaldo.construirRespaldo();
+    expect(r.datos[K_RUTINAS]).toBe(datos[K_RUTINAS]);
+    await AsyncStorage.clear();
+    const validado = respaldo.validarRespaldo(JSON.parse(JSON.stringify(r)));
+    expect(validado.ok).toBe(true);
+    await respaldo.restaurarRespaldo(validado);
+    expect(await volcado()).toEqual(datos);
+  });
+
+  test('21 rutinas, una dañada o un id repetido dentro del archivo dan «dañado»', () => {
+    const veintiuna = Array.from({ length: 21 }, (_, i) => rutina(`r${i}`));
+    const conDanada = [rutina('r1'), { ...rutina('r2'), ejercicios: [] }];
+    const conIdRepetido = [rutina('r1'), rutina('r1', 'Otra')];
+    [veintiuna, conDanada, conIdRepetido].forEach((lista) => {
+      const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [K_RUTINAS]: JSON.stringify(lista) }));
+      expect(v).toEqual({ ok: false, error: respaldo.ERRORES_RESPALDO.danado });
+    });
+  });
+
+  test('si lo guardado tiene una rutina dañada, la exportación lleva solo las válidas', async () => {
+    const danada = {
+      ...rutina('r2'),
+      ejercicios: [{ ejercicio: 'X', grupoMuscular: 'Pecho', implemento: 'Barra', series: 0, repeticiones: null }],
+    };
+    await sembrar({ ...DATOS_BASE, [K_RUTINAS]: JSON.stringify([rutina('r1'), danada, rutina('r3')]) });
+    const r = await respaldo.construirRespaldo();
+    expect(JSON.parse(r.datos[K_RUTINAS]).map((x) => x.id)).toEqual(['r1', 'r3']);
+    expect(respaldo.validarRespaldo(JSON.parse(JSON.stringify(r))).ok).toBe(true);
+  });
+});

@@ -39,6 +39,8 @@ import { PREFIJO_CLAVE_FOTO_WEB, rotarMiniaturasWeb } from './fotosStorage';
 import { CLAVE_PREFERENCIAS } from './sonidos';
 import { confirmarPendiente } from '../utils/deshacer';
 import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from './checkin';
+import { STORAGE_KEY_RUTINAS } from './rutinas';
+import { esListaRutinasValida, sanearListaRutinas } from '../utils/rutinas';
 
 export const APP_RESPALDO = 'mi-fitness-app';
 export const VERSION_RESPALDO = 1;
@@ -73,6 +75,7 @@ const CLAVES_EXACTAS = {
   [STORAGE_KEY_NOTAS_EJERCICIO]: esMapaNotas,
   [STORAGE_KEY_AGUA]: esMapaAguaValido,
   [STORAGE_KEY_CHECKIN]: esMapaCheckinValido, // Spec 088
+  [STORAGE_KEY_RUTINAS]: esListaRutinasValida, // Spec 101
 };
 
 // Spec 064: agua y notas se sanean al exportar (como hace la app al leer) en lugar de omitir el mapa
@@ -85,6 +88,8 @@ const SANEADORES = {
   [STORAGE_KEY_AGUA]: (v) => filtrarMapa(v, esEntradaAguaValida),
   [STORAGE_KEY_CHECKIN]: (v) => filtrarMapa(v, esEntradaCheckinValida),
   [STORAGE_KEY_NOTAS_EJERCICIO]: (v) => filtrarMapa(v, esNotaEjercicioValida),
+  // Spec 101: las rutinas dañadas (o un id repetido) se quitan y las válidas viajan.
+  [STORAGE_KEY_RUTINAS]: sanearListaRutinas,
 };
 
 const CLAVES_POR_PREFIJO = [

@@ -18,6 +18,9 @@ const ARCHIVOS = [
   'src/components/entrenamientos/ModalCardio.jsx', // Spec 097
   'src/components/entrenamientos/TarjetaCardio.jsx', // Spec 097
   'src/components/base/DialogoApp.jsx', // Spec 096
+  'src/components/entrenamientos/TarjetaRutina.jsx', // Spec 101
+  'src/components/entrenamientos/EditorRutina.jsx', // Spec 101
+  'src/components/entrenamientos/ModalRutinas.jsx', // Spec 101
 ];
 
 // Excepciones justificadas por altura fija ('archivo:propiedad:valor' → motivo).
