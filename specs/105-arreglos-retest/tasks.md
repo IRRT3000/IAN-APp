@@ -38,7 +38,10 @@ Orden obligatorio: 105a → 105b → 105c → 105d → 105e → 105f → 105g. `
 ## 105e — El alta respeta lo que respondes
 - [x] 0. Reproducido (test temporal, recorrido real del alta con AsyncStorage): al entrar en «¿Cuánto te mueves…?» el perfil guardado ya tiene `onboardingCompletado: true`, `nivelActividad: null` y `diasEntrenoSemana: null`. **La causa no es la preselección**: es el guardado del perfil al pasar el paso 6 (`useAccionesOnboarding.js`, `payloadPerfil` sin los campos de metas, así que `guardarPerfilCompletoUsuario` toma los de `perfilActual`, null en un alta nueva). Los valores solo se escriben en el resumen (`guardarMetas`); quien mira el almacenamiento en los pasos 7–10, o cierra el alta ahí, ve `null` (y la app usa el factor 1,55 por defecto). La preselección de «Ligera» explica otra cosa del informe (2450 frente a 2030 kcal con un valor que no se ve). **Paso 2 parado** según el plan: falta decidir si, además de hacer obligatorias las preguntas, el guardado del paso 6 debe llevar los valores (o no marcar `onboardingCompletado` hasta el resumen).
 - [x] 1. `diasElegidos` en `useEstadoOnboarding` (false al abrir) → `seleccionarDias` lo pone a true y «Saltar esta pregunta» en días a false. `guardarMetas` llama a `guardarMetaSemanal(max(1, días))` (D2) después de la meta nutricional; un fallo se anuncia con `anunciarError('No se pudo guardar la meta semanal.')` sin deshacer lo anterior. Sin tocar los días, la meta semanal no cambia.
-- [ ] 2. **Parado** (ver tarea 0). Sin cambios en la preselección ni en `validarPasoActual`.
+- [x] 2. (Tras la revisión de código) Con su causa real:
+  - el guardado del paso 6 (`payloadPerfil`) en un alta nueva (`altaNueva`: perfil inicial sin completar) lleva `nivelActividad` (o «ligera») y `diasEntrenoSemana` (o la meta semanal por defecto), así que nunca queda `null`; en edición no se tocan (no cambia el cálculo de un perfil existente). El resumen guarda después lo elegido.
+  - En el primer alta actividad y días empiezan en `null` (sin preselección) y `validarPasoActual` avisa «Elige una opción para seguir.»; la meta semanal guardada ya no rellena los días (solo es el valor de «Saltar»). En edición y «Recalcular», como antes.
+  - `test-utils/altaOnboarding.js` elige «Ligera» y «3 días» en esos pasos (`DATOS_ALTA.actividad`/`dias`).
 - [x] 3. `limpiarAvisoPaso()` dentro de `limpiarError`, que ya llaman `cambiarCampo` y todos los `ajustar*` (y «Empecé hoy»).
 - [x] 4. `formatearFechaLegible(fecha, rango)` en `onboarding/base.js` arma dd/mm/aaaa desde `partesFechaISO` (sin `parsearFechaLocalYYYYMMDD`) y con `rango` usa `fechaEnRangoAlta` (`validarFechaAlta`). `useDerivadosOnboarding` recibe `minAnioPermitido`/`maxAnioPermitido`, devuelve `fechaNacimientoLegible` y `edadCalculada` null fuera de rango; el paso de nacimiento usa `fechaNacimientoLegible` (ctx). Los otros usos de `formatearFechaLegible` de `onboarding/base` (inicio y celebración) siguen sin rango: mismo texto que antes.
 - [x] 5. `altaRespeta.test.js` (nuevo): CA-e1 (2 → 2, 0 → 1, saltar conserva 4, sin tocar conserva 4, «Recalcular» 5 → 5; con `cargarMetaSemanal` real), CA-e3 (teclear y «+»), CA-e4 (1800, 2030, 31/02 y 14/03/2000 → 26 AÑOS). CA-e2 sin test (parado). «Semana 0/2» de Entrenos no se prueba montando Entrenos: sale de la misma `cargarMetaSemanal`/oyentes que ya prueba la Spec 034. Snapshot `caracterizacionOnboarding`: sin cambios.
@@ -60,6 +63,14 @@ Orden obligatorio: 105a → 105b → 105c → 105d → 105e → 105f → 105g. `
 - [ ] 4. `FilaMetricas.jsx`: `useEscalaEfectiva`; quitar `numberOfLines={1}` de `Metrica.jsx:32`.
 - [ ] 5. Tests `letraGrande.test.js`; capturas CA-g4.
 
+## Ajustes tras la revisión de código (105 d-e-f)
+- `GraficaPeso`: con menos de 14 días se ocultan fecha, «lejos», estable y sentido contrario; «Ya estás en tu meta» sí se muestra.
+- `SesionEstudioModal`: una sola promesa de creación de materia en curso (`creacionMateriaRef`); check, Enter y «Guardar sesión» la comparten.
+- Objetivo en Físico: sin perfil real se anuncia «Objetivo X guardado»; con meta propia el aviso es «Objetivo: X» (sin «Tus metas se recalculan»); si `actualizarObjetivoPerfil` no guardó (devuelve el perfil base, sin `actualizadoEn`), alerta «No se pudo cambiar el objetivo», sin Deshacer ni perfil base en pantalla. Deshacer que falla lanza (el aviso muestra la alerta).
+- Respaldo: las fotos (`foto-doc:` en `fotos`, `foto-local:` en las miniaturas web) que solo usaban registros omitidos (Físico `urisFotos`, comidas `uriFoto`/`fotoUri`) no se restauran ni cuentan en `resumen.fotos`; una foto que también usa un registro conservado se queda.
+- Entrenos: cardio desde el catálogo se abre tras `RETARDO_TRAS_ALERTA_MS` (220 ms, Spec 102).
+- 105e.2 hecho (arriba).
+
 ## Cierre
 - [ ] `grep` de reglas sobre los archivos tocados (CA-z1).
 - [ ] `npm run gate` en verde (CA-z2).
@@ -69,4 +80,5 @@ Orden obligatorio: 105a → 105b → 105c → 105d → 105e → 105f → 105g. `
 
 ## Snapshots que cambian
 (rellenar al implementar: snapshot → qué cambia → CA)
-- 105d, 105e y 105f: ningún snapshot cambia (los chips de objetivo de `caracterizacionCambioFisico` usan un perfil real; el onboarding no cambia de aspecto).
+- 105d y 105f: ningún snapshot cambia (los chips de objetivo de `caracterizacionCambioFisico` usan un perfil real).
+- `caracterizacionOnboarding` (105e.2): «perfil enviado a guardarPerfilCompletoUsuario» añade `nivelActividad: 'ligera'` y `diasEntrenoSemana: 3` (el paso 6 ya no deja null); «escena 7 - actividad» y «escena 8 - dias» entran sin ninguna opción marcada (`checked: false` y sin el estilo activo) → RF-e2/CA-e2. El test elige «Ligera» y «3 días», así que lo guardado en el resumen y las demás escenas no cambian.

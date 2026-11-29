@@ -6,8 +6,12 @@ import React, { useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import CambioFisicoView from '../src/components/CambioFisicoView';
-import { STORAGE_KEY_PERFIL, cargarPerfilUsuario } from '../src/services/storage';
+import * as storage from '../src/services/storage';
 import * as deshacer from '../src/utils/deshacer';
+import * as alertUtils from '../src/utils/alertUtils';
+import * as accesibilidad from '../src/utils/accesibilidad';
+
+const { STORAGE_KEY_PERFIL, cargarPerfilUsuario } = storage;
 
 const PERFIL = {
   nombre: 'Marta',
@@ -81,6 +85,41 @@ describe('CA-d3: objetivo con Deshacer', () => {
     expect(ofrecer).not.toHaveBeenCalled();
     expect(onPerfil).not.toHaveBeenCalled();
     expect(setItem).not.toHaveBeenCalledWith(STORAGE_KEY_PERFIL, expect.anything());
+  });
+});
+
+describe('Spec 105 (revisión): texto, fallo y señal sin perfil', () => {
+  it('con meta propia el aviso no dice que las metas se recalculan', async () => {
+    await AsyncStorage.setItem(
+      storage.STORAGE_KEY_META_NUTRICION,
+      JSON.stringify({ modo: 'manual', calorias: 1640, proteinas: 120, carbohidratos: 160, grasas: 55 })
+    );
+    const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
+    await montar();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await act(async () => {});
+    expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Volumen');
+  });
+
+  it('si no se guardó el objetivo pedido: alerta, sin deshacer y sin el perfil base en pantalla', async () => {
+    const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
+    const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
+    jest.spyOn(storage, 'actualizarObjetivoPerfil').mockResolvedValue({ ...storage.PERFIL_USUARIO_BASE });
+    const onPerfil = await montar();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await act(async () => {});
+    expect(ofrecer).not.toHaveBeenCalled();
+    expect(onPerfil).not.toHaveBeenCalled();
+    expect(alerta).toHaveBeenCalledWith('No se pudo cambiar el objetivo', expect.any(String));
+    expect(screen.getByRole('radio', { name: 'Objetivo Definición' })).toBeChecked();
+  });
+
+  it('sin perfil real, el cambio se anuncia', async () => {
+    const anunciar = jest.spyOn(accesibilidad, 'anunciar').mockImplementation(() => {});
+    await montar({ objetivo: 'Mantenimiento', onboardingSaltado: true, onboardingCompletado: false });
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await act(async () => {});
+    expect(anunciar).toHaveBeenCalledWith('Objetivo Volumen guardado');
   });
 });
 

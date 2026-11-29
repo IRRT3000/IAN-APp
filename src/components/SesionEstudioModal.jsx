@@ -163,11 +163,24 @@ export default function SesionEstudioModal({
     }
   };
 
+  // Una sola creación en curso: el check, Enter y «Guardar sesión» comparten la misma promesa (sin un
+  // segundo onCrearMateria por un doble toque o por Enter seguido de guardar).
+  const creacionMateriaRef = useRef(null);
+
   /**
    * Crea la materia del bloque «Nueva materia». Devuelve `{ creada, materias }` (la lista ya con ella)
    * o null si falla; en ese caso deja su error a la vista.
    */
-  const crearMateriaPendiente = async () => {
+  const crearMateriaPendiente = () => {
+    if (creacionMateriaRef.current) return creacionMateriaRef.current;
+    const promesa = crearMateria().finally(() => {
+      creacionMateriaRef.current = null;
+    });
+    creacionMateriaRef.current = promesa;
+    return promesa;
+  };
+
+  const crearMateria = async () => {
     setErrorNuevaMateria('');
     try {
       const actualizadas = await onCrearMateria({
@@ -204,7 +217,8 @@ export default function SesionEstudioModal({
     // se crea primero y la sesión se guarda con ella. El candado se toma antes de crearla.
     let materiaIdEfectiva = materiaId;
     let materiasExistentes = materias;
-    if (mostrandoNuevaMateria && nombreNuevaMateria.trim() && !materiaId) {
+    const hayCreacionEnCurso = creacionMateriaRef.current !== null;
+    if (hayCreacionEnCurso || (mostrandoNuevaMateria && nombreNuevaMateria.trim() && !materiaId)) {
       guardandoRef.current = true;
       const resultado = await crearMateriaPendiente();
       guardandoRef.current = false;

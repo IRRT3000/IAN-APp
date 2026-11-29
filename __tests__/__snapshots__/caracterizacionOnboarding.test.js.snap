@@ -10197,7 +10197,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     accessibilityState={
                       {
                         "busy": undefined,
-                        "checked": true,
+                        "checked": false,
                         "disabled": false,
                         "expanded": undefined,
                         "selected": undefined,
@@ -10236,10 +10236,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "gap": 8,
                               "padding": 16,
                             },
-                            {
-                              "backgroundColor": "#EDEBE6",
-                              "borderColor": "#EDEBE6",
-                            },
+                            false,
                           ],
                           {
                             "transform": [
@@ -10269,9 +10266,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontSize": 17,
                                 "fontWeight": "800",
                               },
-                              {
-                                "color": "#000000",
-                              },
+                              false,
                             ]
                           }
                         >
@@ -10289,35 +10284,10 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "justifyContent": "center",
                                 "width": 24,
                               },
-                              {
-                                "backgroundColor": "#000000",
-                                "borderColor": "#000000",
-                              },
+                              false,
                             ]
                           }
-                        >
-                          <Text
-                            allowFontScaling={false}
-                            selectable={false}
-                            style={
-                              [
-                                {
-                                  "color": "#EDEBE6",
-                                  "fontSize": 13,
-                                },
-                                undefined,
-                                {
-                                  "fontFamily": "feather",
-                                  "fontStyle": "normal",
-                                  "fontWeight": "normal",
-                                },
-                                {},
-                              ]
-                            }
-                          >
-                            
-                          </Text>
-                        </View>
+                        />
                       </View>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -10328,10 +10298,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "fontSize": 12.5,
                               "lineHeight": 18,
                             },
-                            {
-                              "color": "#000000",
-                              "fontWeight": "500",
-                            },
+                            false,
                           ]
                         }
                       >
@@ -11549,7 +11516,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       accessibilityState={
                         {
                           "busy": undefined,
-                          "checked": true,
+                          "checked": false,
                           "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
@@ -11589,10 +11556,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "justifyContent": "center",
                                 "minHeight": 46,
                               },
-                              {
-                                "backgroundColor": "#EDEBE6",
-                                "borderColor": "#EDEBE6",
-                              },
+                              false,
                             ],
                             {
                               "transform": [
@@ -11616,9 +11580,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ],
                                 "fontWeight": "800",
                               },
-                              {
-                                "color": "#000000",
-                              },
+                              false,
                             ]
                           }
                         >
@@ -16454,9 +16416,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: perfil enviado a guardarPerfilCompletoUsuario 1`] = `
 {
   "alturaCm": 182,
+  "diasEntrenoSemana": 3,
   "estaturaCm": 182,
   "fechaInicioEntreno": "2025-11-01",
   "fechaNacimiento": "2010-11-26",
+  "nivelActividad": "ligera",
   "nombre": "",
   "objetivo": "Mantenimiento",
   "onboardingCompletado": true,

@@ -285,8 +285,15 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       setObjetivo(OBJETIVOS_PERFIL_VALIDOS.includes(base.objetivo) ? base.objetivo : null);
     }
 
-    setNivelActividad(base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO);
-    setDiasEntrenoSemana(Number.isInteger(base.diasEntrenoSemana) ? base.diasEntrenoSemana : DIAS_ENTRENO_POR_DEFECTO);
+    // Spec 105 (RF-e2): en el primer alta (sin perfil completo) actividad y días empiezan sin elegir, como
+    // los pasos 2–6; en edición y «Recalcular» muestran lo guardado (o el valor por defecto, como antes).
+    if (perfilCompleto) {
+      setNivelActividad(base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO);
+      setDiasEntrenoSemana(Number.isInteger(base.diasEntrenoSemana) ? base.diasEntrenoSemana : DIAS_ENTRENO_POR_DEFECTO);
+    } else {
+      setNivelActividad(null);
+      setDiasEntrenoSemana(null);
+    }
     setRitmoKgSemana(Number(base.ritmoKgSemana) > 0 ? Number(base.ritmoKgSemana) : null);
     setPreferenciaProteina(base.preferenciaProteina || 'auto');
     setPorcentajeGrasa(Number(base.porcentajeGrasa) > 0 ? Number(base.porcentajeGrasa) : null);
@@ -314,7 +321,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
         .then((dias) => {
           if (cancelado || !Number.isInteger(dias)) return;
           setDiasPorDefecto(dias);
-          setDiasEntrenoSemana(dias);
+          // En el primer alta la meta semanal no se preselecciona (RF-e2): solo es el valor de «Saltar».
+          if (perfilCompleto) setDiasEntrenoSemana(dias);
         })
         .catch(() => {});
     }

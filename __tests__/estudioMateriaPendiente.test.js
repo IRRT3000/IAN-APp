@@ -83,6 +83,35 @@ describe('CA-f1: materia pendiente', () => {
   });
 });
 
+describe('una sola creación en curso', () => {
+  test('Enter y luego «Guardar sesión» crean la materia una sola vez y guardan con ella', async () => {
+    let resolver;
+    const onCrearMateria = jest.fn(
+      (m) =>
+        new Promise((res) => {
+          resolver = () => res([{ id: 'm-ingles', nombre: m.nombre, categoria: m.categoria }]);
+        })
+    );
+    const onGuardar = await montar({ onCrearMateria });
+    await rellenarSinMateria();
+    // Sin await: la creación queda en curso mientras llegan los otros toques.
+    const toques = [
+      fireEvent(screen.getByLabelText('Nombre de la nueva materia'), 'submitEditing'),
+      fireEvent.press(screen.getByRole('button', { name: 'Guardar sesión de estudio' })),
+      fireEvent.press(screen.getByRole('button', { name: 'Guardar nueva materia' })),
+    ];
+    await act(async () => {
+      await Promise.resolve();
+      resolver();
+    });
+    await Promise.all(toques);
+    await act(async () => {});
+    expect(onCrearMateria).toHaveBeenCalledTimes(1);
+    expect(onGuardar).toHaveBeenCalledTimes(1);
+    expect(onGuardar.mock.calls[0][0]).toMatchObject({ materiaId: 'm-ingles' });
+  });
+});
+
 describe('CA-f2: texto del error de materia', () => {
   test('sin materia: «Elige una materia o crea una nueva.»', () => {
     const r = validarSesionEstudio({ tema: 'X', minutos: 30, fecha: HOY }, { fechaHoy: HOY, materiasExistentes: [] });

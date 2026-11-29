@@ -86,6 +86,13 @@ describe('GraficaPeso con tendencia y meta', () => {
     expect(screen.queryByText(/meta de 76 kg/)).toBeNull();
   });
 
+  it('Spec 105: con menos de 14 días «Ya estás en tu meta» sí se muestra', async () => {
+    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 78 }));
+    const corto = [r('2026-11-25', 78.1), r('2026-11-26', 78), r('2026-11-27', 78)];
+    await render(<GraficaPeso registros={corto} hoy={HOY} />);
+    expect(await screen.findByText('Ya estás en tu meta de 78 kg')).toBeTruthy();
+  });
+
   it('Spec 105 (CA-d2): con 14 días de pesos sí hay frase de meta', async () => {
     await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
     await render(<GraficaPeso registros={BAJANDO.slice(-15)} hoy={HOY} />);

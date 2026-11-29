@@ -16,6 +16,7 @@ import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
 import ModalCompartirEntreno from './entrenamientos/ModalCompartirEntreno';
 import ModalCardio from './entrenamientos/ModalCardio';
+import { RETARDO_TRAS_ALERTA_MS } from './nutricion/useExigirClave';
 import TarjetaCardio from './entrenamientos/TarjetaCardio';
 import ModalRutinas from './entrenamientos/ModalRutinas';
 import { ejercicioActivoDeRutina, sanearRutinaEnCurso } from '../utils/rutinas';
@@ -235,6 +236,14 @@ export default function EntrenamientosView({
   const [cardioEditando, setCardioEditando] = useState(null);
   // Spec 105 (RF-f3): actividad elegida al venir desde la búsqueda del catálogo («Caminar»).
   const [actividadCardioInicial, setActividadCardioInicial] = useState(null);
+  // Cardio desde el catálogo: se abre cuando el catálogo ya se cerró, para no apilar dos modales (Spec 102).
+  const timerCardioRef = useRef(null);
+  useEffect(
+    () => () => {
+      if (timerCardioRef.current) clearTimeout(timerCardioRef.current);
+    },
+    []
+  );
   const [aperturaCardio, setAperturaCardio] = useState(0);
   // Spec 101: pantalla de rutinas y rutina en curso en Live Mode ({ id, nombre, ejercicios, indice } o null).
   const [rutinasVisible, setRutinasVisible] = useState(false);
@@ -840,7 +849,11 @@ export default function EntrenamientosView({
         onRegistrarCardio={(actividad) => {
           setCatalogoModalVisible(false);
           setAbrirConBusqueda(false);
-          abrirCardio(null, actividad);
+          if (timerCardioRef.current) clearTimeout(timerCardioRef.current);
+          timerCardioRef.current = setTimeout(() => {
+            timerCardioRef.current = null;
+            abrirCardio(null, actividad);
+          }, RETARDO_TRAS_ALERTA_MS);
         }}
       />
 

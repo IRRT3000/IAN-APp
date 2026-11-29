@@ -133,21 +133,21 @@ export default function GraficaPeso({ registros, hoy }) {
   const diasDesdeUltimo = ultimoTendencia ? diasEntre(ultimoTendencia.fecha, fechaHoy) : 0;
   const datoViejo = diasDesdeUltimo > DIAS_DATO_VIEJO;
   const ritmo = useMemo(() => ritmoSemanal(tendencia), [tendencia]);
-  // Spec 105 (D4): sin 14 días entre el primer y el último peso no hay fecha de meta (pocos datos).
+  // Spec 105 (D4): sin 14 días entre el primer y el último peso, lo que depende del ritmo (fecha, «lejos»,
+  // estable, sentido contrario) no se muestra; «Ya estás en tu meta» no depende del ritmo y sí se muestra.
   const diasHistorial = ultimoTendencia ? diasEntre(tendencia[0].fecha, ultimoTendencia.fecha) : 0;
-  const estimacion = useMemo(
-    () =>
-      ultimoTendencia && !datoViejo && diasHistorial >= DIAS_MINIMOS_FECHA_META
-        ? estimarFechaMeta({
-            tendenciaKg: ultimoTendencia.tendenciaExacta,
-            ritmoKgSemana: ritmo,
-            pesoObjetivoKg: pesoObjetivo,
-            desde: ultimoTendencia.fecha,
-            hoy: fechaHoy,
-          })
-        : null,
-    [ultimoTendencia, datoViejo, diasHistorial, ritmo, pesoObjetivo, fechaHoy]
-  );
+  const estimacion = useMemo(() => {
+    if (!ultimoTendencia || datoViejo) return null;
+    const e = estimarFechaMeta({
+      tendenciaKg: ultimoTendencia.tendenciaExacta,
+      ritmoKgSemana: ritmo,
+      pesoObjetivoKg: pesoObjetivo,
+      desde: ultimoTendencia.fecha,
+      hoy: fechaHoy,
+    });
+    if (diasHistorial < DIAS_MINIMOS_FECHA_META && e?.estado !== 'alcanzada') return null;
+    return e;
+  }, [ultimoTendencia, datoViejo, diasHistorial, ritmo, pesoObjetivo, fechaHoy]);
   const lineaTendencia = ultimoTendencia ? textoTendencia(ultimoTendencia.tendenciaKg, datoViejo ? null : ritmo) : null;
   const lineaMeta = textoFechaMeta(estimacion, pesoObjetivo);
 

@@ -168,6 +168,41 @@ describe('validarRespaldo con topes (CA-d1)', () => {
     expect(v.datos).toEqual(datos);
   });
 
+  it('las fotos que solo usaba un registro de Físico omitido no se restauran ni se cuentan', () => {
+    const B64 = 'QUJD';
+    const fisicos = [
+      { id: 'malo', pesoKg: 500, urisFotos: ['foto-doc:fotos/fisico/malo.jpg', 'foto-doc:fotos/fisico/comun.jpg'] },
+      { id: 'bueno', pesoKg: 80, urisFotos: ['foto-doc:fotos/fisico/bueno.jpg', 'foto-doc:fotos/fisico/comun.jpg'] },
+    ];
+    const v = respaldo.validarRespaldo({
+      ...respaldoCon({ [K.cambios]: JSON.stringify(fisicos) }),
+      fotos: ['malo', 'bueno', 'comun'].map((n) => ({ ruta: `fotos/fisico/${n}.jpg`, base64: B64 })),
+    });
+    expect(v.ok).toBe(true);
+    expect(v.fotos.map((f) => f.ruta)).toEqual(['fotos/fisico/bueno.jpg', 'fotos/fisico/comun.jpg']);
+    expect(v.resumen.fotos).toBe(2);
+  });
+
+  it('en la web, la miniatura de un registro omitido tampoco viaja', () => {
+    Platform.OS = 'web';
+    const miniatura = 'data:image/jpeg;base64,QUJD';
+    const fisicos = [
+      { id: 'malo', pesoKg: 500, urisFotos: ['foto-local:1-malo'] },
+      { id: 'bueno', pesoKg: 80, urisFotos: ['foto-local:2-bueno'] },
+    ];
+    const v = respaldo.validarRespaldo(
+      respaldoCon({
+        [K.cambios]: JSON.stringify(fisicos),
+        '@fitness_tracker_foto_v1:1-malo': miniatura,
+        '@fitness_tracker_foto_v1:2-bueno': miniatura,
+      })
+    );
+    expect(v.ok).toBe(true);
+    expect(v.datos['@fitness_tracker_foto_v1:1-malo']).toBeUndefined();
+    expect(v.datos['@fitness_tracker_foto_v1:2-bueno']).toBe(miniatura);
+    expect(v.resumen.fotos).toBe(1);
+  });
+
   it('construirRespaldo exporta igual un registro fuera de rango', async () => {
     const lista = JSON.stringify([fuerza('e2', [[99999, 8]])]);
     await AsyncStorage.setItem(K.entrenamientos, lista);

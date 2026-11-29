@@ -4,7 +4,7 @@
  */
 import * as ImagePicker from 'expo-image-picker';
 import { MAX_FOTOS_POR_ANALISIS, formatearHora12h, obtenerEstadoHoraInicial } from './base';
-import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
+import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarMetaNutricion, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
 import { ofrecerDeshacer } from '../../utils/deshacer';
 import { Platform } from 'react-native';
 import { analizarCambioFisicoConGemini, compararCambioFisicoConGemini } from '../../services/gemini';
@@ -51,17 +51,38 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     if (anterior && nuevoObjetivo === anterior) return;
     vibrarSeleccionBascula();
     const actualizado = await actualizarObjetivoPerfil(nuevoObjetivo);
+    // Ante un fallo, `actualizarObjetivoPerfil` devuelve el perfil por defecto (sin `actualizadoEn`): ni se
+    // pone en pantalla ni se ofrece deshacer.
+    if (actualizado?.objetivo !== nuevoObjetivo || !actualizado?.actualizadoEn) {
+      vibrarError();
+      mostrarAlerta('No se pudo cambiar el objetivo', 'Tu objetivo sigue como estaba. Inténtalo de nuevo.');
+      return;
+    }
     setPerfilInterno(actualizado);
     if (typeof onPerfilActualizado === 'function') {
       onPerfilActualizado(actualizado);
     }
+    // Sin perfil real el chip no se marca (RF-d4): se anuncia para que el toque tenga respuesta.
+    if (!anterior) {
+      anunciar(`Objetivo ${nuevoObjetivo} guardado`);
+      return;
+    }
     // Un toque cambia las metas automáticas: se ofrece «Deshacer» con el mecanismo único de la Spec 094.
-    if (!anterior || actualizado?.objetivo !== nuevoObjetivo) return;
+    // Con una meta propia las calorías no cambian, así que el aviso no dice que se recalculan.
+    let metaPropia = false;
+    try {
+      metaPropia = (await cargarMetaNutricion())?.modo === 'manual';
+    } catch {
+      metaPropia = true;
+    }
     ofrecerDeshacer({
-      texto: `Objetivo: ${nuevoObjetivo}. Tus metas se recalculan`,
+      texto: metaPropia ? `Objetivo: ${nuevoObjetivo}` : `Objetivo: ${nuevoObjetivo}. Tus metas se recalculan`,
       textoDeshecho: `Objetivo: ${anterior}`,
       onDeshacer: async () => {
         const restaurado = await actualizarObjetivoPerfil(anterior);
+        if (restaurado?.objetivo !== anterior || !restaurado?.actualizadoEn) {
+          throw new Error('No se pudo volver al objetivo anterior.');
+        }
         setPerfilInterno(restaurado);
         if (typeof onPerfilActualizado === 'function') {
           onPerfilActualizado(restaurado);

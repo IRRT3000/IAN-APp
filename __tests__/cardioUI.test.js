@@ -208,8 +208,15 @@ describe('Spec 105 (CA-f3): desde la búsqueda del catálogo', () => {
     await montar([]);
     await fireEvent.press(screen.getByRole('button', { name: 'Iniciar nuevo ejercicio' }));
     expect(screen.getByText('CATÁLOGO ABIERTO')).toBeTruthy();
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
     await fireEvent.press(screen.getByRole('button', { name: 'Doble cardio nadar' }));
     expect(screen.queryByText('CATÁLOGO ABIERTO')).toBeNull();
+    // Cardio se abre tras el retardo de transición de modales, no en el mismo tick.
+    expect(screen.queryByRole('header', { name: 'Registrar cardio' })).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(220);
+    });
+    jest.useRealTimers();
     expect(screen.getByRole('header', { name: 'Registrar cardio' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Nadar' })).toBeChecked();
     // Abrir cardio después de forma normal vuelve a «Caminar».

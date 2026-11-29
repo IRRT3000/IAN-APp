@@ -35,7 +35,7 @@ import {
   PREFIJO_SESIONES_ESTUDIO,
   STORAGE_KEY_MATERIAS,
 } from './estudioStorage';
-import { PREFIJO_CLAVE_FOTO_WEB, rotarMiniaturasWeb } from './fotosStorage';
+import { PREFIJO_CLAVE_FOTO_WEB, PREFIJO_FOTO_DOC, PREFIJO_FOTO_LOCAL, rotarMiniaturasWeb } from './fotosStorage';
 import { CLAVE_PREFERENCIAS } from './sonidos';
 import { confirmarPendiente } from '../utils/deshacer';
 import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from './checkin';
@@ -118,6 +118,12 @@ const TOPES_POR_CLAVE = {
 };
 const topesDeClave = (clave) =>
   TOPES_POR_CLAVE[clave] ?? (clave.startsWith(PREFIJO_SESIONES_ESTUDIO) ? sesionEstudioEnRango : null);
+
+/** Referencias de fotos de un registro (comida: `uriFoto`/`fotoUri`; Físico: `urisFotos`). */
+const refsFotosDe = (r) =>
+  esObjeto(r)
+    ? [r.uriFoto, r.fotoUri, ...(Array.isArray(r.urisFotos) ? r.urisFotos : [])].filter((u) => typeof u === 'string' && u)
+    : [];
 
 const CLAVES_POR_PREFIJO = [
   { prefijo: PREFIJO_SESIONES_ESTUDIO, sufijo: /^\d{4}-\d{2}$/, forma: esLista },
@@ -287,6 +293,9 @@ export const validarRespaldo = (objeto) => {
   const datos = Object.create(null);
   let bytes = 0;
   let omitidos = 0;
+  // Spec 105: fotos de los registros omitidos y de los que se conservan (una foto compartida se queda).
+  const refsOmitidas = new Set();
+  const refsConservadas = new Set();
   for (const clave of Object.keys(objeto.datos)) {
     const valor = objeto.datos[clave];
     if (esClaveFotoWeb(clave)) {
@@ -317,10 +326,24 @@ export const validarRespaldo = (objeto) => {
       if (filtrado.omitidos > 0) {
         guardado = JSON.stringify(filtrado.lista);
         omitidos += filtrado.omitidos;
+        const conservados = new Set(filtrado.lista);
+        parseado.filter((r) => !conservados.has(r)).forEach((r) => refsFotosDe(r).forEach((u) => refsOmitidas.add(u)));
       }
+      filtrado.lista.forEach((r) => refsFotosDe(r).forEach((u) => refsConservadas.add(u)));
     }
     datos[clave] = guardado;
     bytes += guardado.length;
+  }
+
+  // Las fotos que solo usaban registros omitidos no se restauran (ni cuentan en el resumen).
+  const fotoHuerfana = (ref) => refsOmitidas.has(ref) && !refsConservadas.has(ref);
+  for (const ref of refsOmitidas) {
+    if (!fotoHuerfana(ref) || !ref.startsWith(PREFIJO_FOTO_LOCAL)) continue;
+    const claveWeb = `${PREFIJO_CLAVE_FOTO_WEB}${ref.slice(PREFIJO_FOTO_LOCAL.length)}`;
+    if (datos[claveWeb] !== undefined) {
+      bytes -= datos[claveWeb].length;
+      delete datos[claveWeb];
+    }
   }
 
   const fotosEntrada = objeto.fotos === undefined ? [] : objeto.fotos;
@@ -335,6 +358,7 @@ export const validarRespaldo = (objeto) => {
     if (typeof base64 !== 'string' || !base64 || base64.length > MAX_BYTES_FOTO || !RE_BASE64.test(base64)) {
       return fallo(ERRORES_RESPALDO.danado);
     }
+    if (fotoHuerfana(`${PREFIJO_FOTO_DOC}${ruta}`)) continue;
     fotos.push({ ruta, base64 });
   }
 
