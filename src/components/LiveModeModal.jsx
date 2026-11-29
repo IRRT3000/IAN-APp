@@ -39,6 +39,7 @@ import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
 import FranjaDescanso from './entrenamientos/FranjaDescanso';
 import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
 import NotaEjercicio from './entrenamientos/NotaEjercicio';
+import { MAX_SERIES, PESO_SERIE_MAX, REPS_MAX, limpiarDecimal } from '../utils/entradaNumerica';
 import {
   DURACIONES_DESCANSO,
   cargarDescansoSegundos,
@@ -49,6 +50,19 @@ import {
 const unDecimal = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
 const nombreDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} segundos`);
+
+/** Spec 092: motivo por el que una serie no se puede guardar, o '' si está bien. */
+export function motivoSerieInvalida(s) {
+  if (s.peso === '' || s.peso === null || s.peso === undefined) return 'falta el peso.';
+  if (s.repeticiones === '' || s.repeticiones === null || s.repeticiones === undefined) return 'faltan las repeticiones.';
+  const peso = Number(s.peso);
+  const reps = Number(s.repeticiones);
+  if (!Number.isFinite(peso) || peso < 0) return 'el peso no es válido.';
+  if (peso > PESO_SERIE_MAX) return `el peso máximo es ${PESO_SERIE_MAX} kg.`;
+  if (!Number.isFinite(reps) || reps <= 0) return 'las repeticiones deben ser al menos 1.';
+  if (reps > REPS_MAX) return `el máximo es ${REPS_MAX} repeticiones.`;
+  return '';
+}
 
 export default function LiveModeModal({
   visible,
@@ -210,6 +224,8 @@ export default function LiveModeModal({
   );
 
   const agregarSerie = () => {
+    // Spec 092: tope antes de cualquier efecto (vibración, sonido o descanso).
+    if (series.length >= MAX_SERIES) return;
     vibrarSerieAgregada();
     reproducirSonido('serie');
     if (!sinDescanso && duracionDescanso > 0) {
@@ -255,7 +271,8 @@ export default function LiveModeModal({
         if (idx !== indice) return item;
         return {
           ...item,
-          [campo]: valor.replace(/[^0-9.]/g, ''),
+          // Reps enteras: lo que va tras un separador se descarta («8.5» → «8», no 85).
+          [campo]: campo === 'peso' ? limpiarDecimal(valor, { decimales: 1 }) : limpiarDecimal(valor).split('.')[0],
         };
       });
       programarAutoSaveDebounce(actualizadas);
@@ -394,28 +411,29 @@ export default function LiveModeModal({
       return;
     }
 
+    if (series.length > MAX_SERIES) {
+      vibrarConfirmacionBorrado();
+      const mensaje = `Máximo ${MAX_SERIES} series por ejercicio. Quita ${series.length - MAX_SERIES} para guardar.`;
+      setErrorValidacion(mensaje);
+      anunciarError(mensaje);
+      return;
+    }
+
     const invalidos = [];
+    let primerMotivo = '';
     series.forEach((s, idx) => {
-      const pesoNum = Number(s.peso);
-      const repsNum = Number(s.repeticiones);
-      const invalido =
-        isNaN(pesoNum) ||
-        pesoNum < 0 ||
-        isNaN(repsNum) ||
-        repsNum <= 0 ||
-        s.peso === '' ||
-        s.repeticiones === '';
-      if (invalido) {
+      const motivo = motivoSerieInvalida(s);
+      if (motivo) {
         invalidos.push(idx);
+        if (!primerMotivo) primerMotivo = `Serie ${idx + 1}: ${motivo}`;
       }
     });
 
     if (invalidos.length > 0) {
       setSeriesInvalidas(invalidos);
       vibrarConfirmacionBorrado();
-      setErrorValidacion(
-        'Todas las series deben tener peso (>= 0 kg) y repeticiones (> 0).'
-      );
+      setErrorValidacion(primerMotivo);
+      anunciarError(primerMotivo);
       return;
     }
 
@@ -617,7 +635,7 @@ export default function LiveModeModal({
                           ? styles.inputSerieInvalido
                           : null,
                       ]}
-                      keyboardType="numeric"
+                      keyboardType="decimal-pad"
                       placeholder={anterior(idx, 'peso')}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.peso)}
@@ -729,8 +747,12 @@ export default function LiveModeModal({
           >
             {franjaDescanso}
             <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="Agregar serie"
-              style={styles.botonSecundarioAgregar}
+              accessibilityRole="button"
+              accessibilityLabel="Agregar serie"
+              accessibilityHint={series.length >= MAX_SERIES ? `Máximo ${MAX_SERIES} series` : undefined}
+              aria-disabled={series.length >= MAX_SERIES}
+              disabled={series.length >= MAX_SERIES}
+              style={[styles.botonSecundarioAgregar, series.length >= MAX_SERIES && styles.botonDeshabilitado]}
               activeOpacity={0.8}
               onPress={agregarSerie}
             >
@@ -740,7 +762,9 @@ export default function LiveModeModal({
                 color={TOKENS.colors.textPrimary}
                 style={{ marginRight: 6 }}
               />
-              <Text style={styles.textoBotonSecundario}>Agregar Serie</Text>
+              <Text style={styles.textoBotonSecundario}>
+                {series.length >= MAX_SERIES ? `Máximo ${MAX_SERIES} series` : 'Agregar Serie'}
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -1043,6 +1067,7 @@ const styles = StyleSheet.create({
     paddingTop: TOKENS.spacing.ms,
     gap: TOKENS.spacing.sm,
   },
+  botonDeshabilitado: { opacity: 0.5 },
   botonSecundarioAgregar: {
     flexDirection: 'row',
     alignItems: 'center',

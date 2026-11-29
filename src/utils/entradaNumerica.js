@@ -1,0 +1,28 @@
+/**
+ * Entrada numérica tolerante a la coma decimal (Spec 092). Lógica pura.
+ */
+export const PESO_SERIE_MAX = 1000;
+export const REPS_MAX = 200;
+export const MAX_SERIES = 20;
+
+/**
+ * Limpia lo que se teclea en un campo decimal: «82,5» → «82.5».
+ * Orden fijo: coma a punto, solo dígitos y puntos, solo el primer punto, recorte a `decimales`.
+ */
+export function limpiarDecimal(texto, { decimales = 1 } = {}) {
+  if (texto === null || texto === undefined) return '';
+  const soloValidos = String(texto).replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  const punto = soloValidos.indexOf('.');
+  if (punto === -1) return soloValidos;
+  const entero = soloValidos.slice(0, punto);
+  if (decimales <= 0) return entero + soloValidos.slice(punto + 1).replace(/\./g, '');
+  const fraccion = soloValidos.slice(punto + 1).replace(/\./g, '').slice(0, decimales);
+  return `${entero}.${fraccion}`;
+}
+
+/** Número de un texto con coma o punto; NaN si no es un número simple (no vale «1e3», «0x10», «Infinity»). */
+export function numeroEstricto(texto) {
+  const t = String(texto ?? '').trim();
+  if (!t || !/^-?\d*([.,]\d*)?$/.test(t) || !/\d/.test(t)) return NaN;
+  return Number(t.replace(',', '.'));
+}

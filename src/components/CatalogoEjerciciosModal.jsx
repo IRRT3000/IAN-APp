@@ -456,7 +456,8 @@ export default function CatalogoEjerciciosModal({
                   placeholder="Nombre del ejercicio (ej. Hip Thrust)"
                   placeholderTextColor={TOKENS.colors.textMuted}
                   value={nuevoNombre}
-                  onChangeText={setNuevoNombre}
+                  onChangeText={(t) => setNuevoNombre(Array.from(t).slice(0, 60).join(''))}
+                  maxLength={60}
                 />
 
                 <Text style={styles.etiquetaCampo}>GRUPO MUSCULAR</Text>

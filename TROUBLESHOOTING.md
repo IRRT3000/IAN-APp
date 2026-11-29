@@ -11,8 +11,6 @@
 ### INC-014: Registros que desaparecen en web al llenarse `localStorage` (~5 MB)
 - **Causa Raíz:** `guardarComida`/`guardarCambioFisico` devolvían `[]` ante un error de escritura y la vista lo tomaba como éxito.
 - **Solución:** Los guardados lanzan el error y la vista muestra `mostrarAlerta`. Las miniaturas web tienen tope de 80 con rotación (`fotosStorage.js`); al rotar, las fotos antiguas muestran un marcador gris.
-### INC-003: `setup-android@v3` choca en GitHub Actions
-- **Solución:** `ubuntu-latest` ya trae el SDK; usar `gradle/actions/setup-gradle@v4` con JDK 17 y `./gradlew assembleRelease`.
 ### INC-004: Permisos Nativos de Cámara y Galería en Android 13/14+ (`app.json`)
 - **Causa Raíz:** `expo-image-picker` faltaba en el arreglo `plugins` de `app.json`.
 - **Solución:** Declarar `expo-image-picker` en `plugins` de `app.json` con `photosPermission` y `cameraPermission`.
@@ -55,3 +53,5 @@
 - **Causa Raíz:** en Android `shareAsync` resuelve al volver de la hoja de compartir, pero Drive, Gmail o Telegram leen el `content://` después: si se borra, el envío falla sin aviso. **Solución:** no borrar el archivo recién compartido; borrar el anterior en la siguiente captura o dejarlo en la caché. El respaldo tenía el mismo fallo: arreglado en la Spec 086 (`limpiarRespaldosTemporales` solo al empezar la siguiente exportación; nunca al montar una pantalla).
 ### INC-021: Open Food Facts en la web (Spec 091, sin verificar)
 - **Riesgo:** desde la nube no se pudo comprobar CORS (el proxy bloquea el host). Una cabecera no segura (`User-Agent` en Firefox) forzaría un preflight que puede fallar como «Sin conexión». **Solución:** en web no se manda `User-Agent` (se identifica con `app_name=IXN`); si en la preview de Vercel falla, revisar la consola por CORS y la CSP (`connect-src`).
+### INC-022: La coma decimal se borraba en las series (Spec 092)
+- **Causa Raíz:** `valor.replace(/[^0-9.]/g, '')` quitaba la coma: «82,5» se guardaba como 825 kg; en estudio «12,5» pasaba a 125 min. **Solución:** limpiar con `limpiarDecimal` (coma → punto) o validar el texto crudo; nunca quitar caracteres que cambian el valor. Buscar `replace(/[^0-9` antes de cerrar una spec de entrada numérica.

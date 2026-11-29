@@ -47,7 +47,7 @@ describe('Tonos de cada barra en Nutrición (CA-3)', () => {
     await AsyncStorage.setItem(STORAGE_KEY_META_NUTRICION, JSON.stringify({ modo: 'manual', calorias: 1000, proteinas: 100, carbohidratos: 100, grasas: 50 }));
     await AsyncStorage.setItem(
       STORAGE_KEY_COMIDAS,
-      JSON.stringify([{ id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Comida', nombre: 'Pollo', calorias: 1200, proteinas: 40, carbohidratos: 30, grasas: 10, uriFoto: '' }])
+      JSON.stringify([{ id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Comida', nombre: 'Pollo', calorias: 1050, proteinas: 40, carbohidratos: 30, grasas: 10, uriFoto: '' }])
     );
     const perfil = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01', objetivo: 'Mantenimiento', onboardingCompletado: true };
     const { unmount } = await render(<NutricionView perfilUsuario={perfil} />);
@@ -59,7 +59,8 @@ describe('Tonos de cada barra en Nutrición (CA-3)', () => {
     expect(await relleno('Carbohidratos: 30 de 100 gramos')).toBe(C.dato.carbohidratos);
     expect(await relleno('Grasas: 10 de 50 gramos')).toBe(C.dato.grasa);
     expect(await relleno(/^Agua:/)).toBe(C.dato.agua);
-    expect(await relleno(/^Calorías: 1200 de 1000/)).toBe(C.accent);
+    expect(await relleno(/^Calorías: 1050 de 1000/)).toBe(C.accent);
+    // Spec 092: 105 % está en rango (90–110 %); por encima del 110 % ya no se pinta en salvia.
     expect(screen.getAllByText('Meta cumplida').length).toBeGreaterThan(0);
     await unmount();
   });

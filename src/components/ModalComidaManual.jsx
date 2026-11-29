@@ -10,7 +10,7 @@ import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { LIMITE_NOMBRE_COMIDA, sanearValoresComida } from '../utils/validacionComida';
+import { LIMITE_NOMBRE_COMIDA, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 
 // Spec 071: la lista vive en utils/momentoComida; se reexporta para no romper imports.
@@ -154,12 +154,24 @@ export default function ModalComidaManual({
   };
 
   const nombreValido = nombre.trim().length > 0;
-  const deshabilitado = !nombreValido || guardando;
+  // Spec 092: errores por campo; los valores de IA o del escáner también pasan por aquí.
+  const erroresCampos = validarCamposComida(valores);
+  const hayErrores = Object.keys(erroresCampos).length > 0;
+  const deshabilitado = !nombreValido || guardando || hayErrores;
 
-  const cambiarValor = (clave, texto) => setValores((prev) => ({ ...prev, [clave]: texto }));
+  const cambiarValor = (clave, texto) => {
+    const siguientes = { ...valores, [clave]: texto };
+    const mensaje = validarCamposComida(siguientes)[clave];
+    if (mensaje && mensaje !== erroresCampos[clave]) {
+      const campo = CAMPOS_NUMERICOS.find((c) => c.clave === clave);
+      anunciarError(`${campo?.etiqueta ?? ''}: ${mensaje}`);
+    }
+    setValores((prev) => ({ ...prev, [clave]: texto }));
+  };
 
   const guardar = async () => {
     if (deshabilitado || guardandoRef.current) return;
+    if (Object.keys(validarCamposComida(valores)).length > 0) return;
     guardandoRef.current = true;
     setGuardando(true);
     try {
@@ -302,13 +314,19 @@ export default function ModalComidaManual({
                     <Text style={styles.etiquetaMacroInput}>{campo.titulo}</Text>
                     <TextInput
                       accessibilityLabel={campo.etiqueta}
-                      style={styles.inputMacro}
+                      aria-invalid={Boolean(erroresCampos[campo.clave]) || undefined}
+                      style={[styles.inputMacro, erroresCampos[campo.clave] && propios.inputConError]}
                       keyboardType={campo.teclado}
                       value={valores[campo.clave]}
                       onChangeText={(texto) => cambiarValor(campo.clave, texto)}
                       placeholder="0"
                       placeholderTextColor={TOKENS.colors.textMuted}
                     />
+                    {erroresCampos[campo.clave] ? (
+                      <Text style={propios.errorCampo}>
+                        {erroresCampos[campo.clave]}
+                      </Text>
+                    ) : null}
                   </View>
                 ))}
               </View>
@@ -365,5 +383,7 @@ const propios = StyleSheet.create({
   botonIAApagado: { opacity: 0.5 },
   error: { ...TOKENS.typography.callout, color: TOKENS.colors.danger, marginBottom: TOKENS.spacing.md },
   lista: { marginTop: TOKENS.spacing.md },
+  errorCampo: { ...TOKENS.typography.caption, color: TOKENS.colors.danger, marginTop: TOKENS.spacing.xs },
+  inputConError: { borderColor: TOKENS.colors.danger },
   botonEscanear: { marginBottom: TOKENS.spacing.md },
 });

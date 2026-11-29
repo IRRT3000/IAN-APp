@@ -13,12 +13,13 @@ import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
 const ANIMACION = { duration: 300, easing: Easing.out(Easing.quad) };
 
-export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, altura = 6, color, style }) {
+export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, altura = 6, color, cumplida: cumplidaExterna, style }) {
   const { reducir } = usePreferenciaMovimiento();
   const v = Math.max(0, Number(valor) || 0);
   const m = Math.max(0, Number(meta) || 0);
   const fraccion = m > 0 ? Math.min(v / m, 1) : 0;
-  const cumplida = m > 0 && v >= m;
+  // Spec 092: `cumplida` desde fuera decide color y pulso; sin ella, valor ≥ meta.
+  const cumplida = typeof cumplidaExterna === 'boolean' ? cumplidaExterna : m > 0 && v >= m;
 
   const progreso = useSharedValue(fraccion);
   useEffect(() => {

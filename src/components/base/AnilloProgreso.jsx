@@ -19,10 +19,12 @@ export const fraccionAnillo = (valor, meta) => {
   return Math.max(0, Math.min(1, (Number(valor) || 0) / m));
 };
 
-export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64, grosor = 6, children }) {
+export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64, grosor = 6, cumplida: cumplidaExterna, children }) {
   const { reducir } = usePreferenciaMovimiento();
   const fraccion = fraccionAnillo(valor, meta);
-  const cumplida = Number(meta) > 0 && Number(valor) >= Number(meta);
+  // Spec 092: `cumplida` desde fuera (p. ej. calorías en rango); sin ella, valor ≥ meta.
+  const cumplida =
+    typeof cumplidaExterna === 'boolean' ? cumplidaExterna : Number(meta) > 0 && Number(valor) >= Number(meta);
   const radio = (tamano - grosor) / 2;
   const circunferencia = 2 * Math.PI * radio;
   const progreso = useSharedValue(reducir ? fraccion : 0);

@@ -26,7 +26,7 @@ export default function AnillosDelDia({ anillos }) {
             haptico="ligero"
             style={styles.pulsable}
           >
-            <AnilloProgreso valor={a.valor} meta={a.meta} color={a.color}>
+            <AnilloProgreso valor={a.valor} meta={a.meta} color={a.color} cumplida={a.cumplida}>
               <Feather name={a.icono} size={20} color={C.textSecondary} />
             </AnilloProgreso>
             {typeof a.cifra === 'number' ? (

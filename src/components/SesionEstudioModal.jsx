@@ -24,7 +24,10 @@ import {
   APUNTES_MIN,
   APUNTES_MAX,
   TEMA_MAX,
+  MINUTOS_MAX,
+  MENSAJE_MINUTOS,
 } from '../utils/validacionEstudio';
+import { anunciarError } from '../utils/accesibilidad';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 
@@ -105,15 +108,23 @@ export default function SesionEstudioModal({
     }
   };
 
+  // Spec 092: se guarda el texto tal cual; «12,5», «0» o «721» marcan error en vez de convertirse en silencio.
   const handleCambiarMinutosManual = (texto) => {
-    const limpio = texto.replace(/[^0-9]/g, '');
-    setMinutosManual(limpio);
-    if (limpio) {
-      const num = parseInt(limpio, 10);
-      setMinutos(num);
+    const crudo = String(texto ?? '').trim();
+    setMinutosManual(crudo);
+    if (!crudo) {
+      setMinutos(null);
+      if (errores.minutos) setErrores((prev) => ({ ...prev, minutos: null }));
+      return;
     }
-    if (errores.minutos) {
-      setErrores((prev) => ({ ...prev, minutos: null }));
+    const num = /^\d+$/.test(crudo) ? Number(crudo) : NaN;
+    const valido = Number.isInteger(num) && num >= 1 && num <= MINUTOS_MAX;
+    setMinutos(valido ? num : null);
+    if (valido) {
+      if (errores.minutos) setErrores((prev) => ({ ...prev, minutos: null }));
+    } else if (errores.minutos !== MENSAJE_MINUTOS) {
+      setErrores((prev) => ({ ...prev, minutos: MENSAJE_MINUTOS }));
+      anunciarError(MENSAJE_MINUTOS);
     }
   };
 
@@ -161,6 +172,7 @@ export default function SesionEstudioModal({
       tema,
       comprension,
       minutos,
+      minutosTexto: minutosManual,
       apuntes,
       fecha: fechaEfectiva,
     };
@@ -485,7 +497,8 @@ export default function SesionEstudioModal({
                   style={styles.inputMinutosManual}
                   placeholder="Otro"
                   placeholderTextColor={TOKENS.colors.textMuted}
-                  keyboardType="numeric"
+                  keyboardType="number-pad"
+                  aria-invalid={Boolean(errores.minutos) || undefined}
                   value={minutosManual}
                   onChangeText={handleCambiarMinutosManual}
                   maxLength={3}

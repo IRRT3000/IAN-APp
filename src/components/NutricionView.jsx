@@ -71,6 +71,7 @@ import {
 import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
+import { estadoMeta } from '../utils/estadoMeta';
 
 const DURACION_PULSACION_BORRADO_MS = 1000;
 
@@ -654,6 +655,7 @@ export default function NutricionView({
   };
 
   const progresoKcal = calcularProgreso(totalesDia.calorias, metaActiva.calorias);
+  const estadoKcal = estadoMeta(totalesDia.calorias, metaActiva.calorias, 'rango');
   const etiquetaProgreso = `Calorías: ${totalesDia.calorias} de ${metaActiva.calorias} kilocalorías${
     progresoKcal.exceso > 0 ? `, ${progresoKcal.exceso} sobre la meta` : ''
   }`;
@@ -730,7 +732,7 @@ export default function NutricionView({
             valor={String(totalesDia.calorias)}
             unidad="kcal"
             etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
-            cumplida={metaActiva.calorias > 0 && totalesDia.calorias >= metaActiva.calorias}
+            cumplida={estadoKcal === 'cumplida'}
             animar
           />
           <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
@@ -738,6 +740,7 @@ export default function NutricionView({
             valor={totalesDia.calorias}
             meta={metaActiva.calorias}
             etiquetaAccesible={etiquetaProgreso}
+            cumplida={estadoKcal === 'cumplida'}
             color={TOKENS.colors.dato.calorias}
             style={styles.barraKcal}
           />
@@ -751,15 +754,19 @@ export default function NutricionView({
               ['proteinas', 'Proteína', 'Proteínas', 'proteina'],
               ['carbohidratos', 'Carbos', 'Carbohidratos', 'carbohidratos'],
               ['grasas', 'Grasa', 'Grasas', 'grasa'],
-            ].map(([clave, corta, etiqueta, tono]) => ({
+            ].map(([clave, corta, etiqueta, tono]) => {
+              // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
+              const estado = estadoMeta(totalesDia[clave], metaActiva[clave], clave === 'proteinas' ? 'minimo' : 'rango');
+              const porEncima = estado === 'por-encima';
+              return {
               clave,
               // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
               etiqueta: corta,
-              etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos`,
+              etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos${porEncima ? ', por encima de la meta' : ''}`,
               valor: String(totalesDia[clave]),
               unidad: 'g',
               // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
-              cumplida: metaActiva[clave] > 0 && totalesDia[clave] >= metaActiva[clave],
+              cumplida: estado === 'cumplida',
               pie: (
                 <View>
                   <Text style={styles.metaMacro}>{`${totalesDia[clave]} / ${metaActiva[clave]} g`}</Text>
@@ -768,11 +775,16 @@ export default function NutricionView({
                     meta={metaActiva[clave]}
                     altura={4}
                     color={TOKENS.colors.dato[tono]}
-                    etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos`}
+                    cumplida={estado === 'cumplida'}
+                    etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos${
+                      porEncima ? ', por encima de la meta' : ''
+                    }`}
                   />
+                  {porEncima ? <Text style={styles.textoPorEncima}>Por encima de la meta</Text> : null}
                 </View>
               ),
-            }))}
+              };
+            })}
           />
 
           {resumenSemana.dias >= 2 ? (
@@ -1058,6 +1070,7 @@ const styles = StyleSheet.create({
   textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
   barraKcal: { marginTop: TOKENS.spacing.sm },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  textoPorEncima: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   filaMacros: { marginTop: TOKENS.spacing.md },
   metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
   textoOrientativo: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.md },

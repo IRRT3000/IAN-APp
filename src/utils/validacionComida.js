@@ -7,6 +7,8 @@
  */
 
 /** Largo máximo del nombre de una comida escrita a mano (Spec 028). */
+import { numeroEstricto } from './entradaNumerica';
+
 export const LIMITE_NOMBRE_COMIDA = 80;
 
 function normalizarNumero(valor, esEntero = false) {
@@ -45,4 +47,28 @@ export function sanearValoresComida({
     grasas: normalizarNumero(grasas, false),
     detalles: String(detalles || '').trim(),
   };
+}
+
+export const KCAL_COMIDA_MAX = 10000;
+export const GRAMOS_MACRO_MAX = 1000;
+
+/**
+ * Errores por campo de una comida escrita a mano (Spec 092). Un campo vacío vale 0.
+ * @returns {{ calorias?: string, proteinas?: string, carbohidratos?: string, grasas?: string }}
+ */
+export function validarCamposComida(valores = {}) {
+  const errores = {};
+  const revisar = (clave, max, unidad) => {
+    const crudo = String(valores?.[clave] ?? '').trim();
+    if (!crudo) return;
+    const n = numeroEstricto(crudo);
+    if (Number.isNaN(n)) errores[clave] = 'Escribe un número';
+    else if (n < 0) errores[clave] = 'No puede ser negativo';
+    else if (n > max) errores[clave] = `Máximo ${max === KCAL_COMIDA_MAX ? '10 000' : max} ${unidad}`;
+  };
+  revisar('calorias', KCAL_COMIDA_MAX, 'kcal');
+  revisar('proteinas', GRAMOS_MACRO_MAX, 'g');
+  revisar('carbohidratos', GRAMOS_MACRO_MAX, 'g');
+  revisar('grasas', GRAMOS_MACRO_MAX, 'g');
+  return errores;
 }

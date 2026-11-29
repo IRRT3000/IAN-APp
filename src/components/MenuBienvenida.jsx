@@ -28,6 +28,7 @@ import { HORAS_SUENO_AREA } from '../utils/waterGlassEngine';
 import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
 import { useCheckins } from '../utils/useCheckins';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
+import { estadoMeta } from '../utils/estadoMeta';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -110,6 +111,7 @@ export default function MenuBienvenida({
   const metaKcal = Number(meta?.calorias) > 0 ? Number(meta.calorias) : 0;
   const ejercicios = Number(totalEjerciciosHoy) || 0;
   const kcal = Math.round(Number(caloriasHoy) || 0);
+  const estadoKcal = estadoMeta(kcal, metaKcal, 'rango');
   const minutos = Math.round(Number(minutosEstudioHoy) || 0);
   const abrirPerfil = typeof onAbrirEdicionPerfil === 'function' ? onAbrirEdicionPerfil : onAbrirConfiguracion;
 
@@ -136,9 +138,13 @@ export default function MenuBienvenida({
       valor: kcal,
       meta: metaKcal,
       color: TOKENS.colors.dato.calorias,
+      // Spec 092: en rango (90–110 %) cuenta como cumplida; por encima, sin check.
+      cumplida: estadoKcal === 'cumplida',
       cifra: kcal,
       etiquetaAccesible: metaKcal
-        ? `Calorías: ${kcal} de ${metaKcal} kilocalorías. Abrir Nutrición`
+        ? `Calorías: ${kcal} de ${metaKcal} kilocalorías${
+            estadoKcal === 'por-encima' ? ', por encima de la meta' : ''
+          }. Abrir Nutrición`
         : `Calorías: ${kcal} kilocalorías. Abrir Nutrición`,
       onPress: onIrANutricion,
     },

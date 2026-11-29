@@ -4,6 +4,7 @@ export const CATEGORIAS_MATERIA = ['Escuela', 'Personal'];
 export const NIVELES_COMPRENSION = ['Bien', 'Más o menos', 'No tanto', 'Nada'];
 export const MINUTOS_RAPIDOS = [15, 30, 45, 60, 90];
 export const MINUTOS_MAX = 720;
+export const MENSAJE_MINUTOS = `Escribe minutos enteros entre 1 y ${MINUTOS_MAX}.`;
 export const APUNTES_MIN = 10;
 export const APUNTES_MAX = 5000;
 export const TEMA_MAX = 120;
@@ -109,9 +110,11 @@ export function validarSesionEstudio(datos, { fechaHoy, materiasExistentes = [],
     errores.comprension = 'Selecciona un nivel de comprensión válido.';
   }
 
-  const minNum = Number(datos?.minutos);
+  // Spec 092: si se escribió «Otro», manda el texto crudo («12,5» no vale aunque quede un chip elegido antes).
+  const textoManual = typeof datos?.minutosTexto === 'string' ? datos.minutosTexto.trim() : '';
+  const minNum = textoManual ? (/^\d+$/.test(textoManual) ? Number(textoManual) : NaN) : Number(datos?.minutos);
   if (!Number.isInteger(minNum) || minNum <= 0 || minNum > MINUTOS_MAX) {
-    errores.minutos = `Los minutos deben ser un número entero entre 1 y ${MINUTOS_MAX}.`;
+    errores.minutos = MENSAJE_MINUTOS;
   }
 
   const apuntesTexto = typeof datos?.apuntes === 'string' ? datos.apuntes.trim() : '';
