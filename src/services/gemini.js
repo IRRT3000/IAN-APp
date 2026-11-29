@@ -40,6 +40,8 @@ import {
   construirPromptExplicacionSemana,
   validarExplicacionSemana,
 } from '../utils/explicacionSemana';
+import { ESQUEMA_RESUMEN_DIA, construirPromptResumenDia, validarResumenDia } from '../utils/resumenDiaIA';
+import { ESQUEMA_PLAN_REPASO, construirPromptPlanRepaso, validarPlanRepaso } from '../utils/planRepaso';
 import { sanearIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
@@ -575,6 +577,8 @@ export const NIVEL_RAZONAMIENTO = {
   consejo: 'low',
   sesion: 'low',
   semana: 'low',
+  resumenDia: 'low',
+  repaso: 'low',
 };
 
 /** Tope de tokens de salida para que el razonamiento no se coma la respuesta (RF-7). */
@@ -781,7 +785,7 @@ const MENSAJES_POR_CLASE = {
 /**
  * Frase para el usuario según los fallos (Spec 021, RF-6). Nunca incluye modelos, códigos ni la clave.
  * @param {Array<{clase: string}>} fallos
- * @param {'comida'|'fisico'|'comparacion'|'estudio'|'consejo'|'sesion'|'semana'} contexto
+ * @param {'comida'|'fisico'|'comparacion'|'estudio'|'consejo'|'sesion'|'semana'|'resumenDia'|'repaso'} contexto
  * @returns {string}
  */
 export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
@@ -794,7 +798,7 @@ export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
   }
   const clase = prioritaria || fallos[fallos.length - 1]?.clase || 'SATURACION';
   if (clase === 'SEGURIDAD') {
-    return contexto === 'estudio' || contexto === 'sesion' || contexto === 'semana'
+    return ['estudio', 'sesion', 'semana', 'resumenDia', 'repaso'].includes(contexto)
       ? 'Gemini no pudo procesar este resumen.'
       : 'Gemini no pudo analizar esta imagen.';
   }
@@ -1492,6 +1496,73 @@ export const explicarSemanaConGemini = async (contexto, opciones = {}) => {
     },
     onProgreso: opciones.onProgreso,
     timeoutMs: opciones.timeoutMs ?? TIMEOUT_EXPLICACION_SEMANA_MS,
+    entorno: opciones.entorno,
+  });
+};
+
+/** Spec 117: tiempo máximo por petición del «Resumen con IA» de Inicio. */
+export const TIMEOUT_RESUMEN_DIA_MS = 30000;
+
+/**
+ * «Resumen con IA» (Spec 117, RF-3): una petición con salida JSON y esquema; la app valida de nuevo.
+ * @param {Object} contexto - de `construirContextoResumenDia` (solo números agregados de hoy)
+ * @returns {Promise<{ resumen: { resumen: string, animo: string }, modeloUsado: string }>}
+ */
+export const resumirDiaConGemini = async (contexto, opciones = {}) => {
+  if (!contexto) throw new GeminiError('Registra algo hoy para que la IA lo resuma.');
+  const apiKey = await obtenerApiKeyActiva();
+  const promptTexto = construirPromptResumenDia(contexto);
+  return ejecutarConFailover({
+    apiKey,
+    contexto: 'resumenDia',
+    construirPeticion: () => ({
+      promptTexto,
+      temperature: 0.4,
+      nivelRazonamiento: NIVEL_RAZONAMIENTO.resumenDia,
+      esquemaRespuesta: ESQUEMA_RESUMEN_DIA,
+    }),
+    interpretar: (json, modelo) => {
+      const resumen = validarResumenDia(json);
+      if (!resumen) throw respuestaIncompleta('resumen del día');
+      return { resumen, modeloUsado: modelo };
+    },
+    onProgreso: opciones.onProgreso,
+    timeoutMs: opciones.timeoutMs ?? TIMEOUT_RESUMEN_DIA_MS,
+    entorno: opciones.entorno,
+  });
+};
+
+/** Spec 117: tiempo máximo por petición del «Plan de repaso» de Estudio. */
+export const TIMEOUT_PLAN_REPASO_MS = 30000;
+
+/**
+ * «Plan de repaso» (Spec 117, RF-4): una petición con salida JSON y esquema. El validador descarta las
+ * materias y temas que no se enviaron.
+ * @param {Object} contexto - de `contextoRepaso`
+ * @returns {Promise<{ plan: { items: Array }, modeloUsado: string }>}
+ */
+export const planRepasoConGemini = async (contexto, opciones = {}) => {
+  if (!contexto || !Array.isArray(contexto.temas) || contexto.temas.length === 0) {
+    throw new GeminiError('Registra una sesión de estudio para tener un plan.');
+  }
+  const apiKey = await obtenerApiKeyActiva();
+  const promptTexto = construirPromptPlanRepaso(contexto);
+  return ejecutarConFailover({
+    apiKey,
+    contexto: 'repaso',
+    construirPeticion: () => ({
+      promptTexto,
+      temperature: 0.3,
+      nivelRazonamiento: NIVEL_RAZONAMIENTO.repaso,
+      esquemaRespuesta: ESQUEMA_PLAN_REPASO,
+    }),
+    interpretar: (json, modelo) => {
+      const plan = validarPlanRepaso(json, contexto.temas);
+      if (!plan) throw respuestaIncompleta('plan de repaso');
+      return { plan, modeloUsado: modelo };
+    },
+    onProgreso: opciones.onProgreso,
+    timeoutMs: opciones.timeoutMs ?? TIMEOUT_PLAN_REPASO_MS,
     entorno: opciones.entorno,
   });
 };

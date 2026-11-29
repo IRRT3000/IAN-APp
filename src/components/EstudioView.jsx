@@ -35,6 +35,7 @@ import SesionEstudioModal from './SesionEstudioModal';
 import DetalleSesionEstudioModal from './DetalleSesionEstudioModal';
 import GestionMateriasModal from './GestionMateriasModal';
 import ResumenEstudioCard from './ResumenEstudioCard';
+import TarjetaPlanRepaso from './estudio/TarjetaPlanRepaso';
 import EstadisticasEstudioCard from './EstadisticasEstudioCard';
 import HojaMetaEstudio from './estudio/HojaMetaEstudio';
 import { materiasActivas } from '../utils/validacionEstudio';
@@ -447,6 +448,13 @@ export default function EstudioView({
                     onAbrirConfiguracion={onAbrirConfiguracion}
                   />
                   ) : null}
+                  {/* Spec 117 (I5): plan de repaso de 14 días, en su propia tarjeta. */}
+                  <TarjetaPlanRepaso
+                    fechaHoy={fechaHoy}
+                    sesiones={sesionesExternas}
+                    materias={materiasExternas}
+                    onIrAConfiguracion={onAbrirConfiguracion}
+                  />
                 </>
               ) : null
             }

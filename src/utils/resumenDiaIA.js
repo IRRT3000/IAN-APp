@@ -1,0 +1,120 @@
+/**
+ * «Resumen con IA» de la hoja «Resumen del día» (Spec 117, RF-3): contexto, prompt, esquema y validación.
+ * Funciones puras. Solo viajan los números agregados de hoy (los de `datosResumenDia`) y la etiqueta del ánimo;
+ * nunca texto libre del usuario, nombres, notas ni la clave.
+ */
+import { esFechaValida } from './dateUtilsLocal';
+import { ETIQUETAS_ANIMO } from './textosCheckin';
+
+/** Una clave por día (I2): `@fitness_tracker_resumen_dia_v1:<fecha>`. */
+export const PREFIJO_RESUMEN_DIA = '@fitness_tracker_resumen_dia_v1:';
+export const MAX_DIAS_RESUMEN_DIA = 30;
+export const LARGO_RESUMEN_DIA = 280;
+export const LARGO_ANIMO_DIA = 120;
+const LARGO_FIRMA = 400;
+
+/** Esquema de respuesta en el formato OpenAPI de Gemini. */
+export const ESQUEMA_RESUMEN_DIA = Object.freeze({
+  type: 'OBJECT',
+  properties: {
+    resumen: { type: 'STRING' },
+    animo: { type: 'STRING' },
+  },
+  required: ['resumen', 'animo'],
+  propertyOrdering: ['resumen', 'animo'],
+});
+
+/**
+ * Contexto que se envía: los mismos datos de la hoja, solo números y la etiqueta cerrada del ánimo.
+ * @param {Object} datos - de `datosResumenDia`
+ * @param {string} fecha - «YYYY-MM-DD» local
+ */
+export function construirContextoResumenDia(datos, fecha) {
+  if (!datos || !datos.hayDatos) return null;
+  return {
+    fecha,
+    registrosEntreno: datos.registrosEntreno || 0,
+    entreno: datos.entreno || null,
+    kcal: datos.kcal || 0,
+    metaKcal: datos.metaKcal ?? null,
+    aguaMl: datos.aguaMl || 0,
+    metaAgua: datos.metaAgua ?? null,
+    suenoHoras: datos.suenoHoras ?? null,
+    animo: datos.animo ? ETIQUETAS_ANIMO[datos.animo - 1] : null,
+    minutosEstudio: datos.minutosEstudio || 0,
+    metaEstudio: datos.metaEstudio ?? null,
+  };
+}
+
+/** Prompt del resumen. Sin texto libre del usuario. */
+export function construirPromptResumenDia(c) {
+  const lineas = [];
+  lineas.push(c.registrosEntreno > 0 ? `- Entreno: ${c.entreno}.` : '- Entreno: nada registrado.');
+  lineas.push(
+    c.kcal > 0
+      ? `- Calorías: ${c.kcal} kcal${c.metaKcal ? ` de una meta de ${c.metaKcal} kcal` : ' (sin meta)'}.`
+      : '- Calorías: sin comidas anotadas.'
+  );
+  lineas.push(
+    c.aguaMl > 0 ? `- Agua: ${c.aguaMl} ml${c.metaAgua ? ` de una meta de ${c.metaAgua} ml` : ''}.` : '- Agua: sin registrar.'
+  );
+  lineas.push(c.suenoHoras ? `- Sueño: ${c.suenoHoras} horas.` : '- Sueño: sin registrar.');
+  lineas.push(
+    c.minutosEstudio > 0
+      ? `- Estudio: ${c.minutosEstudio} minutos${c.metaEstudio ? ` de una meta de ${c.metaEstudio}` : ''}.`
+      : '- Estudio: sin registrar.'
+  );
+  lineas.push(c.animo ? `- Ánimo anotado: ${c.animo}.` : '- Ánimo: sin registrar.');
+  return `Actúa como un entrenador cercano y sobrio. Resume en voz cercana el día de hoy de una persona que usa una app de hábitos.
+
+HOY (${c.fecha}):
+${lineas.join('\n')}
+
+REGLAS:
+1. Usa solo los datos de arriba; no inventes cifras ni hábitos.
+2. Sin reproches, sin culpa y nada médico. Sin emojis. Español neutro, en segunda persona. Frases que se puedan leer en voz alta.
+3. Habla solo de hoy; no compares con otros días.
+4. "resumen": máximo ${LARGO_RESUMEN_DIA} caracteres.
+5. "animo": una frase breve de ánimo para el resto del día, máximo ${LARGO_ANIMO_DIA} caracteres.
+
+Devuelve solo el objeto JSON del esquema.`;
+}
+
+/** Corte por puntos de código (no parte emojis), igual que mide `esTextoHasta`. */
+const recortar = (v, max) => {
+  const limpio = v.replace(/\s+/g, ' ').trim();
+  const puntos = Array.from(limpio);
+  return puntos.length > max ? `${puntos.slice(0, max - 1).join('').trimEnd()}…` : limpio;
+};
+
+/** Valida y normaliza la respuesta (corta a 280/120). `null` si falta un campo, está vacío o no es texto. */
+export function validarResumenDia(json) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
+  if (typeof json.resumen !== 'string' || typeof json.animo !== 'string') return null;
+  const resumen = recortar(json.resumen, LARGO_RESUMEN_DIA);
+  const animo = recortar(json.animo, LARGO_ANIMO_DIA);
+  if (!resumen || !animo) return null;
+  return { resumen, animo };
+}
+
+const esTextoHasta = (v, max) => typeof v === 'string' && v.trim().length > 0 && Array.from(v).length <= max;
+const esObjetoPlano = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+const sinProto = (v) => !Object.prototype.hasOwnProperty.call(v, '__proto__');
+
+/**
+ * ¿Es una entrada guardada válida? `{ fecha, resumen: { resumen, animo }, creadoEn, firma }`.
+ * La usan la lectura y el respaldo (I2); con `clave`, la fecha debe coincidir con la de la clave.
+ */
+export function esResumenDiaValido(entrada, clave) {
+  if (!esObjetoPlano(entrada) || !sinProto(entrada)) return false;
+  if (!esFechaValida(entrada.fecha)) return false;
+  if (typeof clave === 'string' && clave !== `${PREFIJO_RESUMEN_DIA}${entrada.fecha}`) return false;
+  if (!Number.isFinite(entrada.creadoEn)) return false;
+  if (entrada.firma !== undefined && !(typeof entrada.firma === 'string' && entrada.firma.length <= LARGO_FIRMA)) return false;
+  const r = entrada.resumen;
+  if (!esObjetoPlano(r) || !sinProto(r)) return false;
+  return esTextoHasta(r.resumen, LARGO_RESUMEN_DIA) && esTextoHasta(r.animo, LARGO_ANIMO_DIA);
+}
+
+/** Firma del día para saber si el resumen guardado se hizo con otros datos: el propio texto local. */
+export const firmaResumenDia = (textoLocal) => String(textoLocal ?? '').slice(0, LARGO_FIRMA);

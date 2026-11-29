@@ -30,6 +30,13 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 require('react-native-gesture-handler/jestSetup');
+// Spec 117: voz del resumen del día (las pruebas leen las llamadas de `speak`/`stop`).
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn(() => Promise.resolve()),
+  getAvailableVoicesAsync: jest.fn(() => Promise.resolve([{ identifier: 'es-es-x', language: 'es-ES', name: 'es' }])),
+  isSpeakingAsync: jest.fn(() => Promise.resolve(false)),
+}));
 jest.mock('expo-audio', () => ({
   setAudioModeAsync: jest.fn(() => Promise.resolve()),
   createAudioPlayer: jest.fn(() => ({

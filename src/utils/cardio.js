@@ -147,7 +147,8 @@ export function textoCardioGemini(registro) {
 export const minutosCardio = (lista) =>
   (Array.isArray(lista) ? lista : []).reduce((acc, r) => acc + (esCardio(r) ? Number(r.minutos) || 0 : 0), 0);
 
-const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
+/** «1 ejercicio», «3 ejercicios» (Spec 117: una sola copia; la usan Inicio y el resumen del día). */
+export const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 
 /** «0 ejercicios», «1 ejercicio», «30 min de cardio» o «2 ejercicios y 30 min de cardio». */
 export function textoEntrenoDia(lista) {

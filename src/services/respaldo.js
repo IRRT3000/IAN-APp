@@ -45,6 +45,8 @@ import { esListaRutinasValida, sanearListaRutinas } from '../utils/rutinas';
 import { TAMANOS_TEXTO } from '../utils/estadoPantalla';
 import { sanearAvisoIA } from '../utils/avisoPrivacidadIA';
 import { PREFIJO_ANALISIS_SESION } from '../utils/analisisSesion';
+import { MAX_DIAS_RESUMEN_DIA, PREFIJO_RESUMEN_DIA, esResumenDiaValido } from '../utils/resumenDiaIA';
+import { MAX_DIAS_PLAN_REPASO, PREFIJO_PLAN_REPASO, esPlanRepasoValido } from '../utils/planRepaso';
 import { esMetaEstudioValida } from '../utils/metaEstudio';
 import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
 import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
@@ -159,7 +161,16 @@ const CLAVES_POR_PREFIJO = [
   { prefijo: PREFIJO_RESUMEN_ESTUDIO, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esObjeto },
   // Spec 115 (RF-4): análisis de la sesión de fuerza, una clave por día.
   { prefijo: PREFIJO_ANALISIS_SESION, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esObjeto },
+  // Spec 117 (I2): validador de contenido propio (`forma(valor, clave)`); una entrada que no valida se descarta
+  // sin dañar el resto del respaldo, y al restaurar entran como mucho las `maximo` más recientes.
+  { prefijo: PREFIJO_RESUMEN_DIA, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esResumenDiaValido, descartarSiInvalida: true, maximo: MAX_DIAS_RESUMEN_DIA },
+  { prefijo: PREFIJO_PLAN_REPASO, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esPlanRepasoValido, descartarSiInvalida: true, maximo: MAX_DIAS_PLAN_REPASO },
 ];
+
+const prefijoDeClave = (clave) =>
+  typeof clave === 'string'
+    ? CLAVES_POR_PREFIJO.find((p) => clave.startsWith(p.prefijo) && p.sufijo.test(clave.slice(p.prefijo.length))) ?? null
+    : null;
 
 const esClaveFotoWeb = (clave) =>
   clave.startsWith(PREFIJO_CLAVE_FOTO_WEB) && /^[0-9a-z-]{1,60}$/i.test(clave.slice(PREFIJO_CLAVE_FOTO_WEB.length));
@@ -169,9 +180,7 @@ const formaDeClave = (clave) => {
   if (typeof clave !== 'string') return null;
   if (/api_key/i.test(clave) || clave.includes(':corrupto:')) return null;
   if (Object.prototype.hasOwnProperty.call(CLAVES_EXACTAS, clave)) return CLAVES_EXACTAS[clave];
-  const porPrefijo = CLAVES_POR_PREFIJO.find(
-    (p) => clave.startsWith(p.prefijo) && p.sufijo.test(clave.slice(p.prefijo.length))
-  );
+  const porPrefijo = prefijoDeClave(clave);
   return porPrefijo ? porPrefijo.forma : null;
 };
 
@@ -253,7 +262,7 @@ export const construirRespaldo = async ({ incluirFotos = false } = {}) => {
         return;
       }
       if (OMITIR_SI_INVALIDO[clave] && !OMITIR_SI_INVALIDO[clave](parsed)) return;
-      if (!forma(parsed)) {
+      if (!forma(parsed, clave)) {
         const sanear = SANEADORES[clave];
         if (!sanear) return;
         const saneado = sanear(parsed);
@@ -349,7 +358,10 @@ export const validarRespaldo = (objeto) => {
     } catch {
       return fallo(ERRORES_RESPALDO.danado);
     }
-    if (!forma(parseado)) return fallo(ERRORES_RESPALDO.danado);
+    if (!forma(parseado, clave)) {
+      if (prefijoDeClave(clave)?.descartarSiInvalida) continue;
+      return fallo(ERRORES_RESPALDO.danado);
+    }
     if (OMITIR_SI_INVALIDO[clave] && !OMITIR_SI_INVALIDO[clave](parseado)) continue;
     const saneoAlRestaurar = SANEAR_AL_RESTAURAR[clave];
     let guardado = saneoAlRestaurar ? JSON.stringify(saneoAlRestaurar(parseado)) : valor;
@@ -368,6 +380,15 @@ export const validarRespaldo = (objeto) => {
     datos[clave] = guardado;
     bytes += guardado.length;
   }
+
+  // Spec 117 (I2): de los prefijos con tope entran solo las claves más recientes (la fecha va en la clave).
+  CLAVES_POR_PREFIJO.filter((p) => p.maximo).forEach((p) => {
+    const delPrefijo = Object.keys(datos).filter((k) => k.startsWith(p.prefijo)).sort();
+    delPrefijo.slice(0, Math.max(0, delPrefijo.length - p.maximo)).forEach((k) => {
+      bytes -= datos[k].length;
+      delete datos[k];
+    });
+  });
 
   // Las fotos que solo usaban registros omitidos no se restauran (ni cuentan en el resumen).
   const fotoHuerfana = (ref) => refsOmitidas.has(ref) && !refsConservadas.has(ref);

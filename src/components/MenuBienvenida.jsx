@@ -11,7 +11,7 @@ import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { estadoAgua } from '../utils/formatoAgua';
 import { MAX_AGUA_ML } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
-import { EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
+import { Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
 import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
@@ -34,7 +34,7 @@ import { useCheckins } from '../utils/useCheckins';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
 import { estadoMeta } from '../utils/estadoMeta';
-import { textoEntrenoDia } from '../utils/cardio';
+import { textoEjercicios, textoEntrenoDia } from '../utils/cardio';
 import { textoCifraAnillo } from '../utils/anillosInicio';
 import LeyendaNiveles from './heatmap/LeyendaNiveles';
 import { enfocarPorIdDiferido, enfocarRespaldo } from '../utils/focoRespaldo';
@@ -43,6 +43,8 @@ import FranjaCronometro from './inicio/FranjaCronometro';
 import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
 import TarjetaRegreso from './inicio/TarjetaRegreso';
 import TarjetaSemanaPasada from './inicio/TarjetaSemanaPasada';
+import HojaResumenDia from './inicio/HojaResumenDia';
+import { datosResumenDia, textoResumenDia } from '../utils/resumenDia';
 import { useConstancia } from '../utils/useConstancia';
 import { seriePeso } from '../utils/evolucionPeso';
 import { diasEntre } from '../utils/tendenciaPeso';
@@ -65,7 +67,6 @@ const MESES = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
-const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 /** Spec 114: `nativeID` del título del registro de ánimo y sueño (destino del foco desde «Registrar»). */
 const ID_TITULO_CHECKIN = 'titulo-checkin-inicio';
 
@@ -192,10 +193,31 @@ export default function MenuBienvenida({
 
   // Spec 097: «2 ejercicios», «30 min de cardio» o los dos; la cifra sigue contando registros.
   // Sin la lista (p. ej. aún cargando), se usa el contador que manda App.
-  const textoEntrenoHoy = useMemo(() => {
-    const deHoy = (Array.isArray(entrenamientos) ? entrenamientos : []).filter((e) => e?.fecha === fechaHoy);
-    return deHoy.length > 0 ? textoEntrenoDia(deHoy) : textoEjercicios(ejercicios);
-  }, [entrenamientos, fechaHoy, ejercicios]);
+  const entrenamientosHoy = useMemo(
+    () => (Array.isArray(entrenamientos) ? entrenamientos : []).filter((e) => e?.fecha === fechaHoy),
+    [entrenamientos, fechaHoy]
+  );
+  const textoEntrenoHoy = entrenamientosHoy.length > 0 ? textoEntrenoDia(entrenamientosHoy) : textoEjercicios(ejercicios);
+
+  // Spec 117 (RF-1, I1): el resumen del día sale de los mismos valores que pintan los anillos.
+  const [resumenDiaVisible, setResumenDiaVisible] = useState(false);
+  const datosDia = useMemo(
+    () =>
+      datosResumenDia({
+        entrenamientosHoy,
+        ejercicios,
+        kcal,
+        metaKcal,
+        aguaMl: agua.ml,
+        metaAgua: agua.meta,
+        suenoHoras: suenoHoy,
+        animo: animoHoy,
+        minutosEstudio: minutos,
+        metaEstudio: metaEstudioMin,
+      }),
+    [entrenamientosHoy, ejercicios, kcal, metaKcal, agua.ml, agua.meta, suenoHoy, animoHoy, minutos, metaEstudioMin]
+  );
+  const textoDia = textoResumenDia(datosDia);
 
   const anillos = [
     {
@@ -423,6 +445,7 @@ export default function MenuBienvenida({
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
         {/* Sin la meta semanal ni los datos de App cargados no se decide (evita mostrar «Vas al día» un instante). */}
         {motivacion.cargado && datosCargados ? (
+        <>
         <TarjetaSiguienteAccion
           sugerencia={sugerencia}
           fechaHoy={fechaHoy}
@@ -435,6 +458,17 @@ export default function MenuBienvenida({
             semana: onIrAHeatmap,
           }}
         />
+        {/* Spec 117 (I7): secundario, a ancho completo, debajo de la Siguiente acción. */}
+        <Boton
+          variante="secundario"
+          icono="file-text"
+          texto="Resumen del día"
+          etiqueta="Resumen del día"
+          onPress={() => setResumenDiaVisible(true)}
+          anchoCompleto
+          style={styles.botonResumenDia}
+        />
+        </>
         ) : null}
       </EntradaSuave>
 
@@ -530,6 +564,15 @@ export default function MenuBienvenida({
       {/* Spec 114 (B2): hermano de la leyenda, fuera de su `role="img"`. */}
       <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
       <HojaGlosario visible={glosarioVisible} enfoque="mapa" onCerrar={() => setGlosarioVisible(false)} />
+      {/* Spec 117: montada siempre (como la hoja de registro), así «Ir a Configuración» sobrevive al cierre. */}
+      <HojaResumenDia
+        visible={resumenDiaVisible}
+        fecha={fechaHoy}
+        datos={datosDia}
+        texto={textoDia}
+        onCerrar={() => setResumenDiaVisible(false)}
+        onIrAConfiguracion={onAbrirConfiguracionIA ?? onAbrirConfiguracion}
+      />
 
       {/* Modal de desglose del día al tocar una celda */}
       {fechaSeleccionada ? (
@@ -588,4 +631,5 @@ const styles = StyleSheet.create({
   encabezadoMes: { marginTop: TOKENS.spacing.sm },
   leyendaMes: { marginTop: TOKENS.spacing.ms },
   botonGlosario: { alignSelf: 'center', marginTop: TOKENS.spacing.xs },
+  botonResumenDia: { marginTop: TOKENS.spacing.sm },
 });

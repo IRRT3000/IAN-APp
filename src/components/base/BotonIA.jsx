@@ -8,6 +8,9 @@
  *   `aria-disabled` se pone en el nodo a mano, porque el Pressable de RNW lo pisa (Spec 118).
  * - Sin saber aún si hay clave (`cargando`): un hueco de la misma altura, sin texto (Spec 054).
  * - RF-5: con clave y `apartado`, la primera vez sale la nota de privacidad debajo.
+ * - Spec 117 (M4/M6): con clave pero sin datos que mandar (`motivoNoDisponible`), el mismo aspecto apagado con
+ *   ese motivo como nota y en el nombre accesible; al tocarlo lo explica (`onPressNoDisponible` o un aviso) y
+ *   nunca llama a la IA. La falta de clave manda sobre el motivo.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -24,6 +27,7 @@ import {
   etiquetaSinClave,
 } from '../../utils/textosIA';
 import { reclamarAvisoPrivacidadIA } from '../../services/avisoPrivacidadIA';
+import { mostrarAlerta } from '../../utils/alertUtils';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -59,7 +63,7 @@ export function NotaPrivacidadIA({ apartado, activa = true, style }) {
   return mostrar ? <Text style={[styles.notaPrivacidad, style]}>{NOTA_PRIVACIDAD_IA}</Text> : null;
 }
 
-function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID }) {
+function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID, nota = NOTA_SIN_CLAVE_IA, etiquetaCompleta }) {
   const ref = useRef(null);
   // En la web, `aria-disabled` va directo al nodo: el Pressable de RNW 0.21 lo quitaría (INC-035, Spec 118).
   useLayoutEffect(() => {
@@ -75,7 +79,7 @@ function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID
       ref={ref}
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={etiquetaSinClave(etiqueta ?? texto)}
+      accessibilityLabel={etiquetaCompleta ?? etiquetaSinClave(etiqueta ?? texto)}
       aria-disabled
       onPress={onPress}
       contenedorStyle={anchoCompleto && styles.anchoCompleto}
@@ -91,7 +95,7 @@ function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID
           {texto}
         </Text>
       </View>
-      <Text style={styles.notaSinClave}>{NOTA_SIN_CLAVE_IA}</Text>
+      <Text style={styles.notaSinClave}>{nota}</Text>
     </Pulsable>
   );
 }
@@ -109,6 +113,9 @@ export default function BotonIA({
   onIrAConfiguracion,
   // Nutrición (Spec 102) conserva su propio aviso con «Registrar a mano».
   onPressSinClave,
+  // Spec 117: con clave, pero sin datos que mandar («Registra algo hoy…»).
+  motivoNoDisponible,
+  onPressNoDisponible,
   etiquetaAccesible,
   apartado,
   variante = 'primario',
@@ -129,7 +136,8 @@ export default function BotonIA({
     },
     []
   );
-  const notaPrivacidad = useNotaPrivacidad(apartado, hayClave && !esperando);
+  // Spec 117: con `motivoNoDisponible` la nota no se muestra, así que tampoco se gasta.
+  const notaPrivacidad = useNotaPrivacidad(apartado, hayClave && !esperando && !motivoNoDisponible);
 
   if (esperando) {
     return (
@@ -156,6 +164,28 @@ export default function BotonIA({
           tamano={tamano}
           anchoCompleto={anchoCompleto}
           onPress={alPulsarSinClave}
+          testID={testID}
+        />
+      </View>
+    );
+  }
+
+  if (motivoNoDisponible) {
+    const motivo = String(motivoNoDisponible).trim().replace(/[.]+$/, '');
+    const base = String(etiquetaAccesible ?? texto ?? '').trim().replace(/[.:]+$/, '');
+    const alPulsarNoDisponible = () => {
+      if (typeof onPressNoDisponible === 'function') onPressNoDisponible();
+      else mostrarAlerta(texto, `${motivo}.`, [{ text: 'Entendido', style: 'cancel' }]);
+    };
+    return (
+      <View style={style}>
+        <BotonSinClave
+          texto={texto}
+          nota={motivo}
+          etiquetaCompleta={`${base}. No disponible: ${motivo}.`}
+          tamano={tamano}
+          anchoCompleto={anchoCompleto}
+          onPress={alPulsarNoDisponible}
           testID={testID}
         />
       </View>
