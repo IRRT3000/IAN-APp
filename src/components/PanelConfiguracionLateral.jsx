@@ -65,6 +65,7 @@ import {
 import SeccionRespaldo from './SeccionRespaldo';
 import HojaGlosario, { BotonGlosario } from './base/HojaGlosario';
 import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
+import SeccionRecordatoriosHabito from './configuracion/SeccionRecordatoriosHabito';
 import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
 import { InterruptorFila, Pulsable } from './base';
@@ -718,17 +719,17 @@ export default function PanelConfiguracionLateral({
                     />
                   </View>
 
-                  {/* Spec 087: recordatorio diario local (no existe en la web) */}
+                  {/* Spec 087: recordatorio diario local (no existe en la web). Spec 118: los de cada hábito
+                      se ven también en la web, con la nota y los controles desactivados. */}
+                  <EncabezadoSeccion etiqueta="Recordatorios" style={styles.encabezadoSeccionV2} />
                   {!ES_WEB ? (
-                    <>
-                      <EncabezadoSeccion etiqueta="Recordatorios" style={styles.encabezadoSeccionV2} />
-                      <SeccionRecordatorios
-                        horaAutomatica={horaRecordatorioAutomatica}
-                        onCambio={onCambioRecordatorios}
-                        version={versionRecordatoriosUI}
-                      />
-                    </>
+                    <SeccionRecordatorios
+                      horaAutomatica={horaRecordatorioAutomatica}
+                      onCambio={onCambioRecordatorios}
+                      version={versionRecordatoriosUI}
+                    />
                   ) : null}
+                  <SeccionRecordatoriosHabito onCambio={onCambioRecordatorios} version={versionRecordatoriosUI} />
 
                   {/* Spec 025: respaldo y restauración de datos */}
                   <EncabezadoSeccion etiqueta="Respaldo" style={styles.encabezadoSeccionV2} />

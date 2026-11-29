@@ -440,6 +440,9 @@ function AppPrincipal() {
     entrenamientos,
     comidas,
     sesionesEstudio,
+    // Spec 118: «Pesarme» mira los cambios físicos de hoy y «Agua» la meta (que sale del perfil si no hay propia).
+    cambiosFisicos,
+    perfil: perfilUsuario,
     version: versionRecordatorios,
   });
   const horaRecordatorioAutomatica = useMemo(

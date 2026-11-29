@@ -52,9 +52,10 @@ export function horaHabitual(registros, hoy) {
 /** La hora fijada (si es válida) o la habitual. */
 export const horaEfectiva = (hora, registros, hoy) => horaValida(hora) ?? horaHabitual(registros, hoy);
 
-const fraseDe = (fecha) => {
+/** Frase determinista por fecha: rota cada día y no cambia al reprogramar (Spec 118: también los hábitos). */
+export const fraseDe = (fecha, frases = FRASES) => {
   const [a, m, d] = fecha.split('-').map(Number);
-  return FRASES[(a * 372 + m * 31 + d) % FRASES.length];
+  return frases[(a * 372 + m * 31 + d) % frases.length];
 };
 
 /** «20:00». */

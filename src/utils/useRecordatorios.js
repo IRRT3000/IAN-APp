@@ -1,13 +1,19 @@
 /**
- * Reprograma el recordatorio diario (Spec 087) al cargar los datos, al registrar algo hoy, al cambiar la
- * configuración (`version`), al cambiar el agua y al volver la app a primer plano. Solo dispara: la fecha, la
- * hora y el agua se leen frescas cuando la reprogramación se ejecuta.
+ * Reprograma el recordatorio diario (Spec 087) y los de los hábitos (Spec 118) al cargar los datos, al registrar
+ * algo hoy, al cambiar la configuración (`version`), al cambiar el agua (o la meta, el check-in o el respaldo) y al
+ * volver la app a primer plano. Solo dispara: la fecha, la hora, el agua, su meta, los check-ins y el último
+ * respaldo se leen frescos cuando la reprogramación se ejecuta.
  */
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import { cargarAgua } from '../services/storage';
 import { cargarCheckins, hayCheckinRegistrado } from '../services/checkin';
 import { reprogramarRecordatorios } from '../services/recordatorios';
+import { cargarMetaAgua } from '../services/preferenciaMetaAgua';
+import { cargarUltimoRespaldo } from '../services/ultimoRespaldo';
+import { hechoHoy } from './hechoHoyHabitos';
+import { resolverMetaAgua } from './metaNutricional';
+import { perfilCompleto } from './useMetaNutricionActiva';
 import { suscribirCambioHabitos } from './avisoHabitos';
 import { obtenerFechaLocal } from './dateUtilsLocal';
 import { horaEfectiva } from './recordatorios';
@@ -16,11 +22,11 @@ const ESPERA_MS = 400;
 
 const deHoy = (lista, hoy) => (Array.isArray(lista) ? lista.filter((r) => r?.fecha === hoy) : []);
 
-export function useRecordatorios({ datosCargados, entrenamientos, comidas, sesionesEstudio, version }) {
-  const datosRef = useRef({ entrenamientos, comidas, sesionesEstudio });
+export function useRecordatorios({ datosCargados, entrenamientos, comidas, sesionesEstudio, cambiosFisicos, perfil, version }) {
+  const datosRef = useRef({ entrenamientos, comidas, sesionesEstudio, cambiosFisicos, perfil });
   useEffect(() => {
-    datosRef.current = { entrenamientos, comidas, sesionesEstudio };
-  }, [entrenamientos, comidas, sesionesEstudio]);
+    datosRef.current = { entrenamientos, comidas, sesionesEstudio, cambiosFisicos, perfil };
+  }, [entrenamientos, comidas, sesionesEstudio, cambiosFisicos, perfil]);
 
   const temporizadorRef = useRef(null);
   const programarRef = useRef(() => {});
@@ -31,13 +37,30 @@ export function useRecordatorios({ datosCargados, entrenamientos, comidas, sesio
       temporizadorRef.current = setTimeout(() => {
         reprogramarRecordatorios(async (pref) => {
           const hoy = obtenerFechaLocal();
-          const { entrenamientos: e, comidas: c, sesionesEstudio: s } = datosRef.current;
-          const [agua, checkins] = await Promise.all([cargarAgua(), cargarCheckins()]);
+          const { entrenamientos: e, comidas: c, sesionesEstudio: s, cambiosFisicos: f, perfil: p } = datosRef.current;
+          const [agua, checkins, metaGuardada, ultimoRespaldo] = await Promise.all([
+            cargarAgua(),
+            cargarCheckins(),
+            cargarMetaAgua(),
+            cargarUltimoRespaldo(),
+          ]);
           const estudio = deHoy(s, hoy).some((x) => Number(x?.minutos) > 0);
           const hayActividadHoy =
             deHoy(e, hoy).length > 0 || deHoy(c, hoy).length > 0 || estudio || (Number(agua?.[hoy]) || 0) > 0 || hayCheckinRegistrado(checkins?.[hoy]);
           const registros = [...(Array.isArray(e) ? e : []), ...(Array.isArray(c) ? c : [])];
-          return { hoy, ahora: new Date(), hora: horaEfectiva(pref.hora, registros, hoy), hayActividadHoy };
+          const hecho = hechoHoy({
+            hoy,
+            agua,
+            // Como `useAguaHoy`: sin meta propia ni perfil completo no se inventa una meta (el agua nunca cuenta hecha).
+            metaAgua: metaGuardada === null && !perfilCompleto(p) ? null : resolverMetaAgua(metaGuardada, p),
+            cambiosFisicos: f,
+            comidas: c,
+            sesiones: s,
+            checkins,
+            entrenamientos: e,
+            ultimoRespaldo,
+          });
+          return { hoy, ahora: new Date(), hora: horaEfectiva(pref.hora, registros, hoy), hayActividadHoy, hechoHoy: hecho, ultimoRespaldo };
         });
       }, ESPERA_MS);
     };
@@ -46,7 +69,7 @@ export function useRecordatorios({ datosCargados, entrenamientos, comidas, sesio
   // Disparos: datos o configuración.
   useEffect(() => {
     programarRef.current();
-  }, [datosCargados, entrenamientos, comidas, sesionesEstudio, version]);
+  }, [datosCargados, entrenamientos, comidas, sesionesEstudio, cambiosFisicos, version]);
 
   // Agua (y otros hábitos) y vuelta a primer plano, por si cambió el día.
   useEffect(() => {

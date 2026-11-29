@@ -44,6 +44,9 @@ import { STORAGE_KEY_RUTINAS } from './rutinas';
 import { esListaRutinasValida, sanearListaRutinas } from '../utils/rutinas';
 import { TAMANOS_TEXTO } from '../utils/estadoPantalla';
 import { esMetaEstudioValida } from '../utils/metaEstudio';
+import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
+import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
+import { marcarRespaldoHecho } from './ultimoRespaldo';
 import {
   cambioFisicoEnRango,
   comidaEnRango,
@@ -88,6 +91,15 @@ const CLAVES_EXACTAS = {
   [STORAGE_KEY_RUTINAS]: esListaRutinasValida, // Spec 101
   // Spec 114: cualquier JSON pasa la forma; un valor fuera de 5–720 se omite al restaurar (ver OMITIR_SI_INVALIDO).
   [STORAGE_KEY_META_ESTUDIO]: () => true,
+  // Spec 118 (B2): forma laxa; al restaurar se sanea (ver SANEAR_AL_RESTAURAR), así una configuración hostil no
+  // marca todo el respaldo como dañado.
+  [CLAVE_RECORDATORIOS_HABITO]: esObjeto,
+};
+
+// Spec 118 (B2): claves que se sanean y se vuelven a serializar al restaurar.
+const SANEAR_AL_RESTAURAR = {
+  [CLAVE_PREFERENCIAS]: (v) => sanearPreferencias(v),
+  [CLAVE_RECORDATORIOS_HABITO]: (v) => sanearConfigHabitos(v),
 };
 
 // Spec 114 (patrón `sanearPreferencias`): una meta de estudio inválida se omite y el resto del respaldo sigue.
@@ -329,7 +341,8 @@ export const validarRespaldo = (objeto) => {
     }
     if (!forma(parseado)) return fallo(ERRORES_RESPALDO.danado);
     if (OMITIR_SI_INVALIDO[clave] && !OMITIR_SI_INVALIDO[clave](parseado)) continue;
-    let guardado = clave === CLAVE_PREFERENCIAS ? JSON.stringify(sanearPreferencias(parseado)) : valor;
+    const saneoAlRestaurar = SANEAR_AL_RESTAURAR[clave];
+    let guardado = saneoAlRestaurar ? JSON.stringify(saneoAlRestaurar(parseado)) : valor;
     const enRango = topesDeClave(clave);
     if (enRango) {
       const filtrado = filtrarEnRango(enRango, parseado);
@@ -514,6 +527,8 @@ export const exportarRespaldo = async ({ incluirFotos = false } = {}) => {
   const nombre = nombreArchivoRespaldo();
   if (esWeb()) {
     descargarEnWeb(texto, nombre);
+    // Spec 118 (B1): el recordatorio «Hacer el respaldo» no sale si se hizo en los últimos 6 días.
+    await marcarRespaldoHecho();
   } else {
     // Spec 086: el respaldo recién compartido se queda en la caché (Android lo lee después de que
     // `shareAsync` resuelva); el de la vez anterior se borra aquí (al abrir la app no: Drive puede seguir subiéndolo).
@@ -529,6 +544,8 @@ export const exportarRespaldo = async ({ incluirFotos = false } = {}) => {
         dialogTitle: 'Guardar respaldo',
         UTI: 'public.json',
       });
+      // Spec 118 (B1): resuelve también si se cierra la hoja sin guardar (límite aceptado).
+      await marcarRespaldoHecho();
     } catch (error) {
       // Nadie lo va a leer: no se deja en la caché.
       borrarSiExiste(archivo);

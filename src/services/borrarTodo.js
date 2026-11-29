@@ -7,7 +7,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { confirmarPendiente } from '../utils/deshacer';
-import { desactivarRecordatorio } from './recordatorios';
+import { cancelarTodosLosRecordatorios } from './recordatorios';
 import { eliminarApiKeyGemini } from './apiKeyStorage';
 import { limpiarRespaldosTemporales } from './respaldo';
 import { cargarPreferenciaSonidos } from './sonidos';
@@ -57,8 +57,8 @@ export const borrarTodosLosDatos = async () => {
   // 1. Un borrado con «Deshacer» abierto queda definitivo (su onConfirmar borra sus fotos).
   await confirmarPendiente();
 
-  // 2. Recordatorios de IXN apagados y cancelados (nunca lanza: un fallo se traga dentro).
-  await desactivarRecordatorio();
+  // 2. Recordatorios de IXN (general y hábitos, Spec 118) apagados y cancelados (nunca lanza).
+  await cancelarTodosLosRecordatorios();
 
   // 3. Todas las claves de la app, y solo esas.
   const claves = (await AsyncStorage.getAllKeys()).filter(
