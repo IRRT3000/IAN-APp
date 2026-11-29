@@ -135,7 +135,7 @@ describe('Encabezados, tarjeta, vacío y banner', () => {
     const onPress = jest.fn();
     await render(<EncabezadoSeccion etiqueta="Noviembre" accion={{ texto: 'Ver año', onPress }} />);
     expect(screen.getByRole('header', { name: 'Noviembre' })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('link', { name: 'Ver año' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver año' }));
     expect(onPress).toHaveBeenCalled();
   });
 

@@ -19,7 +19,6 @@ export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false
       // aria-checked solo tiene sentido en radio y checkbox; en un botón TalkBack leería «no marcado».
       aria-checked={rol === 'radio' || rol === 'checkbox' ? seleccionado : undefined}
       onPress={onPress}
-      hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
       contenedorStyle={style}
       style={({ pressed }) => [
         styles.chip,
@@ -39,7 +38,8 @@ export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 36,
+    // Spec 105c: objetivo táctil de 44 (antes 36 con hitSlop vertical).
+    minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.ms,
     borderRadius: TOKENS.radii.md,
     borderWidth: TOKENS.borders.width,

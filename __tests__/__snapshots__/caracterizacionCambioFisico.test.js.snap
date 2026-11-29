@@ -526,6 +526,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
     scrollEventThrottle={0.0001}
     showsVerticalScrollIndicator={false}
     stickyHeaderIndices={[]}
+    style={null}
+    testID="lista-fisico"
     viewabilityConfigCallbackPairs={[]}
   >
     <View>
@@ -1638,7 +1640,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -1743,7 +1744,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -1848,7 +1848,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -1953,7 +1952,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -2102,14 +2100,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -2125,7 +2115,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -2204,14 +2194,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -2227,7 +2209,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -2306,14 +2288,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -2329,7 +2303,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -2408,14 +2382,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -2431,7 +2397,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -4851,6 +4817,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
     scrollEventThrottle={0.0001}
     showsVerticalScrollIndicator={false}
     stickyHeaderIndices={[]}
+    style={null}
+    testID="lista-fisico"
     viewabilityConfigCallbackPairs={[]}
   >
     <View>
@@ -6274,7 +6242,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -6379,7 +6346,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -6484,7 +6450,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -6589,7 +6554,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -6738,14 +6702,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -6761,7 +6717,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -6840,14 +6796,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -6863,7 +6811,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -6942,14 +6890,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -6965,7 +6905,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -7044,14 +6984,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -7067,7 +6999,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -8289,6 +8221,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     scrollEventThrottle={0.0001}
     showsVerticalScrollIndicator={false}
     stickyHeaderIndices={[]}
+    style={null}
+    testID="lista-fisico"
     viewabilityConfigCallbackPairs={[]}
   >
     <View>
@@ -9399,7 +9333,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -9504,7 +9437,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -9609,7 +9541,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -9714,7 +9645,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -9863,14 +9793,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -9886,7 +9808,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -9965,14 +9887,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -9988,7 +9902,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -10067,14 +9981,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -10090,7 +9996,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -10169,14 +10075,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -10192,7 +10090,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -13570,6 +13468,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     scrollEventThrottle={0.0001}
     showsVerticalScrollIndicator={false}
     stickyHeaderIndices={[]}
+    style={null}
+    testID="lista-fisico"
     viewabilityConfigCallbackPairs={[]}
   >
     <View>
@@ -14680,7 +14580,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -14785,7 +14684,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -14890,7 +14788,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -14995,7 +14892,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
                       style={
                         {
                           "color": "#8A8780",
@@ -15144,14 +15040,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -15167,7 +15055,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -15246,14 +15134,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -15269,7 +15149,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -15348,14 +15228,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -15371,7 +15243,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {
@@ -15450,14 +15322,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     accessible={true}
                     collapsable={false}
                     focusable={true}
-                    hitSlop={
-                      {
-                        "bottom": 4,
-                        "left": 0,
-                        "right": 0,
-                        "top": 4,
-                      }
-                    }
                     onBlur={[Function]}
                     onClick={[Function]}
                     onFocus={[Function]}
@@ -15473,7 +15337,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "borderRadius": 12,
                           "borderWidth": 1,
                           "justifyContent": "center",
-                          "minHeight": 36,
+                          "minHeight": 44,
                           "paddingHorizontal": 12,
                         },
                         {

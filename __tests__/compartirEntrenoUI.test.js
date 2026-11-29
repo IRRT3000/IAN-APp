@@ -44,7 +44,7 @@ describe('acción «Compartir» en Entrenos (CA-2)', () => {
     Sharing.isAvailableAsync.mockResolvedValueOnce(true);
     await render(<EntrenamientosView entrenamientos={ENTRENOS} diasConActividad={[]} />);
     await esperar();
-    await fireEvent.press(screen.getByRole('link', { name: NOMBRE_ACCION }));
+    await fireEvent.press(screen.getByRole('button', { name: NOMBRE_ACCION }));
     expect(await screen.findByText('Compartir entreno')).toBeTruthy();
   });
 
@@ -52,14 +52,14 @@ describe('acción «Compartir» en Entrenos (CA-2)', () => {
     Sharing.isAvailableAsync.mockResolvedValueOnce(true);
     await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} />);
     await esperar();
-    expect(screen.queryByRole('link', { name: NOMBRE_ACCION })).toBeNull();
+    expect(screen.queryByRole('button', { name: NOMBRE_ACCION })).toBeNull();
   });
 
   it('no aparece si el sistema no puede compartir o falla la comprobación', async () => {
     Sharing.isAvailableAsync.mockRejectedValueOnce(new Error('x'));
     await render(<EntrenamientosView entrenamientos={ENTRENOS} diasConActividad={[]} />);
     await esperar();
-    expect(screen.queryByRole('link', { name: NOMBRE_ACCION })).toBeNull();
+    expect(screen.queryByRole('button', { name: NOMBRE_ACCION })).toBeNull();
   });
 
   it('no aparece en la web', async () => {
@@ -67,7 +67,7 @@ describe('acción «Compartir» en Entrenos (CA-2)', () => {
     Sharing.isAvailableAsync.mockResolvedValueOnce(true);
     await render(<EntrenamientosView entrenamientos={ENTRENOS} diasConActividad={[]} />);
     await esperar();
-    expect(screen.queryByRole('link', { name: NOMBRE_ACCION })).toBeNull();
+    expect(screen.queryByRole('button', { name: NOMBRE_ACCION })).toBeNull();
   });
 });
 

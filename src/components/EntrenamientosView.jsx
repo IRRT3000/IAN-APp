@@ -48,6 +48,7 @@ import {
   historialEjercicio,
   indexarHistoriales,
   normalizarNombre,
+  recordsEjercicio,
   registroEsRecord,
   seriesDeRegistro,
   ultimaSesionEjercicio,
@@ -56,6 +57,8 @@ import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { fechaPermitida } from '../utils/semanasNavegables';
+import { useSafeInsets } from '../utils/useSafeInsets';
+import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import {
   BannerHistorial,
   Boton,
@@ -205,6 +208,8 @@ export default function EntrenamientosView({
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
   cargado = true,
 }) {
+  // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
+  const insets = useSafeInsets();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
   const [abrirConBusqueda, setAbrirConBusqueda] = useState(false);
@@ -378,6 +383,14 @@ export default function EntrenamientosView({
     () => (fuenteLiveMode ? detectarEstancamiento(historialEjercicio(fuenteLiveMode, nombreActivo)) : null),
     [fuenteLiveMode, nombreActivo]
   );
+  // Spec 105a (D3): mejor peso anterior para el «¿Seguro?». En edición, sin el registro que se edita.
+  const pesoMaximoPrevio = useMemo(() => {
+    if (!nombreActivo) return null;
+    const fuente = registroEditando
+      ? (Array.isArray(entrenamientos) ? entrenamientos : []).filter((r) => r?.id !== registroEditando.id)
+      : fuenteLiveMode;
+    return recordsEjercicio(historialEjercicio(fuente || [], nombreActivo))?.pesoMaximo?.valor ?? null;
+  }, [entrenamientos, fuenteLiveMode, nombreActivo, registroEditando]);
 
   const manejarSeleccionarEjercicio = (ejercicio) => {
     setCatalogoModalVisible(false);
@@ -688,6 +701,7 @@ export default function EntrenamientosView({
       />
 
       <FlatList
+        testID="lista-entrenos"
         data={entrenamientosFecha}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) =>
@@ -703,6 +717,7 @@ export default function EntrenamientosView({
           />
           )
         }
+        style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
@@ -858,6 +873,7 @@ export default function EntrenamientosView({
         fechaRegistro={registroEditando ? null : fechaRegistro}
         ultimaSesion={ultimaSesion}
         estancado={estancado}
+        pesoMaximoPrevio={pesoMaximoPrevio}
         onTerminarEjercicio={manejarTerminarLiveMode}
         onDescartarEjercicio={manejarDescartarLiveMode}
         rutinaEnCurso={registroEditando ? null : rutinaEnCurso}

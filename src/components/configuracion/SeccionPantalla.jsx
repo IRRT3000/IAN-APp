@@ -3,9 +3,8 @@
  * Los dos valores viven en `utils/estadoPantalla` y se aplican en vivo a toda la app.
  */
 import React from 'react';
-import { Platform, StyleSheet, Switch, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
-import { Chip, Text } from '../base';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Chip, InterruptorFila, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { useQuitarAnimaciones, useTamanoTexto } from '../../utils/estadoPantalla';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
@@ -44,23 +43,15 @@ export default function SeccionPantalla() {
       </View>
       <Text style={styles.ejemplo}>{TEXTO_EJEMPLO}</Text>
 
-      <View style={[styles.fila, styles.filaAnimaciones]}>
-        <Feather name="wind" size={16} color={C.textSecondary} />
-        <View style={styles.textos}>
-          <Text style={styles.titulo}>Quitar animaciones</Text>
-          <Text style={styles.descripcion}>{DESCRIPCION_QUITAR_ANIMACIONES}</Text>
-        </View>
-        <Switch
-          accessibilityRole="switch"
-          accessibilityLabel="Quitar animaciones"
-          aria-checked={quitarAnimaciones}
-          value={quitarAnimaciones}
-          onValueChange={(valor) => guardarQuitarAnimaciones(valor)}
-          trackColor={{ false: C.borderStrong, true: C.textPrimary }}
-          thumbColor={quitarAnimaciones ? C.canvas : C.textSecondary}
-          ios_backgroundColor={C.borderStrong}
-        />
-      </View>
+      {/* Spec 105c: toda la fila es el interruptor (una sola parada de Tab en la web). */}
+      <InterruptorFila
+        icono="wind"
+        titulo="Quitar animaciones"
+        descripcion={DESCRIPCION_QUITAR_ANIMACIONES}
+        valor={quitarAnimaciones}
+        onCambiar={(valor) => guardarQuitarAnimaciones(valor)}
+        style={styles.filaAnimaciones}
+      />
       {reducirSistema ? <Text style={styles.nota}>{textoSistemaReduce()}</Text> : null}
     </View>
   );
@@ -77,15 +68,12 @@ const styles = StyleSheet.create({
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
   ejemplo: { ...TOKENS.typography.body, color: C.textSecondary, marginTop: TOKENS.spacing.ms },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.ms, minHeight: 44 },
   filaAnimaciones: {
     marginTop: TOKENS.spacing.md,
     paddingTop: TOKENS.spacing.md,
     borderTopWidth: TOKENS.borders.width,
     borderTopColor: C.borderSubtle,
   },
-  textos: { flex: 1 },
   titulo: { color: C.textPrimary, fontSize: 14, fontWeight: '600' },
-  descripcion: { color: C.textMuted, fontSize: 12, marginTop: 2 },
   nota: { color: C.textMuted, fontSize: 12, marginTop: TOKENS.spacing.sm },
 });

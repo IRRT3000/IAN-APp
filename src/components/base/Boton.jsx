@@ -1,5 +1,6 @@
 /**
  * Botón del sistema de diseño v2 (Spec 038, diseno.md §3). Un solo primario por pantalla.
+ * Spec 105g: sin `texto` y con `icono` es un botón cuadrado de solo icono (el nombre va en `etiqueta`).
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -39,6 +40,7 @@ export default function Boton({
   const t = TAMANOS[tamano] ?? TAMANOS.mediano;
   const v = VARIANTES[variante] ?? VARIANTES.primario;
   const colorTexto = deshabilitado ? C.textMuted : v.texto;
+  const soloIcono = Boolean(icono) && !texto;
   return (
     <Pulsable
       accessibilityRole="button"
@@ -53,7 +55,8 @@ export default function Boton({
         styles.base,
         {
           minHeight: t.altura,
-          paddingHorizontal: t.padding,
+          paddingHorizontal: soloIcono ? 0 : t.padding,
+          ...(soloIcono ? { width: t.altura } : null),
           backgroundColor: deshabilitado ? C.accentDisabled : pressed ? v.fondoPulsado : v.fondo,
           borderColor: deshabilitado ? C.accentDisabled : v.borde,
         },
@@ -61,9 +64,11 @@ export default function Boton({
     >
       <View style={styles.fila}>
         {icono ? <Feather name={icono} size={t.icono} color={colorTexto} /> : null}
-        <Text numberOfLines={1} style={[t.texto, styles.texto, { color: colorTexto }]}>
-          {texto}
-        </Text>
+        {soloIcono ? null : (
+          <Text numberOfLines={1} style={[t.texto, styles.texto, { color: colorTexto }]}>
+            {texto}
+          </Text>
+        )}
       </View>
     </Pulsable>
   );

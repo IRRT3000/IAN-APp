@@ -12,15 +12,15 @@ import { formatearKg } from '../../utils/progresoEjercicio';
 export const MAX_SERIES_RESUMEN = 5;
 
 /**
- * «60 × 10 · 60 × 8 kg», con «+N» si hay más de cinco series. Spec 083: una serie sin peso se escribe «× 9»
- * y « kg» solo va si hay alguna serie con peso.
+ * «60 × 10 · 60 × 8 kg», con «+N» si hay más de cinco series. Spec 083: « kg» solo va si hay alguna serie
+ * con peso. Spec 105a: una serie sin peso (peso corporal) se escribe «PC × 9».
  */
 export function resumenSeriesCorto(series) {
   const lista = Array.isArray(series) ? series : [];
   if (lista.length === 0) return '';
   const visibles = lista
     .slice(0, MAX_SERIES_RESUMEN)
-    .map((s) => (Number(s.peso) > 0 ? `${formatearKg(s.peso)} × ${s.repeticiones}` : `× ${s.repeticiones}`))
+    .map((s) => (Number(s.peso) > 0 ? `${formatearKg(s.peso)} × ${s.repeticiones}` : `PC × ${s.repeticiones}`))
     .join(' · ');
   const conKg = lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;
   const resto = lista.length - MAX_SERIES_RESUMEN;

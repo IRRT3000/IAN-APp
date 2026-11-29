@@ -106,7 +106,7 @@ describe('CA-6: sección «Pantalla»', () => {
     expect(screen.getByRole('switch', { name: 'Quitar animaciones', checked: false })).toBeTruthy();
     expect(screen.getByText('Sin deslizamientos ni efectos al abrir, guardar o cambiar de pantalla.')).toBeTruthy();
     await act(async () => {
-      await fireEvent(interruptor, 'valueChange', true);
+      await fireEvent.press(interruptor); // Spec 105c: la fila es el interruptor
     });
     expect(guardar).toHaveBeenCalledWith(true);
     expect(obtenerEstadoPantalla().quitarAnimaciones).toBe(true);

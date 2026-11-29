@@ -29,8 +29,8 @@ it('apagado por defecto; al encender con permiso muestra la hora automática', a
   N.requestPermissionsAsync.mockResolvedValueOnce({ granted: true });
   const onCambio = await montar();
   const interruptor = screen.getByRole('switch', { name: 'Recordatorio diario' });
-  expect(interruptor.props.value).toBe(false);
-  await fireEvent(interruptor, 'valueChange', true);
+  expect(screen.getByRole('switch', { name: 'Recordatorio diario', checked: false })).toBeTruthy();
+  await fireEvent.press(interruptor); // Spec 105c: la fila es el interruptor
   expect(await screen.findByLabelText('Hora del recordatorio: 19:00')).toBeTruthy();
   expect(screen.getByText(/A las 19:00 \(tu hora habitual\)/)).toBeTruthy();
   expect(onCambio).toHaveBeenCalled();
@@ -41,17 +41,17 @@ it('apagado por defecto; al encender con permiso muestra la hora automática', a
 
 it('permiso denegado: avisa y sigue apagado', async () => {
   await montar();
-  await fireEvent(screen.getByRole('switch', { name: 'Recordatorio diario' }), 'valueChange', true);
+  await fireEvent.press(screen.getByRole('switch', { name: 'Recordatorio diario' }));
   await screen.findByText('Recordatorio diario');
   expect(mostrarAlerta).toHaveBeenCalledWith('Sin permiso para avisos', expect.any(String));
-  expect(screen.getByRole('switch', { name: 'Recordatorio diario' }).props.value).toBe(false);
+  expect(screen.getByRole('switch', { name: 'Recordatorio diario', checked: false })).toBeTruthy();
 });
 
 it('activo pero sin permiso (respaldo de otro teléfono): interruptor apagado y aviso', async () => {
   await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ recordatorioDiario: { activo: true, hora: 7 } }));
   await montar();
   expect(screen.getByText(TEXTO_SIN_PERMISO)).toBeTruthy();
-  expect(screen.getByRole('switch', { name: 'Recordatorio diario' }).props.value).toBe(false);
+  expect(screen.getByRole('switch', { name: 'Recordatorio diario', checked: false })).toBeTruthy();
 });
 
 it('en la web la sección no aparece en Configuración (ES_WEB es constante de módulo)', () => {
@@ -62,7 +62,7 @@ it('en la web la sección no aparece en Configuración (ES_WEB es constante de m
 it('dos toques rápidos en «+» suman dos horas', async () => {
   N.requestPermissionsAsync.mockResolvedValueOnce({ granted: true });
   await montar();
-  await fireEvent(screen.getByRole('switch', { name: 'Recordatorio diario' }), 'valueChange', true);
+  await fireEvent.press(screen.getByRole('switch', { name: 'Recordatorio diario' }));
   await screen.findByLabelText('Hora del recordatorio: 19:00');
   const mas = screen.getByRole('button', { name: 'Atrasar una hora' });
   fireEvent.press(mas);

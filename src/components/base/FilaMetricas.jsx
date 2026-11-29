@@ -1,18 +1,22 @@
 /**
  * Fila de 2–3 métricas con divisores (Spec 038, diseno.md §3).
- * Con letra grande (fontScale > 1.2) envuelve a dos columnas y quita los divisores.
+ * Con letra grande (escala > 1,2) envuelve a dos columnas y quita los divisores.
  * `columnas={2}` (Spec 068): rejilla fija de 2 columnas sin divisores; solo pasa a una columna
  * si la letra es mayor que 1,3 y la ventana mide menos de 340 dp. En ese modo no aplica la regla anterior.
+ * Spec 105g: la escala es la efectiva (letra del sistema × tamaño de texto de la app, `useEscalaEfectiva`),
+ * no solo `fontScale`, para que con «Más grande» las etiquetas no se corten.
  */
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
 import Metrica from './Metrica';
 import { TOKENS } from '../../theme/tokens';
 
 export default function FilaMetricas({ items = [], conDivisores = true, tamano = 'M', columnas, style }) {
-  const { fontScale, width } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const escala = useEscalaEfectiva();
   if (columnas === 2) {
-    const unaColumna = fontScale > 1.3 && width < 340;
+    const unaColumna = escala > 1.3 && width < 340;
     return (
       <View style={[styles.rejilla, style]}>
         {items.map((item) => (
@@ -24,7 +28,8 @@ export default function FilaMetricas({ items = [], conDivisores = true, tamano =
       </View>
     );
   }
-  const compacta = fontScale > 1.2;
+  // Revisión 105g: bajo 360 de ancho, tres columnas parten «EJERCICIOS» a mitad de palabra.
+  const compacta = escala > 1.2 || width < 360;
   return (
     <View style={[styles.fila, compacta && styles.filaEnvuelta, style]}>
       {items.map((item, idx) => (

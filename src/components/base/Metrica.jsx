@@ -29,9 +29,8 @@ export default function Metrica({
   const leido = etiquetaAccesible ?? `${etiqueta}: ${valor}${unidad ? ` ${unidad}` : ''}${cumplida ? ', meta cumplida' : ''}`;
   return (
     <View accessible accessibilityLabel={leido} style={[centrada && styles.centrada, style]}>
-      <Text style={styles.etiqueta} numberOfLines={1}>
-        {etiqueta}
-      </Text>
+      {/* Spec 105g: sin numberOfLines; con letra grande la etiqueta pasa de línea por palabras. */}
+      <Text style={styles.etiqueta}>{etiqueta}</Text>
       <View style={[styles.filaValor, centrada && styles.filaCentrada]}>
         {animar && /^\d{1,3}(\.\d{3})*$|^\d+$/.test(String(valor)) ? (
           // Spec 075: la cifra cuenta hasta su valor; los puntos de miles se mantienen.

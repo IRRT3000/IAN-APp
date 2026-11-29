@@ -2,7 +2,7 @@
  * «¿Cómo estás hoy?»: ánimo (1–5) y horas de sueño en 2 toques (Spec 088, RF-2). Guarda al momento.
  * Spec 090: `pedirEdicion` (contador) la abre desde los anillos de Inicio.
  */
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BotonPaso, Pulsable, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
@@ -10,6 +10,7 @@ import { anunciarError } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { ETIQUETAS_ANIMO, textoSueno } from '../../utils/textosCheckin';
 import { SUENO_MAX, SUENO_MIN } from '../../services/checkin';
+import { disposicionAnimo, useEscalaEfectiva } from '../../utils/escalaTexto';
 
 export { ETIQUETAS_ANIMO, textoSueno };
 export const SUENO_INICIAL = 7;
@@ -26,6 +27,18 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
     if (pedirEdicion > 0) setAbierta(true);
   }
   const compacta = animo !== null && sueno !== null && !abierta;
+  // Spec 105g: fila o columna según el ancho medido y la escala efectiva del texto (sin cortar «Muy mal»).
+  const escala = useEscalaEfectiva();
+  const [anchoAnimos, setAnchoAnimos] = useState(0);
+  const anchoRef = useRef(0);
+  const medirAnimos = useCallback((e) => {
+    const ancho = Math.round(e?.nativeEvent?.layout?.width ?? 0);
+    if (ancho > 0 && ancho !== anchoRef.current) {
+      anchoRef.current = ancho;
+      setAnchoAnimos(ancho);
+    }
+  }, []);
+  const enColumna = disposicionAnimo({ ancho: anchoAnimos, escala }) === 'columna';
 
   const guardar = async (cambios) => {
     try {
@@ -65,7 +78,13 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
       <Text style={styles.titulo} accessibilityRole="header">
         ¿Cómo estás hoy?
       </Text>
-      <View style={styles.animos} accessibilityRole="radiogroup" accessibilityLabel="Ánimo de hoy">
+      <View
+        testID="animos"
+        onLayout={medirAnimos}
+        style={[styles.animos, enColumna && styles.animosColumna]}
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Ánimo de hoy"
+      >
         {ETIQUETAS_ANIMO.map((etiqueta, i) => {
           const valor = i + 1;
           const elegido = animo === valor;
@@ -77,11 +96,11 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
               aria-checked={elegido}
               haptico="ligero"
               onPress={() => guardar({ animo: valor })}
-              contenedorStyle={styles.celdaAnimo}
-              style={[styles.animo, elegido && styles.animoElegido]}
+              contenedorStyle={enColumna ? null : styles.celdaAnimo}
+              style={[styles.animo, enColumna && styles.animoColumna, elegido && styles.animoElegido]}
             >
               <Text style={[styles.numeroAnimo, elegido && styles.textoElegido]}>{String(valor)}</Text>
-              <Text style={[styles.etiquetaAnimo, elegido && styles.textoElegido]} numberOfLines={1}>
+              <Text style={[styles.etiquetaAnimo, !enColumna && styles.etiquetaAnimoFila, elegido && styles.textoElegido]}>
                 {etiqueta}
               </Text>
             </Pulsable>
@@ -122,6 +141,7 @@ const S = TOKENS.spacing;
 const styles = StyleSheet.create({
   titulo: { ...T.headline, color: C.textPrimary, marginBottom: S.ms },
   animos: { flexDirection: 'row', gap: S.xs },
+  animosColumna: { flexDirection: 'column' },
   celdaAnimo: { flex: 1 },
   animo: {
     minHeight: TOKENS.touchTarget.minSize + S.md,
@@ -133,9 +153,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: S.xs,
   },
+  // Spec 105g: en columna, número y nombre en la misma fila, a todo lo ancho.
+  animoColumna: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    gap: S.sm,
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingHorizontal: S.ms,
+  },
   animoElegido: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
   numeroAnimo: { ...T.headline, color: C.textPrimary },
   etiquetaAnimo: { ...T.caption, color: C.textSecondary },
+  etiquetaAnimoFila: { textAlign: 'center' },
   textoElegido: { color: C.textInverse },
   filaSueno: { flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.md },
   etiquetaSueno: { ...T.callout, color: C.textSecondary, flex: 1 },

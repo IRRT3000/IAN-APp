@@ -95,8 +95,8 @@ describe('CA-13 empezar', () => {
     await montar();
     await empezar('Empuje');
     expect(screen.getByText(BANCA)).toBeTruthy();
-    expect(screen.getByText('Empuje · Ejercicio 1 de 5')).toBeTruthy();
-    expect(screen.getByText(`Después: ${INCLINADO}`)).toBeTruthy();
+    // Spec 105b: la línea de rutina y «Después» van en un solo texto.
+    expect(screen.getByText(`Empuje · Ejercicio 1 de 5 · Después: ${INCLINADO}`)).toBeTruthy();
     expect(filas()).toHaveLength(3);
     filas().forEach((f) => expect(f.props.value).toBe(''));
     expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('8');
@@ -231,7 +231,7 @@ describe('CA-14 avanzar', () => {
     await pulsar(`Guardar y seguir: pasar a ${INCLINADO}`);
     await waitFor(() => expect(espiaGuardar).toHaveBeenCalledTimes(1));
     expect(espiaGuardar).toHaveBeenCalledWith(expect.objectContaining({ ejercicio: BANCA, fecha: HOY }));
-    expect(screen.getByText('Empuje · Ejercicio 2 de 5')).toBeTruthy();
+    expect(screen.getByText(/^Empuje · Ejercicio 2 de 5( ·|$)/)).toBeTruthy();
     expect(screen.getByText(INCLINADO)).toBeTruthy();
     expect(filas()).toHaveLength(3);
     filas().forEach((f) => expect(f.props.value).toBe(''));
@@ -247,11 +247,11 @@ describe('CA-14 avanzar', () => {
     await empezar('Mía', false);
     await rellenar(2);
     await pulsar('Guardar y seguir: pasar a Curl');
-    expect(screen.getByText('Mía · Ejercicio 2 de 2')).toBeTruthy();
+    expect(screen.getByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeTruthy();
     expect(screen.queryByText(/^Después:/)).toBeNull();
     await rellenar(2, '20', '12');
     await pulsar('Terminar y guardar ejercicio');
-    await waitFor(() => expect(screen.queryByText('Mía · Ejercicio 2 de 2')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeNull());
     expect(await borradorGuardado()).toBeNull();
     const guardados = await storage.cargarEntrenamientos();
     expect(guardados.map((r) => r.ejercicio)).toEqual(['Curl', 'Remo']);
@@ -277,7 +277,7 @@ describe('CA-14 avanzar', () => {
     expect(anunciar).not.toHaveBeenCalledWith('Nuevo récord en Remo');
     await rellenar(2, '20', '10');
     await pulsar('Terminar y guardar ejercicio');
-    await waitFor(() => expect(screen.queryByText('Mía · Ejercicio 2 de 2')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeNull());
     expect(screen.getByText(textoNuevoRecord('Remo'))).toBeTruthy();
   });
 
@@ -310,10 +310,10 @@ describe('CA-14 avanzar', () => {
       rutina: rc,
     };
     await montar({ borrador });
-    expect(screen.getByText('Mía · Ejercicio 1 de 2')).toBeTruthy();
+    expect(screen.getByText(/^Mía · Ejercicio 1 de 2( ·|$)/)).toBeTruthy();
     expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('50');
     await pulsar('Guardar y seguir: pasar a Curl');
-    expect(screen.getByText('Mía · Ejercicio 2 de 2')).toBeTruthy();
+    expect(screen.getByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeTruthy();
     expect(filas()).toHaveLength(3);
     filas().forEach((f) => expect(f.props.value).toBe(''));
   });
@@ -327,7 +327,7 @@ describe('CA-15 saltar y salir', () => {
     await pulsar('Saltar Remo');
     expect(espiaAlerta).not.toHaveBeenCalled();
     expect(espiaGuardar).not.toHaveBeenCalled();
-    expect(screen.getByText('Mía · Ejercicio 2 de 2')).toBeTruthy();
+    expect(screen.getByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeTruthy();
     expect((await borradorGuardado()).rutina.indice).toBe(1);
 
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '20');
@@ -385,7 +385,7 @@ describe('CA-16 reanudar', () => {
 
   test('un borrador coherente vuelve a «Ejercicio 2 de 5»', async () => {
     await montar({ borrador: borrador(1) });
-    expect(screen.getByText('Empuje · Ejercicio 2 de 5')).toBeTruthy();
+    expect(screen.getByText(/^Empuje · Ejercicio 2 de 5( ·|$)/)).toBeTruthy();
     expect(filas()).toHaveLength(3);
   });
 

@@ -15,7 +15,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
 import { BannerHistorial, Boton, EncabezadoPantalla, EstadoVacio } from './base';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
@@ -28,6 +28,7 @@ import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { useEstudio } from '../utils/useEstudio';
 import SelectorSemanal from './SelectorSemanal';
 import TarjetaSesionEstudio from './TarjetaSesionEstudio';
@@ -36,6 +37,12 @@ import DetalleSesionEstudioModal from './DetalleSesionEstudioModal';
 import GestionMateriasModal from './GestionMateriasModal';
 import ResumenEstudioCard from './ResumenEstudioCard';
 import EstadisticasEstudioCard from './EstadisticasEstudioCard';
+
+/**
+ * Spec 105g: ancho mínimo de la barra para «Nueva sesión» y «Cronómetro» con texto en una fila. Por debajo
+ * (y con la letra al 100 %), «Cronómetro» pasa a botón de solo icono en la misma fila; con letra más grande, se apilan.
+ */
+const ANCHO_MIN_BARRA_EN_FILA = 312;
 
 
 const CONFIG_RESORTE = {
@@ -170,6 +177,25 @@ export default function EstudioView({
   } = crono;
   // Candado de «Terminar»: un doble toque no repite háptico ni escritura; se suelta al cerrar el formulario.
   const terminandoRef = useRef(false);
+
+  // Spec 105g: con letra más grande que 1 o una barra estrecha, «Nueva sesión» y «Cronómetro» se apilan.
+  // El hueco de la lista y el scroll-padding usan el alto medido de la barra (ALTO_BARRA_ACCION_FIJA hasta medirla).
+  const escalaTexto = useEscalaEfectiva();
+  const [medidaBarra, setMedidaBarra] = useState({ ancho: 0, alto: 0 });
+  const medidaBarraRef = useRef({ ancho: 0, alto: 0 });
+  const medirBarra = useCallback((e) => {
+    const ancho = Math.round(e?.nativeEvent?.layout?.width ?? 0);
+    const alto = Math.round(e?.nativeEvent?.layout?.height ?? 0);
+    const previa = medidaBarraRef.current;
+    if (alto > 0 && (ancho !== previa.ancho || alto !== previa.alto)) {
+      medidaBarraRef.current = { ancho, alto };
+      setMedidaBarra({ ancho, alto });
+    }
+  }, []);
+  const barraEstrecha = medidaBarra.ancho > 0 && medidaBarra.ancho < ANCHO_MIN_BARRA_EN_FILA;
+  const apilarBarra = escalaTexto > 1;
+  const cronoSoloIcono = !apilarBarra && barraEstrecha;
+  const altoBarraFija = medidaBarra.alto > 0 ? medidaBarra.alto : ALTO_BARRA_ACCION_FIJA;
 
   const esHoy = fechaSeleccionada === fechaHoy;
   const materiaFiltroObj = useMemo(
@@ -385,8 +411,11 @@ export default function EstudioView({
             contentContainerStyle={[
               styles.listaContenido,
               // Spec 093: hueco = bottom de la barra + su alto + spacing.md, para que nada quede detrás.
-              { paddingBottom: altoBarraPestanas(insets.bottom) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.md },
+              // Spec 105g: el alto es el medido (con letra grande la barra crece).
+              { paddingBottom: altoBarraPestanas(insets.bottom) + altoBarraFija + TOKENS.spacing.md },
             ]}
+            // Spec 105c: en la web, el foco por Tab no queda detrás de la barra fija ni de las pestañas.
+            style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + altoBarraFija)}
             showsVerticalScrollIndicator={false}
           />
         </Animated.View>
@@ -395,6 +424,7 @@ export default function EstudioView({
       {/* 5. Botón Primario Sticky en Thumb-Zone (54dp) */}
       <View
         testID="barra-nueva-sesion"
+        onLayout={medirBarra}
         style={[
           styles.stickyFooterThumbZone,
           { bottom: altoBarraPestanas(insets.bottom) },
@@ -412,7 +442,7 @@ export default function EstudioView({
             onDescartar={handleDescartarCronometro}
           />
         ) : (
-          <View style={styles.filaBarra}>
+          <View testID="fila-barra-estudio" style={[styles.filaBarra, apilarBarra && styles.filaBarraApilada]}>
             <Boton
               variante="primario"
               tamano="grande"
@@ -424,16 +454,18 @@ export default function EstudioView({
                   : `Registrar sesión de estudio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`
               }
               onPress={handleAbrirNuevaSesion}
-              style={styles.botonNuevaSesion}
+              anchoCompleto={apilarBarra}
+              style={apilarBarra ? null : styles.botonNuevaSesion}
             />
             {esHoy && crono.cargado ? (
               <Boton
                 variante="secundario"
                 tamano="grande"
                 icono="play"
-                texto="Cronómetro"
+                texto={cronoSoloIcono ? undefined : 'Cronómetro'}
                 etiqueta="Iniciar cronómetro de estudio"
                 onPress={crono.iniciar}
+                anchoCompleto={apilarBarra}
               />
             ) : null}
           </View>
@@ -533,6 +565,7 @@ const styles = StyleSheet.create({
   },
   banner: { marginBottom: TOKENS.spacing.sm },
   filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
+  filaBarraApilada: { flexDirection: 'column' },
   botonNuevaSesion: { flex: 1 },
   puntoCategoriaPastilla: {
     width: 6,

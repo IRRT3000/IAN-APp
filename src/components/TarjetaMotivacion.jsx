@@ -147,7 +147,7 @@ const TY = TOKENS.typography;
 // Alto aproximado de la tarjeta cargada: cabecera, cifras, días y estado.
 const ALTO_TARJETA_RESERVADA =
   TOKENS.layout.cardPadding * 2 +
-  TY.callout.lineHeight +
+  TOKENS.touchTarget.minSize + // Spec 105c: la cabecera mide lo que «Cambiar meta» (44).
   TOKENS.spacing.xs +
   TY.metricL.lineHeight +
   TOKENS.spacing.md +
@@ -170,7 +170,14 @@ const styles = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.xs },
   etiqueta: { ...TOKENS.typography.label, color: C.textMuted, flexShrink: 1 },
   reserva: { minHeight: ALTO_TARJETA_RESERVADA },
-  botonMeta: { minHeight: TY.callout.lineHeight, justifyContent: 'center', paddingLeft: TOKENS.spacing.ms },
+  // Spec 105c: objetivo táctil de 44 × 44.
+  botonMeta: {
+    minHeight: TOKENS.touchTarget.minSize,
+    minWidth: TOKENS.touchTarget.minSize,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    paddingLeft: TOKENS.spacing.ms,
+  },
   textoBotonMeta: { ...TOKENS.typography.callout, fontWeight: '600', color: C.textPrimary },
   filaCifras: {
     flexDirection: 'row',

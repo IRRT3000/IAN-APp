@@ -15,7 +15,7 @@ import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
 import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { altoBarraPestanas } from '../utils/barraPestanas';
+import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia from './inicio/TarjetaConsejoDelDia';
 import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useConsejoDelDia } from '../utils/useConsejoDelDia';
@@ -273,7 +273,7 @@ export default function MenuBienvenida({
 
   return (
     <View style={styles.raiz}>
-    <ScrollView ref={scrollRef} testID="scroll-inicio" style={styles.scrollView} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? ALTO_BARRA_REGISTRAR : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false}>
       <EncabezadoPantalla
         grande
         sinInsetSuperior

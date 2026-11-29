@@ -2,9 +2,9 @@
  * Recordatorio diario en Configuración (Spec 087, RF-1 y RF-2). Solo en nativo.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, Switch, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Pulsable, Text } from '../base';
+import { InterruptorFila, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
@@ -108,23 +108,14 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
 
   return (
     <View style={styles.tarjeta}>
-      <View style={styles.fila}>
-        <Feather name="bell" size={16} color={C.textSecondary} />
-        <View style={styles.textos}>
-          <Text style={styles.titulo}>Recordatorio diario</Text>
-          <Text style={styles.descripcion}>{descripcion}</Text>
-        </View>
-        <Switch
-          accessibilityRole="switch"
-          accessibilityLabel="Recordatorio diario"
-          aria-checked={encendido}
-          value={encendido}
-          onValueChange={alternar}
-          trackColor={{ false: C.borderStrong, true: C.textPrimary }}
-          thumbColor={encendido ? C.canvas : C.textSecondary}
-          ios_backgroundColor={C.borderStrong}
-        />
-      </View>
+      {/* Spec 105c: toda la fila es el interruptor. */}
+      <InterruptorFila
+        icono="bell"
+        titulo="Recordatorio diario"
+        descripcion={descripcion}
+        valor={encendido}
+        onCambiar={alternar}
+      />
       {encendido ? (
         <View style={[styles.fila, styles.filaHora]}>
           <Text style={styles.titulo} accessibilityLabel={`Hora del recordatorio: ${textoHora(hora)}`}>
@@ -180,7 +171,6 @@ const styles = StyleSheet.create({
   },
   textos: { flex: 1 },
   titulo: { color: C.textPrimary, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  descripcion: { color: C.textMuted, fontSize: 12, marginTop: 2 },
   botonHora: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,

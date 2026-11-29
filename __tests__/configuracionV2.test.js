@@ -99,7 +99,7 @@ describe('Spec 075: «Vibraciones»', () => {
     await act(async () => {});
     const interruptor = screen.getByRole('switch', { name: 'Vibraciones' });
     await act(async () => {
-      await fireEvent(interruptor, 'valueChange', false);
+      await fireEvent.press(interruptor); // Spec 105c: la fila es el interruptor
     });
     expect(guardar).toHaveBeenCalledWith(false);
     guardar.mockRestore();

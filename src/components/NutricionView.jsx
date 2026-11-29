@@ -73,6 +73,8 @@ import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { estadoMeta } from '../utils/estadoMeta';
+import { useSafeInsets } from '../utils/useSafeInsets';
+import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
@@ -98,6 +100,8 @@ export default function NutricionView({
   onAbrirConfiguracion,
   versionConfiguracion = 0,
 }) {
+  // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
+  const insets = useSafeInsets();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   // Spec 071: el momento del día se elige al guardar; aquí solo se guarda la sugerencia al abrir cada modal.
   const [momentoSugerido, setMomentoSugerido] = useState(() => momentoPorHora());
@@ -965,8 +969,10 @@ export default function NutricionView({
       />
 
       <FlatList
+        testID="lista-nutricion"
         data={comidasDelDia}
         keyExtractor={(item) => String(item.id)}
+        style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={cabeceraLista}

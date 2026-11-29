@@ -54,8 +54,8 @@ describe('objetivoDeHoy (CA-1)', () => {
     expect(objetivoDeHoy({ fecha: '2026-11-25', series: [] })).toBeNull();
   });
   it('resumen mixto', () => {
-    expect(resumenSeriesCorto([s(0, 9), s(0, 8)])).toBe('× 9 · × 8');
-    expect(resumenSeriesCorto([s(0, 9), s(20, 8)])).toBe('× 9 · 20 × 8 kg');
+    expect(resumenSeriesCorto([s(0, 9), s(0, 8)])).toBe('PC × 9 · PC × 8');
+    expect(resumenSeriesCorto([s(0, 9), s(20, 8)])).toBe('PC × 9 · 20 × 8 kg');
   });
 });
 

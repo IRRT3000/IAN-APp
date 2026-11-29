@@ -59,3 +59,24 @@ export function useEscalaEfectiva() {
   const factor = useFactorTexto();
   return escalaEfectiva(esPositivo(fontScale) ? fontScale : PixelRatio.getFontScale(), factor);
 }
+
+/**
+ * Spec 105g: ancho mínimo de cada botón de ánimo en fila con la letra al 100 %. 48 y no 64 (revisión):
+ * los nombres parten por palabras («Muy / mal»), y con 64 el ánimo iba en columna con letra normal a 390 y 360.
+ */
+export const ANCHO_MIN_BOTON_ANIMO = 48;
+const BOTONES_ANIMO = 5;
+
+/**
+ * Spec 105g, RF-g1: los cinco botones de ánimo van en fila si cada uno tiene al menos 48 × escala de ancho
+ * (descontando los huecos entre ellos); si no, en una columna. Hasta el primer `onLayout` (ancho 0), en fila.
+ * @param {{ ancho: number, escala?: number, hueco?: number }} args
+ * @returns {'fila' | 'columna'}
+ */
+export function disposicionAnimo({ ancho, escala, hueco = TOKENS.spacing.xs } = {}) {
+  const a = Number(ancho);
+  if (!Number.isFinite(a) || a <= 0) return 'fila';
+  const e = Math.min(Math.max(Number(escala) || 1, 1), TOKENS.escalaTexto.max);
+  const porBoton = (a - hueco * (BOTONES_ANIMO - 1)) / BOTONES_ANIMO;
+  return porBoton >= ANCHO_MIN_BOTON_ANIMO * e ? 'fila' : 'columna';
+}

@@ -9,6 +9,8 @@ import { useAccionesCambioFisico } from './cambioFisico/useAccionesCambioFisico'
 import { crearRenderizarTarjetaCambio } from './cambioFisico/renderizarTarjetaCambio';
 import { crearRenderCabeceraLista } from './cambioFisico/renderCabeceraLista';
 import { crearRenderModalBascula } from './cambioFisico/renderModalBascula';
+import { useSafeInsets } from '../utils/useSafeInsets';
+import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 
 
 export default function CambioFisicoView({
@@ -27,6 +29,8 @@ export default function CambioFisicoView({
   // Spec 078: el «+» de Inicio llega con «Anotar peso» ya abierto (solo cuenta al montar).
   abrirAlEntrar = false,
 }) {
+  // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
+  const insets = useSafeInsets();
   const { fechaHoy, fechaSeleccionada, setFechaSeleccionada, setRegistrosInternos, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, ultimoPesoConocido } = useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario });
   const { guardarPesoRapido, cambiarObjetivo, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, borrarRegistro } = useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoAjustado, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido });
 
@@ -81,9 +85,11 @@ export default function CambioFisicoView({
       />
 
       <FlatList
+        testID="lista-fisico"
         data={registrosDelDia}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderizarTarjetaCambio}
+        style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contenidoLista}
         ListHeaderComponent={renderCabeceraLista()}

@@ -9,7 +9,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   // De react-native y no de gesture-handler: en web, el de gesture-handler envuelve todo en un
   // <button> y, con accessibilityRole, el hijo es otro <button> anidado (HTML inválido).
   TouchableOpacity,
@@ -67,7 +66,7 @@ import SeccionRespaldo from './SeccionRespaldo';
 import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
 import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
-import { Pulsable } from './base';
+import { InterruptorFila, Pulsable } from './base';
 import { cargarPreferenciasPantalla } from '../services/preferenciasPantalla';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 import EncabezadoSeccion from './base/EncabezadoSeccion';
@@ -679,44 +678,22 @@ export default function PanelConfiguracionLateral({
                   {/* Spec 024: sonidos sutiles de la interfaz (activados por defecto) */}
                   <EncabezadoSeccion etiqueta="Sonido" style={styles.encabezadoSeccionV2} />
                   <View style={styles.tarjetaSonidos}>
-                    <View style={styles.filaSonidos}>
-                      <Feather name="volume-2" size={16} color={TOKENS.colors.textSecondary} />
-                      <View style={styles.textosSonidos}>
-                        <Text style={styles.tituloSonidos}>Sonidos de la interfaz</Text>
-                        <Text style={styles.descripcionSonidos}>
-                          Sonidos breves al guardar, terminar un análisis o borrar. Respetan el modo silencio.
-                        </Text>
-                      </View>
-                      <Switch
-                        accessibilityRole="switch"
-                        accessibilityLabel="Sonidos de la interfaz"
-                        aria-checked={sonidosActivos}
-                        value={sonidosActivos}
-                        onValueChange={alternarSonidos}
-                        trackColor={{ false: TOKENS.colors.borderStrong, true: TOKENS.colors.textPrimary }}
-                        thumbColor={sonidosActivos ? TOKENS.colors.canvas : TOKENS.colors.textSecondary}
-                        ios_backgroundColor={TOKENS.colors.borderStrong}
-                      />
-                    </View>
-                    <View style={[styles.filaSonidos, styles.filaVibraciones]}>
-                      <Feather name="smartphone" size={16} color={TOKENS.colors.textSecondary} />
-                      <View style={styles.textosSonidos}>
-                        <Text style={styles.tituloSonidos}>Vibraciones</Text>
-                        <Text style={styles.descripcionSonidos}>
-                          Toques suaves al pulsar y al guardar. Apágalas si prefieres que el teléfono no vibre.
-                        </Text>
-                      </View>
-                      <Switch
-                        accessibilityRole="switch"
-                        accessibilityLabel="Vibraciones"
-                        aria-checked={vibracionesActivas}
-                        value={vibracionesActivas}
-                        onValueChange={alternarVibraciones}
-                        trackColor={{ false: TOKENS.colors.borderStrong, true: TOKENS.colors.textPrimary }}
-                        thumbColor={vibracionesActivas ? TOKENS.colors.canvas : TOKENS.colors.textSecondary}
-                        ios_backgroundColor={TOKENS.colors.borderStrong}
-                      />
-                    </View>
+                    {/* Spec 105c: toda la fila es el interruptor (una sola parada de Tab en la web). */}
+                    <InterruptorFila
+                      icono="volume-2"
+                      titulo="Sonidos de la interfaz"
+                      descripcion="Sonidos breves al guardar, terminar un análisis o borrar. Respetan el modo silencio."
+                      valor={sonidosActivos}
+                      onCambiar={alternarSonidos}
+                    />
+                    <InterruptorFila
+                      icono="smartphone"
+                      titulo="Vibraciones"
+                      descripcion="Toques suaves al pulsar y al guardar. Apágalas si prefieres que el teléfono no vibre."
+                      valor={vibracionesActivas}
+                      onCambiar={alternarVibraciones}
+                      style={styles.filaVibraciones}
+                    />
                   </View>
 
                   {/* Spec 087: recordatorio diario local (no existe en la web) */}
@@ -1038,7 +1015,8 @@ export default function PanelConfiguracionLateral({
                       Google AI Studio da claves gratis para Gemini, con un límite de uso diario.
                     </Text>
                     <TouchableOpacity
-                      accessibilityRole="link" accessibilityLabel="Obtener clave gratis en Google AI Studio"
+                      accessibilityRole="button"
+                      accessibilityLabel="Obtener clave gratis en Google AI Studio, se abre en el navegador"
                       style={styles.botonAiStudio}
                       activeOpacity={0.85}
                       onPress={handleAbrirGoogleAIStudio}
@@ -1090,8 +1068,8 @@ export default function PanelConfiguracionLateral({
                     style={styles.botonCreditos}
                     activeOpacity={0.7}
                     onPress={handleAbrirRepDB}
-                    accessibilityRole="link"
-                    accessibilityLabel="Ilustraciones: Exercise data by RepDB, repdb.co"
+                    accessibilityRole="button"
+                    accessibilityLabel="Ilustraciones: Exercise data by RepDB, repdb.co, se abre en el navegador"
                   >
                     <Feather
                       name="image"
@@ -1145,30 +1123,11 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
-  filaSonidos: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 44,
-  },
   filaVibraciones: {
     marginTop: TOKENS.spacing.md,
     paddingTop: TOKENS.spacing.md,
     borderTopWidth: TOKENS.borders.width,
     borderTopColor: TOKENS.colors.borderSubtle,
-  },
-  textosSonidos: {
-    flex: 1,
-  },
-  tituloSonidos: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  descripcionSonidos: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 12,
-    marginTop: 2,
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,

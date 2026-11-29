@@ -15,3 +15,4 @@ export { default as EntradaSuave } from './EntradaSuave';
 export { default as AnilloProgreso } from './AnilloProgreso';
 export { default as BotonPaso } from './BotonPaso';
 export { default as BotonBorrar } from './BotonBorrar';
+export { default as InterruptorFila } from './InterruptorFila';

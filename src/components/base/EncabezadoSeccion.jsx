@@ -1,5 +1,6 @@
 /**
- * Encabezado de sección (Spec 038, diseno.md §3): etiqueta en mayúsculas y un enlace opcional.
+ * Encabezado de sección (Spec 038, diseno.md §3): etiqueta en mayúsculas y una acción opcional.
+ * Spec 105c: la acción tiene rol `button`; en RNW un `link` sin `href` no responde a Enter.
  */
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -14,7 +15,7 @@ export default function EncabezadoSeccion({ etiqueta, accion, style }) {
       </Text>
       {accion ? (
         <Pressable
-          accessibilityRole="link"
+          accessibilityRole="button"
           accessibilityLabel={accion.etiqueta ?? accion.texto}
           onPress={accion.onPress}
           hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
