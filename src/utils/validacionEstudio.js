@@ -10,6 +10,13 @@ export const TEMA_MAX = 120;
 export const MATERIA_MAX = 60;
 
 /**
+ * Spec 114 (RF-2): las materias que salen en los selectores y los filtros (sin las archivadas). `idConservar`
+ * mantiene una archivada (la de la sesión que se edita). Historial, estadísticas y nombres usan la lista completa.
+ */
+export const materiasActivas = (materias = [], idConservar = null) =>
+  (Array.isArray(materias) ? materias : []).filter((m) => m && (m.archivada !== true || m.id === idConservar));
+
+/**
  * Sanitiza una sola línea de texto: recorta espacios al inicio/final
  * y sustituye cualquier secuencia de saltos de línea por un espacio.
  * @param {string} texto
@@ -59,12 +66,15 @@ export function validarMateria(datos, materiasExistentes = [], idExcluir = null)
     errores.nombre = `El nombre no puede tener más de ${MATERIA_MAX} caracteres.`;
   } else {
     const nombreNormalizado = nombreSanitizado.toLowerCase();
-    const yaExiste = materiasExistentes.some((m) => {
+    const igual = materiasExistentes.find((m) => {
       if (idExcluir && m.id === idExcluir) return false;
       return typeof m.nombre === 'string' && m.nombre.trim().toLowerCase() === nombreNormalizado;
     });
-    if (yaExiste) {
-      errores.nombre = 'Ya existe una materia con este nombre.';
+    if (igual) {
+      // Spec 114 (B3): si la que coincide está archivada, se pide recuperarla en vez de crear otra.
+      errores.nombre = igual.archivada === true
+        ? 'Ya existe en Archivadas: recupérala.'
+        : 'Ya existe una materia con este nombre.';
     }
   }
 

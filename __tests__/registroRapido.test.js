@@ -6,7 +6,7 @@ import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import MenuBienvenida from '../src/components/MenuBienvenida';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import NutricionView from '../src/components/NutricionView';
 import CambioFisicoView from '../src/components/CambioFisicoView';
 import * as storage from '../src/services/storage';
@@ -153,11 +153,11 @@ describe('CA-3: el formulario se abre al llegar', () => {
       onSesionesActualizadas: jest.fn(),
       onMateriasActualizadas: jest.fn(),
     };
-    const vista = await render(<EstudioView {...props} abrirAlEntrar />);
+    const vista = await render(<EstudioConCrono {...props} abrirAlEntrar />);
     await act(async () => {});
     expect(screen.getByText('Nueva Sesión de Estudio')).toBeTruthy();
     await vista.unmount();
-    await render(<EstudioView {...props} />);
+    await render(<EstudioConCrono {...props} />);
     await act(async () => {});
     expect(screen.queryByText('Nueva Sesión de Estudio')).toBeNull();
   });

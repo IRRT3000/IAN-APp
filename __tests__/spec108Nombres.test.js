@@ -11,7 +11,7 @@ import HojaRegistro from '../src/components/inicio/HojaRegistro';
 import TarjetaSiguienteAccion from '../src/components/inicio/TarjetaSiguienteAccion';
 import EntrenamientosView from '../src/components/EntrenamientosView';
 import MenuBienvenida from '../src/components/MenuBienvenida';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
 import { obtenerFechaLocal } from '../src/services/storage';
@@ -125,7 +125,7 @@ describe('CA-6: el nombre empieza por el texto visible', () => {
 
   test('Estudio: Nueva sesión y Cronómetro', async () => {
     await render(
-      <EstudioView
+      <EstudioConCrono
         sesionesExternas={[]}
         materiasExternas={[{ id: 'm1', nombre: 'Historia', categoria: 'Escuela' }]}
         datosCargados

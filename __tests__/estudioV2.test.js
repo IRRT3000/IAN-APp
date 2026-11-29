@@ -5,7 +5,7 @@ import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import { claveResumenDeFecha } from '../src/services/estudioStorage';
 import { obtenerFechaLocal } from '../src/services/storage';
 
@@ -23,7 +23,7 @@ const sesion = (id, fecha) => ({ id, fecha, materiaId: 'm1', minutos: 45, compre
 
 const montar = async (props = {}) => {
   await render(
-    <EstudioView
+    <EstudioConCrono
       sesionesExternas={[]}
       materiasExternas={MATERIAS}
       datosCargados

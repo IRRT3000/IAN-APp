@@ -29,7 +29,9 @@ import {
   cargarComidas,
   cargarEntrenamientos,
   cargarAgua,
+  cargarMetaEstudio,
   cargarPerfilUsuario,
+  guardarMetaEstudio,
   marcarOnboardingSaltado,
   obtenerDiasConActividad,
   obtenerFechaLocal,
@@ -50,6 +52,8 @@ import { TOKENS } from './src/theme/tokens';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 import { instalarTecladoGrupos } from './src/utils/tecladoGrupos';
+import { useCronometroEstudio } from './src/utils/useCronometroEstudio';
+import { META_ESTUDIO_POR_DEFECTO } from './src/utils/metaEstudio';
 
 function AppPrincipal() {
   const insets = useSafeInsets();
@@ -61,6 +65,12 @@ function AppPrincipal() {
   const [materiasEstudio, setMateriasEstudio] = useState([]);
   const [datosEstudioCargados, setDatosEstudioCargados] = useState(false);
   const [perfilUsuario, setPerfilUsuario] = useState(PERFIL_USUARIO_BASE);
+  // Spec 114 (RF-1): meta diaria de estudio (Inicio y Estudio la leen de aquí).
+  const [metaEstudioMin, setMetaEstudioMin] = useState(META_ESTUDIO_POR_DEFECTO);
+  // Spec 114 (B1): instancia única del cronómetro de estudio, compartida por Estudio (barra) e Inicio
+  // (franja). Así el tope de 12 h se revisa y avisa aunque se esté en otra pestaña.
+  const crono = useCronometroEstudio();
+  const recargarCrono = crono.recargar;
   // Spec 078: navegación en un solo estado; `formulario` es lo que el «+» deja para abrir al llegar.
   const [navegacion, setNavegacion] = useState(ESTADO_NAVEGACION_INICIAL);
   const vistaActiva = navegacion.vista;
@@ -253,6 +263,7 @@ function AppPrincipal() {
         perfilCargado,
         sesionesCargadas,
         materiasCargadas,
+        metaEstudioCargada,
       ] = await Promise.all([
         cargarEntrenamientos(),
         obtenerDiasConActividad(),
@@ -261,6 +272,7 @@ function AppPrincipal() {
         cargarPerfilUsuario(),
         cargarSesionesEstudio(),
         cargarMaterias(),
+        cargarMetaEstudio(),
         refrescarHabitosConcurrentes(),
 
       ]);
@@ -271,6 +283,7 @@ function AppPrincipal() {
       setPerfilUsuario(perfilCargado);
       setSesionesEstudio(sesionesCargadas);
       setMateriasEstudio(materiasCargadas);
+      setMetaEstudioMin(metaEstudioCargada);
 
       // Defensa 7: Activar onboarding únicamente tras resolver la carga asíncrona si no se ha completado
       // Spec 093: tampoco si el usuario eligió «Saltar por ahora».
@@ -307,6 +320,9 @@ function AppPrincipal() {
     setCambiosFisicos([]);
     setSesionesEstudio([]);
     setMateriasEstudio([]);
+    setMetaEstudioMin(META_ESTUDIO_POR_DEFECTO);
+    // El cronómetro vive en App (no se remonta con las vistas): se relee tras el borrado.
+    recargarCrono();
     setPerfilUsuario(PERFIL_USUARIO_BASE);
     setEnLiveMode(false);
     navegar('bienvenida');
@@ -317,7 +333,13 @@ function AppPrincipal() {
       timerTransicionModalRef.current = null;
       sincronizarDatos().catch((error) => console.error('Error al sincronizar datos:', error));
     }, 220);
-  }, [navegar, sincronizarDatos]);
+  }, [navegar, sincronizarDatos, recargarCrono]);
+
+  // Spec 114 (RF-1): Estudio cambia la meta; se guarda y llega a Inicio al momento.
+  const cambiarMetaEstudio = useCallback(async (minutos) => {
+    const guardada = await guardarMetaEstudio(minutos);
+    setMetaEstudioMin(guardada);
+  }, []);
 
   // Soporte Android-First: BackHandler retorna a bienvenida antes de salir de la app (RF-4, Spec 010)
   useEffect(() => {
@@ -497,6 +519,9 @@ function AppPrincipal() {
           onSesionesActualizadas={manejarSesionesEstudioActualizadas}
           onMateriasActualizadas={setMateriasEstudio}
           abrirAlEntrar={registroPendiente === 'estudio'}
+          crono={crono}
+          metaEstudioMin={metaEstudioMin}
+          onCambiarMetaEstudio={cambiarMetaEstudio}
         />
       );
     }
@@ -574,6 +599,8 @@ function AppPrincipal() {
         comidasHoy={datosEstudioCargados ? comidasDeHoy.length : null}
         proteinasHoy={proteinasHoy}
         minutosEstudioHoy={minutosEstudioHoy}
+        metaEstudioMin={metaEstudioMin}
+        crono={crono}
         onIrAEstudio={() => navegar('estudio')}
         onRegistrar={registrarDesdeInicio}
         datosCargados={datosEstudioCargados}

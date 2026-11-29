@@ -23,7 +23,6 @@ import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { minutosDeCronometro } from '../utils/cronometroEstudio';
-import { useCronometroEstudio } from '../utils/useCronometroEstudio';
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
@@ -37,6 +36,9 @@ import DetalleSesionEstudioModal from './DetalleSesionEstudioModal';
 import GestionMateriasModal from './GestionMateriasModal';
 import ResumenEstudioCard from './ResumenEstudioCard';
 import EstadisticasEstudioCard from './EstadisticasEstudioCard';
+import HojaMetaEstudio from './estudio/HojaMetaEstudio';
+import { materiasActivas } from '../utils/validacionEstudio';
+import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
 
 /**
  * Spec 105g: ancho mínimo de la barra para «Nueva sesión» y «Cronómetro» con texto en una fila. Por debajo
@@ -128,6 +130,11 @@ export default function EstudioView({
   onMateriasActualizadas,
   // Spec 078: el «+» de Inicio llega con «Nueva sesión» ya abierta (solo cuenta al montar).
   abrirAlEntrar = false,
+  // Spec 114 (B1): la instancia única de `useCronometroEstudio` vive en App (la comparte la franja de Inicio).
+  crono,
+  // Spec 114 (RF-1): meta diaria de estudio; la guarda App (`onCambiarMetaEstudio`) e Inicio se actualiza al momento.
+  metaEstudioMin = META_ESTUDIO_POR_DEFECTO,
+  onCambiarMetaEstudio,
 }) {
   const insets = useSafeInsets();
 
@@ -148,6 +155,7 @@ export default function EstudioView({
     crearNuevaMateria,
     editarMateria,
     borrarMateria,
+    cambiarArchivadaMateria,
     entradaResumen,
     analizando,
     progreso,
@@ -165,9 +173,11 @@ export default function EstudioView({
   const [modalDetalleVisible, setModalDetalleVisible] = useState(false);
   const [sesionSeleccionadaDetalle, setSesionSeleccionadaDetalle] = useState(null);
   const [modalGestionMateriasVisible, setModalGestionMateriasVisible] = useState(false);
+  const [hojaMetaVisible, setHojaMetaVisible] = useState(false);
+  // Spec 114 (B3): los filtros no muestran las archivadas.
+  const materiasFiltro = useMemo(() => materiasActivas(materiasExternas), [materiasExternas]);
   // Spec 100: «Terminar» abre «Nueva sesión» con los minutos medidos y la fecha de inicio.
   const [desdeCronometro, setDesdeCronometro] = useState(null);
-  const crono = useCronometroEstudio();
   // Spec 108 (I8): solo el arranque que hace el usuario manda el foco a «Pausar» (la barra lo limpia).
   const [enfocarPausa, setEnfocarPausa] = useState(false);
   const iniciarCrono = crono.iniciar;
@@ -325,6 +335,21 @@ export default function EstudioView({
         />
       ) : null}
 
+      {/* Spec 114 (RF-1): meta diaria propia. */}
+      <View style={styles.filaMeta} testID="fila-meta-estudio">
+        <Text style={styles.textoMeta}>{`Meta diaria: ${metaEstudioMin} min`}</Text>
+        <Boton
+          variante="fantasma"
+          tamano="pequeno"
+          texto="Cambiar"
+          etiqueta={`Cambiar la meta diaria de estudio, ahora ${metaEstudioMin} minutos`}
+          onPress={() => {
+            vibrarSeleccionBascula();
+            setHojaMetaVisible(true);
+          }}
+        />
+      </View>
+
       {/* 3. Filtros Horizontales por Materia. Spec 109: sus pestañas van en un tablist (flechas). */}
       <View
         style={styles.contenedorFiltros}
@@ -343,7 +368,7 @@ export default function EstudioView({
             onPress={() => setMateriaFiltro(null)}
           />
 
-          {materiasExternas.map((mat) => (
+          {materiasFiltro.map((mat) => (
             <PastillaFiltro
               key={mat.id}
               etiqueta={mat.nombre}
@@ -535,6 +560,14 @@ export default function EstudioView({
         onCrearMateria={crearNuevaMateria}
         onEditarMateria={editarMateria}
         onBorrarMateria={borrarMateria}
+        onArchivarMateria={cambiarArchivadaMateria}
+      />
+
+      <HojaMetaEstudio
+        visible={hojaMetaVisible}
+        metaActual={metaEstudioMin}
+        onGuardar={onCambiarMetaEstudio}
+        onCerrar={() => setHojaMetaVisible(false)}
       />
     </View>
   );
@@ -579,6 +612,8 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textInverse,
   },
   banner: { marginBottom: TOKENS.spacing.sm },
+  filaMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
+  textoMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
   filaBarraApilada: { flexDirection: 'column' },
   botonNuevaSesion: { flex: 1 },

@@ -63,6 +63,7 @@ import {
   reproducirSonido,
 } from '../services/sonidos';
 import SeccionRespaldo from './SeccionRespaldo';
+import HojaGlosario, { BotonGlosario } from './base/HojaGlosario';
 import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
 import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
@@ -123,6 +124,14 @@ export default function PanelConfiguracionLateral({
   };
   // Spec 075: «Vibraciones» apaga todos los hápticos de la app.
   const [hapticosUI, setHapticosUI] = useState(null);
+  // Spec 114 (RF-6): «¿Qué significa?» en la sección Ayuda, con su propia hoja.
+  const [glosarioVisible, setGlosarioVisible] = useState(false);
+  // Si el padre se cierra con el glosario abierto, no debe reaparecer al reabrirlo (ajuste durante el render).
+  const [visibleAnterior, setVisibleAnterior] = useState(visible);
+  if (visible !== visibleAnterior) {
+    setVisibleAnterior(visible);
+    if (!visible) setGlosarioVisible(false);
+  }
   const vibracionesActivas = hapticosUI ?? hapticosActivos();
   const alternarVibraciones = async (valor) => {
     setHapticosUI(valor);
@@ -1072,6 +1081,10 @@ export default function PanelConfiguracionLateral({
                   </>
                   ) : null}
 
+                  {/* Spec 114 (RF-6): términos de la app en lenguaje llano */}
+                  <EncabezadoSeccion etiqueta="Ayuda" style={styles.encabezadoSeccionV2} />
+                  <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
+
                   {/* Spec 103 (RF-6): borrar todos los datos, con doble confirmación */}
                   <EncabezadoSeccion etiqueta="Datos" style={styles.encabezadoSeccionV2} />
                   <SeccionBorrarDatos onBorrado={alBorrarDatos} />
@@ -1100,6 +1113,7 @@ export default function PanelConfiguracionLateral({
           </GestureDetector>
         </View>
       </GestureHandlerRootView>
+      <HojaGlosario visible={visible && glosarioVisible} onCerrar={() => setGlosarioVisible(false)} />
     </ModalAccesible>
   );
 }
@@ -1169,6 +1183,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   encabezadoSeccionV2: { marginTop: TOKENS.spacing.sm },
+  botonGlosario: { alignSelf: 'flex-start', marginBottom: TOKENS.spacing.md },
   botonCerrar: {
     width: TOKENS.touchTarget.iconButtonSize,
     height: TOKENS.touchTarget.iconButtonSize,

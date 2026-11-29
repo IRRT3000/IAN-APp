@@ -15,6 +15,7 @@ import { esCardio, sanearDatosCardio } from '../utils/cardio';
 import { sanearRutinaEnCurso } from '../utils/rutinas';
 import { avisarCambioHabitos } from '../utils/avisoHabitos';
 import { META_AGUA_POR_DEFECTO } from '../utils/metaAgua';
+import { esMetaEstudioValida, resolverMetaEstudio } from '../utils/metaEstudio';
 import { cargarSesionesEstudio } from './estudioStorage';
 import { cargarCheckins } from './checkin';
 
@@ -37,6 +38,8 @@ export const MAX_LARGO_NOTA_EJERCICIO = 200;
 export const STORAGE_KEY_AGUA = '@fitness_tracker_agua_v1';
 /** Tope diario de agua en mililitros (Spec 063). */
 export const MAX_AGUA_ML = 10000;
+/** Meta diaria de estudio en minutos (Spec 114, RF-1): un número entero de 5 a 720. */
+export const STORAGE_KEY_META_ESTUDIO = '@fitness_tracker_meta_estudio_v1';
 
 export const OBJETIVOS_PERFIL_VALIDOS = [
   'Mantenimiento',
@@ -2148,4 +2151,32 @@ export const sumarAgua = async (fecha, deltaMl) => {
   }
   avisarCambioHabitos();
   return { ...nuevo };
+};
+
+/**
+ * Meta diaria de estudio (Spec 114, RF-1). Sin clave, dañada o fuera de rango: 60.
+ * Un fallo de lectura también da 60 (la meta no es un dato que se pueda perder al escribir encima).
+ * @returns {Promise<number>}
+ */
+export const cargarMetaEstudio = async () => {
+  try {
+    const crudo = await AsyncStorage.getItem(STORAGE_KEY_META_ESTUDIO);
+    if (crudo === null) return resolverMetaEstudio(null);
+    return resolverMetaEstudio(JSON.parse(crudo));
+  } catch {
+    return resolverMetaEstudio(null);
+  }
+};
+
+/**
+ * Guarda la meta diaria de estudio. Lanza si el valor no es un entero de 5 a 720 o si falla la escritura.
+ * @param {number} minutos
+ * @returns {Promise<number>}
+ */
+export const guardarMetaEstudio = async (minutos) => {
+  if (!esMetaEstudioValida(minutos)) {
+    throw new Error('La meta de estudio debe ser de 5 a 720 minutos.');
+  }
+  await AsyncStorage.setItem(STORAGE_KEY_META_ESTUDIO, JSON.stringify(minutos));
+  return minutos;
 };

@@ -21,6 +21,7 @@ import {
   STORAGE_KEY_CATALOGO_PERSONALIZADO,
   STORAGE_KEY_COMIDAS,
   STORAGE_KEY_DIAS_DESCANSO,
+  STORAGE_KEY_META_ESTUDIO,
   STORAGE_KEY_META_NUTRICION,
   STORAGE_KEY_NOTAS_EJERCICIO,
   STORAGE_KEY_PERFIL,
@@ -42,6 +43,7 @@ import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from
 import { STORAGE_KEY_RUTINAS } from './rutinas';
 import { esListaRutinasValida, sanearListaRutinas } from '../utils/rutinas';
 import { TAMANOS_TEXTO } from '../utils/estadoPantalla';
+import { esMetaEstudioValida } from '../utils/metaEstudio';
 import {
   cambioFisicoEnRango,
   comidaEnRango,
@@ -84,6 +86,13 @@ const CLAVES_EXACTAS = {
   [STORAGE_KEY_AGUA]: esMapaAguaValido,
   [STORAGE_KEY_CHECKIN]: esMapaCheckinValido, // Spec 088
   [STORAGE_KEY_RUTINAS]: esListaRutinasValida, // Spec 101
+  // Spec 114: cualquier JSON pasa la forma; un valor fuera de 5–720 se omite al restaurar (ver OMITIR_SI_INVALIDO).
+  [STORAGE_KEY_META_ESTUDIO]: () => true,
+};
+
+// Spec 114 (patrón `sanearPreferencias`): una meta de estudio inválida se omite y el resto del respaldo sigue.
+const OMITIR_SI_INVALIDO = {
+  [STORAGE_KEY_META_ESTUDIO]: esMetaEstudioValida,
 };
 
 // Spec 064: agua y notas se sanean al exportar (como hace la app al leer) en lugar de omitir el mapa
@@ -221,6 +230,7 @@ export const construirRespaldo = async ({ incluirFotos = false } = {}) => {
       } catch {
         return;
       }
+      if (OMITIR_SI_INVALIDO[clave] && !OMITIR_SI_INVALIDO[clave](parsed)) return;
       if (!forma(parsed)) {
         const sanear = SANEADORES[clave];
         if (!sanear) return;
@@ -318,6 +328,7 @@ export const validarRespaldo = (objeto) => {
       return fallo(ERRORES_RESPALDO.danado);
     }
     if (!forma(parseado)) return fallo(ERRORES_RESPALDO.danado);
+    if (OMITIR_SI_INVALIDO[clave] && !OMITIR_SI_INVALIDO[clave](parseado)) continue;
     let guardado = clave === CLAVE_PREFERENCIAS ? JSON.stringify(sanearPreferencias(parseado)) : valor;
     const enRango = topesDeClave(clave);
     if (enRango) {

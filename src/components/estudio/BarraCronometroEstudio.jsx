@@ -1,24 +1,18 @@
 /**
  * Barra del cronómetro de estudio (Spec 100, RF-7 y RF-12). Ocupa el sitio de «Nueva sesión»
  * en la barra fija con el mismo alto (ALTO_BARRA_ACCION_FIJA). Sin región viva: los cambios se anuncian con `anunciar`.
- * El tiempo se calcula aquí con su propio intervalo (y al volver a primer plano), así el tick
- * de 1 s solo re-renderiza esta barra y no toda la vista de Estudio.
+ * El tiempo sale de `useAhoraCronometro` (Spec 114), así el tick de 1 s solo re-renderiza esta barra
+ * y no toda la vista de Estudio.
  * En anchos estrechos (< 360 dp) «Terminar» queda solo con icono; el nombre accesible no cambia.
  */
-import React, { useEffect, useRef, useState } from 'react';
-import { AppState, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import Pulsable from '../base/Pulsable';
 import { TOKENS } from '../../theme/tokens';
-import {
-  estaEnPausa,
-  formatearCronometro,
-  textoCronometroLeido,
-  transcurridoMs,
-} from '../../utils/cronometroEstudio';
-
-const TICK_MS = 1000;
+import { estaEnPausa, formatearCronometro, textoCronometroLeido } from '../../utils/cronometroEstudio';
+import { useAhoraCronometro } from '../../utils/useAhoraCronometro';
 export const ANCHO_TERMINAR_SOLO_ICONO = 360;
 
 const C = TOKENS.colors;
@@ -63,23 +57,8 @@ function BarraCronometroEstudio({
   const pausarRef = useRef(null);
   const estrecho = width < ANCHO_TERMINAR_SOLO_ICONO;
   const enPausa = estaEnPausa(estado);
-  const [ahoraLocal, setAhoraLocal] = useState(() => Date.now());
-
-  useEffect(() => {
-    if (enPausa) return undefined;
-    const id = setInterval(() => {
-      if (AppState.currentState !== 'active') return;
-      setAhoraLocal(Date.now());
-    }, TICK_MS);
-    return () => clearInterval(id);
-  }, [enPausa]);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (siguiente) => {
-      if (siguiente === 'active') setAhoraLocal(Date.now());
-    });
-    return () => sub?.remove?.();
-  }, []);
+  // Spec 114: el tick lo da el hook compartido con la franja de Inicio.
+  const transcurrido = useAhoraCronometro(estado, marcaMs);
 
   // Spec 108 (I8): en la web, cuando el usuario acaba de iniciar el cronómetro, el foco va a «Pausar»
   // (el botón «Cronómetro» que tenía el foco ya no existe). Al montar con uno que ya corría, no.
@@ -96,8 +75,6 @@ function BarraCronometroEstudio({
     return () => clearTimeout(id);
   }, [enfocarPausa, enPausa, onPausaEnfocada]);
 
-  // El reloj de la barra nunca va por detrás del último cambio de estado (p. ej. justo tras reanudar).
-  const transcurrido = transcurridoMs(estado, Math.max(ahoraLocal, marcaMs));
   const leido = `Tiempo de estudio: ${textoCronometroLeido(transcurrido, enPausa)}${notaTope ? `. ${notaTope}` : ''}`;
   return (
     <View style={styles.fila} testID="barra-cronometro-estudio">

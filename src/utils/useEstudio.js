@@ -10,6 +10,7 @@ import {
   guardarMateria,
   actualizarMateria,
   eliminarMateria,
+  archivarMateria,
   obtenerResumenEstudio,
   existeClaveResumenEstudio,
   guardarResumenEstudio,
@@ -246,6 +247,19 @@ export function useEstudio({
     [onMateriasActualizadas]
   );
 
+  // Spec 114 (RF-2): archivar o recuperar. Si la materia del filtro activo se archiva, vuelve a «Todas».
+  const cambiarArchivadaMateria = useCallback(
+    async (id, archivada) => {
+      const listaActualizada = await archivarMateria(id, archivada);
+      if (archivada) setMateriaFiltro((actual) => (actual === id ? null : actual));
+      if (typeof onMateriasActualizadas === 'function') {
+        onMateriasActualizadas(listaActualizada);
+      }
+      return listaActualizada;
+    },
+    [onMateriasActualizadas]
+  );
+
   const borrarMateria = useCallback(
     async (id) => {
       const listaActualizada = await eliminarMateria(id);
@@ -387,6 +401,7 @@ export function useEstudio({
     crearNuevaMateria,
     editarMateria,
     borrarMateria,
+    cambiarArchivadaMateria,
     entradaResumen,
     analizando,
     progreso,

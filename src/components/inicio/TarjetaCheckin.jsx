@@ -16,7 +16,7 @@ export { ETIQUETAS_ANIMO, textoSueno };
 export const SUENO_INICIAL = 7;
 const PASO_SUENO = 0.5;
 
-export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0 }) {
+export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0, idTitulo }) {
   const animo = Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null;
   const sueno = typeof checkinHoy?.suenoHoras === 'number' ? checkinHoy.suenoHoras : null;
   const [abierta, setAbierta] = useState(false);
@@ -75,7 +75,7 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
 
   return (
     <Tarjeta>
-      <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
+      <Text style={styles.titulo} accessibilityRole="header" aria-level={2} nativeID={idTitulo}>
         ¿Cómo estás hoy?
       </Text>
       <View

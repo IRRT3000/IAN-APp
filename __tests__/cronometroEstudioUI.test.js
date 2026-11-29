@@ -7,7 +7,7 @@ import * as ReactNative from 'react-native';
 import { AppState, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import { claveSesionesDeMes } from '../src/services/estudioStorage';
 import { CLAVE_CRONOMETRO_ESTUDIO } from '../src/services/cronometroEstudioStorage';
 import { obtenerFechaLocal } from '../src/utils/dateUtilsLocal';
@@ -52,7 +52,7 @@ const estadoOriginal = AppState.currentState;
 function Envoltorio() {
   const [sesiones, setSesiones] = useState([]);
   return (
-    <EstudioView
+    <EstudioConCrono
       sesionesExternas={sesiones}
       materiasExternas={MATERIAS}
       datosCargados

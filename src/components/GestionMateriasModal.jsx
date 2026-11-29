@@ -16,6 +16,7 @@ import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import ContadorCaracteres from './base/ContadorCaracteres';
 import { MATERIA_MAX } from '../utils/validacionEstudio';
 import { conNumero } from '../utils/plural';
+import { anunciar } from '../utils/accesibilidad';
 
 export default function GestionMateriasModal({
   visible = false,
@@ -25,8 +26,24 @@ export default function GestionMateriasModal({
   onCrearMateria,
   onEditarMateria,
   onBorrarMateria,
+  // Spec 114 (RF-2): `(id, archivada) => Promise`. Archivar no borra nada: sus sesiones se quedan.
+  onArchivarMateria,
 }) {
   const insets = useSafeInsets();
+  const [archivadasAbiertas, setArchivadasAbiertas] = useState(false);
+  const activas = materias.filter((m) => m.archivada !== true);
+  const archivadas = materias.filter((m) => m.archivada === true);
+
+  const handleArchivar = async (materia, archivada) => {
+    if (typeof onArchivarMateria !== 'function') return;
+    try {
+      await onArchivarMateria(materia.id, archivada);
+      vibrarSeleccionBascula();
+      anunciar(archivada ? `${materia.nombre} archivada` : `${materia.nombre} recuperada`);
+    } catch (err) {
+      mostrarAlerta('Error', err?.message || 'No se pudo cambiar la materia.');
+    }
+  };
 
   const [modoCrear, setModoCrear] = useState(false);
   const [nombreNueva, setNombreNueva] = useState('');
@@ -266,14 +283,20 @@ export default function GestionMateriasModal({
           <View style={styles.bloqueLista}>
             <Text style={styles.etiquetaLista}>MATERIAS EXISTENTES</Text>
 
-            {materias.length === 0 ? (
+            {activas.length === 0 ? (
               <View style={styles.cajaVacia}>
                 <Feather name="book-open" size={28} color={TOKENS.colors.textMuted} style={{ marginBottom: 8 }} />
-                <Text style={styles.textoVacio}>Aún no has creado materias.</Text>
-                <Text style={styles.subtextoVacio}>Crea una para registrar tus sesiones de estudio.</Text>
+                <Text style={styles.textoVacio}>
+                  {archivadas.length > 0 ? 'Todas tus materias están archivadas.' : 'Aún no has creado materias.'}
+                </Text>
+                <Text style={styles.subtextoVacio}>
+                  {archivadas.length > 0
+                    ? 'Recupera una o crea otra para registrar sesiones.'
+                    : 'Crea una para registrar tus sesiones de estudio.'}
+                </Text>
               </View>
             ) : (
-              materias.map((mat) => {
+              activas.map((mat) => {
                 const enEdicion = idMateriaEditando === mat.id;
                 const totalSesiones = conteoPorMateria[mat.id] || 0;
 
@@ -386,6 +409,17 @@ export default function GestionMateriasModal({
                       <TouchableOpacity
                         accessibilityRole="button"
                         style={styles.botonAccionMateria}
+                        onPress={() => handleArchivar(mat, true)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityLabel={`Archivar materia ${mat.nombre}`}
+                        accessibilityHint="Deja de salir al registrar; sus sesiones se conservan"
+                      >
+                        <Feather name="archive" size={15} color={TOKENS.colors.textSecondary} />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        style={styles.botonAccionMateria}
                         onPress={() => handleBorrar(mat)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         accessibilityLabel={`Eliminar materia ${mat.nombre}`}
@@ -402,6 +436,53 @@ export default function GestionMateriasModal({
               })
             )}
           </View>
+
+          {/* Spec 114 (RF-2): archivadas, plegadas; «Recuperar» las devuelve a los selectores. */}
+          {archivadas.length > 0 ? (
+            <View style={styles.bloqueArchivadas}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`Archivadas, ${archivadas.length}`}
+                aria-expanded={archivadasAbiertas}
+                style={styles.filaArchivadas}
+                onPress={() => setArchivadasAbiertas((v) => !v)}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.etiquetaLista}>{`ARCHIVADAS (${archivadas.length})`}</Text>
+                <Feather
+                  name={archivadasAbiertas ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={TOKENS.colors.textSecondary}
+                />
+              </TouchableOpacity>
+              {archivadasAbiertas
+                ? archivadas.map((mat) => {
+                    const totalSesiones = conteoPorMateria[mat.id] || 0;
+                    return (
+                      <View key={mat.id} style={styles.tarjetaMateria}>
+                        <View style={styles.infoMateria}>
+                          <Text style={styles.nombreMateria} numberOfLines={1}>
+                            {mat.nombre}
+                          </Text>
+                          <Text style={styles.textoSesionesMateria}>
+                            {totalSesiones === 1 ? '1 sesión' : `${totalSesiones} sesiones`}
+                          </Text>
+                        </View>
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          accessibilityLabel={`Recuperar materia ${mat.nombre}`}
+                          style={styles.botonRecuperar}
+                          onPress={() => handleArchivar(mat, false)}
+                          activeOpacity={0.85}
+                        >
+                          <Text style={styles.textoRecuperar}>Recuperar</Text>
+                        </TouchableOpacity>
+                      </View>
+                    );
+                  })
+                : null}
+            </View>
+          ) : null}
         </ScrollView>
       </View>
     </ModalAccesible>
@@ -546,6 +627,23 @@ const styles = StyleSheet.create({
   bloqueLista: {
     gap: 10,
   },
+  bloqueArchivadas: { gap: 10, marginTop: TOKENS.spacing.lg },
+  filaArchivadas: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: TOKENS.touchTarget.minSize,
+  },
+  botonRecuperar: {
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingHorizontal: TOKENS.spacing.md,
+    borderRadius: TOKENS.radii.sm,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.borderStrong,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textoRecuperar: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   etiquetaLista: {
     color: TOKENS.colors.textMuted,
     fontSize: 11,
@@ -596,10 +694,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 4,
   },
+  // Spec 114: con «Archivar» queda menos ancho; a 320 px con letra grande, las sesiones bajan de línea.
   filaMetaMateria: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
+    columnGap: 8,
+    rowGap: 4,
   },
   badgeCategoriaItem: {
     backgroundColor: TOKENS.colors.surfaceElevated,

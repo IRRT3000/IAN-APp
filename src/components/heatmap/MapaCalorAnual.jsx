@@ -5,6 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import MonthBlock from './MonthBlock';
 import DaySummaryModal from './DaySummaryModal';
 import LeyendaNiveles from './LeyendaNiveles';
+import HojaGlosario, { BotonGlosario } from '../base/HojaGlosario';
 import { anunciar } from '../../utils/accesibilidad';
 import { TOKENS } from '../../theme/tokens';
 
@@ -20,6 +21,8 @@ export default function MapaCalorAnual({
 }) {
   const anioActualLocal = new Date().getFullYear();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
+  // Spec 114 (RF-6): «¿Qué significa?» junto a la leyenda, con su propia hoja.
+  const [glosarioVisible, setGlosarioVisible] = useState(false);
 
   const puedeAvanzarAnio = year < anioActualLocal;
   const mesesIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -103,7 +106,10 @@ export default function MapaCalorAnual({
       {/* Spec 104: la misma leyenda que Inicio (LeyendaNiveles). */}
       <View style={styles.seccionLeyenda}>
         <LeyendaNiveles />
+        {/* Spec 114 (B2): hermano de la leyenda, fuera de su `role="img"`. */}
+        <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
       </View>
+      <HojaGlosario visible={glosarioVisible} enfoque="mapa" onCerrar={() => setGlosarioVisible(false)} />
 
       <DaySummaryModal
         visible={Boolean(fechaSeleccionada)}
@@ -179,6 +185,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
+  botonGlosario: { alignSelf: 'center', marginTop: TOKENS.spacing.xs },
   seccionLeyenda: {
     marginTop: 16,
     paddingTop: 12,

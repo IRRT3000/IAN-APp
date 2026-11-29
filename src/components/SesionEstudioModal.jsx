@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -27,6 +27,7 @@ import {
   MATERIA_MAX,
   MINUTOS_MAX,
   MENSAJE_MINUTOS,
+  materiasActivas,
 } from '../utils/validacionEstudio';
 import { anunciarError } from '../utils/accesibilidad';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -62,9 +63,16 @@ export default function SesionEstudioModal({
     ? null
     : { flexGrow: 1, flexShrink: 0, flexBasis: anchoMinChipMinutos(ETIQUETAS_MINUTOS, escalaTexto) };
 
+  // Spec 114 (B3): el selector no muestra las archivadas, salvo la de la sesión que se edita. La lista
+  // completa (`materias`) sigue para validar y resolver nombres.
+  const materiasSelector = useMemo(
+    () => materiasActivas(materias, esEdicion ? sesionInicial?.materiaId ?? null : null),
+    [materias, esEdicion, sesionInicial]
+  );
+
   // Estados del formulario inicializados de forma pura
   const [materiaId, setMateriaId] = useState(
-    () => (esEdicion && sesionInicial ? sesionInicial.materiaId || '' : materias[0]?.id || '')
+    () => (esEdicion && sesionInicial ? sesionInicial.materiaId || '' : materiasSelector[0]?.id || '')
   );
   const [tema, setTema] = useState(
     () => (esEdicion && sesionInicial ? sesionInicial.tema || '' : '')
@@ -349,7 +357,7 @@ export default function SesionEstudioModal({
             >
               {/* Spec 109 (RF-2): los radios de materia van en su propio grupo («Nueva materia» queda fuera). */}
               <View accessibilityRole="radiogroup" accessibilityLabel="Materia" style={styles.filaRadiosMateria}>
-              {materias.map((mat) => {
+              {materiasSelector.map((mat) => {
                 const seleccionada = materiaId === mat.id;
                 return (
                   <TouchableOpacity

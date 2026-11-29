@@ -89,7 +89,7 @@ describe('CA-3: tarjeta de agua', () => {
     await esperarCifra('0 ml de 2 L');
     await fireEvent.press(boton(MAS));
     expect(await esperarCifra('250 ml de 2 L')).toBeTruthy();
-    expect(anunciar).toHaveBeenCalledWith('Agua: 250 ml de 2 L');
+    expect(anunciar).toHaveBeenCalledWith('Sumaste 250 mililitros de agua. Agua: 250 ml de 2 L');
     expect(storage.sumarAgua).toHaveBeenCalledWith(HOY, 250);
     expect(await leer()).toEqual({ [HOY]: 250 });
     expect(screen.getByRole('progressbar', { name: 'Agua: 250 ml de 2 L' })).toBeTruthy();

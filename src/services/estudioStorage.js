@@ -204,6 +204,29 @@ export function actualizarMateria(id, datos) {
 }
 
 /**
+ * Archiva o recupera una materia (Spec 114, RF-2). Solo pone o quita `archivada` (con spread, sin
+ * revalidar nombre ni categoría): sus sesiones siguen en el historial, las estadísticas y el respaldo.
+ * @param {string} id
+ * @param {boolean} archivada
+ * @returns {Promise<any[]>} Arreglo actualizado de materias
+ */
+export function archivarMateria(id, archivada) {
+  return encolar(async () => {
+    const materias = await leerArregloEstricto(STORAGE_KEY_MATERIAS);
+    if (!materias.some((m) => m.id === id)) {
+      throw new Error('Materia no encontrada.');
+    }
+    const actualizadas = materias.map((m) => {
+      if (m.id !== id) return m;
+      if (archivada) return { ...m, archivada: true };
+      return Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'archivada'));
+    });
+    await AsyncStorage.setItem(STORAGE_KEY_MATERIAS, JSON.stringify(actualizadas));
+    return actualizadas;
+  });
+}
+
+/**
  * Elimina una materia si y solo si no tiene sesiones registradas.
  * Lanza excepción si hay sesiones asociadas o si AsyncStorage falla.
  * @param {string} id

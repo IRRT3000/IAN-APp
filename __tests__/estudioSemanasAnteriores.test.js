@@ -5,7 +5,7 @@ import '../test-utils/setupComponentes';
 import React, { useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import EstadisticasEstudioCard from '../src/components/EstadisticasEstudioCard';
 import { claveSesionesDeMes } from '../src/services/estudioStorage';
 import { obtenerFechaLocal } from '../src/services/storage';
@@ -25,7 +25,7 @@ beforeEach(async () => {
 function Envoltorio() {
   const [sesiones, setSesiones] = useState([]);
   return (
-    <EstudioView
+    <EstudioConCrono
       sesionesExternas={sesiones}
       materiasExternas={MATERIAS}
       datosCargados

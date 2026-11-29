@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import App from '../App';
 import MenuBienvenida from '../src/components/MenuBienvenida';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import CambioFisicoView from '../src/components/CambioFisicoView';
 import NutricionView from '../src/components/NutricionView';
 import PanelConfiguracionLateral from '../src/components/PanelConfiguracionLateral';
@@ -135,7 +135,7 @@ describe('CA-1: barra fija «Registrar» en Inicio', () => {
 describe('CA-2: barra de «Nueva sesión» en Estudio', () => {
   test('opaca y el listado deja hueco para la barra completa', async () => {
     await render(
-      <EstudioView
+      <EstudioConCrono
         sesionesExternas={[]}
         materiasExternas={[{ id: 'm1', nombre: 'Historia', categoria: 'Escuela' }]}
         datosCargados

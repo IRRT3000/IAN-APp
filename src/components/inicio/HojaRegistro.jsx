@@ -1,8 +1,9 @@
 /**
- * Hoja «Registrar» del botón «+» (Spec 078, RF-2): comida, entreno, peso, agua y estudio.
- * Comida, entreno, peso y estudio llevan a su pestaña (con el formulario abierto, salvo entreno);
- * el agua suma 250 ml aquí mismo. La pastilla de confirmación de App queda bajo el Modal, así que
- * la hoja muestra su propio «Sumaste 250 ml».
+ * Hoja «Registrar» del botón «+» (Spec 078, RF-2): comida, entreno, peso, agua, estudio y (Spec 114)
+ * ánimo y sueño. Comida, entreno, peso y estudio llevan a su pestaña (con el formulario abierto, salvo
+ * entreno); «Ánimo y sueño» abre el registro de Inicio. El agua suma 250 ml, 500 ml u otra cantidad aquí
+ * mismo. La pastilla de confirmación de App queda bajo el Modal, así que la hoja muestra su propio
+ * «Sumaste 250 ml» (con la cantidad real si el tope de 10 L la recorta).
  */
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -15,22 +16,29 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { useSumarVaso } from '../../utils/useSumarVaso';
+import { MAX_AGUA_ML } from '../../services/storage';
+import CampoOtraCantidadAgua from '../nutricion/CampoOtraCantidadAgua';
+import { BotonOtraCantidad } from '../nutricion/TarjetaAgua';
 
 export const OPCIONES_REGISTRO = [
   { tipo: 'comida', icono: 'pie-chart', titulo: 'Comida', ayuda: 'Foto o a mano', destino: 'Abrir Nutrición' },
   { tipo: 'entreno', icono: 'activity', titulo: 'Entreno', ayuda: 'Empieza o sigue tu sesión', destino: 'Abrir Entrenos' },
   { tipo: 'peso', icono: 'trending-down', titulo: 'Peso', ayuda: 'Anota tu peso de hoy', destino: 'Abrir Físico' },
   { tipo: 'estudio', icono: 'book-open', titulo: 'Estudio', ayuda: 'Registra una sesión', destino: 'Abrir Estudio' },
+  // Spec 114 (RF-4): abre el registro de ánimo y sueño de Inicio (el de `TarjetaCheckin`).
+  { tipo: 'checkin', icono: 'smile', titulo: 'Ánimo y sueño', ayuda: 'Cómo te sientes y cuánto dormiste', destino: 'Abrir registro' },
 ];
 
-function FilaOpcion({ opcion, onPress }) {
+function FilaOpcion({ opcion, onPress, deshabilitado = false }) {
   return (
     <Pulsable
-      haptico="ligero"
+      haptico={deshabilitado ? false : 'ligero'}
       accessibilityRole="button"
       accessibilityLabel={`${opcion.titulo}: ${opcion.ayuda.toLowerCase()}. ${opcion.destino}`}
-      onPress={onPress}
-      style={styles.fila}
+      aria-disabled={deshabilitado}
+      disabled={deshabilitado}
+      onPress={deshabilitado ? undefined : onPress}
+      style={[styles.fila, deshabilitado && styles.filaDeshabilitada]}
     >
       <View style={styles.icono}>
         <Feather name={opcion.icono} size={18} color={TOKENS.colors.textPrimary} />
@@ -44,34 +52,62 @@ function FilaOpcion({ opcion, onPress }) {
   );
 }
 
-export default function HojaRegistro({ visible, onCerrar, onElegir, fechaHoy, aguaMl = 0, metaAgua = null, onAguaSumada }) {
+export default function HojaRegistro({
+  visible,
+  onCerrar,
+  onElegir,
+  fechaHoy,
+  aguaMl = 0,
+  metaAgua = null,
+  onAguaSumada,
+  // Spec 114: «Ánimo y sueño» se ve desactivado hasta que el registro de Inicio termina de cargar.
+  checkinDisponible = true,
+  // Spec 114: al terminar de cerrarse (en la web, cuando RNW ya devolvió el foco).
+  onDismiss,
+}) {
   const insets = useSafeInsets();
   const { height } = useWindowDimensions();
-  const { sumarVaso, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
-  const [sumado, setSumado] = useState(false);
+  const { sumar, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
+  // Texto de la última suma («Sumaste 250 ml»); '' sin suma.
+  const [sumado, setSumado] = useState('');
+  const [otraAbierta, setOtraAbierta] = useState(false);
+  const enTope = aguaMl >= MAX_AGUA_ML;
 
   const textoAgua = metaAgua
     ? `${formatearCantidadAgua(aguaMl)} de ${formatearCantidadAgua(metaAgua)}`
     : formatearCantidadAgua(aguaMl);
 
-  const alSumar = async () => {
-    const ok = await sumarVaso();
-    setSumado(ok);
+  const alSumar = async (ml) => {
+    const r = await sumar(ml);
+    setSumado(r.ok ? r.texto : '');
+    return r.ok;
+  };
+
+  const reiniciar = () => {
+    setSumado('');
+    setOtraAbierta(false);
   };
 
   const cerrar = () => {
-    setSumado(false);
+    reiniciar();
     onCerrar?.();
   };
 
-  const [comida, entreno, peso, estudio] = OPCIONES_REGISTRO;
+  const [comida, entreno, peso, estudio, checkin] = OPCIONES_REGISTRO;
   const elegir = (tipo) => () => {
-    setSumado(false);
+    reiniciar();
     onElegir?.(tipo);
   };
 
   return (
-    <ModalAccesible visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={cerrar}>
+    <ModalAccesible
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      onRequestClose={cerrar}
+      onDismiss={onDismiss}
+    >
       <View style={styles.raiz}>
         <Pressable style={styles.fondo} accessibilityRole="button" accessibilityLabel="Cerrar hoja" onPress={cerrar} />
         <View style={[styles.hoja, { paddingBottom: insets.bottom + TOKENS.spacing.md, maxHeight: Math.round(height * 0.85) }]}>
@@ -100,23 +136,43 @@ export default function HojaRegistro({ visible, onCerrar, onElegir, fechaHoy, ag
                   </Text>
                 </View>
               </View>
-              <Boton
-                variante="secundario"
-                tamano="mediano"
-                icono="plus"
-                texto="250 ml"
-                etiqueta="250 ml: sumar un vaso de agua"
-                deshabilitado={guardando}
-                onPress={alSumar}
-              />
+              <View style={styles.botonesAgua}>
+                <Boton
+                  variante="secundario"
+                  tamano="mediano"
+                  icono="plus"
+                  texto="250 ml"
+                  etiqueta="250 ml: sumar un vaso de agua"
+                  deshabilitado={guardando || enTope}
+                  onPress={() => alSumar(250)}
+                />
+                <Boton
+                  variante="secundario"
+                  tamano="mediano"
+                  icono="plus"
+                  texto="500 ml"
+                  etiqueta="500 ml: sumar medio litro de agua"
+                  deshabilitado={guardando || enTope}
+                  onPress={() => alSumar(500)}
+                />
+                <BotonOtraCantidad
+                  abierta={otraAbierta}
+                  deshabilitado={enTope}
+                  onPress={() => setOtraAbierta((v) => !v)}
+                />
+              </View>
             </View>
+            {otraAbierta && !enTope ? (
+              <CampoOtraCantidadAgua deshabilitado={guardando} onSumar={alSumar} autoFocus />
+            ) : null}
             {sumado ? (
               <Text style={styles.sumado} accessibilityLiveRegion="polite">
-                Sumaste 250 ml
+                {sumado}
               </Text>
             ) : null}
 
             <FilaOpcion opcion={estudio} onPress={elegir('estudio')} />
+            <FilaOpcion opcion={checkin} onPress={elegir('checkin')} deshabilitado={!checkinDisponible} />
           </ScrollView>
         </View>
       </View>
@@ -156,6 +212,10 @@ const styles = StyleSheet.create({
   },
   // Al 130 % la fila del agua pasa a dos líneas: texto arriba y botón abajo.
   filaAgua: { flexWrap: 'wrap', justifyContent: 'space-between' },
+  // Spec 114: los tres botones del agua van en su propia línea, a todo lo ancho, y bajan de línea si no caben
+  // (con ancho definido: en RNW un flexWrap sin él nunca parte la fila, INC-036).
+  botonesAgua: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: TOKENS.spacing.xs },
+  filaDeshabilitada: { opacity: 0.5 },
   filaAguaTexto: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.ms, flexGrow: 1, flexShrink: 1 },
   icono: {
     width: 36,

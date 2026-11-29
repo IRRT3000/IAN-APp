@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import DaySummaryModal from './heatmap/DaySummaryModal';
 import MonthBlock from './heatmap/MonthBlock';
 import { TOKENS } from '../theme/tokens';
@@ -36,7 +36,10 @@ import { estadoMeta } from '../utils/estadoMeta';
 import { textoEntrenoDia } from '../utils/cardio';
 import { textoCifraAnillo } from '../utils/anillosInicio';
 import LeyendaNiveles from './heatmap/LeyendaNiveles';
-import { enfocarRespaldo } from '../utils/focoRespaldo';
+import { enfocarPorIdDiferido, enfocarRespaldo } from '../utils/focoRespaldo';
+import HojaGlosario, { BotonGlosario } from './base/HojaGlosario';
+import FranjaCronometro from './inicio/FranjaCronometro';
+import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -44,8 +47,8 @@ const MESES = [
 ];
 
 const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
-/** Meta de estudio por defecto del anillo (Spec 076): no hay meta configurable todavía. */
-export const META_ESTUDIO_MIN = 60;
+/** Spec 114: `nativeID` del título del registro de ánimo y sueño (destino del foco desde «Registrar»). */
+const ID_TITULO_CHECKIN = 'titulo-checkin-inicio';
 
 /**
  * Inicio (Spec 076, Q4 del dueño): saludo, anillos del día tocables (cada uno lleva a su área),
@@ -59,6 +62,10 @@ export default function MenuBienvenida({
   comidasHoy = null,
   proteinasHoy = 0,
   minutosEstudioHoy = 0,
+  // Spec 114 (RF-1): meta diaria de estudio propia (App la carga; 60 por defecto).
+  metaEstudioMin = META_ESTUDIO_POR_DEFECTO,
+  // Spec 114 (RF-5): la instancia única del cronómetro de estudio (vive en App).
+  crono = null,
   resumenAnual = {},
   contextoHabitos = null,
   perfilUsuario = null,
@@ -112,6 +119,25 @@ export default function MenuBienvenida({
   const mesActualIndex = Number.isInteger(mesHoy) && mesHoy >= 1 && mesHoy <= 12 ? mesHoy - 1 : new Date().getMonth();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
   const [hojaRegistroVisible, setHojaRegistroVisible] = useState(false);
+  const [glosarioVisible, setGlosarioVisible] = useState(false);
+  // Spec 114 (RF-4): «Ánimo y sueño» de la hoja abre el registro cuando la hoja termina de cerrarse.
+  const checkinPendienteRef = useRef(false);
+  const temporizadorCheckinRef = useRef(null);
+  const abrirCheckinPendiente = () => {
+    if (!checkinPendienteRef.current) return;
+    checkinPendienteRef.current = false;
+    if (temporizadorCheckinRef.current) clearTimeout(temporizadorCheckinRef.current);
+    temporizadorCheckinRef.current = null;
+    irACheckin();
+    // En la web RNW devuelve el foco a «Registrar» al cerrar: se lleva al título del registro.
+    enfocarPorIdDiferido(ID_TITULO_CHECKIN, { esperas: [60, 250] });
+  };
+  useEffect(
+    () => () => {
+      if (temporizadorCheckinRef.current) clearTimeout(temporizadorCheckinRef.current);
+    },
+    []
+  );
 
   const nombreLimpio = String(perfilUsuario?.nombre || '').trim();
   const titulo = nombreLimpio ? `Hola, ${nombreLimpio}` : 'Inicio';
@@ -193,10 +219,10 @@ export default function MenuBienvenida({
       etiqueta: 'Estudio',
       icono: 'book-open',
       valor: minutos,
-      meta: META_ESTUDIO_MIN,
+      meta: metaEstudioMin,
       cifra: minutos,
-      metaTexto: textoCifraAnillo('estudio', { valor: minutos, meta: META_ESTUDIO_MIN }).meta,
-      etiquetaAccesible: `Estudio: ${minutos} de ${META_ESTUDIO_MIN} minutos. Abrir Estudio`,
+      metaTexto: textoCifraAnillo('estudio', { valor: minutos, meta: metaEstudioMin }).meta,
+      etiquetaAccesible: `Estudio: ${minutos} de ${metaEstudioMin} minutos. Abrir Estudio`,
       onPress: onIrAEstudio,
     },
     {
@@ -302,6 +328,19 @@ export default function MenuBienvenida({
         }
       />
 
+      {crono?.cargado && crono.estado ? (
+        <View style={styles.bloque}>
+          <FranjaCronometro
+            estado={crono.estado}
+            marcaMs={crono.marcaMs}
+            enTope={crono.enTope}
+            onPausar={crono.pausar}
+            onReanudar={crono.reanudar}
+            onAbrirEstudio={onIrAEstudio}
+          />
+        </View>
+      ) : null}
+
       <EntradaSuave clave="inicio-anillos" indice={0} style={styles.bloque}>
         <AnillosDelDia anillos={anillos} />
       </EntradaSuave>
@@ -335,6 +374,7 @@ export default function MenuBienvenida({
               checkinHoy={checkinHoy}
               onGuardar={checkin.guardar}
               pedirEdicion={pedirEdicionCheckin}
+              idTitulo={ID_TITULO_CHECKIN}
             />
           </EntradaSuave>
         </View>
@@ -385,6 +425,9 @@ export default function MenuBienvenida({
         />
       </View>
       <LeyendaNiveles style={styles.leyendaMes} />
+      {/* Spec 114 (B2): hermano de la leyenda, fuera de su `role="img"`. */}
+      <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
+      <HojaGlosario visible={glosarioVisible} enfoque="mapa" onCerrar={() => setGlosarioVisible(false)} />
 
       {/* Modal de desglose del día al tocar una celda */}
       {fechaSeleccionada ? (
@@ -412,8 +455,18 @@ export default function MenuBienvenida({
         metaAgua={agua.meta}
         onAguaSumada={agua.fijarMl}
         onCerrar={() => setHojaRegistroVisible(false)}
+        checkinDisponible={checkin.cargado}
+        onDismiss={abrirCheckinPendiente}
         onElegir={(tipo) => {
           setHojaRegistroVisible(false);
+          if (tipo === 'checkin') {
+            // Se abre al terminar el cierre (onDismiss); si la plataforma no lo avisa, al poco.
+            checkinPendienteRef.current = true;
+            // En la web el respaldo espera más: RNW devuelve el foco al terminar el fundido.
+            clearTimeout(temporizadorCheckinRef.current);
+            temporizadorCheckinRef.current = setTimeout(abrirCheckinPendiente, Platform.OS === 'web' ? 1200 : 450);
+            return;
+          }
           onRegistrar(tipo);
         }}
       />
@@ -432,4 +485,5 @@ const styles = StyleSheet.create({
   bloqueSuperior: { marginTop: TOKENS.layout.cardGap },
   encabezadoMes: { marginTop: TOKENS.spacing.sm },
   leyendaMes: { marginTop: TOKENS.spacing.ms },
+  botonGlosario: { alignSelf: 'center', marginTop: TOKENS.spacing.xs },
 });

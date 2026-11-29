@@ -3,7 +3,7 @@
  * Exporta todos los datos a un archivo y los restaura desde uno, con confirmación y feedback.
  */
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
@@ -13,6 +13,14 @@ import { vibrarError, vibrarExito, vibrarSeleccionBascula } from '../services/ha
 import { reproducirSonido } from '../services/sonidos';
 import { elegirYLeerRespaldo, exportarRespaldo, restaurarRespaldo } from '../services/respaldo';
 import { textoCreadoRespaldo } from '../utils/textoRespaldo';
+
+/** Spec 114 (RF-7): cómo pasar los datos a otro teléfono, en 4 pasos. */
+export const PASOS_PASAR_RESPALDO = Object.freeze([
+  'Toca «Exportar» y guarda el archivo. Marca «Incluir fotos» si también quieres llevarlas.',
+  'Envíate ese archivo por correo, Drive o WhatsApp.',
+  'En el teléfono nuevo, instala y abre IXN.',
+  'Ve a Configuración, toca «Restaurar» y elige el archivo.',
+]);
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -45,6 +53,7 @@ const avisarError = (titulo, mensaje) => {
 export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoInterno }) {
   const [incluirFotos, setIncluirFotos] = useState(false);
   const [ocupado, setOcupado] = useState(null); // 'exportar' | 'restaurar' | null
+  const [pasosAbiertos, setPasosAbiertos] = useState(false);
   const enCursoRef = useRef(false);
 
   const empezar = (tipo) => {
@@ -205,6 +214,30 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
           <Text style={styles.textoBoton}>Restaurar</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Spec 114 (RF-7): desplegable con los pasos para pasar los datos a otro teléfono. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Cómo pasar tus datos a otro teléfono"
+        aria-expanded={pasosAbiertos}
+        onPress={() => setPasosAbiertos((v) => !v)}
+        style={({ pressed }) => [styles.filaDesplegable, pressed && styles.filaDesplegablePulsada]}
+      >
+        <Text style={styles.textoDesplegable}>Cómo pasar tus datos a otro teléfono</Text>
+        <Feather name={pasosAbiertos ? 'chevron-up' : 'chevron-down'} size={16} color={TOKENS.colors.textSecondary} />
+      </Pressable>
+      {pasosAbiertos ? (
+        <View role="list" style={styles.listaPasos} testID="pasos-pasar-respaldo">
+          {PASOS_PASAR_RESPALDO.map((paso, i) => (
+            <View key={paso} role="listitem" style={styles.paso}>
+              <Text style={styles.numeroPaso} aria-hidden importantForAccessibility="no">{`${i + 1}.`}</Text>
+              <Text style={styles.textoPaso} accessibilityLabel={`Paso ${i + 1}: ${paso}`}>
+                {paso}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -291,4 +324,20 @@ const styles = StyleSheet.create({
   textoBotonPrimario: {
     color: TOKENS.colors.canvas,
   },
+  filaDesplegable: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.sm,
+    minHeight: TOKENS.touchTarget.minSize,
+    borderTopWidth: 1,
+    borderTopColor: TOKENS.colors.borderSubtle,
+    paddingTop: TOKENS.spacing.xs,
+  },
+  filaDesplegablePulsada: { opacity: 0.8 },
+  textoDesplegable: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary, flexShrink: 1 },
+  listaPasos: { gap: TOKENS.spacing.sm },
+  paso: { flexDirection: 'row', gap: TOKENS.spacing.sm },
+  numeroPaso: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textSecondary, minWidth: 18 },
+  textoPaso: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
 });

@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
+import HojaGlosario, { BotonGlosario } from '../base/HojaGlosario';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
@@ -103,6 +104,14 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
   // Con muchas columnas, la fecha solo va en algunas (siempre en la última) para que no se corte.
   const pasoEtiqueta = ultimas.length > 6 ? Math.ceil(ultimas.length / (cruzaAnio ? 3 : 6)) : 1;
   const sesionesLista = [...historial].reverse().slice(0, MAX_SESIONES_LISTA);
+  // Spec 114 (RF-6): su propia hoja «¿Qué significa?», encima de este modal.
+  const [glosarioVisible, setGlosarioVisible] = useState(false);
+  // Si el padre se cierra con el glosario abierto, no debe reaparecer al reabrirlo (ajuste durante el render).
+  const [visibleAnterior, setVisibleAnterior] = useState(visible);
+  if (visible !== visibleAnterior) {
+    setVisibleAnterior(visible);
+    if (!visible) setGlosarioVisible(false);
+  }
 
   return (
     <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
@@ -243,14 +252,17 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                 </Text>
               </>
             )}
+            <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
           </ScrollView>
         </View>
       </View>
+      <HojaGlosario visible={visible && glosarioVisible} enfoque="serie" onCerrar={() => setGlosarioVisible(false)} />
     </ModalAccesible>
   );
 }
 
 const styles = StyleSheet.create({
+  botonGlosario: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.sm },
   backdrop: {
     flex: 1,
     backgroundColor: TOKENS.colors.scrim,

@@ -10,10 +10,13 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import Boton from '../base/Boton';
+import Pulsable from '../base/Pulsable';
 import BarraProgreso from '../base/BarraProgreso';
 import Tarjeta from '../base/Tarjeta';
 import { TOKENS } from '../../theme/tokens';
-import { MAX_AGUA_ML, cargarAgua, sumarAgua } from '../../services/storage';
+import { MAX_AGUA_ML, cargarAgua } from '../../services/storage';
+import { anuncioAguaSumada, sumarAguaConCandado } from '../../utils/useSumarVaso';
+import CampoOtraCantidadAgua from './CampoOtraCantidadAgua';
 import { META_AGUA_POR_DEFECTO } from '../../services/preferenciaMetaAgua';
 import { metaAguaParaMostrar } from '../../utils/useMetaNutricionActiva';
 import { vibrarExito } from '../../services/haptics';
@@ -25,6 +28,8 @@ const T = TOKENS.typography;
 
 export { META_AGUA_POR_DEFECTO };
 export const VASO_ML = 250;
+/** Spec 114 (RF-3): botella de medio litro. */
+export const BOTELLA_ML = 500;
 
 // Spec 077: el formateador vive en utils para que el mapa de calor no cargue esta tarjeta.
 export { formatearCantidadAgua };
@@ -37,6 +42,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   const [ml, setMl] = useState(0);
   const [cargado, setCargado] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const [otraAbierta, setOtraAbierta] = useState(false);
   // Spec 093: sin perfil completo ni meta propia, 2000 ml fijos.
   const meta = metaAguaParaMostrar(metaGuardada, perfil);
 
@@ -79,30 +85,35 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   // Spec 073: sin la meta cargada no se suma (ni se anuncia o celebra con una meta equivocada).
   const listo = cargado && metaCargada;
 
+  /** Devuelve `true` si guardó. Spec 114: usa el candado compartido con Inicio (`sumarAguaConCandado`). */
   const cambiar = async (delta) => {
-    if (guardandoRef.current || !listo) return;
+    if (guardandoRef.current || !listo) return false;
     const fechaAlGuardar = fecha;
-    const previo = ml;
     guardandoRef.current = true;
     setGuardando(true);
     try {
-      const mapa = await sumarAgua(fechaAlGuardar, delta);
+      const r = await sumarAguaConCandado(fechaAlGuardar, delta);
+      if (!r) return false;
       // Si el día cambió mientras se guardaba, la respuesta no se aplica a la tarjeta.
-      if (!montadoRef.current || fechaRef.current !== fechaAlGuardar) return;
+      if (!montadoRef.current || fechaRef.current !== fechaAlGuardar) return true;
       // El guardado invalida cualquier carga en vuelo, que podría traer un valor anterior.
       peticionRef.current += 1;
-      const nuevo = mapa[fechaAlGuardar] ?? 0;
+      const { previo, nuevo } = r;
       setMl(nuevo);
       setCargado(true);
-      anunciar(`Agua: ${textoAgua(nuevo, meta)}`);
+      // Spec 114: al sumar se dice la cantidad real (el tope de 10 L puede recortarla).
+      const resumen = `Agua: ${textoAgua(nuevo, meta)}`;
+      anunciar(delta > 0 ? `${anuncioAguaSumada(Math.max(0, nuevo - previo), delta, nuevo)}. ${resumen}` : resumen);
       const cruzaMeta = delta > 0 && previo < meta && nuevo >= meta;
       if (cruzaMeta && !celebradasRef.current.has(fechaAlGuardar)) {
         celebradasRef.current.add(fechaAlGuardar);
         vibrarExito();
       }
+      return true;
     } catch {
-      if (!montadoRef.current) return;
+      if (!montadoRef.current) return false;
       mostrarAlerta('No se pudo guardar el agua', 'Inténtalo de nuevo en un momento.');
+      return false;
     } finally {
       guardandoRef.current = false;
       if (montadoRef.current) setGuardando(false);
@@ -155,14 +166,58 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
           }}
           deshabilitado={bloqueado || ml >= MAX_AGUA_ML}
         />
+        <Boton
+          variante="secundario"
+          texto={`+ ${BOTELLA_ML} ml`}
+          etiqueta={`+ ${BOTELLA_ML} ml: añadir medio litro de agua`}
+          onPress={() => {
+            cambiar(BOTELLA_ML);
+          }}
+          deshabilitado={bloqueado || ml >= MAX_AGUA_ML}
+        />
+        <BotonOtraCantidad
+          abierta={otraAbierta}
+          deshabilitado={!listo || ml >= MAX_AGUA_ML}
+          onPress={() => setOtraAbierta((v) => !v)}
+        />
       </View>
+      {otraAbierta && ml < MAX_AGUA_ML ? (
+        <CampoOtraCantidadAgua deshabilitado={bloqueado} onSumar={cambiar} autoFocus />
+      ) : null}
     </>
   );
 
   return incrustada ? <View style={styles.seccion}>{contenido}</View> : <Tarjeta>{contenido}</Tarjeta>;
 }
 
+/** Spec 114: «Otra cantidad» abre y cierra el campo en línea (con `aria-expanded`). */
+export function BotonOtraCantidad({ abierta, deshabilitado, onPress }) {
+  return (
+    <Pulsable
+      accessibilityRole="button"
+      accessibilityLabel="Otra cantidad de agua"
+      aria-expanded={abierta}
+      aria-disabled={deshabilitado}
+      disabled={deshabilitado}
+      onPress={deshabilitado ? undefined : onPress}
+      style={({ pressed }) => [styles.otra, pressed && !deshabilitado && styles.otraPulsada]}
+    >
+      <Text style={[styles.textoOtra, deshabilitado && styles.textoOtraDeshabilitado]}>Otra cantidad</Text>
+    </Pulsable>
+  );
+}
+
 const styles = StyleSheet.create({
+  otra: {
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingHorizontal: TOKENS.spacing.md,
+    borderRadius: TOKENS.radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  otraPulsada: { backgroundColor: C.surfaceElevated },
+  textoOtra: { ...T.callout, fontWeight: '600', color: C.textPrimary },
+  textoOtraDeshabilitado: { color: C.textMuted },
   // Dentro de la meta diaria: separada de los macros por un borde fino.
   seccion: {
     marginTop: TOKENS.spacing.md,

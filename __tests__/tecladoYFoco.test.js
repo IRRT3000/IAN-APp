@@ -16,7 +16,7 @@ import MenuBienvenida from '../src/components/MenuBienvenida';
 import EntrenamientosView from '../src/components/EntrenamientosView';
 import NutricionView from '../src/components/NutricionView';
 import CambioFisicoView from '../src/components/CambioFisicoView';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import { ALTO_BARRA_REGISTRAR } from '../src/components/inicio/BotonRegistrar';
 import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../src/utils/barraPestanas';
 import { resumenSemanaEntrenos } from '../src/utils/motivacionEntrenos';
@@ -118,7 +118,7 @@ describe('CA-c2: el foco por Tab no queda bajo las barras fijas (web)', () => {
       testID: 'lista-estudio',
       alto: barra + ALTO_BARRA_ACCION_FIJA,
       elemento: () => (
-        <EstudioView
+        <EstudioConCrono
           sesionesExternas={[]}
           materiasExternas={[{ id: 'm1', nombre: 'Historia', categoria: 'Escuela' }]}
           datosCargados

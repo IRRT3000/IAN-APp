@@ -8,7 +8,7 @@ import { StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import TarjetaCheckin from '../src/components/inicio/TarjetaCheckin';
-import EstudioView from '../src/components/EstudioView';
+import EstudioConCrono from '../test-utils/EstudioConCrono';
 import FilaMetricas from '../src/components/base/FilaMetricas';
 import { disposicionAnimo } from '../src/utils/escalaTexto';
 import { fijarTamanoTexto } from '../src/utils/estadoPantalla';
@@ -82,7 +82,7 @@ describe('CA-g1: ánimo en fila o en columna', () => {
 describe('CA-g2: barra de Estudio', () => {
   const montar = async () => {
     await render(
-      <EstudioView
+      <EstudioConCrono
         sesionesExternas={[]}
         materiasExternas={[{ id: 'm1', nombre: 'Historia', categoria: 'Escuela' }]}
         datosCargados

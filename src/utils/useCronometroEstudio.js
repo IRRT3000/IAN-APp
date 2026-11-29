@@ -3,7 +3,9 @@
  * El estado vive en AsyncStorage y en un ref síncrono que leen el tick y las acciones,
  * así un tick de tope retrasado nunca pisa un Pausar o un Terminar.
  * El hook solo cambia de estado con una acción o al llegar al tope: el tiempo que se ve lo
- * calcula `BarraCronometroEstudio` con su propio intervalo, para no re-renderizar toda la vista cada segundo.
+ * calcula `useAhoraCronometro` en cada consumidor visible, para no re-renderizar toda la vista cada segundo.
+ * Spec 114 (B1): hay UNA sola instancia, en `App.js`, que reciben por props Estudio (barra) e Inicio (franja);
+ * así el tope de 12 h se revisa y avisa aunque se esté en otra pestaña.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
@@ -33,7 +35,8 @@ import { mostrarAlerta } from './alertUtils';
 const TICK_MS = 1000;
 
 // Si borrar la clave tras guardar la sesión falló, el cronómetro ya está registrado: se oculta y se
-// reintenta borrar en el siguiente montaje. Además se intenta guardar la marca `registradoEn` en la clave,
+// reintenta borrar en el siguiente montaje o en el siguiente `limpiar`/`recargar` (con el hook en App ya no
+// se vuelve a montar al entrar en Estudio). Además se intenta guardar la marca `registradoEn` en la clave,
 // que sobrevive a cerrar la app (la carga borra un estado con esa marca sin mostrarlo).
 let registradoSinBorrar = false;
 
@@ -200,6 +203,7 @@ export function useCronometroEstudio() {
     fijar(null);
     try {
       await borrarCronometro();
+      registradoSinBorrar = false;
     } catch (err) {
       registradoSinBorrar = true;
       let marcaGuardada = false;
@@ -214,6 +218,28 @@ export function useCronometroEstudio() {
       throw Object.assign(new Error(err?.message || 'No se pudo borrar el cronómetro.'), { marcaGuardada });
     }
   }, [fijar]);
+
+  /** Relee la clave (p. ej. tras «Borrar todos los datos»): lo que haya en memoria se descarta. */
+  const recargar = useCallback(async () => {
+    estadoRef.current = null;
+    if (montadoRef.current) setEstado(null);
+    let leido = null;
+    try {
+      if (registradoSinBorrar) {
+        await borrarCronometro();
+        registradoSinBorrar = false;
+      } else {
+        leido = await cargarCronometro({ hoy: obtenerFechaLocal(), ahora: Date.now() });
+      }
+    } catch {
+      leido = null;
+    }
+    if (!montadoRef.current || estadoRef.current !== null) return;
+    estadoRef.current = leido;
+    setEstado(leido);
+    setMarcaMs(Date.now());
+    revisar();
+  }, [revisar]);
 
   /** Milisegundos medidos en este instante (para textos puntuales como la confirmación de descartar). */
   const transcurridoAhora = useCallback(() => transcurridoMs(estadoRef.current, Date.now()), []);
@@ -231,5 +257,6 @@ export function useCronometroEstudio() {
     descartar,
     terminar,
     limpiar,
+    recargar,
   };
 }
