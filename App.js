@@ -27,6 +27,7 @@ import {
   cargarEntrenamientos,
   cargarAgua,
   cargarPerfilUsuario,
+  marcarOnboardingSaltado,
   obtenerDiasConActividad,
   obtenerFechaLocal,
   obtenerResumenAnualHabitos,
@@ -43,6 +44,7 @@ import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
 import { cargarCheckins } from './src/services/checkin';
 import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS } from './src/theme/tokens';
+import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 
 function AppPrincipal() {
@@ -129,6 +131,37 @@ function AppPrincipal() {
     setModoEdicionPerfil(false);
     setModoMetas(false);
   }, []);
+
+  // Spec 093 (RF-4): «Completar perfil» abre siempre el alta completa (ni edición ni metas).
+  const abrirAltaCompleta = useCallback(() => {
+    if (timerTransicionModalRef.current) {
+      clearTimeout(timerTransicionModalRef.current);
+    }
+    const abrir = () => {
+      setModoEdicionPerfil(false);
+      setModoMetas(false);
+      setOnboardingVisible(true);
+    };
+    if (panelConfiguracionVisible) {
+      setPanelConfiguracionVisible(false);
+      timerTransicionModalRef.current = setTimeout(abrir, 220);
+    } else {
+      abrir();
+    }
+  }, [panelConfiguracionVisible]);
+
+  // Spec 093 (RF-3): «Saltar por ahora» guarda la marca para no volver a abrir la bienvenida.
+  // Si el guardado falla, se cierra igual y no se persiste nada.
+  const saltarOnboarding = useCallback(async () => {
+    try {
+      const perfil = await marcarOnboardingSaltado();
+      if (perfil) setPerfilUsuario(perfil);
+    } catch (error) {
+      console.error('No se pudo guardar «Saltar por ahora»:', error);
+    } finally {
+      cerrarOnboarding();
+    }
+  }, [cerrarOnboarding]);
 
   useEffect(() => {
     return () => {
@@ -224,7 +257,8 @@ function AppPrincipal() {
       setMateriasEstudio(materiasCargadas);
 
       // Defensa 7: Activar onboarding únicamente tras resolver la carga asíncrona si no se ha completado
-      if (!perfilCargado?.onboardingCompletado) {
+      // Spec 093: tampoco si el usuario eligió «Saltar por ahora».
+      if (debeAbrirBienvenida(perfilCargado)) {
         setModoEdicionPerfil(false);
         setOnboardingVisible(true);
       }
@@ -453,6 +487,7 @@ function AppPrincipal() {
           onCambioFisicoActualizado={manejarCambioFisico}
           onPerfilActualizado={setPerfilUsuario}
           onAbrirEdicionPerfil={abrirEdicionPerfil}
+          onCompletarPerfil={abrirAltaCompleta}
           abrirAlEntrar={registroPendiente === 'peso'}
         />
       );
@@ -468,6 +503,7 @@ function AppPrincipal() {
           onAbrirEdicionPerfil={abrirEdicionPerfil}
           versionMetas={versionMetas}
           onRecalcularMetas={abrirRecalculoMetas}
+          onCompletarPerfil={abrirAltaCompleta}
           abrirAlEntrar={registroPendiente === 'comida'}
         />
       );
@@ -510,6 +546,7 @@ function AppPrincipal() {
         onIrAHeatmap={() => navegar('heatmap')}
         onAbrirConfiguracion={abrirConfiguracion}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
+        onCompletarPerfil={abrirAltaCompleta}
       />
     );
   };
@@ -561,6 +598,7 @@ function AppPrincipal() {
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onDatosRestaurados={sincronizarDatos}
         onRecalcularMetas={abrirRecalculoMetas}
+        onCompletarPerfil={abrirAltaCompleta}
         horaRecordatorioAutomatica={horaRecordatorioAutomatica}
         onCambioRecordatorios={avisarCambioRecordatorios}
       />
@@ -577,6 +615,7 @@ function AppPrincipal() {
           cerrarOnboarding();
         }}
         onCerrar={cerrarOnboarding}
+        onSaltar={saltarOnboarding}
       />
     </View>
   );

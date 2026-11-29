@@ -197,9 +197,12 @@ export default function ModalMetaNutricion({
               showsVerticalScrollIndicator={false}
             >
               <Text style={styles.textoAyuda}>
-                {`Automática según tu perfil: ${metaAutomatica?.calorias ?? 0} kcal · P ${
-                  metaAutomatica?.proteinas ?? 0
-                } g · C ${metaAutomatica?.carbohidratos ?? 0} g · G ${metaAutomatica?.grasas ?? 0} g. `}
+                {/* Spec 093: sin perfil completo no hay meta automática que enseñar. */}
+                {metaAutomatica
+                  ? `Automática según tu perfil: ${metaAutomatica.calorias ?? 0} kcal · P ${
+                      metaAutomatica.proteinas ?? 0
+                    } g · C ${metaAutomatica.carbohidratos ?? 0} g · G ${metaAutomatica.grasas ?? 0} g. `
+                  : 'Completa tu perfil para la meta automática. '}
                 Estimación orientativa, no es consejo médico.
               </Text>
 

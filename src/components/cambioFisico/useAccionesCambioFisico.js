@@ -21,7 +21,27 @@ import { anunciar } from '../../utils/accesibilidad';
 import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { reproducirSonido } from '../../services/sonidos';
 
-export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, periodo12, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoBorradoId, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, timerAvisoRef, ultimoPesoConocido }) {
+/**
+ * Spec 093 (RF-4): edad y antigüedad que se copian al registro. Sin perfil real quedan en null
+ * para no guardar los valores por defecto (16 años, desde 2025-11-01).
+ */
+const datosPerfilParaRegistro = (perfilReal, perfilActivo) => {
+  if (!perfilReal) {
+    return { edadActual: null, antiguedadActual: null };
+  }
+  return {
+    edadActual: calcularEdadExacta(
+      new Date(),
+      perfilActivo?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
+    ),
+    antiguedadActual: calcularTiempoEntrenando(
+      new Date(),
+      perfilActivo?.fechaInicioEntreno || PERFIL_USUARIO_BASE.fechaInicioEntreno
+    ),
+  };
+};
+
+export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoBorradoId, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, timerAvisoRef, ultimoPesoConocido }) {
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
     vibrarSeleccionBascula();
@@ -148,7 +168,9 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
   const abrirMenuInteractivoPreAnalisis = () => {
     if (fotosSeleccionadas.length === 0 || analizando) return;
     const estadoHora = obtenerEstadoHoraInicial(new Date());
-    setPesoSeleccionadoKg(ultimoPesoConocido);
+    // La báscula necesita un número de partida; sin peso real empieza en el valor base.
+    setPesoSeleccionadoKg(ultimoPesoConocido ?? PERFIL_USUARIO_BASE.pesoKgBase);
+    setPesoAjustado(ultimoPesoConocido !== null);
     setHora12(estadoHora.hora);
     setMinutos12(estadoHora.minutos);
     setPeriodo12(estadoHora.periodo);
@@ -160,6 +182,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
 
   const ajustarPesoBascula = (delta) => {
     vibrarSeleccionBascula();
+    setPesoAjustado(true);
     setPesoSeleccionadoKg((prev) => {
       const nuevo = Math.round((prev + delta) * 10) / 10;
       return Math.min(250, Math.max(30, nuevo));
@@ -186,14 +209,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     let listaGuardada;
     try {
       const estadoHora = obtenerEstadoHoraInicial();
-      const edadActual = calcularEdadExacta(
-        new Date(),
-        perfilActivo?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
-      );
-      const antiguedadActual = calcularTiempoEntrenando(
-        new Date(),
-        perfilActivo?.fechaInicioEntreno || PERFIL_USUARIO_BASE.fechaInicioEntreno
-      );
+      const { edadActual, antiguedadActual } = datosPerfilParaRegistro(perfilReal, perfilActivo);
       listaGuardada = await guardarCambioFisico({
         soloPeso: true,
         fecha: obtenerFechaLocal(),
@@ -201,10 +217,10 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
         momentoDia: momentoElegido,
         pesoKg,
         alturaCm: alturaCmPerfil,
-        edadExacta: edadActual.anios,
-        fechaNacimiento: edadActual.fechaNacimientoISO,
-        fechaInicioEntreno: antiguedadActual.fechaInicioISO,
-        tiempoEntrenandoTexto: antiguedadActual.texto,
+        edadExacta: edadActual?.anios ?? null,
+        fechaNacimiento: edadActual?.fechaNacimientoISO ?? null,
+        fechaInicioEntreno: antiguedadActual?.fechaInicioISO ?? null,
+        tiempoEntrenandoTexto: antiguedadActual?.texto ?? null,
         objetivo: perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo,
         urisFotos: [],
         cantidadFotos: 0,
@@ -239,7 +255,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
   };
 
   const confirmarYAnalizarCambioFisico = async () => {
-    if (analizando || fotosSeleccionadas.length === 0) return;
+    if (analizando || fotosSeleccionadas.length === 0 || !pesoAjustado) return;
 
     const horaFormateada = formatearHora12h(hora12, minutos12, periodo12);
     const imagenesBase64 = fotosSeleccionadas
@@ -256,25 +272,20 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     setMensajeError('');
 
     try {
-      const edadActual = calcularEdadExacta(
-        new Date(),
-        perfilActivo?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
-      );
-      const antiguedadActual = calcularTiempoEntrenando(
-        new Date(),
-        perfilActivo?.fechaInicioEntreno || PERFIL_USUARIO_BASE.fechaInicioEntreno
-      );
+      const { edadActual, antiguedadActual } = datosPerfilParaRegistro(perfilReal, perfilActivo);
 
+      // Spec 093: sin perfil real el prompt no lleva sexo, edad, antigüedad, estatura ni peso base.
       const contextoUsuario = {
-        edadTexto: edadActual.texto,
-        fechaNacimiento: edadActual.fechaNacimiento,
-        tiempoEntrenandoTexto: antiguedadActual.texto,
-        fechaInicioEntreno: antiguedadActual.fechaInicio,
-        alturaCm: alturaCmPerfil,
-        alturaMetros: alturaMetrosPerfil,
+        sinPerfil: !perfilReal,
+        edadTexto: edadActual?.texto,
+        fechaNacimiento: edadActual?.fechaNacimiento,
+        tiempoEntrenandoTexto: antiguedadActual?.texto,
+        fechaInicioEntreno: antiguedadActual?.fechaInicio,
+        alturaCm: alturaCmPerfil ?? undefined,
+        alturaMetros: alturaMetrosPerfil ?? undefined,
         pesoKg: pesoSeleccionadoKg,
-        pesoKgBase: pesoBasePerfil,
-        sexo: sexoPerfil,
+        pesoKgBase: pesoBasePerfil ?? undefined,
+        sexo: sexoPerfil ?? undefined,
         objetivo: perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo,
         hora12h: horaFormateada,
         momentoDia,
@@ -320,10 +331,10 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
         momentoDia,
         pesoKg: pesoSeleccionadoKg,
         alturaCm: alturaCmPerfil,
-        edadExacta: edadActual.anios,
-        fechaNacimiento: edadActual.fechaNacimientoISO,
-        fechaInicioEntreno: antiguedadActual.fechaInicioISO,
-        tiempoEntrenandoTexto: antiguedadActual.texto,
+        edadExacta: edadActual?.anios ?? null,
+        fechaNacimiento: edadActual?.fechaNacimientoISO ?? null,
+        fechaInicioEntreno: antiguedadActual?.fechaInicioISO ?? null,
+        tiempoEntrenandoTexto: antiguedadActual?.texto ?? null,
         objetivo: perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo,
         urisFotos,
         cantidadFotos: imagenesBase64.length,

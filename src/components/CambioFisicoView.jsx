@@ -20,13 +20,15 @@ export default function CambioFisicoView({
   onCambioFisicoActualizado,
   onPerfilActualizado,
   onAbrirEdicionPerfil,
+  // Spec 093: «Completar perfil» abre el alta completa cuando el usuario la saltó.
+  onCompletarPerfil,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
   cargado = true,
   // Spec 078: el «+» de Inicio llega con «Anotar peso» ya abierto (solo cuenta al montar).
   abrirAlEntrar = false,
 }) {
-  const { fechaHoy, fechaSeleccionada, setFechaSeleccionada, setRegistrosInternos, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, avisoBorradoId, setAvisoBorradoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, timerAvisoRef, esHoy, listaRegistros, perfilActivo, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, ultimoPesoConocido } = useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario });
-  const { guardarPesoRapido, cambiarObjetivo, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, solicitarConfirmacionBorrado } = useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, periodo12, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoBorradoId, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, timerAvisoRef, ultimoPesoConocido });
+  const { fechaHoy, fechaSeleccionada, setFechaSeleccionada, setRegistrosInternos, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, avisoBorradoId, setAvisoBorradoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, timerAvisoRef, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, ultimoPesoConocido } = useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario });
+  const { guardarPesoRapido, cambiarObjetivo, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, solicitarConfirmacionBorrado } = useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoAjustado, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoBorradoId, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, timerAvisoRef, ultimoPesoConocido });
 
   // Spec 047: anotar el peso sin fotos.
   const [modalPesoVisible, setModalPesoVisible] = useState(() => Boolean(abrirAlEntrar));
@@ -42,17 +44,20 @@ export default function CambioFisicoView({
   const renderCabeceraLista = crearRenderCabeceraLista(ctxRender);
   const renderModalBascula = crearRenderModalBascula(ctxRender);
 
+  // Spec 093: sin perfil real no hay peso base con el que comparar.
   const diferenciaContraBase =
-    Math.round((pesoSeleccionadoKg - pesoBasePerfil) * 10) / 10;
+    pesoBasePerfil === null ? null : Math.round((pesoSeleccionadoKg - pesoBasePerfil) * 10) / 10;
 
   const textoDiferenciaBase =
-    diferenciaContraBase === 0
+    diferenciaContraBase === null
+      ? ''
+      : diferenciaContraBase === 0
       ? `En tu peso base (${pesoBasePerfil.toFixed(1)} kg)`
       : `${diferenciaContraBase > 0 ? '+' : ''}${diferenciaContraBase.toFixed(
           1
         )} kg vs base (${pesoBasePerfil.toFixed(1)} kg)`;
 
-  Object.assign(ctxRender, { abrirModalPeso, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alternarPeriodo12, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoBorradoId, avisoLimiteFotos, cambiarObjetivo, comparandoId, confirmarYAnalizarCambioFisico, diasConFoto, edadInfo, esHoy, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, mostrarAvisoToqueCorto, onAbrirEdicionPerfil, perfilActivo, periodo12, pesoSeleccionadoKg, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, setModalVisible, setMomentoDia, sexoPerfil, solicitarConfirmacionBorrado, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido });
+  Object.assign(ctxRender, { abrirModalPeso, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alternarPeriodo12, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoBorradoId, avisoLimiteFotos, cambiarObjetivo, comparandoId, confirmarYAnalizarCambioFisico, diasConFoto, edadInfo, esHoy, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, mostrarAvisoToqueCorto, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, periodo12, pesoAjustado, pesoSeleccionadoKg, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, setModalVisible, setMomentoDia, sexoPerfil, solicitarConfirmacionBorrado, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido });
 
   return (
     <View style={styles.contenedor}>
@@ -61,9 +66,12 @@ export default function CambioFisicoView({
         titulo="Físico"
         subtitulo={fechaEncabezado(fechaSeleccionada)}
         accion={
-          typeof onAbrirEdicionPerfil === 'function'
-            ? { icono: 'user', etiqueta: 'Editar perfil', onPress: onAbrirEdicionPerfil }
-            : undefined
+          // Spec 093: sin perfil real, el icono abre el alta completa en lugar de la edición.
+          !perfilReal && typeof onCompletarPerfil === 'function'
+            ? { icono: 'user', etiqueta: 'Completar perfil', onPress: onCompletarPerfil }
+            : typeof onAbrirEdicionPerfil === 'function'
+              ? { icono: 'user', etiqueta: 'Editar perfil', onPress: onAbrirEdicionPerfil }
+              : undefined
         }
       />
 

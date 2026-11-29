@@ -15,7 +15,7 @@ import Tarjeta from '../base/Tarjeta';
 import { TOKENS } from '../../theme/tokens';
 import { MAX_AGUA_ML, cargarAgua, sumarAgua } from '../../services/storage';
 import { META_AGUA_POR_DEFECTO } from '../../services/preferenciaMetaAgua';
-import { resolverMetaAgua } from '../../utils/metaNutricional';
+import { metaAguaParaMostrar } from '../../utils/useMetaNutricionActiva';
 import { vibrarExito } from '../../services/haptics';
 import { anunciar } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -37,7 +37,8 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   const [ml, setMl] = useState(0);
   const [cargado, setCargado] = useState(false);
   const [guardando, setGuardando] = useState(false);
-  const meta = resolverMetaAgua(metaGuardada, perfil);
+  // Spec 093: sin perfil completo ni meta propia, 2000 ml fijos.
+  const meta = metaAguaParaMostrar(metaGuardada, perfil);
 
   // Al cambiar de día se reinicia la cifra durante el render y el efecto vuelve a cargar.
   // `guardando` no se reinicia: un guardado en vuelo sigue bloqueando los botones.

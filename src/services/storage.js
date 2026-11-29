@@ -64,6 +64,8 @@ export const PERFIL_USUARIO_BASE = {
   preferenciaProteina: null,
   porcentajeGrasa: null,
   onboardingCompletado: false,
+  // Spec 093: «Saltar por ahora» lo pone en true para no volver a abrir la bienvenida en cada arranque.
+  onboardingSaltado: false,
   actualizadoEn: null,
 };
 
@@ -392,6 +394,7 @@ export const cargarPerfilUsuario = async () => {
       objetivo: objetivoGuardado,
       ...sanearCamposMeta(parsed),
       onboardingCompletado: Boolean(parsed.onboardingCompletado),
+      onboardingSaltado: parsed.onboardingSaltado === true,
       actualizadoEn: Number(parsed.actualizadoEn) || null,
     };
   } catch (error) {
@@ -511,6 +514,8 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
         )
       ),
       onboardingCompletado: true,
+      // Spec 093: completar el alta deja de contar como «saltado».
+      onboardingSaltado: false,
       actualizadoEn: Date.now(),
     };
 
@@ -521,6 +526,32 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
     console.error('Error al guardar el perfil completo del usuario:', error);
     return { ...PERFIL_USUARIO_BASE };
   }
+};
+
+/**
+ * Spec 093 (RF-3): «Saltar por ahora». Guarda solo las marcas sobre lo que ya hubiera guardado
+ * (nunca los valores por defecto del perfil) para que la bienvenida no vuelva en cada arranque.
+ * Un perfil ya completado no se toca. Lanza el error si no se pudo escribir.
+ * @returns {Promise<Object>} El perfil tal como lo devuelve cargarPerfilUsuario
+ */
+export const marcarOnboardingSaltado = async () => {
+  let guardado = {};
+  try {
+    const parsed = JSON.parse((await AsyncStorage.getItem(STORAGE_KEY_PERFIL)) || 'null');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) guardado = parsed;
+  } catch (_error) {
+    guardado = {};
+  }
+  if (guardado.onboardingCompletado === true) return cargarPerfilUsuario();
+  const nuevo = {
+    ...guardado,
+    onboardingSaltado: true,
+    onboardingCompletado: false,
+    actualizadoEn: Date.now(),
+  };
+  await AsyncStorage.setItem(STORAGE_KEY_PERFIL, JSON.stringify(nuevo));
+  avisarCambioHabitos();
+  return cargarPerfilUsuario();
 };
 
 /**
@@ -1249,14 +1280,23 @@ const clonarCambioFisico = (registro) => ({
   pesoKg:
     Math.round((Number(registro?.pesoKg) || PERFIL_USUARIO_BASE.pesoKgBase) * 10) /
     10,
-  alturaCm: Number(registro?.alturaCm) || PERFIL_USUARIO_BASE.alturaCm,
+  // Spec 093: null explícito = registro hecho sin perfil completo; no se rellena con el perfil por defecto.
+  alturaCm:
+    registro?.alturaCm === null
+      ? null
+      : Number(registro?.alturaCm) || PERFIL_USUARIO_BASE.alturaCm,
   edadExacta:
-    Number(registro?.edadExacta) ||
-    calcularEdadExacta(new Date(), registro?.fechaNacimiento).anios,
-  tiempoEntrenandoTexto: String(
-    registro?.tiempoEntrenandoTexto ??
-      calcularTiempoEntrenando(new Date(), registro?.fechaInicioEntreno).texto
-  ),
+    registro?.edadExacta === null
+      ? null
+      : Number(registro?.edadExacta) ||
+        calcularEdadExacta(new Date(), registro?.fechaNacimiento).anios,
+  tiempoEntrenandoTexto:
+    registro?.tiempoEntrenandoTexto === null
+      ? null
+      : String(
+          registro?.tiempoEntrenandoTexto ??
+            calcularTiempoEntrenando(new Date(), registro?.fechaInicioEntreno).texto
+        ),
   objetivo: String(registro?.objetivo ?? PERFIL_USUARIO_BASE.objetivo),
   urisFotos: Array.isArray(registro?.urisFotos)
     ? [...registro.urisFotos].slice(0, 10).map((u) => String(u || ''))

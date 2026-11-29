@@ -6,7 +6,8 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { cargarMetaNutricion } from '../services/storage';
-import { resolverMetaActiva } from './metaNutricional';
+import { calcularMetaAgua, resolverMetaActiva } from './metaNutricional';
+import { METAS_AGUA_ML, META_AGUA_POR_DEFECTO } from './metaAgua';
 
 /**
  * Spec 049: un perfil cuenta como real solo si el usuario terminó el onboarding; `cargarPerfilUsuario`
@@ -16,6 +17,21 @@ export const perfilCompleto = (perfil) =>
   perfil?.onboardingCompletado === true &&
   Number(perfil?.alturaCm) > 0 &&
   Number(perfil?.pesoKgActual ?? perfil?.pesoKgBase) > 0;
+
+/** Spec 093 (RF-3): la bienvenida se abre al arrancar solo si el alta no se completó ni se saltó. */
+export const debeAbrirBienvenida = (perfil) =>
+  perfil?.onboardingCompletado !== true && perfil?.onboardingSaltado !== true;
+
+/**
+ * Spec 093 (RF-4): meta automática de agua que se muestra. Sin perfil completo, 2000 ml fijos
+ * (no la calculada con el perfil por defecto). El onboarding usa `calcularMetaAgua` con su borrador.
+ */
+export const metaAguaAutomaticaParaMostrar = (perfil) =>
+  perfilCompleto(perfil) ? calcularMetaAgua(perfil) : META_AGUA_POR_DEFECTO;
+
+/** Spec 093: la meta de agua propia si es válida; si no, la automática para mostrar. */
+export const metaAguaParaMostrar = (guardada, perfil) =>
+  METAS_AGUA_ML.includes(guardada) ? guardada : metaAguaAutomaticaParaMostrar(perfil);
 
 export function resolverMetaParaMostrar(perfil, guardada) {
   if (guardada?.modo !== 'manual' && !perfilCompleto(perfil)) return null;

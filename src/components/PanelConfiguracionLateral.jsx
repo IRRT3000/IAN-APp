@@ -66,6 +66,7 @@ import {
 import SeccionRespaldo from './SeccionRespaldo';
 import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
 import EncabezadoSeccion from './base/EncabezadoSeccion';
+import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 
 // Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
 const ES_WEB = Platform.OS === 'web';
@@ -79,6 +80,8 @@ export default function PanelConfiguracionLateral({
   onAbrirEdicionPerfil,
   onDatosRestaurados,
   onRecalcularMetas,
+  // Spec 093: sin alta completa, «Completar perfil» abre el alta completa.
+  onCompletarPerfil,
   horaRecordatorioAutomatica,
   onCambioRecordatorios,
 }) {
@@ -382,6 +385,9 @@ export default function PanelConfiguracionLateral({
     : '';
 
   const perfilActivo = perfilUsuario || PERFIL_USUARIO_BASE;
+  // Spec 093 (RF-4): sin alta completa no se muestran los datos del perfil por defecto.
+  const perfilReal = perfilCompleto(perfilActivo);
+  const completarPerfilDisponible = !perfilReal && typeof onCompletarPerfil === 'function';
   const nombrePasaporte = String(perfilActivo?.nombre || '').trim() || 'Atleta';
   const sexoPasaporte = perfilActivo?.sexo || PERFIL_USUARIO_BASE.sexo;
   const alturaPasaporte =
@@ -492,7 +498,7 @@ export default function PanelConfiguracionLateral({
                           style={styles.nombrePasaporteDrawer}
                           numberOfLines={2} // Spec 054: a 130 % el nombre no se corta en una línea
                         >
-                          {nombrePasaporte} · {sexoPasaporte}
+                          {perfilReal ? `${nombrePasaporte} · ${sexoPasaporte}` : nombrePasaporte}
                         </Text>
                       </View>
                       <View style={styles.badgeObjetivoPasaporte}>
@@ -503,27 +509,42 @@ export default function PanelConfiguracionLateral({
                     </View>
 
                     <View style={styles.gridMetricasPasaporte}>
-                      <View style={styles.celdaMetricaPasaporte}>
+                      <View
+                        style={styles.celdaMetricaPasaporte}
+                        // Spec 093: el «—» se lee como «sin dato».
+                        accessible={!perfilReal}
+                        accessibilityLabel={perfilReal ? undefined : 'Estatura: sin dato'}
+                      >
                         <Text style={styles.valorMetricaPasaporte}>
-                          {alturaPasaporte} cm
+                          {perfilReal ? `${alturaPasaporte} cm` : '—'}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
                           ESTATURA
                         </Text>
                       </View>
                       <View style={styles.divisorVerticalPasaporte} />
-                      <View style={styles.celdaMetricaPasaporte}>
+                      <View
+                        style={styles.celdaMetricaPasaporte}
+                        // Spec 093: el «—» se lee como «sin dato».
+                        accessible={!perfilReal}
+                        accessibilityLabel={perfilReal ? undefined : 'Peso: sin dato'}
+                      >
                         <Text style={styles.valorMetricaPasaporte}>
-                          {pesoActualPasaporte} kg
+                          {perfilReal ? `${pesoActualPasaporte} kg` : '—'}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
                           PESO
                         </Text>
                       </View>
                       <View style={styles.divisorVerticalPasaporte} />
-                      <View style={styles.celdaMetricaPasaporte}>
+                      <View
+                        style={styles.celdaMetricaPasaporte}
+                        // Spec 093: el «—» se lee como «sin dato».
+                        accessible={!perfilReal}
+                        accessibilityLabel={perfilReal ? undefined : 'Edad: sin dato'}
+                      >
                         <Text style={styles.valorMetricaPasaporte}>
-                          {edadPasaporte.texto}
+                          {perfilReal ? edadPasaporte.texto : '—'}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
                           EDAD
@@ -531,11 +552,37 @@ export default function PanelConfiguracionLateral({
                       </View>
                     </View>
 
-                    <Text style={styles.subtextoExperienciaPasaporte}>
-                      Experiencia entrenando: {tiempoEntrenoPasaporte.texto} (desde{' '}
-                      {tiempoEntrenoPasaporte.fechaInicio})
+                    <Text
+                      style={styles.subtextoExperienciaPasaporte}
+                      accessibilityLabel={perfilReal ? undefined : 'Experiencia entrenando: sin dato'}
+                    >
+                      {perfilReal
+                        ? `Experiencia entrenando: ${tiempoEntrenoPasaporte.texto} (desde ${tiempoEntrenoPasaporte.fechaInicio})`
+                        : 'Experiencia entrenando: —'}
                     </Text>
 
+                    {completarPerfilDisponible ? (
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel="Completar perfil"
+                        style={styles.botonRecalibrarPasaporte}
+                        activeOpacity={0.85}
+                        onPress={() => {
+                          vibrarInicioPresionBorrado();
+                          onCompletarPerfil();
+                        }}
+                      >
+                        <Feather
+                          name="user-plus"
+                          size={14}
+                          color={TOKENS.colors.textPrimary}
+                          style={{ marginRight: 8 }}
+                        />
+                        <Text style={styles.textoBotonRecalibrarPasaporte}>
+                          Completar perfil
+                        </Text>
+                      </TouchableOpacity>
+                    ) : (
                     <TouchableOpacity
                       accessibilityRole="button" accessibilityLabel="Editar perfil"
                       style={styles.botonRecalibrarPasaporte}
@@ -552,9 +599,10 @@ export default function PanelConfiguracionLateral({
                         Editar perfil
                       </Text>
                     </TouchableOpacity>
+                    )}
 
                     {/* Spec 069: recalcular calorías, macros y agua con las preguntas de metas. */}
-                    {typeof onRecalcularMetas === 'function' ? (
+                    {typeof onRecalcularMetas === 'function' && !completarPerfilDisponible ? (
                       <TouchableOpacity
                         accessibilityRole="button"
                         accessibilityLabel="Recalcular mis metas"

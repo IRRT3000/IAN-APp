@@ -21,6 +21,8 @@ const PERFIL = {
   alturaCm: 180,
   fechaNacimiento: '1996-01-01',
   objetivo: 'Mantenimiento',
+  // Spec 093: la meta automática solo se muestra con el alta completa.
+  onboardingCompletado: true,
 };
 
 let espiaGemini;

@@ -4,6 +4,7 @@
  */
 import { PERFIL_USUARIO_BASE, calcularEdadExacta, calcularTiempoEntrenando, cargarCambiosFisicos, cargarPerfilUsuario, obtenerFechaLocal } from '../../services/storage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { perfilCompleto } from '../../utils/useMetaNutricionActiva';
 
 export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
@@ -32,6 +33,9 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     PERFIL_USUARIO_BASE.pesoKgBase
   );
 
+  // Spec 093: sin peso real, la báscula exige un ajuste antes de analizar (no se guarda el 74 por defecto).
+  const [pesoAjustado, setPesoAjustado] = useState(true);
+
   const [hora12, setHora12] = useState(8);
 
   const [minutos12, setMinutos12] = useState(0);
@@ -54,45 +58,55 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
 
   const perfilActivo = perfilExterno || perfilUsuario || perfilInterno;
 
+  // Spec 093 (RF-4): sin alta completa no se muestran ni se guardan edad, antigüedad, estatura,
+  // sexo ni peso base del perfil por defecto (quedan en null).
+  const perfilReal = perfilCompleto(perfilActivo);
+
   const edadInfo = useMemo(
     () =>
-      calcularEdadExacta(
-        new Date(),
-        perfilActivo?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
-      ),
-    [perfilActivo?.fechaNacimiento]
+      perfilReal
+        ? calcularEdadExacta(
+            new Date(),
+            perfilActivo?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
+          )
+        : null,
+    [perfilReal, perfilActivo?.fechaNacimiento]
   );
 
   const tiempoEntrenoInfo = useMemo(
     () =>
-      calcularTiempoEntrenando(
-        new Date(),
-        perfilActivo?.fechaInicioEntreno || PERFIL_USUARIO_BASE.fechaInicioEntreno
-      ),
-    [perfilActivo?.fechaInicioEntreno]
+      perfilReal
+        ? calcularTiempoEntrenando(
+            new Date(),
+            perfilActivo?.fechaInicioEntreno || PERFIL_USUARIO_BASE.fechaInicioEntreno
+          )
+        : null,
+    [perfilReal, perfilActivo?.fechaInicioEntreno]
   );
 
   const pesoBasePerfil = useMemo(() => {
+    if (!perfilReal) return null;
     if (Number(perfilActivo?.pesoKgBase) > 0) {
       return Math.round(Number(perfilActivo.pesoKgBase) * 10) / 10;
     }
     return PERFIL_USUARIO_BASE.pesoKgBase;
-  }, [perfilActivo?.pesoKgBase]);
+  }, [perfilReal, perfilActivo?.pesoKgBase]);
 
   // eslint-disable-next-line react-hooks/preserve-manual-memoization -- spec futura
   const alturaCmPerfil = useMemo(() => {
+    if (!perfilReal) return null;
     if (Number(perfilActivo?.alturaCm) > 0) {
       return Math.round(Number(perfilActivo.alturaCm));
     }
     return PERFIL_USUARIO_BASE.alturaCm;
-  }, [perfilActivo?.alturaCm]);
+  }, [perfilReal, perfilActivo?.alturaCm]);
 
   const alturaMetrosPerfil = useMemo(
-    () => Math.round(alturaCmPerfil) / 100,
+    () => (alturaCmPerfil === null ? null : Math.round(alturaCmPerfil) / 100),
     [alturaCmPerfil]
   );
 
-  const sexoPerfil = perfilActivo?.sexo || PERFIL_USUARIO_BASE.sexo;
+  const sexoPerfil = perfilReal ? perfilActivo?.sexo || PERFIL_USUARIO_BASE.sexo : null;
 
   // Extraer días con registros fotográficos para los puntos de actividad del selector semanal
   const diasConFoto = useMemo(() => {
@@ -132,15 +146,17 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     };
   }, []);
 
+  // Spec 093: sin perfil real solo cuenta un registro de peso real; si no hay, null («—»).
   const ultimoPesoConocido = useMemo(() => {
     if (listaRegistros.length > 0 && Number(listaRegistros[0]?.pesoKg) > 0) {
       return Math.round(Number(listaRegistros[0].pesoKg) * 10) / 10;
     }
+    if (!perfilReal) return null;
     if (Number(perfilActivo?.pesoKgActual) > 0) {
       return Math.round(Number(perfilActivo.pesoKgActual) * 10) / 10;
     }
     return pesoBasePerfil;
-  }, [listaRegistros, perfilActivo, pesoBasePerfil]);
+  }, [listaRegistros, perfilActivo, perfilReal, pesoBasePerfil]);
 
-  return { fechaSeleccionada, setFechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, avisoBorradoId, setAvisoBorradoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, timerAvisoRef, fechaHoy, esHoy, listaRegistros, perfilActivo, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, sincronizarDatosLocales, ultimoPesoConocido };
+  return { fechaSeleccionada, setFechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, avisoBorradoId, setAvisoBorradoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, timerAvisoRef, fechaHoy, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, sincronizarDatosLocales, ultimoPesoConocido };
 }

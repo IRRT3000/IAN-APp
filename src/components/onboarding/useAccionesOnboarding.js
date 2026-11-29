@@ -8,7 +8,7 @@ import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_NACIMIENT
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioInicioSeguro, anioNac, bioBannerSV, edadCalculada, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, perfilConsolidado, pesoInicialKg, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioInicioSeguro, anioNac, bioBannerSV, edadCalculada, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   // ==========================================================================
   // MANEJADORES DE INTERACCIÓN Y CONTROLES TÁCTILES
   // ==========================================================================
@@ -303,12 +303,14 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
     irA(flujo[indiceActual - 1], -1);
   };
 
-  // Spec 050 (RF-3): cierra el onboarding sin guardar nada; el perfil sigue sin completar.
+  // Spec 050 (RF-3): cierra el onboarding sin completar el perfil. Spec 093: con `onSaltar`, App
+  // guarda la marca «saltado» (sin datos inventados) para no volver a abrir la bienvenida.
   const saltarOnboarding = () => {
     if (modoEdicion || !onCerrar) return;
     vibrarSeleccionBascula();
     Keyboard.dismiss();
-    onCerrar();
+    if (onSaltar) onSaltar();
+    else onCerrar();
   };
 
   const handleFinalizarCelebracion = () => {

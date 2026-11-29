@@ -207,7 +207,7 @@ describe('CA-3: tarjeta de agua', () => {
 
 describe('Spec 073: meta por props, automática según el perfil', () => {
   it('sin meta propia, la meta sale del perfil (80 kg, 4 días → 3 L)', async () => {
-    await render(<TarjetaAgua fecha={HOY} metaGuardada={null} perfil={{ pesoKgActual: 80, diasEntrenoSemana: 4 }} />);
+    await render(<TarjetaAgua fecha={HOY} metaGuardada={null} perfil={{ pesoKgActual: 80, alturaCm: 180, diasEntrenoSemana: 4, onboardingCompletado: true }} />);
     await esperarCifra('0 ml de 3 L');
     expect(screen.queryByLabelText('Cambiar meta de agua')).toBeNull();
   });

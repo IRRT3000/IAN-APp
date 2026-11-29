@@ -57,11 +57,15 @@ import {
   obtenerFechaLocal,
 } from '../services/storage';
 import {
-  calcularMetaAgua,
   calcularMetaNutricional,
   calcularProgreso,
   resolverMetaActiva,
 } from '../utils/metaNutricional';
+import {
+  metaAguaAutomaticaParaMostrar,
+  perfilCompleto,
+  resolverMetaParaMostrar,
+} from '../utils/useMetaNutricionActiva';
 import {
   vibrarConfirmacionBorrado,
   vibrarInicioPresionBorrado,
@@ -145,6 +149,8 @@ export default function NutricionView({
   // Spec 069: al cambiar, se releen la meta y la meta de agua (tras «Recalcular»).
   versionMetas = 0,
   onRecalcularMetas,
+  // Spec 093: sin perfil completo, «Completar perfil» abre el alta completa.
+  onCompletarPerfil,
   // Spec 078: el «+» de Inicio llega con el formulario manual ya abierto (solo cuenta al montar).
   abrirAlEntrar = false,
 }) {
@@ -247,7 +253,19 @@ export default function NutricionView({
     () => resolverMetaActiva(perfilUsuario, metaGuardada),
     [perfilUsuario, metaGuardada]
   );
-  const metaAutomatica = useMemo(() => calcularMetaNutricional(perfilUsuario), [perfilUsuario]);
+  // Spec 093 (RF-4): sin perfil completo y sin meta propia no se muestra una meta calculada con el
+  // perfil por defecto. `metaActiva` sigue existiendo para el editor; la vista usa `metaVisible`.
+  const perfilReal = perfilCompleto(perfilUsuario);
+  const metaVisible = useMemo(
+    () => resolverMetaParaMostrar(perfilUsuario, metaGuardada),
+    [perfilUsuario, metaGuardada]
+  );
+  const sinMeta = metaVisible === null;
+  const metaMostrada = metaVisible ?? { calorias: 0, proteinas: 0, carbohidratos: 0, grasas: 0 };
+  const metaAutomatica = useMemo(
+    () => (perfilReal ? calcularMetaNutricional(perfilUsuario) : null),
+    [perfilReal, perfilUsuario]
+  );
 
   useEffect(() => {
     return () => {
@@ -654,11 +672,13 @@ export default function NutricionView({
     }
   };
 
-  const progresoKcal = calcularProgreso(totalesDia.calorias, metaActiva.calorias);
-  const estadoKcal = estadoMeta(totalesDia.calorias, metaActiva.calorias, 'rango');
-  const etiquetaProgreso = `Calorías: ${totalesDia.calorias} de ${metaActiva.calorias} kilocalorías${
-    progresoKcal.exceso > 0 ? `, ${progresoKcal.exceso} sobre la meta` : ''
-  }`;
+  const progresoKcal = calcularProgreso(totalesDia.calorias, metaMostrada.calorias);
+  const estadoKcal = estadoMeta(totalesDia.calorias, metaMostrada.calorias, 'rango');
+  const etiquetaProgreso = sinMeta
+    ? `Calorías: ${totalesDia.calorias} kilocalorías, sin meta`
+    : `Calorías: ${totalesDia.calorias} de ${metaMostrada.calorias} kilocalorías${
+        progresoKcal.exceso > 0 ? `, ${progresoKcal.exceso} sobre la meta` : ''
+      }`;
 
   const handleCerrarModal = () => {
     setModalAnalisisVisible(false);
@@ -735,10 +755,25 @@ export default function NutricionView({
             cumplida={estadoKcal === 'cumplida'}
             animar
           />
-          <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaActiva.calorias} kcal`}</Text>
+          {sinMeta ? (
+            <View style={styles.bloqueSinMeta}>
+              <Text style={styles.textoMetaKcal}>Completa tu perfil para ver tu meta</Text>
+              {typeof onCompletarPerfil === 'function' ? (
+                <Boton
+                  variante="secundario"
+                  tamano="mediano"
+                  icono="user-plus"
+                  texto="Completar perfil"
+                  onPress={onCompletarPerfil}
+                />
+              ) : null}
+            </View>
+          ) : (
+            <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaMostrada.calorias} kcal`}</Text>
+          )}
           <BarraProgreso
             valor={totalesDia.calorias}
-            meta={metaActiva.calorias}
+            meta={metaMostrada.calorias}
             etiquetaAccesible={etiquetaProgreso}
             cumplida={estadoKcal === 'cumplida'}
             color={TOKENS.colors.dato.calorias}
@@ -756,7 +791,7 @@ export default function NutricionView({
               ['grasas', 'Grasa', 'Grasas', 'grasa'],
             ].map(([clave, corta, etiqueta, tono]) => {
               // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
-              const estado = estadoMeta(totalesDia[clave], metaActiva[clave], clave === 'proteinas' ? 'minimo' : 'rango');
+              const estado = estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
               const porEncima = estado === 'por-encima';
               return {
               clave,
@@ -769,16 +804,22 @@ export default function NutricionView({
               cumplida: estado === 'cumplida',
               pie: (
                 <View>
-                  <Text style={styles.metaMacro}>{`${totalesDia[clave]} / ${metaActiva[clave]} g`}</Text>
+                  <Text style={styles.metaMacro}>
+                    {sinMeta ? `${totalesDia[clave]} g` : `${totalesDia[clave]} / ${metaMostrada[clave]} g`}
+                  </Text>
                   <BarraProgreso
                     valor={totalesDia[clave]}
-                    meta={metaActiva[clave]}
+                    meta={metaMostrada[clave]}
                     altura={4}
                     color={TOKENS.colors.dato[tono]}
                     cumplida={estado === 'cumplida'}
-                    etiquetaAccesible={`${etiqueta}: ${totalesDia[clave]} de ${metaActiva[clave]} gramos${
-                      porEncima ? ', por encima de la meta' : ''
-                    }`}
+                    etiquetaAccesible={
+                      sinMeta
+                        ? `${etiqueta}: ${totalesDia[clave]} gramos, sin meta`
+                        : `${etiqueta}: ${totalesDia[clave]} de ${metaMostrada[clave]} gramos${
+                            porEncima ? ', por encima de la meta' : ''
+                          }`
+                    }
                   />
                   {porEncima ? <Text style={styles.textoPorEncima}>Por encima de la meta</Text> : null}
                 </View>
@@ -816,9 +857,12 @@ export default function NutricionView({
           />
 
           <Text style={styles.textoOrientativo}>
-            {metaActiva.modo === 'manual' || metaAgua.guardada !== null
-              ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
-              : 'Meta automática según tu perfil.'}{' '}Estimación
+            {/* Spec 093: sin perfil completo nada es «según tu perfil». */}
+            {!perfilReal
+              ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Sin meta de calorías'}; agua ${metaAgua.guardada !== null ? 'propia' : '2 L por defecto'}.`
+              : metaActiva.modo === 'manual' || metaAgua.guardada !== null
+                ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
+                : 'Meta automática según tu perfil.'}{' '}Estimación
             orientativa, no es consejo médico.
           </Text>
         </Tarjeta>
@@ -1020,10 +1064,11 @@ export default function NutricionView({
       <ModalMetaNutricion
         key={`meta-${modalMetaVisible}`}
         visible={modalMetaVisible}
-        metaActiva={metaActiva}
+        // Spec 093: sin perfil real ni meta propia el editor abre vacío (no con el perfil por defecto).
+        metaActiva={metaVisible}
         metaAutomatica={metaAutomatica}
         metaAguaGuardada={metaAgua.guardada}
-        metaAguaAutomatica={calcularMetaAgua(perfilUsuario)}
+        metaAguaAutomatica={metaAguaAutomaticaParaMostrar(perfilUsuario)}
         metaAguaCargada={metaAgua.cargada}
         onCerrar={() => setModalMetaVisible(false)}
         onGuardar={handleGuardarMeta}
@@ -1067,6 +1112,8 @@ const styles = StyleSheet.create({
   contenedor: { flex: 1, backgroundColor: C.canvas },
   bloque: { marginBottom: TOKENS.layout.cardGap },
   bloquePequeno: { marginBottom: TOKENS.spacing.sm },
+  // Spec 093: texto y «Completar perfil» cuando no hay meta que mostrar.
+  bloqueSinMeta: { gap: TOKENS.spacing.sm },
   textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
   barraKcal: { marginTop: TOKENS.spacing.sm },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },

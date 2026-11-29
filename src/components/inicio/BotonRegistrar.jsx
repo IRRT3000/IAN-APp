@@ -1,46 +1,44 @@
 /**
- * Botón flotante «+» de Inicio (Spec 078, RF-1): abre la hoja «Registrar».
- * Va sobre la barra de pestañas, abajo a la derecha; Inicio deja hueco abajo para no tapar el mes.
+ * Barra fija «Registrar» de Inicio (Spec 078, rehecha en la Spec 093, RF-1): abre la hoja «Registrar».
+ * Va encima de la barra de pestañas, a todo lo ancho y opaca, como el botón fijo de las otras pestañas.
+ * Inicio deja abajo un hueco de su altura para que el final del contenido nunca quede detrás.
  */
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { Feather } from '@expo/vector-icons';
-import Pulsable from '../base/Pulsable';
+import { StyleSheet, View } from 'react-native';
+import Boton from '../base/Boton';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
-import { altoBarraPestanas } from '../../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../../utils/barraPestanas';
 
-export const TAMANO_BOTON_REGISTRAR = 56;
+/** Alto de la barra: botón grande más su padding vertical (sin contar el borde de 1 px). */
+export const ALTO_BARRA_REGISTRAR = ALTO_BARRA_ACCION_FIJA;
 
 export default function BotonRegistrar({ onPress }) {
   const insets = useSafeInsets();
   return (
-    <Pulsable
-      haptico="ligero"
-      accessibilityRole="button"
-      accessibilityLabel="Registrar algo"
-      testID="boton-registrar"
-      onPress={onPress}
-      contenedorStyle={[styles.posicion, { bottom: altoBarraPestanas(insets.bottom) + TOKENS.spacing.md }]}
-      style={styles.boton}
-    >
-      <Feather name="plus" size={24} color={TOKENS.colors.onAccent} />
-    </Pulsable>
+    <View testID="barra-registrar" style={[styles.barra, { bottom: altoBarraPestanas(insets.bottom) }]}>
+      <Boton
+        variante="primario"
+        tamano="grande"
+        anchoCompleto
+        icono="plus"
+        texto="Registrar"
+        etiqueta="Registrar algo"
+        onPress={onPress}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  posicion: {
+  barra: {
     position: 'absolute',
+    left: 0,
     right: 0,
     zIndex: 5,
-  },
-  boton: {
-    width: TAMANO_BOTON_REGISTRAR,
-    height: TAMANO_BOTON_REGISTRAR,
-    borderRadius: TAMANO_BOTON_REGISTRAR / 2,
-    backgroundColor: TOKENS.colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: TOKENS.spacing.md,
+    backgroundColor: TOKENS.colors.canvas,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: TOKENS.colors.borderSubtle,
   },
 });

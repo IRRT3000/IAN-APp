@@ -15,7 +15,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { altoBarraPestanas } from '../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
 import { BannerHistorial, Boton, EncabezadoPantalla, EstadoVacio } from './base';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
@@ -267,6 +267,7 @@ export default function EstudioView({
           style={styles.areaListaAnimada}
         >
           <FlatList
+            testID="lista-estudio"
             data={sesionesAMostrar}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => {
@@ -320,7 +321,8 @@ export default function EstudioView({
             }
             contentContainerStyle={[
               styles.listaContenido,
-              { paddingBottom: altoBarraPestanas(insets.bottom) + 80 },
+              // Spec 093: hueco = bottom de la barra + su alto + spacing.md, para que nada quede detrás.
+              { paddingBottom: altoBarraPestanas(insets.bottom) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.md },
             ]}
             showsVerticalScrollIndicator={false}
           />
@@ -329,9 +331,10 @@ export default function EstudioView({
 
       {/* 5. Botón Primario Sticky en Thumb-Zone (54dp) */}
       <View
+        testID="barra-nueva-sesion"
         style={[
           styles.stickyFooterThumbZone,
-          { bottom: altoBarraPestanas(insets.bottom) + 12 },
+          { bottom: altoBarraPestanas(insets.bottom) },
         ]}
       >
         <Boton
@@ -457,10 +460,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 12,
   },
+  // Spec 093: barra opaca a todo lo ancho, igual que la de «Registrar» de Inicio.
   stickyFooterThumbZone: {
     position: 'absolute',
     left: 0,
     right: 0,
     zIndex: 10,
+    paddingVertical: TOKENS.spacing.md,
+    backgroundColor: TOKENS.colors.canvas,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: TOKENS.colors.borderSubtle,
   },
 });

@@ -12,8 +12,10 @@ import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
-import BotonRegistrar, { TAMANO_BOTON_REGISTRAR } from './inicio/BotonRegistrar';
+import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
+import { useSafeInsets } from '../utils/useSafeInsets';
+import { altoBarraPestanas } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia from './inicio/TarjetaConsejoDelDia';
 import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useConsejoDelDia } from '../utils/useConsejoDelDia';
@@ -64,6 +66,8 @@ export default function MenuBienvenida({
   onIrAHeatmap,
   onAbrirConfiguracion,
   onAbrirEdicionPerfil,
+  // Spec 093: sin perfil completo, «Completa tu perfil» abre el alta completa.
+  onCompletarPerfil,
 }) {
   // Spec 034: racha de entrenos y semana frente a la meta.
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga: recargaDescansos });
@@ -113,7 +117,13 @@ export default function MenuBienvenida({
   const kcal = Math.round(Number(caloriasHoy) || 0);
   const estadoKcal = estadoMeta(kcal, metaKcal, 'rango');
   const minutos = Math.round(Number(minutosEstudioHoy) || 0);
-  const abrirPerfil = typeof onAbrirEdicionPerfil === 'function' ? onAbrirEdicionPerfil : onAbrirConfiguracion;
+  const abrirEdicion = typeof onAbrirEdicionPerfil === 'function' ? onAbrirEdicionPerfil : onAbrirConfiguracion;
+  const abrirPerfil = !tienePerfil && typeof onCompletarPerfil === 'function' ? onCompletarPerfil : abrirEdicion;
+  // Spec 093: hueco = barra de pestañas real + barra «Registrar» + spacing.md (igual que Estudio).
+  const insets = useSafeInsets();
+  const huecoRegistrar = {
+    paddingBottom: altoBarraPestanas(insets.bottom) + ALTO_BARRA_REGISTRAR + TOKENS.spacing.md,
+  };
 
   const metaProteinas = Number(meta?.proteinas) > 0 ? Number(meta.proteinas) : 0;
 
@@ -256,7 +266,7 @@ export default function MenuBienvenida({
 
   return (
     <View style={styles.raiz}>
-    <ScrollView ref={scrollRef} style={styles.scrollView} contentContainerStyle={[styles.scrollContent, puedeRegistrar && styles.huecoBotonRegistrar]} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} testID="scroll-inicio" style={styles.scrollView} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false}>
       <EncabezadoPantalla
         grande
         sinInsetSuperior
@@ -368,7 +378,7 @@ export default function MenuBienvenida({
       ) : null}
     </ScrollView>
 
-    {/* Spec 078: botón «+» y su hoja de registro rápido. */}
+    {/* Spec 078 y 093: barra fija «Registrar» y su hoja de registro rápido. */}
     {puedeRegistrar ? <BotonRegistrar onPress={() => setHojaRegistroVisible(true)} /> : null}
     {puedeRegistrar ? (
       <HojaRegistro
@@ -391,10 +401,6 @@ export default function MenuBienvenida({
 const styles = StyleSheet.create({
   raiz: { flex: 1 },
   scrollView: { flex: 1 },
-  // Spec 078: el botón «+» flota sobre el final del scroll; este hueco evita que tape el mes.
-  huecoBotonRegistrar: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl + TAMANO_BOTON_REGISTRAR + TOKENS.spacing.md,
-  },
   scrollContent: {
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },

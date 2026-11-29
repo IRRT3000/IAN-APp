@@ -16,24 +16,33 @@ import GraficaPeso from './GraficaPeso';
 import { etiquetaPerfil, textoEdadCorto, textoEntrenoCorto, textoPesoCorto } from '../../utils/textosPerfil';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, perfilActivo, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
   const objetivoActivo = perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo;
   const n = registrosDelDia.length;
   const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
   const hayPesoRegistrado = Number(listaRegistros?.[0]?.pesoKg) > 0;
+  // Spec 093 (RF-4): sin alta completa las celdas muestran «—» (nunca el perfil por defecto).
+  const SIN_DATO = { valor: '—', unidad: '' };
   const celdasPerfil = [
-    { clave: 'edad', etiqueta: 'Edad', dato: textoEdadCorto(edadInfo.anios), pie: `Nac. ${edadInfo.fechaNacimiento}`, pieLeido: `fecha de nacimiento ${edadInfo.fechaNacimiento}` },
-    { clave: 'entreno', etiqueta: 'Entrenando', dato: textoEntrenoCorto(tiempoEntrenoInfo), pie: `Desde ${tiempoEntrenoInfo.fechaInicio}`, pieLeido: `desde el ${tiempoEntrenoInfo.fechaInicio}` },
-    { clave: 'estatura', etiqueta: 'Estatura', dato: { valor: String(alturaCmPerfil), unidad: 'cm' }, pie: sexoPerfil, pieLeido: sexoPerfil },
+    edadInfo
+      ? { clave: 'edad', etiqueta: 'Edad', dato: textoEdadCorto(edadInfo.anios), pie: `Nac. ${edadInfo.fechaNacimiento}`, pieLeido: `fecha de nacimiento ${edadInfo.fechaNacimiento}` }
+      : { clave: 'edad', etiqueta: 'Edad', dato: SIN_DATO, pie: '', pieLeido: '' },
+    tiempoEntrenoInfo
+      ? { clave: 'entreno', etiqueta: 'Entrenando', dato: textoEntrenoCorto(tiempoEntrenoInfo), pie: `Desde ${tiempoEntrenoInfo.fechaInicio}`, pieLeido: `desde el ${tiempoEntrenoInfo.fechaInicio}` }
+      : { clave: 'entreno', etiqueta: 'Entrenando', dato: SIN_DATO, pie: '', pieLeido: '' },
+    alturaCmPerfil !== null && alturaCmPerfil !== undefined
+      ? { clave: 'estatura', etiqueta: 'Estatura', dato: { valor: String(alturaCmPerfil), unidad: 'cm' }, pie: sexoPerfil, pieLeido: sexoPerfil }
+      : { clave: 'estatura', etiqueta: 'Estatura', dato: SIN_DATO, pie: '', pieLeido: '' },
     {
       clave: 'peso',
       etiqueta: 'Peso',
-      dato: { valor: textoPesoCorto(ultimoPesoConocido), unidad: 'kg' },
-      pie: hayPesoRegistrado ? 'Último registro' : 'Del perfil',
-      pieLeido: hayPesoRegistrado ? 'último registro' : 'del perfil',
+      dato: ultimoPesoConocido === null ? SIN_DATO : { valor: textoPesoCorto(ultimoPesoConocido), unidad: 'kg' },
+      pie: hayPesoRegistrado ? 'Último registro' : perfilReal ? 'Del perfil' : '',
+      pieLeido: hayPesoRegistrado ? 'último registro' : perfilReal ? 'del perfil' : '',
     },
   ];
+  const mostrarCompletarPerfil = !perfilReal && typeof onCompletarPerfil === 'function';
   const renderCabeceraLista = () => (
             <View>
               {/* Selector Semanal Superior (Spec 007; tira v2 en la Spec 038) */}
@@ -79,6 +88,16 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     tamano="M"
                     style={styles.filaPerfilV2}
                   />
+
+                  {mostrarCompletarPerfil ? (
+                    <Boton
+                      variante="secundario"
+                      tamano="mediano"
+                      icono="user-plus"
+                      texto="Completar perfil"
+                      onPress={onCompletarPerfil}
+                    />
+                  ) : null}
 
                   <Text style={styles.etiquetaObjetivo}>Objetivo</Text>
                   <View style={styles.filaObjetivos} accessibilityRole="radiogroup" accessibilityLabel="Objetivo">

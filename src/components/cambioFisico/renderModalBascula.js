@@ -12,7 +12,7 @@ import { styles } from './estilos';
 import { vibrarSeleccionBascula } from '../../services/haptics';
 
 export const crearRenderModalBascula = (ctx) => (...args) => {
-  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alternarPeriodo12, analizando, confirmarYAnalizarCambioFisico, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, periodo12, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
+  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alternarPeriodo12, analizando, confirmarYAnalizarCambioFisico, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, periodo12, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
   const renderModalBascula = () => (
         <ModalAccesible
           visible={modalVisible}
@@ -46,7 +46,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                       <Text style={styles.unidadPesoCircular}>kg</Text>
                     </View>
                     <Text style={styles.textoDiferenciaBascula}>
-                      {textoDiferenciaBase}
+                      {pesoAjustado ? textoDiferenciaBase : 'Ajusta tu peso con los botones antes de analizar.'}
                     </Text>
                   </View>
                 </View>
@@ -195,14 +195,15 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
   
                 <TouchableOpacity
                   accessibilityRole="button" accessibilityLabel="Analizar con Gemini" aria-busy={analizando || undefined}
+                  aria-disabled={analizando || !pesoAjustado}
                   style={[
                     styles.botonConfirmarModal,
-                    analizando && styles.botonDeshabilitado,
+                    (analizando || !pesoAjustado) && styles.botonDeshabilitado,
                   ]}
-                  disabled={analizando}
+                  disabled={analizando || !pesoAjustado}
                   onPress={confirmarYAnalizarCambioFisico}
                 >
-                  <Text style={[styles.textoConfirmarModal, analizando && styles.textoDeshabilitado]}>
+                  <Text style={[styles.textoConfirmarModal, (analizando || !pesoAjustado) && styles.textoDeshabilitado]}>
                     Analizar con Gemini
                   </Text>
                 </TouchableOpacity>
