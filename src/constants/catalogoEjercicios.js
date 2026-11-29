@@ -43,6 +43,11 @@ export const ICONOS_IMPLEMENTOS = {
   Otro: 'zap',
 };
 
+/**
+ * Spec 112 (D3): nombres en español. Un ejercicio renombrado lleva `sinonimos` (términos que la búsqueda
+ * también acepta, como «Pec Deck») y `nombresAnteriores` (nombres completos con los que pudo guardarse un
+ * registro). `utils/nombresEjercicio` traduce esos nombres viejos al actual para agrupar el historial.
+ */
 export const CATALOGO_EJERCICIOS_BASE = [
   // --- PECHO (#FF5252) ---
   {
@@ -77,13 +82,17 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-pecho-6',
-    nombre: 'Aperturas en máquina (Pec Deck)',
+    nombre: 'Aperturas en máquina',
+    sinonimos: ['Pec Deck'],
+    nombresAnteriores: ['Aperturas en máquina (Pec Deck)'],
     grupoMuscular: 'Pecho',
     implemento: 'Máquina',
   },
   {
     id: 'base-pecho-7',
-    nombre: 'Flexiones de pecho (Push-ups)',
+    nombre: 'Flexiones de pecho',
+    sinonimos: ['Push-ups'],
+    nombresAnteriores: ['Flexiones de pecho (Push-ups)'],
     grupoMuscular: 'Pecho',
     implemento: 'Corporal',
   },
@@ -164,7 +173,9 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-espalda-3',
-    nombre: 'Remo en polea baja (Gironde)',
+    nombre: 'Remo en polea baja',
+    sinonimos: ['Gironde'],
+    nombresAnteriores: ['Remo en polea baja (Gironde)'],
     grupoMuscular: 'Espalda',
     implemento: 'Polea',
   },
@@ -200,7 +211,9 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-espalda-9',
-    nombre: 'Dominadas supinadas (Chin-ups)',
+    nombre: 'Dominadas con las palmas hacia ti',
+    sinonimos: ['Chin-ups', 'Dominadas supinadas'],
+    nombresAnteriores: ['Dominadas supinadas (Chin-ups)'],
     grupoMuscular: 'Espalda',
     implemento: 'Corporal',
   },
@@ -299,7 +312,9 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-pierna-8',
-    nombre: 'Hip thrust con barra',
+    nombre: 'Empuje de cadera con barra',
+    sinonimos: ['Hip thrust'],
+    nombresAnteriores: ['Hip thrust con barra'],
     grupoMuscular: 'Pierna',
     implemento: 'Barra',
   },
@@ -329,7 +344,9 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-pierna-13',
-    nombre: 'Sentadilla Goblet con mancuerna',
+    nombre: 'Sentadilla con mancuerna al pecho',
+    sinonimos: ['Goblet'],
+    nombresAnteriores: ['Sentadilla Goblet con mancuerna'],
     grupoMuscular: 'Pierna',
     implemento: 'Mancuerna',
   },
@@ -386,7 +403,9 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-hombro-2',
-    nombre: 'Press militar de pie con barra (OHP)',
+    nombre: 'Press militar de pie con barra',
+    sinonimos: ['OHP'],
+    nombresAnteriores: ['Press militar de pie con barra (OHP)'],
     grupoMuscular: 'Hombro',
     implemento: 'Barra',
   },
@@ -440,7 +459,9 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-hombro-11',
-    nombre: 'Pájaros en máquina (Pec Deck inverso)',
+    nombre: 'Aperturas inversas en máquina',
+    sinonimos: ['Pec Deck inverso', 'Pájaros en máquina'],
+    nombresAnteriores: ['Pájaros en máquina (Pec Deck inverso)'],
     grupoMuscular: 'Hombro',
     implemento: 'Máquina',
   },
@@ -608,13 +629,17 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-core-4',
-    nombre: 'Rueda abdominal (Ab Roller)',
+    nombre: 'Rueda abdominal',
+    sinonimos: ['Ab Roller'],
+    nombresAnteriores: ['Rueda abdominal (Ab Roller)'],
     grupoMuscular: 'Core',
     implemento: 'Corporal',
   },
   {
     id: 'base-core-5',
-    nombre: 'Giros rusos con peso (Russian Twists)',
+    nombre: 'Giros rusos',
+    sinonimos: ['Russian Twists', 'Giros rusos con peso'],
+    nombresAnteriores: ['Giros rusos con peso (Russian Twists)'],
     grupoMuscular: 'Core',
     implemento: 'Mancuerna',
   },
@@ -638,13 +663,17 @@ export const CATALOGO_EJERCICIOS_BASE = [
   },
   {
     id: 'base-core-9',
-    nombre: 'Crunches bicicleta (Bicycle crunches)',
+    nombre: 'Abdominales de bicicleta',
+    sinonimos: ['Bicycle crunches', 'Crunches bicicleta'],
+    nombresAnteriores: ['Crunches bicicleta (Bicycle crunches)'],
     grupoMuscular: 'Core',
     implemento: 'Corporal',
   },
   {
     id: 'base-core-10',
-    nombre: 'Escaladores en suelo (Mountain climbers)',
+    nombre: 'Escaladores',
+    sinonimos: ['Mountain climbers', 'Escaladores en suelo'],
+    nombresAnteriores: ['Escaladores en suelo (Mountain climbers)'],
     grupoMuscular: 'Core',
     implemento: 'Corporal',
   },

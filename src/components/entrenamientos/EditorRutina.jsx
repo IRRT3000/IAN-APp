@@ -27,6 +27,7 @@ import {
   textoSeriesRutina,
   validarNombreRutina,
 } from '../../utils/rutinas';
+import { nombreCanonicoEjercicio } from '../../utils/nombresEjercicio';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -116,14 +117,14 @@ export default function EditorRutina({
       const resto = prev.filter((_, i) => i !== indice);
       return [...resto.slice(0, destino), prev[indice], ...resto.slice(destino)];
     });
-    anunciar(`${ejercicios[indice].ejercicio}, posición ${destino + 1} de ${ejercicios.length}`);
+    anunciar(`${nombreCanonicoEjercicio(ejercicios[indice].ejercicio)}, posición ${destino + 1} de ${ejercicios.length}`);
   };
 
   const quitar = (indice) => {
     vibrarSeleccionBascula();
     const quitado = ejercicios[indice];
     setEjercicios((prev) => prev.filter((_, i) => i !== indice));
-    if (quitado) anunciar(`${quitado.ejercicio} quitado`);
+    if (quitado) anunciar(`${nombreCanonicoEjercicio(quitado.ejercicio)} quitado`);
   };
 
   const anadirEjercicio = (ejercicio) => {
@@ -198,35 +199,35 @@ export default function EditorRutina({
       <Text style={[styles.etiqueta, styles.etiquetaEjercicios]}>EJERCICIOS</Text>
       {ejercicios.map((e, i) => (
         <View key={`${e.ejercicio}-${i}`} style={styles.fila}>
-          <Text style={styles.nombreEjercicio}>{e.ejercicio}</Text>
+          <Text style={styles.nombreEjercicio}>{nombreCanonicoEjercicio(e.ejercicio)}</Text>
           <Text style={styles.series}>{textoSeriesRutina(e)}</Text>
           <View style={styles.controles}>
             <BotonIcono
               icono="minus"
-              etiqueta={`Quitar una serie de ${e.ejercicio}`}
+              etiqueta={`Quitar una serie de ${nombreCanonicoEjercicio(e.ejercicio)}`}
               deshabilitado={e.series <= 1}
               onPress={() => cambiarSeries(i, -1)}
             />
             <BotonIcono
               icono="plus"
-              etiqueta={`Añadir una serie a ${e.ejercicio}`}
+              etiqueta={`Añadir una serie a ${nombreCanonicoEjercicio(e.ejercicio)}`}
               deshabilitado={e.series >= MAX_SERIES}
               onPress={() => cambiarSeries(i, 1)}
             />
             <BotonIcono
               icono="arrow-up"
-              etiqueta={`Subir ${e.ejercicio}`}
+              etiqueta={`Subir ${nombreCanonicoEjercicio(e.ejercicio)}`}
               deshabilitado={i === 0}
               onPress={() => mover(i, -1)}
             />
             <BotonIcono
               icono="arrow-down"
-              etiqueta={`Bajar ${e.ejercicio}`}
+              etiqueta={`Bajar ${nombreCanonicoEjercicio(e.ejercicio)}`}
               deshabilitado={i === ejercicios.length - 1}
               onPress={() => mover(i, 1)}
             />
             <View style={styles.espaciador} />
-            <BotonIcono icono="x" etiqueta={`Quitar ${e.ejercicio}`} peligro onPress={() => quitar(i)} />
+            <BotonIcono icono="x" etiqueta={`Quitar ${nombreCanonicoEjercicio(e.ejercicio)}`} peligro onPress={() => quitar(i)} />
           </View>
         </View>
       ))}

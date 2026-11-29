@@ -28,7 +28,7 @@ describe('GraficaPeso con tendencia y meta', () => {
   it('sin meta muestra la tendencia, el ritmo y «Fijar meta de peso»', async () => {
     await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
     expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
-    expect(screen.getByText(/^Tendencia: .* kg · −.* kg por semana$/)).toBeTruthy();
+    expect(screen.getByText(/^Peso promedio: .* kg · −.* kg por semana$/)).toBeTruthy();
     expect(screen.getAllByTestId(/^tendencia-peso-/, { includeHiddenElements: true }).length).toBeGreaterThan(0);
   });
 
@@ -106,10 +106,10 @@ describe('GraficaPeso con tendencia y meta', () => {
 
   it('textos de la tendencia y de la meta', () => {
     expect(textoTendencia(78.4, -0.4)).toEqual({
-      texto: 'Tendencia: 78,4 kg · −0,4 kg por semana',
-      leido: 'Tendencia: 78,4 kilos, bajando 0,4 kilos por semana',
+      texto: 'Peso promedio: 78,4 kg · −0,4 kg por semana',
+      leido: 'Peso promedio: 78,4 kilos, bajando 0,4 kilos por semana',
     });
-    expect(textoTendencia(78.4, 0).texto).toBe('Tendencia: 78,4 kg · 0 kg por semana');
+    expect(textoTendencia(78.4, 0).texto).toBe('Peso promedio: 78,4 kg · 0 kg por semana');
     expect(textoFechaMeta({ estado: 'alcanzada' }, 75)).toBe('Ya estás en tu meta de 75 kg');
     expect(textoFechaMeta({ estado: 'fecha', fecha: '2027-03-14' }, 75)).toBe(
       'A este ritmo llegas a 75 kg hacia el 14 mar 2027'

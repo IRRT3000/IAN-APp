@@ -9,6 +9,7 @@ import { TOKENS } from '../../theme/tokens';
 import { View } from 'react-native';
 import { Text } from '../base/Texto';
 import { styles } from './estilos';
+import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
   const { bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, datosObjetivoActivo, objetivo, objetivoBannerAnimStyle, ponerTituloPaso, seleccionarObjetivo } = ctx;
@@ -34,7 +35,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
                   seleccionado={activo}
                     accessibilityRole="radio"
                   key={item.id}
-                  accessibilityLabel={`Objetivo ${item.id}`}
+                  accessibilityLabel={`Objetivo ${etiquetaObjetivo(item.id)}`}
                   onPress={() => seleccionarObjetivo(item.id)}
                   style={[styles.objectiveCard, activo && styles.objectiveCardActive]}
                 >
@@ -56,22 +57,14 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
                           }
                         />
                       </View>
-                      <View>
-                        <Text
-                          style={[
-                            styles.objectiveTagText,
-                            activo && styles.objectiveTagTextActive,
-                          ]}
-                        >
-                          {item.tag}
-                        </Text>
+                      <View style={styles.objectiveTitleTextBox}>
                         <Text
                           style={[
                             styles.objectiveTitleText,
                             activo && styles.objectiveTitleTextActive,
                           ]}
                         >
-                          {item.id}
+                          {etiquetaObjetivo(item.id)}
                         </Text>
                       </View>
                     </View>
@@ -115,7 +108,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
             <View style={styles.geminiCalibrationHeader}>
               <Feather name="cpu" size={14} color={TOKENS.colors.textPrimary} />
               <Text style={styles.geminiCalibrationTitle}>
-                {`OBJETIVO · ${datosObjetivoActivo.id.toUpperCase()}`}
+                {`OBJETIVO · ${etiquetaObjetivo(datosObjetivoActivo.id).toUpperCase()}`}
               </Text>
             </View>
             <Text style={styles.geminiCalibrationBody}>

@@ -30,7 +30,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
           <Text style={styles.stepKicker}>ESTATURA Y PESO</Text>
           <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>Tu estatura y peso</Text>
           <Text style={styles.stepSubtitle}>
-            Establece el punto cero de tu historial corporal para medir tu progreso real.
+            Anota tu estatura y tu peso de hoy. Así veremos tu progreso.
           </Text>
 
           <View style={styles.instrumentCard}>
@@ -80,7 +80,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
           <View style={styles.instrumentCard}>
             <View style={styles.instrumentTopRow}>
               <View>
-                <Text style={styles.fieldLabel}>PESO INICIAL BASE</Text>
+                <Text style={styles.fieldLabel}>PESO DE HOY</Text>
                 <Text style={styles.instrumentRangeHint}>{TEXTO_RANGO_PESO}</Text>
               </View>
               <View style={styles.instrumentReadoutRow}>
@@ -162,14 +162,14 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
               </View>
               <View style={styles.anthroDivider} />
               <View style={styles.anthroMetricCol}>
-                <Text style={styles.anthroMetricLabel}>PESO BASE</Text>
+                <Text style={styles.anthroMetricLabel}>PESO DE HOY</Text>
                 <Text style={styles.anthroMetricVal}>
                   {`${conUnDecimal(pesoInicialKg)} kg`}
                 </Text>
               </View>
               <View style={styles.anthroDivider} />
               <View style={styles.anthroMetricCol}>
-                <Text style={styles.anthroMetricLabel}>IMC REF.</Text>
+                <Text style={styles.anthroMetricLabel}>IMC</Text>
                 <Text style={styles.anthroMetricVal}>{conUnDecimal(imcCalculado)}</Text>
               </View>
             </View>
@@ -179,8 +179,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
             </View>
 
             <View style={styles.imcFooterRow}>
-              <Text style={styles.imcClassificationText}>{clasificacionImc}</Text>
-              <Text style={styles.imcNoteText}>IMC</Text>
+              {clasificacionImc ? <Text style={styles.imcClassificationText}>{clasificacionImc}</Text> : null}
             </View>
           </View>
         </Animated.View>

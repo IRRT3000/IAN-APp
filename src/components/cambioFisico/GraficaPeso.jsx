@@ -130,10 +130,10 @@ export function textoResumenPeso(resumen, frase) {
   )} ${resumen.cambio < 0 ? 'menos' : 'más'}`;
 }
 
-/** Línea de tendencia: «Tendencia: 78,4 kg · −0,4 kg por semana» y su lectura accesible. */
+/** Línea de tendencia: «Peso promedio: 78,4 kg · −0,4 kg por semana» y su lectura accesible. */
 export function textoTendencia(tendenciaKg, ritmo) {
-  const base = `Tendencia: ${formatearKg(tendenciaKg)} kg`;
-  const leidoBase = `Tendencia: ${formatearKg(tendenciaKg)} kilos`;
+  const base = `Peso promedio: ${formatearKg(tendenciaKg)} kg`;
+  const leidoBase = `Peso promedio: ${formatearKg(tendenciaKg)} kilos`;
   if (ritmo === null || ritmo === undefined) return { texto: base, leido: leidoBase };
   if (ritmo === 0 || formatearRitmo(ritmo) === '0') {
     return { texto: `${base} · 0 kg por semana`, leido: `${leidoBase}, sin cambio por semana` };

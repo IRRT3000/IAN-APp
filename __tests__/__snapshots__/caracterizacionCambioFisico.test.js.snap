@@ -251,26 +251,26 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               }
             >
               <Chip
-                etiqueta="Mantenimiento"
-                etiquetaAccesible="Objetivo Mantenimiento"
+                etiqueta="Mantener mi peso"
+                etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Volumen"
-                etiquetaAccesible="Objetivo Volumen"
+                etiqueta="Ganar músculo"
+                etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Definición"
-                etiquetaAccesible="Objetivo Definición"
+                etiqueta="Perder grasa"
+                etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Recomposición"
-                etiquetaAccesible="Objetivo Recomposición"
+                etiqueta="Perder grasa y ganar músculo"
+                etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
               />
@@ -359,7 +359,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                Nuevo chequeo
+                Nuevas fotos de progreso
               </Text>
               <Text
                 style={
@@ -950,7 +950,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        M
+                        Mi
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.2}
@@ -2111,7 +2111,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Mantenimiento"
+                    accessibilityLabel="Objetivo Mantener mi peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -2188,7 +2188,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        Mantenimiento
+                        Mantener mi peso
                       </Text>
                     </View>
                   </View>
@@ -2208,7 +2208,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Volumen"
+                    accessibilityLabel="Objetivo Ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -2285,7 +2285,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        Volumen
+                        Ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -2305,7 +2305,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Definición"
+                    accessibilityLabel="Objetivo Perder grasa"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -2382,7 +2382,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        Definición
+                        Perder grasa
                       </Text>
                     </View>
                   </View>
@@ -2402,7 +2402,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Recomposición"
+                    accessibilityLabel="Objetivo Perder grasa y ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -2479,7 +2479,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        Recomposición
+                        Perder grasa y ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -2993,7 +2993,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     }
                   }
                 >
-                  Nuevo chequeo
+                  Nuevas fotos de progreso
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -3640,7 +3640,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       }
                     }
                   >
-                    Mantenimiento
+                    Mantener mi peso
                   </Text>
                 </View>
               </View>
@@ -4260,7 +4260,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       }
                     }
                   >
-                    Mantenimiento
+                    Mantener mi peso
                   </Text>
                 </View>
               </View>
@@ -4776,26 +4776,26 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               }
             >
               <Chip
-                etiqueta="Mantenimiento"
-                etiquetaAccesible="Objetivo Mantenimiento"
+                etiqueta="Mantener mi peso"
+                etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Volumen"
-                etiquetaAccesible="Objetivo Volumen"
+                etiqueta="Ganar músculo"
+                etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Definición"
-                etiquetaAccesible="Objetivo Definición"
+                etiqueta="Perder grasa"
+                etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Recomposición"
-                etiquetaAccesible="Objetivo Recomposición"
+                etiqueta="Perder grasa y ganar músculo"
+                etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
               />
@@ -5299,7 +5299,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        M
+                        Mi
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.2}
@@ -6771,7 +6771,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Mantenimiento"
+                    accessibilityLabel="Objetivo Mantener mi peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -6848,7 +6848,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        Mantenimiento
+                        Mantener mi peso
                       </Text>
                     </View>
                   </View>
@@ -6868,7 +6868,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Volumen"
+                    accessibilityLabel="Objetivo Ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -6945,7 +6945,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        Volumen
+                        Ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -6965,7 +6965,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Definición"
+                    accessibilityLabel="Objetivo Perder grasa"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -7042,7 +7042,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        Definición
+                        Perder grasa
                       </Text>
                     </View>
                   </View>
@@ -7062,7 +7062,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Recomposición"
+                    accessibilityLabel="Objetivo Perder grasa y ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -7139,7 +7139,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           ]
                         }
                       >
-                        Recomposición
+                        Perder grasa y ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -7957,26 +7957,26 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               }
             >
               <Chip
-                etiqueta="Mantenimiento"
-                etiquetaAccesible="Objetivo Mantenimiento"
+                etiqueta="Mantener mi peso"
+                etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Volumen"
-                etiquetaAccesible="Objetivo Volumen"
+                etiqueta="Ganar músculo"
+                etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Definición"
-                etiquetaAccesible="Objetivo Definición"
+                etiqueta="Perder grasa"
+                etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Recomposición"
-                etiquetaAccesible="Objetivo Recomposición"
+                etiqueta="Perder grasa y ganar músculo"
+                etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
               />
@@ -8024,7 +8024,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 }
               >
-                Nuevo chequeo
+                Nuevas fotos de progreso
               </Text>
               <Text
                 style={
@@ -8761,7 +8761,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        M
+                        Mi
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.2}
@@ -9920,7 +9920,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Mantenimiento"
+                    accessibilityLabel="Objetivo Mantener mi peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -9997,7 +9997,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        Mantenimiento
+                        Mantener mi peso
                       </Text>
                     </View>
                   </View>
@@ -10017,7 +10017,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Volumen"
+                    accessibilityLabel="Objetivo Ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -10094,7 +10094,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        Volumen
+                        Ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -10114,7 +10114,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Definición"
+                    accessibilityLabel="Objetivo Perder grasa"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -10191,7 +10191,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        Definición
+                        Perder grasa
                       </Text>
                     </View>
                   </View>
@@ -10211,7 +10211,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Recomposición"
+                    accessibilityLabel="Objetivo Perder grasa y ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -10288,7 +10288,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        Recomposición
+                        Perder grasa y ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -10802,7 +10802,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     }
                   }
                 >
-                  Nuevo chequeo
+                  Nuevas fotos de progreso
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -12827,7 +12827,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   </Text>
                 </View>
                 <View
-                  accessibilityLabel="Momento del día: Post-entreno"
+                  accessibilityLabel="Momento del día: Después de entrenar"
                   accessibilityRole="radio"
                   accessibilityState={
                     {
@@ -12883,7 +12883,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       ]
                     }
                   >
-                    Post-entreno
+                    Después de entrenar
                   </Text>
                 </View>
                 <View
@@ -13328,26 +13328,26 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               }
             >
               <Chip
-                etiqueta="Mantenimiento"
-                etiquetaAccesible="Objetivo Mantenimiento"
+                etiqueta="Mantener mi peso"
+                etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Volumen"
-                etiquetaAccesible="Objetivo Volumen"
+                etiqueta="Ganar músculo"
+                etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Definición"
-                etiquetaAccesible="Objetivo Definición"
+                etiqueta="Perder grasa"
+                etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
               />
               <Chip
-                etiqueta="Recomposición"
-                etiquetaAccesible="Objetivo Recomposición"
+                etiqueta="Perder grasa y ganar músculo"
+                etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
               />
@@ -13395,7 +13395,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 }
               >
-                Nuevo chequeo
+                Nuevas fotos de progreso
               </Text>
               <Text
                 style={
@@ -13945,7 +13945,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        M
+                        Mi
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.2}
@@ -15104,7 +15104,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Mantenimiento"
+                    accessibilityLabel="Objetivo Mantener mi peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -15181,7 +15181,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        Mantenimiento
+                        Mantener mi peso
                       </Text>
                     </View>
                   </View>
@@ -15201,7 +15201,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Volumen"
+                    accessibilityLabel="Objetivo Ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -15278,7 +15278,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        Volumen
+                        Ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -15298,7 +15298,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Definición"
+                    accessibilityLabel="Objetivo Perder grasa"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -15375,7 +15375,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        Definición
+                        Perder grasa
                       </Text>
                     </View>
                   </View>
@@ -15395,7 +15395,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Recomposición"
+                    accessibilityLabel="Objetivo Perder grasa y ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -15472,7 +15472,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        Recomposición
+                        Perder grasa y ganar músculo
                       </Text>
                     </View>
                   </View>
@@ -15986,7 +15986,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     }
                   }
                 >
-                  Nuevo chequeo
+                  Nuevas fotos de progreso
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}

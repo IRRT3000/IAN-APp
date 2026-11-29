@@ -132,7 +132,7 @@ describe('CA-7 pantalla', () => {
       expect(screen.queryByRole('button', { name: `Editar rutina ${p.nombre}` })).toBeNull();
       expect(screen.queryByRole('button', { name: `Borrar rutina ${p.nombre}` })).toBeNull();
     });
-    expect(screen.getByText('5 ejercicios · Press de banca plano con barra, Press inclinado con mancuernas, Press militar de pie con barra (OHP)')).toBeTruthy();
+    expect(screen.getByText('5 ejercicios · Press de banca plano con barra, Press inclinado con mancuernas, Press militar de pie con barra')).toBeTruthy();
     // Sin entreno de fuerza ese día no hay «Guardar el entreno…».
     expect(screen.queryByRole('button', { name: /Guardar el entreno/ })).toBeNull();
   });

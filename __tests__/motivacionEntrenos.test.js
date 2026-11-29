@@ -18,7 +18,7 @@ describe('resumenSemanaEntrenos (CA-3)', () => {
       '2026-11-28',
       '2026-11-29',
     ]);
-    expect(r.dias.map((d) => d.inicial).join('')).toBe('LMXJVSD');
+    expect(r.dias.map((d) => d.inicial).join('')).toBe('LMMiJVSD');
     expect(r.dias[5]).toMatchObject({ esHoy: true, futuro: false });
     expect(r.dias[6]).toMatchObject({ esHoy: false, futuro: true });
     expect(r).toMatchObject({ diasEntrenados: 2, meta: 4, restantes: 2, cumplida: false });

@@ -330,7 +330,7 @@ export default function ModalAnalisisComida({
                       />
                     </View>
                     <View style={styles.cajaMacro}>
-                      <Text style={styles.etiquetaMacroInput}>CARBOS (G)</Text>
+                      <Text style={styles.etiquetaMacroInput}>CARBOHIDR. (G)</Text>
                       <TextInput
                         accessibilityLabel="Carbohidratos en gramos"
                         style={styles.inputMacro}

@@ -172,7 +172,7 @@ describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
     await irAHace10();
     expect(screen.getByText(`Viendo el ${legible}`)).toBeTruthy();
     expect(screen.getByText('Puedes anotar o borrar el peso de este día. Las fotos son solo de hoy.')).toBeTruthy();
-    expect(screen.queryByText('Nuevo chequeo')).toBeNull();
+    expect(screen.queryByText('Nuevas fotos de progreso')).toBeNull();
     expect(screen.getByText('Sin chequeos este día.')).toBeTruthy();
 
     // Spec 100 (ajuste de la 098): con el año si el día cae en el año anterior.

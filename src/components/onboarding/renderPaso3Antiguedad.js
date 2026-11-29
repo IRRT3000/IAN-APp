@@ -10,13 +10,14 @@ import { TOKENS } from '../../theme/tokens';
 import { View } from 'react-native';
 import { Text } from '../base/Texto';
 import { styles } from './estilos';
-import CampoNumeroAlta from './CampoNumeroAlta';
+import CampoNumeroAlta, { PLACEHOLDER_FECHA } from './CampoNumeroAlta';
 
 export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
   const { ajustarAnioInicio, ajustarDiaInicio, ajustarMesInicio, anioInicio, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, cambiarCampo, diaInicio, erroresCampos, esFechaInicioHoy, fechaInicioEntrenoEfectiva, mesInicio, nivelExperienciaIA, ponerTituloPaso, registrarCampo, resumenTiempoEntreno, seleccionarEmpeceHoy, timelineAnimStyle } = ctx;
-  const campo = (clave, etiqueta, valor, maxLength) => (
+  const campo = (clave, etiqueta, valor, maxLength, placeholder) => (
     <CampoNumeroAlta
       accessibilityLabel={etiqueta}
+      placeholder={placeholder}
       valor={valor}
       onCambiar={(v) => cambiarCampo(clave, v)}
       maxLength={maxLength}
@@ -87,7 +88,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
                 <Feather name="plus" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
-                {campo('diaInicio', 'Día de inicio', diaInicio, 2)}
+                {campo('diaInicio', 'Día de inicio', diaInicio, 2, PLACEHOLDER_FECHA.dia)}
               </View>
               <BotonInteractivo
                 accessibilityLabel="Disminuir día de inicio"
@@ -111,7 +112,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
                 <Feather name="plus" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
-                {campo('mesInicio', 'Mes de inicio', mesInicio, 2)}
+                {campo('mesInicio', 'Mes de inicio', mesInicio, 2, PLACEHOLDER_FECHA.mes)}
                 <Text style={styles.spinnerSubNumber}>
                   {MESES_CORTOS[mesInicio - 1] || '—'}
                 </Text>
@@ -138,7 +139,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
                 <Feather name="plus" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
-                {campo('anioInicio', 'Año de inicio', anioInicio, 4)}
+                {campo('anioInicio', 'Año de inicio', anioInicio, 4, PLACEHOLDER_FECHA.anio)}
               </View>
               <BotonInteractivo
                 accessibilityLabel="Disminuir año de inicio"

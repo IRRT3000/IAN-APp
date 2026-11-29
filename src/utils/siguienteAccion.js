@@ -51,7 +51,7 @@ export function siguienteAccion(d, hora) {
     return {
       id: 'entreno',
       texto: `Aún no entrenas hoy. Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')} esta semana.`,
-      accion: { id: 'entreno', texto: 'Empezar entreno', icono: 'activity' },
+      accion: { id: 'entreno', texto: 'Empezar ejercicio', icono: 'activity' },
     };
   }
   // Spec 111 (RF-2, D1): sin ninguna comida hoy, lo siguiente es anotarla (a cualquier hora).

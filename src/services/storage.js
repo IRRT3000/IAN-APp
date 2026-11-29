@@ -10,6 +10,7 @@ import {
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { PESO_MAX_KG, PESO_MIN_KG } from '../utils/entradaNumerica';
 import { normalizarNombre } from '../utils/progresoEjercicio';
+import { clavesAnterioresEjercicio } from '../utils/nombresEjercicio';
 import { esCardio, sanearDatosCardio } from '../utils/cardio';
 import { sanearRutinaEnCurso } from '../utils/rutinas';
 import { avisarCambioHabitos } from '../utils/avisoHabitos';
@@ -2053,8 +2054,11 @@ export const guardarNotaEjercicio = async (nombre, texto) => {
   if (!clave || clave === '__proto__') return actuales;
 
   const textoLimpio = String(texto ?? '').slice(0, MAX_LARGO_NOTA_EJERCICIO).trim();
+  // Spec 112 (B1): se guarda con la clave del nombre actual y se quita la del nombre viejo, si la hay;
+  // si no, al borrar la nota volvería a verse la vieja.
+  const anteriores = clavesAnterioresEjercicio(nombre);
   const sinClave = Object.fromEntries(
-    Object.entries(actuales).filter(([k]) => k !== clave)
+    Object.entries(actuales).filter(([k]) => k !== clave && !anteriores.includes(k))
   );
   const nuevas = textoLimpio
     ? { ...sinClave, [clave]: { texto: textoLimpio, actualizada: obtenerFechaLocal() } }

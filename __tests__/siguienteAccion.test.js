@@ -27,7 +27,7 @@ describe('siguienteAccion', () => {
 
   test('2: sin entreno hoy y por debajo de la meta semanal', () => {
     const r = siguienteAccion({ ...BASE, ejerciciosHoy: 0, diasEntrenadosSemana: 1 }, 9);
-    expect(r).toMatchObject({ id: 'entreno', accion: { texto: 'Empezar entreno' } });
+    expect(r).toMatchObject({ id: 'entreno', accion: { texto: 'Empezar ejercicio' } });
     expect(r.texto).toBe('Aún no entrenas hoy. Te faltan 2 días esta semana.');
     expect(siguienteAccion({ ...BASE, ejerciciosHoy: 0, diasEntrenadosSemana: 2 }, 9).texto).toContain('falta 1 día');
     // Meta semanal cumplida: no insiste.

@@ -46,16 +46,16 @@ beforeEach(async () => {
 });
 
 describe('CA-1: Inicio con datos de hoy', () => {
-  it('título, métricas del día y un solo botón primario «Empezar entreno»', async () => {
+  it('título, métricas del día y un solo botón primario «Empezar ejercicio»', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 2800, proteinas: 150, carbohidratos: 300, grasas: 80 });
     const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45, datosCargados: true });
     expect(screen.getByRole('header', { name: 'Hola, Ian' })).toBeTruthy();
     expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
-    // Spec 076: anillos tocables con su etiqueta y la acción «Empezar entreno» en «Siguiente acción».
+    // Spec 076: anillos tocables con su etiqueta y la acción «Empezar ejercicio» en «Siguiente acción».
     expect(screen.getByLabelText('Entreno: 0 ejercicios. Abrir Entrenos')).toBeTruthy();
     expect(screen.getByLabelText('Calorías: 800 de 2800 kilocalorías. Abrir Nutrición')).toBeTruthy();
     expect(screen.getByLabelText('Estudio: 45 de 60 minutos. Abrir Estudio')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Empezar entreno' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Empezar ejercicio' }));
     expect(h.onIrAFitnessTracker).toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Registrar comida' })).toBeNull();
     ['Días Activos', 'Días activos', 'EN ESPERA', 'ACTIVO', 'Ver Heatmap Anual Completo', 'PASAPORTE BIOMÉTRICO'].forEach((t) =>
@@ -76,7 +76,7 @@ describe('CA-1: Inicio con datos de hoy', () => {
     expect(screen.getByLabelText('Entreno: 1 ejercicio. Abrir Entrenos')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Calorías: .*Abrir Nutrición$/ }));
     expect(h.onIrANutricion).toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Empezar entreno' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Empezar ejercicio' })).toBeNull();
   });
 });
 

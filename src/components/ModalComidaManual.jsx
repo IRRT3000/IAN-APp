@@ -43,10 +43,11 @@ export { TIPOS_COMIDA };
 const aTexto = (v) => (v === undefined || v === null || Number(v) === 0 ? '' : String(v));
 
 const CAMPOS_NUMERICOS = [
-  { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Calorías en kilocalorías', teclado: 'number-pad' },
-  { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Proteínas en gramos', teclado: 'decimal-pad' },
-  { clave: 'carbohidratos', titulo: 'CARBOS (G)', etiqueta: 'Carbohidratos en gramos', teclado: 'decimal-pad' },
-  { clave: 'grasas', titulo: 'GRASAS (G)', etiqueta: 'Grasas en gramos', teclado: 'decimal-pad' },
+  // Spec 112 (RF-6): el placeholder es un ejemplo, no un «0» que parezca un dato.
+  { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Calorías en kilocalorías', teclado: 'number-pad', ejemplo: 'Ej. 450' },
+  { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Proteínas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 25' },
+  { clave: 'carbohidratos', titulo: 'CARBOHIDR. (G)', etiqueta: 'Carbohidratos en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 50' },
+  { clave: 'grasas', titulo: 'GRASAS (G)', etiqueta: 'Grasas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 15' },
 ];
 
 export default function ModalComidaManual({
@@ -331,7 +332,7 @@ export default function ModalComidaManual({
                       keyboardType={campo.teclado}
                       value={valores[campo.clave]}
                       onChangeText={(texto) => cambiarValor(campo.clave, texto)}
-                      placeholder="0"
+                      placeholder={campo.ejemplo}
                       placeholderTextColor={TOKENS.colors.textMuted}
                     />
                     {erroresCampos[campo.clave] ? (

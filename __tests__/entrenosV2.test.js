@@ -183,8 +183,10 @@ describe('CA-4: valores anteriores en gris', () => {
     expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('10');
   });
 
-  it('sin historial el placeholder es 0', async () => {
+  // Spec 112 (RF-6): sin dato anterior, la unidad en vez de un «0» que parezca un dato.
+  it('sin historial el placeholder es la unidad, no 0', async () => {
     await montarLive({ ultimaSesion: null });
-    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.placeholder).toBe('0');
+    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.placeholder).toBe('kg');
+    expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('reps');
   });
 });

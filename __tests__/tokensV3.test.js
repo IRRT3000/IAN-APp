@@ -32,8 +32,8 @@ describe('BarraProgreso con tono de dato', () => {
 
 describe('Botón principal', () => {
   test('es salvia con texto oscuro', async () => {
-    await render(<Boton variante="primario" texto="Empezar entreno" onPress={() => {}} />);
-    const texto = screen.getByText('Empezar entreno');
+    await render(<Boton variante="primario" texto="Empezar ejercicio" onPress={() => {}} />);
+    const texto = screen.getByText('Empezar ejercicio');
     expect(StyleSheet.flatten(texto.props.style).color).toBe(C.onAccent);
   });
 });

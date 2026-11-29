@@ -5,6 +5,7 @@ import { fechaEncabezado } from './etiquetasFecha';
 import { resumirSeries, seriesDeRegistro } from './progresoEjercicio';
 import { formatearPesoSerie } from './formatoNumero';
 import { soloFuerza } from './cardio';
+import { nombreCanonicoEjercicio } from './nombresEjercicio';
 
 export const NOMBRE_APP = 'IXN';
 export const MAX_FILAS_COMPARTIR = 6;
@@ -36,7 +37,7 @@ export function resumenParaCompartir({ registros, idsRecord } = {}) {
   );
   const filas = lista.slice(0, MAX_FILAS_COMPARTIR).map((r) => ({
     id: r?.id,
-    nombre: String(r?.ejercicio ?? '').trim() || 'Ejercicio',
+    nombre: String(nombreCanonicoEjercicio(r?.ejercicio) ?? '').trim() || 'Ejercicio',
     detalle: detalleMejorSerie(r),
     record: records.has(r?.id),
   }));

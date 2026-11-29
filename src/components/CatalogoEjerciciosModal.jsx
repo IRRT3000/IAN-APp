@@ -24,6 +24,8 @@ import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { actividadCardioDeBusqueda, etiquetaActividad, soloFuerza } from '../utils/cardio';
 import Boton from './base/Boton';
+import { coincideBusquedaEjercicio, nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
+import { normalizarNombre } from '../utils/progresoEjercicio';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 const obtenerIconoImplementoFeather = (implemento) => {
@@ -94,21 +96,13 @@ export default function CatalogoEjerciciosModal({
   }, [ejerciciosPersonalizados]);
 
   const listaFiltrada = useMemo(() => {
-    const texto = busqueda.trim().toLowerCase();
-
     return listaCompleta.filter((item) => {
       const coincideGrupo =
         grupoFiltro === 'Todos' || item.grupoMuscular === grupoFiltro;
 
       if (!coincideGrupo) return false;
-      if (!texto) return true;
-
-      const nombreCoincide = item.nombre.toLowerCase().includes(texto);
-      const implementoCoincide = (item.implemento || '')
-        .toLowerCase()
-        .includes(texto);
-
-      return nombreCoincide || implementoCoincide;
+      // Spec 112 (I6): sin acentos ni mayúsculas y también por los nombres en inglés («pec deck»).
+      return coincideBusquedaEjercicio(item, busqueda);
     });
   }, [listaCompleta, busqueda, grupoFiltro]);
 
@@ -124,20 +118,19 @@ export default function CatalogoEjerciciosModal({
 
     for (let i = 0; i < ordenados.length; i++) {
       const ent = ordenados[i];
-      const nombreNorm = String(ent.ejercicio ?? '').trim().toLowerCase();
+      // Spec 112 (B1): un nombre viejo del catálogo cuenta como el actual.
+      const nombreNorm = normalizarNombre(ent.ejercicio);
       if (!nombreNorm || nombresVistos.has(nombreNorm)) continue;
       nombresVistos.add(nombreNorm);
 
-      const coincidencia = listaCompleta.find(
-        (item) => String(item.nombre ?? '').trim().toLowerCase() === nombreNorm
-      );
+      const coincidencia = listaCompleta.find((item) => normalizarNombre(item.nombre) === nombreNorm);
 
       if (coincidencia) {
         recientes.push(coincidencia);
       } else {
         recientes.push({
           id: ent.idEjercicio || `reciente-${recientes.length}`,
-          nombre: String(ent.ejercicio ?? '').trim(),
+          nombre: String(nombreCanonicoEjercicio(ent.ejercicio) ?? '').trim(),
           grupoMuscular: ent.grupoMuscular || 'Pecho',
           implemento: ent.implemento || 'Barra',
         });

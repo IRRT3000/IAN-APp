@@ -11,6 +11,7 @@ import { TOKENS } from '../../theme/tokens';
 import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/storage';
 import { styles } from './estilos';
 import { formatearDecimal } from '../../utils/formatoNumero';
+import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
   const { celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, ponerTituloPaso, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
@@ -124,7 +125,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem4Style]}>
-                  <Text style={styles.passportCellLabel}>PESO INICIAL BASE</Text>
+                  <Text style={styles.passportCellLabel}>PESO AL EMPEZAR</Text>
                   <Text style={styles.passportCellValue}>
                     {`${pesoBaseMostrado} kg`}
                   </Text>
@@ -142,7 +143,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
   
                 <Animated.View style={[styles.passportCell, pItem6Style]}>
                   <Text style={styles.passportCellLabel}>OBJETIVO</Text>
-                  <Text style={styles.passportCellValue}>{perfilFinal.objetivo}</Text>
+                  <Text style={styles.passportCellValue}>{etiquetaObjetivo(perfilFinal.objetivo)}</Text>
                 </Animated.View>
               </View>
   

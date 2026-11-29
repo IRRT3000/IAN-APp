@@ -93,15 +93,15 @@ describe('Físico sin perfil completo', () => {
     const anunciar = jest.spyOn(accesibilidad, 'anunciar').mockImplementation(() => {});
     await montar();
     chipsObjetivo().forEach((c) => expect(c).not.toBeChecked());
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
     expect(await cargarPerfilUsuario()).toMatchObject({ objetivo: 'Volumen', objetivoElegido: true });
-    expect(screen.getByRole('radio', { name: 'Objetivo Volumen' })).toBeChecked();
-    expect(anunciar).toHaveBeenCalledWith('Objetivo Volumen guardado');
+    expect(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' })).toBeChecked();
+    expect(anunciar).toHaveBeenCalledWith('Objetivo Ganar músculo guardado');
 
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     AsyncStorage.setItem.mockClear();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
     expect(ofrecer).not.toHaveBeenCalled();
     expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(STORAGE_KEY_PERFIL, expect.anything());
@@ -112,12 +112,12 @@ describe('Físico sin perfil completo', () => {
     const cargarMeta = jest.spyOn(storage, 'cargarMetaNutricion');
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Definición' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Perder grasa' }));
     await act(async () => {});
     expect(ofrecer).toHaveBeenCalledTimes(1);
-    expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Definición');
+    expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Perder grasa');
     expect(cargarMeta).not.toHaveBeenCalled();
   });
 

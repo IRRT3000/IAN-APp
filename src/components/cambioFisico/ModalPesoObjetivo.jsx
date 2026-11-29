@@ -80,7 +80,7 @@ export default function ModalPesoObjetivo({ visible, metaActual, onCerrar, onGua
                 }}
                 selectTextOnFocus
                 maxLength={7}
-                placeholder="0"
+                placeholder="Ej. 70"
                 placeholderTextColor={TOKENS.colors.textMuted}
               />
               <Text style={styles.unidad}>kg</Text>

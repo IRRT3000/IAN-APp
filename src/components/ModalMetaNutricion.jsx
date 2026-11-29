@@ -23,7 +23,7 @@ const litrosLeidos = (ml) => `${String(ml / 1000).replace('.', ',')} litros`;
 const CAMPOS = [
   { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Meta de calorías en kilocalorías' },
   { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Meta de proteínas en gramos' },
-  { clave: 'carbohidratos', titulo: 'CARBOS (G)', etiqueta: 'Meta de carbohidratos en gramos' },
+  { clave: 'carbohidratos', titulo: 'CARBOHIDR. (G)', etiqueta: 'Meta de carbohidratos en gramos' },
   { clave: 'grasas', titulo: 'GRASAS (G)', etiqueta: 'Meta de grasas en gramos' },
 ];
 

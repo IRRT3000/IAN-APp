@@ -20,8 +20,8 @@ import {
   textoRangoLeido,
 } from '../utils/semanasNavegables';
 import { sumarDias } from '../utils/tendenciaPeso';
+import { DIAS_SEMANA_CORTO } from '../utils/dateUtilsLocal';
 
-const INICIALES_DIA_SEMANA = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
 /**
  * Arreglo inmutable de los 7 días de la ventana (Spec 098: termina en hoy − 7k).
@@ -33,7 +33,8 @@ const calcularDiasSemana = (hoy, k = 0) =>
     const [anio, mesNum, diaNum] = fechaStr.split('-').map(Number);
     const diaMes = String(diaNum).padStart(2, '0');
     const mes = String(mesNum).padStart(2, '0');
-    const inicial = INICIALES_DIA_SEMANA[new Date(anio, mesNum - 1, diaNum).getDay()];
+    // Spec 112 (I4): `getDay()` empieza en domingo y la constante en lunes.
+    const inicial = DIAS_SEMANA_CORTO[(new Date(anio, mesNum - 1, diaNum).getDay() + 6) % 7];
     return {
       fecha: fechaStr,
       inicial,

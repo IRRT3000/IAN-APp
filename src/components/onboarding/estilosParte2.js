@@ -232,18 +232,12 @@ export const estilosParte2 = {
     justifyContent: 'space-between',
   },
 
+  // Spec 112 (I9): línea neutra, sin color de alarma.
   imcClassificationText: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.7,
-  },
-
-  imcNoteText: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
+    color: TOKENS.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '500',
+    flexShrink: 1,
   },
 
   // PASO 3: Antigüedad Entrenando (Fecha Exacta de Inicio)
@@ -371,10 +365,18 @@ export const estilosParte2 = {
     justifyContent: 'space-between',
   },
 
+  // Spec 112: «Perder grasa y ganar músculo» se parte en dos líneas antes de tocar el radio.
   objectiveTitleGroup: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+
+  objectiveTitleTextBox: {
+    flexShrink: 1,
   },
 
   objectiveIconBox: {
@@ -393,17 +395,6 @@ export const estilosParte2 = {
     borderColor: TOKENS.colors.canvas,
   },
 
-  objectiveTagText: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-
-  objectiveTagTextActive: {
-    color: TOKENS.colors.textInverse,
-  },
-
   objectiveTitleText: {
     color: TOKENS.colors.textPrimary,
     fontSize: 17,
@@ -415,6 +406,7 @@ export const estilosParte2 = {
   },
 
   objectiveRadioOuter: {
+    flexShrink: 0,
     width: 24,
     height: 24,
     borderRadius: 999,

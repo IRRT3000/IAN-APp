@@ -60,19 +60,19 @@ describe('CA-d3: objetivo con Deshacer', () => {
   it('cambiar a Volumen guarda y ofrece deshacer; deshacer vuelve a Definición', async () => {
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     const onPerfil = await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
     expect((await cargarPerfilUsuario()).objetivo).toBe('Volumen');
     expect(ofrecer).toHaveBeenCalledTimes(1);
-    expect(ofrecer.mock.calls[0][0].texto).toContain('Volumen');
-    expect(screen.getByRole('radio', { name: 'Objetivo Volumen' })).toBeChecked();
+    expect(ofrecer.mock.calls[0][0].texto).toContain('Ganar músculo');
+    expect(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' })).toBeChecked();
 
     await act(async () => {
       await deshacer.deshacerPendiente(ofrecer.mock.results[0].value);
     });
     expect((await cargarPerfilUsuario()).objetivo).toBe('Definición');
     expect(onPerfil).toHaveBeenLastCalledWith(expect.objectContaining({ objetivo: 'Definición' }));
-    expect(screen.getByRole('radio', { name: 'Objetivo Definición' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Objetivo Perder grasa' })).toBeChecked();
   });
 
   it('tocar el objetivo ya elegido no guarda ni ofrece deshacer', async () => {
@@ -80,7 +80,7 @@ describe('CA-d3: objetivo con Deshacer', () => {
     const onPerfil = await montar();
     const setItem = AsyncStorage.setItem;
     setItem.mockClear();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Definición' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Perder grasa' }));
     await act(async () => {});
     expect(ofrecer).not.toHaveBeenCalled();
     expect(onPerfil).not.toHaveBeenCalled();
@@ -96,9 +96,9 @@ describe('Spec 105 (revisión): texto, fallo y señal sin perfil', () => {
     );
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
-    expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Volumen');
+    expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Ganar músculo');
   });
 
   it('si no se guardó el objetivo pedido: alerta, sin deshacer y sin el perfil base en pantalla', async () => {
@@ -106,20 +106,20 @@ describe('Spec 105 (revisión): texto, fallo y señal sin perfil', () => {
     const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
     jest.spyOn(storage, 'actualizarObjetivoPerfil').mockResolvedValue({ ...storage.PERFIL_USUARIO_BASE });
     const onPerfil = await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
     expect(ofrecer).not.toHaveBeenCalled();
     expect(onPerfil).not.toHaveBeenCalled();
     expect(alerta).toHaveBeenCalledWith('No se pudo cambiar el objetivo', expect.any(String));
-    expect(screen.getByRole('radio', { name: 'Objetivo Definición' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Objetivo Perder grasa' })).toBeChecked();
   });
 
   it('sin perfil real, el cambio se anuncia', async () => {
     const anunciar = jest.spyOn(accesibilidad, 'anunciar').mockImplementation(() => {});
     await montar({ objetivo: 'Mantenimiento', onboardingSaltado: true, onboardingCompletado: false });
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Volumen' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
-    expect(anunciar).toHaveBeenCalledWith('Objetivo Volumen guardado');
+    expect(anunciar).toHaveBeenCalledWith('Objetivo Ganar músculo guardado');
   });
 });
 

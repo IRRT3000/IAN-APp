@@ -52,9 +52,9 @@ afterEach(() => {
 
 describe('useDerivadosOnboarding: edad e IMC', () => {
   test.each([
-    [175, 70, 22.9, 'NORMAL'],
-    [170, 50, 17.3, 'BAJO · PRIORIZAR MASA'],
-    [180, 100, 30.9, 'MUY ALTO · PRIORIZAR RECOMPOSICIÓN'],
+    [175, 70, 22.9, 'Es una referencia general; no mide músculo ni grasa.'],
+    [170, 50, 17.3, 'Es una referencia general; no mide músculo ni grasa.'],
+    [180, 100, 30.9, 'Es una referencia general; no mide músculo ni grasa.'],
   ])('%i cm y %i kg → IMC %f (%s)', async (estaturaCm, pesoInicialKg, imc, clasificacion) => {
     const { result } = await renderHook(() => useDerivadosOnboarding(depsDerivados({ estaturaCm, pesoInicialKg })));
     expect(result.current.imcCalculado).toBe(imc);
@@ -83,7 +83,8 @@ describe('useDerivadosOnboarding: edad e IMC', () => {
     expect(result.current.fechaNacimientoYYYYMMDD).toBeNull();
     expect(result.current.edadCalculada).toBeNull();
     expect(result.current.imcCalculado).toBeNull();
-    expect(result.current.clasificacionImc).toBe('—');
+    // Spec 112 (I9): sin IMC no se pinta la línea.
+    expect(result.current.clasificacionImc).toBe('');
     expect(result.current.fechaInicioEntrenoEfectiva).toBeNull();
     expect(result.current.resumenTiempoEntreno.texto).toBe('—');
     expect(result.current.datosObjetivoActivo).toBeNull();

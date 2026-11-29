@@ -7,6 +7,7 @@
 import { aNumero, normalizarNombre, seriesDeRegistro } from './progresoEjercicio';
 import { MAX_SERIES, REPS_MAX } from './entradaNumerica';
 import { soloFuerza } from './cardio';
+import { nombreCanonicoEjercicio } from './nombresEjercicio';
 
 export const MAX_RUTINAS = 20;
 export const MAX_EJERCICIOS_RUTINA = 12;
@@ -148,7 +149,8 @@ export function rutinaDesdeRegistros(registros) {
   const porNombre = new Map();
   const orden = [];
   ordenados.forEach(({ registro }) => {
-    const nombre = recortarTexto(String(registro?.ejercicio ?? '').trim(), NOMBRE_EJERCICIO_MAX).trim();
+    // Spec 112 (B1): la rutina nueva usa el nombre actual del catálogo aunque el registro sea viejo.
+    const nombre = recortarTexto(String(nombreCanonicoEjercicio(registro?.ejercicio) ?? '').trim(), NOMBRE_EJERCICIO_MAX).trim();
     if (!nombre) return;
     const clave = normalizarNombre(nombre);
     const series = seriesDeRegistro(registro);
@@ -200,7 +202,7 @@ export function ejercicioActivoDeRutina(rc) {
   if (!e) return null;
   return {
     id: `${rc.id}-${rc.indice}`,
-    nombre: e.ejercicio,
+    nombre: nombreCanonicoEjercicio(e.ejercicio),
     grupoMuscular: e.grupoMuscular,
     implemento: e.implemento,
   };
@@ -220,7 +222,7 @@ export function textoSeriesRutina(e) {
 export const resumenNombresRutina = (rutina, cuantos = 3) =>
   (Array.isArray(rutina?.ejercicios) ? rutina.ejercicios : [])
     .slice(0, cuantos)
-    .map((e) => e.ejercicio)
+    .map((e) => nombreCanonicoEjercicio(e.ejercicio))
     .join(', ');
 
 export const esPlantilla = (rutina) => typeof rutina?.id === 'string' && rutina.id.startsWith(PREFIJO_PLANTILLA);

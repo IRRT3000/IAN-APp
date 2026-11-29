@@ -44,6 +44,7 @@ import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
 import NotaEjercicio from './entrenamientos/NotaEjercicio';
 import { MAX_SERIES, limpiarDecimal } from '../utils/entradaNumerica';
 import { motivoValorRaro, prepararSeriesParaGuardar, primerMotivoSerie } from '../utils/validacionSeries';
+import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
 import {
   DURACIONES_DESCANSO,
   cargarDescansoSegundos,
@@ -66,9 +67,9 @@ export function textoGuardadoRutina({ enRutina, siguiente, resultado, nombre }) 
   if (!enRutina) return 'Ejercicio guardado';
   if (!siguiente) return 'Ejercicio guardado. Rutina terminada';
   if (resultado && typeof resultado === 'object' && resultado.record) {
-    return `Nuevo récord en ${nombre}. Sigue ${siguiente.ejercicio}`;
+    return `Nuevo récord en ${nombre}. Sigue ${nombreCanonicoEjercicio(siguiente.ejercicio)}`;
   }
-  return `Ejercicio guardado. Sigue ${siguiente.ejercicio}`;
+  return `Ejercicio guardado. Sigue ${nombreCanonicoEjercicio(siguiente.ejercicio)}`;
 }
 
 /**
@@ -500,9 +501,13 @@ export default function LiveModeModal({
     anunciar('Objetivo de hoy cargado');
   };
 
-  /** Valor de la vez anterior para el placeholder de la fila (Spec 040, RF-10). */
+  /**
+   * Valor de la vez anterior para el placeholder de la fila (Spec 040, RF-10). Sin dato real, la unidad
+   * («kg», «reps») en vez de un «0» que parezca un dato (Spec 112, RF-6).
+   */
+  const sinDato = (campo) => (campo === 'peso' ? 'kg' : 'reps');
   const anterior = (idx, campo) => {
-    if (esEdicion) return '0';
+    if (esEdicion) return sinDato(campo);
     const v = ultimaSesion?.series?.[idx]?.[campo];
     if (v === undefined || v === null) {
       // Spec 101: sin valor de la última vez, las reps de la rutina (si las tiene).
@@ -511,7 +516,7 @@ export default function LiveModeModal({
       }
       // Spec 105a: peso corporal sin valor anterior.
       if (campo === 'peso' && corporal) return 'PC';
-      return '0';
+      return sinDato(campo);
     }
     // Spec 105a: en peso corporal, un 0 de la última vez se muestra «PC».
     if (campo === 'peso' && corporal && !(Number(v) > 0)) return 'PC';
@@ -717,7 +722,7 @@ export default function LiveModeModal({
           variante="fantasma"
           icono="skip-forward"
           texto="Saltar ejercicio"
-          etiqueta={`Saltar ${ejercicioActivo.nombre}`}
+          etiqueta={`Saltar ${nombreCanonicoEjercicio(ejercicioActivo.nombre)}`}
           onPress={saltarEjercicio}
           style={styles.botonSaltar}
         />
@@ -815,14 +820,14 @@ export default function LiveModeModal({
               </View>
             </View>
             <Text style={styles.nombreEjercicio} accessibilityRole="header" aria-level={2}>
-              {ejercicioActivo.nombre}
+              {nombreCanonicoEjercicio(ejercicioActivo.nombre)}
             </Text>
             {itemRutina ? (
               <View style={styles.bloqueRutina}>
                 {/* Spec 105b: una sola línea que puede pasar de línea. */}
                 <Text style={styles.textoRutina}>
                   {`${rutinaEnCurso.nombre} · Ejercicio ${rutinaEnCurso.indice + 1} de ${totalRutina}${
-                    siguienteRutina ? ` · Después: ${siguienteRutina.ejercicio}` : ''
+                    siguienteRutina ? ` · Después: ${nombreCanonicoEjercicio(siguienteRutina.ejercicio)}` : ''
                   }`}
                 </Text>
               </View>
@@ -1033,7 +1038,7 @@ export default function LiveModeModal({
                 esEdicion
                   ? 'Guardar cambios'
                   : siguienteRutina
-                    ? `Guardar y seguir: pasar a ${siguienteRutina.ejercicio}`
+                    ? `Guardar y seguir: pasar a ${nombreCanonicoEjercicio(siguienteRutina.ejercicio)}`
                     : 'Terminar y guardar ejercicio'
               }
               style={styles.botonPrimarioTerminar}

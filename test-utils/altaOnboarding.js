@@ -4,6 +4,7 @@
  * Requiere temporizadores falsos (jest.useFakeTimers) y un render ya montado.
  */
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { etiquetaObjetivo } from '../src/utils/textosObjetivo';
 
 export const avanzarTiempo = async () => {
   await act(async () => {
@@ -56,7 +57,7 @@ export async function rellenarPasoActual(datos = DATOS_ALTA) {
     await escribir('Mes de inicio', datos.inicio.mes);
     await escribir('Año de inicio', datos.inicio.anio);
   } else if (screen.queryByText('¿Cuál es tu objetivo?')) {
-    await pulsarEtiqueta(`Objetivo ${datos.objetivo}`);
+    await pulsarEtiqueta(`Objetivo ${etiquetaObjetivo(datos.objetivo)}`);
   } else if (screen.queryByText('¿Cuánto te mueves fuera del gimnasio?')) {
     await pulsarEtiqueta(`Actividad ${datos.actividad ?? DATOS_ALTA.actividad}`);
   } else if (screen.queryByText('¿Cuántos días entrenas a la semana?')) {

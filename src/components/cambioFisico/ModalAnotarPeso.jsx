@@ -8,6 +8,7 @@ import { Boton, Chip, Text, TextInput } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
+import { etiquetaMomento } from '../../utils/textosMomento';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { PESO_MIN_KG, PESO_MAX_KG, numeroEstricto } from '../../utils/entradaNumerica';
@@ -96,7 +97,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
                 }}
                 selectTextOnFocus
                 maxLength={7}
-                placeholder="0"
+                placeholder="Ej. 72,5"
                 placeholderTextColor={TOKENS.colors.textMuted}
               />
               <Text style={styles.unidad}>kg</Text>
@@ -110,7 +111,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
             <Text style={styles.etiqueta}>Momento del día</Text>
             <View style={styles.filaChips} accessibilityRole="radiogroup" accessibilityLabel="Momento del día">
               {MOMENTOS_DIA.map((m) => (
-                <Chip key={m} etiqueta={m} seleccionado={momento === m} onPress={() => setMomento(m)} />
+                <Chip key={m} etiqueta={etiquetaMomento(m)} seleccionado={momento === m} onPress={() => setMomento(m)} />
               ))}
             </View>
 

@@ -13,6 +13,8 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import { formatearDecimal } from '../../utils/formatoNumero';
 import { horaParaMostrar } from '../../utils/formatoHora';
+import { etiquetaObjetivo } from '../../utils/textosObjetivo';
+import { etiquetaMomento } from '../../utils/textosMomento';
 
 // Spec 106 (RF-7): una comparativa vieja guardó «2026-11-20 (10:06 AM)»; la hora se muestra en 24 h.
 const fechaAnteriorParaMostrar = (texto) =>
@@ -36,7 +38,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                 <Text style={styles.etiquetaSoloPeso}>Peso anotado</Text>
                 {/* Spec 098: un peso de un día pasado no tiene hora; solo el momento. */}
                 <Text style={styles.fechaTarjeta}>
-                  {item.hora12h ? `${horaParaMostrar(item.hora12h)} · ${item.momentoDia}` : item.momentoDia}
+                  {item.hora12h ? `${horaParaMostrar(item.hora12h)} · ${etiquetaMomento(item.momentoDia)}` : etiquetaMomento(item.momentoDia)}
                 </Text>
               </View>
               <View
@@ -65,7 +67,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
               </Text>
               <View style={styles.filaEtiquetasContexto}>
                 <View style={styles.chipContexto}>
-                  <Text style={styles.textoChipContexto}>{item.momentoDia}</Text>
+                  <Text style={styles.textoChipContexto}>{etiquetaMomento(item.momentoDia)}</Text>
                 </View>
                 <View style={styles.chipContexto}>
                   <Feather
@@ -86,7 +88,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                     style={{ marginRight: 4 }}
                   />
                   <Text style={styles.textoChipContexto}>
-                    {item.objetivo || 'Mantenimiento'}
+                    {etiquetaObjetivo(item.objetivo || 'Mantenimiento')}
                   </Text>
                 </View>
               </View>

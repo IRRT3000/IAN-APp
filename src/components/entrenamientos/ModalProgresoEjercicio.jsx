@@ -16,6 +16,7 @@ import {
   normalizarNombre,
   recordsEjercicio,
 } from '../../utils/progresoEjercicio';
+import { notaDeEjercicio } from '../../utils/nombresEjercicio';
 import { cargarNotasEjercicio } from '../../services/storage';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 
@@ -70,7 +71,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
     let vigente = true;
     (async () => {
       const mapa = await cargarNotasEjercicio();
-      if (vigente) setNotaCargada({ clave: claveNota, texto: mapa[claveNota]?.texto ?? null });
+      if (vigente) setNotaCargada({ clave: claveNota, texto: notaDeEjercicio(mapa, claveNota)?.texto ?? null });
     })();
     return () => {
       vigente = false;

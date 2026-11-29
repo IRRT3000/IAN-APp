@@ -11,7 +11,7 @@ const DEFINICIONES = [
     id: 'plantilla-cuerpo-completo',
     nombre: 'Cuerpo completo',
     items: [
-      ['base-pierna-13', 10], // Sentadilla Goblet con mancuerna
+      ['base-pierna-13', 10], // Sentadilla con mancuerna al pecho
       ['base-pecho-10', 10], // Press de banca plano con mancuernas
       ['base-espalda-1', 10], // Jalón al pecho en polea
       ['base-hombro-1', 10], // Press militar sentado con mancuernas
@@ -47,7 +47,7 @@ const DEFINICIONES = [
     items: [
       ['base-pecho-1', 8], // Press de banca plano con barra
       ['base-pecho-2', 10], // Press inclinado con mancuernas
-      ['base-hombro-2', 8], // Press militar de pie con barra (OHP)
+      ['base-hombro-2', 8], // Press militar de pie con barra
       ['base-hombro-3', 15], // Elevaciones laterales con mancuernas
       ['base-brazo-2', 12], // Extensiones de tríceps en polea alta (Cuerda)
     ],
@@ -58,7 +58,7 @@ const DEFINICIONES = [
     items: [
       ['base-espalda-4', 8], // Dominadas pronadas
       ['base-espalda-2', 8], // Remo con barra pronado
-      ['base-espalda-3', 10], // Remo en polea baja (Gironde)
+      ['base-espalda-3', 10], // Remo en polea baja
       ['base-hombro-7', 15], // Face pull en polea alta
       ['base-brazo-3', 12], // Curl martillo con mancuernas
     ],

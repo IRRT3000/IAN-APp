@@ -62,13 +62,11 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
     return Number.isFinite(imc) ? imc : null;
   }, [estaturaCm, pesoInicialKg]);
 
-  const clasificacionImc = useMemo(() => {
-    if (imcCalculado === null) return '—';
-    if (imcCalculado < 18.5) return 'BAJO · PRIORIZAR MASA';
-    if (imcCalculado < 25) return 'NORMAL';
-    if (imcCalculado < 29) return 'ALTO · MUCHA MASA O GRASA';
-    return 'MUY ALTO · PRIORIZAR RECOMPOSICIÓN';
-  }, [imcCalculado]);
+  // Spec 112 (D2): una sola línea neutra, sin niveles ni consejos; sin IMC no se pinta nada.
+  const clasificacionImc = useMemo(
+    () => (imcCalculado === null ? '' : 'Es una referencia general; no mide músculo ni grasa.'),
+    [imcCalculado]
+  );
 
   useEffect(() => {
     if (escena !== PASO_MEDIDAS) return;

@@ -198,7 +198,7 @@ describe('CA-4: primer onboarding', () => {
     await presionarTexto('Empezar');
     // Spec 095: cada paso del perfil se rellena (nada viene elegido).
     await rellenarYContinuar(5, { ...DATOS_ALTA, objetivo: 'Definición' });
-    await presionarEtiqueta('Objetivo Definición');
+    await presionarEtiqueta('Objetivo Perder grasa');
     expect(screen.getByText('PASO 6 / 12')).toBeTruthy();
     await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);

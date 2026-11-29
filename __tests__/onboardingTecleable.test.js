@@ -13,6 +13,7 @@ import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal'
 import * as preferenciaPesoObjetivo from '../src/services/preferenciaPesoObjetivo';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
 import { pasosDelFlujo } from '../src/components/onboarding/base';
+import { etiquetaObjetivo } from '../src/utils/textosObjetivo';
 import {
   DATOS_ALTA,
   avanzarTiempo,
@@ -132,7 +133,7 @@ describe('CA-2: sin valores por defecto', () => {
 
     // Objetivo
     ['Volumen', 'Definición', 'Mantenimiento', 'Recomposición'].forEach((o) =>
-      expect(screen.getByLabelText(`Objetivo ${o}`)).not.toBeChecked()
+      expect(screen.getByLabelText(`Objetivo ${etiquetaObjetivo(o)}`)).not.toBeChecked()
     );
     expect(screen.queryByText(/^OBJETIVO · /)).toBeNull();
     expect(guardado).not.toHaveBeenCalled();

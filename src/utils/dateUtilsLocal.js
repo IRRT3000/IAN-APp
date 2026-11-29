@@ -13,7 +13,8 @@ export const NOMBRES_MESES_COMPLETOS = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
-export const DIAS_SEMANA_CORTO = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+// Spec 112 (I4): de lunes a domingo; el miércoles es «Mi» (antes «X», que no se entendía).
+export const DIAS_SEMANA_CORTO = ['L', 'M', 'Mi', 'J', 'V', 'S', 'D'];
 
 export const DIAS_SEMANA_COMPLETOS = [
   'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo',

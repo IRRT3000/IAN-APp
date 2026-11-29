@@ -5,6 +5,7 @@
  */
 
 import { CATALOGO_EJERCICIOS_BASE } from './catalogoEjercicios';
+import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
 
 export const IMAGENES_EJERCICIOS = {
   'base-pecho-1': require('../../assets/ejercicios/base-pecho-1.webp'),
@@ -127,7 +128,8 @@ export const obtenerIdImagenEjercicio = (datos) => {
   if (typeof id === 'string' && Object.hasOwn(IMAGENES_EJERCICIOS, id)) {
     return id;
   }
-  return INDICE_NOMBRE_A_ID.get(normalizarNombre(nombre)) ?? null;
+  // Spec 112 (B1): un nombre viejo del catálogo encuentra la imagen del ejercicio renombrado.
+  return INDICE_NOMBRE_A_ID.get(normalizarNombre(nombreCanonicoEjercicio(nombre))) ?? null;
 };
 
 /**

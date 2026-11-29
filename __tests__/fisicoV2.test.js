@@ -40,9 +40,9 @@ describe('CA-1: Físico v2', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Editar perfil' }));
     expect(onPerfil).toHaveBeenCalled();
     expect(screen.getByText('Tu perfil')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Objetivo Recomposición' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Objetivo Volumen' })).not.toBeChecked();
-    expect(screen.getByText('Nuevo chequeo')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Objetivo Perder grasa y ganar músculo' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' })).not.toBeChecked();
+    expect(screen.getByText('Nuevas fotos de progreso')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cámara: tomar foto' })).toBeTruthy();
     expect(screen.getByText('Hoy · 0 chequeos')).toBeTruthy();
     // Spec 054: el vacío dice qué hacer y trae «Anotar peso».
@@ -59,11 +59,11 @@ describe('CA-1: Físico v2', () => {
     const dias = screen.getAllByRole('radio').filter((r) => !/^Objetivo /.test(r.props.accessibilityLabel || ''));
     await fireEvent.press(dias[5]);
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
-    expect(screen.queryByText('Nuevo chequeo')).toBeNull();
+    expect(screen.queryByText('Nuevas fotos de progreso')).toBeNull();
     expect(screen.getByText('Sin chequeos este día.')).toBeTruthy();
     // Spec 098: en un día pasado se puede anotar el peso.
     expect(screen.getByRole('button', { name: /^Anotar peso del / })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
-    expect(screen.getByText('Nuevo chequeo')).toBeTruthy();
+    expect(screen.getByText('Nuevas fotos de progreso')).toBeTruthy();
   });
 });

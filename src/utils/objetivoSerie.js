@@ -3,6 +3,7 @@
  */
 import { esFechaValida } from './dateUtilsLocal';
 import { indexarHistoriales, normalizarNombre } from './progresoEjercicio';
+import { nombreCanonicoEjercicio } from './nombresEjercicio';
 import { esCardio } from './cardio';
 import { diasEntre } from './tendenciaPeso';
 
@@ -73,7 +74,7 @@ export function ejercicioEstancado(entrenamientos, hoy) {
     const previo = nombreVisible.get(clave);
     const t = Number(r?.creadoEn) || 0;
     if (!previo || r.fecha > previo.fecha || (r.fecha === previo.fecha && t >= previo.t)) {
-      nombreVisible.set(clave, { fecha: r.fecha, t, nombre: String(r.ejercicio).trim() });
+      nombreVisible.set(clave, { fecha: r.fecha, t, nombre: String(nombreCanonicoEjercicio(r.ejercicio)).trim() });
     }
   });
   const candidatos = [...indexarHistoriales(pasados).entries()]

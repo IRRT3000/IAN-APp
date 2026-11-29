@@ -15,6 +15,7 @@ import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
 import { etiquetaPerfil, textoEdadCorto, textoEntrenoCorto, textoPesoCorto } from '../../utils/textosPerfil';
 import { hayPesoRegistrado as hayPesoEnRegistros } from '../../utils/pesoActual';
+import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
   const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
@@ -125,8 +126,8 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     {OBJETIVOS_PERFIL_VALIDOS.map((obj) => (
                       <Chip
                         key={obj}
-                        etiqueta={obj}
-                        etiquetaAccesible={`Objetivo ${obj}`}
+                        etiqueta={etiquetaObjetivo(obj)}
+                        etiquetaAccesible={`Objetivo ${etiquetaObjetivo(obj)}`}
                         seleccionado={objetivoActivo === obj}
                         onPress={() => cambiarObjetivo(obj)}
                       />
@@ -142,7 +143,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               <Tarjeta style={styles.bloqueV2}>
                 <View style={styles.filaTituloCaptura}>
                   <View style={styles.columnaTituloCaptura}>
-                    <Text style={styles.tituloNuevoChequeo} accessibilityRole="header" aria-level={2}>Nuevo chequeo</Text>
+                    <Text style={styles.tituloNuevoChequeo} accessibilityRole="header" aria-level={2}>Nuevas fotos de progreso</Text>
                     <Text style={styles.subtituloNuevoChequeo}>Elige de 1 a 10 fotos</Text>
                   </View>
                   <View style={styles.insigniaContadorFotos}>

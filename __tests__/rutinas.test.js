@@ -188,7 +188,7 @@ describe('CA-3 plantillas', () => {
   test('nombres literales del RF-3', () => {
     const texto = (id) => PLANTILLAS_RUTINA.find((p) => p.id === id).ejercicios.map((e) => `${e.ejercicio} ${e.repeticiones}`);
     expect(texto('plantilla-cuerpo-completo')).toEqual([
-      'Sentadilla Goblet con mancuerna 10',
+      'Sentadilla con mancuerna al pecho 10',
       'Press de banca plano con mancuernas 10',
       'Jalón al pecho en polea 10',
       'Press militar sentado con mancuernas 10',
@@ -212,14 +212,14 @@ describe('CA-3 plantillas', () => {
     expect(texto('plantilla-empuje')).toEqual([
       'Press de banca plano con barra 8',
       'Press inclinado con mancuernas 10',
-      'Press militar de pie con barra (OHP) 8',
+      'Press militar de pie con barra 8',
       'Elevaciones laterales con mancuernas 15',
       'Extensiones de tríceps en polea alta (Cuerda) 12',
     ]);
     expect(texto('plantilla-tiron')).toEqual([
       'Dominadas pronadas 8',
       'Remo con barra pronado 8',
-      'Remo en polea baja (Gironde) 10',
+      'Remo en polea baja 10',
       'Face pull en polea alta 15',
       'Curl martillo con mancuernas 12',
     ]);

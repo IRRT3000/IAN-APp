@@ -15,7 +15,7 @@ import {
   cargarNotasEjercicio,
   guardarNotaEjercicio,
 } from '../../services/storage';
-import { normalizarNombre } from '../../utils/progresoEjercicio';
+import { notaDeEjercicio } from '../../utils/nombresEjercicio';
 import { anunciar } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
@@ -66,7 +66,7 @@ export default function NotaEjercicio({ nombre }) {
       let texto = null;
       try {
         const notas = await cargarNotasEjercicio();
-        texto = notas[normalizarNombre(nombre)]?.texto ?? null;
+        texto = notaDeEjercicio(notas, nombre)?.texto ?? null;
       } catch {
         texto = null; // Si falla la carga se muestra «Añadir nota».
       }
@@ -102,7 +102,7 @@ export default function NotaEjercicio({ nombre }) {
       if (!montadoRef.current || nombreRef.current !== nombreAlGuardar || peticionRef.current !== peticion) {
         return;
       }
-      const texto = notas[normalizarNombre(nombreAlGuardar)]?.texto ?? null;
+      const texto = notaDeEjercicio(notas, nombreAlGuardar)?.texto ?? null;
       setNota(texto);
       setCargada(true);
       setEditando(false);

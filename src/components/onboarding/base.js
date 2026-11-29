@@ -132,36 +132,33 @@ export const PILARES_HERO = [
   },
 ];
 
+// Spec 112 (D1): el título visible es `etiquetaObjetivo(id)`; el `tag` se quitó porque repetía el título.
 export const CATALOGO_OBJETIVOS = [
   {
     id: 'Volumen',
     icono: 'trending-up',
-    tag: 'GANAR MÚSCULO',
-    subtitulo: 'Ganar músculo y fuerza comiendo algo por encima de lo que gastas.',
+    subtitulo: 'Más fuerza y tamaño, comiendo algo por encima de lo que gastas.',
     calibracionIA:
       'Meta de calorías con superávit y más proteína; los análisis se fijan en la ganancia muscular.',
   },
   {
     id: 'Definición',
     icono: 'zap',
-    tag: 'PERDER GRASA',
-    subtitulo: 'Perder grasa sin perder músculo ni fuerza.',
+    subtitulo: 'Comer algo menos de lo que gastas, sin perder músculo ni fuerza.',
     calibracionIA:
       'Meta de calorías con déficit; los análisis se fijan en conservar músculo y perder grasa.',
   },
   {
     id: 'Mantenimiento',
     icono: 'shield',
-    tag: 'MANTENER EL PESO',
-    subtitulo: 'Mantener tu peso con energía estable.',
+    subtitulo: 'Comer lo que gastas, con energía estable.',
     calibracionIA:
       'Meta de calorías para mantener tu peso; los análisis siguen tu estabilidad.',
   },
   {
     id: 'Recomposición',
     icono: 'sliders',
-    tag: 'LAS DOS COSAS',
-    subtitulo: 'Perder grasa y ganar músculo a la vez.',
+    subtitulo: 'Las dos cosas a la vez, a un ritmo más lento.',
     calibracionIA:
       'Meta de calorías ajustada y proteína alta; los análisis siguen cintura, hombros y tono.',
   },

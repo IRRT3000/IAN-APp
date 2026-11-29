@@ -4,6 +4,7 @@
  */
 import { Feather } from '@expo/vector-icons';
 import { MOMENTOS_DIA, PASOS_BASCULA } from './base';
+import { etiquetaMomento } from '../../utils/textosMomento';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
@@ -127,7 +128,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     const activo = momentoDia === m;
                     return (
                       <TouchableOpacity
-                        accessibilityRole="radio" accessibilityLabel={`Momento del día: ${m}`} aria-checked={activo}
+                        accessibilityRole="radio" accessibilityLabel={`Momento del día: ${etiquetaMomento(m)}`} aria-checked={activo}
                         key={m}
                         style={[
                           styles.chipMomentoModal,
@@ -148,7 +149,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                               : styles.textoChipMomentoInactivo,
                           ]}
                         >
-                          {m}
+                          {etiquetaMomento(m)}
                         </Text>
                       </TouchableOpacity>
                     );

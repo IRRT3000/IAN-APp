@@ -24,6 +24,9 @@ const aValor = (texto) => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** Placeholder de cada parte de una fecha tecleada (Spec 112, RF-6). */
+export const PLACEHOLDER_FECHA = Object.freeze({ dia: 'dd', mes: 'mm', anio: 'aaaa' });
+
 export default function CampoNumeroAlta({
   valor,
   onCambiar,
@@ -33,6 +36,8 @@ export default function CampoNumeroAlta({
   invalido = false,
   refEntrada,
   grande = false,
+  // Spec 112 (RF-6): «dd», «mm» y «aaaa» en las fechas; «—» en estatura y peso.
+  placeholder = '—',
 }) {
   const [texto, setTexto] = useState(() => aTexto(valor, decimales));
   const [valorVisto, setValorVisto] = useState(valor);
@@ -59,7 +64,7 @@ export default function CampoNumeroAlta({
       onChangeText={alEscribir}
       keyboardType={decimales > 0 ? 'decimal-pad' : 'number-pad'}
       maxLength={maxLength}
-      placeholder="—"
+      placeholder={placeholder}
       placeholderTextColor={TOKENS.colors.textMuted}
       returnKeyType="done"
       selectTextOnFocus

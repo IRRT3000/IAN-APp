@@ -259,7 +259,7 @@ describe('CA-4: tarjeta «Consejo del día»', () => {
   });
 
   test.each([
-    ['entreno', 'Empezar entreno'],
+    ['entreno', 'Empezar ejercicio'],
     ['comida', 'Registrar comida'],
     ['estudio', 'Registrar estudio'],
     ['semana', 'Ver tu año'],

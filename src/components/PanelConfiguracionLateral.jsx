@@ -73,6 +73,7 @@ import EncabezadoSeccion from './base/EncabezadoSeccion';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { hayPesoRegistrado, pesoActualConocido } from '../utils/pesoActual';
 import { formatearDecimal } from '../utils/formatoNumero';
+import { etiquetaObjetivo } from '../utils/textosObjetivo';
 
 // Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
 const ES_WEB = Platform.OS === 'web';
@@ -560,7 +561,7 @@ export default function PanelConfiguracionLateral({
                       </View>
                       <View style={styles.badgeObjetivoPasaporte}>
                         <Text style={styles.textoBadgeObjetivoPasaporte}>
-                          {objetivoPasaporte.toUpperCase()}
+                          {String(etiquetaObjetivo(objetivoPasaporte)).toUpperCase()}
                         </Text>
                       </View>
                     </View>

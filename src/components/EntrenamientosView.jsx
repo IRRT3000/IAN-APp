@@ -57,6 +57,7 @@ import {
   seriesDeRegistro,
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
+import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
@@ -104,6 +105,8 @@ function TarjetaEntrenamientoItem({
   const [expandido, setExpandido] = useState(false);
   const tieneSeriesDetalle =
     Array.isArray(item.seriesDetalle) && item.seriesDetalle.length > 0;
+  // Spec 112 (B1): un registro viejo muestra el nombre actual del catálogo (lo guardado no cambia).
+  const nombreVisible = nombreCanonicoEjercicio(item.ejercicio);
   const subtitulo = [item.grupoMuscular, item.implemento].filter(Boolean).join(' · ');
 
   const alternarExpandido = () => {
@@ -118,7 +121,7 @@ function TarjetaEntrenamientoItem({
         {/* Sin item.id: en esta lista es el id del registro, no el del catálogo */}
         <View style={styles.miniaturaTarjeta}>
           <MiniaturaEjercicio
-            nombre={item.ejercicio}
+            nombre={nombreVisible}
             grupoMuscular={item.grupoMuscular}
             implemento={item.implemento}
             tamano={40}
@@ -126,7 +129,7 @@ function TarjetaEntrenamientoItem({
         </View>
         <View style={styles.infoTituloEjercicio}>
           <View style={styles.filaNombre}>
-            <Text style={styles.nombreEjercicioTarjeta}>{item.ejercicio}</Text>
+            <Text style={styles.nombreEjercicioTarjeta}>{nombreVisible}</Text>
             {esRecord ? (
               <View style={styles.badgeRecordTarjeta} accessible accessibilityLabel="Nuevo récord personal">
                 <Feather name="award" size={11} color={TOKENS.colors.badgeText} style={{ marginRight: 4 }} />
@@ -142,13 +145,13 @@ function TarjetaEntrenamientoItem({
       </View>
 
       <View style={styles.filaAccionesTarjeta}>
-        {String(item.ejercicio ?? '').trim() && typeof onVerProgreso === 'function' ? (
+        {String(nombreVisible ?? '').trim() && typeof onVerProgreso === 'function' ? (
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={`Ver progreso de ${item.ejercicio}`}
+            accessibilityLabel={`Ver progreso de ${nombreVisible}`}
             style={styles.botonAccionTarjeta}
             activeOpacity={0.7}
-            onPress={() => onVerProgreso(item.ejercicio)}
+            onPress={() => onVerProgreso(nombreVisible)}
           >
             <Feather name="trending-up" size={14} color={TOKENS.colors.textPrimary} style={styles.iconoAccionTarjeta} />
             <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
@@ -159,7 +162,7 @@ function TarjetaEntrenamientoItem({
         {typeof onEditar === 'function' ? (
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={`Editar ${item.ejercicio}`}
+            accessibilityLabel={`Editar ${nombreVisible}`}
             style={styles.botonAccionTarjeta}
             activeOpacity={0.7}
             onPress={() => onEditar(item)}
@@ -172,7 +175,7 @@ function TarjetaEntrenamientoItem({
         ) : null}
         <View style={styles.espaciadorAcciones} />
         {/* Spec 051: los días pasados de la tira también se corrigen. */}
-        <BotonBorrar que={item.ejercicio || 'ejercicio'} onBorrar={() => onBorrar(item)} />
+        <BotonBorrar que={nombreVisible || 'ejercicio'} onBorrar={() => onBorrar(item)} />
       </View>
 
       {tieneSeriesDetalle ? (

@@ -3410,7 +3410,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         maxFontSizeMultiplier={1.4}
                         maxLength={2}
                         onChangeText={[Function]}
-                        placeholder="—"
+                        placeholder="dd"
                         placeholderTextColor="#8A8780"
                         returnKeyType="done"
                         selectTextOnFocus={true}
@@ -3647,7 +3647,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         maxFontSizeMultiplier={1.4}
                         maxLength={2}
                         onChangeText={[Function]}
-                        placeholder="—"
+                        placeholder="mm"
                         placeholderTextColor="#8A8780"
                         returnKeyType="done"
                         selectTextOnFocus={true}
@@ -3899,7 +3899,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         maxFontSizeMultiplier={1.4}
                         maxLength={4}
                         onChangeText={[Function]}
-                        placeholder="—"
+                        placeholder="aaaa"
                         placeholderTextColor="#8A8780"
                         returnKeyType="done"
                         selectTextOnFocus={true}
@@ -4790,7 +4790,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Establece el punto cero de tu historial corporal para medir tu progreso real.
+                  Anota tu estatura y tu peso de hoy. Así veremos tu progreso.
                 </Text>
                 <View
                   style={
@@ -5290,7 +5290,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        PESO INICIAL BASE
+                        PESO DE HOY
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -6104,7 +6104,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        PESO BASE
+                        PESO DE HOY
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -6151,7 +6151,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        IMC REF.
+                        IMC
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -6205,34 +6205,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "justifyContent": "space-between",
                       }
                     }
-                  >
-                    <Text
-                      maxFontSizeMultiplier={1.4}
-                      style={
-                        {
-                          "color": "#EDEBE6",
-                          "fontSize": 11,
-                          "fontWeight": "800",
-                          "letterSpacing": 0.7,
-                        }
-                      }
-                    >
-                      —
-                    </Text>
-                    <Text
-                      maxFontSizeMultiplier={1.4}
-                      style={
-                        {
-                          "color": "#8A8780",
-                          "fontSize": 11,
-                          "fontWeight": "700",
-                          "letterSpacing": 1,
-                        }
-                      }
-                    >
-                      IMC
-                    </Text>
-                  </View>
+                  />
                 </View>
               </View>
             </View>
@@ -7199,7 +7172,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         maxFontSizeMultiplier={1.4}
                         maxLength={2}
                         onChangeText={[Function]}
-                        placeholder="—"
+                        placeholder="dd"
                         placeholderTextColor="#8A8780"
                         returnKeyType="done"
                         selectTextOnFocus={true}
@@ -7436,7 +7409,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         maxFontSizeMultiplier={1.4}
                         maxLength={2}
                         onChangeText={[Function]}
-                        placeholder="—"
+                        placeholder="mm"
                         placeholderTextColor="#8A8780"
                         returnKeyType="done"
                         selectTextOnFocus={true}
@@ -7688,7 +7661,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         maxFontSizeMultiplier={1.4}
                         maxLength={4}
                         onChangeText={[Function]}
-                        placeholder="—"
+                        placeholder="aaaa"
                         placeholderTextColor="#8A8780"
                         returnKeyType="done"
                         selectTextOnFocus={true}
@@ -8659,7 +8632,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Volumen"
+                    accessibilityLabel="Objetivo Ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -8728,8 +8701,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           style={
                             {
                               "alignItems": "center",
+                              "flex": 1,
                               "flexDirection": "row",
                               "gap": 12,
+                              "marginRight": 12,
+                              "minWidth": 0,
                             }
                           }
                         >
@@ -8772,23 +8748,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               
                             </Text>
                           </View>
-                          <View>
-                            <Text
-                              maxFontSizeMultiplier={1.4}
-                              style={
-                                [
-                                  {
-                                    "color": "#8A8780",
-                                    "fontSize": 11,
-                                    "fontWeight": "800",
-                                    "letterSpacing": 1,
-                                  },
-                                  false,
-                                ]
+                          <View
+                            style={
+                              {
+                                "flexShrink": 1,
                               }
-                            >
-                              GANAR MÚSCULO
-                            </Text>
+                            }
+                          >
                             <Text
                               maxFontSizeMultiplier={1.4}
                               style={
@@ -8802,7 +8768,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              Volumen
+                              Ganar músculo
                             </Text>
                           </View>
                         </View>
@@ -8814,6 +8780,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -8836,12 +8803,12 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Ganar músculo y fuerza comiendo algo por encima de lo que gastas.
+                        Más fuerza y tamaño, comiendo algo por encima de lo que gastas.
                       </Text>
                     </View>
                   </View>
                   <View
-                    accessibilityLabel="Objetivo Definición"
+                    accessibilityLabel="Objetivo Perder grasa"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -8910,8 +8877,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           style={
                             {
                               "alignItems": "center",
+                              "flex": 1,
                               "flexDirection": "row",
                               "gap": 12,
+                              "marginRight": 12,
+                              "minWidth": 0,
                             }
                           }
                         >
@@ -8954,23 +8924,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               
                             </Text>
                           </View>
-                          <View>
-                            <Text
-                              maxFontSizeMultiplier={1.4}
-                              style={
-                                [
-                                  {
-                                    "color": "#8A8780",
-                                    "fontSize": 11,
-                                    "fontWeight": "800",
-                                    "letterSpacing": 1,
-                                  },
-                                  false,
-                                ]
+                          <View
+                            style={
+                              {
+                                "flexShrink": 1,
                               }
-                            >
-                              PERDER GRASA
-                            </Text>
+                            }
+                          >
                             <Text
                               maxFontSizeMultiplier={1.4}
                               style={
@@ -8984,7 +8944,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              Definición
+                              Perder grasa
                             </Text>
                           </View>
                         </View>
@@ -8996,6 +8956,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -9018,12 +8979,12 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Perder grasa sin perder músculo ni fuerza.
+                        Comer algo menos de lo que gastas, sin perder músculo ni fuerza.
                       </Text>
                     </View>
                   </View>
                   <View
-                    accessibilityLabel="Objetivo Mantenimiento"
+                    accessibilityLabel="Objetivo Mantener mi peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -9092,8 +9053,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           style={
                             {
                               "alignItems": "center",
+                              "flex": 1,
                               "flexDirection": "row",
                               "gap": 12,
+                              "marginRight": 12,
+                              "minWidth": 0,
                             }
                           }
                         >
@@ -9136,23 +9100,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               
                             </Text>
                           </View>
-                          <View>
-                            <Text
-                              maxFontSizeMultiplier={1.4}
-                              style={
-                                [
-                                  {
-                                    "color": "#8A8780",
-                                    "fontSize": 11,
-                                    "fontWeight": "800",
-                                    "letterSpacing": 1,
-                                  },
-                                  false,
-                                ]
+                          <View
+                            style={
+                              {
+                                "flexShrink": 1,
                               }
-                            >
-                              MANTENER EL PESO
-                            </Text>
+                            }
+                          >
                             <Text
                               maxFontSizeMultiplier={1.4}
                               style={
@@ -9166,7 +9120,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              Mantenimiento
+                              Mantener mi peso
                             </Text>
                           </View>
                         </View>
@@ -9178,6 +9132,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -9200,12 +9155,12 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Mantener tu peso con energía estable.
+                        Comer lo que gastas, con energía estable.
                       </Text>
                     </View>
                   </View>
                   <View
-                    accessibilityLabel="Objetivo Recomposición"
+                    accessibilityLabel="Objetivo Perder grasa y ganar músculo"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -9274,8 +9229,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           style={
                             {
                               "alignItems": "center",
+                              "flex": 1,
                               "flexDirection": "row",
                               "gap": 12,
+                              "marginRight": 12,
+                              "minWidth": 0,
                             }
                           }
                         >
@@ -9318,23 +9276,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               
                             </Text>
                           </View>
-                          <View>
-                            <Text
-                              maxFontSizeMultiplier={1.4}
-                              style={
-                                [
-                                  {
-                                    "color": "#8A8780",
-                                    "fontSize": 11,
-                                    "fontWeight": "800",
-                                    "letterSpacing": 1,
-                                  },
-                                  false,
-                                ]
+                          <View
+                            style={
+                              {
+                                "flexShrink": 1,
                               }
-                            >
-                              LAS DOS COSAS
-                            </Text>
+                            }
+                          >
                             <Text
                               maxFontSizeMultiplier={1.4}
                               style={
@@ -9348,7 +9296,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              Recomposición
+                              Perder grasa y ganar músculo
                             </Text>
                           </View>
                         </View>
@@ -9360,6 +9308,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -9382,7 +9331,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Perder grasa y ganar músculo a la vez.
+                        Las dos cosas a la vez, a un ritmo más lento.
                       </Text>
                     </View>
                   </View>
@@ -10179,6 +10128,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -10294,6 +10244,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -10409,6 +10360,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -10524,6 +10476,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -12750,6 +12703,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -12893,6 +12847,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -13008,6 +12963,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -13123,6 +13079,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -13947,6 +13904,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -14072,6 +14030,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "borderColor": "#3D3B37",
                                 "borderRadius": 999,
                                 "borderWidth": 1.5,
+                                "flexShrink": 0,
                                 "height": 24,
                                 "justifyContent": "center",
                                 "width": 24,
@@ -16126,7 +16085,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  PESO INICIAL BASE
+                  PESO AL EMPEZAR
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}

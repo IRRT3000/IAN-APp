@@ -14,7 +14,7 @@ export const ACCIONES_VALIDAS = ['entreno', 'comida', 'agua', 'estudio', 'semana
 
 /** Texto e icono del botón por acción: los pone la app, no la IA (RF-6). */
 export const ACCIONES_CONSEJO = Object.freeze({
-  entreno: { texto: 'Empezar entreno', icono: 'activity' },
+  entreno: { texto: 'Empezar ejercicio', icono: 'activity' },
   comida: { texto: 'Registrar comida', icono: 'pie-chart' },
   agua: { texto: '+ 250 ml', icono: 'droplet', etiqueta: '+ 250 ml: sumar un vaso de agua' },
   estudio: { texto: 'Registrar estudio', icono: 'book-open' },

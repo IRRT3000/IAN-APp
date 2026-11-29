@@ -10,12 +10,12 @@ import { View } from 'react-native';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
-import CampoNumeroAlta from './CampoNumeroAlta';
+import CampoNumeroAlta, { PLACEHOLDER_FECHA } from './CampoNumeroAlta';
 
 export const crearRenderPasoNacimiento = (ctx) => (...args) => {
   const { ajustarAnioNacimiento, ajustarDiaNacimiento, ajustarMesNacimiento, anioNac, bloque1AnimStyle, bloque2AnimStyle, cambiarCampo, diaNac, edadBadgeAnimStyle, edadCalculada, erroresCampos, fechaNacimientoLegible, mesNac, ponerTituloPaso, registrarCampo } = ctx;
 
-  const columna = ({ clave, etiqueta, nombreCampo, valor, maxLength, ajustar, sub }) => (
+  const columna = ({ clave, etiqueta, nombreCampo, valor, maxLength, ajustar, sub, placeholder }) => (
     <View style={styles.dateSpinnerColumn}>
       <Text style={styles.spinnerColLabel}>{etiqueta}</Text>
       <BotonInteractivo
@@ -29,6 +29,7 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
       <View style={styles.spinnerValueBox}>
         <CampoNumeroAlta
           accessibilityLabel={`${nombreCampo.charAt(0).toUpperCase()}${nombreCampo.slice(1)} de nacimiento`}
+          placeholder={placeholder}
           valor={valor}
           onCambiar={(v) => cambiarCampo(clave, v)}
           maxLength={maxLength}
@@ -67,17 +68,18 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
           </View>
 
           <View style={styles.dateSpinnersGrid}>
-            {columna({ clave: 'diaNac', etiqueta: 'DÍA', nombreCampo: 'día', valor: diaNac, maxLength: 2, ajustar: ajustarDiaNacimiento })}
+            {columna({ clave: 'diaNac', etiqueta: 'DÍA', nombreCampo: 'día', valor: diaNac, maxLength: 2, placeholder: PLACEHOLDER_FECHA.dia, ajustar: ajustarDiaNacimiento })}
             {columna({
               clave: 'mesNac',
               etiqueta: 'MES',
               nombreCampo: 'mes',
+              placeholder: PLACEHOLDER_FECHA.mes,
               valor: mesNac,
               maxLength: 2,
               ajustar: ajustarMesNacimiento,
               sub: MESES_CORTOS[mesNac - 1] || '—',
             })}
-            {columna({ clave: 'anioNac', etiqueta: 'AÑO', nombreCampo: 'año', valor: anioNac, maxLength: 4, ajustar: ajustarAnioNacimiento })}
+            {columna({ clave: 'anioNac', etiqueta: 'AÑO', nombreCampo: 'año', valor: anioNac, maxLength: 4, placeholder: PLACEHOLDER_FECHA.anio, ajustar: ajustarAnioNacimiento })}
           </View>
 
         </Animated.View>

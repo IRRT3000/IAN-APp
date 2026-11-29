@@ -6,6 +6,7 @@
 import { esFechaValida } from './dateUtilsLocal';
 import { esCardio } from './cardio';
 import { formatearDecimal } from './formatoNumero';
+import { nombreCanonicoEjercicio, normalizarTextoEjercicio } from './nombresEjercicio';
 
 export const REPS_MAX_1RM = 12;
 
@@ -28,13 +29,12 @@ export function estimar1RM(peso, reps) {
   return redondearMedio(p * (1 + r / 30));
 }
 
+/**
+ * Clave de agrupación: sin acentos, mayúsculas ni espacios dobles. Spec 112 (B1): un nombre viejo del
+ * catálogo («Flexiones de pecho (Push-ups)») da la misma clave que el actual («Flexiones de pecho»).
+ */
 export function normalizarNombre(nombre) {
-  return String(nombre ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
+  return normalizarTextoEjercicio(nombreCanonicoEjercicio(nombre));
 }
 
 /** Series de un registro como números. El legado se expande a `series` series idénticas. */

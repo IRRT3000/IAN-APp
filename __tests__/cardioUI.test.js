@@ -323,7 +323,7 @@ describe('CA-9: Inicio y resumen del día', () => {
     await act(async () => {});
     const anillo = screen.getByLabelText('Entreno: 30 min de cardio. Abrir Entrenos');
     expect(within(anillo).getByTestId('anillo-progreso', { includeHiddenElements: true }).props['aria-valuenow']).toBe(100);
-    expect(screen.queryByRole('button', { name: 'Empezar entreno' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Empezar ejercicio' })).toBeNull();
   });
 
   test('DaySummaryModal usa el mismo texto', async () => {

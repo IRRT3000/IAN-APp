@@ -24,6 +24,7 @@ import { anunciar } from '../../utils/accesibilidad';
 import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { reproducirSonido } from '../../services/sonidos';
+import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 /**
  * Spec 093 (RF-4): edad y antigüedad que se copian al registro. Sin perfil real quedan en null
@@ -67,7 +68,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     }
     // Sin perfil real el chip no se marca (RF-d4): se anuncia para que el toque tenga respuesta.
     if (!anterior) {
-      anunciar(`Objetivo ${nuevoObjetivo} guardado`);
+      anunciar(`Objetivo ${etiquetaObjetivo(nuevoObjetivo)} guardado`);
       return;
     }
     // Un toque cambia las metas automáticas: se ofrece «Deshacer» con el mecanismo único de la Spec 094.
@@ -83,8 +84,10 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     }
     const recalcula = perfilReal && !metaPropia;
     ofrecerDeshacer({
-      texto: recalcula ? `Objetivo: ${nuevoObjetivo}. Tus metas se recalculan` : `Objetivo: ${nuevoObjetivo}`,
-      textoDeshecho: `Objetivo: ${anterior}`,
+      texto: recalcula
+        ? `Objetivo: ${etiquetaObjetivo(nuevoObjetivo)}. Tus metas se recalculan`
+        : `Objetivo: ${etiquetaObjetivo(nuevoObjetivo)}`,
+      textoDeshecho: `Objetivo: ${etiquetaObjetivo(anterior)}`,
       onDeshacer: async () => {
         const restaurado = await actualizarObjetivoPerfil(anterior);
         if (restaurado?.objetivo !== anterior || !restaurado?.actualizadoEn) {
