@@ -245,6 +245,8 @@ export default function EntrenamientosView({
   const [rutinasVisible, setRutinasVisible] = useState(false);
   const [aperturaRutinas, setAperturaRutinas] = useState(0);
   const [rutinaEnCurso, setRutinaEnCurso] = useState(null);
+  // Spec 101: marca de esta pasada de la rutina; un récord intermedio no lo borra un ejercicio posterior.
+  const pasadaRutinaRef = useRef(null);
   // Spec 101, RF-1: con el texto grande, «Rutinas» y «Registrar cardio» van uno debajo del otro.
   const { fontScale } = useWindowDimensions();
   const filaApilada = fontScale > 1.15;
@@ -313,6 +315,7 @@ export default function EntrenamientosView({
           const rc = draftGuardado.rutina;
           const itemRc = rc?.ejercicios?.[rc?.indice];
           if (itemRc && normalizarNombre(itemRc.ejercicio) === normalizarNombre(draftGuardado.ejercicio)) {
+            pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
             setRutinaEnCurso(rc);
           }
           cambiarEstadoLiveMode(true);
@@ -470,6 +473,7 @@ export default function EntrenamientosView({
     setFechaRegistro(fecha);
     setRegistroEditando(null);
     setDraftSesion(null);
+    pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
     setRutinaEnCurso(rc);
     setEjercicioActivo(activo);
     // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
@@ -508,6 +512,7 @@ export default function EntrenamientosView({
 
   /** Spec 059: comprueba el récord con la lista de antes de guardar. `anunciarlo` false lo deja a Live Mode (Spec 101). */
   const comprobarRecord = (antes, datosEjercicio, fecha, anunciarlo) => {
+    const pasada = rutinaEnCurso ? pasadaRutinaRef.current : null;
     try {
       const esRecord = registroEsRecord(antes, {
         ejercicio: datosEjercicio.ejercicio,
@@ -520,9 +525,11 @@ export default function EntrenamientosView({
           ejercicio: datosEjercicio.ejercicio,
           marca: guardadoEnRef.current,
           fecha,
+          ...(pasada ? { pasada } : {}),
         });
       } else {
-        setRecordReciente(null);
+        // Con rutina en curso se conserva el récord que ya dio esta misma pasada.
+        setRecordReciente((previo) => (pasada && previo?.pasada === pasada ? previo : null));
       }
       return esRecord;
     } catch (errorRecord) {

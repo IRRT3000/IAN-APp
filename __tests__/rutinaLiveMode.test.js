@@ -14,7 +14,8 @@ import * as sonidos from '../src/services/sonidos';
 import { anunciar } from '../src/utils/accesibilidad';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { STORAGE_KEY_RUTINAS } from '../src/services/rutinas';
-import { textoGuardadoRutina } from '../src/components/LiveModeModal';
+import { ESPERA_DESCANSO_FILA_MS, textoGuardadoRutina } from '../src/components/LiveModeModal';
+import { textoNuevoRecord } from '../src/components/entrenamientos/FranjaMetaCumplida';
 
 jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
@@ -69,6 +70,12 @@ const rellenar = async (n, peso = '60', reps = '8') => {
     await fireEvent.changeText(screen.getByLabelText(`Repeticiones, serie ${i}`), reps);
   }
 };
+const anunciosDescanso = () => anunciar.mock.calls.filter(([t]) => /^Descanso de/.test(String(t))).length;
+// La espera real del descanso de una fila preparada (ESPERA_DESCANSO_FILA_MS) más un margen.
+const esperarDescanso = () =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, ESPERA_DESCANSO_FILA_MS + 150));
+  });
 const borradorGuardado = async () => JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY_SESION_ACTIVA_DRAFT));
 
 let espiaAlerta;
@@ -128,17 +135,90 @@ describe('CA-13 empezar', () => {
     expect(filas()).toHaveLength(1);
   });
 
-  test('completar una fila preparada por primera vez arranca el descanso', async () => {
+  test('completar una fila preparada arranca el descanso solo cuando la fila queda completa un momento', async () => {
     await montar();
     await empezar('Empuje');
     anunciar.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
-    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/^Descanso de/));
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '8');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '1');
+    // La primera cifra de «12» no lo dispara: aún se está tecleando.
+    expect(anunciosDescanso()).toBe(0);
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '12');
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(1);
     expect(anunciar).toHaveBeenCalledWith('Descanso de 90 segundos');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '10');
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(1);
+  });
+
+  test('borrar la fila antes de que pase la espera no arranca el descanso', async () => {
+    await montar();
+    await empezar('Empuje');
     anunciar.mockClear();
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '9');
-    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/^Descanso de/));
+    await rellenar(1);
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '');
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(0);
+  });
+
+  test('«Agregar serie» no reinicia ni reanuncia el descanso que ya corre', async () => {
+    await montar();
+    await empezar('Empuje');
+    await rellenar(1);
+    await esperarDescanso();
+    anunciar.mockClear();
+    await pulsar('Agregar serie');
+    expect(anunciosDescanso()).toBe(0);
+    expect(filas()).toHaveLength(4);
+  });
+
+  test('al eliminar una fila, las completadas se renumeran con ella', async () => {
+    await montar();
+    await empezar('Empuje');
+    // La fila 2 arranca el descanso; se salta para que el siguiente pueda anunciarse.
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 2'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 2'), '8');
+    await esperarDescanso();
+    await pulsar('Saltar descanso');
+    anunciar.mockClear();
+    // Se quita la fila 1 (vacía): la completada pasa a ser la 1 y la vacía de la antigua 3, la 2.
+    await pulsar('Eliminar serie 1');
+    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('60');
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 2'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 2'), '8');
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(1);
+  });
+
+  test('borrar una fila vacía preparada no quita «La última vez»', async () => {
+    const previo = {
+      id: 'p1',
+      ejercicio: BANCA,
+      grupoMuscular: 'Pecho',
+      implemento: 'Barra',
+      fecha: haceDias(3),
+      creadoEn: 1,
+      series: 1,
+      seriesDetalle: [{ serie: 1, peso: 70, repeticiones: 5 }],
+    };
+    await montar({ lista: [previo] });
+    await empezar('Empuje');
+    await pulsar('Eliminar serie 3');
+    expect(filas()).toHaveLength(2);
+    expect(screen.getByRole('header', { name: /La última vez/ })).toBeTruthy();
+  });
+
+  test('si se vacía lo escrito, el borrador de la rutina queda sin series (no vuelven valores borrados)', async () => {
+    await montar();
+    await empezar('Empuje');
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
+    await waitFor(async () => expect((await borradorGuardado()).seriesDetalle).toHaveLength(3));
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '');
+    await waitFor(async () => expect((await borradorGuardado()).seriesDetalle).toEqual([]));
+    const b = await borradorGuardado();
+    expect(b.rutina).toEqual(expect.objectContaining({ id: 'plantilla-empuje', indice: 0 }));
+    expect(b.ejercicio).toBe(BANCA);
   });
 });
 
@@ -176,6 +256,29 @@ describe('CA-14 avanzar', () => {
     const guardados = await storage.cargarEntrenamientos();
     expect(guardados.map((r) => r.ejercicio)).toEqual(['Curl', 'Remo']);
     expect(anunciar).toHaveBeenCalledWith('Ejercicio guardado. Rutina terminada');
+  });
+
+  test('un récord intermedio se anuncia con el siguiente y su franja sigue tras un ejercicio sin récord', async () => {
+    const previo = (id, ejercicio, peso) => ({
+      id,
+      ejercicio,
+      grupoMuscular: 'Pecho',
+      implemento: 'Barra',
+      fecha: haceDias(3),
+      creadoEn: 1,
+      series: 1,
+      seriesDetalle: [{ serie: 1, peso, repeticiones: 10 }],
+    });
+    await montar({ lista: [previo('p1', 'Remo', 50), previo('p2', 'Curl', 30)], rutinas: [MIA] });
+    await empezar('Mía', false);
+    await rellenar(2, '60', '10');
+    await pulsar('Guardar y seguir: pasar a Curl');
+    expect(anunciar).toHaveBeenCalledWith('Nuevo récord en Remo. Sigue Curl');
+    expect(anunciar).not.toHaveBeenCalledWith('Nuevo récord en Remo');
+    await rellenar(2, '20', '10');
+    await pulsar('Terminar y guardar ejercicio');
+    await waitFor(() => expect(screen.queryByText('Mía · Ejercicio 2 de 2')).toBeNull());
+    expect(screen.getByText(textoNuevoRecord('Remo'))).toBeTruthy();
   });
 
   test('en un día pasado todos los registros llevan esa fecha', async () => {

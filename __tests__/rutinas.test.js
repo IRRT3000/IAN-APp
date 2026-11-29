@@ -141,6 +141,19 @@ describe('CA-2 desde un día', () => {
   });
 });
 
+test('CA-2: las reps de registros antiguos se redondean, no se truncan', () => {
+  const r = rutinaDesdeRegistros([
+    { id: 'a', ejercicio: 'Legado', series: 3, repeticiones: 8.6, peso: 50, creadoEn: 1 },
+    { id: 'b', ejercicio: 'Texto', series: 2, repeticiones: '7,5', peso: 40, creadoEn: 2 },
+    { id: 'c', ejercicio: 'Detalle', creadoEn: 3, seriesDetalle: [{ serie: 1, peso: 40, repeticiones: '9.4' }] },
+  ]);
+  expect(r.ejercicios.map((e) => [e.ejercicio, e.series, e.repeticiones])).toEqual([
+    ['Legado', 3, 9],
+    ['Texto', 2, 8],
+    ['Detalle', 1, 9],
+  ]);
+});
+
 describe('CA-3 plantillas', () => {
   test('6 plantillas en 3 programas, resueltas contra el catálogo', () => {
     expect(PLANTILLAS_RUTINA).toHaveLength(6);

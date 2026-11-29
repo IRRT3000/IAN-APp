@@ -49,6 +49,8 @@ import {
 
 /** Peso con un decimal como máximo y punto (los campos solo aceptan [0-9.]): 45.359237 → «45.4». */
 const unDecimal = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
+// Spec 101: tiempo que una fila preparada debe seguir completa antes de arrancar el descanso.
+export const ESPERA_DESCANSO_FILA_MS = 800;
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
 const nombreDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} segundos`);
 
@@ -117,8 +119,12 @@ export default function LiveModeModal({
   const [calculadoraVisible, setCalculadoraVisible] = useState(false);
   const autoSaveTimerRef = useRef(null);
   const scrollRef = useRef(null);
-  // Spec 101: filas que ya arrancaron el descanso al completarse (cada fila preparada, una vez).
+  // Spec 101: filas (por índice) que ya arrancaron el descanso al completarse, una vez cada una.
+  // eliminarSerie renumera el conjunto. La espera evita arrancarlo a mitad de tecleo («1» de «12»).
   const filasCompletadasRef = useRef(new Set());
+  const esperaFilaRef = useRef(null);
+  const seriesRef = useRef([]);
+  const descansoActivoRef = useRef(false);
 
   // Spec 101: ejercicio actual de la rutina (null sin rutina o en edición) y el que viene detrás.
   const itemRutina = useMemo(
@@ -186,7 +192,17 @@ export default function LiveModeModal({
     setErrorValidacion('');
     setSeriesInvalidas([]);
     filasCompletadasRef.current = new Set();
+    if (esperaFilaRef.current) {
+      clearTimeout(esperaFilaRef.current);
+      esperaFilaRef.current = null;
+    }
   }, [visible, ejercicioActivo, draftInicial, registroEditando, itemRutina]);
+
+  // Spec 101: lo último pintado, para que la espera del descanso compruebe la fila tal como quedó.
+  useEffect(() => {
+    seriesRef.current = series;
+    descansoActivoRef.current = temporizador.activo;
+  });
 
   // Spec 101, RF-10: al pasar al siguiente ejercicio de la rutina, la pantalla empieza arriba.
   useEffect(() => {
@@ -229,26 +245,25 @@ export default function LiveModeModal({
       if (autoSaveTimerRef.current) {
         clearTimeout(autoSaveTimerRef.current);
       }
+      if (esperaFilaRef.current) clearTimeout(esperaFilaRef.current);
     };
   }, []);
 
   const persistirDraftInmediato = useCallback(
     async (nuevasSeries) => {
       if (!ejercicioActivo || esEdicion) return;
-      // Spec 101: sin ninguna serie escrita no se pisa el borrador de la rutina (lo escribe avanzarRutina).
-      if (
-        rutinaEnCurso &&
-        (nuevasSeries || []).every((s) => !String(s?.peso ?? '').trim() && !String(s?.repeticiones ?? '').trim())
-      ) {
-        return;
-      }
+      // Spec 101: con la rutina y todo vacío se guarda como lo deja avanzarRutina (sin series), para que al
+      // reanudar no vuelvan valores ya borrados ni filas vacías sueltas.
+      const rutinaSinNada =
+        Boolean(rutinaEnCurso) &&
+        (nuevasSeries || []).every((s) => !String(s?.peso ?? '').trim() && !String(s?.repeticiones ?? '').trim());
       try {
         await guardarSesionActivaDraft({
           idEjercicio: ejercicioActivo.id,
           ejercicio: ejercicioActivo.nombre,
           grupoMuscular: ejercicioActivo.grupoMuscular,
           implemento: ejercicioActivo.implemento,
-          seriesDetalle: nuevasSeries,
+          seriesDetalle: rutinaSinNada ? [] : nuevasSeries,
           iniciadoEn: draftInicial?.iniciadoEn || Date.now(),
           // Spec 051: si la app se cierra a mitad, el ejercicio se guarda con este día.
           fecha: fechaRegistroValida || obtenerFechaLocal(),
@@ -280,9 +295,15 @@ export default function LiveModeModal({
     if (series.length >= MAX_SERIES) return;
     vibrarSerieAgregada();
     reproducirSonido('serie');
-    if (!sinDescanso && duracionDescanso > 0) {
+    // Spec 101: con rutina, si el descanso ya corre (arrancado al completar una fila) no se reinicia ni se reanuncia.
+    const descansoYaCorre = Boolean(itemRutina) && descansoActivoRef.current;
+    if (!sinDescanso && duracionDescanso > 0 && !descansoYaCorre) {
       iniciarDescanso(duracionDescanso);
       anunciar(`Descanso de ${duracionDescanso} segundos`);
+    }
+    if (itemRutina) {
+      // La fila nueva ya «arrancó» su descanso al añadirse: completarla después no lo vuelve a arrancar.
+      filasCompletadasRef.current = new Set([...filasCompletadasRef.current, series.length]);
     }
     setSeries((prev) => {
       const ultimaSerie = prev.length > 0 ? prev[prev.length - 1] : null;
@@ -303,6 +324,14 @@ export default function LiveModeModal({
 
   const eliminarSerie = (indice) => {
     vibrarSeleccionBascula();
+    // Spec 101: el conjunto de filas completadas sigue a las filas al renumerarse.
+    filasCompletadasRef.current = new Set(
+      [...filasCompletadasRef.current].filter((i) => i !== indice).map((i) => (i > indice ? i - 1 : i))
+    );
+    if (esperaFilaRef.current) {
+      clearTimeout(esperaFilaRef.current);
+      esperaFilaRef.current = null;
+    }
     setSeries((prev) => {
       if (prev.length <= 1) return prev;
       const filtradas = prev.filter((_, idx) => idx !== indice);
@@ -320,15 +349,25 @@ export default function LiveModeModal({
   const actualizarCampoSerie = (indice, campo, valor) => {
     // Reps enteras: lo que va tras un separador se descarta («8.5» → «8», no 85).
     const limpio = campo === 'peso' ? limpiarDecimal(valor, { decimales: 1 }) : limpiarDecimal(valor).split('.')[0];
-    // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso.
+    // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso,
+    // cuando la fila lleva un momento completa (no con la primera cifra de «12»).
     const fila = series[indice];
     if (itemRutina && fila && !sinDescanso && duracionDescanso > 0 && !filasCompletadasRef.current.has(indice)) {
-      const antes = motivoSerieInvalida(fila) === '';
-      const despues = motivoSerieInvalida({ ...fila, [campo]: limpio }) === '';
-      if (!antes && despues) {
-        filasCompletadasRef.current = new Set([...filasCompletadasRef.current, indice]);
-        iniciarDescanso(duracionDescanso);
-        anunciar(`Descanso de ${duracionDescanso} segundos`);
+      if (esperaFilaRef.current) {
+        clearTimeout(esperaFilaRef.current);
+        esperaFilaRef.current = null;
+      }
+      if (motivoSerieInvalida({ ...fila, [campo]: limpio }) === '') {
+        const duracion = duracionDescanso;
+        esperaFilaRef.current = setTimeout(() => {
+          esperaFilaRef.current = null;
+          const actual = seriesRef.current[indice];
+          if (!actual || filasCompletadasRef.current.has(indice) || motivoSerieInvalida(actual) !== '') return;
+          filasCompletadasRef.current = new Set([...filasCompletadasRef.current, indice]);
+          if (descansoActivoRef.current) return;
+          iniciarDescanso(duracion);
+          anunciar(`Descanso de ${duracion} segundos`);
+        }, ESPERA_DESCANSO_FILA_MS);
       }
     }
     setSeries((prev) => {
@@ -347,10 +386,11 @@ export default function LiveModeModal({
   };
 
   // Spec 036/040: «La última vez» solo con la tabla sin tocar y fuera de edición.
-  // Spec 101: con una rutina, la tabla sin tocar trae tantas filas vacías como series tenga el ejercicio.
-  const tablaSinTocar =
-    series.length === (itemRutina?.series || 1) &&
-    series.every((s) => !String(s?.peso ?? '').trim() && !String(s?.repeticiones ?? '').trim());
+  // Spec 101: con una rutina, la tabla sin tocar son sus filas preparadas vacías (quitar una vacía no la «toca»).
+  const tablaVacia = series.every((s) => !String(s?.peso ?? '').trim() && !String(s?.repeticiones ?? '').trim());
+  const tablaSinTocar = itemRutina
+    ? tablaVacia && series.length >= 1 && series.length <= itemRutina.series
+    : series.length === 1 && tablaVacia;
   const mostrarUltima = !esEdicion && Boolean(ultimaSesion?.series?.length) && tablaSinTocar;
 
   const repetirUltimaSesion = () => {

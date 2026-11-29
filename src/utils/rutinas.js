@@ -4,7 +4,7 @@
  * La rutina en curso viaja en el borrador de Live Mode como `{ id, nombre, ejercicios, indice }`.
  * Las rutinas son solo de fuerza: el cardio se filtra con `soloFuerza` (Spec 097).
  */
-import { normalizarNombre, seriesDeRegistro } from './progresoEjercicio';
+import { aNumero, normalizarNombre, seriesDeRegistro } from './progresoEjercicio';
 import { MAX_SERIES, REPS_MAX } from './entradaNumerica';
 import { soloFuerza } from './cardio';
 
@@ -157,7 +157,11 @@ export function rutinaDesdeRegistros(registros) {
       porNombre.set(clave, { ...existente, series: Math.min(MAX_SERIES, existente.series + series.length) });
       return;
     }
-    const reps = Math.min(REPS_MAX, Number(series[0]?.repeticiones) || 0);
+    // Reps de la primera serie sin truncar: un registro antiguo con «8,6» da 9 (seriesDeRegistro las trunca).
+    const crudo = Array.isArray(registro?.seriesDetalle) && registro.seriesDetalle.length > 0
+      ? registro.seriesDetalle[0]?.repeticiones
+      : registro?.repeticiones;
+    const reps = Math.min(REPS_MAX, Math.round(aNumero(crudo)));
     porNombre.set(clave, {
       ejercicio: nombre,
       grupoMuscular: recortarTexto(String(registro?.grupoMuscular ?? '').trim() || 'General', ETIQUETA_EJERCICIO_MAX),
