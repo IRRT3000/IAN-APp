@@ -19,6 +19,7 @@ import { olvidarAnalisisEstudioEnCurso } from '../utils/useEstudio';
 import { avanzarGeneracionDatos } from '../utils/generacionDatos';
 import { olvidarAvisosPrivacidadIA } from './avisoPrivacidadIA';
 import { olvidarAnalisisSesionEnCurso } from './analisisSesion';
+import { olvidarExplicacionSemanaEnCurso } from './constancia';
 
 export const PREFIJO_CLAVES_APP = '@fitness_tracker_';
 
@@ -58,6 +59,7 @@ export const borrarTodosLosDatos = async () => {
   olvidarConsejoEnCurso();
   olvidarAnalisisEstudioEnCurso();
   olvidarAnalisisSesionEnCurso();
+  olvidarExplicacionSemanaEnCurso();
 
   // 1. Un borrado con «Deshacer» abierto queda definitivo (su onConfirmar borra sus fotos).
   await confirmarPendiente();

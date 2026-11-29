@@ -31,14 +31,17 @@ export const textoImagenSemana = (semana) => {
   return entrenados.length === 0 ? `${base}: aún no entrenaste` : `${base}: ${unirNombres(entrenados)}`;
 };
 
-export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta }) {
+/**
+ * @param {string|null} [props.lineaVentana] - Spec 116 (RF-1): «Activo 9 de los últimos 14 días», o null.
+ */
+export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, lineaVentana = null }) {
   const [eligiendo, setEligiendo] = useState(false);
   // Spec 054: mientras carga se reserva la altura para que la tarjeta no aparezca de golpe.
   if (!cargado) {
     return (
       <View
         testID="reserva-tarjeta-motivacion"
-        style={[styles.tarjeta, styles.reserva]}
+        style={[styles.tarjeta, styles.reserva, lineaVentana ? styles.reservaConVentana : null]}
         aria-hidden
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -126,6 +129,13 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta }
         <Text style={styles.estado}>{textoEstadoSemana(semana)}</Text>
       )}
 
+      {/* Spec 116 (RF-1): días activos en la ventana móvil (nunca «0 de 14»: con 0 no llega). */}
+      {lineaVentana ? (
+        <Text testID="linea-ventana-actividad" style={styles.ventana}>
+          {lineaVentana}
+        </Text>
+      ) : null}
+
       {eligiendo ? (
         <View style={styles.selector} accessibilityRole="radiogroup" accessibilityLabel="Meta semanal de días">
           {METAS_VALIDAS.map((n) => {
@@ -178,6 +188,8 @@ const styles = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.xs },
   etiqueta: { ...TOKENS.typography.label, color: C.textMuted, flexShrink: 1 },
   reserva: { minHeight: ALTO_TARJETA_RESERVADA },
+  // Spec 116: la línea de la ventana solo suma alto cuando hay datos.
+  reservaConVentana: { minHeight: ALTO_TARJETA_RESERVADA + TOKENS.spacing.xs + TY.caption.lineHeight },
   // Spec 105c: objetivo táctil de 44 × 44.
   botonMeta: {
     minHeight: TOKENS.touchTarget.minSize,
@@ -213,6 +225,7 @@ const styles = StyleSheet.create({
   inicialHoy: { color: C.textPrimary, fontWeight: '700' },
   estado: { ...TOKENS.typography.callout, color: C.textSecondary },
   estadoCumplido: { color: C.accent },
+  ventana: { ...TOKENS.typography.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   filaEstado: { flexDirection: 'row', alignItems: 'center' },
   iconoEstado: { marginRight: TOKENS.spacing.sm },
   estadoConIcono: { flexShrink: 1 },

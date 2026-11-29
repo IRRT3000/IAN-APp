@@ -54,6 +54,7 @@ import { useSafeInsets } from './src/utils/useSafeInsets';
 import { instalarTecladoGrupos } from './src/utils/tecladoGrupos';
 import { useCronometroEstudio } from './src/utils/useCronometroEstudio';
 import { META_ESTUDIO_POR_DEFECTO } from './src/utils/metaEstudio';
+import { contarDiasConActividadTotal, necesitaAnioAnterior } from './src/utils/constancia';
 
 function AppPrincipal() {
   const insets = useSafeInsets();
@@ -203,6 +204,11 @@ function AppPrincipal() {
   const anioActual = Number(fechaHoy.slice(0, 4));
   const [anioHeatmap, setAnioHeatmap] = useState(anioActual);
   const [resumenAnioActual, setResumenAnioActual] = useState({});
+  // Spec 116: el año actual y, en los primeros 21 días de enero, también el anterior; y el total de días activos.
+  const [resumenReciente, setResumenReciente] = useState(null);
+  const [actividadTotal, setActividadTotal] = useState(null);
+  // Spec 116: Inicio no se remonta al restaurar un respaldo; este contador le pide releer la clave de constancia.
+  const [versionConstancia, setVersionConstancia] = useState(0);
   const [resumenAnual, setResumenAnual] = useState({});
   // Spec 077: corte de RF-2 y metas, para que el resumen de un día vacío diga lo mismo que el mapa.
   const [contextoHabitos, setContextoHabitos] = useState(null);
@@ -224,24 +230,46 @@ function AppPrincipal() {
       const peticion = peticionHabitosRef.current;
 
       // Metas, agua y estudio se leen una vez y se comparten entre los dos años (Spec 077).
-      const [metas, agua, sesiones, checkins] = await Promise.all([
+      const [metas, agua, sesiones, checkins, entrenos, comidasTodas] = await Promise.all([
         cargarMetasMapaCalor(),
         cargarAgua(),
         cargarSesionesEstudio(),
         cargarCheckins(),
+        cargarEntrenamientos(),
+        cargarComidas(),
       ]);
       // Spec 090: los check-ins entran en el resumen y en el corte de `calcularContextoHabitos`.
-      const opciones = { ...metas, agua, sesionesEstudio: sesiones, checkins };
+      const opciones = { ...metas, agua, sesionesEstudio: sesiones, checkins, entrenamientos: entrenos, comidas: comidasTodas };
+      // Spec 116 (B1): en los primeros 21 días de enero también hace falta diciembre (ventana, semana pasada, regreso).
+      const hoyRefresco = obtenerFechaLocal();
+      const anioRefresco = Number(hoyRefresco.slice(0, 4));
+      const conAnioAnterior = necesitaAnioAnterior(hoyRefresco);
+      const anioAnterior = anioRefresco - 1;
 
-      const [delAnioActual, delAnioSeleccionado] = await Promise.all([
+      const [delAnioActual, delAnioSeleccionado, delAnioAnterior] = await Promise.all([
         obtenerResumenAnualHabitos(anioActual, opciones),
         esMismoAnio
           ? Promise.resolve(null)
           : obtenerResumenAnualHabitos(anio, opciones),
+        conAnioAnterior && anio !== anioAnterior
+          ? obtenerResumenAnualHabitos(anioAnterior, opciones)
+          : Promise.resolve(null),
       ]);
 
       if (peticion !== peticionHabitosRef.current) return;
       setResumenAnioActual(delAnioActual);
+      setResumenReciente(
+        conAnioAnterior
+          ? { ...(delAnioAnterior ?? delAnioSeleccionado ?? {}), ...delAnioActual }
+          : delAnioActual
+      );
+      // Spec 116 (B2): días con actividad de todo el historial, en un solo pase.
+      setActividadTotal(
+        contarDiasConActividadTotal(
+          { entrenamientos: entrenos, comidas: comidasTodas, agua, sesionesEstudio: sesiones, checkins },
+          { hoy: hoyRefresco }
+        )
+      );
       setResumenAnual(esMismoAnio ? delAnioActual : delAnioSeleccionado);
       setContextoHabitos(calcularContextoHabitos(opciones));
     },
@@ -296,6 +324,12 @@ function AppPrincipal() {
     }
   }, [refrescarHabitosConcurrentes]);
 
+  // Spec 116: tras «Restaurar respaldo», además de releer los datos, Inicio relee la clave de constancia.
+  const manejarDatosRestaurados = useCallback(async () => {
+    setVersionConstancia((v) => v + 1);
+    return sincronizarDatos();
+  }, [sincronizarDatos]);
+
   useEffect(() => {
     // Spec 064: un fallo inesperado se registra en lugar de quedar como rechazo sin manejar.
     sincronizarDatos().catch((error) => console.error('Error al sincronizar datos:', error));
@@ -310,6 +344,8 @@ function AppPrincipal() {
     // Una petición de hábitos en curso se descarta (su resultado sería de antes del borrado).
     peticionHabitosRef.current += 1;
     setResumenAnioActual({});
+    setResumenReciente(null);
+    setActividadTotal(null);
     setResumenAnual({});
     setContextoHabitos(null);
     setPanelConfiguracionVisible(false);
@@ -327,6 +363,7 @@ function AppPrincipal() {
     setEnLiveMode(false);
     navegar('bienvenida');
     setVersionDatos((v) => v + 1);
+    setVersionConstancia((v) => v + 1);
     // Defensa 9: la bienvenida (otro Modal) se abre cuando Configuración ya se cerró.
     if (timerTransicionModalRef.current) clearTimeout(timerTransicionModalRef.current);
     timerTransicionModalRef.current = setTimeout(() => {
@@ -612,6 +649,10 @@ function AppPrincipal() {
         datosCargados={datosEstudioCargados}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}
         resumenAnual={resumenAnioActual}
+        resumenReciente={resumenReciente}
+        actividadTotal={actividadTotal}
+        versionConstancia={versionConstancia}
+        cambiosFisicos={cambiosFisicos}
         contextoHabitos={contextoHabitos}
         perfilUsuario={perfilUsuario}
         entrenamientos={entrenamientos}
@@ -678,7 +719,7 @@ function AppPrincipal() {
         onEditarPerfil={abrirEdicionPerfil}
         onAbrirOnboardingPerfil={abrirEdicionPerfil}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
-        onDatosRestaurados={sincronizarDatos}
+        onDatosRestaurados={manejarDatosRestaurados}
         seccionInicial={seccionConfiguracion}
         onDatosBorrados={manejarDatosBorrados}
         onRecalcularMetas={abrirRecalculoMetas}

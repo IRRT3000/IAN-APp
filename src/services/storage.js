@@ -1864,8 +1864,9 @@ export const obtenerResumenAnualHabitos = async (
     // Spec 077: el agua y las sesiones pueden llegar ya leídas (App las lee una vez por refresco).
     const [entrenamientos, comidas, cambiosFisicos, diasDescanso, agua, sesionesEstudio, checkins] =
       await Promise.all([
-        cargarEntrenamientos(),
-        cargarComidas(),
+        // Spec 116: App ya los leyó para el total de días activos; así cada lista se lee una vez por refresco.
+        opciones?.entrenamientos ?? cargarEntrenamientos(),
+        opciones?.comidas ?? cargarComidas(),
         cargarCambiosFisicos(),
         cargarDiasDescanso(),
         opciones?.agua ?? cargarAgua(),

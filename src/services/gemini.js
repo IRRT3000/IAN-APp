@@ -35,6 +35,11 @@ import {
   construirPromptAnalisisSesion,
   validarAnalisisSesion,
 } from '../utils/analisisSesion';
+import {
+  ESQUEMA_EXPLICACION_SEMANA,
+  construirPromptExplicacionSemana,
+  validarExplicacionSemana,
+} from '../utils/explicacionSemana';
 import { sanearIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
@@ -569,6 +574,7 @@ export const NIVEL_RAZONAMIENTO = {
   estudio: 'low',
   consejo: 'low',
   sesion: 'low',
+  semana: 'low',
 };
 
 /** Tope de tokens de salida para que el razonamiento no se coma la respuesta (RF-7). */
@@ -775,7 +781,7 @@ const MENSAJES_POR_CLASE = {
 /**
  * Frase para el usuario según los fallos (Spec 021, RF-6). Nunca incluye modelos, códigos ni la clave.
  * @param {Array<{clase: string}>} fallos
- * @param {'comida'|'fisico'|'comparacion'|'estudio'} contexto
+ * @param {'comida'|'fisico'|'comparacion'|'estudio'|'consejo'|'sesion'|'semana'} contexto
  * @returns {string}
  */
 export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
@@ -788,7 +794,7 @@ export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
   }
   const clase = prioritaria || fallos[fallos.length - 1]?.clase || 'SATURACION';
   if (clase === 'SEGURIDAD') {
-    return contexto === 'estudio' || contexto === 'sesion'
+    return contexto === 'estudio' || contexto === 'sesion' || contexto === 'semana'
       ? 'Gemini no pudo procesar este resumen.'
       : 'Gemini no pudo analizar esta imagen.';
   }
@@ -1452,6 +1458,40 @@ export const analizarSesionEntrenoConGemini = async (contexto, opciones = {}) =>
     },
     onProgreso: opciones.onProgreso,
     timeoutMs: opciones.timeoutMs ?? TIMEOUT_ANALISIS_SESION_MS,
+    entorno: opciones.entorno,
+  });
+};
+
+/** Spec 116: tiempo máximo por petición de «Explicar mi semana». */
+export const TIMEOUT_EXPLICACION_SEMANA_MS = 30000;
+
+/**
+ * «Explicar mi semana con IA» (Spec 116, RF-3): una petición con salida JSON y esquema; la app valida de nuevo.
+ * @param {Object} contexto - de `construirContextoSemana` (solo números agregados)
+ * @returns {Promise<{ explicacion: { explicacion: string, sugerencia: string }, modeloUsado: string }>}
+ */
+export const explicarSemanaConGemini = async (contexto, opciones = {}) => {
+  if (!contexto || !(contexto.diasActivos > 0)) {
+    throw new GeminiError('No hay datos de la semana pasada para explicar.');
+  }
+  const apiKey = await obtenerApiKeyActiva();
+  const promptTexto = construirPromptExplicacionSemana(contexto);
+  return ejecutarConFailover({
+    apiKey,
+    contexto: 'semana',
+    construirPeticion: () => ({
+      promptTexto,
+      temperature: 0.4,
+      nivelRazonamiento: NIVEL_RAZONAMIENTO.semana,
+      esquemaRespuesta: ESQUEMA_EXPLICACION_SEMANA,
+    }),
+    interpretar: (json, modelo) => {
+      const explicacion = validarExplicacionSemana(json);
+      if (!explicacion) throw respuestaIncompleta('explicación de la semana');
+      return { explicacion, modeloUsado: modelo };
+    },
+    onProgreso: opciones.onProgreso,
+    timeoutMs: opciones.timeoutMs ?? TIMEOUT_EXPLICACION_SEMANA_MS,
     entorno: opciones.entorno,
   });
 };

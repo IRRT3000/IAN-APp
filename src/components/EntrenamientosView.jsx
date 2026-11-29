@@ -27,7 +27,8 @@ import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
 import FranjaMetaCumplida, { textoNuevoRecord } from './entrenamientos/FranjaMetaCumplida';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
-import { textoSemana } from '../utils/motivacionEntrenos';
+import { fechasEntreno, textoSemana } from '../utils/motivacionEntrenos';
+import { textoVentana, ventanaActividad } from '../utils/constancia';
 import { useCelebracionMetaSemanal } from '../utils/useCelebracionMetaSemanal';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
@@ -283,6 +284,11 @@ export default function EntrenamientosView({
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy: hoyDinamico });
   // Spec 111 (RF-7): «Meta cumplida · 4 días» en lugar de «Semana 4/3».
   const textoFilaSemana = textoSemana({ dias: motivacion.semana?.diasEntrenados, meta: motivacion.semana?.meta });
+  // Spec 116 (RF-1): días con entreno (fuerza o cardio) en los últimos 14; con 0 no se muestra.
+  const lineaVentanaEntrenos = useMemo(
+    () => textoVentana(ventanaActividad({ fechas: fechasEntreno(entrenamientos), hoy: hoyDinamico }), 'Entrenaste'),
+    [entrenamientos, hoyDinamico]
+  );
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
   // Spec 059, RF-3: si el mismo guardado fue récord, la meta no vuelve a vibrar ni a sonar.
   const { celebrando } = useCelebracionMetaSemanal({
@@ -772,9 +778,16 @@ export default function EntrenamientosView({
                   ]}
                 />
                 {esHoy && motivacion.cargado && motivacion.semana ? (
-                  <View style={styles.filaMotivacion} accessible accessibilityLabel={textoFilaSemana.leido}>
-                    <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
-                    <Text style={styles.textoMotivacion}>{textoFilaSemana.visible}</Text>
+                  <View>
+                    <View style={styles.filaMotivacion} accessible accessibilityLabel={textoFilaSemana.leido}>
+                      <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
+                      <Text style={styles.textoMotivacion}>{textoFilaSemana.visible}</Text>
+                    </View>
+                    {lineaVentanaEntrenos ? (
+                      <Text testID="linea-ventana-entrenos" style={styles.textoVentana}>
+                        {lineaVentanaEntrenos}
+                      </Text>
+                    ) : null}
                   </View>
                 ) : null}
                 {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
@@ -982,6 +995,8 @@ const styles = StyleSheet.create({
     borderTopColor: C.borderSubtle,
   },
   textoMotivacion: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
+  // Spec 116: debajo de la fila de la semana, alineada con su texto (icono de 14 + 6).
+  textoVentana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs, marginLeft: 20 },
   encabezadoLista: { marginTop: TOKENS.spacing.sm },
   listaContenido: {
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada

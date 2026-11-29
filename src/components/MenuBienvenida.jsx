@@ -41,6 +41,24 @@ import { enfocarPorIdDiferido, enfocarRespaldo } from '../utils/focoRespaldo';
 import HojaGlosario, { BotonGlosario } from './base/HojaGlosario';
 import FranjaCronometro from './inicio/FranjaCronometro';
 import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
+import TarjetaRegreso from './inicio/TarjetaRegreso';
+import TarjetaSemanaPasada from './inicio/TarjetaSemanaPasada';
+import { useConstancia } from '../utils/useConstancia';
+import { seriePeso } from '../utils/evolucionPeso';
+import { diasEntre } from '../utils/tendenciaPeso';
+import {
+  cambioTendencia,
+  datosSemanaPasada,
+  fechasConActividad,
+  lineasSemanaPasada,
+  logrosRegreso,
+  minutosEstudioMes,
+  sugerenciaSemana,
+  textoVentana,
+  ultimaActividadAntesDe,
+  ultimoRecord,
+  ventanaActividad,
+} from '../utils/constancia';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -68,6 +86,14 @@ export default function MenuBienvenida({
   // Spec 114 (RF-5): la instancia única del cronómetro de estudio (vive en App).
   crono = null,
   resumenAnual = {},
+  // Spec 116 (B1): año actual y, en los primeros 21 días de enero, también el anterior. Sin él, `resumenAnual`.
+  resumenReciente = null,
+  // Spec 116 (B2): `{ total, primera, hoyContado }` de todo el historial (App), o null mientras carga.
+  actividadTotal = null,
+  // Spec 116: los cambios físicos que ya tiene App (para la tendencia de peso).
+  cambiosFisicos = [],
+  // Spec 116: App lo sube tras restaurar un respaldo o borrar todo; la clave de constancia se relee.
+  versionConstancia = 0,
   contextoHabitos = null,
   perfilUsuario = null,
   entrenamientos,
@@ -254,10 +280,24 @@ export default function MenuBienvenida({
     },
   ];
 
-  const diasSinActividadHoy = useMemo(
-    () => (datosCargados ? diasSinActividad(resumenAnual, fechaHoy) : null),
-    [datosCargados, resumenAnual, fechaHoy]
-  );
+  // Spec 116 (B1): la ventana, la semana pasada y el regreso miran también diciembre en enero.
+  const resumenRec = resumenReciente && typeof resumenReciente === 'object' ? resumenReciente : resumenAnual;
+  const diasSinActividadHoy = useMemo(() => {
+    if (!datosCargados) return null;
+    const enResumen = diasSinActividad(resumenRec, fechaHoy);
+    if (enResumen !== null) return enResumen;
+    // Spec 116: del 22 al 31 de enero el resumen ya no trae diciembre; la última actividad sale del historial.
+    const ultima = actividadTotal?.ultimaAntesDeHoy;
+    return typeof ultima === 'string' && ultima < fechaHoy ? diasEntre(ultima, fechaHoy) : null;
+  }, [datosCargados, resumenRec, fechaHoy, actividadTotal]);
+  // Spec 082: los datos de hoy llegan en vivo; el resumen anual solo se mira para días anteriores.
+  const hoyHayActividad =
+    ejercicios > 0 ||
+    kcal > 0 ||
+    agua.ml > 0 ||
+    minutos > 0 ||
+    hayCheckinRegistrado(checkinHoy) ||
+    hayActividad(resumenAnual?.[fechaHoy]);
 
   // Spec 083: el ejercicio reciente que lleva 3 sesiones sin mejorar.
   const ejercicioEstancadoHoy = useMemo(() => ejercicioEstancado(entrenamientos, fechaHoy), [entrenamientos, fechaHoy]);
@@ -273,14 +313,7 @@ export default function MenuBienvenida({
       metaProteinas,
       aguaMl: agua.ml,
       metaAgua: agua.meta,
-      // Spec 082: los datos de hoy llegan en vivo; el resumen anual solo se mira para días anteriores.
-      hoyHayActividad:
-        ejercicios > 0 ||
-        kcal > 0 ||
-        agua.ml > 0 ||
-        minutos > 0 ||
-        hayCheckinRegistrado(checkinHoy) ||
-        hayActividad(resumenAnual?.[fechaHoy]),
+      hoyHayActividad,
       diasSinActividad: diasSinActividadHoy,
       estancado: ejercicioEstancadoHoy,
       // Spec 111 (RF-2): «Vas al día» solo con comida anotada y sin pasarse de la meta.
@@ -292,6 +325,41 @@ export default function MenuBienvenida({
   );
 
   const puedeRegistrar = typeof onRegistrar === 'function';
+
+  // Spec 116 (RF-1): «Activo 9 de los últimos 14 días»; hoy cuenta en vivo.
+  const lineaVentana = useMemo(() => {
+    if (!datosCargados) return null;
+    const fechas = fechasConActividad(resumenRec, fechaHoy).filter((f) => f < fechaHoy);
+    if (hoyHayActividad) fechas.push(fechaHoy);
+    return textoVentana(ventanaActividad({ fechas, hoy: fechaHoy, primera: actividadTotal?.primera ?? null }), 'Activo');
+  }, [datosCargados, resumenRec, fechaHoy, hoyHayActividad, actividadTotal]);
+
+  // Spec 116 (RF-2): «Bienvenido de vuelta» cuando Siguiente acción da el regreso, con hasta 2 logros reales.
+  const constancia = useConstancia(versionConstancia);
+  const esRegreso = motivacion.cargado && datosCargados && sugerencia.id === 'regreso';
+  const ultimaActividad = esRegreso ? ultimaActividadAntesDe(fechaHoy, diasSinActividadHoy) : null;
+  const puntosPeso = useMemo(() => seriePeso(cambiosFisicos, { hoy: fechaHoy }), [cambiosFisicos, fechaHoy]);
+  const logros = useMemo(() => {
+    if (!esRegreso || !actividadTotal) return [];
+    const diasTotales = actividadTotal.total + (hoyHayActividad && !actividadTotal.hoyContado ? 1 : 0);
+    return logrosRegreso({
+      diasTotales,
+      record: ultimoRecord(entrenamientos),
+      cambioPesoKg: cambioTendencia(puntosPeso),
+      objetivo: perfilUsuario?.objetivo ?? null,
+      minutosMes: minutosEstudioMes(resumenRec, fechaHoy),
+    });
+  }, [esRegreso, actividadTotal, hoyHayActividad, entrenamientos, puntosPeso, perfilUsuario, resumenRec, fechaHoy]);
+  const mostrarRegreso =
+    constancia.cargado && logros.length > 0 && ultimaActividad !== null && constancia.regresoCerradoTrasActividad !== ultimaActividad;
+
+  // Spec 116 (RF-3): «Tu semana pasada», de lunes a domingo hasta «Saltar» o «Listo». El regreso gana.
+  const semanaPasada = useMemo(
+    () => (datosCargados ? datosSemanaPasada({ resumenPorFecha: resumenRec, metaKcal, puntosPeso, hoy: fechaHoy }) : null),
+    [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy]
+  );
+  const mostrarSemana =
+    !mostrarRegreso && constancia.cargado && semanaPasada !== null && constancia.semanaSaltada !== semanaPasada.lunes;
 
   // Spec 079: consejo del día (una llamada al día; sin clave o sin red no aparece).
   const contextoConsejo = useMemo(
@@ -370,6 +438,27 @@ export default function MenuBienvenida({
         ) : null}
       </EntradaSuave>
 
+      {mostrarRegreso ? (
+        <EntradaSuave clave="inicio-regreso" indice={2} style={styles.bloque}>
+          <TarjetaRegreso logros={logros} onGracias={() => constancia.gracias(ultimaActividad)} />
+        </EntradaSuave>
+      ) : null}
+
+      {mostrarSemana ? (
+        <EntradaSuave clave="inicio-semana-pasada" indice={2} style={styles.bloque}>
+          <TarjetaSemanaPasada
+            datos={semanaPasada}
+            lineas={lineasSemanaPasada(semanaPasada)}
+            sugerencia={sugerenciaSemana(semanaPasada)}
+            explicacion={constancia.explicaciones[semanaPasada.lunes] ?? null}
+            objetivo={perfilUsuario?.objetivo ?? null}
+            onSaltar={constancia.saltar}
+            onExplicada={constancia.fijarExplicacion}
+            onIrAConfiguracion={onAbrirConfiguracionIA ?? onAbrirConfiguracion}
+          />
+        </EntradaSuave>
+      ) : null}
+
       {checkin.cargado ? (
         <View
           onLayout={(e) => {
@@ -410,7 +499,7 @@ export default function MenuBienvenida({
       ) : null}
 
       <EntradaSuave clave="inicio-semana" indice={3}>
-        <TarjetaMotivacion {...motivacion} />
+        <TarjetaMotivacion {...motivacion} lineaVentana={lineaVentana} />
       </EntradaSuave>
 
       {descubrimientos?.lista.length ? (

@@ -48,6 +48,7 @@ import { PREFIJO_ANALISIS_SESION } from '../utils/analisisSesion';
 import { esMetaEstudioValida } from '../utils/metaEstudio';
 import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
 import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
+import { CLAVE_CONSTANCIA, sanearConstancia } from '../utils/constancia';
 import { marcarRespaldoHecho } from './ultimoRespaldo';
 import {
   cambioFisicoEnRango,
@@ -96,12 +97,15 @@ const CLAVES_EXACTAS = {
   // Spec 118 (B2): forma laxa; al restaurar se sanea (ver SANEAR_AL_RESTAURAR), así una configuración hostil no
   // marca todo el respaldo como dañado.
   [CLAVE_RECORDATORIOS_HABITO]: esObjeto,
+  // Spec 116: forma laxa; al restaurar se sanea (fechas reales, sin `__proto__`, como mucho 12 semanas).
+  [CLAVE_CONSTANCIA]: esObjeto,
 };
 
 // Spec 118 (B2): claves que se sanean y se vuelven a serializar al restaurar.
 const SANEAR_AL_RESTAURAR = {
   [CLAVE_PREFERENCIAS]: (v) => sanearPreferencias(v),
   [CLAVE_RECORDATORIOS_HABITO]: (v) => sanearConfigHabitos(v),
+  [CLAVE_CONSTANCIA]: (v) => sanearConstancia(v),
 };
 
 // Spec 114 (patrón `sanearPreferencias`): una meta de estudio inválida se omite y el resto del respaldo sigue.
