@@ -29,7 +29,6 @@ const C = TOKENS.colors;
 const T = TOKENS.typography;
 const S = TOKENS.spacing;
 const PASO_GRAMOS = 10;
-const ES_WEB = Platform.OS === 'web';
 const TIPOS_CODIGO = ['ean13', 'ean8', 'upc_a'];
 
 export const MENSAJES_ERROR = {
@@ -110,7 +109,14 @@ export default function EscanerCodigo({ onUsar, onVolver }) {
   const codigoLimpio = limpiarCodigo(codigoEscrito);
 
   const bloqueCamara = () => {
-    if (ES_WEB) return null;
+    // Spec 102: se lee en el render (no al importar) y en la web explica por qué no hay cámara.
+    if (Platform.OS === 'web') {
+      return (
+        <Text style={styles.textoSinCamara}>
+          En el navegador no se puede usar la cámara. Escribe los números que hay bajo las barras.
+        </Text>
+      );
+    }
     if (!permiso) return <View style={styles.camara} />;
     if (!permiso.granted) {
       const ajustes = permiso.canAskAgain === false;
@@ -155,13 +161,16 @@ export default function EscanerCodigo({ onUsar, onVolver }) {
               placeholderTextColor={C.textMuted}
               onSubmitEditing={() => codigoLimpio && buscar(codigoLimpio)}
             />
-            <Boton
-              variante="secundario"
-              texto="Buscar"
-              etiqueta="Buscar el código"
-              deshabilitado={!codigoLimpio}
-              onPress={() => buscar(codigoLimpio)}
-            />
+            {/* Spec 102: el campo se encoge y «Buscar» nunca (desde 320 px y con letra grande). */}
+            <View style={styles.contenedorBuscar}>
+              <Boton
+                variante="secundario"
+                texto="Buscar"
+                etiqueta="Buscar el código"
+                deshabilitado={!codigoLimpio}
+                onPress={() => buscar(codigoLimpio)}
+              />
+            </View>
           </View>
         </>
       ) : null}
@@ -240,11 +249,16 @@ const styles = StyleSheet.create({
   camara: { height: 240, borderRadius: TOKENS.radii.md, overflow: 'hidden', backgroundColor: C.surfaceElevated },
   camaraSinPermiso: { alignItems: 'center', justifyContent: 'center', gap: S.md, padding: S.md },
   textoPermiso: { ...T.callout, color: C.textSecondary, textAlign: 'center' },
+  textoSinCamara: { ...T.callout, color: C.textSecondary },
+  contenedorBuscar: { flexShrink: 0 },
   etiqueta: { ...T.label, color: C.textMuted, marginTop: S.sm },
   filaCodigo: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
   input: {
     ...T.body,
     flex: 1,
+    // Spec 102: sin minWidth 0, un TextInput en fila no se encoge en la web y empuja «Buscar» fuera.
+    minWidth: 0,
+    flexShrink: 1,
     minHeight: TOKENS.touchTarget.minSize,
     color: C.textPrimary,
     backgroundColor: C.surfaceElevated,

@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { cargarMetaNutricion } from '../services/storage';
+import { suscribirCambioHabitos } from './avisoHabitos';
 import { calcularMetaAgua, resolverMetaActiva } from './metaNutricional';
 import { METAS_AGUA_ML, META_AGUA_POR_DEFECTO } from './metaAgua';
 
@@ -43,11 +44,21 @@ export function useMetaNutricionActiva(perfil) {
   const [guardada, setGuardada] = useState(null);
   useEffect(() => {
     let activo = true;
-    cargarMetaNutricion().then((meta) => {
-      if (activo) setGuardada(meta);
-    });
+    // Descarta lecturas viejas si llegan dos avisos seguidos.
+    let lectura = 0;
+    const leer = () => {
+      lectura += 1;
+      const esta = lectura;
+      cargarMetaNutricion().then((meta) => {
+        if (activo && esta === lectura) setGuardada(meta);
+      });
+    };
+    leer();
+    // Spec 102: guardar la meta avisa (`avisarCambioHabitos`); así Inicio refleja un «Deshacer» hecho en otra pestaña.
+    const quitar = suscribirCambioHabitos(leer);
     return () => {
       activo = false;
+      quitar();
     };
   }, []);
   return useMemo(() => (guardada ? resolverMetaParaMostrar(perfil, guardada) : null), [perfil, guardada]);

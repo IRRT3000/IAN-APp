@@ -20,15 +20,22 @@ const ejecutarConfirmacion = async (aviso) => {
 
 /**
  * Ofrece deshacer un borrado ya hecho.
- * @param {{ texto: string, onDeshacer: () => Promise<any>|any, onConfirmar?: () => Promise<any>|any }} aviso
+ * `textoDeshecho` (Spec 102) es lo que se anuncia al deshacer; por defecto, «Recuperado».
+ * @param {{ texto: string, textoDeshecho?: string, onDeshacer: () => Promise<any>|any, onConfirmar?: () => Promise<any>|any }} aviso
  * @returns {number} id del aviso
  */
-export const ofrecerDeshacer = ({ texto, onDeshacer, onConfirmar } = {}) => {
+export const ofrecerDeshacer = ({ texto, textoDeshecho, onDeshacer, onConfirmar } = {}) => {
   const anterior = pendiente;
-  pendiente = { id: siguienteId++, texto: String(texto || 'Borrado'), onDeshacer, onConfirmar };
+  pendiente = {
+    id: siguienteId++,
+    texto: String(texto || 'Borrado'),
+    textoDeshecho: String(textoDeshecho || 'Recuperado'),
+    onDeshacer,
+    onConfirmar,
+  };
   if (anterior) ejecutarConfirmacion(anterior);
   const actual = pendiente;
-  oyentes.forEach((fn) => fn({ id: actual.id, texto: actual.texto }));
+  oyentes.forEach((fn) => fn({ id: actual.id, texto: actual.texto, textoDeshecho: actual.textoDeshecho }));
   return actual.id;
 };
 

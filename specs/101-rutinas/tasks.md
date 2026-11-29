@@ -1,0 +1,14 @@
+# Tareas — Spec 101 (rutinas propias y plantillas)
+
+- [x] 1. `src/utils/rutinas.js`: constantes, mensajes, validadores (`esEjercicioRutinaValido`, `esRutinaValida`, `esListaRutinasValida`, `sanearListaRutinas` con deduplicado por `id`), `validarNombreRutina`, `nombreDisponible` (recorte con `Array.from` y `trimEnd`), `rutinaDesdeRegistros` (solo fuerza, `creadoEn` ascendente, desempate por posición, fusión por `normalizarNombre`, tope de 20 series y 200 reps, valores por defecto), `sanearRutinaEnCurso` (índice entero en rango), `ejercicioActivoDeRutina` y textos.
+- [x] 2. `src/constants/plantillasRutina.js`: 6 plantillas en 3 programas, ids `base-…` del catálogo verificados con grep y resueltos al cargar el módulo.
+- [x] 3. `src/services/rutinas.js`: `@fitness_tracker_rutinas_v1`; cargar, guardar (tope de 20), actualizar (conserva `id`, `creadoEn` y posición), eliminar con `alBorrar` y restaurar en su índice; cola de escritura; ningún guardado se traga el error (INC-014).
+- [x] 4. Borrador (`storage.js`): `guardarSesionActivaDraft` y `cargarSesionActivaDraft` pasan `rutina` por `sanearRutinaEnCurso`; sin rutina el objeto queda igual.
+- [x] 5. Respaldo: la clave en `CLAVES_EXACTAS` con `esListaRutinasValida` y en `SANEADORES` con `sanearListaRutinas`.
+- [x] 6. UI: `TarjetaRutina`, `EditorRutina` (catálogo anidado, steppers, subir/bajar/quitar, errores con `anunciarError`, `useConfirmarDescarte`) y `ModalRutinas` (lista/editor en un solo modal, borrar con `BotonBorrar` + `ofrecerDeshacer`).
+- [x] 7. `LiveModeModal`: `rutinaEnCurso`/`onSaltarEjercicio`, filas preparadas, `tablaSinTocar` con `item.series`, gris de reps de la rutina, descanso al completar una fila preparada, «Salir de la rutina», «Saltar ejercicio», «Guardar y seguir», anuncio del RF-10 (récord y siguiente en uno), scroll arriba al cambiar de ejercicio, autoguardado sin pisar el borrador de rutina vacío.
+- [x] 8. `EntrenamientosView`: fila «Rutinas» + «Registrar cardio» (apilada con texto grande), `empezarRutina`, `avanzarRutina` (borrador nuevo sin series antes de cambiar de ejercicio), reanudar con rutina coherente, saltar, `setRutinaEnCurso(null)` al elegir, editar y descartar.
+- [x] 9. Tests: `rutinas.test.js` (CA-1 a CA-5, CA-17 del borrador, CA-18), `respaldo.test.js` (CA-6), `rutinasUI.test.js` (CA-7 a CA-12), `rutinaLiveMode.test.js` (CA-13 a CA-16 y el bloqueante), `escala4pt.test.js` con los 3 componentes.
+- [x] 10. `npm run gate` en verde (144 suites, 2159 tests). Sin snapshots cambiados: el de `entrenosV2` no incluye la fila de botones.
+- [ ] 11. Verificación manual en web y emulador (pendiente: no hay dispositivo en esta sesión): empezar «Empuje», guardar 2, saltar 1, recargar a mitad y reanudar; que la línea de rutina y «Saltar» no queden tapados (INC-017); la fila de dos botones a 130 % de texto; foco del catálogo anidado sobre `ModalRutinas` en web (INC-015).
+- [ ] 12. Revisión de código (`revisor-critico`).

@@ -36,6 +36,7 @@ import { momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
+import { useExigirClave } from './nutricion/useExigirClave';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
@@ -53,6 +54,7 @@ import {
   restaurarComida,
 } from '../services/storage';
 import { ofrecerDeshacer } from '../utils/deshacer';
+import { suscribirCambioHabitos } from '../utils/avisoHabitos';
 import {
   calcularMetaNutricional,
   calcularProgreso,
@@ -74,6 +76,10 @@ import { estadoMeta } from '../utils/estadoMeta';
 
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
+/** Spec 102: sin kcal ni macros (lo mismo para la tarjeta de la lista y la confirmación al guardar). */
+const esSinCalorias = ({ calorias, proteinas, carbohidratos, grasas }) =>
+  [calorias, proteinas, carbohidratos, grasas].every((v) => !(Number(v) > 0));
+
 export default function NutricionView({
   comidasExternas,
   perfilUsuario = null,
@@ -88,6 +94,9 @@ export default function NutricionView({
   onCompletarPerfil,
   // Spec 078: el «+» de Inicio llega con el formulario manual ya abierto (solo cuenta al montar).
   abrirAlEntrar = false,
+  // Spec 102: «Ir a Configuración» abre el panel; la versión sube al cerrarlo para releer la clave.
+  onAbrirConfiguracion,
+  versionConfiguracion = 0,
 }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
   // Spec 071: el momento del día se elige al guardar; aquí solo se guarda la sugerencia al abrir cada modal.
@@ -145,15 +154,31 @@ export default function NutricionView({
     return () => {
       activo = false;
     };
-  }, []);
+    // Spec 102: se relee al cerrar Configuración (la clave es BYOK y puede cambiar con la app abierta).
+  }, [versionConfiguracion]);
+
+  const abrirManualVacio = () => {
+    setMomentoSugerido(momentoPorHora());
+    setModalManual({ visible: true, comida: null });
+  };
 
   useEffect(() => {
     let activo = true;
-    cargarMetaNutricion().then((meta) => {
-      if (activo) setMetaGuardada(meta);
-    });
+    let lectura = 0;
+    const leer = () => {
+      lectura += 1;
+      const esta = lectura;
+      cargarMetaNutricion().then((meta) => {
+        if (activo && esta === lectura) setMetaGuardada(meta);
+      });
+    };
+    leer();
+    // Spec 102: guardar la meta avisa; si «Deshacer» llega cuando esta vista ya es otra instancia (se cambió de
+    // pestaña y se volvió), la meta restaurada se relee aquí.
+    const quitar = suscribirCambioHabitos(leer);
     return () => {
       activo = false;
+      quitar();
     };
   }, [versionMetas]);
 
@@ -304,6 +329,13 @@ export default function NutricionView({
     });
   };
 
+  // Spec 102: Foto y Galería leen la clave al tocar; sin ella ofrecen Configuración o registrar a mano.
+  const exigirClave = useExigirClave({
+    onRegistrarAMano: abrirManualVacio,
+    onAbrirConfiguracion,
+    onClaveLeida: setTieneClave,
+  });
+
   const solicitarPermisoCamara = async () => {
     if (Platform.OS === 'web') {
       return true;
@@ -312,7 +344,7 @@ export default function NutricionView({
     return status === 'granted';
   };
 
-  const tomarFoto = async () => {
+  const capturarConCamara = async () => {
     const estabaAbierto = modalAnalisisVisible;
     const tienePermiso = await solicitarPermisoCamara();
     if (!tienePermiso) {
@@ -338,7 +370,7 @@ export default function NutricionView({
     }
   };
 
-  const seleccionarDeGaleria = async () => {
+  const elegirDeGaleria = async () => {
     const estabaAbierto = modalAnalisisVisible;
     const resultado = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
@@ -355,8 +387,16 @@ export default function NutricionView({
     }
   };
 
+  const tomarFoto = async () => {
+    await exigirClave(capturarConCamara);
+  };
+  const seleccionarDeGaleria = async () => {
+    await exigirClave(elegirDeGaleria);
+  };
+
   // Spec 070: «Cambiar foto» abre el mismo origen que la primera vez; si se cancela, queda la foto anterior.
-  const cambiarFoto = () => (borradorFoto?.origen === 'galeria' ? seleccionarDeGaleria() : tomarFoto());
+  // Spec 102: aquí no se exige clave (el análisis ya pasó por la comprobación al elegir la primera foto).
+  const cambiarFoto = () => (borradorFoto?.origen === 'galeria' ? elegirDeGaleria() : capturarConCamara());
 
   const handleGuardarComidaDesdeModal = async (comidaNormalizada) => {
     let uriFotoPersistida = '';
@@ -546,8 +586,15 @@ export default function NutricionView({
             // Spec 051: la comida nueva va al día elegido en la tira (hoy o uno pasado).
             fecha: fechaSeleccionada,
           });
-      anunciar(comidaEditada ? 'Comida actualizada' : 'Comida guardada en tu día');
-      mostrarConfirmacion(comidaEditada ? 'Comida actualizada' : 'Comida guardada');
+      // Spec 102: una comida nueva sin calorías lo dice al guardarse (no sumará a la meta).
+      const nuevaSinCalorias = !comidaEditada && esSinCalorias(valores ?? {});
+      const confirmacion = comidaEditada
+        ? 'Comida actualizada'
+        : nuevaSinCalorias
+          ? 'Comida guardada, sin calorías'
+          : 'Comida guardada';
+      anunciar(comidaEditada || nuevaSinCalorias ? confirmacion : 'Comida guardada en tu día');
+      mostrarConfirmacion(confirmacion);
       vibrarExito();
       reproducirSonido('exito');
       if (typeof onComidaRegistrada === 'function') {
@@ -565,11 +612,24 @@ export default function NutricionView({
     }
   };
 
-  /** Spec 089: la revisión semanal ya guardó la meta propia; aquí se refleja y se avisa. */
-  const handleMetaRevision = (guardada) => {
+  /**
+   * Spec 089: la revisión semanal ya guardó la meta propia; aquí se refleja y se avisa.
+   * Spec 102: con «Deshacer», que vuelve a guardar la meta previa tal cual (automática o propia). El aviso ya
+   * anuncia «Meta cambiada… Deshacer disponible», así que no hay `anunciar` aparte. Si se edita la meta a mano en
+   * esos segundos, «Deshacer» la pisa (aceptado).
+   */
+  const handleMetaRevision = (guardada, previa) => {
     setMetaGuardada(guardada);
-    anunciar(`Meta actualizada a ${guardada?.calorias} kcal`);
     vibrarExito();
+    if (!previa) return;
+    ofrecerDeshacer({
+      texto: `Meta cambiada a ${guardada?.calorias} kcal`,
+      textoDeshecho: 'Meta anterior recuperada',
+      onDeshacer: async () => {
+        const restaurada = await guardarMetaNutricion(previa);
+        setMetaGuardada(restaurada);
+      },
+    });
   };
 
   /**
@@ -621,10 +681,7 @@ export default function NutricionView({
     icono: 'edit-3',
     texto: 'Manual',
     etiqueta: 'Registrar comida a mano, sin foto',
-    onPress: () => {
-      setMomentoSugerido(momentoPorHora());
-      setModalManual({ visible: true, comida: null });
-    },
+    onPress: abrirManualVacio,
   };
   const botonGaleria = {
     icono: 'image',
@@ -832,9 +889,19 @@ export default function NutricionView({
           />
         ) : null}
         {esHoy && sinClave ? (
-          <Text style={styles.avisoClave}>
-            Para analizar fotos con IA, añade tu clave de Gemini en Configuración.
-          </Text>
+          <View style={styles.bloqueAvisoClave}>
+            <Text style={styles.avisoClave}>
+              Para analizar fotos con IA necesitas una clave gratuita de Google.
+            </Text>
+            <Boton
+              variante="fantasma"
+              tamano="mediano"
+              texto="Ir a Configuración"
+              etiqueta="Ir a Configuración para activar el análisis con IA"
+              onPress={() => onAbrirConfiguracion?.()}
+              style={styles.botonAvisoClave}
+            />
+          </View>
         ) : null}
 
         {recientes.length > 0 ? (
@@ -909,12 +976,14 @@ export default function NutricionView({
           const prot = item.proteinas ?? item.macros?.proteinas ?? 0;
           const carb = item.carbohidratos ?? item.macros?.carbohidratos ?? 0;
           const gras = item.grasas ?? item.macros?.grasas ?? 0;
+          // Spec 102: sin kcal ni macros, la tarjeta lo dice en vez de «P 0 g · … · 0 kcal».
+          const sinCalorias = esSinCalorias({ calorias: item.calorias, proteinas: prot, carbohidratos: carb, grasas: gras });
           // Solo el cuerpo es táctil: el botón «Borrar» queda fuera para no anidar botones (Spec 028).
           // Spec 051: editable en cualquier día de la tira.
           const CuerpoTarjeta = TouchableOpacity;
           const propsCuerpo = {
             accessibilityRole: 'button',
-            accessibilityLabel: `Editar ${tituloComida}`,
+            accessibilityLabel: sinCalorias ? `Editar ${tituloComida}, sin calorías` : `Editar ${tituloComida}`,
             accessibilityHint: 'Abre el formulario para corregir nombre, tipo, calorías y macros',
             activeOpacity: 0.8,
             onPress: () => setModalManual({ visible: true, comida: item }),
@@ -930,12 +999,16 @@ export default function NutricionView({
                   <View style={styles.infoTarjetaComida}>
                     <Text style={styles.tipoComida}>{item.tipo}</Text>
                     <Text style={styles.descripcionComida}>{tituloComida}</Text>
-                    <Text style={styles.textoMacrosDesglose}>{`P ${prot} g · C ${carb} g · G ${gras} g`}</Text>
+                    <Text style={styles.textoMacrosDesglose}>
+                      {sinCalorias ? 'Sin calorías' : `P ${prot} g · C ${carb} g · G ${gras} g`}
+                    </Text>
                   </View>
-                  <View style={styles.bloqueKcalComida}>
-                    <Text style={styles.valorKcalComida}>{String(item.calorias)}</Text>
-                    <Text style={styles.unidadKcalComida}>kcal</Text>
-                  </View>
+                  {sinCalorias ? null : (
+                    <View style={styles.bloqueKcalComida}>
+                      <Text style={styles.valorKcalComida}>{String(item.calorias)}</Text>
+                      <Text style={styles.unidadKcalComida}>kcal</Text>
+                    </View>
+                  )}
                 </CuerpoTarjeta>
                 <BotonBorrar que={tituloComida || 'comida'} onBorrar={() => borrarComida(item)} />
               </View>
@@ -1039,7 +1112,10 @@ const styles = StyleSheet.create({
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   botonSecundario: { flex: 1 },
   reservaSecundarios: { minHeight: TOKENS.touchTarget.minSize },
-  avisoClave: { ...T.callout, color: C.textSecondary, marginBottom: TOKENS.layout.cardGap },
+  bloqueAvisoClave: { marginBottom: TOKENS.layout.cardGap },
+  avisoClave: { ...T.callout, color: C.textSecondary },
+  // Botón de texto alineado con el aviso: el padding horizontal del botón queda fuera del margen.
+  botonAvisoClave: { alignSelf: 'flex-start', marginLeft: -TOKENS.spacing.md },
   encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
   scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
   bloqueCopiar: { marginBottom: TOKENS.layout.cardGap },
