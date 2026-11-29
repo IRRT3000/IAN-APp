@@ -10,8 +10,12 @@ import { View } from 'react-native';
 import { Text } from '../base/Texto';
 import { styles } from './estilos';
 import CampoNumeroAlta from './CampoNumeroAlta';
+import { formatearDecimal } from '../../utils/formatoNumero';
+import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 
-const conUnDecimal = (kg) => (typeof kg === 'number' && Number.isFinite(kg) ? kg.toFixed(1) : '—');
+// Spec 106 (RF-6): coma decimal y sin ceros sobrantes («92 kg», «92,5 kg»).
+const conUnDecimal = (kg) => (typeof kg === 'number' && Number.isFinite(kg) ? formatearDecimal(kg) : '—');
+const TEXTO_RANGO_PESO = `Rango: ${PESO_MIN_KG} – ${PESO_MAX_KG} kg`;
 const conDato = (n) => (typeof n === 'number' && Number.isFinite(n) ? String(n) : '—');
 
 export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
@@ -77,7 +81,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
             <View style={styles.instrumentTopRow}>
               <View>
                 <Text style={styles.fieldLabel}>PESO INICIAL BASE</Text>
-                <Text style={styles.instrumentRangeHint}>Rango: 30.0 – 250.0 kg</Text>
+                <Text style={styles.instrumentRangeHint}>{TEXTO_RANGO_PESO}</Text>
               </View>
               <View style={styles.instrumentReadoutRow}>
                 <CampoNumeroAlta
@@ -96,12 +100,12 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
 
             <View style={styles.steppersRow}>
               {[
-                { label: '-1.0', delta: -1.0 },
-                { label: '-0.5', delta: -0.5 },
-                { label: '-0.1', delta: -0.1 },
-                { label: '+0.1', delta: 0.1 },
-                { label: '+0.5', delta: 0.5 },
-                { label: '+1.0', delta: 1.0 },
+                { label: '-1,0', delta: -1.0 },
+                { label: '-0,5', delta: -0.5 },
+                { label: '-0,1', delta: -0.1 },
+                { label: '+0,1', delta: 0.1 },
+                { label: '+0,5', delta: 0.5 },
+                { label: '+1,0', delta: 1.0 },
               ].map((btn) => (
                 <View key={btn.label} style={styles.stepperBtnFlex}>
                   <BotonInteractivo
@@ -123,7 +127,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
               <View style={styles.instrumentTopRow}>
                 <View>
                   <Text style={styles.fieldLabel}>PESO OBJETIVO (OPCIONAL)</Text>
-                  <Text style={styles.instrumentRangeHint}>Rango: 20.0 – 400.0 kg</Text>
+                  <Text style={styles.instrumentRangeHint}>{TEXTO_RANGO_PESO}</Text>
                 </View>
                 <View style={styles.instrumentReadoutRow}>
                   <CampoNumeroAlta

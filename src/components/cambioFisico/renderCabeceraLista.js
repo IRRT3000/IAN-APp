@@ -14,6 +14,7 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
 import { etiquetaPerfil, textoEdadCorto, textoEntrenoCorto, textoPesoCorto } from '../../utils/textosPerfil';
+import { hayPesoRegistrado as hayPesoEnRegistros } from '../../utils/pesoActual';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
   const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
@@ -22,7 +23,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
   const objetivoActivo = perfilReal ? perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo : null;
   const n = registrosDelDia.length;
   const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
-  const hayPesoRegistrado = Number(listaRegistros?.[0]?.pesoKg) > 0;
+  const hayPesoRegistrado = hayPesoEnRegistros(listaRegistros, { hoy: fechaHoy });
   // Spec 093 (RF-4): sin alta completa las celdas muestran «—» (nunca el perfil por defecto).
   const SIN_DATO = { valor: '—', unidad: '' };
   const celdasPerfil = [
@@ -39,8 +40,8 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
       clave: 'peso',
       etiqueta: 'Peso',
       dato: ultimoPesoConocido === null ? SIN_DATO : { valor: textoPesoCorto(ultimoPesoConocido), unidad: 'kg' },
-      pie: hayPesoRegistrado ? 'Último registro' : perfilReal ? 'Del perfil' : '',
-      pieLeido: hayPesoRegistrado ? 'último registro' : perfilReal ? 'del perfil' : '',
+      pie: ultimoPesoConocido === null ? '' : hayPesoRegistrado ? 'Último registro' : perfilReal ? 'Del perfil' : '',
+      pieLeido: ultimoPesoConocido === null ? '' : hayPesoRegistrado ? 'último registro' : perfilReal ? 'del perfil' : '',
     },
   ];
   const mostrarCompletarPerfil = !perfilReal && typeof onCompletarPerfil === 'function';

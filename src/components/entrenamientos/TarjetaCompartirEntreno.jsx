@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text as TextoBase } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
-import { formatearKg } from '../../utils/progresoEjercicio';
+import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { NOMBRE_APP, fechaTarjeta, textoRestantes } from '../../utils/tarjetaCompartir';
 
 export const ANCHO_TARJETA = 320;
@@ -19,7 +19,7 @@ const Text = (props) => <TextoBase maxFontSizeMultiplier={1} {...props} />;
 export function etiquetaTarjeta(fecha, resumen) {
   const partes = [
     `Imagen del entreno del ${fechaTarjeta(fecha)}`,
-    `${resumen.ejercicios} ${resumen.ejercicios === 1 ? 'ejercicio' : 'ejercicios'}, ${resumen.series} series, ${formatearKg(resumen.volumen)} kilos de volumen`,
+    `${resumen.ejercicios} ${resumen.ejercicios === 1 ? 'ejercicio' : 'ejercicios'}, ${resumen.series} series, ${formatearPesoSerie(resumen.volumen)} kilos de volumen`,
     ...resumen.filas.map((f) => `${f.nombre}: ${f.detalle.replace(' kg', ' kilos')}${f.record ? ', récord' : ''}`),
     resumen.restantes > 0 ? textoRestantes(resumen.restantes) : null,
   ];
@@ -59,7 +59,7 @@ const TarjetaCompartirEntreno = forwardRef(function TarjetaCompartirEntreno({ fe
       <View style={styles.cifras}>
         <Cifra valor={String(resumen.ejercicios)} etiqueta="Ejercicios" />
         <Cifra valor={String(resumen.series)} etiqueta="Series" />
-        <Cifra valor={formatearKg(resumen.volumen)} unidad="kg" etiqueta="Volumen" />
+        <Cifra valor={formatearPesoSerie(resumen.volumen)} unidad="kg" etiqueta="Volumen" />
       </View>
 
       <View style={styles.filas}>

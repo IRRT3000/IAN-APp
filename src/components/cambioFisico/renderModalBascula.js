@@ -10,9 +10,10 @@ import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import { vibrarSeleccionBascula } from '../../services/haptics';
+import { formatearDecimal } from '../../utils/formatoNumero';
 
 export const crearRenderModalBascula = (ctx) => (...args) => {
-  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alternarPeriodo12, analizando, confirmarYAnalizarCambioFisico, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, periodo12, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
+  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, analizando, confirmarYAnalizarCambioFisico, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
   const renderModalBascula = () => (
         <ModalAccesible
           visible={modalVisible}
@@ -41,7 +42,8 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     </Text>
                     <View style={styles.filaValorPesoCircular}>
                       <Text style={styles.valorPesoCircular}>
-                        {pesoSeleccionadoKg.toFixed(1)}
+                        {/* Spec 106 (M8): siempre un decimal, con coma, para que no salte al ajustar con ±0,1. */}
+                        {pesoSeleccionadoKg.toFixed(1).replace('.', ',')}
                       </Text>
                       <Text style={styles.unidadPesoCircular}>kg</Text>
                     </View>
@@ -53,7 +55,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
   
                 <View style={styles.filaBotonesPeso}>
                   {PASOS_BASCULA.map((paso) => {
-                    const etiqueta = paso > 0 ? `+${paso}` : `${paso}`;
+                    const etiqueta = paso > 0 ? `+${formatearDecimal(paso)}` : formatearDecimal(paso);
                     return (
                       <TouchableOpacity
                         accessibilityRole="button" accessibilityLabel={`Ajustar peso ${etiqueta} kilogramos`}
@@ -70,10 +72,10 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                 </View>
               </View>
   
-              {/* Selector de Hora 12h */}
+              {/* Selector de hora de 24 h (Spec 106, D2: sin AM/PM) */}
               <View style={styles.bloqueSelectorHora}>
                 <Text style={styles.etiquetaSeccionModal}>
-                  HORA DE LA TOMA (FORMATO 12 HORAS)
+                  HORA DE LA TOMA
                 </Text>
   
                 <View style={styles.filaReloj12h}>
@@ -85,7 +87,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     >
                       <Feather name="chevron-up" size={16} color={TOKENS.colors.textPrimary} />
                     </TouchableOpacity>
-                    <Text style={styles.valorTiempoDigital}>
+                    <Text style={styles.valorTiempoDigital} accessibilityLabel={`Hora: ${hora12}`}>
                       {String(hora12).padStart(2, '0')}
                     </Text>
                     <TouchableOpacity
@@ -117,36 +119,6 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     >
                       <Text style={styles.textoFlechaTiempo}>-5m</Text>
                     </TouchableOpacity>
-                  </View>
-  
-                  <View style={styles.columnaAmPm}>
-                    {['AM', 'PM'].map((p) => {
-                      const activo = periodo12 === p;
-                      return (
-                        <TouchableOpacity
-                          accessibilityRole="radio" accessibilityLabel={p} aria-checked={activo}
-                          key={p}
-                          style={[
-                            styles.botonAmPm,
-                            activo
-                              ? styles.botonAmPmActivo
-                              : styles.botonAmPmInactivo,
-                          ]}
-                          onPress={() => alternarPeriodo12(p)}
-                        >
-                          <Text
-                            style={[
-                              styles.textoAmPm,
-                              activo
-                                ? styles.textoAmPmActivo
-                                : styles.textoAmPmInactivo,
-                            ]}
-                          >
-                            {p}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
                   </View>
                 </View>
   

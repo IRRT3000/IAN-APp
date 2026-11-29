@@ -10,6 +10,7 @@ import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/storage';
 import { styles } from './estilos';
+import { formatearDecimal } from '../../utils/formatoNumero';
 
 export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
   const { celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, ponerTituloPaso, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
@@ -45,7 +46,8 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
       const pesoBaseNumero = Number(
         perfilFinal.pesoKgBase ?? perfilFinal.pesoInicialKg ?? pesoInicialKg
       );
-      const pesoBaseMostrado = pesoBaseNumero > 0 ? pesoBaseNumero.toFixed(1) : '—';
+      // Spec 106 (RF-6): coma decimal y sin ceros sobrantes.
+      const pesoBaseMostrado = pesoBaseNumero > 0 ? formatearDecimal(pesoBaseNumero) : '—';
   
       return (
         <View style={styles.fullSceneContainer}>

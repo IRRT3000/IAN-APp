@@ -17,19 +17,7 @@ export function restarDiasFechaLocal(fechaISO, dias) {
   return obtenerFechaLocal(date);
 }
 
-/**
- * Formatea una fecha u hora en formato 12 horas 'h:mm AM' / 'h:mm PM'.
- * Sin toLocaleTimeString para consistencia multi-plataforma.
- * @param {Date} [fecha=new Date()]
- * @returns {string}
- */
-export function formatearHora12h(fecha = new Date()) {
-  const h = fecha.getHours();
-  const m = String(fecha.getMinutes()).padStart(2, '0');
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const hora12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hora12}:${m} ${ampm}`;
-}
+// Spec 106 (RF-7): la hora del resumen la da `formatearHora24` (utils/formatoHora), en formato «H:mm».
 
 /**
  * Normaliza una cadena de nivel de comprensión eliminando acentos y mayúsculas

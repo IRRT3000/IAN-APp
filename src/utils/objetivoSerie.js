@@ -11,7 +11,8 @@ export const REPS_REINICIO = 8;
 export const SESIONES_ESTANCAMIENTO = 3;
 export const DIAS_EJERCICIO_RECIENTE = 30;
 
-const redondear1 = (n) => Math.round(n * 10) / 10;
+// Spec 106 (M7): 2 decimales, para que la sugerencia sobre 100,25 no salga 102,8.
+const redondear2 = (n) => Math.round(n * 100) / 100;
 const num = (v) => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : 0;
@@ -35,7 +36,7 @@ export function objetivoDeHoy(ultimaSesion) {
     tipo: subirPeso ? 'peso' : 'reps',
     series: limpias.map((s) => {
       if (s.peso <= 0) return { peso: 0, repeticiones: s.repeticiones + 1 };
-      if (subirPeso) return { peso: redondear1(s.peso + incrementoPeso(s.peso)), repeticiones: REPS_REINICIO };
+      if (subirPeso) return { peso: redondear2(s.peso + incrementoPeso(s.peso)), repeticiones: REPS_REINICIO };
       return { peso: s.peso, repeticiones: Math.max(s.repeticiones, Math.min(s.repeticiones + 1, REPS_TOPE)) };
     }),
   };

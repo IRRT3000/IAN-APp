@@ -1,12 +1,12 @@
 import {
   restarDiasFechaLocal,
-  formatearHora12h,
   obtenerNivelComprensionCanonico,
   construirContextoResumenEstudio,
   contarSesionesSinAnalizar,
   textoSesionesSinAnalizar,
   normalizarResumenEstudio,
 } from '../src/utils/resumenEstudio';
+import { formatearHora24 } from '../src/utils/formatoHora';
 
 describe('resumenEstudio utilidades', () => {
   describe('restarDiasFechaLocal', () => {
@@ -27,20 +27,21 @@ describe('resumenEstudio utilidades', () => {
     });
   });
 
-  describe('formatearHora12h', () => {
+  // Spec 106 (RF-7): la hora del resumen va en formato de 24 h.
+  describe('formatearHora24', () => {
     test('formatea medianoche (0 horas)', () => {
       const fecha = new Date(2026, 9, 31, 0, 5);
-      expect(formatearHora12h(fecha)).toBe('12:05 AM');
+      expect(formatearHora24(fecha)).toBe('0:05');
     });
 
     test('formatea mediodía (12 horas)', () => {
       const fecha = new Date(2026, 9, 31, 12, 0);
-      expect(formatearHora12h(fecha)).toBe('12:00 PM');
+      expect(formatearHora24(fecha)).toBe('12:00');
     });
 
     test('formatea tarde (18:40)', () => {
       const fecha = new Date(2026, 9, 31, 18, 40);
-      expect(formatearHora12h(fecha)).toBe('6:40 PM');
+      expect(formatearHora24(fecha)).toBe('18:40');
     });
   });
 

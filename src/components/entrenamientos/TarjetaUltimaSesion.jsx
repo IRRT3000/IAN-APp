@@ -7,7 +7,7 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { etiquetaFecha } from '../../utils/etiquetasFecha';
-import { formatearKg } from '../../utils/progresoEjercicio';
+import { formatearPesoSerie } from '../../utils/formatoNumero';
 
 export const MAX_SERIES_RESUMEN = 5;
 
@@ -20,7 +20,7 @@ export function resumenSeriesCorto(series) {
   if (lista.length === 0) return '';
   const visibles = lista
     .slice(0, MAX_SERIES_RESUMEN)
-    .map((s) => (Number(s.peso) > 0 ? `${formatearKg(s.peso)} × ${s.repeticiones}` : `PC × ${s.repeticiones}`))
+    .map((s) => (Number(s.peso) > 0 ? `${formatearPesoSerie(s.peso)} × ${s.repeticiones}` : `PC × ${s.repeticiones}`))
     .join(' · ');
   const conKg = lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;
   const resto = lista.length - MAX_SERIES_RESUMEN;

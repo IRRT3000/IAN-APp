@@ -3445,7 +3445,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               >
                 2026-11-23
                  · 
-                8:15 AM
+                8:15
               </Text>
               <View
                 style={
@@ -3530,7 +3530,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       }
                     }
                   >
-                    79.2
+                    79,2
                      kg
                   </Text>
                 </View>
@@ -3622,7 +3622,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                8.2
+                8,2
                 <Text
                   maxFontSizeMultiplier={1.4}
                   style={
@@ -4065,7 +4065,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               >
                 2026-11-23
                  · 
-                7:00 AM
+                7:00
               </Text>
               <View
                 style={
@@ -4150,7 +4150,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       }
                     }
                   >
-                    80.1
+                    80,1
                      kg
                   </Text>
                 </View>
@@ -4242,7 +4242,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                7.4
+                7,4
                 <Text
                   maxFontSizeMultiplier={1.4}
                   style={
@@ -11713,7 +11713,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         }
                       }
                     >
-                      80.0
+                      80,0
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -11739,7 +11739,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       }
                     }
                   >
-                    En tu peso base (80.0 kg)
+                    En tu peso base (80 kg)
                   </Text>
                 </View>
               </View>
@@ -11821,7 +11821,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   </Text>
                 </View>
                 <View
-                  accessibilityLabel="Ajustar peso -0.5 kilogramos"
+                  accessibilityLabel="Ajustar peso -0,5 kilogramos"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -11884,11 +11884,11 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       }
                     }
                   >
-                    -0.5
+                    -0,5
                   </Text>
                 </View>
                 <View
-                  accessibilityLabel="Ajustar peso -0.1 kilogramos"
+                  accessibilityLabel="Ajustar peso -0,1 kilogramos"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -11951,11 +11951,11 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       }
                     }
                   >
-                    -0.1
+                    -0,1
                   </Text>
                 </View>
                 <View
-                  accessibilityLabel="Ajustar peso +0.1 kilogramos"
+                  accessibilityLabel="Ajustar peso +0,1 kilogramos"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -12018,11 +12018,11 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       }
                     }
                   >
-                    +0.1
+                    +0,1
                   </Text>
                 </View>
                 <View
-                  accessibilityLabel="Ajustar peso +0.5 kilogramos"
+                  accessibilityLabel="Ajustar peso +0,5 kilogramos"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -12085,7 +12085,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       }
                     }
                   >
-                    +0.5
+                    +0,5
                   </Text>
                 </View>
                 <View
@@ -12176,7 +12176,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 }
               >
-                HORA DE LA TOMA (FORMATO 12 HORAS)
+                HORA DE LA TOMA
               </Text>
               <View
                 style={
@@ -12273,6 +12273,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     </Text>
                   </View>
                   <Text
+                    accessibilityLabel="Hora: 10"
                     maxFontSizeMultiplier={1.4}
                     style={
                       {
@@ -12513,133 +12514,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       }
                     >
                       -5m
-                    </Text>
-                  </View>
-                </View>
-                <View
-                  style={
-                    {
-                      "gap": 4,
-                      "marginLeft": 12,
-                    }
-                  }
-                >
-                  <View
-                    accessibilityLabel="AM"
-                    accessibilityRole="radio"
-                    accessibilityState={
-                      {
-                        "busy": undefined,
-                        "checked": true,
-                        "disabled": undefined,
-                        "expanded": undefined,
-                        "selected": undefined,
-                      }
-                    }
-                    accessibilityValue={
-                      {
-                        "max": undefined,
-                        "min": undefined,
-                        "now": undefined,
-                        "text": undefined,
-                      }
-                    }
-                    accessible={true}
-                    collapsable={false}
-                    focusable={true}
-                    onClick={[Function]}
-                    onResponderGrant={[Function]}
-                    onResponderMove={[Function]}
-                    onResponderRelease={[Function]}
-                    onResponderTerminate={[Function]}
-                    onResponderTerminationRequest={[Function]}
-                    onStartShouldSetResponder={[Function]}
-                    style={
-                      {
-                        "backgroundColor": "#EDEBE6",
-                        "borderColor": "#EDEBE6",
-                        "borderRadius": 4,
-                        "borderWidth": 1,
-                        "opacity": 1,
-                        "paddingHorizontal": 8,
-                        "paddingVertical": 4,
-                      }
-                    }
-                  >
-                    <Text
-                      maxFontSizeMultiplier={1.4}
-                      style={
-                        [
-                          {
-                            "fontSize": 11,
-                            "fontWeight": "800",
-                          },
-                          {
-                            "color": "#000000",
-                          },
-                        ]
-                      }
-                    >
-                      AM
-                    </Text>
-                  </View>
-                  <View
-                    accessibilityLabel="PM"
-                    accessibilityRole="radio"
-                    accessibilityState={
-                      {
-                        "busy": undefined,
-                        "checked": false,
-                        "disabled": undefined,
-                        "expanded": undefined,
-                        "selected": undefined,
-                      }
-                    }
-                    accessibilityValue={
-                      {
-                        "max": undefined,
-                        "min": undefined,
-                        "now": undefined,
-                        "text": undefined,
-                      }
-                    }
-                    accessible={true}
-                    collapsable={false}
-                    focusable={true}
-                    onClick={[Function]}
-                    onResponderGrant={[Function]}
-                    onResponderMove={[Function]}
-                    onResponderRelease={[Function]}
-                    onResponderTerminate={[Function]}
-                    onResponderTerminationRequest={[Function]}
-                    onStartShouldSetResponder={[Function]}
-                    style={
-                      {
-                        "backgroundColor": "#121211",
-                        "borderColor": "#2B2A27",
-                        "borderRadius": 4,
-                        "borderWidth": 1,
-                        "opacity": 1,
-                        "paddingHorizontal": 8,
-                        "paddingVertical": 4,
-                      }
-                    }
-                  >
-                    <Text
-                      maxFontSizeMultiplier={1.4}
-                      style={
-                        [
-                          {
-                            "fontSize": 11,
-                            "fontWeight": "800",
-                          },
-                          {
-                            "color": "#A9A6A0",
-                          },
-                        ]
-                      }
-                    >
-                      PM
                     </Text>
                   </View>
                 </View>

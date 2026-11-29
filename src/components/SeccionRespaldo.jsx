@@ -12,6 +12,7 @@ import { anunciar } from '../utils/accesibilidad';
 import { vibrarError, vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import { elegirYLeerRespaldo, exportarRespaldo, restaurarRespaldo } from '../services/respaldo';
+import { textoCreadoRespaldo } from '../utils/textoRespaldo';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -122,7 +123,8 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
       avisarError('Respaldo no válido', validado.error);
       return;
     }
-    const fecha = validado.creado ? `Respaldo del ${validado.creado}` : 'Respaldo';
+    // Spec 106 (RF-8): «Respaldo del 29 de noviembre de 2026 a las 10:53».
+    const fecha = validado.creado ? `Respaldo del ${textoCreadoRespaldo(validado.creado)}` : 'Respaldo';
     mostrarAlerta(
       'Restaurar respaldo',
       `${fecha}: ${describirResumen(validado.resumen)}.${describirOmitidos(validado.resumen?.omitidos)}\n\nReemplazará los datos actuales de este dispositivo. Tu clave de Gemini no cambia.`,

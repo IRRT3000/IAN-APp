@@ -11,6 +11,8 @@ import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { textoProgresoGemini } from '../utils/progresoGemini';
+import { formatearDecimal } from '../utils/formatoNumero';
+import { horaParaMostrar } from '../utils/formatoHora';
 import {
   contarSesionesSinAnalizar,
   hayApuntesHoy,
@@ -171,7 +173,8 @@ export default function ResumenEstudioCard({
 
   // 3. Estado 2: Con resumen generado (Hoy o Día Pasado)
   const resultado = entradaResumen.resultado || {};
-  const hora12h = entradaResumen.hora12h || '';
+  // Spec 106 (RF-7): un resumen viejo guardó «9:05 PM»; se muestra en 24 h.
+  const hora12h = horaParaMostrar(entradaResumen.hora12h || '');
   const modeloUsado = entradaResumen.modeloUsado || '';
   const veredicto =
     typeof resultado.veredicto === 'number' && Number.isFinite(resultado.veredicto)
@@ -248,7 +251,7 @@ export default function ResumenEstudioCard({
             </Text>
           </View>
           <View style={styles.displayPuntaje}>
-            <Text style={styles.numeroVeredicto}>{veredicto.toFixed(1)}</Text>
+            <Text style={styles.numeroVeredicto}>{formatearDecimal(veredicto)}</Text>
             <Text style={styles.escalaVeredicto}> / 10</Text>
           </View>
         </View>

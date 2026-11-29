@@ -4,13 +4,10 @@
  * nunca toISOString ni new Date('YYYY-MM-DD').
  */
 import { NOMBRES_MESES_COMPLETOS } from './dateUtilsLocal';
-import { numeroEstricto } from './entradaNumerica';
-import { PESO_MAXIMO_VALIDO, PESO_MINIMO_VALIDO } from './evolucionPeso';
+import { numeroEstricto, PESO_MAX_KG, PESO_MIN_KG } from './entradaNumerica';
 
 export const ESTATURA_MIN_CM = 120;
 export const ESTATURA_MAX_CM = 230;
-export const PESO_ALTA_MIN_KG = 30;
-export const PESO_ALTA_MAX_KG = 250;
 export const EDAD_MIN = 10;
 export const EDAD_MAX = 100;
 
@@ -124,9 +121,9 @@ export function validarEdadAlta({ dia, mes, anio }, hoyISO) {
 }
 
 /**
- * Estatura entera de 120 a 230 cm, peso de 30 a 250 kg y peso objetivo opcional (20 a 400 kg,
- * los mismos límites que `esPesoObjetivoValido`). Marca todos los campos con error y el mensaje
- * es el del primero.
+ * Estatura entera de 120 a 230 cm, peso de 20 a 300 kg y peso objetivo opcional con el mismo rango
+ * (Spec 106, D1: `PESO_MIN_KG`/`PESO_MAX_KG`, los de `esPesoObjetivoValido`). Marca todos los
+ * campos con error y el mensaje es el del primero.
  * @returns {{ errores: { estaturaCm?: true, pesoKg?: true, pesoObjetivoKg?: true }, mensaje: string }}
  */
 export function validarMedidasAlta({ estaturaCm, pesoKg, pesoObjetivoKg } = {}) {
@@ -147,16 +144,16 @@ export function validarMedidasAlta({ estaturaCm, pesoKg, pesoObjetivoKg } = {}) 
   if (peso === null) {
     errores.pesoKg = true;
     mensajes.push('Escribe tu peso.');
-  } else if (!Number.isFinite(peso) || peso < PESO_ALTA_MIN_KG || peso > PESO_ALTA_MAX_KG) {
+  } else if (!Number.isFinite(peso) || peso < PESO_MIN_KG || peso > PESO_MAX_KG) {
     errores.pesoKg = true;
-    mensajes.push(`El peso va de ${PESO_ALTA_MIN_KG} a ${PESO_ALTA_MAX_KG} kg.`);
+    mensajes.push(`El peso va de ${PESO_MIN_KG} a ${PESO_MAX_KG} kg.`);
   }
 
   if (meta !== null) {
     const redondeada = Math.round(meta * 10) / 10;
-    if (!Number.isFinite(redondeada) || redondeada < PESO_MINIMO_VALIDO || redondeada > PESO_MAXIMO_VALIDO) {
+    if (!Number.isFinite(redondeada) || redondeada < PESO_MIN_KG || redondeada > PESO_MAX_KG) {
       errores.pesoObjetivoKg = true;
-      mensajes.push(`El peso objetivo va de ${PESO_MINIMO_VALIDO} a ${PESO_MAXIMO_VALIDO} kg.`);
+      mensajes.push(`El peso objetivo va de ${PESO_MIN_KG} a ${PESO_MAX_KG} kg.`);
     }
   }
 

@@ -5295,7 +5295,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        Rango: 30.0 – 250.0 kg
+                        Rango: 20 – 300 kg
                       </Text>
                     </View>
                     <View
@@ -5381,7 +5381,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     >
                       <View
-                        accessibilityLabel="Ajustar peso -1.0 kg"
+                        accessibilityLabel="Ajustar peso -1,0 kg"
                         accessibilityRole="button"
                         accessibilityState={
                           {
@@ -5448,7 +5448,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               }
                             }
                           >
-                            -1.0
+                            -1,0
                           </Text>
                         </View>
                       </View>
@@ -5461,7 +5461,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     >
                       <View
-                        accessibilityLabel="Ajustar peso -0.5 kg"
+                        accessibilityLabel="Ajustar peso -0,5 kg"
                         accessibilityRole="button"
                         accessibilityState={
                           {
@@ -5528,7 +5528,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               }
                             }
                           >
-                            -0.5
+                            -0,5
                           </Text>
                         </View>
                       </View>
@@ -5541,7 +5541,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     >
                       <View
-                        accessibilityLabel="Ajustar peso -0.1 kg"
+                        accessibilityLabel="Ajustar peso -0,1 kg"
                         accessibilityRole="button"
                         accessibilityState={
                           {
@@ -5608,7 +5608,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               }
                             }
                           >
-                            -0.1
+                            -0,1
                           </Text>
                         </View>
                       </View>
@@ -5621,7 +5621,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     >
                       <View
-                        accessibilityLabel="Ajustar peso +0.1 kg"
+                        accessibilityLabel="Ajustar peso +0,1 kg"
                         accessibilityRole="button"
                         accessibilityState={
                           {
@@ -5688,7 +5688,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               }
                             }
                           >
-                            +0.1
+                            +0,1
                           </Text>
                         </View>
                       </View>
@@ -5701,7 +5701,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     >
                       <View
-                        accessibilityLabel="Ajustar peso +0.5 kg"
+                        accessibilityLabel="Ajustar peso +0,5 kg"
                         accessibilityRole="button"
                         accessibilityState={
                           {
@@ -5768,7 +5768,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               }
                             }
                           >
-                            +0.5
+                            +0,5
                           </Text>
                         </View>
                       </View>
@@ -5781,7 +5781,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     >
                       <View
-                        accessibilityLabel="Ajustar peso +1.0 kg"
+                        accessibilityLabel="Ajustar peso +1,0 kg"
                         accessibilityRole="button"
                         accessibilityState={
                           {
@@ -5848,7 +5848,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               }
                             }
                           >
-                            +1.0
+                            +1,0
                           </Text>
                         </View>
                       </View>
@@ -5901,7 +5901,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        Rango: 20.0 – 400.0 kg
+                        Rango: 20 – 300 kg
                       </Text>
                     </View>
                     <View
@@ -16118,7 +16118,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  74.0 kg
+                  74 kg
                 </Text>
               </View>
               <View

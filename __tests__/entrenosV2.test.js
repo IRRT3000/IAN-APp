@@ -130,14 +130,14 @@ describe('CA-3: repetir la última sesión', () => {
     expect(screen.getByText(/^La última vez · /)).toBeTruthy();
     expect(screen.getByText('60 × 10 · 60 × 8 · 55,5 × 8 kg')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Repetir las 3 series del / }));
-    expect(screen.getByLabelText('Peso en kilogramos, serie 3').props.value).toBe('55.5');
+    expect(screen.getByLabelText('Peso en kilogramos, serie 3').props.value).toBe('55,5'); // Spec 106: con coma
     expect(screen.getByLabelText('Repeticiones, serie 2').props.value).toBe('8');
     expect(storage.guardarSesionActivaDraft).toHaveBeenCalledWith(
       expect.objectContaining({
         seriesDetalle: [
           { serie: 1, peso: '60', repeticiones: '10' },
           { serie: 2, peso: '60', repeticiones: '8' },
-          { serie: 3, peso: '55.5', repeticiones: '8' },
+          { serie: 3, peso: '55,5', repeticiones: '8' },
         ],
       })
     );
@@ -153,7 +153,7 @@ describe('CA-3: repetir la última sesión', () => {
         onDescartarEjercicio={jest.fn()}
       />
     );
-    expect(screen.getByLabelText('Peso en kilogramos, serie 3').props.value).toBe('55.5');
+    expect(screen.getByLabelText('Peso en kilogramos, serie 3').props.value).toBe('55,5'); // Spec 106: con coma
   });
 
   it('no sale en edición, con borrador con datos ni sin última sesión', async () => {

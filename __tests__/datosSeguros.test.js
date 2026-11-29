@@ -53,7 +53,8 @@ describe('CA-2: series del modo en vivo', () => {
   test('«82,5» se guarda como 82,5 kg', async () => {
     const onTerminar = await montar();
     await escribir('82,5', '8');
-    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('82.5');
+    // Spec 106: el campo conserva la coma.
+    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('82,5');
     await terminar();
     expect(JSON.stringify(onTerminar.mock.calls[0])).toContain('"peso":82.5');
   });

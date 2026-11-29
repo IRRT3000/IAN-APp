@@ -2,7 +2,8 @@
  * Resumen del entreno de un día para la imagen que se comparte (Spec 085). Lógica pura.
  */
 import { fechaEncabezado } from './etiquetasFecha';
-import { formatearKg, resumirSeries, seriesDeRegistro } from './progresoEjercicio';
+import { resumirSeries, seriesDeRegistro } from './progresoEjercicio';
+import { formatearPesoSerie } from './formatoNumero';
 import { soloFuerza } from './cardio';
 
 export const NOMBRE_APP = 'IXN';
@@ -12,7 +13,7 @@ export const MAX_FILAS_COMPARTIR = 6;
 function detalleMejorSerie(registro) {
   const { mejorSerie } = resumirSeries(seriesDeRegistro(registro));
   if (mejorSerie && mejorSerie.peso > 0 && mejorSerie.repeticiones > 0) {
-    return `${formatearKg(mejorSerie.peso)} kg × ${mejorSerie.repeticiones}`;
+    return `${formatearPesoSerie(mejorSerie.peso)} kg × ${mejorSerie.repeticiones}`;
   }
   if (mejorSerie && mejorSerie.repeticiones > 0) return `× ${mejorSerie.repeticiones}`;
   const n = Number(registro?.series) || 0;

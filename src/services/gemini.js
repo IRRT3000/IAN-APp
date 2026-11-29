@@ -27,10 +27,8 @@ import {
   cargarPerfilUsuario,
 } from './storage';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
-import {
-  formatearHora12h,
-  normalizarResumenEstudio,
-} from '../utils/resumenEstudio';
+import { normalizarResumenEstudio } from '../utils/resumenEstudio';
+import { formatearHora24 } from '../utils/formatoHora';
 import { ESQUEMA_CONSEJO, construirPromptConsejo, validarConsejo } from '../utils/consejoDiario';
 import { sanearIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
@@ -358,7 +356,7 @@ export const construirPromptCambioFisico = (contexto, cantidadFotos) => {
     pesoKgBase = PERFIL_USUARIO_BASE.pesoKgBase,
     sexo = PERFIL_USUARIO_BASE.sexo,
     objetivo = PERFIL_USUARIO_BASE.objetivo,
-    hora12h = '12:00 PM',
+    hora12h = '12:00',
     momentoDia = 'Mediodía',
     fechaHoy = '',
     entrenamientosHoy = [],
@@ -431,7 +429,7 @@ ${
 - Peso actual en báscula circular hoy: ${pesoKg} kg (Peso base de referencia: ${Number(pesoKgBase).toFixed(1)} kg)
 - Objetivo físico actual: ${objetivo}`
   }
-- Hora exacta de las fotografías (formato 12h): ${hora12h}
+- Hora exacta de las fotografías (24 h): ${hora12h}
 - Condición / Momento del día de las fotos: ${momentoDia}
 - Historial reciente de pesos y chequeos: ${resumenPesosPrevios}
 
@@ -1354,7 +1352,7 @@ export const analizarEstudioDelDiaConGemini = async (
   );
   const fechaLegible =
     formatearFechaLegible(contexto.fechaHoy) || contexto.fechaHoy;
-  const hora12h = formatearHora12h();
+  const hora12h = formatearHora24();
 
   const promptTexto = construirPromptEstudioDelDia(contexto, {
     edadTexto: edadInfo.texto,

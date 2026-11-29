@@ -10,6 +10,12 @@ import { Feather } from '@expo/vector-icons';
 import FotoPersistida from '../FotoPersistida';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
+import { formatearDecimal } from '../../utils/formatoNumero';
+import { horaParaMostrar } from '../../utils/formatoHora';
+
+// Spec 106 (RF-7): una comparativa vieja guardó «2026-11-20 (10:06 AM)»; la hora se muestra en 24 h.
+const fechaAnteriorParaMostrar = (texto) =>
+  String(texto ?? '').replace(/\(([^()]+)\)/, (todo, hora) => `(${horaParaMostrar(hora)})`);
 
 export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
   const { analizando, borrarRegistro, comparandoId, listaRegistros, manejarComparacionEnUnToque } = ctx;
@@ -29,19 +35,19 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                 <Text style={styles.etiquetaSoloPeso}>Peso anotado</Text>
                 {/* Spec 098: un peso de un día pasado no tiene hora; solo el momento. */}
                 <Text style={styles.fechaTarjeta}>
-                  {item.hora12h ? `${item.hora12h} · ${item.momentoDia}` : item.momentoDia}
+                  {item.hora12h ? `${horaParaMostrar(item.hora12h)} · ${item.momentoDia}` : item.momentoDia}
                 </Text>
               </View>
               <View
                 style={styles.bloquePesoSolo}
                 accessible
-                accessibilityLabel={`Peso: ${Number(item.pesoKg).toFixed(1).replace('.', ',')} kilogramos`}
+                accessibilityLabel={`Peso: ${formatearDecimal(item.pesoKg)} kilogramos`}
               >
-                <Text style={styles.valorPesoSolo}>{Number(item.pesoKg).toFixed(1).replace('.', ',')}</Text>
+                <Text style={styles.valorPesoSolo}>{formatearDecimal(item.pesoKg)}</Text>
                 <Text style={styles.unidadPesoSolo}>kg</Text>
               </View>
               <BotonBorrar
-                que={`peso de ${Number(item.pesoKg).toFixed(1).replace('.', ',')} kg`}
+                que={`peso de ${formatearDecimal(item.pesoKg)} kg`}
                 onBorrar={() => borrarRegistro(item)}
               />
             </View>
@@ -54,7 +60,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
           <View style={styles.filaEncabezadoTarjeta}>
             <View style={styles.columnaFechaHora}>
               <Text style={styles.fechaTarjeta}>
-                {item.fecha} · {item.hora12h}
+                {item.fecha} · {horaParaMostrar(item.hora12h)}
               </Text>
               <View style={styles.filaEtiquetasContexto}>
                 <View style={styles.chipContexto}>
@@ -68,7 +74,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                     style={{ marginRight: 4 }}
                   />
                   <Text style={styles.textoChipContexto}>
-                    {Number(item.pesoKg).toFixed(1)} kg
+                    {formatearDecimal(item.pesoKg)} kg
                   </Text>
                 </View>
                 <View style={styles.chipContexto}>
@@ -88,7 +94,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
             <View style={styles.circuloVeredicto}>
               <Text style={styles.etiquetaVeredicto}>VEREDICTO</Text>
               <Text style={styles.valorVeredicto}>
-                {Number(item.veredicto).toFixed(1)}
+                {formatearDecimal(item.veredicto)}
                 <Text style={styles.escalaVeredicto}>/10</Text>
               </Text>
             </View>
@@ -150,8 +156,8 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
           {item.comparacionAnterior ? (
             <View style={styles.bloqueComparacionResultado}>
               <Text style={styles.tituloComparacionResultado}>
-                COMPARATIVA VS {item.comparacionAnterior.fechaAnterior} (
-                {Number(item.comparacionAnterior.pesoAnteriorKg).toFixed(1)} kg)
+                COMPARATIVA VS {fechaAnteriorParaMostrar(item.comparacionAnterior.fechaAnterior)} (
+                {formatearDecimal(item.comparacionAnterior.pesoAnteriorKg)} kg)
               </Text>
               <Text style={styles.textoEvolucion}>
                 {item.comparacionAnterior.evolucion}

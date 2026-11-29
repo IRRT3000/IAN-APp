@@ -5,6 +5,7 @@
 
 import { esFechaValida } from './dateUtilsLocal';
 import { esCardio } from './cardio';
+import { formatearDecimal } from './formatoNumero';
 
 export const REPS_MAX_1RM = 12;
 
@@ -162,10 +163,7 @@ export function ultimaSesionEjercicio(entrenamientos, nombre) {
   return series.length > 0 ? { fecha, series } : null;
 }
 
-/** «116,5», «100» o «12 345»: coma decimal, sin ceros sobrantes y espacio de miles desde 10 000. */
-export function formatearKg(valor) {
-  const n = Math.round(aNumero(valor) * 10) / 10;
-  const [entero, decimal] = String(n).split('.');
-  const conMiles = entero.length > 4 ? entero.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') : entero;
-  return decimal ? `${conMiles},${decimal}` : conMiles;
+/** «116,5», «100» o «12 345»: coma decimal, sin ceros sobrantes y espacio de miles desde 10 000 (Spec 106: `formatearDecimal`). */
+export function formatearKg(valor, { decimales = 1 } = {}) {
+  return formatearDecimal(aNumero(valor), { decimales });
 }

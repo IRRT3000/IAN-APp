@@ -81,11 +81,13 @@ describe('funciones de rango', () => {
     expect(entrenoEnRango(r)).toBe(true);
   });
 
-  it('cardio: minutos 1–600 y distancia 0,1–200 si tiene', () => {
+  it('cardio: minutos 1–720 y distancia 0,1–200 si tiene (Spec 106, CA-10)', () => {
     expect(entrenoEnRango(cardio('c', 30))).toBe(true);
+    expect(entrenoEnRango(cardio('c', 700))).toBe(true);
+    expect(entrenoEnRango(cardio('c', 720))).toBe(true);
     expect(entrenoEnRango(cardio('c', 30, 0))).toBe(true);
     expect(entrenoEnRango(cardio('c', 30, 5.2))).toBe(true);
-    expect(entrenoEnRango(cardio('c', 601))).toBe(false);
+    expect(entrenoEnRango(cardio('c', 721))).toBe(false);
     expect(entrenoEnRango(cardio('c', 0))).toBe(false);
     expect(entrenoEnRango(cardio('c', 30, 0.05))).toBe(false);
     expect(entrenoEnRango(cardio('c', 30, 201))).toBe(false);
@@ -141,9 +143,9 @@ describe('validarRespaldo con topes (CA-d1)', () => {
     expect(v.resumen.comidas).toBe(1);
   });
 
-  it('cardio de 601 min, 0,05 km, peso −50 y reps «abc» también se omiten', () => {
+  it('cardio de 721 min, 0,05 km, peso −50 y reps «abc» también se omiten', () => {
     const lista = [
-      cardio('k1', 601),
+      cardio('k1', 721),
       cardio('k2', 30, 0.05),
       cardio('k3', 30, 5),
       fuerza('n1', [[-50, 8]]),

@@ -9,11 +9,10 @@ export const MOMENTOS_DIA = ['En ayunas', 'Mediodía', 'Post-entreno', 'Noche'];
 
 export const PASOS_BASCULA = [-1.0, -0.5, -0.1, 0.1, 0.5, 1.0];
 
+// Spec 106 (D2): la hora va de 0 a 23, sin AM/PM.
 export const obtenerEstadoHoraInicial = (fecha = new Date()) => {
   const horas24 = fecha.getHours();
   const minutos = fecha.getMinutes();
-  const periodo = horas24 >= 12 ? 'PM' : 'AM';
-  const hora12 = horas24 % 12 === 0 ? 12 : horas24 % 12;
 
   let momentoSugerido = 'Mediodía';
   if (horas24 >= 5 && horas24 < 11) {
@@ -27,15 +26,8 @@ export const obtenerEstadoHoraInicial = (fecha = new Date()) => {
   }
 
   return {
-    hora: hora12,
+    hora: horas24,
     minutos,
-    periodo,
     momentoDia: momentoSugerido,
   };
-};
-
-export const formatearHora12h = (hora, minutos, periodo) => {
-  const hh = String(hora).padStart(2, '0');
-  const mm = String(minutos).padStart(2, '0');
-  return `${hh}:${mm} ${periodo}`;
 };

@@ -14,6 +14,7 @@ import { useSafeInsets } from '../../utils/useSafeInsets';
 import { cancelAnimation, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 import { partesFechaISO } from '../../utils/validacionAlta';
+import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { useFocoTituloPaso } from './useFocoTituloPaso';
 
 export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInicial, visible }) {
@@ -252,7 +253,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
 
       const peso = Number(base.pesoKgBase ?? base.pesoKgActual ?? base.pesoInicialKg);
       setPesoInicialKg(
-        Number.isFinite(peso) && peso >= 30 && peso <= 250 ? Number(peso.toFixed(1)) : null
+        Number.isFinite(peso) && peso >= PESO_MIN_KG && peso <= PESO_MAX_KG ? Number(peso.toFixed(1)) : null
       );
 
       const hoyLocal = new Date();

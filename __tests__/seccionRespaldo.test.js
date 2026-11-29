@@ -65,7 +65,7 @@ describe('SeccionRespaldo', () => {
     await act(async () => {});
     const [titulo, mensaje, botones] = alerta.mock.calls[0];
     expect(titulo).toBe('Restaurar respaldo');
-    expect(mensaje).toContain('2026-11-24 19:30');
+    expect(mensaje).toContain('Respaldo del 24 de noviembre de 2026 a las 19:30'); // Spec 106 (RF-8)
     expect(mensaje).toContain('3 entrenamientos, 1 comida');
     expect(mensaje).toContain('Reemplazará los datos actuales');
     expect(onDatosRestaurados).not.toHaveBeenCalled();

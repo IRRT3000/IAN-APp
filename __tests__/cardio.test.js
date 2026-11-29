@@ -92,13 +92,18 @@ beforeEach(async () => {
 });
 
 describe('CA-1: validarCardio', () => {
-  test.each(['30', ' 45 '])('minutos válidos: «%s»', (minutosTexto) => {
+  test('Spec 106 (CA-10): el mensaje sale de las constantes', () => {
+    expect(MENSAJES_CARDIO.minutos).toBe('Escribe los minutos en números enteros, de 1 a 720.');
+    expect(MENSAJES_CARDIO.distancia).toBe('La distancia va de 0,1 a 200 km.');
+  });
+
+  test.each(['30', ' 45 ', '700', '720'])('minutos válidos: «%s»', (minutosTexto) => {
     const r = validarCardio({ ...base, minutosTexto });
     expect(r.valido).toBe(true);
     expect(r.datos.minutos).toBe(Number(minutosTexto.trim()));
   });
 
-  test.each(['0', '601', '12,5', '3 0', '', 'abc'])('minutos inválidos: «%s»', (minutosTexto) => {
+  test.each(['0', '721', '12,5', '3 0', '', 'abc'])('minutos inválidos: «%s»', (minutosTexto) => {
     const r = validarCardio({ ...base, minutosTexto });
     expect(r.valido).toBe(false);
     expect(r.errores.minutos).toBe(MENSAJES_CARDIO.minutos);

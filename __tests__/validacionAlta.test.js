@@ -75,18 +75,23 @@ describe('validarEdadAlta', () => {
 });
 
 describe('validarMedidasAlta', () => {
-  test('estatura «300» y peso «29,9» dan error', () => {
-    expect(validarMedidasAlta({ estaturaCm: '300', pesoKg: '29,9', pesoObjetivoKg: null })).toEqual({
+  test('estatura «300» y peso «19,9» dan error', () => {
+    expect(validarMedidasAlta({ estaturaCm: '300', pesoKg: '19,9', pesoObjetivoKg: null })).toEqual({
       errores: { estaturaCm: true, pesoKg: true },
       mensaje: 'La estatura va de 120 a 230 cm.',
     });
-    expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: '29,9' }).mensaje).toBe('El peso va de 30 a 250 kg.');
+    expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: '19,9' }).mensaje).toBe('El peso va de 20 a 300 kg.');
+    expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: '300,1' }).mensaje).toBe('El peso va de 20 a 300 kg.');
   });
 
-  test('estatura con decimales da error; 120, 230, 30 y 250 valen', () => {
+  test('estatura con decimales da error; 120, 230, 20 y 300 valen (Spec 106, CA-5)', () => {
     expect(validarMedidasAlta({ estaturaCm: 170.5, pesoKg: 70 }).errores).toEqual({ estaturaCm: true });
-    expect(validarMedidasAlta({ estaturaCm: 120, pesoKg: 30 }).mensaje).toBe('');
-    expect(validarMedidasAlta({ estaturaCm: 230, pesoKg: '250' }).mensaje).toBe('');
+    expect(validarMedidasAlta({ estaturaCm: 120, pesoKg: 20 }).mensaje).toBe('');
+    expect(validarMedidasAlta({ estaturaCm: 230, pesoKg: '300' }).mensaje).toBe('');
+    expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: 70, pesoObjetivoKg: 20 }).mensaje).toBe('');
+    expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: 70, pesoObjetivoKg: '300' }).mensaje).toBe('');
+    expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: 70, pesoObjetivoKg: '19,9' }).errores).toEqual({ pesoObjetivoKg: true });
+    expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: 70, pesoObjetivoKg: '300,1' }).errores).toEqual({ pesoObjetivoKg: true });
   });
 
   test('un campo vacío da «Escribe…»', () => {
@@ -99,7 +104,7 @@ describe('validarMedidasAlta', () => {
     expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: 70, pesoObjetivoKg: '' }).mensaje).toBe('');
     expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: 70, pesoObjetivoKg: '500' })).toEqual({
       errores: { pesoObjetivoKg: true },
-      mensaje: 'El peso objetivo va de 20 a 400 kg.',
+      mensaje: 'El peso objetivo va de 20 a 300 kg.',
     });
     expect(validarMedidasAlta({ estaturaCm: 170, pesoKg: 70, pesoObjetivoKg: '65,5' }).mensaje).toBe('');
   });

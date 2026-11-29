@@ -3,9 +3,11 @@
  * Lógica pura: fechas locales YYYY-MM-DD comparadas como texto, sin toISOString ni new Date('YYYY-MM-DD').
  */
 import { esFechaValida, obtenerFechaLocal } from './dateUtilsLocal';
+import { PESO_MAX_KG, PESO_MIN_KG } from './entradaNumerica';
 
-export const PESO_MINIMO_VALIDO = 20;
-export const PESO_MAXIMO_VALIDO = 400;
+// Un solo rango de peso corporal (Spec 106, D1): se reexporta con los nombres de siempre.
+export const PESO_MINIMO_VALIDO = PESO_MIN_KG;
+export const PESO_MAXIMO_VALIDO = PESO_MAX_KG;
 
 const FORMATO_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 

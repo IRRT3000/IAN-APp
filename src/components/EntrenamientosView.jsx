@@ -41,11 +41,11 @@ import {
   restaurarEntrenamiento,
 } from '../services/storage';
 import { ofrecerDeshacer } from '../utils/deshacer';
+import { formatearPesoSerie } from '../utils/formatoNumero';
 import { vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import { TOKENS } from '../theme/tokens';
 import {
-  formatearKg,
   historialEjercicio,
   indexarHistoriales,
   normalizarNombre,
@@ -80,10 +80,10 @@ export const resumenRegistro = (item) => {
   const series = Number(item?.series) || 0;
   const partes = [series === 1 ? '1 serie' : `${series} series`];
   const max = Number(item?.pesoMaximo ?? item?.peso);
-  if (Number.isFinite(max) && max > 0) partes.push(`máx ${formatearKg(max)} kg`);
+  if (Number.isFinite(max) && max > 0) partes.push(`máx ${formatearPesoSerie(max)} kg`);
   // Mismo cálculo que el resumen del día: los registros antiguos sin volumenTotal también cuentan.
   const volumen = seriesDeRegistro(item).reduce((v, s) => v + s.peso * s.repeticiones, 0);
-  if (volumen > 0) partes.push(`${formatearKg(volumen)} kg`);
+  if (volumen > 0) partes.push(`${formatearPesoSerie(volumen)} kg`);
   return partes.join(' · ');
 };
 
@@ -189,7 +189,7 @@ function TarjetaEntrenamientoItem({
               {item.seriesDetalle.map((serieItem, sIdx) => (
                 <View key={String(sIdx)} style={styles.chipSerieDetalle}>
                   <Text style={styles.numeroSerieChip}>{`S${serieItem.serie}`}</Text>
-                  <Text style={styles.textoSerieChip}>{`${formatearKg(serieItem.peso)} kg × ${serieItem.repeticiones}`}</Text>
+                  <Text style={styles.textoSerieChip}>{`${formatearPesoSerie(serieItem.peso)} kg × ${serieItem.repeticiones}`}</Text>
                 </View>
               ))}
             </View>
@@ -749,7 +749,7 @@ export default function EntrenamientosView({
                   items={[
                     { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                     { etiqueta: 'Series', valor: String(resumenDia.series) },
-                    { etiqueta: 'Volumen', valor: formatearKg(resumenDia.volumen), unidad: 'kg' },
+                    { etiqueta: 'Volumen', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
                   ]}
                 />
                 {esHoy && motivacion.cargado && motivacion.semana ? (

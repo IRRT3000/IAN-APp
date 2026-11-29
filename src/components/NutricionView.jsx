@@ -38,6 +38,7 @@ import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
 import { useExigirClave } from './nutricion/useExigirClave';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
+import { formatearDecimal } from '../utils/formatoNumero';
 import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, eliminarFotos, persistirFoto } from '../services/fotosStorage';
@@ -778,19 +779,22 @@ export default function NutricionView({
               // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
               const estado = estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
               const porEncima = estado === 'por-encima';
+              // Spec 106 (RF-6): gramos con coma decimal («192,5»).
+              const total = formatearDecimal(totalesDia[clave]);
+              const meta = formatearDecimal(metaMostrada[clave]);
               return {
               clave,
               // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
               etiqueta: corta,
-              etiquetaAccesible: `${etiqueta}: ${totalesDia[clave]} gramos${porEncima ? ', por encima de la meta' : ''}`,
-              valor: String(totalesDia[clave]),
+              etiquetaAccesible: `${etiqueta}: ${total} gramos${porEncima ? ', por encima de la meta' : ''}`,
+              valor: total,
               unidad: 'g',
               // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
               cumplida: estado === 'cumplida',
               pie: (
                 <View>
                   <Text style={styles.metaMacro}>
-                    {sinMeta ? `${totalesDia[clave]} g` : `${totalesDia[clave]} / ${metaMostrada[clave]} g`}
+                    {sinMeta ? `${total} g` : `${total} / ${meta} g`}
                   </Text>
                   <BarraProgreso
                     valor={totalesDia[clave]}
@@ -800,8 +804,8 @@ export default function NutricionView({
                     cumplida={estado === 'cumplida'}
                     etiquetaAccesible={
                       sinMeta
-                        ? `${etiqueta}: ${totalesDia[clave]} gramos, sin meta`
-                        : `${etiqueta}: ${totalesDia[clave]} de ${metaMostrada[clave]} gramos${
+                        ? `${etiqueta}: ${total} gramos, sin meta`
+                        : `${etiqueta}: ${total} de ${meta} gramos${
                             porEncima ? ', por encima de la meta' : ''
                           }`
                     }
@@ -1006,7 +1010,9 @@ export default function NutricionView({
                     <Text style={styles.tipoComida}>{item.tipo}</Text>
                     <Text style={styles.descripcionComida}>{tituloComida}</Text>
                     <Text style={styles.textoMacrosDesglose}>
-                      {sinCalorias ? 'Sin calorías' : `P ${prot} g · C ${carb} g · G ${gras} g`}
+                      {sinCalorias
+                        ? 'Sin calorías'
+                        : `P ${formatearDecimal(prot)} g · C ${formatearDecimal(carb)} g · G ${formatearDecimal(gras)} g`}
                     </Text>
                   </View>
                   {sinCalorias ? null : (

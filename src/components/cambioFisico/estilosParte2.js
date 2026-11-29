@@ -367,9 +367,4 @@ export const estilosParte2 = {
     fontWeight: '800',
     paddingBottom: 4,
   },
-
-  columnaAmPm: {
-    marginLeft: 12,
-    gap: 4,
-  },
 };

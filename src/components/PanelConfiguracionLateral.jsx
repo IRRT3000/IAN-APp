@@ -71,6 +71,8 @@ import { cargarPreferenciasPantalla } from '../services/preferenciasPantalla';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 import EncabezadoSeccion from './base/EncabezadoSeccion';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
+import { hayPesoRegistrado, pesoActualConocido } from '../utils/pesoActual';
+import { formatearDecimal } from '../utils/formatoNumero';
 
 // Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
 const ES_WEB = Platform.OS === 'web';
@@ -92,6 +94,9 @@ export default function PanelConfiguracionLateral({
   seccionInicial = null,
   // Spec 103: tras «Borrar todos los datos» (con éxito o no), App vuelve a leerlo todo.
   onDatosBorrados,
+  // Spec 106 (RF-5): los registros de Físico, para mostrar el mismo peso que la celda de Físico.
+  // Sin valor por defecto `= []`: con él, React Compiler deja de memorizar el componente (lint).
+  cambiosFisicos,
 }) {
   const insets = useSafeInsets();
   const { reducir } = usePreferenciaMovimiento();
@@ -425,11 +430,11 @@ export default function PanelConfiguracionLateral({
   const sexoPasaporte = perfilActivo?.sexo || PERFIL_USUARIO_BASE.sexo;
   const alturaPasaporte =
     Number(perfilActivo?.alturaCm) || PERFIL_USUARIO_BASE.alturaCm;
-  const pesoActualPasaporte = Number(
-    perfilActivo?.pesoKgActual ??
-      perfilActivo?.pesoKgBase ??
-      PERFIL_USUARIO_BASE.pesoKgBase
-  ).toFixed(1);
+  // Spec 106 (RF-5): el mismo peso que Físico y la gráfica; null pinta «—».
+  const pesoActualPasaporte = pesoActualConocido(cambiosFisicos, perfilActivo, { perfilReal });
+  const pieRegistrado = hayPesoRegistrado(cambiosFisicos);
+  const piePesoPasaporte =
+    pesoActualPasaporte === null ? '' : pieRegistrado ? 'Último registro' : 'Del perfil';
   const objetivoPasaporte =
     perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo;
   const edadPasaporte = calcularEdadExacta(
@@ -577,16 +582,23 @@ export default function PanelConfiguracionLateral({
                       <View style={styles.divisorVerticalPasaporte} />
                       <View
                         style={styles.celdaMetricaPasaporte}
-                        // Spec 093: el «—» se lee como «sin dato».
-                        accessible={!perfilReal}
-                        accessibilityLabel={perfilReal ? undefined : 'Peso: sin dato'}
+                        // Spec 093: el «—» se lee como «sin dato». Spec 106 (I1): depende del peso, no del perfil.
+                        accessible
+                        accessibilityLabel={
+                          pesoActualPasaporte === null
+                            ? 'Peso: sin dato'
+                            : `Peso: ${formatearDecimal(pesoActualPasaporte)} kilos, ${piePesoPasaporte.toLowerCase()}`
+                        }
                       >
                         <Text style={styles.valorMetricaPasaporte}>
-                          {perfilReal ? `${pesoActualPasaporte} kg` : '—'}
+                          {pesoActualPasaporte === null ? '—' : `${formatearDecimal(pesoActualPasaporte)} kg`}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
                           PESO
                         </Text>
+                        {piePesoPasaporte ? (
+                          <Text style={styles.etiquetaMetricaPasaporte}>{piePesoPasaporte}</Text>
+                        ) : null}
                       </View>
                       <View style={styles.divisorVerticalPasaporte} />
                       <View

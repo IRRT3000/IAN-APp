@@ -189,7 +189,7 @@ describe('useAccionesOnboarding: +/− con el campo vacío y en los topes (Spec 
     ['estatura vacía → 170', 'ajustarEstatura', 'setEstaturaCm', null, 5, 170],
     ['estatura en el tope', 'ajustarEstatura', 'setEstaturaCm', 230, 5, 230],
     ['peso vacío → 70', 'ajustarPesoInicial', 'setPesoInicialKg', null, -1, 70],
-    ['peso en el tope', 'ajustarPesoInicial', 'setPesoInicialKg', 250, 1, 250],
+    ['peso en el tope', 'ajustarPesoInicial', 'setPesoInicialKg', 300, 1, 300],
     ['día de inicio vacío → hoy', 'ajustarDiaInicio', 'setDiaInicio', null, 1, 23],
     ['mes de inicio vacío → este mes', 'ajustarMesInicio', 'setMesInicio', null, 1, 11],
     ['año de inicio vacío → este año', 'ajustarAnioInicio', 'setAnioInicio', null, -1, 2026],
@@ -244,7 +244,7 @@ describe('useAccionesCambioFisico: mismos servicios con los mismos argumentos', 
     });
     expect(guardar).toHaveBeenCalledWith('r-2', {
       idRegistroAnterior: 'r-1',
-      fechaAnterior: '2026-11-20 (7:00 AM)',
+      fechaAnterior: '2026-11-20 (7:00)', // Spec 106: la hora vieja se guarda ya en 24 h
       pesoAnteriorKg: 80,
       evolucion: 'Mejor definición.',
       recomendacionesOptimizacion: ['Más proteína'],

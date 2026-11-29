@@ -10,15 +10,22 @@ import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
-import { PESO_MIN_KG, PESO_MAX_KG } from '../../utils/entradaNumerica';
+import { PESO_MIN_KG, PESO_MAX_KG, numeroEstricto } from '../../utils/entradaNumerica';
 
 export { PESO_MIN_KG, PESO_MAX_KG };
 
-/** «74,5» o «74.5» → 74.5 (un decimal). null si no es un número. */
+/** Spec 106 (RF-1): lo que no es un número positivo simple da este error y no se guarda. */
+export const MENSAJE_PESO_FORMATO = 'Escribe el peso con números, por ejemplo 72,5.';
+export const MENSAJE_PESO_RANGO = `El peso debe estar entre ${PESO_MIN_KG} y ${PESO_MAX_KG} kg.`;
+
+/**
+ * «74,5» o «74.5» → 74.5 (un decimal). null si no es un número positivo simple («-80», «8a», «1e2», «,»);
+ * el rango lo decide `pesoValido`.
+ */
 export function parsearPeso(texto) {
-  const limpio = String(texto ?? '').trim().replace(',', '.');
-  if (!/^\d{1,3}(\.\d+)?$/.test(limpio)) return null;
-  return Math.round(Number(limpio) * 10) / 10;
+  const n = numeroEstricto(texto);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.round(n * 10) / 10;
 }
 
 export const pesoValido = (kg) => kg !== null && kg >= PESO_MIN_KG && kg <= PESO_MAX_KG;
@@ -44,8 +51,12 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
   const guardar = async () => {
     if (guardandoRef.current) return;
     const kg = parsearPeso(texto);
+    if (kg === null) {
+      setError(MENSAJE_PESO_FORMATO);
+      return;
+    }
     if (!pesoValido(kg)) {
-      setError(`El peso debe estar entre ${PESO_MIN_KG} y ${PESO_MAX_KG} kg.`);
+      setError(MENSAJE_PESO_RANGO);
       return;
     }
     guardandoRef.current = true;
@@ -79,11 +90,12 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
                 keyboardType="decimal-pad"
                 value={texto}
                 onChangeText={(t) => {
-                  setTexto(t.replace(/[^0-9.,]/g, ''));
+                  // Spec 106 (RF-1): se conserva lo tecleado; el formato se valida al guardar.
+                  setTexto(t);
                   setError('');
                 }}
                 selectTextOnFocus
-                maxLength={6}
+                maxLength={7}
                 placeholder="0"
                 placeholderTextColor={TOKENS.colors.textMuted}
               />

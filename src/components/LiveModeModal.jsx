@@ -49,8 +49,9 @@ import {
   guardarDescansoSegundos,
 } from '../services/preferenciaDescanso';
 
-/** Peso con un decimal como máximo y punto (los campos solo aceptan [0-9.]): 45.359237 → «45.4». */
-const unDecimal = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
+// Spec 106 (B1): el peso de una serie va con hasta 2 decimales y coma («100,25»); `numeroEstricto` lo lee al guardar.
+// Sin separador de miles, para que el campo siempre se pueda volver a leer.
+const pesoATexto = (n) => String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',');
 // Spec 101: tiempo que una fila preparada debe seguir completa antes de arrancar el descanso.
 export const ESPERA_DESCANSO_FILA_MS = 800;
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
@@ -207,7 +208,8 @@ export default function LiveModeModal({
       setSeries(
         seriesDeRegistro(registroEditando).map((s, idx) => ({
           serie: idx + 1,
-          peso: String(s.peso),
+          // Spec 106: en edición el peso guardado se muestra con coma.
+          peso: String(s.peso).replace('.', ','),
           repeticiones: String(s.repeticiones),
         }))
       );
@@ -400,10 +402,11 @@ export default function LiveModeModal({
 
   const actualizarCampoSerie = (indice, campo, valor) => {
     // Spec 105a: nada se quita en silencio. Reps: el texto tal cual («12,5» da error, nunca 125).
-    // Peso: con solo cifras, coma o punto se limpia como en la Spec 092; con un signo o una letra, tal cual.
+    // Peso: con solo cifras, coma o punto se limpia como en la Spec 092 (hasta 2 decimales y con coma, Spec 106);
+    // con un signo o una letra, tal cual.
     const crudo = String(valor ?? '').trim();
     const limpio =
-      campo === 'peso' && !/[^0-9.,]/.test(crudo) ? limpiarDecimal(crudo, { decimales: 1 }) : crudo;
+      campo === 'peso' && !/[^0-9.,]/.test(crudo) ? limpiarDecimal(crudo, { decimales: 2 }).replace('.', ',') : crudo;
     // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso,
     // cuando la fila lleva un momento completa (no con la primera cifra de «12»).
     const fila = series[indice];
@@ -458,7 +461,7 @@ export default function LiveModeModal({
     if (!ultimaSesion?.series?.length) return;
     const nuevas = ultimaSesion.series.map((s, i) => ({
       serie: i + 1,
-      peso: unDecimal(s.peso),
+      peso: pesoATexto(s.peso),
       repeticiones: String(s.repeticiones),
     }));
     if (autoSaveTimerRef.current) {
@@ -479,7 +482,7 @@ export default function LiveModeModal({
     if (!objetivo?.series?.length) return;
     const nuevas = objetivo.series.map((s, i) => ({
       serie: i + 1,
-      peso: unDecimal(s.peso),
+      peso: pesoATexto(s.peso),
       repeticiones: String(s.repeticiones),
     }));
     if (autoSaveTimerRef.current) {
@@ -509,7 +512,7 @@ export default function LiveModeModal({
     }
     // Spec 105a: en peso corporal, un 0 de la última vez se muestra «PC».
     if (campo === 'peso' && corporal && !(Number(v) > 0)) return 'PC';
-    return campo === 'peso' ? unDecimal(v) : String(v);
+    return campo === 'peso' ? pesoATexto(v) : String(v);
   };
 
   const confirmarDescarte = () => {

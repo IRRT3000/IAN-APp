@@ -3,6 +3,8 @@
  * Cada una devuelve el número y la unidad por separado, para que `Metrica` los pinte con su estilo.
  */
 
+import { formatearDecimal } from './formatoNumero';
+
 const plural = (n, singular, pluralTexto) => (n === 1 ? singular : pluralTexto);
 
 /**
@@ -39,8 +41,7 @@ export function textoEntrenoCorto(info) {
 export function textoPesoCorto(kg) {
   const bruto = Number(kg);
   if (!Number.isFinite(bruto) || bruto <= 0) return '—';
-  const n = Math.round(bruto * 10) / 10;
-  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+  return formatearDecimal(bruto);
 }
 
 const UNIDADES_LEIDAS = { cm: 'centímetros', kg: 'kilogramos' };

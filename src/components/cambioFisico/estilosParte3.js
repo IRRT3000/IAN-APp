@@ -6,36 +6,6 @@ import { TOKENS } from '../../theme/tokens';
 
 /** Parte 3 de 3 de los estilos (mismo orden que el original). */
 export const estilosParte3 = {
-  botonAmPm: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: TOKENS.radii.xs,
-    borderWidth: 1,
-  },
-
-  botonAmPmActivo: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
-  },
-
-  botonAmPmInactivo: {
-    backgroundColor: TOKENS.colors.surface,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-
-  textoAmPm: {
-    fontSize: 11,
-    fontWeight: '800',
-  },
-
-  textoAmPmActivo: {
-    color: TOKENS.colors.textInverse,
-  },
-
-  textoAmPmInactivo: {
-    color: TOKENS.colors.textSecondary,
-  },
-
   filaMomentosDia: {
     flexDirection: 'row',
     justifyContent: 'space-between',

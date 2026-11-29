@@ -17,6 +17,7 @@ import {
   recordsEjercicio,
 } from '../../utils/progresoEjercicio';
 import { cargarNotasEjercicio } from '../../services/storage';
+import { formatearPesoSerie } from '../../utils/formatoNumero';
 
 const MAX_SESIONES_GRAFICA = 12;
 const ALTURA_GRAFICA = 120;
@@ -35,8 +36,9 @@ const fechaCorta = (fecha, conAnio) => {
 
 const tieneDatos = (historial, clave) => historial.some((d) => d[clave] > 0);
 
-function FichaRecord({ titulo, record }) {
-  const valor = record && record.valor > 0 ? `${formatearKg(record.valor)} kg` : '—';
+// Spec 106 (RF-2): peso y volumen con hasta 2 decimales; el 1RM estimado sigue con 1.
+function FichaRecord({ titulo, record, formatear = formatearPesoSerie }) {
+  const valor = record && record.valor > 0 ? `${formatear(record.valor)} kg` : '—';
   const fecha = record && record.valor > 0 ? etiquetaFecha(record.fecha, { conDiaSemana: false }) : '';
   return (
     <View
@@ -86,14 +88,15 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
   const valoresConDatos = ultimas.map((d) => d[metrica]).filter((v) => v > 0);
   const primero = valoresConDatos[0];
   const ultimo = valoresConDatos[valoresConDatos.length - 1];
+  const formatearMetrica = metrica === 'mejor1RM' ? formatearKg : formatearPesoSerie;
   let resumenGrafica = '';
   if (valoresConDatos.length === 1) {
-    resumenGrafica = `${datosMetrica.nombre}: ${formatearKg(primero)} kilos en una sesión`;
+    resumenGrafica = `${datosMetrica.nombre}: ${formatearMetrica(primero)} kilos en una sesión`;
   } else if (valoresConDatos.length > 1) {
     resumenGrafica = `${datosMetrica.nombre} en las últimas ${valoresConDatos.length} sesiones: ${
       primero === ultimo
-        ? `se mantiene en ${formatearKg(primero)} kilos`
-        : `de ${formatearKg(primero)} a ${formatearKg(ultimo)} kilos`
+        ? `se mantiene en ${formatearMetrica(primero)} kilos`
+        : `de ${formatearMetrica(primero)} a ${formatearMetrica(ultimo)} kilos`
     }`;
   }
   // Con muchas columnas, la fecha solo va en algunas (siempre en la última) para que no se corte.
@@ -142,7 +145,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
               <>
                 <View style={styles.filaFichas}>
                   <FichaRecord titulo="Peso máximo" record={records?.pesoMaximo} />
-                  <FichaRecord titulo="1RM estimado" record={records?.mejor1RM} />
+                  <FichaRecord titulo="1RM estimado" record={records?.mejor1RM} formatear={formatearKg} />
                   <FichaRecord titulo="Mejor volumen" record={records?.mejorVolumen} />
                 </View>
 
@@ -212,7 +215,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                 {sesionesLista.map((dia) => {
                   const mejor = dia.mejorSerie;
                   const rm = mejor ? estimar1RM(mejor.peso, mejor.repeticiones) : 0;
-                  const textoSerie = mejor ? `${formatearKg(mejor.peso)} kg × ${mejor.repeticiones}` : '—';
+                  const textoSerie = mejor ? `${formatearPesoSerie(mejor.peso)} kg × ${mejor.repeticiones}` : '—';
                   const fechaLarga = etiquetaFecha(dia.fecha, { conDiaSemana: false });
                   return (
                     <View
@@ -220,7 +223,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                       style={styles.filaSesion}
                       accessible
                       accessibilityLabel={`${fechaLarga}: ${
-                        mejor ? `${formatearKg(mejor.peso)} kilos por ${mejor.repeticiones}` : 'sin series'
+                        mejor ? `${formatearPesoSerie(mejor.peso)} kilos por ${mejor.repeticiones}` : 'sin series'
                       }, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}`}
                     >
                       <Text style={styles.fechaSesion}>{fechaLarga}</Text>

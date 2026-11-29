@@ -3,7 +3,9 @@
  * Extraído sin cambios de CambioFisicoView.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
 import * as ImagePicker from 'expo-image-picker';
-import { MAX_FOTOS_POR_ANALISIS, formatearHora12h, obtenerEstadoHoraInicial } from './base';
+import { MAX_FOTOS_POR_ANALISIS, obtenerEstadoHoraInicial } from './base';
+import { formatearHora24DeValores, horaParaMostrar } from '../../utils/formatoHora';
+import { formatearDecimal } from '../../utils/formatoNumero';
 import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarMetaNutricion, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
 import { ofrecerDeshacer } from '../../utils/deshacer';
 import { Platform } from 'react-native';
@@ -19,6 +21,7 @@ import {
   vibrarAviso,
 } from '../../services/haptics';
 import { anunciar } from '../../utils/accesibilidad';
+import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { reproducirSonido } from '../../services/sonidos';
 
@@ -42,7 +45,7 @@ const datosPerfilParaRegistro = (perfilReal, perfilActivo) => {
   };
 };
 
-export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
+export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
     // Spec 105 (RF-d3): tocar el objetivo que ya está elegido no hace nada. Sin perfil real ningún chip
@@ -212,7 +215,6 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     setPesoAjustado(ultimoPesoConocido !== null);
     setHora12(estadoHora.hora);
     setMinutos12(estadoHora.minutos);
-    setPeriodo12(estadoHora.periodo);
     setMomentoDia(estadoHora.momentoDia);
     setMensajeError('');
     vibrarSeleccionBascula();
@@ -224,23 +226,19 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     setPesoAjustado(true);
     setPesoSeleccionadoKg((prev) => {
       const nuevo = Math.round((prev + delta) * 10) / 10;
-      return Math.min(250, Math.max(30, nuevo));
+      return Math.min(PESO_MAX_KG, Math.max(PESO_MIN_KG, nuevo));
     });
   };
 
+  // Spec 106 (D2): de 0 a 23, cíclico.
   const ajustarHora12 = (delta) => {
     vibrarSeleccionBascula();
-    setHora12((prev) => ((prev - 1 + delta + 12) % 12) + 1);
+    setHora12((prev) => (prev + delta + 24) % 24);
   };
 
   const ajustarMinutos12 = (delta) => {
     vibrarSeleccionBascula();
     setMinutos12((prev) => (prev + delta + 60) % 60);
-  };
-
-  const alternarPeriodo12 = (nuevoPeriodo) => {
-    vibrarSeleccionBascula();
-    setPeriodo12(nuevoPeriodo);
   };
 
   /** Spec 047: guarda un peso sin fotos ni IA. Devuelve true si se guardó. */
@@ -257,7 +255,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
         fecha: fechaPeso,
         hora12h:
           fechaPeso === hoy
-            ? formatearHora12h(estadoHora.hora, estadoHora.minutos, estadoHora.periodo)
+            ? formatearHora24DeValores(estadoHora.hora, estadoHora.minutos)
             : '',
         momentoDia: momentoElegido,
         pesoKg,
@@ -277,7 +275,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
       return false;
     }
     // Ya está guardado: lo que falle a partir de aquí no debe invitar a guardarlo otra vez.
-    anunciar(`Peso guardado: ${Number(pesoKg).toFixed(1).replace('.', ',')} kg`);
+    anunciar(`Peso guardado: ${formatearDecimal(pesoKg)} kg`);
     mostrarConfirmacion('Peso guardado');
     vibrarExito();
     reproducirSonido('exito');
@@ -302,7 +300,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
   const confirmarYAnalizarCambioFisico = async () => {
     if (analizando || fotosSeleccionadas.length === 0 || !pesoAjustado) return;
 
-    const horaFormateada = formatearHora12h(hora12, minutos12, periodo12);
+    const horaFormateada = formatearHora24DeValores(hora12, minutos12);
     const imagenesBase64 = fotosSeleccionadas
       .slice(0, MAX_FOTOS_POR_ANALISIS)
       .map((f) => f.base64);
@@ -451,7 +449,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
       const datosComparacion = {
         idRegistroAnterior: registroAnterior.id,
         fechaAnterior: registroAnterior.hora12h
-          ? `${registroAnterior.fecha} (${registroAnterior.hora12h})`
+          ? `${registroAnterior.fecha} (${horaParaMostrar(registroAnterior.hora12h)})`
           : registroAnterior.fecha,
         pesoAnteriorKg: registroAnterior.pesoKg,
         evolucion: resultadoComparacion.evolucion,
@@ -537,5 +535,5 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     }
   };
 
-  return { guardarPesoRapido, cambiarObjetivo, agregarActivosSeleccionados, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, borrarRegistro };
+  return { guardarPesoRapido, cambiarObjetivo, agregarActivosSeleccionados, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, borrarRegistro };
 }

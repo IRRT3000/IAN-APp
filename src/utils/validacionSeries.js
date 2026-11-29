@@ -5,7 +5,7 @@
  * - Se valida el texto tal cual se tecleó: «12,5» en reps o «-5» en peso dan error, nunca se recortan.
  */
 import { MAX_SERIES, PESO_SERIE_MAX, REPS_MAX, numeroEstricto } from './entradaNumerica';
-import { formatearKg } from './progresoEjercicio';
+import { formatearPesoSerie } from './formatoNumero';
 
 export const PESO_RARO_KG = 500;
 export const REPS_RARAS = 100;
@@ -99,7 +99,8 @@ export function prepararSeriesParaGuardar(series, { corporal = false } = {}) {
     ok: true,
     series: utiles.map((s, i) => {
       const pesoTexto = texto(s.peso);
-      const peso = pesoTexto ? Math.round(numeroEstricto(pesoTexto) * 10) / 10 : 0;
+      // Spec 106 (D3): el peso de una serie se guarda con 2 decimales (101,25 → 101.25).
+      const peso = pesoTexto ? Math.round(numeroEstricto(pesoTexto) * 100) / 100 : 0;
       return { serie: i + 1, peso, repeticiones: Number(texto(s.repeticiones)) };
     }),
   };
@@ -122,10 +123,10 @@ export function motivoValorRaro(series, { pesoMaximoPrevio = null, nombre = '' }
       const enEjercicio = nombre ? ` en ${nombre}` : '';
       return {
         titulo,
-        mensaje: `${formatearKg(peso)} kg es mucho más que tu máximo${enEjercicio} (${formatearKg(previo)} kg).`,
+        mensaje: `${formatearPesoSerie(peso)} kg es mucho más que tu máximo${enEjercicio} (${formatearPesoSerie(previo)} kg).`,
       };
     }
-    if (peso > PESO_RARO_KG) return { titulo, mensaje: `${formatearKg(peso)} kg en una serie es mucho.` };
+    if (peso > PESO_RARO_KG) return { titulo, mensaje: `${formatearPesoSerie(peso)} kg en una serie es mucho.` };
     if (reps > REPS_RARAS) return { titulo, mensaje: `${reps} repeticiones en una serie es mucho.` };
   }
   return null;

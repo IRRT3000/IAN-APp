@@ -650,6 +650,7 @@ function AppPrincipal() {
         onCompletarPerfil={abrirAltaCompleta}
         horaRecordatorioAutomatica={horaRecordatorioAutomatica}
         onCambioRecordatorios={avisarCambioRecordatorios}
+        cambiosFisicos={cambiosFisicos}
       />
 
       <OnboardingBienvenidaModal

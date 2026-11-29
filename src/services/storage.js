@@ -8,6 +8,7 @@ import {
   obtenerNivelColor,
 } from '../utils/waterGlassEngine';
 import { esFechaValida } from '../utils/dateUtilsLocal';
+import { PESO_MAX_KG, PESO_MIN_KG } from '../utils/entradaNumerica';
 import { normalizarNombre } from '../utils/progresoEjercicio';
 import { esCardio, sanearDatosCardio } from '../utils/cardio';
 import { sanearRutinaEnCurso } from '../utils/rutinas';
@@ -116,7 +117,7 @@ const sanitizarAlturaCm = (valor, fallback = PERFIL_USUARIO_BASE.alturaCm) => {
   return Math.min(230, Math.max(120, redondeado));
 };
 
-const sanitizarPesoKg = (valor, fallback = PERFIL_USUARIO_BASE.pesoKgBase) => {
+export const sanitizarPesoKg = (valor, fallback = PERFIL_USUARIO_BASE.pesoKgBase) => {
   if (valor === undefined || valor === null || valor === '') {
     return fallback;
   }
@@ -125,7 +126,8 @@ const sanitizarPesoKg = (valor, fallback = PERFIL_USUARIO_BASE.pesoKgBase) => {
     return fallback;
   }
   const redondeado = Math.round(num * 10) / 10;
-  return Math.min(250, Math.max(30, redondeado));
+  // Spec 106 (D1): un solo rango de peso corporal, 20–300 kg.
+  return Math.min(PESO_MAX_KG, Math.max(PESO_MIN_KG, redondeado));
 };
 
 /**
@@ -1446,7 +1448,7 @@ const clonarCambioFisico = (registro) => ({
   id: String(registro?.id ?? ''),
   fecha: String(registro?.fecha ?? ''),
   creadoEn: Number(registro?.creadoEn) || Date.now(),
-  hora12h: String(registro?.hora12h ?? '12:00 PM'),
+  hora12h: String(registro?.hora12h ?? '12:00'),
   momentoDia: String(registro?.momentoDia ?? 'Mediodía'),
   pesoKg:
     Math.round((Number(registro?.pesoKg) || PERFIL_USUARIO_BASE.pesoKgBase) * 10) /

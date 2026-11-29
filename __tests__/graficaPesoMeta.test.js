@@ -58,7 +58,7 @@ describe('GraficaPeso con tendencia y meta', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Fijar meta de peso' }));
     await fireEvent.changeText(screen.getByLabelText('Meta de peso en kilogramos'), '5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar meta de peso' }));
-    expect(screen.getByText('La meta debe estar entre 20 y 400 kg.')).toBeTruthy();
+    expect(screen.getByText('La meta debe estar entre 20 y 300 kg.')).toBeTruthy();
     expect((await leerPrefs()).pesoObjetivoKg).toBeUndefined();
   });
 

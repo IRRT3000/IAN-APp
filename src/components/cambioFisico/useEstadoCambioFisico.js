@@ -5,6 +5,7 @@
 import { PERFIL_USUARIO_BASE, calcularEdadExacta, calcularTiempoEntrenando, cargarCambiosFisicos, cargarPerfilUsuario, obtenerFechaLocal } from '../../services/storage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { perfilCompleto } from '../../utils/useMetaNutricionActiva';
+import { pesoActualConocido } from '../../utils/pesoActual';
 
 export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario }) {
   const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
@@ -34,11 +35,10 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
   // Spec 093: sin peso real, la báscula exige un ajuste antes de analizar (no se guarda el 74 por defecto).
   const [pesoAjustado, setPesoAjustado] = useState(true);
 
+  // Spec 106 (D2): `hora12` guarda ya la hora de 0 a 23 (se conserva el nombre para no tocar a quien lo lee).
   const [hora12, setHora12] = useState(8);
 
   const [minutos12, setMinutos12] = useState(0);
-
-  const [periodo12, setPeriodo12] = useState('AM');
 
   const [momentoDia, setMomentoDia] = useState('En ayunas');
 
@@ -134,16 +134,11 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
   }, [cambiosExternos, perfilExterno, sincronizarDatosLocales]);
 
   // Spec 093: sin perfil real solo cuenta un registro de peso real; si no hay, null («—»).
-  const ultimoPesoConocido = useMemo(() => {
-    if (listaRegistros.length > 0 && Number(listaRegistros[0]?.pesoKg) > 0) {
-      return Math.round(Number(listaRegistros[0].pesoKg) * 10) / 10;
-    }
-    if (!perfilReal) return null;
-    if (Number(perfilActivo?.pesoKgActual) > 0) {
-      return Math.round(Number(perfilActivo.pesoKgActual) * 10) / 10;
-    }
-    return pesoBasePerfil;
-  }, [listaRegistros, perfilActivo, perfilReal, pesoBasePerfil]);
+  // Spec 106 (RF-5): la misma regla que Configuración y la gráfica (`pesoActualConocido`).
+  const ultimoPesoConocido = useMemo(
+    () => pesoActualConocido(listaRegistros, perfilActivo, { hoy: fechaHoy, perfilReal }),
+    [listaRegistros, perfilActivo, perfilReal, fechaHoy]
+  );
 
-  return { fechaSeleccionada, setFechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, sincronizarDatosLocales, ultimoPesoConocido };
+  return { fechaSeleccionada, setFechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, sincronizarDatosLocales, ultimoPesoConocido };
 }

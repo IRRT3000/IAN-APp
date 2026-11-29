@@ -217,7 +217,7 @@ describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
     const hace10 = sumarDias(hoy(), -10);
     await montar([peso('p', hace10, 76)]);
     await irAHace10();
-    await fireEvent.press(screen.getByRole('button', { name: 'Borrar peso de 76,0 kg' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Borrar peso de 76 kg' }));
     await waitFor(async () => expect(await cargarCambiosFisicos()).toEqual([]));
   });
 });
@@ -259,6 +259,7 @@ describe('CA-6: la fecha se fija al abrir', () => {
     await act(async () => {});
     const [registro] = await cargarCambiosFisicos();
     expect(registro.fecha).toBe(hoy());
-    expect(registro.hora12h).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
+    // Spec 106 (D2): la hora nueva se guarda en 24 h, sin AM/PM.
+    expect(registro.hora12h).toMatch(/^\d{1,2}:\d{2}$/);
   });
 });

@@ -9,9 +9,9 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
-import { parsearPeso } from './ModalAnotarPeso';
+import { MENSAJE_PESO_FORMATO, parsearPeso } from './ModalAnotarPeso';
 import { esPesoObjetivoValido, guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
-import { PESO_MAXIMO_VALIDO, PESO_MINIMO_VALIDO } from '../../utils/evolucionPeso';
+import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 
 const aTexto = (kg) => (Number(kg) > 0 ? String(Math.round(Number(kg) * 10) / 10).replace('.', ',') : '');
@@ -45,8 +45,13 @@ export default function ModalPesoObjetivo({ visible, metaActual, onCerrar, onGua
   };
 
   const guardar = () => {
+    // Spec 106 (M1): mismo parseo que «Anotar peso»; «-80» o «1e2» dan el error de formato.
+    if (kg === null) {
+      setError(MENSAJE_PESO_FORMATO);
+      return;
+    }
     if (!valido) {
-      setError(`La meta debe estar entre ${PESO_MINIMO_VALIDO} y ${PESO_MAXIMO_VALIDO} kg.`);
+      setError(`La meta debe estar entre ${PESO_MIN_KG} y ${PESO_MAX_KG} kg.`);
       return;
     }
     escribir(kg);
@@ -70,11 +75,11 @@ export default function ModalPesoObjetivo({ visible, metaActual, onCerrar, onGua
                 keyboardType="decimal-pad"
                 value={texto}
                 onChangeText={(t) => {
-                  setTexto(t.replace(/[^0-9.,]/g, ''));
+                  setTexto(t);
                   setError('');
                 }}
                 selectTextOnFocus
-                maxLength={6}
+                maxLength={7}
                 placeholder="0"
                 placeholderTextColor={TOKENS.colors.textMuted}
               />

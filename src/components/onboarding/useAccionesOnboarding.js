@@ -11,6 +11,7 @@ import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { anunciarError } from '../../utils/accesibilidad';
+import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { NIVEL_ACTIVIDAD_POR_DEFECTO } from '../../utils/metaNutricional';
 import { validarEdadAlta, validarFechaAlta, validarMedidasAlta } from '../../utils/validacionAlta';
@@ -140,7 +141,7 @@ export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDef
     setPesoInicialKg((prev) => {
       if (!esNumero(prev)) return REFERENCIA_PESO_KG;
       const sig = Number((prev + delta).toFixed(1));
-      return Math.max(30.0, Math.min(250.0, sig));
+      return Math.max(PESO_MIN_KG, Math.min(PESO_MAX_KG, sig));
     });
     limpiarError('pesoInicialKg');
   };

@@ -285,7 +285,7 @@ describe('CA-6: peso objetivo opcional', () => {
     await hastaMedidas();
     await rellenarPasoActual({ ...DATOS_ALTA, pesoObjetivo: '500' });
     await pulsarTexto('Continuar');
-    expect(screen.getByText('El peso objetivo va de 20 a 400 kg.')).toBeTruthy();
+    expect(screen.getByText('El peso objetivo va de 20 a 300 kg.')).toBeTruthy();
     expect(invalido('Peso objetivo en kilos, opcional')).toBe(true);
     expect(screen.getByText('PASO 4 / 11')).toBeTruthy();
   });

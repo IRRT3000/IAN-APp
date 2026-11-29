@@ -4,6 +4,7 @@
  * (historial, récords, «Última vez», estancamiento, compartir, recientes) lo filtra con `esCardio`/`soloFuerza`.
  */
 import { numeroEstricto } from './entradaNumerica';
+import { formatearDecimal } from './formatoNumero';
 
 export const ACTIVIDADES_CARDIO = [
   { id: 'caminar', etiqueta: 'Caminar' },
@@ -13,14 +14,15 @@ export const ACTIVIDADES_CARDIO = [
   { id: 'otra', etiqueta: 'Otra' },
 ];
 export const ACTIVIDAD_POR_DEFECTO = 'caminar';
-export const MINUTOS_CARDIO_MAX = 600;
+// Spec 106 (D4): el mismo tope de 720 minutos que el estudio.
+export const MINUTOS_CARDIO_MAX = 720;
 export const DISTANCIA_MIN_KM = 0.1;
 export const DISTANCIA_MAX_KM = 200;
 export const NOMBRE_CARDIO_MAX = 40;
 
 export const MENSAJES_CARDIO = {
-  minutos: 'Escribe los minutos en números enteros, de 1 a 600.',
-  distancia: 'La distancia va de 0,1 a 200 km.',
+  minutos: `Escribe los minutos en números enteros, de 1 a ${MINUTOS_CARDIO_MAX}.`,
+  distancia: `La distancia va de ${formatearDecimal(DISTANCIA_MIN_KM)} a ${formatearDecimal(DISTANCIA_MAX_KM)} km.`,
   nombre: 'Escribe el nombre de la actividad.',
   nombreLargo: `El nombre tiene como máximo ${NOMBRE_CARDIO_MAX} caracteres.`,
   actividad: 'Elige una actividad.',

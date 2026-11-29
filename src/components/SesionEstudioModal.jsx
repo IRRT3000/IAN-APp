@@ -570,7 +570,7 @@ export default function SesionEstudioModal({
                   aria-invalid={Boolean(errores.minutos) || undefined}
                   value={minutosManual}
                   onChangeText={handleCambiarMinutosManual}
-                  maxLength={3}
+                  maxLength={5}
                 />
               </View>
             </View>
