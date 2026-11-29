@@ -203,8 +203,8 @@ describe('CA-3: peso de una serie con hasta 2 decimales en pantalla', () => {
     ];
     await render(<EntrenamientosView entrenamientos={lista} diasConActividad={[hoy]} onEntrenamientosActualizados={jest.fn()} />);
     await act(async () => {});
-    expect(screen.getByText('1 serie · máx 100,25 kg · 802 kg')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver series' }));
+    expect(screen.getByText('1 serie · máx 100,25 kg · volumen 802 kg')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver 1 serie' }));
     expect(screen.getByText('100,25 kg × 8')).toBeTruthy();
   });
 

@@ -8,6 +8,8 @@ import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { useAguaHoy } from '../utils/useAguaHoy';
 import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
+import { estadoAgua } from '../utils/formatoAgua';
+import { MAX_AGUA_ML } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import AnillosDelDia from './inicio/AnillosDelDia';
@@ -53,6 +55,8 @@ export default function MenuBienvenida({
   fechaHoy,
   totalEjerciciosHoy = 0,
   caloriasHoy = 0,
+  // Spec 111: número de comidas de hoy; null mientras App no termina de leer los datos.
+  comidasHoy = null,
   proteinasHoy = 0,
   minutosEstudioHoy = 0,
   resumenAnual = {},
@@ -111,7 +115,7 @@ export default function MenuBienvenida({
 
   const nombreLimpio = String(perfilUsuario?.nombre || '').trim();
   const titulo = nombreLimpio ? `Hola, ${nombreLimpio}` : 'Inicio';
-  const subtitulo = fechaEncabezado(fechaHoy);
+  const subtitulo = fechaEncabezado(fechaHoy, fechaHoy);
   const tienePerfil = perfilCompleto(perfilUsuario);
   const metaKcal = Number(meta?.calorias) > 0 ? Number(meta.calorias) : 0;
   const ejercicios = Number(totalEjerciciosHoy) || 0;
@@ -174,6 +178,8 @@ export default function MenuBienvenida({
       icono: 'droplet',
       valor: agua.ml,
       meta: agua.meta ?? 0,
+      // Spec 111 (D3): el check, igual que en Nutrición (sin él desde el doble de la meta y en el tope).
+      cumplida: estadoAgua({ ml: agua.ml, meta: agua.meta, tope: MAX_AGUA_ML }) === 'cumplida',
       // Spec 104: el trazo va en blanco cálido (el azul daría 2,2:1 sobre la pista).
       cifra: formatearCantidadAgua(agua.ml),
       metaTexto: textoCifraAnillo('agua', { valor: agua.ml, meta: agua.meta }).meta,
@@ -248,6 +254,10 @@ export default function MenuBienvenida({
         hayActividad(resumenAnual?.[fechaHoy]),
       diasSinActividad: diasSinActividadHoy,
       estancado: ejercicioEstancadoHoy,
+      // Spec 111 (RF-2): «Vas al día» solo con comida anotada y sin pasarse de la meta.
+      comidasHoy,
+      kcal,
+      metaKcal,
     },
     new Date().getHours()
   );
@@ -297,8 +307,8 @@ export default function MenuBienvenida({
       </EntradaSuave>
 
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
-        {/* Sin la meta semanal cargada no se decide (evita mostrar «Vas al día» un instante). */}
-        {motivacion.cargado ? (
+        {/* Sin la meta semanal ni los datos de App cargados no se decide (evita mostrar «Vas al día» un instante). */}
+        {motivacion.cargado && datosCargados ? (
         <TarjetaSiguienteAccion
           sugerencia={sugerencia}
           fechaHoy={fechaHoy}
@@ -307,6 +317,7 @@ export default function MenuBienvenida({
             perfil: abrirPerfil,
             entreno: onIrAFitnessTracker,
             comida: onIrANutricion,
+            nutricion: onIrANutricion,
             semana: onIrAHeatmap,
           }}
         />

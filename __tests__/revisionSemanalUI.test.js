@@ -106,7 +106,7 @@ it('sin perfil completo: solo el gasto, sin botón ni aviso', async () => {
 it('sin datos: dice lo que falta', async () => {
   storage.cargarCambiosFisicos.mockResolvedValue([]);
   await montar();
-  expect(await screen.findByText('Para calcular tu gasto real necesito al menos 4 pesos en 2 semanas. Llevas 0.')).toBeTruthy();
+  expect(await screen.findByText('Necesito al menos 4 pesos repartidos en 14 días o más. Llevas 0 pesos.')).toBeTruthy();
   expect(screen.getByText('Funciona mejor si registras todo lo que comes.')).toBeTruthy();
 });
 

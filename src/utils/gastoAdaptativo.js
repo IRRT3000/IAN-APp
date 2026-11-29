@@ -6,6 +6,7 @@
 import { esFechaValida } from './dateUtilsLocal';
 import { diasEntre, sumarDias } from './tendenciaPeso';
 import { seriePeso } from './evolucionPeso';
+import { conNumero, plural } from './plural';
 import {
   KCAL_POR_KG,
   aplicarPisoKcal,
@@ -138,6 +139,8 @@ export const textoDetalleGasto = (e) => {
 };
 
 const entero = (n) => {
+  // Spec 111: null o ausente es «sin dato», no 0 (INC-019).
+  if (n === null || n === undefined || n === '') return null;
   const v = Number(n);
   return Number.isFinite(v) ? Math.max(0, Math.round(v)) : null;
 };
@@ -159,13 +162,20 @@ export const textoFalta = (entrada) => {
     }
     return `Llevas ${llevas} de ${Math.max(necesarios, MIN_DIAS_COMIDA)} días con todo lo que comiste registrado (al menos ${KCAL_DIA_COMPLETO} kcal el día). Sigue registrando.`;
   }
+  // Spec 111 (RF-3): la misma regla en todos los casos y, después, cuánto lleva.
   const pesos = entero(e.pesos);
   const dias = entero(e.diasTramo);
-  if (pesos !== null && pesos >= MIN_PESOS && dias !== null) {
-    return `Llevas ${dias} días de pesos; necesito ${MIN_DIAS_TRAMO} entre el primero y el último. Te faltan ${Math.max(0, MIN_DIAS_TRAMO - dias)}.`;
+  const base = `Necesito al menos ${MIN_PESOS} pesos repartidos en ${MIN_DIAS_TRAMO} días o más.`;
+  if (pesos === null) return base;
+  const llevas =
+    pesos >= 2 && dias !== null
+      ? `Llevas ${conNumero(pesos, 'peso', 'pesos')} en ${conNumero(dias, 'día', 'días')}.`
+      : `Llevas ${conNumero(pesos, 'peso', 'pesos')}.`;
+  if (pesos >= MIN_PESOS && dias !== null && dias < MIN_DIAS_TRAMO) {
+    const faltan = MIN_DIAS_TRAMO - dias;
+    return `${base} ${llevas} Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')}.`;
   }
-  const base = `Para calcular tu gasto real necesito al menos ${MIN_PESOS} pesos en 2 semanas.`;
-  return pesos === null ? base : `${base} Llevas ${pesos}.`;
+  return `${base} ${llevas}`;
 };
 
 /**

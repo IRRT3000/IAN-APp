@@ -15,6 +15,7 @@ import { mostrarAlerta } from '../utils/alertUtils';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import ContadorCaracteres from './base/ContadorCaracteres';
 import { MATERIA_MAX } from '../utils/validacionEstudio';
+import { conNumero } from '../utils/plural';
 
 export default function GestionMateriasModal({
   visible = false,
@@ -107,7 +108,7 @@ export default function GestionMateriasModal({
     if (totalSesiones > 0) {
       mostrarAlerta(
         'No se puede eliminar',
-        `La materia "${materia.nombre}" tiene ${totalSesiones} sesión(es) registrada(s). No puedes borrar una materia con historial.`
+        `La materia "${materia.nombre}" tiene ${conNumero(totalSesiones, 'sesión registrada', 'sesiones registradas')}. No puedes borrar una materia con historial.`
       );
       return;
     }
@@ -156,7 +157,7 @@ export default function GestionMateriasModal({
 
           <View style={styles.bloqueTitulo}>
             <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de Materias</Text>
-            <Text style={styles.subtitulo}>{materias.length} materia(s) registradas</Text>
+            <Text style={styles.subtitulo}>{conNumero(materias.length, 'materia registrada', 'materias registradas')}</Text>
           </View>
 
           <View style={styles.espaciadorCabecera} />

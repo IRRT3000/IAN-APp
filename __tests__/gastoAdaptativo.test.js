@@ -215,10 +215,10 @@ describe('Spec 102: lo que falta y el motivo', () => {
 
   it('CA-6: frases exactas de lo que falta', () => {
     expect(textoFalta({ falta: 'peso', pesos: 3, diasTramo: 8 })).toBe(
-      'Para calcular tu gasto real necesito al menos 4 pesos en 2 semanas. Llevas 3.'
+      'Necesito al menos 4 pesos repartidos en 14 días o más. Llevas 3 pesos en 8 días.'
     );
     expect(textoFalta({ falta: 'peso', pesos: 7, diasTramo: 6 })).toBe(
-      'Llevas 6 días de pesos; necesito 14 entre el primero y el último. Te faltan 8.'
+      'Necesito al menos 4 pesos repartidos en 14 días o más. Llevas 7 pesos en 6 días. Te faltan 8 días.'
     );
     expect(textoFalta({ falta: 'comidas', diasComida: 5, necesarios: 10 })).toBe(
       'Llevas 5 de 10 días con todo lo que comiste registrado (al menos 800 kcal el día). Sigue registrando.'
@@ -247,7 +247,9 @@ describe('Spec 102: lo que falta y el motivo', () => {
       expect(t.length).toBeGreaterThan(20);
       expect(t).not.toMatch(/undefined|NaN|-\d/);
     });
-    expect(textoFalta({ falta: 'peso', pesos: 6, diasTramo: 20 })).toMatch(/Te faltan 0\./);
+    expect(textoFalta({ falta: 'peso', pesos: 6, diasTramo: 20 })).toBe(
+      'Necesito al menos 4 pesos repartidos en 14 días o más. Llevas 6 pesos en 20 días.'
+    );
   });
 
   it('CA-7: por qué sube, baja y el tope', () => {
@@ -283,3 +285,27 @@ describe('Spec 102: lo que falta y el motivo', () => {
     );
   });
 });
+
+describe('Spec 111, CA-3: lo que falta de peso, con una sola regla', () => {
+  const REGLA = 'Necesito al menos 4 pesos repartidos en 14 días o más.';
+  const casos = [
+    [{ falta: 'peso', pesos: 0, diasTramo: 0 }, `${REGLA} Llevas 0 pesos.`],
+    [{ falta: 'peso', pesos: 1, diasTramo: 0 }, `${REGLA} Llevas 1 peso.`],
+    [{ falta: 'peso', pesos: 3, diasTramo: 10 }, `${REGLA} Llevas 3 pesos en 10 días.`],
+    [{ falta: 'peso', pesos: 3, diasTramo: 14 }, `${REGLA} Llevas 3 pesos en 14 días.`],
+    [{ falta: 'peso', pesos: 4, diasTramo: 10 }, `${REGLA} Llevas 4 pesos en 10 días. Te faltan 4 días.`],
+    [{ falta: 'peso', pesos: 4, diasTramo: 13 }, `${REGLA} Llevas 4 pesos en 13 días. Te falta 1 día.`],
+    [{ falta: 'peso', pesos: 4, diasTramo: 14 }, `${REGLA} Llevas 4 pesos en 14 días.`],
+    [{ falta: 'peso', pesos: 2, diasTramo: 1 }, `${REGLA} Llevas 2 pesos en 1 día.`],
+    [{ falta: 'peso', pesos: null, diasTramo: null }, REGLA],
+    [{ falta: 'peso', pesos: 5, diasTramo: null }, `${REGLA} Llevas 5 pesos.`],
+    ['peso', REGLA],
+  ];
+  it.each(casos)('%j', (entrada, esperado) => {
+    const t = textoFalta(entrada);
+    expect(t).toBe(esperado);
+    expect(t.startsWith(REGLA)).toBe(true);
+    expect(t).not.toMatch(/Te faltan 1\b|faltan 0|\(s\)/);
+  });
+});
+

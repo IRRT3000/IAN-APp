@@ -4,7 +4,7 @@
  * NutricionView y llega por props: `metaGuardada` (null = automática) se resuelve con el perfil.
  * Con `incrustada` se pinta sin tarjeta propia, como una sección más del bloque de la meta diaria.
  */
-import { formatearCantidadAgua } from '../../utils/formatoAgua';
+import { estadoAgua, formatearCantidadAgua, textoEstadoAgua } from '../../utils/formatoAgua';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
@@ -111,6 +111,9 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
 
   const texto = textoAgua(ml, meta);
   const bloqueado = guardando || !listo;
+  // Spec 111 (RF-9, D3): desde el doble de la meta el mensaje es neutro; en el tope se explica el límite.
+  const estado = listo ? estadoAgua({ ml, meta, tope: MAX_AGUA_ML }) : 'en-curso';
+  const textoEstado = textoEstadoAgua(estado, { ml, tope: MAX_AGUA_ML });
 
   const contenido = (
     <>
@@ -118,13 +121,21 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         <Text style={incrustada ? styles.tituloIncrustado : styles.titulo}>Agua</Text>
         <Text style={styles.cifra}>{texto}</Text>
       </View>
-      <BarraProgreso valor={ml} meta={meta} etiquetaAccesible={`Agua: ${texto}`} color={C.dato.agua} style={styles.barra} />
-      {listo && meta > 0 && ml >= meta ? (
+      <BarraProgreso
+        valor={ml}
+        meta={meta}
+        etiquetaAccesible={`Agua: ${texto}`}
+        cumplida={estado === 'cumplida'}
+        color={C.dato.agua}
+        style={styles.barra}
+      />
+      {estado === 'cumplida' ? (
         <View style={styles.filaCumplida}>
           <Feather name="check" size={14} color={C.accent} />
-          <Text style={styles.textoCumplida}>Meta cumplida</Text>
+          <Text style={styles.textoCumplida}>{textoEstado}</Text>
         </View>
       ) : null}
+      {estado === 'neutro' || estado === 'tope' ? <Text style={styles.textoNeutro}>{textoEstado}</Text> : null}
       <View style={styles.filaBotones}>
         <Boton
           variante="fantasma"
@@ -172,6 +183,7 @@ const styles = StyleSheet.create({
   barra: { marginTop: TOKENS.spacing.sm },
   filaCumplida: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.xs },
   textoCumplida: { ...T.caption, color: C.accent },
+  textoNeutro: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   filaBotones: {
     flexDirection: 'row',
     flexWrap: 'wrap',

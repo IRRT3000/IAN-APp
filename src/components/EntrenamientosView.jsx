@@ -26,6 +26,7 @@ import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
 import FranjaMetaCumplida, { textoNuevoRecord } from './entrenamientos/FranjaMetaCumplida';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
+import { textoSemana } from '../utils/motivacionEntrenos';
 import { useCelebracionMetaSemanal } from '../utils/useCelebracionMetaSemanal';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
@@ -43,6 +44,7 @@ import {
 import { ofrecerDeshacer } from '../utils/deshacer';
 import { enfocarPorIdDiferido } from '../utils/focoRespaldo';
 import { formatearPesoSerie } from '../utils/formatoNumero';
+import { conNumero } from '../utils/plural';
 import { vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import { TOKENS } from '../theme/tokens';
@@ -55,7 +57,7 @@ import {
   seriesDeRegistro,
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
-import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { fechaPermitida } from '../utils/semanasNavegables';
@@ -77,15 +79,15 @@ import { registrosDelDiaEnOrden } from '../utils/ordenSesionDia';
 // Spec 059: tras un guardado desde Live Mode (que ya vibra y suena), la meta semanal que se cumpla en este margen no vuelve a vibrar ni a sonar.
 const VENTANA_GUARDADO_MS = 3000;
 
-/** «3 series · máx 80 kg · 1300 kg»: el volumen solo si existe. */
+/** «3 series · máx 80 kg · volumen 1300 kg»: el volumen solo si existe. */
 export const resumenRegistro = (item) => {
   const series = Number(item?.series) || 0;
-  const partes = [series === 1 ? '1 serie' : `${series} series`];
+  const partes = [conNumero(series, 'serie', 'series')];
   const max = Number(item?.pesoMaximo ?? item?.peso);
   if (Number.isFinite(max) && max > 0) partes.push(`máx ${formatearPesoSerie(max)} kg`);
   // Mismo cálculo que el resumen del día: los registros antiguos sin volumenTotal también cuentan.
   const volumen = seriesDeRegistro(item).reduce((v, s) => v + s.peso * s.repeticiones, 0);
-  if (volumen > 0) partes.push(`${formatearPesoSerie(volumen)} kg`);
+  if (volumen > 0) partes.push(`volumen ${formatearPesoSerie(volumen)} kg`);
   return partes.join(' · ');
 };
 
@@ -176,13 +178,13 @@ function TarjetaEntrenamientoItem({
       {tieneSeriesDetalle ? (
         <View style={styles.seccionDesglose}>
           <TouchableOpacity
-            accessibilityRole="button" accessibilityLabel={expandido ? 'Ocultar series' : 'Ver series'} aria-expanded={expandido}
+            accessibilityRole="button" accessibilityLabel={expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`} aria-expanded={expandido}
             style={styles.botonAlternarDesglose}
             activeOpacity={0.7}
             onPress={alternarExpandido}
           >
             <Text style={styles.textoAlternarDesglose}>
-              {expandido ? 'Ocultar series' : `Ver ${item.seriesDetalle.length} series`}
+              {expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`}
             </Text>
             <Feather name={expandido ? 'chevron-up' : 'chevron-down'} size={16} color={TOKENS.colors.textSecondary} />
           </TouchableOpacity>
@@ -273,6 +275,8 @@ export default function EntrenamientosView({
   const esHoy = fechaSeleccionada === hoyDinamico;
   // Spec 034: la misma meta que en Inicio (se sincroniza por suscripción).
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy: hoyDinamico });
+  // Spec 111 (RF-7): «Meta cumplida · 4 días» en lugar de «Semana 4/3».
+  const textoFilaSemana = textoSemana({ dias: motivacion.semana?.diasEntrenados, meta: motivacion.semana?.meta });
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
   // Spec 059, RF-3: si el mismo guardado fue récord, la meta no vuelve a vibrar ni a sonar.
   const { celebrando } = useCelebracionMetaSemanal({
@@ -704,7 +708,7 @@ export default function EntrenamientosView({
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Entrenos"
-        subtitulo={fechaEncabezado(fechaSeleccionada)}
+        subtitulo={fechaEncabezado(fechaSeleccionada, hoyDinamico)}
         accion={{
           icono: 'search',
           etiqueta: 'Buscar en catálogo de ejercicios',
@@ -762,17 +766,9 @@ export default function EntrenamientosView({
                   ]}
                 />
                 {esHoy && motivacion.cargado && motivacion.semana ? (
-                  <View
-                    style={styles.filaMotivacion}
-                    accessible
-                    accessibilityLabel={`Esta semana ${motivacion.semana.diasEntrenados} de ${
-                      motivacion.semana.meta === 1 ? '1 día' : `${motivacion.semana.meta} días`
-                    }`}
-                  >
+                  <View style={styles.filaMotivacion} accessible accessibilityLabel={textoFilaSemana.leido}>
                     <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
-                    <Text style={styles.textoMotivacion}>
-                      {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta}`}
-                    </Text>
+                    <Text style={styles.textoMotivacion}>{textoFilaSemana.visible}</Text>
                   </View>
                 ) : null}
                 {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
@@ -794,7 +790,7 @@ export default function EntrenamientosView({
               etiqueta={
                 esHoy
                   ? 'Empezar ejercicio'
-                  : `Añadir ejercicio al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
+                  : `Añadir ejercicio al ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
               }
               onPress={() => abrirCatalogoConModo(false)}
               style={styles.bloque}
@@ -819,7 +815,7 @@ export default function EntrenamientosView({
                 etiqueta={
                   esHoy
                     ? 'Registrar cardio'
-                    : `Registrar cardio el ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
+                    : `Registrar cardio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
                 }
                 onPress={() => {
                   vibrarSeleccionBascula();
@@ -830,7 +826,7 @@ export default function EntrenamientosView({
             </View>
 
             <EncabezadoSeccion
-              etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoEntrenoDia(entrenamientosFecha)}`}
+              etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)} · ${textoEntrenoDia(entrenamientosFecha)}`}
               style={styles.encabezadoLista}
               accion={
                 puedeCompartir && fuerzaFecha.length > 0

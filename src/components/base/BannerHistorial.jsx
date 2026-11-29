@@ -7,11 +7,13 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import Boton from './Boton';
 import { TOKENS } from '../../theme/tokens';
-import { etiquetaFecha } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { anunciar } from '../../utils/accesibilidad';
 
 export default function BannerHistorial({ fecha, onVolverHoy, detalle, style }) {
-  const legible = etiquetaFecha(fecha, { conAnio: false });
+  // Spec 111 (RF-10): con el año si el día es de otro año.
+  const legible = etiquetaFechaConAnioSiOtro(fecha, obtenerFechaLocal());
   // Convención de la Spec 023: los cambios se anuncian con anunciar(), no con regiones en vivo.
   useEffect(() => {
     if (legible) anunciar(`Viendo el ${legible}`);

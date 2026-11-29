@@ -16,6 +16,7 @@ import { ETIQUETAS_ANIMO, textoSueno } from '../../utils/textosCheckin';
 import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { TOKENS } from '../../theme/tokens';
 import { textoEntrenoDia } from '../../utils/cardio';
+import { conNumero } from '../../utils/plural';
 
 /**
  * Modal emergente interactivo que desglosa los hábitos del día seleccionado (Spec 006: Monocromo Matte Luxury):
@@ -237,7 +238,7 @@ export default function DaySummaryModal({
                     <Text style={styles.tituloHabito}>Fotos de Progreso</Text>
                     <Text style={styles.detalleHabito}>
                       {hasPhoto
-                        ? `${fotosCount} foto(s) física(s) registrada(s)`
+                        ? conNumero(fotosCount, 'foto física registrada', 'fotos físicas registradas')
                         : 'Sin fotos físicas'}
                     </Text>
                   </View>
@@ -315,7 +316,7 @@ export default function DaySummaryModal({
               ) : (
                 <View style={styles.bloqueSoloLectura}>
                   <Text style={styles.textoSoloLectura}>
-                    Los hábitos pasados son inmutables para preservar la disciplina histórica.
+                    Aquí ves el resumen del día. Para corregir algo, ábrelo desde Entrenos, Nutrición o Físico.
                   </Text>
                 </View>
               )}

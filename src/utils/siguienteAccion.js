@@ -2,6 +2,8 @@
  * «Siguiente acción» de Inicio (Spec 076, RF-2): una sola sugerencia por reglas simples, sin IA.
  * Función pura: recibe la hora (0–23) en lugar de leer el reloj.
  */
+import { conNumero, plural } from './plural';
+
 export const DIAS_REGRESO = 3;
 
 const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.', ',')} L`;
@@ -20,6 +22,9 @@ const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.'
  * @param {boolean} [d.hoyHayActividad] - Spec 082: algo registrado hoy (entreno, comida, agua o estudio)
  * @param {{ nombre: string }|null} [d.estancado] - Spec 083: ejercicio reciente sin mejorar en 3 sesiones
  * @param {number|null} [d.diasSinActividad] - Spec 082: días desde la última actividad antes de hoy
+ * @param {number} [d.comidasHoy] - Spec 111: comidas registradas hoy (si falta o no es número, no cuenta)
+ * @param {number} [d.kcal] - Spec 111: kcal de hoy
+ * @param {number} [d.metaKcal] - Spec 111: meta de kcal de hoy (0 o ausente = sin meta)
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string } }}
  */
@@ -45,8 +50,26 @@ export function siguienteAccion(d, hora) {
     const faltan = meta - entrenados;
     return {
       id: 'entreno',
-      texto: `Aún no entrenas hoy. Te ${faltan === 1 ? 'falta 1 día' : `faltan ${faltan} días`} esta semana.`,
+      texto: `Aún no entrenas hoy. Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')} esta semana.`,
       accion: { id: 'entreno', texto: 'Empezar entreno', icono: 'activity' },
+    };
+  }
+  // Spec 111 (RF-2, D1): sin ninguna comida hoy, lo siguiente es anotarla (a cualquier hora).
+  if (Number.isFinite(d.comidasHoy) && d.comidasHoy === 0) {
+    return {
+      id: 'comida-pendiente',
+      texto: 'Aún no anotas comida hoy.',
+      accion: { id: 'comida', texto: 'Registrar comida', icono: 'plus' },
+    };
+  }
+  // Spec 111 (RF-2): por encima del 110 % de la meta nunca se dice «Vas al día».
+  const metaKcal = Number(d.metaKcal) || 0;
+  const kcal = Number(d.kcal) || 0;
+  if (metaKcal > 0 && kcal * 100 > metaKcal * 110) {
+    return {
+      id: 'kcal-alta',
+      texto: 'Hoy vas por encima de tu meta de calorías.',
+      accion: { id: 'nutricion', texto: 'Ver Nutrición', icono: 'pie-chart' },
     };
   }
   const metaProt = Number(d.metaProteinas) || 0;

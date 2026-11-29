@@ -6,7 +6,8 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
-import { etiquetaFecha } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 
 export const MAX_SERIES_RESUMEN = 5;
@@ -36,13 +37,13 @@ export const TEXTO_ESTANCAMIENTO =
 
 export function etiquetaRepetir(ultimaSesion) {
   const n = ultimaSesion?.series?.length ?? 0;
-  const fecha = etiquetaFecha(ultimaSesion?.fecha, { conAnio: false });
+  const fecha = etiquetaFechaConAnioSiOtro(ultimaSesion?.fecha, obtenerFechaLocal());
   return n === 1 ? `Repetir la serie del ${fecha}` : `Repetir las ${n} series del ${fecha}`;
 }
 
 export default function TarjetaUltimaSesion({ ultimaSesion, onRepetir, objetivo = null, onUsarObjetivo, estancado = null }) {
   if (!ultimaSesion?.series?.length) return null;
-  const fecha = etiquetaFecha(ultimaSesion.fecha, { conAnio: false });
+  const fecha = etiquetaFechaConAnioSiOtro(ultimaSesion.fecha, obtenerFechaLocal());
   return (
     <View style={styles.tarjeta}>
       <View style={styles.bloqueTexto}>

@@ -41,9 +41,16 @@ describe('GraficaPeso', () => {
   it('con un solo punto muestra la ayuda y no hay imagen', async () => {
     await render(<GraficaPeso registros={[r('2026-11-27', 78.4)]} hoy={HOY} />);
     expect(
-      screen.getByText('78,4 kg registrados en los últimos 90 días. Registra tu peso otro día para ver la evolución.')
+      screen.getByText('Un registro en los últimos 90 días: 78,4 kg. Registra tu peso otro día para ver la evolución.')
     ).toBeTruthy();
     expect(screen.queryByRole('image')).toBeNull();
+  });
+
+  it('Spec 111, CA-8: con un solo punto de 251 kg el texto empieza por «Un registro»', async () => {
+    await render(<GraficaPeso registros={[r('2026-11-27', 251)]} hoy={HOY} />);
+    expect(
+      screen.getByText('Un registro en los últimos 90 días: 251 kg. Registra tu peso otro día para ver la evolución.')
+    ).toBeTruthy();
   });
 
   it('sin cambio dice que se mantiene y todas las barras miden 66', async () => {

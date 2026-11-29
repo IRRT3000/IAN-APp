@@ -295,7 +295,7 @@ export default function EstudioView({
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Estudio"
-        subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada)}
+        subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada, fechaHoy)}
         accion={{
           icono: 'sliders',
           etiqueta: 'Abrir gestión de materias',

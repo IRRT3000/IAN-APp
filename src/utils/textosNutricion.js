@@ -1,0 +1,25 @@
+/**
+ * Textos de Nutrición (Spec 111, RF-1). Lógica pura.
+ * Un solo mensaje de calorías: nunca «Meta cumplida» y «sobre la meta» a la vez.
+ */
+
+import { formatearDecimal } from './formatoNumero';
+
+/**
+ * @param {{ kcal: number, meta: number, estado: 'sin-meta'|'en-curso'|'cumplida'|'por-encima' }} datos
+ *   `estado` es el de `estadoMeta(kcal, meta, 'rango')`.
+ * @returns {string|null} «Meta cumplida (+124 kcal)», «+500 kcal sobre la meta» o null.
+ */
+export function textoExcesoKcal({ kcal, meta, estado } = {}) {
+  const c = Number(kcal);
+  const m = Number(meta);
+  if (!Number.isFinite(c) || !Number.isFinite(m) || m <= 0) return null;
+  const exceso = Math.round(c - m);
+  if (estado === 'cumplida' && exceso > 0) {
+    return `Meta cumplida (+${formatearDecimal(exceso, { decimales: 0 })} kcal)`;
+  }
+  if (estado === 'por-encima' && exceso > 0) {
+    return `+${formatearDecimal(exceso, { decimales: 0 })} kcal sobre la meta`;
+  }
+  return null;
+}

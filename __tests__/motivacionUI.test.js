@@ -64,6 +64,16 @@ describe('TarjetaMotivacion', () => {
     expect(screen.getByText('Meta de la semana cumplida.')).toBeTruthy();
   });
 
+  it('Spec 111 (D2): con la meta superada no dice «2 de 1», sino «2 días» y meta cumplida', async () => {
+    const ayer = '2026-11-27';
+    await render(<TarjetaMotivacion {...props([e(HOY), e(ayer)], 1)} />);
+    expect(screen.getByLabelText('Esta semana: meta cumplida, 2 días')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByText('días')).toBeTruthy();
+    expect(screen.queryByText(/2 de 1/)).toBeNull();
+    expect(screen.getByRole('image').props.accessibilityLabel).toMatch(/^Esta semana entrenaste 2 días, meta cumplida:/);
+  });
+
   it('«Cambiar meta» muestra 7 radios; elegir 5 guarda, anuncia y oculta', async () => {
     const cambiarMeta = jest.fn();
     await render(<TarjetaMotivacion {...props([], 3, cambiarMeta)} />);
@@ -119,8 +129,17 @@ describe('línea de Entrenos', () => {
   it('muestra la semana con su etiqueta, también sin diasConActividad', async () => {
     const hoy = storage.obtenerFechaLocal();
     await render(<EntrenamientosView entrenamientos={[e(hoy), e(hoy)]} />);
-    expect(await screen.findByLabelText('Esta semana 1 de 3 días')).toBeTruthy();
+    expect(await screen.findByLabelText('Esta semana: 1 de 3 días')).toBeTruthy();
     expect(screen.getByText('Semana 1/3')).toBeTruthy();
     expect(screen.queryByText(/racha/i)).toBeNull();
+  });
+
+  it('Spec 111, CA-7: con la meta alcanzada dice «Meta cumplida · 1 día», no «Semana 1/1»', async () => {
+    await preferencia.guardarMetaSemanal(1);
+    const hoy = storage.obtenerFechaLocal();
+    await render(<EntrenamientosView entrenamientos={[e(hoy)]} />);
+    expect(await screen.findByLabelText('Esta semana: meta cumplida, 1 día')).toBeTruthy();
+    expect(screen.getByText('Meta cumplida · 1 día')).toBeTruthy();
+    expect(screen.queryByText('Semana 1/1')).toBeNull();
   });
 });

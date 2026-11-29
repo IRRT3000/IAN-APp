@@ -61,7 +61,9 @@ describe('Tonos de cada barra en Nutrición (CA-3)', () => {
     expect(await relleno(/^Agua:/)).toBe(C.dato.agua);
     expect(await relleno(/^Calorías: 1050 de 1000/)).toBe(C.accent);
     // Spec 092: 105 % está en rango (90–110 %); por encima del 110 % ya no se pinta en salvia.
-    expect(screen.getAllByText('Meta cumplida').length).toBeGreaterThan(0);
+    // Spec 111: el check de la cifra no se repite; el texto bajo la barra lo dice con el exceso.
+    expect(screen.getByText('Meta cumplida (+50 kcal)')).toBeTruthy();
+    expect(screen.queryByText('Meta cumplida')).toBeNull();
     await unmount();
   });
 });

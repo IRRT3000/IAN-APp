@@ -2806,7 +2806,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 }
               }
             >
-              79,2 kg registrados en los últimos 90 días. Registra tu peso otro día para ver la evolución.
+              Un registro en los últimos 90 días: 79,2 kg. Registra tu peso otro día para ver la evolución.
             </Text>
             <View
               style={
@@ -7466,7 +7466,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 }
               }
             >
-              79,2 kg registrados en los últimos 90 días. Registra tu peso otro día para ver la evolución.
+              Un registro en los últimos 90 días: 79,2 kg. Registra tu peso otro día para ver la evolución.
             </Text>
             <View
               style={

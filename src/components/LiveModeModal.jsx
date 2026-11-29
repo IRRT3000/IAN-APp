@@ -32,7 +32,7 @@ import { useSafeInsets } from '../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
-import { etiquetaCampoSerie, etiquetaFecha } from '../utils/etiquetasFecha';
+import { etiquetaCampoSerie, etiquetaFechaConAnioSiOtro } from '../utils/etiquetasFecha';
 import { esFechaValida, obtenerFechaLocal } from '../utils/dateUtilsLocal';
 import { seriesDeRegistro } from '../utils/progresoEjercicio';
 import { objetivoDeHoy } from '../utils/objetivoSerie';
@@ -829,7 +829,7 @@ export default function LiveModeModal({
             ) : null}
             {registroPasado ? (
               <Text style={styles.textoFechaRegistro}>
-                {`Registrando el ${etiquetaFecha(fechaRegistroValida, { conAnio: false })}`}
+                {`Registrando el ${etiquetaFechaConAnioSiOtro(fechaRegistroValida, obtenerFechaLocal())}`}
               </Text>
             ) : null}
             {extrasArriba ? extrasEjercicio : null}

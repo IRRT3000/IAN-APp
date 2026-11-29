@@ -2,6 +2,8 @@
  * Etiquetas legibles para lectores de pantalla (Spec 026, RF-1 y RF-3).
  * Las fechas se construyen con componentes locales; prohibido new Date('YYYY-MM-DD') y toISOString().
  */
+import { obtenerFechaLocal } from './dateUtilsLocal';
+
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -52,9 +54,12 @@ export function etiquetaCampoSerie({ campo, serie, unidad = 'kg' }) {
   return `Peso en ${unidad === 'lb' ? 'libras' : 'kilogramos'}, serie ${serie}`;
 }
 
-/** «Sábado, 28 de noviembre»: subtítulo de los encabezados de pantalla (Specs 039–043). */
-export function fechaEncabezado(fechaLocal) {
-  const texto = etiquetaFecha(fechaLocal, { conAnio: false });
+/**
+ * «Sábado, 28 de noviembre»: subtítulo de los encabezados de pantalla (Specs 039–043).
+ * Spec 111 (RF-10): con el año si la fecha es de otro año que `fechaHoy` («Sábado, 29 de noviembre de 2025»).
+ */
+export function fechaEncabezado(fechaLocal, fechaHoy = obtenerFechaLocal()) {
+  const texto = etiquetaFechaConAnioSiOtro(fechaLocal, fechaHoy);
   const i = texto.indexOf(' ');
   if (!texto) return '';
   const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);

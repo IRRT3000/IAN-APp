@@ -129,6 +129,9 @@ describe('ejercicioEstancado e Inicio (CA-4)', () => {
       metaProteinas: 120,
       aguaMl: 3000,
       metaAgua: 3000,
+      comidasHoy: 2,
+      kcal: 2000,
+      metaKcal: 2000,
     };
     expect(siguienteAccion({ ...base, estancado: { nombre: 'Press banca' } }, 20)).toMatchObject({
       id: 'estancamiento',

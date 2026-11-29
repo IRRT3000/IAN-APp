@@ -300,7 +300,7 @@ export default function GraficaPeso({ registros, hoy }) {
       {puntos.length < 2 ? (
         <Text style={styles.ayuda}>
           {puntos.length === 1
-            ? `${formatearKg(puntos[0].pesoKg)} kg registrados ${rango.frase}. Registra tu peso otro día para ver la evolución.`
+            ? `Un registro ${rango.frase}: ${formatearKg(puntos[0].pesoKg)} kg. Registra tu peso otro día para ver la evolución.`
             : 'Registra tu peso otro día para ver la evolución.'}
         </Text>
       ) : (

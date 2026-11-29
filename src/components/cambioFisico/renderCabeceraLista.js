@@ -9,7 +9,7 @@ import { MAX_FOTOS_POR_ANALISIS } from './base';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/storage';
 import SelectorSemanal from '../SelectorSemanal';
 import { BannerHistorial, Boton, Chip, EncabezadoSeccion, EntradaSuave, FilaMetricas, Tarjeta } from '../base';
-import { etiquetaFecha, etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
@@ -282,7 +282,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               ) : null}
 
               <EncabezadoSeccion
-                etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoChequeos}`}
+                etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)} · ${textoChequeos}`}
                 style={styles.encabezadoListaV2}
               />
             </View>

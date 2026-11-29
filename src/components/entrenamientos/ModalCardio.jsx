@@ -17,7 +17,7 @@ import { useAlturaTecladoAndroid } from '../../utils/useAlturaTecladoAndroid';
 import { anunciarError } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
-import { etiquetaFecha } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { vibrarError, vibrarSeleccionBascula } from '../../services/haptics';
 import { actualizarCardio, guardarCardio } from '../../services/storage';
@@ -48,7 +48,10 @@ const enfocarNodo = (nodo) => {
 };
 
 /** «Hoy» o «viernes 27 de noviembre». */
-const textoDia = (fecha) => (fecha === obtenerFechaLocal() ? 'Hoy' : etiquetaFecha(fecha, { conAnio: false }) || String(fecha || ''));
+const textoDia = (fecha) => {
+  const hoy = obtenerFechaLocal();
+  return fecha === hoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fecha, hoy) || String(fecha || '');
+};
 
 export default function ModalCardio({ visible, fecha, registroEditando = null, actividadInicial = null, onGuardado, onCerrar }) {
   const insets = useSafeInsets();

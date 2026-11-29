@@ -8,15 +8,14 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
-import { METAS_VALIDAS } from '../utils/motivacionEntrenos';
+import { METAS_VALIDAS, textoSemana } from '../utils/motivacionEntrenos';
+import { conNumero, plural } from '../utils/plural';
 
-const textoDias = (n) => (n === 1 ? '1 día' : `${n} días`);
+const textoDias = (n) => conNumero(n, 'día', 'días');
 
 export const textoEstadoSemana = (semana) => {
   if (semana.cumplida) return 'Meta de la semana cumplida.';
-  return semana.restantes === 1
-    ? 'Te falta 1 día para tu meta.'
-    : `Te faltan ${semana.restantes} días para tu meta.`;
+  return `Te ${plural(semana.restantes, 'falta', 'faltan')} ${textoDias(semana.restantes)} para tu meta.`;
 };
 
 const unirNombres = (nombres) =>
@@ -24,7 +23,11 @@ const unirNombres = (nombres) =>
 
 export const textoImagenSemana = (semana) => {
   const entrenados = semana.dias.filter((d) => d.entreno).map((d) => d.nombre);
-  const base = `Esta semana entrenaste ${semana.diasEntrenados} de ${textoDias(semana.meta)}`;
+  // Spec 111 (D2): con la meta alcanzada, «4 días, meta cumplida» en lugar de «4 de 3 días».
+  const base =
+    semana.meta > 0 && semana.diasEntrenados >= semana.meta
+      ? `Esta semana entrenaste ${textoDias(semana.diasEntrenados)}, meta cumplida`
+      : `Esta semana entrenaste ${semana.diasEntrenados} de ${textoDias(semana.meta)}`;
   return entrenados.length === 0 ? `${base}: aún no entrenaste` : `${base}: ${unirNombres(entrenados)}`;
 };
 
@@ -43,6 +46,10 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta }
     );
   }
   if (!semana) return null;
+
+  // Spec 111 (D2): con la meta alcanzada no se dice «4 de 3»; la cifra es solo los días («4 días»).
+  const alcanzada = semana.meta > 0 && semana.diasEntrenados >= semana.meta;
+  const leidoSemana = textoSemana({ dias: semana.diasEntrenados, meta: semana.meta }).leido;
 
   const elegir = (n) => {
     setEligiendo(false);
@@ -72,14 +79,14 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta }
         <View
           style={styles.cifraPrincipal}
           accessible
-          accessibilityLabel={`Esta semana: ${semana.diasEntrenados} de ${textoDias(semana.meta)}`}
+          accessibilityLabel={leidoSemana}
         >
           {/* Spec 110: sin numberOfLines (adjustsFontSizeToFit no hace nada en la web); con zoom, «días» baja. */}
           <Text style={styles.cifraValor} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            {`${semana.diasEntrenados} de ${semana.meta}`}
+            {alcanzada ? String(semana.diasEntrenados) : `${semana.diasEntrenados} de ${semana.meta}`}
           </Text>
           <Text style={styles.cifraUnidad}>
-            {semana.meta === 1 ? 'día' : 'días'}
+            {plural(alcanzada ? semana.diasEntrenados : semana.meta, 'día', 'días')}
           </Text>
         </View>
       </View>

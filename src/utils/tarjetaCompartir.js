@@ -54,6 +54,7 @@ export const textoRestantes = (n) => (n === 1 ? '+1 ejercicio más' : `+${n} eje
 
 /** «Sábado, 28 de noviembre de 2026» (fecha local, sin `new Date("YYYY-MM-DD")`). */
 export const fechaTarjeta = (fecha) => {
-  const encabezado = fechaEncabezado(fecha);
+  // Spec 111: el año se añade siempre aquí, así que el encabezado se pide sin año (misma fecha como «hoy»).
+  const encabezado = fechaEncabezado(fecha, fecha);
   return encabezado ? `${encabezado} de ${String(fecha).slice(0, 4)}` : '';
 };

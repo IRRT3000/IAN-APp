@@ -4,6 +4,7 @@
 import { esFechaValida } from './dateUtilsLocal';
 import { inicioSemana } from './estadisticasEstudio';
 import { sumarDias } from './tendenciaPeso';
+import { conNumero } from './plural';
 
 export const META_POR_DEFECTO = 3;
 export const METAS_VALIDAS = [1, 2, 3, 4, 5, 6, 7];
@@ -51,3 +52,19 @@ export function resumenSemanaEntrenos(entrenamientos, hoy, metaPedida) {
     cumplida: diasEntrenados >= meta,
   };
 }
+
+/**
+ * Fila «Semana» de Entrenos (Spec 111, RF-7, D2). Con la meta alcanzada o superada no se dice «4/3».
+ * @param {{ dias: number, meta: number }} datos
+ * @returns {{ visible: string, leido: string }}
+ */
+export function textoSemana({ dias, meta } = {}) {
+  const d = Math.max(0, Math.floor(Number(dias) || 0));
+  const m = Math.max(0, Math.floor(Number(meta) || 0));
+  if (m > 0 && d >= m) {
+    const cuantos = conNumero(d, 'día', 'días');
+    return { visible: `Meta cumplida · ${cuantos}`, leido: `Esta semana: meta cumplida, ${cuantos}` };
+  }
+  return { visible: `Semana ${d}/${m}`, leido: `Esta semana: ${d} de ${conNumero(m, 'día', 'días')}` };
+}
+

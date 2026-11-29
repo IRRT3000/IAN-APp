@@ -5,7 +5,8 @@
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '../base/Texto';
 import BotonBorrar from '../base/BotonBorrar';
-import { etiquetaFecha } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { Feather } from '@expo/vector-icons';
 import FotoPersistida from '../FotoPersistida';
 import { TOKENS } from '../../theme/tokens';
@@ -225,7 +226,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
   
             {/* Spec 098: se borra en cualquier día (sin la insignia «Historial»). */}
             <BotonBorrar
-              que={`chequeo del ${etiquetaFecha(item.fecha, { conAnio: false, conDiaSemana: false }) || item.fecha}`}
+              que={`chequeo del ${etiquetaFechaConAnioSiOtro(item.fecha, obtenerFechaLocal(), { conDiaSemana: false }) || item.fecha}`}
               onBorrar={() => borrarRegistro(item)}
             />
           </View>

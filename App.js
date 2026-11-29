@@ -571,6 +571,7 @@ function AppPrincipal() {
         totalEjerciciosHoy={entrenamientosDeHoy.length}
         totalDiasActivos={diasConActividad.length}
         caloriasHoy={caloriasHoy}
+        comidasHoy={datosEstudioCargados ? comidasDeHoy.length : null}
         proteinasHoy={proteinasHoy}
         minutosEstudioHoy={minutosEstudioHoy}
         onIrAEstudio={() => navegar('estudio')}

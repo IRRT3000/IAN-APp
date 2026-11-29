@@ -26,7 +26,7 @@ import {
 } from './base';
 import { cargarApiKeyGemini } from '../services/apiKeyStorage';
 import { comidasDelDiaAnterior, comidasRecientes, diaAnterior } from '../utils/comidasRecientes';
-import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { resumenSemanaNutricion } from '../utils/resumenNutricion';
 import { inicioSemana } from '../utils/estadisticasEstudio';
 import ModalAnalisisComida from './ModalAnalisisComida';
@@ -58,7 +58,6 @@ import { ofrecerDeshacer } from '../utils/deshacer';
 import { suscribirCambioHabitos } from '../utils/avisoHabitos';
 import {
   calcularMetaNutricional,
-  calcularProgreso,
   resolverMetaActiva,
 } from '../utils/metaNutricional';
 import {
@@ -74,6 +73,7 @@ import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { estadoMeta } from '../utils/estadoMeta';
+import { textoExcesoKcal } from '../utils/textosNutricion';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 
@@ -253,7 +253,7 @@ export default function NutricionView({
   );
   const puedeCopiarAnterior = comidasAnterior.length > 0 && comidasDelDia.length === 0;
   const origenCopiar =
-    fechaAnterior === diaAnterior(fechaHoy) ? 'de ayer' : `del ${etiquetaFecha(fechaAnterior, { conAnio: false })}`;
+    fechaAnterior === diaAnterior(fechaHoy) ? 'de ayer' : `del ${etiquetaFechaConAnioSiOtro(fechaAnterior, fechaHoy)}`;
   // Texto visible corto («del jueves 26»): con letra grande el nombre completo cortaba el número.
   // La etiqueta accesible conserva la fecha completa.
   const origenCorto = origenCopiar.split(' de ')[0];
@@ -532,7 +532,7 @@ export default function NutricionView({
     }));
     const n = copias.length;
     const totalKcal = copias.reduce((acc, c) => acc + c.calorias, 0);
-    const destino = fechaDestino === obtenerFechaLocal() ? 'a hoy' : `al ${etiquetaFecha(fechaDestino, { conAnio: false })}`;
+    const destino = fechaDestino === obtenerFechaLocal() ? 'a hoy' : `al ${etiquetaFechaConAnioSiOtro(fechaDestino, obtenerFechaLocal())}`;
     const textoN = n === 1 ? '1 comida' : `${n} comidas`;
     mostrarAlerta(
       'Copiar comidas',
@@ -662,13 +662,14 @@ export default function NutricionView({
     }
   };
 
-  const progresoKcal = calcularProgreso(totalesDia.calorias, metaMostrada.calorias);
   const estadoKcal = estadoMeta(totalesDia.calorias, metaMostrada.calorias, 'rango');
+  // Spec 111 (RF-1): un solo mensaje, el mismo en pantalla y en el lector.
+  const textoExceso = sinMeta
+    ? null
+    : textoExcesoKcal({ kcal: totalesDia.calorias, meta: metaMostrada.calorias, estado: estadoKcal });
   const etiquetaProgreso = sinMeta
     ? `Calorías: ${totalesDia.calorias} kilocalorías, sin meta`
-    : `Calorías: ${totalesDia.calorias} de ${metaMostrada.calorias} kilocalorías${
-        progresoKcal.exceso > 0 ? `, ${progresoKcal.exceso} sobre la meta` : ''
-      }`;
+    : `Calorías: ${totalesDia.calorias} de ${metaMostrada.calorias} kilocalorías${textoExceso ? `, ${textoExceso}` : ''}`;
 
   const handleCerrarModal = () => {
     setModalAnalisisVisible(false);
@@ -699,7 +700,7 @@ export default function NutricionView({
   const botonManualPasado = {
     ...botonManual,
     texto: 'Añadir comida a mano',
-    etiqueta: `Añadir comida a mano al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`,
+    etiqueta: `Añadir comida a mano al ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`,
   };
   // Spec 054: mientras no se sabe si hay clave, el registro a mano ya se puede usar y
   // Foto y Galería esperan en un hueco de su misma altura (sin destellos ni saltos).
@@ -739,7 +740,8 @@ export default function NutricionView({
             valor={String(totalesDia.calorias)}
             unidad="kcal"
             etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
-            cumplida={estadoKcal === 'cumplida'}
+            // Spec 111: si el texto bajo la barra ya dice «Meta cumplida (+X kcal)», el check no se repite.
+            cumplida={estadoKcal === 'cumplida' && !textoExceso}
             animar
           />
           {sinMeta ? (
@@ -766,9 +768,7 @@ export default function NutricionView({
             color={TOKENS.colors.dato.calorias}
             style={styles.barraKcal}
           />
-          {progresoKcal.exceso > 0 ? (
-            <Text style={styles.textoExceso}>{`+${progresoKcal.exceso} kcal sobre la meta`}</Text>
-          ) : null}
+          {textoExceso ? <Text style={styles.textoExceso}>{textoExceso}</Text> : null}
 
           <FilaMetricas
             style={styles.filaMacros}
@@ -954,7 +954,7 @@ export default function NutricionView({
       </>
 
       <EncabezadoSeccion
-        etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoComidas(comidasDelDia.length)}`}
+        etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)} · ${textoComidas(comidasDelDia.length)}`}
         style={styles.encabezadoSeccion}
       />
     </View>
@@ -965,7 +965,7 @@ export default function NutricionView({
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Nutrición"
-        subtitulo={fechaEncabezado(fechaSeleccionada)}
+        subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
         accion={{ icono: 'sliders', etiqueta: 'Editar meta diaria', onPress: () => setModalMetaVisible(true) }}
       />
       <SelectorSemanal
@@ -1095,7 +1095,7 @@ export default function NutricionView({
         momentoSugerido={hojaReciente.momento}
         textoDia={
           hojaReciente.fecha && hojaReciente.fecha !== obtenerFechaLocal()
-            ? ` · el ${etiquetaFecha(hojaReciente.fecha, { conAnio: false })}`
+            ? ` · el ${etiquetaFechaConAnioSiOtro(hojaReciente.fecha, obtenerFechaLocal())}`
             : ''
         }
         onCancelar={cerrarHojaReciente}

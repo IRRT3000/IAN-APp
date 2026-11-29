@@ -16,7 +16,7 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { ofrecerDeshacer } from '../../utils/deshacer';
-import { etiquetaFecha } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { soloFuerza } from '../../utils/cardio';
 import { vibrarSeleccionBascula } from '../../services/haptics';
@@ -37,7 +37,7 @@ const T = TOKENS.typography;
 export const textoGuardarDia = (fecha) =>
   fecha === obtenerFechaLocal()
     ? 'Guardar el entreno de hoy como rutina'
-    : `Guardar el entreno del ${etiquetaFecha(fecha, { conAnio: false, conDiaSemana: false })} como rutina`;
+    : `Guardar el entreno del ${etiquetaFechaConAnioSiOtro(fecha, obtenerFechaLocal(), { conDiaSemana: false })} como rutina`;
 
 /** Acción de arriba: secundaria, de ancho completo y con el texto en varias líneas si hace falta. */
 function AccionLista({ icono, texto, deshabilitado = false, onPress }) {
@@ -115,7 +115,8 @@ export default function ModalRutinas({
 
   const guardarDia = () => {
     const { ejercicios, recortados } = rutinaDesdeRegistros(fuerzaDelDia);
-    const base = `Entreno del ${etiquetaFecha(fecha, { conAnio: false, conDiaSemana: false })}`;
+    // Spec 111 (RF-10): Entrenos navega hasta 52 semanas atrás, así que el día puede ser de otro año.
+    const base = `Entreno del ${etiquetaFechaConAnioSiOtro(fecha, obtenerFechaLocal(), { conDiaSemana: false })}`;
     abrirEditor({
       modo: 'crear',
       inicial: { nombre: nombreDisponible(base, rutinas), ejercicios },

@@ -4,8 +4,7 @@
  */
 
 import { formatearDecimal } from './formatoNumero';
-
-const plural = (n, singular, pluralTexto) => (n === 1 ? singular : pluralTexto);
+import { plural } from './plural';
 
 /**
  * @param {number} anios

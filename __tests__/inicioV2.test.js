@@ -48,7 +48,7 @@ beforeEach(async () => {
 describe('CA-1: Inicio con datos de hoy', () => {
   it('título, métricas del día y un solo botón primario «Empezar entreno»', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 2800, proteinas: 150, carbohidratos: 300, grasas: 80 });
-    const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45 });
+    const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45, datosCargados: true });
     expect(screen.getByRole('header', { name: 'Hola, Ian' })).toBeTruthy();
     expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
     // Spec 076: anillos tocables con su etiqueta y la acción «Empezar entreno» en «Siguiente acción».
@@ -82,7 +82,7 @@ describe('CA-1: Inicio con datos de hoy', () => {
 
 describe('CA-2: sin perfil', () => {
   it('no inventa datos y ofrece completar el perfil', async () => {
-    const h = await montar({ perfilUsuario: null, caloriasHoy: 300 });
+    const h = await montar({ perfilUsuario: null, caloriasHoy: 300, datosCargados: true });
     expect(screen.getByRole('header', { name: 'Inicio' })).toBeTruthy();
     expect(screen.getByLabelText('Calorías: 300 kilocalorías. Abrir Nutrición')).toBeTruthy();
     expect(screen.queryByText(/182 cm/)).toBeNull();
@@ -95,7 +95,7 @@ describe('CA-2: sin perfil', () => {
 
 describe('Spec 049: perfil por defecto', () => {
   it('con el perfil por defecto pide completar el perfil y no muestra la meta', async () => {
-    const h = await montar({ perfilUsuario: { ...PERFIL_USUARIO_BASE }, caloriasHoy: 400 });
+    const h = await montar({ perfilUsuario: { ...PERFIL_USUARIO_BASE }, caloriasHoy: 400, datosCargados: true });
     expect(screen.getByRole('button', { name: 'Completar perfil' })).toBeTruthy();
     expect(screen.getByLabelText('Calorías: 400 kilocalorías. Abrir Nutrición')).toBeTruthy();
     expect(screen.queryByRole('progressbar', { name: 'Calorías frente a la meta' })).toBeNull();

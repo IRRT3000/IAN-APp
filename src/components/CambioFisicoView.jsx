@@ -74,7 +74,7 @@ export default function CambioFisicoView({
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Físico"
-        subtitulo={fechaEncabezado(fechaSeleccionada)}
+        subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
         accion={
           // Spec 093: sin perfil real, el icono abre el alta completa en lugar de la edición.
           !perfilReal && typeof onCompletarPerfil === 'function'

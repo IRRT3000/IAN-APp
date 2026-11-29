@@ -13,6 +13,9 @@ const BASE = {
   metaProteinas: 120,
   aguaMl: 3000,
   metaAgua: 3000,
+  comidasHoy: 2,
+  kcal: 2000,
+  metaKcal: 2000,
 };
 
 describe('siguienteAccion', () => {
@@ -58,3 +61,63 @@ describe('siguienteAccion', () => {
     expect(siguienteAccion(BASE, 20)).toMatchObject({ id: 'al-dia', accion: { id: 'semana' } });
   });
 });
+
+describe('Spec 111, CA-2: comida pendiente y kcal altas', () => {
+  test('0 comidas y 0 ml a las 20 h: comida-pendiente con «Registrar comida»', () => {
+    const r = siguienteAccion({ ...BASE, comidasHoy: 0, kcal: 0, proteinas: 0, aguaMl: 0 }, 20);
+    expect(r).toEqual({
+      id: 'comida-pendiente',
+      texto: 'Aún no anotas comida hoy.',
+      accion: { id: 'comida', texto: 'Registrar comida', icono: 'plus' },
+    });
+  });
+
+  test('comida-pendiente no depende de la hora y va antes de proteína y agua', () => {
+    const datos = { ...BASE, comidasHoy: 0, kcal: 0, proteinas: 0, aguaMl: 0 };
+    expect(siguienteAccion(datos, 7).id).toBe('comida-pendiente');
+    expect(siguienteAccion({ ...datos, estancado: { nombre: 'X' } }, 20).id).toBe('comida-pendiente');
+  });
+
+  test('perfil, regreso y entreno siguen antes que la comida', () => {
+    const datos = { ...BASE, comidasHoy: 0, kcal: 0 };
+    expect(siguienteAccion({ ...datos, perfilCompleto: false, hayMeta: false }, 20).id).toBe('perfil');
+    expect(siguienteAccion({ ...datos, hoyHayActividad: false, diasSinActividad: 4 }, 20).id).toBe('regreso');
+    expect(siguienteAccion({ ...datos, ejerciciosHoy: 0, diasEntrenadosSemana: 1 }, 20).id).toBe('entreno');
+  });
+
+  test('sin el dato de comidas (o no numérico) la regla no salta', () => {
+    expect(siguienteAccion({ ...BASE, comidasHoy: undefined }, 20).id).toBe('al-dia');
+    expect(siguienteAccion({ ...BASE, comidasHoy: null }, 20).id).toBe('al-dia');
+    expect(siguienteAccion({ ...BASE, comidasHoy: '0' }, 20).id).toBe('al-dia');
+  });
+
+  test('9000 kcal de 2950: kcal-alta con «Ver Nutrición», nunca «Vas al día»', () => {
+    const r = siguienteAccion({ ...BASE, kcal: 9000, metaKcal: 2950 }, 20);
+    expect(r).toEqual({
+      id: 'kcal-alta',
+      texto: 'Hoy vas por encima de tu meta de calorías.',
+      accion: { id: 'nutricion', texto: 'Ver Nutrición', icono: 'pie-chart' },
+    });
+  });
+
+  test('kcal-alta: borde del 110 % y sin meta', () => {
+    expect(siguienteAccion({ ...BASE, kcal: 2200, metaKcal: 2000 }, 20).id).toBe('al-dia');
+    expect(siguienteAccion({ ...BASE, kcal: 2201, metaKcal: 2000 }, 20).id).toBe('kcal-alta');
+    expect(siguienteAccion({ ...BASE, kcal: 9000, metaKcal: 0 }, 20).id).toBe('al-dia');
+    expect(siguienteAccion({ ...BASE, kcal: 9000, metaKcal: undefined }, 20).id).toBe('al-dia');
+  });
+
+  test('comidas dentro del margen: al-dia', () => {
+    expect(siguienteAccion({ ...BASE, comidasHoy: 3, kcal: 2100, metaKcal: 2000 }, 20)).toMatchObject({
+      id: 'al-dia',
+      texto: 'Vas al día. Sigue así.',
+    });
+  });
+
+  test('la frase de entreno usa plural correcto', () => {
+    expect(siguienteAccion({ ...BASE, ejerciciosHoy: 0, diasEntrenadosSemana: 2 }, 9).texto).toBe(
+      'Aún no entrenas hoy. Te falta 1 día esta semana.'
+    );
+  });
+});
+

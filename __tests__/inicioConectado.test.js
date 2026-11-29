@@ -100,7 +100,7 @@ describe('CA-3: «+ 250 ml» desde la tarjeta', () => {
     jest.setSystemTime(new Date(2026, 10, 28, 18, 0, 0));
     await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify({ [obtenerFechaLocal()]: 500 }));
     await guardarMetaNutricion({ modo: 'manual', calorias: 2000, proteinas: 1, carbohidratos: 200, grasas: 60 });
-    return montar({ totalEjerciciosHoy: 1, caloriasHoy: 1500, proteinasHoy: 100 });
+    return montar({ totalEjerciciosHoy: 1, caloriasHoy: 1500, proteinasHoy: 100, datosCargados: true });
   };
 
   test('suma 250 ml y actualiza el anillo', async () => {
