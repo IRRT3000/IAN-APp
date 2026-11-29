@@ -11,13 +11,13 @@ import { Text } from '../base/Texto';
 import { styles } from './estilos';
 
 export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
-  const { bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, datosObjetivoActivo, objetivo, objetivoBannerAnimStyle, seleccionarObjetivo } = ctx;
+  const { bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, datosObjetivoActivo, objetivo, objetivoBannerAnimStyle, ponerTituloPaso, seleccionarObjetivo } = ctx;
   const renderPaso4Objetivo = () => (
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Encabezado */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>OBJETIVO</Text>
-          <Text style={styles.stepTitle}>¿Cuál es tu objetivo?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Cuál es tu objetivo?</Text>
           <Text style={styles.stepSubtitle}>
             Elige tu meta actual. Puedes cambiarla cuando quieras desde Físico o desde
             Configuración.
@@ -106,7 +106,8 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
           </View>
         </Animated.View>
   
-        {/* Bloque 3: Confirmación de Calibración Gemini IA */}
+        {/* Bloque 3: Confirmación de Calibración Gemini IA (Spec 095: solo con un objetivo elegido) */}
+        {datosObjetivoActivo ? (
         <Animated.View
           style={[styles.stepBlock, bloque3AnimStyle, objetivoBannerAnimStyle]}
         >
@@ -122,6 +123,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
             </Text>
           </View>
         </Animated.View>
+        ) : null}
       </View>
     );
   return renderPaso4Objetivo(...args);

@@ -5,6 +5,7 @@ import '../test-utils/setupComponentes';
 import { act, renderHook } from '@testing-library/react-native';
 import * as storage from '../src/services/storage';
 import * as gemini from '../src/services/gemini';
+import * as accesibilidad from '../src/utils/accesibilidad';
 import { useDerivadosOnboarding } from '../src/components/onboarding/useDerivadosOnboarding';
 import { useAccionesOnboarding } from '../src/components/onboarding/useAccionesOnboarding';
 import { useAccionesCambioFisico } from '../src/components/cambioFisico/useAccionesCambioFisico';
@@ -69,36 +70,135 @@ describe('useDerivadosOnboarding: edad e IMC', () => {
     expect(result.current.edadCalculada).toBe(edad);
   });
 
-  test('el día de nacimiento se acota a los días reales del mes (31 de febrero → 28)', async () => {
+  // Spec 095 (B1): el día ya no se recorta en silencio; el 31 de febrero lo avisa la validación.
+  test('el día de nacimiento no se recorta en silencio (31 de febrero sigue siendo 31)', async () => {
     const { result } = await renderHook(() => useDerivadosOnboarding(depsDerivados({ anioNac: 2001, mesNac: 2, diaNac: 31 })));
-    expect(result.current.fechaNacimientoYYYYMMDD).toBe('2001-02-28');
+    expect(result.current.fechaNacimientoYYYYMMDD).toBe('2001-02-31');
+    expect(result.current.diaSeguro).toBe(28);
+  });
+
+  test('Spec 095: sin datos, fechas, edad, IMC, antigüedad y objetivo quedan vacíos', async () => {
+    const vacio = { anioNac: null, mesNac: null, diaNac: null, anioInicio: null, mesInicio: null, diaInicio: null, estaturaCm: null, pesoInicialKg: null, objetivo: null };
+    const { result } = await renderHook(() => useDerivadosOnboarding(depsDerivados(vacio)));
+    expect(result.current.fechaNacimientoYYYYMMDD).toBeNull();
+    expect(result.current.edadCalculada).toBeNull();
+    expect(result.current.imcCalculado).toBeNull();
+    expect(result.current.clasificacionImc).toBe('—');
+    expect(result.current.fechaInicioEntrenoEfectiva).toBeNull();
+    expect(result.current.resumenTiempoEntreno.texto).toBe('—');
+    expect(result.current.datosObjetivoActivo).toBeNull();
   });
 });
 
+// Spec 095: la validación usa los valores crudos de cada campo (`utils/validacionAlta`).
+const VACIO = {
+  anioActual: 2026,
+  minAnioPermitido: 1926,
+  maxAnioPermitido: 2016,
+  minAnioInicioPermitido: 1950,
+  maxAnioInicioPermitido: 2026,
+  mostrarPesoObjetivo: false,
+  pesoObjetivoKg: null,
+  sexo: null,
+  objetivo: null,
+  diaNac: null,
+  mesNac: null,
+  anioNac: null,
+  estaturaCm: null,
+  pesoInicialKg: null,
+  diaInicio: null,
+  mesInicio: null,
+  anioInicio: null,
+  anioInicioSeguro: null,
+  mesInicioSeguro: null,
+};
+
+const montarAcciones = async (deps) =>
+  (await renderHook(() => useAccionesOnboarding(conDefectos({ flujo: [1, 2, 3, 4, 5, 6], ...VACIO, ...deps })))).result;
+
 describe('useAccionesOnboarding: validación por paso', () => {
-  const montar = async (deps) => (await renderHook(() => useAccionesOnboarding(conDefectos({ flujo: [1, 2, 3, 4, 5, 6], ...deps })))).result;
+  const nac = (anioNac, mesNac, diaNac) => ({ escena: 3, anioNac, mesNac, diaNac });
+  const ini = (anioInicio, mesInicio, diaInicio, extra = {}) => ({ escena: 5, anioInicio, mesInicio, diaInicio, ...extra });
 
   test.each([
-    ['paso 1 (nombre) sin reglas', { escena: 1, sexo: 'Otro', edadCalculada: 5 }, true, ''],
-    ['sexo inválido', { escena: 2, sexo: 'Otro', edadCalculada: 30 }, false, 'Elige tu sexo'],
-    ['sexo válido', { escena: 2, sexo: 'Mujer', edadCalculada: 5 }, true, ''],
-    ['edad menor de 10', { escena: 3, sexo: 'Hombre', edadCalculada: 5 }, false, 'Revisa tu fecha de nacimiento'],
-    ['edad válida', { escena: 3, sexo: 'Otro', edadCalculada: 30 }, true, ''],
-    ['inicio en el futuro', { escena: 5, fechaInicioEntrenoEfectiva: '2027-01-01' }, false, 'no puede ser posterior'],
-    ['inicio hoy', { escena: 5, fechaInicioEntrenoEfectiva: '2026-11-23' }, true, ''],
-    ['inicio en el pasado', { escena: 5, fechaInicioEntrenoEfectiva: '2024-02-01' }, true, ''],
-    ['paso 4 (medidas) sin reglas', { escena: 4 }, true, ''],
+    ['paso 1 (nombre) sin reglas', { escena: 1 }, true, ''],
+    ['sexo sin elegir', { escena: 2, sexo: null }, false, 'Elige tu sexo'],
+    ['sexo válido', { escena: 2, sexo: 'Mujer' }, true, ''],
+    ['nacimiento vacío', nac(null, null, null), false, 'Escribe el día, el mes y el año de nacimiento.'],
+    ['edad menor de 10 (31/12/2016)', nac(2016, 12, 31), false, 'Debes tener entre 10 y 100 años.'],
+    ['31 de abril', nac(1996, 4, 31), false, 'Abril tiene 30 días.'],
+    ['edad válida', nac(1996, 5, 10), true, ''],
+    ['inicio en el futuro', ini(2026, 12, 1), false, 'no puede ser posterior'],
+    ['inicio hoy', ini(2026, 11, 23), true, ''],
+    ['inicio en el pasado', ini(2024, 2, 1), true, ''],
+    ['inicio antes de nacer + 5', ini(2003, 1, 1, { anioNac: 2000, minAnioInicioPermitido: 2005 }), false, 'al menos 5 años después de nacer'],
+    ['inicio antes de 1950', ini(1949, 1, 1), false, 'El año de inicio va de 1950 a 2026.'],
+    ['medidas vacías', { escena: 4 }, false, 'Escribe tu estatura.'],
+    ['medidas válidas', { escena: 4, estaturaCm: 175, pesoInicialKg: 70 }, true, ''],
+    ['objetivo sin elegir', { escena: 6 }, false, 'Elige tu objetivo para calcular tu meta.'],
   ])('%s', async (_caso, deps, esperado, mensaje) => {
     const setErrorValidacion = jest.fn();
-    const result = await montar({ ...deps, setErrorValidacion });
+    const setErroresCampos = jest.fn();
+    const anunciar = jest.spyOn(accesibilidad, 'anunciarError').mockImplementation(() => {});
+    const result = await montarAcciones({ ...deps, setErrorValidacion, setErroresCampos });
     let valido;
     await act(async () => {
       valido = result.current.validarPasoActual();
     });
     expect(valido).toBe(esperado);
     const ultimo = setErrorValidacion.mock.calls.at(-1)[0];
-    if (mensaje) expect(ultimo).toContain(mensaje);
-    else expect(ultimo).toBe('');
+    if (mensaje) {
+      expect(ultimo).toContain(mensaje);
+      expect(anunciar).toHaveBeenCalledTimes(1);
+      expect(anunciar).toHaveBeenCalledWith(ultimo);
+    } else {
+      expect(ultimo).toBe('');
+      expect(anunciar).not.toHaveBeenCalled();
+    }
+  });
+
+  test('marca con error los campos culpables', async () => {
+    const setErroresCampos = jest.fn();
+    jest.spyOn(accesibilidad, 'anunciarError').mockImplementation(() => {});
+    const result = await montarAcciones({ ...nac(1996, 4, 31), setErroresCampos });
+    await act(async () => {
+      result.current.validarPasoActual();
+    });
+    expect(setErroresCampos).toHaveBeenLastCalledWith({ diaNac: true });
+  });
+});
+
+describe('useAccionesOnboarding: +/− con el campo vacío y en los topes (Spec 095, M5)', () => {
+  /** Ejecuta el ajuste y devuelve lo que el actualizador da para `previo`. */
+  const ajustar = async (accion, setter, previo, delta, extra = {}) => {
+    const fn = jest.fn();
+    const result = await montarAcciones({ [setter]: fn, ...extra });
+    await act(async () => {
+      result.current[accion](delta);
+    });
+    const actualizador = fn.mock.calls[0][0];
+    return typeof actualizador === 'function' ? actualizador(previo) : actualizador;
+  };
+
+  test.each([
+    ['año vacío → año actual − 30', 'ajustarAnioNacimiento', 'setAnioNac', null, 1, 1996],
+    ['año 1958 + 1 → 1959', 'ajustarAnioNacimiento', 'setAnioNac', 1958, 1, 1959],
+    ['año en el tope alto', 'ajustarAnioNacimiento', 'setAnioNac', 2016, 1, 2016],
+    ['día vacío → 1', 'ajustarDiaNacimiento', 'setDiaNac', null, -1, 1],
+    ['mes vacío → 1', 'ajustarMesNacimiento', 'setMesNac', null, -1, 1],
+    ['estatura vacía → 170', 'ajustarEstatura', 'setEstaturaCm', null, 5, 170],
+    ['estatura en el tope', 'ajustarEstatura', 'setEstaturaCm', 230, 5, 230],
+    ['peso vacío → 70', 'ajustarPesoInicial', 'setPesoInicialKg', null, -1, 70],
+    ['peso en el tope', 'ajustarPesoInicial', 'setPesoInicialKg', 250, 1, 250],
+    ['día de inicio vacío → hoy', 'ajustarDiaInicio', 'setDiaInicio', null, 1, 23],
+    ['mes de inicio vacío → este mes', 'ajustarMesInicio', 'setMesInicio', null, 1, 11],
+    ['año de inicio vacío → este año', 'ajustarAnioInicio', 'setAnioInicio', null, -1, 2026],
+    ['año de inicio en el tope', 'ajustarAnioInicio', 'setAnioInicio', 2026, 1, 2026],
+  ])('%s', async (_caso, accion, setter, previo, delta, esperado) => {
+    const extra = accion.endsWith('Inicio')
+      ? { obtenerMaxDiaInicio: () => 23, obtenerMaxMesInicio: () => 11 }
+      : {};
+    expect(await ajustar(accion, setter, previo, delta, extra)).toBe(esperado);
   });
 });
 

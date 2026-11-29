@@ -1,14 +1,81 @@
 /**
  * Ajustes de los selectores, validación por paso, avance, retroceso y guardado del perfil.
- * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Extraído de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Spec 095: los campos se teclean (`cambiarCampo`) y los +/− parten de una referencia si están
+ * vacíos; la validación usa los valores crudos (`utils/validacionAlta`).
  */
-import { Keyboard } from 'react-native';
-import { SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario, parsearFechaLocalYYYYMMDD } from '../../services/storage';
-import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { Keyboard, Platform } from 'react-native';
+import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario } from '../../services/storage';
+import { guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
+import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { anunciarError } from '../../utils/accesibilidad';
+import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
+import { validarEdadAlta, validarFechaAlta, validarMedidasAlta } from '../../utils/validacionAlta';
 
-export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioInicioSeguro, anioNac, bioBannerSV, edadCalculada, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+// Referencias de los +/− con el campo vacío (Spec 095, M5).
+export const REFERENCIA_ESTATURA_CM = 170;
+export const REFERENCIA_PESO_KG = 70;
+export const EDAD_REFERENCIA = 30;
+
+const MENSAJE_PESO_OBJETIVO = 'No se pudo guardar el peso objetivo. Inténtalo de nuevo o déjalo vacío.';
+const MENSAJE_INICIO_TRAS_NACER = 'El inicio de entreno debe ser al menos 5 años después de nacer.';
+
+// Orden de los campos de cada paso (para enfocar el primero con error).
+const CAMPOS_POR_PASO = {
+  [PASO_NACIMIENTO]: ['diaNac', 'mesNac', 'anioNac'],
+  [PASO_MEDIDAS]: ['estaturaCm', 'pesoInicialKg', 'pesoObjetivoKg'],
+  [PASO_EXPERIENCIA]: ['diaInicio', 'mesInicio', 'anioInicio'],
+};
+
+const conClaves = (errores, mapa) =>
+  Object.keys(errores).reduce((acc, clave) => (errores[clave] ? { ...acc, [mapa[clave]]: true } : acc), {});
+
+const sanitizarNombre = (nombre) =>
+  String(nombre || '')
+    .replace(/[\r\n]+/g, ' ')
+    .trim()
+    .slice(0, 40);
+
+const esNumero = (n) => typeof n === 'number' && Number.isFinite(n);
+const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
+const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
+const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
+
+export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+  const anioHoy = () => new Date().getFullYear();
+  const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
+
+  // Spec 095 (RF-4): al escribir (o con un +/−) el campo deja de estar marcado como inválido.
+  const limpiarError = (clave) => {
+    setErroresCampos((prev) => {
+      if (!prev || !prev[clave]) return prev;
+      const { [clave]: _quitado, ...resto } = prev;
+      return resto;
+    });
+  };
+
+  const SETTERS = {
+    diaNac: setDiaNac,
+    mesNac: setMesNac,
+    anioNac: setAnioNac,
+    estaturaCm: setEstaturaCm,
+    pesoInicialKg: setPesoInicialKg,
+    pesoObjetivoKg: setPesoObjetivoKg,
+    diaInicio: setDiaInicio,
+    mesInicio: setMesInicio,
+    anioInicio: setAnioInicio,
+  };
+
+  /** Valor tecleado en un campo (número o `null`); no se corrige en silencio. */
+  const cambiarCampo = (clave, valor) => {
+    const setter = SETTERS[clave];
+    if (typeof setter !== 'function') return;
+    setter(valor);
+    limpiarError(clave);
+  };
+
   // ==========================================================================
   // MANEJADORES DE INTERACCIÓN Y CONTROLES TÁCTILES
   // ==========================================================================
@@ -19,54 +86,58 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
     bioBannerSV.value = withSpring(1, SPRING_SNAPPY);
   };
 
-  // Defensa 2: Ajustadores de Fecha de Nacimiento con acotación sincrónica de días del mes
+  // Ajustadores de la fecha de nacimiento: con el campo vacío, el primer toque pone la referencia.
   const ajustarDiaNacimiento = (delta) => {
     vibrarSeleccionBascula();
-    const maxD = obtenerMaxDiasMes(anioNac, mesNac);
+    const maxD = obtenerMaxDiasMes(Number.isInteger(anioNac) ? anioNac : anioReferenciaNac(), mesValido(mesNac));
     setDiaNac((prev) => {
+      if (!Number.isInteger(prev)) return 1;
       let sig = prev + delta;
       if (sig > maxD) sig = 1;
       if (sig < 1) sig = maxD;
       return sig;
     });
+    limpiarError('diaNac');
   };
 
   const ajustarMesNacimiento = (delta) => {
     vibrarSeleccionBascula();
     setMesNac((prevMes) => {
+      if (!Number.isInteger(prevMes)) return 1;
       let nuevoMes = prevMes + delta;
       if (nuevoMes > 12) nuevoMes = 1;
       if (nuevoMes < 1) nuevoMes = 12;
-      const maxD = obtenerMaxDiasMes(anioNac, nuevoMes);
-      setDiaNac((prevDia) => Math.min(prevDia, maxD));
       return nuevoMes;
     });
+    limpiarError('mesNac');
   };
 
   const ajustarAnioNacimiento = (delta) => {
     vibrarSeleccionBascula();
     setAnioNac((prevAnio) => {
-      const nuevoAnio = Math.max(
-        minAnioPermitido,
-        Math.min(maxAnioPermitido, prevAnio + delta)
-      );
-      const maxD = obtenerMaxDiasMes(nuevoAnio, mesNac);
-      setDiaNac((prevDia) => Math.min(prevDia, maxD));
-      return nuevoAnio;
+      if (!Number.isInteger(prevAnio)) return anioReferenciaNac();
+      return Math.max(minAnioPermitido, Math.min(maxAnioPermitido, prevAnio + delta));
     });
+    limpiarError('anioNac');
   };
 
   const ajustarEstatura = (delta) => {
     vibrarSeleccionBascula();
-    setEstaturaCm((prev) => Math.max(120, Math.min(230, prev + delta)));
+    setEstaturaCm((prev) => {
+      if (!esNumero(prev)) return REFERENCIA_ESTATURA_CM;
+      return Math.max(120, Math.min(230, Math.round(prev) + delta));
+    });
+    limpiarError('estaturaCm');
   };
 
   const ajustarPesoInicial = (delta) => {
     vibrarSeleccionBascula();
     setPesoInicialKg((prev) => {
+      if (!esNumero(prev)) return REFERENCIA_PESO_KG;
       const sig = Number((prev + delta).toFixed(1));
       return Math.max(30.0, Math.min(250.0, sig));
     });
+    limpiarError('pesoInicialKg');
   };
 
   const dispararPulsoTimeline = () => {
@@ -82,51 +153,63 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
     setAnioInicio(hoy.getFullYear());
     setMesInicio(hoy.getMonth() + 1);
     setDiaInicio(hoy.getDate());
+    limpiarError('diaInicio');
+    limpiarError('mesInicio');
+    limpiarError('anioInicio');
     dispararPulsoTimeline();
   };
 
+  // Ajustadores del inicio de entreno: con el campo vacío, el primer toque pone el de hoy.
   const ajustarDiaInicio = (delta) => {
     vibrarSeleccionBascula();
-    const maxD = obtenerMaxDiaInicio(anioInicioSeguro, mesInicioSeguro);
+    const hoy = new Date();
+    const maxD = obtenerMaxDiaInicio(anioInicioSeguro ?? hoy.getFullYear(), mesInicioSeguro ?? hoy.getMonth() + 1);
     setDiaInicio((prev) => {
+      if (!Number.isInteger(prev)) return Math.min(hoy.getDate(), maxD);
       const baseDia = Math.min(prev, maxD);
       let sig = baseDia + delta;
       if (sig > maxD) sig = 1;
       if (sig < 1) sig = maxD;
       return sig;
     });
+    limpiarError('diaInicio');
     dispararPulsoTimeline();
   };
 
   const ajustarMesInicio = (delta) => {
     vibrarSeleccionBascula();
-    const maxM = obtenerMaxMesInicio(anioInicioSeguro);
+    const hoy = new Date();
+    const anioBase = anioInicioSeguro ?? hoy.getFullYear();
+    const maxM = obtenerMaxMesInicio(anioBase);
     setMesInicio((prevMes) => {
+      if (!Number.isInteger(prevMes)) return Math.min(hoy.getMonth() + 1, maxM);
       const baseMes = Math.min(prevMes, maxM);
       let nuevoMes = baseMes + delta;
       if (nuevoMes > maxM) nuevoMes = 1;
       if (nuevoMes < 1) nuevoMes = maxM;
-      const maxD = obtenerMaxDiaInicio(anioInicioSeguro, nuevoMes);
-      setDiaInicio((prevDia) => Math.min(prevDia, maxD));
+      const maxD = obtenerMaxDiaInicio(anioBase, nuevoMes);
+      setDiaInicio((prevDia) => (Number.isInteger(prevDia) ? Math.min(prevDia, maxD) : prevDia));
       return nuevoMes;
     });
+    limpiarError('mesInicio');
     dispararPulsoTimeline();
   };
 
   const ajustarAnioInicio = (delta) => {
     vibrarSeleccionBascula();
     setAnioInicio((prevAnio) => {
-      const nuevoAnio = Math.max(
-        minAnioInicioPermitido,
-        Math.min(maxAnioInicioPermitido, prevAnio + delta)
-      );
-      const maxM = obtenerMaxMesInicio(nuevoAnio);
-      const mesAcotado = Math.min(mesInicioSeguro, maxM);
-      setMesInicio(mesAcotado);
-      const maxD = obtenerMaxDiaInicio(nuevoAnio, mesAcotado);
-      setDiaInicio((prevDia) => Math.min(prevDia, maxD));
+      const nuevoAnio = Number.isInteger(prevAnio)
+        ? Math.max(minAnioInicioPermitido, Math.min(maxAnioInicioPermitido, prevAnio + delta))
+        : anioHoy();
+      if (Number.isInteger(mesInicioSeguro)) {
+        const mesAcotado = Math.min(mesInicioSeguro, obtenerMaxMesInicio(nuevoAnio));
+        setMesInicio(mesAcotado);
+        const maxD = obtenerMaxDiaInicio(nuevoAnio, mesAcotado);
+        setDiaInicio((prevDia) => (Number.isInteger(prevDia) ? Math.min(prevDia, maxD) : prevDia));
+      }
       return nuevoAnio;
     });
+    limpiarError('anioInicio');
     dispararPulsoTimeline();
   };
 
@@ -140,36 +223,71 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
   // ==========================================================================
   // NAVEGACIÓN ENTRE PASOS Y GUARDADO CONSOLIDADO
   // ==========================================================================
+  /** En la web, el foco va al primer campo con error (Spec 095, M6). */
+  const enfocarPrimerInvalido = (errores) => {
+    if (Platform.OS !== 'web') return;
+    const orden = CAMPOS_POR_PASO[escena] || [];
+    const clave = orden.find((c) => errores[c]);
+    const nodo = clave ? refsCampos?.current?.[clave] : null;
+    if (nodo && typeof nodo.focus === 'function') nodo.focus();
+  };
+
+  /** Muestra el aviso, marca los campos y lo anuncia una sola vez (sin región viva). */
+  const fallar = (mensaje, errores = {}) => {
+    setErrorValidacion(mensaje);
+    setErroresCampos(errores);
+    anunciarError(mensaje);
+    vibrarInicioPresionBorrado();
+    enfocarPrimerInvalido(errores);
+    return false;
+  };
+
   const validarPasoActual = () => {
-    if (escena === PASO_SEXO) {
-      if (!SEXOS_PERFIL_VALIDOS.includes(sexo)) {
-        setErrorValidacion('Elige tu sexo para poder calcular tus calorías.');
-        vibrarInicioPresionBorrado();
-        return false;
-      }
+    const hoyISO = obtenerFechaLocal();
+    if (escena === PASO_SEXO && !SEXOS_PERFIL_VALIDOS.includes(sexo)) {
+      return fallar('Elige tu sexo para poder calcular tus calorías.');
     }
     if (escena === PASO_NACIMIENTO) {
-      if (edadCalculada === null || edadCalculada < 10 || edadCalculada > 100) {
-        setErrorValidacion('Revisa tu fecha de nacimiento (debes tener entre 10 y 100 años).');
-        vibrarInicioPresionBorrado();
-        return false;
+      const campos = { dia: diaNac, mes: mesNac, anio: anioNac };
+      const mapa = { dia: 'diaNac', mes: 'mesNac', anio: 'anioNac' };
+      const fecha = validarFechaAlta(campos, { anioMin: minAnioPermitido, anioMax: maxAnioPermitido, hoyISO, nombre: 'nacimiento' });
+      if (fecha.mensaje) return fallar(fecha.mensaje, conClaves(fecha.errores, mapa));
+      const edad = validarEdadAlta(campos, hoyISO);
+      if (edad.mensaje) return fallar(edad.mensaje, conClaves(edad.errores, mapa));
+    }
+    if (escena === PASO_MEDIDAS) {
+      const medidas = validarMedidasAlta({
+        estaturaCm,
+        pesoKg: pesoInicialKg,
+        pesoObjetivoKg: mostrarPesoObjetivo ? pesoObjetivoKg : null,
+      });
+      if (medidas.mensaje) {
+        const mapa = { estaturaCm: 'estaturaCm', pesoKg: 'pesoInicialKg', pesoObjetivoKg: 'pesoObjetivoKg' };
+        return fallar(medidas.mensaje, conClaves(medidas.errores, mapa));
       }
     }
     if (escena === PASO_EXPERIENCIA) {
-      const hoy = new Date();
-      const hoyISO = `${String(hoy.getFullYear()).padStart(4, '0')}-${String(
-        hoy.getMonth() + 1
-      ).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-      const parsedIni = parsearFechaLocalYYYYMMDD(fechaInicioEntrenoEfectiva);
-      if (!parsedIni || parsedIni.iso > hoyISO) {
-        setErrorValidacion(
-          'La fecha de inicio de entrenamiento no puede ser posterior al día de hoy.'
-        );
-        vibrarInicioPresionBorrado();
-        return false;
+      // Regla única (B1): ni futuro, ni antes de 1950, ni antes del año de nacimiento + 5.
+      const limitaNacimiento = Number.isInteger(anioNac) && anioNac + 5 > 1950;
+      const inicio = validarFechaAlta(
+        { dia: diaInicio, mes: mesInicio, anio: anioInicio },
+        {
+          anioMin: minAnioInicioPermitido,
+          anioMax: maxAnioInicioPermitido,
+          hoyISO,
+          nombre: 'inicio',
+          mensajeAnioMin: limitaNacimiento ? MENSAJE_INICIO_TRAS_NACER : undefined,
+        }
+      );
+      if (inicio.mensaje) {
+        return fallar(inicio.mensaje, conClaves(inicio.errores, { dia: 'diaInicio', mes: 'mesInicio', anio: 'anioInicio' }));
       }
     }
+    if (escena === PASO_OBJETIVO && !OBJETIVOS_PERFIL_VALIDOS.includes(objetivo)) {
+      return fallar('Elige tu objetivo para calcular tu meta.');
+    }
     setErrorValidacion('');
+    setErroresCampos({});
     return true;
   };
 
@@ -186,12 +304,20 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
 
   /** Guarda los 6 datos del perfil (como antes de la Spec 069). Lanza si no se pudo. */
   const guardarPerfilBase = async () => {
-    const nombreSanitizado = String(nombre || '')
-      .replace(/[\r\n]+/g, ' ')
-      .trim()
-      .slice(0, 40);
-    const alturaRedondeada = Math.round(estaturaCm);
-    const pesoRedondeado = Number(pesoInicialKg.toFixed(1));
+    const nombreSanitizado = sanitizarNombre(nombre);
+    const alturaRedondeada = redondearEntero(estaturaCm);
+    const pesoRedondeado = redondear1(pesoInicialKg);
+
+    // Spec 095 (RF-6, M1): primero el peso objetivo (si lo hay); si falla, no se guarda nada.
+    if (mostrarPesoObjetivo && typeof pesoObjetivoKg === 'number') {
+      try {
+        await guardarPesoObjetivo(pesoObjetivoKg);
+      } catch {
+        const error = new Error(MENSAJE_PESO_OBJETIVO);
+        error.mensajeUsuario = MENSAJE_PESO_OBJETIVO;
+        throw error;
+      }
+    }
 
     const payloadPerfil = {
       nombre: nombreSanitizado,
@@ -223,8 +349,10 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
     let terminado = false;
     try {
       terminado = await accion();
-    } catch {
-      setErrorValidacion(mensajeError);
+    } catch (error) {
+      const mensaje = error?.mensajeUsuario || mensajeError;
+      setErrorValidacion(mensaje);
+      anunciarError(mensaje);
     } finally {
       // Tras la celebración no se vuelve a guardar: el candado solo se suelta si se sigue en el asistente.
       if (!terminado) guardandoRef.current = false;
@@ -315,12 +443,9 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
 
   const handleFinalizarCelebracion = () => {
     vibrarToqueComparacion();
-    const nombreSanitizado = String(nombre || '')
-      .replace(/[\r\n]+/g, ' ')
-      .trim()
-      .slice(0, 40);
-    const alturaRedondeada = Math.round(estaturaCm);
-    const pesoRedondeado = Number(pesoInicialKg.toFixed(1));
+    const nombreSanitizado = sanitizarNombre(nombre);
+    const alturaRedondeada = redondearEntero(estaturaCm);
+    const pesoRedondeado = redondear1(pesoInicialKg);
 
     const perfilFinal = perfilConsolidado || {
       nombre: nombreSanitizado,
@@ -337,5 +462,5 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
     onCompletado?.(perfilFinal);
   };
 
-  return { seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion };
+  return { cambiarCampo, seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion };
 }

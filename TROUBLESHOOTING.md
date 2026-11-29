@@ -55,3 +55,7 @@
 - **Riesgo:** desde la nube no se pudo comprobar CORS (el proxy bloquea el host). Una cabecera no segura (`User-Agent` en Firefox) forzaría un preflight que puede fallar como «Sin conexión». **Solución:** en web no se manda `User-Agent` (se identifica con `app_name=IXN`); si en la preview de Vercel falla, revisar la consola por CORS y la CSP (`connect-src`).
 ### INC-022: La coma decimal se borraba en las series (Spec 092)
 - **Causa Raíz:** `valor.replace(/[^0-9.]/g, '')` quitaba la coma: «82,5» se guardaba como 825 kg; en estudio «12,5» pasaba a 125 min. **Solución:** limpiar con `limpiarDecimal` (coma → punto) o validar el texto crudo; nunca quitar caracteres que cambian el valor. Buscar `replace(/[^0-9` antes de cerrar una spec de entrada numérica.
+
+### INC-018: Fechas inventadas «26/11/2010» en el alta (Spec 095)
+- **Causa Raíz:** `parsearFechaLocalYYYYMMDD` (storage) nunca devuelve `null`: ante una fecha vacía o inválida cae en `2010-11-26`, y `calcularEdadExacta`/`calcularTiempoEntrenando` usan el perfil por defecto.
+- **Solución:** para datos tecleados, `partesFechaISO` de `utils/validacionAlta.js` (estricta) antes de formatear o calcular. En RNW `accessibilityRole="header"` ya emite `role="heading"` (h1); el foco al título pone `tabindex="-1"` antes de `focus({ preventScroll: true })`.

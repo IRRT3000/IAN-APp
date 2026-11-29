@@ -4,6 +4,9 @@
  * el del perfil enviado a guardarPerfilCompletoUsuario NO cambió.
  * Spec 069: el perfil se sigue guardando al pasar el paso 6 (mismo snapshot) y después vienen
  * las preguntas de metas y el resumen, con un segundo guardado (solo datos de metas).
+ * Spec 095: los pasos del perfil se abren vacíos (nada elegido por defecto), así que cada escena se
+ * fotografía al llegar y después se rellena con los datos del antiguo perfil por defecto: el
+ * snapshot del perfil enviado NO cambia. La bienvenida suma el cuarto pilar y la duración real.
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
@@ -12,6 +15,7 @@ import * as storage from '../src/services/storage';
 import * as preferenciaMetaAgua from '../src/services/preferenciaMetaAgua';
 import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
+import { rellenarPasoActual } from '../test-utils/altaOnboarding';
 
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
 
@@ -65,22 +69,27 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 2 - sexo');
     sinJerga(toJSON());
+    await rellenarPasoActual();
 
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 3 - nacimiento');
     sinJerga(toJSON());
+    await rellenarPasoActual();
 
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 4 - estatura y peso');
     sinJerga(toJSON());
+    await rellenarPasoActual();
 
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 5 - experiencia');
     sinJerga(toJSON());
+    await rellenarPasoActual();
 
     await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 6 - objetivo');
     sinJerga(toJSON());
+    await rellenarPasoActual();
 
     await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);

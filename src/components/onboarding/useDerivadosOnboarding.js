@@ -1,9 +1,12 @@
 /**
  * Valores derivados en tiempo real: fechas, edad, IMC, antigüedad y nivel.
- * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Extraído de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Spec 095: cada dato puede ser `null` (sin responder). Las fechas se arman con los valores crudos
+ * (B1) y valen `null` si falta alguno; los `*Seguro` solo acotan los +/−.
  */
 import { CATALOGO_OBJETIVOS, PASO_MEDIDAS, PASO_NACIMIENTO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
 import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/storage';
+import { fechaISOoNull, partesFechaISO } from '../../utils/validacionAlta';
 import { useCallback, useEffect, useMemo } from 'react';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
@@ -11,23 +14,22 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
   // ==========================================================================
   // CÁLCULOS DERIVADOS EN TIEMPO REAL
   // ==========================================================================
-  // Defensa 2: Día siempre acotado a los días reales del mes/año seleccionado
+  // Tope del día para los +/− (sin año o mes, el de un año bisiesto y enero).
   const maxDiasMesActual = useMemo(
-    () => obtenerMaxDiasMes(anioNac, mesNac),
+    () => obtenerMaxDiasMes(Number.isInteger(anioNac) ? anioNac : 2000, Number.isInteger(mesNac) && mesNac >= 1 && mesNac <= 12 ? mesNac : 1),
     [anioNac, mesNac]
   );
 
-  const diaSeguro = Math.min(diaNac, maxDiasMesActual);
+  const diaSeguro = Number.isInteger(diaNac) ? Math.min(diaNac, maxDiasMesActual) : null;
 
-  const fechaNacimientoYYYYMMDD = useMemo(() => {
-    const y = String(anioNac).padStart(4, '0');
-    const m = String(mesNac).padStart(2, '0');
-    const d = String(diaSeguro).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }, [anioNac, mesNac, diaSeguro]);
+  // Sin recortar el día en silencio: un 31/04 se avisa al pulsar «Continuar».
+  const fechaNacimientoYYYYMMDD = useMemo(
+    () => fechaISOoNull({ dia: diaNac, mes: mesNac, anio: anioNac }),
+    [anioNac, mesNac, diaNac]
+  );
 
   const edadCalculada = useMemo(
-    () => calcularEdadExacta(new Date(), fechaNacimientoYYYYMMDD)?.anios ?? null,
+    () => (partesFechaISO(fechaNacimientoYYYYMMDD) ? calcularEdadExacta(new Date(), fechaNacimientoYYYYMMDD)?.anios ?? null : null),
     [fechaNacimientoYYYYMMDD]
   );
 
@@ -43,12 +45,15 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
 
   // Cálculo de IMC de referencia y barra proporcional en Paso 2
   const imcCalculado = useMemo(() => {
+    if (typeof estaturaCm !== 'number' || typeof pesoInicialKg !== 'number') return null;
     const alturaM = estaturaCm / 100;
-    if (!alturaM || alturaM <= 0) return 22.0;
-    return Number((pesoInicialKg / (alturaM * alturaM)).toFixed(1));
+    if (!alturaM || alturaM <= 0 || !(pesoInicialKg > 0)) return null;
+    const imc = Number((pesoInicialKg / (alturaM * alturaM)).toFixed(1));
+    return Number.isFinite(imc) ? imc : null;
   }, [estaturaCm, pesoInicialKg]);
 
   const clasificacionImc = useMemo(() => {
+    if (imcCalculado === null) return '—';
     if (imcCalculado < 18.5) return 'BAJO · PRIORIZAR MASA';
     if (imcCalculado < 25) return 'NORMAL';
     if (imcCalculado < 29) return 'ALTO · MUCHA MASA O GRASA';
@@ -58,7 +63,7 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
   useEffect(() => {
     if (escena !== PASO_MEDIDAS) return;
     // Normalizamos entre IMC 15 y 35 para la barra viva
-    const norm = Math.max(0.06, Math.min(1, (imcCalculado - 15) / 20));
+    const norm = imcCalculado === null ? 0.06 : Math.max(0.06, Math.min(1, (imcCalculado - 15) / 20));
     // eslint-disable-next-line react-hooks/immutability -- valor animado de Reanimated (se modifica por diseño)
     imcProgressSV.value = withSpring(norm, SPRING_SNAPPY);
     // eslint-disable-next-line react-hooks/immutability -- valor animado de Reanimated (se modifica por diseño)
@@ -68,8 +73,8 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
     );
   }, [imcCalculado, estaturaCm, pesoInicialKg, escena, imcProgressSV, metricaPulseSV]);
 
-  // Defensas A, B y C: Fecha exacta de inicio de entreno acotada contra fechas futuras
-  const minAnioInicioPermitido = Math.max(1950, anioNac + 5, anioActual - 60);
+  // Regla única del inicio de entreno (Spec 095, B1): ni futuro, ni antes de 1950, ni antes de nacer + 5.
+  const minAnioInicioPermitido = Math.max(1950, (Number.isInteger(anioNac) ? anioNac : anioActual - 90) + 5);
 
   const maxAnioInicioPermitido = anioActual;
 
@@ -92,48 +97,50 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
     return maxCalendario;
   }, []);
 
-  const anioInicioSeguro = Math.max(
-    minAnioInicioPermitido,
-    Math.min(maxAnioInicioPermitido, anioInicio)
+  // Valores acotados solo para los +/− (`null` si el campo está vacío).
+  const anioInicioSeguro = Number.isInteger(anioInicio)
+    ? Math.max(minAnioInicioPermitido, Math.min(maxAnioInicioPermitido, anioInicio))
+    : null;
+
+  const maxMesInicioActual = obtenerMaxMesInicio(anioInicioSeguro ?? anioActual);
+
+  const mesInicioSeguro = Number.isInteger(mesInicio) ? Math.max(1, Math.min(maxMesInicioActual, mesInicio)) : null;
+
+  const maxDiaInicioActual = obtenerMaxDiaInicio(anioInicioSeguro ?? anioActual, mesInicioSeguro ?? 1);
+
+  const diaInicioSeguro = Number.isInteger(diaInicio) ? Math.max(1, Math.min(maxDiaInicioActual, diaInicio)) : null;
+
+  // Con los valores crudos (B1): lo que se valida y se guarda es lo escrito.
+  const fechaInicioEntrenoEfectiva = useMemo(
+    () => fechaISOoNull({ dia: diaInicio, mes: mesInicio, anio: anioInicio }),
+    [anioInicio, mesInicio, diaInicio]
   );
-
-  const maxMesInicioActual = obtenerMaxMesInicio(anioInicioSeguro);
-
-  const mesInicioSeguro = Math.max(1, Math.min(maxMesInicioActual, mesInicio));
-
-  const maxDiaInicioActual = obtenerMaxDiaInicio(anioInicioSeguro, mesInicioSeguro);
-
-  const diaInicioSeguro = Math.max(1, Math.min(maxDiaInicioActual, diaInicio));
-
-  const fechaInicioEntrenoEfectiva = useMemo(() => {
-    const y = String(anioInicioSeguro).padStart(4, '0');
-    const m = String(mesInicioSeguro).padStart(2, '0');
-    const d = String(diaInicioSeguro).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }, [anioInicioSeguro, mesInicioSeguro, diaInicioSeguro]);
 
   const esFechaInicioHoy = useMemo(() => {
     const hoy = new Date();
     return (
-      anioInicioSeguro === hoy.getFullYear() &&
-      mesInicioSeguro === hoy.getMonth() + 1 &&
-      diaInicioSeguro === hoy.getDate()
+      anioInicio === hoy.getFullYear() &&
+      mesInicio === hoy.getMonth() + 1 &&
+      diaInicio === hoy.getDate()
     );
-  }, [anioInicioSeguro, mesInicioSeguro, diaInicioSeguro]);
+  }, [anioInicio, mesInicio, diaInicio]);
 
   const resumenTiempoEntreno = useMemo(
     () =>
-      calcularTiempoEntrenando(new Date(), fechaInicioEntrenoEfectiva) || {
-        anios: 0,
-        meses: 0,
-        dias: 0,
-        mesesTotales: 0,
-        texto: 'Recién iniciado',
-      },
+      !partesFechaISO(fechaInicioEntrenoEfectiva)
+        ? { anios: 0, meses: 0, dias: 0, mesesTotales: null, texto: '—' }
+        : calcularTiempoEntrenando(new Date(), fechaInicioEntrenoEfectiva) || {
+            anios: 0,
+            meses: 0,
+            dias: 0,
+            mesesTotales: 0,
+            texto: 'Recién iniciado',
+          },
     [fechaInicioEntrenoEfectiva]
   );
 
   const nivelExperienciaIA = useMemo(() => {
+    if (resumenTiempoEntreno.mesesTotales === null) return { nivel: '—', detalle: '' };
     const mesesTotales = resumenTiempoEntreno.mesesTotales ?? 0;
     if (mesesTotales < 6) {
       return {
@@ -157,8 +164,7 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
   }, [resumenTiempoEntreno.mesesTotales]);
 
   const datosObjetivoActivo = useMemo(
-    () =>
-      CATALOGO_OBJETIVOS.find((item) => item.id === objetivo) || CATALOGO_OBJETIVOS[3],
+    () => CATALOGO_OBJETIVOS.find((item) => item.id === objetivo) || null,
     [objetivo]
   );
 

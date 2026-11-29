@@ -3,7 +3,7 @@
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
 import Animated from 'react-native-reanimated';
-import { BotonInteractivo, PILARES_HERO } from './base';
+import { BotonInteractivo, PILARES_HERO, textoDuracionAlta } from './base';
 import { Feather } from '@expo/vector-icons';
 import { ScrollView, View } from 'react-native';
 import { Text } from '../base/Texto';
@@ -11,7 +11,7 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 
 export const crearRenderEscenaHero = (ctx) => (...args) => {
-  const { handleAvanzarPaso, saltarOnboarding, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets } = ctx;
+  const { handleAvanzarPaso, saltarOnboarding, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets, ponerTituloPaso } = ctx;
   const renderEscenaHero = () => (
       <View style={styles.fullSceneContainer}>
         <ScrollView
@@ -37,15 +37,14 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           </Animated.View>
   
           <Animated.View style={[styles.heroTitleBlock, heroTitleAnimStyle]}>
-            <Text style={styles.heroMainTitle}>Configura tu perfil</Text>
+            <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.heroMainTitle}>Configura tu perfil</Text>
             <Text style={styles.heroMainSubtitle}>
-              Seis preguntas rápidas. Con tus respuestas la app calcula tu meta de calorías, tu
-              progreso y tus análisis.
+              {`${textoDuracionAlta()} Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.`}
             </Text>
           </Animated.View>
   
           <View style={styles.heroPilaresList}>
-            {[heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle].map(
+            {[heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroPilar3AnimStyle].map(
               (animStyle, idx) => {
                 const pilar = PILARES_HERO[idx];
                 return (

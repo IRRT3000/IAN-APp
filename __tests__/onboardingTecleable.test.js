@@ -1,0 +1,350 @@
+/**
+ * Spec 095: onboarding tecleable y sin valores por defecto (CA-1 a CA-4, CA-5 de UI, CA-6, CA-7 y CA-8 de UI).
+ */
+import '../test-utils/setupComponentes';
+import fs from 'fs';
+import path from 'path';
+import React from 'react';
+import { render, screen } from '@testing-library/react-native';
+import * as storage from '../src/services/storage';
+import * as accesibilidad from '../src/utils/accesibilidad';
+import * as preferenciaMetaAgua from '../src/services/preferenciaMetaAgua';
+import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal';
+import * as preferenciaPesoObjetivo from '../src/services/preferenciaPesoObjetivo';
+import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
+import { pasosDelFlujo } from '../src/components/onboarding/base';
+import {
+  DATOS_ALTA,
+  avanzarTiempo,
+  escribir,
+  pulsarEtiqueta,
+  pulsarTexto,
+  rellenarPasoActual,
+  rellenarYContinuar,
+} from '../test-utils/altaOnboarding';
+
+const AHORA = new Date(2026, 10, 23, 10, 0, 0);
+const ANIO = AHORA.getFullYear();
+
+const PERFIL_COMPLETO = {
+  nombre: 'Prueba',
+  sexo: 'Mujer',
+  fechaNacimiento: '1995-04-12',
+  alturaCm: 165,
+  pesoKgBase: 60.5,
+  fechaInicioEntreno: '2024-01-15',
+  objetivo: 'Definición',
+  onboardingCompletado: true,
+};
+
+let guardado;
+let guardarPeso;
+let anunciarError;
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: AHORA, doNotFake: ['nextTick', 'queueMicrotask'] });
+  jest.spyOn(Math, 'random').mockReturnValue(0.5);
+  guardado = jest
+    .spyOn(storage, 'guardarPerfilCompletoUsuario')
+    .mockImplementation(async (perfil) => ({ ...perfil, onboardingCompletado: true, id: 'perfil-prueba' }));
+  guardarPeso = jest.spyOn(preferenciaPesoObjetivo, 'guardarPesoObjetivo').mockImplementation(async (kg) => kg);
+  anunciarError = jest.spyOn(accesibilidad, 'anunciarError').mockImplementation(() => {});
+  jest.spyOn(preferenciaMetaAgua, 'guardarMetaAgua').mockResolvedValue(2500);
+  jest.spyOn(storage, 'guardarMetaNutricion').mockResolvedValue({ modo: 'auto' });
+  jest.spyOn(storage, 'cargarMetaNutricion').mockResolvedValue({ modo: 'auto' });
+  jest.spyOn(preferenciaMetaSemanal, 'cargarMetaSemanal').mockResolvedValue(3);
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+const montar = async (props = {}) => {
+  const r = await render(<OnboardingBienvenidaModal visible onCerrar={jest.fn()} {...props} />);
+  await avanzarTiempo();
+  return r;
+};
+
+const valorDe = (etiqueta) => screen.getByLabelText(etiqueta).props.value;
+const invalido = (etiqueta) => screen.getByLabelText(etiqueta).props['aria-invalid'];
+
+describe('CA-1: la bienvenida dice cuánto dura y nombra los cuatro pilares', () => {
+  test('muestra 11 y 12 preguntas, calculados con pasosDelFlujo, y «Estudio, sueño y ánimo»', async () => {
+    await montar();
+    const sinRitmo = pasosDelFlujo({ objetivo: 'Recomposición' }).length;
+    const conRitmo = pasosDelFlujo({ objetivo: 'Volumen' }).length;
+    expect([sinRitmo, conRitmo]).toEqual([11, 12]);
+    expect(
+      screen.getByText(
+        new RegExp(`Son ${sinRitmo} preguntas, ${conRitmo} si quieres ganar músculo o perder grasa\\. Unos 2 minutos, y las de metas puedes saltarlas\\.`)
+      )
+    ).toBeTruthy();
+    expect(screen.getByText('Estudio, sueño y ánimo')).toBeTruthy();
+    expect(screen.getByText('Apunta tus hábitos del día y míralos en tu mapa de calor.')).toBeTruthy();
+  });
+
+  test('ningún archivo del onboarding dice «seis preguntas» ni «6 preguntas»', () => {
+    const carpeta = path.resolve('src/components/onboarding');
+    const archivos = [
+      path.resolve('src/components/OnboardingBienvenidaModal.jsx'),
+      ...fs.readdirSync(carpeta).map((f) => path.join(carpeta, f)),
+    ];
+    const conTexto = archivos.filter((a) => /seis preguntas|6 preguntas/i.test(fs.readFileSync(a, 'utf8')));
+    expect(conTexto).toEqual([]);
+  });
+});
+
+describe('CA-2: sin valores por defecto', () => {
+  const DATOS_INVENTADOS = /(182|\b74\b|2010|26\/11)/;
+
+  test.each([
+    ['sin perfil', undefined],
+    ['con un perfil saltado (Spec 093)', { ...storage.PERFIL_USUARIO_BASE, onboardingSaltado: true }],
+  ])('%s: nada elegido, campos vacíos y edad «-- AÑOS»', async (_caso, perfilInicial) => {
+    await montar({ perfilInicial });
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+
+    // Sexo
+    expect(screen.getByLabelText('Seleccionar Hombre')).not.toBeChecked();
+    expect(screen.getByLabelText('Seleccionar Mujer')).not.toBeChecked();
+    await rellenarYContinuar(1);
+
+    // Nacimiento
+    ['Día de nacimiento', 'Mes de nacimiento', 'Año de nacimiento'].forEach((e) => expect(valorDe(e)).toBe(''));
+    expect(screen.getByText('-- AÑOS')).toBeTruthy();
+    expect(screen.queryAllByText(DATOS_INVENTADOS)).toHaveLength(0);
+    await rellenarYContinuar(1, { ...DATOS_ALTA, nacimiento: { dia: '14', mes: '3', anio: '1990' } });
+
+    // Medidas
+    ['Estatura en centímetros', 'Peso en kilos', 'Peso objetivo en kilos, opcional'].forEach((e) =>
+      expect(valorDe(e)).toBe('')
+    );
+    expect(screen.queryAllByText(DATOS_INVENTADOS)).toHaveLength(0);
+    expect(screen.getByText('— cm')).toBeTruthy();
+    await rellenarYContinuar(1, { ...DATOS_ALTA, estatura: '170', peso: '70' });
+
+    // Inicio de entreno
+    ['Día de inicio', 'Mes de inicio', 'Año de inicio'].forEach((e) => expect(valorDe(e)).toBe(''));
+    expect(screen.queryAllByText(DATOS_INVENTADOS)).toHaveLength(0);
+    await rellenarYContinuar(1, { ...DATOS_ALTA, inicio: { dia: '1', mes: '2', anio: '2024' } });
+
+    // Objetivo
+    ['Volumen', 'Definición', 'Mantenimiento', 'Recomposición'].forEach((o) =>
+      expect(screen.getByLabelText(`Objetivo ${o}`)).not.toBeChecked()
+    );
+    expect(screen.queryByText(/^OBJETIVO · /)).toBeNull();
+    expect(guardado).not.toHaveBeenCalled();
+  });
+});
+
+describe('CA-3: «Continuar» sin responder no avanza', () => {
+  test('sexo, nacimiento, medidas, experiencia y objetivo muestran su mensaje y lo anuncian una vez', async () => {
+    await montar();
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+
+    const casos = [
+      ['PASO 2 / 11', 'Elige tu sexo para poder calcular tus calorías.'],
+      ['PASO 3 / 11', 'Escribe el día, el mes y el año de nacimiento.'],
+      ['PASO 4 / 11', 'Escribe tu estatura.'],
+      ['PASO 5 / 11', 'Escribe el día, el mes y el año de inicio.'],
+      ['PASO 6 / 11', 'Elige tu objetivo para calcular tu meta.'],
+    ];
+    for (const [paso, mensaje] of casos) {
+      expect(screen.getByText(paso)).toBeTruthy();
+      anunciarError.mockClear();
+      await pulsarTexto('Continuar');
+      expect(screen.getByText(mensaje)).toBeTruthy();
+      expect(screen.getByText(paso)).toBeTruthy();
+      expect(anunciarError).toHaveBeenCalledTimes(1);
+      expect(anunciarError).toHaveBeenCalledWith(mensaje);
+      if (paso === 'PASO 3 / 11') expect(invalido('Año de nacimiento')).toBe(true);
+      expect(guardado).not.toHaveBeenCalled();
+      if (paso !== 'PASO 6 / 11') await rellenarYContinuar(1);
+    }
+  });
+
+  test('CA-5 (UI): «aria-invalid» se quita al escribir', async () => {
+    await montar();
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+    await rellenarYContinuar(1);
+    await pulsarTexto('Continuar');
+    expect(invalido('Año de nacimiento')).toBe(true);
+    await escribir('Año de nacimiento', '1990');
+    expect(invalido('Año de nacimiento')).toBeFalsy();
+    expect(invalido('Día de nacimiento')).toBe(true);
+  });
+
+  test('un 31 de abril se avisa al pulsar «Continuar» y no se corrige en silencio', async () => {
+    await montar();
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+    await rellenarYContinuar(1);
+    await escribir('Día de nacimiento', '31');
+    await escribir('Mes de nacimiento', '4');
+    await escribir('Año de nacimiento', '1990');
+    expect(valorDe('Día de nacimiento')).toBe('31');
+    await pulsarTexto('Continuar');
+    expect(screen.getByText('Abril tiene 30 días.')).toBeTruthy();
+    expect(invalido('Día de nacimiento')).toBe(true);
+    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+  });
+
+  test('una estatura fuera de rango no avanza y dice el rango', async () => {
+    await montar();
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+    await rellenarYContinuar(2);
+    await escribir('Estatura en centímetros', '300');
+    await escribir('Peso en kilos', '70');
+    await pulsarTexto('Continuar');
+    expect(screen.getByText('La estatura va de 120 a 230 cm.')).toBeTruthy();
+    expect(invalido('Estatura en centímetros')).toBe(true);
+    expect(screen.getByText('PASO 4 / 11')).toBeTruthy();
+  });
+});
+
+describe('CA-4: los datos se teclean', () => {
+  test('1958-03-14, 168 cm y 82,5 kg se guardan tal cual', async () => {
+    await montar();
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+    await rellenarYContinuar(1);
+
+    expect(screen.getByLabelText('Año de nacimiento').props.keyboardType).toBe('number-pad');
+    // Con el año vacío, «Aumentar año» parte del año actual − 30.
+    await pulsarEtiqueta('Aumentar año');
+    expect(valorDe('Año de nacimiento')).toBe(String(ANIO - 30));
+    await escribir('Año de nacimiento', '1958');
+    await pulsarEtiqueta('Aumentar año');
+    expect(valorDe('Año de nacimiento')).toBe('1959');
+    await escribir('Año de nacimiento', '1958');
+    await escribir('Mes de nacimiento', '3');
+    await escribir('Día de nacimiento', '14');
+    expect(screen.getByText('14/03/1958')).toBeTruthy();
+    await pulsarTexto('Continuar');
+
+    expect(screen.getByLabelText('Peso en kilos').props.keyboardType).toBe('decimal-pad');
+    await escribir('Estatura en centímetros', '168');
+    await escribir('Peso en kilos', '82,5');
+    expect(valorDe('Peso en kilos')).toBe('82,5');
+    await pulsarTexto('Continuar');
+
+    await rellenarYContinuar(2);
+    expect(guardado).toHaveBeenCalledTimes(1);
+    expect(guardado.mock.calls[0][0]).toMatchObject({
+      fechaNacimiento: '1958-03-14',
+      alturaCm: 168,
+      pesoKgBase: 82.5,
+      sexo: 'Hombre',
+      objetivo: 'Mantenimiento',
+      fechaInicioEntreno: '2025-11-01',
+    });
+  });
+
+  test('«82,» no se pisa mientras se escribe', async () => {
+    await montar();
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+    await rellenarYContinuar(2);
+    await escribir('Peso en kilos', '82,');
+    expect(valorDe('Peso en kilos')).toBe('82,');
+    await escribir('Peso en kilos', '82,57');
+    expect(valorDe('Peso en kilos')).toBe('82,5');
+  });
+});
+
+describe('CA-6: peso objetivo opcional', () => {
+  const hastaMedidas = async () => {
+    await montar();
+    await pulsarTexto('Empezar');
+    await pulsarTexto('Continuar');
+    await rellenarYContinuar(2);
+  };
+
+  test('«70» se guarda una vez con guardarPesoObjetivo(70), antes que el perfil', async () => {
+    await hastaMedidas();
+    await rellenarYContinuar(1, { ...DATOS_ALTA, pesoObjetivo: '70' });
+    await rellenarYContinuar(2);
+    expect(guardarPeso).toHaveBeenCalledTimes(1);
+    expect(guardarPeso).toHaveBeenCalledWith(70);
+    expect(guardarPeso.mock.invocationCallOrder[0]).toBeLessThan(guardado.mock.invocationCallOrder[0]);
+  });
+
+  test('vacío no la llama', async () => {
+    await hastaMedidas();
+    await rellenarYContinuar(3);
+    expect(guardado).toHaveBeenCalledTimes(1);
+    expect(guardarPeso).not.toHaveBeenCalled();
+  });
+
+  test('«500» no deja avanzar', async () => {
+    await hastaMedidas();
+    await rellenarPasoActual({ ...DATOS_ALTA, pesoObjetivo: '500' });
+    await pulsarTexto('Continuar');
+    expect(screen.getByText('El peso objetivo va de 20 a 400 kg.')).toBeTruthy();
+    expect(invalido('Peso objetivo en kilos, opcional')).toBe(true);
+    expect(screen.getByText('PASO 4 / 11')).toBeTruthy();
+  });
+
+  test('si falla, sale el error, no se guarda el perfil y no se avanza', async () => {
+    guardarPeso.mockRejectedValueOnce(new Error('disco lleno'));
+    await hastaMedidas();
+    await rellenarYContinuar(1, { ...DATOS_ALTA, pesoObjetivo: '70' });
+    await rellenarYContinuar(2);
+    expect(screen.getByText('No se pudo guardar el peso objetivo. Inténtalo de nuevo o déjalo vacío.')).toBeTruthy();
+    expect(screen.getByText('PASO 6 / 11')).toBeTruthy();
+    expect(guardado).not.toHaveBeenCalled();
+  });
+
+  test('en modoEdicion el campo no existe', async () => {
+    await montar({ modoEdicion: true, perfilInicial: PERFIL_COMPLETO });
+    await pulsarTexto('Continuar');
+    await pulsarTexto('Continuar');
+    await pulsarTexto('Continuar');
+    expect(screen.getByText('Tu estatura y peso')).toBeTruthy();
+    expect(screen.queryByLabelText('Peso objetivo en kilos, opcional')).toBeNull();
+  });
+});
+
+describe('CA-7: con un perfil completo se cargan sus valores', () => {
+  test('modoEdicion muestra 1995, 165 y «60,5»', async () => {
+    await montar({ modoEdicion: true, perfilInicial: PERFIL_COMPLETO });
+    expect(screen.getByText('PASO 1 / 6')).toBeTruthy();
+    await pulsarTexto('Continuar');
+    expect(screen.getByLabelText('Seleccionar Mujer')).toBeChecked();
+    await pulsarTexto('Continuar');
+    expect(valorDe('Año de nacimiento')).toBe('1995');
+    expect(valorDe('Mes de nacimiento')).toBe('4');
+    expect(valorDe('Día de nacimiento')).toBe('12');
+    await pulsarTexto('Continuar');
+    expect(valorDe('Estatura en centímetros')).toBe('165');
+    expect(valorDe('Peso en kilos')).toBe('60,5');
+    await pulsarTexto('Continuar');
+    expect(valorDe('Año de inicio')).toBe('2024');
+  });
+});
+
+describe('CA-8 (UI): cada escena tiene su título como encabezado', () => {
+  test('del hero a la celebración, getByRole("header") encuentra el título', async () => {
+    await montar();
+    expect(screen.getByRole('header', { name: 'Configura tu perfil' })).toBeTruthy();
+    await pulsarTexto('Empezar');
+    const titulos = ['¿Cómo te llamas?', '¿Cuál es tu sexo?', '¿Cuándo naciste?', 'Tu estatura y peso', '¿Desde cuándo entrenas?', '¿Cuál es tu objetivo?'];
+    for (const titulo of titulos) {
+      expect(screen.getByRole('header', { name: titulo })).toBeTruthy();
+      await rellenarYContinuar(1);
+    }
+    // Preguntas de metas y resumen.
+    for (let i = 0; i < 4; i += 1) {
+      expect(screen.getAllByRole('header')).toHaveLength(1);
+      await pulsarTexto('Continuar');
+    }
+    expect(screen.getByRole('header', { name: 'Esto es lo que te recomendamos' })).toBeTruthy();
+    await pulsarTexto('Guardar perfil');
+    expect(screen.getByRole('header', { name: 'PERFIL LISTO' })).toBeTruthy();
+  });
+});

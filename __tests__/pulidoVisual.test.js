@@ -88,6 +88,7 @@ describe('CA-4: botones +/– de la fecha del onboarding', () => {
       bloque1AnimStyle: {},
       bloque2AnimStyle: {},
       diaSeguro: 1,
+      diaNac: 1, // Spec 095: el día se teclea (valor crudo)
       edadBadgeAnimStyle: {},
       edadCalculada: 30,
       fechaNacimientoYYYYMMDD: '1996-01-01',

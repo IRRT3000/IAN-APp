@@ -315,4 +315,40 @@ export const estilosParte3 = {
     lineHeight: 28,
     fontWeight: '700',
   },
+  // Spec 095: campos tecleables del alta (CampoNumeroAlta).
+  campoNumero: {
+    alignSelf: 'stretch',
+    minHeight: TOKENS.touchTarget.minSize,
+    minWidth: 0,
+    paddingVertical: 0,
+    paddingHorizontal: TOKENS.spacing.xs,
+    borderRadius: TOKENS.radii.sm,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.borderDefault,
+    backgroundColor: TOKENS.colors.canvas,
+    color: TOKENS.colors.textPrimary,
+    fontSize: 20,
+    fontWeight: '800',
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+
+  campoNumeroGrande: {
+    alignSelf: 'auto',
+    minWidth: 96,
+    paddingHorizontal: TOKENS.spacing.sm,
+    fontSize: 28,
+    fontWeight: '900',
+    textAlign: 'right',
+  },
+
+  campoNumeroInvalido: {
+    borderColor: TOKENS.colors.danger,
+  },
+
+  campoPesoObjetivoNota: {
+    color: TOKENS.colors.textMuted,
+    fontSize: 12,
+    lineHeight: 16,
+  },
 };
