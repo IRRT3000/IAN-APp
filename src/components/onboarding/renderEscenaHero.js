@@ -37,7 +37,7 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           </Animated.View>
   
           <Animated.View style={[styles.heroTitleBlock, heroTitleAnimStyle]}>
-            <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.heroMainTitle}>Configura tu perfil</Text>
+            <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.heroMainTitle}>Configura tu perfil</Text>
             <Text style={styles.heroMainSubtitle}>
               {`${textoDuracionAlta()} Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.`}
             </Text>

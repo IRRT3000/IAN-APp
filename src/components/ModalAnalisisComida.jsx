@@ -190,7 +190,7 @@ export default function ModalAnalisisComida({
             {/* Cabecera común fija */}
             <View style={styles.cabecera}>
               <View style={styles.columnaCabecera}>
-                <Text accessibilityRole="header" style={styles.tituloCabecera}>
+                <Text accessibilityRole="header" aria-level={2} style={styles.tituloCabecera}>
                   {estadoModal === 'revision'
                     ? 'Revisa y guarda'
                     : 'Analizar comida'}

@@ -17,7 +17,7 @@ export default function ListaIngredientes({ ingredientes, onCambiar, style }) {
 
   return (
     <View style={style}>
-      <Text style={styles.titulo} accessibilityRole="header">
+      <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
         INGREDIENTES (AJUSTA LOS GRAMOS)
       </Text>
       {ingredientes.map((ing, indice) => {

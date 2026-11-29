@@ -46,6 +46,7 @@ export default function BarraNavegacionInferior({
   return (
     <View
       accessibilityRole="tablist"
+      aria-orientation="horizontal"
       style={[styles.barra, { paddingBottom: altoBarraPestanas(insets.bottom) - TOKENS.touchTarget.barHeight }]}
     >
       {PESTANAS.map((tab) => {

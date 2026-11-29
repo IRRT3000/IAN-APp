@@ -72,7 +72,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                   TU PERFIL
                 </Text>
               </View>
-              <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.celebMainTitle}>PERFIL LISTO</Text>
+              <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.celebMainTitle}>PERFIL LISTO</Text>
               <Text style={styles.celebSubtitle}>
                 Ya puedes registrar entrenos, comidas y tu peso. Tu meta de calorías está
                 calculada.

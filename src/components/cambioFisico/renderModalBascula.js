@@ -25,7 +25,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
           <View style={styles.fondoModal}>
             <View style={styles.contenedorModal}>
               <ScrollView style={{ maxHeight: '85%' }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} bounces={false}>
-              <Text accessibilityRole="header" style={styles.tituloModal}>
+              <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>
                 Contexto del Chequeo ({fotosSeleccionadas.length} foto
                 {fotosSeleccionadas.length === 1 ? '' : 's'})
               </Text>
@@ -122,7 +122,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   </View>
                 </View>
   
-                <View style={styles.filaMomentosDia}>
+                <View style={styles.filaMomentosDia} accessibilityRole="radiogroup" accessibilityLabel="Momento del día">
                   {MOMENTOS_DIA.map((m) => {
                     const activo = momentoDia === m;
                     return (

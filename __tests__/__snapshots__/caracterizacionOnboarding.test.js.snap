@@ -209,6 +209,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -1339,6 +1340,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -2128,6 +2130,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -2154,6 +2157,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   Lo necesitamos para estimar cuántas calorías gastas.
                 </Text>
                 <View
+                  accessibilityLabel="Sexo"
+                  accessibilityRole="radiogroup"
                   style={
                     {
                       "flexDirection": "row",
@@ -3208,6 +3213,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -4760,6 +4766,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -6877,6 +6884,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -8597,6 +8605,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -8641,6 +8650,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               >
                 <View
+                  accessibilityLabel="Objetivo"
+                  accessibilityRole="radiogroup"
                   style={
                     {
                       "gap": 12,
@@ -10026,6 +10037,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -10070,6 +10082,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               >
                 <View
+                  accessibilityLabel="Actividad diaria"
+                  accessibilityRole="radiogroup"
                   style={
                     {
                       "gap": 12,
@@ -11187,6 +11201,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -12588,6 +12603,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -12632,6 +12648,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               >
                 <View
+                  accessibilityLabel="Proteína"
+                  accessibilityRole="radiogroup"
                   style={
                     {
                       "gap": 12,
@@ -13782,6 +13800,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -13826,6 +13845,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               >
                 <View
+                  accessibilityLabel="Porcentaje de grasa"
+                  accessibilityRole="radiogroup"
                   style={
                     {
                       "gap": 12,
@@ -14713,6 +14734,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -15750,6 +15772,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -16734,6 +16757,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                 </Text>
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {

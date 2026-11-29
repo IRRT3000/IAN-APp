@@ -155,7 +155,7 @@ export default function GestionMateriasModal({
           </TouchableOpacity>
 
           <View style={styles.bloqueTitulo}>
-            <Text accessibilityRole="header" style={styles.titulo}>Gestión de Materias</Text>
+            <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de Materias</Text>
             <Text style={styles.subtitulo}>{materias.length} materia(s) registradas</Text>
           </View>
 
@@ -207,7 +207,7 @@ export default function GestionMateriasModal({
               />
               <ContadorCaracteres actual={nombreNueva.length} max={MATERIA_MAX} />
 
-              <View style={styles.filaSelectorCategoria}>
+              <View style={styles.filaSelectorCategoria} accessibilityRole="radiogroup" accessibilityLabel="Categoría">
                 <TouchableOpacity
                   accessibilityRole="radio" accessibilityLabel="Categoría Escuela" aria-checked={categoriaNueva === 'Escuela'}
                   style={[
@@ -298,7 +298,7 @@ export default function GestionMateriasModal({
                       />
                       <ContadorCaracteres actual={(nombreEditando || '').length} max={MATERIA_MAX} />
 
-                      <View style={styles.filaSelectorCategoria}>
+                      <View style={styles.filaSelectorCategoria} accessibilityRole="radiogroup" accessibilityLabel="Categoría">
                         <TouchableOpacity
                           accessibilityRole="radio" accessibilityLabel="Categoría Escuela" aria-checked={categoriaEditando === 'Escuela'}
                           style={[

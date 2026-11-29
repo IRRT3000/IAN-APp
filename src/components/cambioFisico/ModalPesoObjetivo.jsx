@@ -63,7 +63,7 @@ export default function ModalPesoObjetivo({ visible, metaActual, onCerrar, onGua
       <View style={[styles.fondo, { paddingTop: insets.top + TOKENS.spacing.md }]}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.teclado}>
           <View style={styles.tarjeta}>
-            <Text style={styles.titulo} accessibilityRole="header">
+            <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
               Meta de peso
             </Text>
             <Text style={styles.ayuda}>Con tu tendencia calculamos cuándo llegarías a este peso.</Text>

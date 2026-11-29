@@ -236,7 +236,7 @@ export default function ModalComidaManual({
             style={styles.tarjetaModal}
           >
             <View style={styles.cabecera}>
-              <Text style={styles.tituloCabecera} accessibilityRole="header">
+              <Text style={styles.tituloCabecera} accessibilityRole="header" aria-level={2}>
                 {titulo}
               </Text>
               <TouchableOpacity

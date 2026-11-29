@@ -62,6 +62,8 @@ function HeatmapDayCell({
       activeOpacity={isFuture ? 1 : 0.7}
       disabled={isFuture}
       onPress={handlePress}
+      // Spec 109 (RF-3): el gestor de teclado web busca los días por fecha y arranca en hoy.
+      dataSet={{ fecha: fechaStr, hoy: isToday ? '1' : undefined }}
       hitSlop={
         tamanoGrande
           ? { top: 2, bottom: 2, left: 2, right: 2 }
@@ -126,11 +128,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // Spec 109 (RF-5, B3): 40 px con margen 3 (el ancho real lo fija `tamanoCelda` de MonthBlock).
   celdaGrande: {
-    width: 34,
-    height: 34,
+    width: 40,
+    height: 40,
     borderRadius: 7,
-    margin: 3.5,
+    margin: 3,
   },
   celdaVacia: {
     width: 14,
@@ -139,9 +142,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   celdaVaciaGrande: {
-    width: 34,
-    height: 34,
-    margin: 3.5,
+    width: 40,
+    height: 40,
+    margin: 3,
     backgroundColor: 'transparent',
   },
   celdaFutura: {

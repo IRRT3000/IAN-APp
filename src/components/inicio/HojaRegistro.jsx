@@ -76,7 +76,7 @@ export default function HojaRegistro({ visible, onCerrar, onElegir, fechaHoy, ag
         <Pressable style={styles.fondo} accessibilityRole="button" accessibilityLabel="Cerrar hoja" onPress={cerrar} />
         <View style={[styles.hoja, { paddingBottom: insets.bottom + TOKENS.spacing.md, maxHeight: Math.round(height * 0.85) }]}>
           <View style={styles.cabecera}>
-            <Text style={styles.tituloHoja} accessibilityRole="header">
+            <Text style={styles.tituloHoja} accessibilityRole="header" aria-level={2}>
               Registrar
             </Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={cerrar} style={styles.botonCerrar}>

@@ -10,7 +10,7 @@ import { TOKENS } from '../../theme/tokens';
 export default function EncabezadoSeccion({ etiqueta, accion, style }) {
   return (
     <View style={[styles.fila, style]}>
-      <Text accessibilityRole="header" style={styles.etiqueta} numberOfLines={2}>
+      <Text accessibilityRole="header" aria-level={2} style={styles.etiqueta} numberOfLines={2}>
         {etiqueta}
       </Text>
       {accion ? (

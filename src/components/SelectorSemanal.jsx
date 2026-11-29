@@ -183,7 +183,7 @@ export default function SelectorSemanal({
           onSeleccionarFecha={onSeleccionarFecha}
         />
       ) : null}
-      <View style={styles.filaDias}>
+      <View style={styles.filaDias} accessibilityRole="radiogroup" accessibilityLabel="Día de la semana">
         {dias.map((item) => {
           const estaSeleccionado = item.fecha === fechaSeleccionada;
           const tieneActividad = conjuntoActividad.has(item.fecha);

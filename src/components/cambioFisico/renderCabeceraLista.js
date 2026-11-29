@@ -142,7 +142,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               <Tarjeta style={styles.bloqueV2}>
                 <View style={styles.filaTituloCaptura}>
                   <View style={styles.columnaTituloCaptura}>
-                    <Text style={styles.tituloNuevoChequeo} accessibilityRole="header">Nuevo chequeo</Text>
+                    <Text style={styles.tituloNuevoChequeo} accessibilityRole="header" aria-level={2}>Nuevo chequeo</Text>
                     <Text style={styles.subtituloNuevoChequeo}>Elige de 1 a 10 fotos</Text>
                   </View>
                   <View style={styles.insigniaContadorFotos}>

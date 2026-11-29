@@ -86,7 +86,7 @@ export default function ModalCompartirEntreno({ visible, fecha, resumen, onCerra
     <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
       <View style={[styles.backdrop, { paddingTop: insets.top + TOKENS.spacing.md, paddingBottom: insets.bottom + TOKENS.spacing.md }]}>
         <View style={styles.contenedor}>
-          <Text style={styles.titulo} accessibilityRole="header">
+          <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
             Compartir entreno
           </Text>
           <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContenido} showsVerticalScrollIndicator={false}>

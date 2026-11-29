@@ -54,7 +54,7 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>FECHA DE NACIMIENTO</Text>
-          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Cuándo naciste?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>¿Cuándo naciste?</Text>
           <Text style={styles.stepSubtitle}>
             Con tu edad se ajusta tu meta de calorías.
           </Text>

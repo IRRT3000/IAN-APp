@@ -1,7 +1,7 @@
 // @refresh reset
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -49,6 +49,7 @@ import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/util
 import { TOKENS } from './src/theme/tokens';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
+import { instalarTecladoGrupos } from './src/utils/tecladoGrupos';
 
 function AppPrincipal() {
   const insets = useSafeInsets();
@@ -611,7 +612,10 @@ function AppPrincipal() {
             entering={FadeIn.duration(180)}
             style={styles.areaTransicion}
           >
-            {renderizarVistaActiva()}
+            {/* Spec 109 (RF-4): una sola zona principal con el contenido de la pestaña activa. */}
+            <View role="main" style={styles.areaTransicion}>
+              {renderizarVistaActiva()}
+            </View>
           </Animated.View>
         </View>
 
@@ -675,6 +679,12 @@ export default function App() {
     cargarHapticos();
     // Spec 103: tamaño de texto y «Quitar animaciones».
     cargarPreferenciasPantalla();
+  }, []);
+
+  // Spec 109 (RF-1, RF-3): flechas en grupos de radios, pestañas y mapa de calor. Solo web, una vez.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return undefined;
+    return instalarTecladoGrupos(document);
   }, []);
 
   return (

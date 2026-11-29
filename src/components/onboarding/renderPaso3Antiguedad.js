@@ -31,7 +31,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
         {/* Bloque 1: Encabezado + Botón Rápido "Empecé hoy (Usar fecha actual)" */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>EXPERIENCIA</Text>
-          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Desde cuándo entrenas?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>¿Desde cuándo entrenas?</Text>
           <Text style={styles.stepSubtitle}>
             Selecciona el día, mes y año en que comenzaste a entrenar para que tu
             antigüedad avance día a día con exactitud.

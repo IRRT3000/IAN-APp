@@ -183,7 +183,7 @@ export default function GraficaPeso({ registros, hoy }) {
 
   return (
     <View style={styles.tarjeta}>
-      <Text style={styles.etiqueta} accessibilityRole="header">
+      <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
         EVOLUCIÓN DEL PESO
       </Text>
 

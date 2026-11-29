@@ -15,7 +15,7 @@ export default function TarjetaDescubrimientos({ descubrimientos }) {
   if (lista.length === 0) return null;
   return (
     <Tarjeta>
-      <Text style={styles.titulo} accessibilityRole="header">
+      <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
         Descubrimientos
       </Text>
       {lista.map((d) => (

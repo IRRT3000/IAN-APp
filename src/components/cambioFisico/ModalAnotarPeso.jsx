@@ -75,7 +75,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
       <View style={[styles.fondo, { paddingTop: insets.top + TOKENS.spacing.md }]}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.teclado}>
           <View style={styles.tarjeta}>
-            <Text style={styles.titulo} accessibilityRole="header">
+            <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
               Anotar peso
             </Text>
             <Text style={styles.ayuda}>Sin fotos ni IA. Se suma a tu gráfica de peso.</Text>

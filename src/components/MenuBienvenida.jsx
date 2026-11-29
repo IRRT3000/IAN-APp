@@ -360,8 +360,8 @@ export default function MenuBienvenida({
         accion={typeof onIrAHeatmap === 'function' ? { texto: 'Ver año', etiqueta: 'Ver año completo', onPress: irAlAnio } : undefined}
         style={styles.encabezadoMes}
       />
-      {/* MonthBlock ya dibuja su propia caja: no va dentro de otra tarjeta. */}
-      <View>
+      {/* MonthBlock ya dibuja su propia caja: no va dentro de otra tarjeta. Spec 109: raíz del mapa para el teclado. */}
+      <View dataSet={{ mapaCalor: '1' }}>
         <MonthBlock
           year={anioActual}
           monthIndex={mesActualIndex}

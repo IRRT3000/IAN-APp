@@ -75,7 +75,7 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
 
   return (
     <Tarjeta>
-      <Text style={styles.titulo} accessibilityRole="header">
+      <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
         ¿Cómo estás hoy?
       </Text>
       <View

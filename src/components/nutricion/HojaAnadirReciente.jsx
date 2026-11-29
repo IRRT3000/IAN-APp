@@ -21,7 +21,7 @@ export default function HojaAnadirReciente({ visible, plato, momentoSugerido, te
       <View style={[styles.backdrop, { paddingTop: insets.top + TOKENS.spacing.md }]}>
         <View style={styles.tarjetaModal}>
           <View style={styles.cabecera}>
-            <Text style={styles.tituloCabecera} accessibilityRole="header">
+            <Text style={styles.tituloCabecera} accessibilityRole="header" aria-level={2}>
               Añadir comida
             </Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cerrar sin añadir" style={styles.botonCerrar} onPress={onCancelar}>

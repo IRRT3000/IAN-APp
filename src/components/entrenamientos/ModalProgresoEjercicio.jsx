@@ -110,7 +110,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
           <View style={styles.cabecera}>
             <View style={styles.cabeceraTextos}>
               <Text style={styles.etiquetaCabecera}>PROGRESO</Text>
-              <Text style={styles.titulo} accessibilityRole="header" numberOfLines={2}>
+              <Text style={styles.titulo} accessibilityRole="header" aria-level={2} numberOfLines={2}>
                 {nombreEjercicio || 'Ejercicio'}
               </Text>
               {nota ? (

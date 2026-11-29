@@ -33,6 +33,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
     >
       <Text
         accessibilityRole="header"
+        aria-level={1}
         maxFontSizeMultiplier={1.4}
         numberOfLines={2}
         style={
@@ -347,6 +348,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             >
               <Text
                 accessibilityRole="header"
+                aria-level={2}
                 style={
                   {
                     "color": "#EDEBE6",
@@ -735,6 +737,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               </View>
             </View>
             <View
+              accessibilityLabel="Día de la semana"
+              accessibilityRole="radiogroup"
               style={
                 {
                   "flexDirection": "row",
@@ -1587,6 +1591,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               >
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   numberOfLines={2}
                   style={
@@ -2456,6 +2461,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -2924,6 +2930,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               >
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -3379,6 +3386,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               numberOfLines={2}
               style={
@@ -4480,6 +4488,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
     >
       <Text
         accessibilityRole="header"
+        aria-level={1}
         maxFontSizeMultiplier={1.4}
         numberOfLines={2}
         style={
@@ -5026,6 +5035,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               </View>
             </View>
             <View
+              accessibilityLabel="Día de la semana"
+              accessibilityRole="radiogroup"
               style={
                 {
                   "flexDirection": "row",
@@ -6189,6 +6200,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               >
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   numberOfLines={2}
                   style={
@@ -7058,6 +7070,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -7504,6 +7517,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               numberOfLines={2}
               style={
@@ -7627,6 +7641,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     >
       <Text
         accessibilityRole="header"
+        aria-level={1}
         maxFontSizeMultiplier={1.4}
         numberOfLines={2}
         style={
@@ -7896,6 +7911,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             >
               <Text
                 accessibilityRole="header"
+                aria-level={2}
                 style={
                   {
                     "color": "#EDEBE6",
@@ -8430,6 +8446,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               </View>
             </View>
             <View
+              accessibilityLabel="Día de la semana"
+              accessibilityRole="radiogroup"
               style={
                 {
                   "flexDirection": "row",
@@ -9280,6 +9298,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               >
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   numberOfLines={2}
                   style={
@@ -10149,6 +10168,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -10617,6 +10637,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               >
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -11368,6 +11389,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               numberOfLines={2}
               style={
@@ -11625,6 +11647,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           <View>
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -12520,6 +12543,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 </View>
               </View>
               <View
+                accessibilityLabel="Momento del día"
+                accessibilityRole="radiogroup"
                 style={
                   {
                     "flexDirection": "row",
@@ -12936,6 +12961,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     >
       <Text
         accessibilityRole="header"
+        aria-level={1}
         maxFontSizeMultiplier={1.4}
         numberOfLines={2}
         style={
@@ -13205,6 +13231,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             >
               <Text
                 accessibilityRole="header"
+                aria-level={2}
                 style={
                   {
                     "color": "#EDEBE6",
@@ -13552,6 +13579,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               </View>
             </View>
             <View
+              accessibilityLabel="Día de la semana"
+              accessibilityRole="radiogroup"
               style={
                 {
                   "flexDirection": "row",
@@ -14402,6 +14431,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               >
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   numberOfLines={2}
                   style={
@@ -15271,6 +15301,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -15739,6 +15770,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               >
                 <Text
                   accessibilityRole="header"
+                  aria-level={2}
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -16194,6 +16226,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           >
             <Text
               accessibilityRole="header"
+              aria-level={2}
               maxFontSizeMultiplier={1.4}
               numberOfLines={2}
               style={

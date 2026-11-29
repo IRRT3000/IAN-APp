@@ -17,7 +17,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
         {/* Bloque 1: Encabezado */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>OBJETIVO</Text>
-          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Cuál es tu objetivo?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>¿Cuál es tu objetivo?</Text>
           <Text style={styles.stepSubtitle}>
             Elige tu meta actual. Puedes cambiarla cuando quieras desde Físico o desde
             Configuración.
@@ -26,7 +26,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
   
         {/* Bloque 2: 4 Tarjetas Editoriales Interactivas */}
         <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
-          <View style={styles.objectivesStack}>
+          <View style={styles.objectivesStack} accessibilityRole="radiogroup" accessibilityLabel="Objetivo">
             {CATALOGO_OBJETIVOS.map((item) => {
               const activo = objetivo === item.id;
               return (

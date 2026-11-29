@@ -28,7 +28,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
         {/* Bloque 1: Estatura */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>ESTATURA Y PESO</Text>
-          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>Tu estatura y peso</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>Tu estatura y peso</Text>
           <Text style={styles.stepSubtitle}>
             Establece el punto cero de tu historial corporal para medir tu progreso real.
           </Text>

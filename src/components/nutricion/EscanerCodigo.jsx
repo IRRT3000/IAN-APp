@@ -192,7 +192,7 @@ export default function EscanerCodigo({ onUsar, onVolver }) {
 
       {estado === 'producto' && producto ? (
         <>
-          <Text style={styles.nombre} accessibilityRole="header">
+          <Text style={styles.nombre} accessibilityRole="header" aria-level={2}>
             {producto.nombre}
           </Text>
           {producto.marca ? <Text style={styles.detalle}>{producto.marca}</Text> : null}

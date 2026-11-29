@@ -814,7 +814,7 @@ export default function LiveModeModal({
                 </Text>
               </View>
             </View>
-            <Text style={styles.nombreEjercicio} accessibilityRole="header">
+            <Text style={styles.nombreEjercicio} accessibilityRole="header" aria-level={2}>
               {ejercicioActivo.nombre}
             </Text>
             {itemRutina ? (

@@ -65,7 +65,7 @@ export default function MapaCalorAnual({
             <Feather name="chevron-left" size={16} color={TOKENS.colors.textPrimary} />
           </TouchableOpacity>
 
-          <Text style={styles.textoAnioActual} accessibilityRole="img" accessibilityLabel={`Año ${year}`}>
+          <Text style={styles.textoAnioActual} role="img" accessibilityLabel={`Año ${year}`}>
             {year}
           </Text>
 
@@ -86,7 +86,8 @@ export default function MapaCalorAnual({
         </View>
       </View>
 
-      <View style={styles.cuadriculaMeses}>
+      {/* Spec 109 (RF-3): una sola parada de Tab para todo el año; las flechas cruzan de mes. */}
+      <View style={styles.cuadriculaMeses} dataSet={{ mapaCalor: '1' }}>
         {mesesIndices.map((monthIndex) => (
           <MonthBlock
             key={`mes-${year}-${monthIndex}`}

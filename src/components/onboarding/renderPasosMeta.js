@@ -49,7 +49,7 @@ function EnlaceSaltar({ visible, onPress }) {
 const Encabezado = ({ estilo, kicker, titulo, subtitulo, refTitulo }) => (
   <Animated.View style={[styles.stepBlock, estilo]}>
     <Text style={styles.stepKicker}>{kicker}</Text>
-    <Text ref={refTitulo} accessibilityRole="header" style={styles.stepTitle}>{titulo}</Text>
+    <Text ref={refTitulo} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>{titulo}</Text>
     {subtitulo ? <Text style={styles.stepSubtitle}>{subtitulo}</Text> : null}
   </Animated.View>
 );
@@ -67,7 +67,7 @@ export const crearRenderPasoActividad = (ctx) =>
         subtitulo="Piensa en un día normal, sin contar tus entrenos."
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
-        <View style={styles.objectivesStack}>
+        <View style={styles.objectivesStack} accessibilityRole="radiogroup" accessibilityLabel="Actividad diaria">
           {CATALOGO_ACTIVIDAD.map((op) => (
             <TarjetaOpcion
               key={op.id}
@@ -137,7 +137,7 @@ export const crearRenderPasoRitmo = (ctx) =>
         subtitulo="Un ritmo suave es más fácil de mantener y protege tu músculo."
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
-        <View style={styles.objectivesStack}>
+        <View style={styles.objectivesStack} accessibilityRole="radiogroup" accessibilityLabel="Ritmo">
           {ritmosOfrecidos.map((ritmo) => (
             <TarjetaOpcion
               key={ritmo}
@@ -170,7 +170,7 @@ export const crearRenderPasoProteina = (ctx) =>
         subtitulo="Todas las opciones están dentro de lo recomendado para quien entrena fuerza."
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
-        <View style={styles.objectivesStack}>
+        <View style={styles.objectivesStack} accessibilityRole="radiogroup" accessibilityLabel="Proteína">
           {CATALOGO_PROTEINA.map((op) => (
             <TarjetaOpcion
               key={op.id}
@@ -202,7 +202,7 @@ export const crearRenderPasoGrasa = (ctx) =>
         subtitulo="Si lo mediste hace poco (báscula de bioimpedancia, plicómetro), afina el cálculo. Si no, no pasa nada."
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
-        <View style={styles.objectivesStack}>
+        <View style={styles.objectivesStack} accessibilityRole="radiogroup" accessibilityLabel="Porcentaje de grasa">
           <TarjetaOpcion
             activo={!conocida}
             titulo="No lo sé"

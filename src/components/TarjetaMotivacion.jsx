@@ -53,7 +53,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta }
   return (
     <View style={styles.tarjeta}>
       <View style={styles.cabecera}>
-        <Text style={styles.etiqueta} accessibilityRole="header">
+        <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
           ESTA SEMANA
         </Text>
         <TouchableOpacity

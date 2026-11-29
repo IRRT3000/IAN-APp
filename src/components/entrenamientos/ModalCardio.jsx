@@ -146,7 +146,7 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
         style={[styles.contenedor, { paddingTop: insets.top, paddingBottom: alturaTecladoAndroid }]}
       >
         <View style={styles.cabecera}>
-          <Text style={styles.titulo} accessibilityRole="header">
+          <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
             {titulo}
           </Text>
           <TouchableOpacity

@@ -299,7 +299,7 @@ export default function SesionEstudioModal({
           </TouchableOpacity>
 
           <View style={styles.bloqueTituloModal}>
-            <Text style={styles.tituloModal} accessibilityRole="header">
+            <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
               {esEdicion ? 'Editar Sesión' : 'Nueva Sesión de Estudio'}
             </Text>
             {/* Spec 098: fecha legible («Hoy» o el día elegido, también de semanas anteriores). */}
@@ -335,6 +335,8 @@ export default function SesionEstudioModal({
               showsHorizontalScrollIndicator={false}
               style={styles.scrollMaterias}
             >
+              {/* Spec 109 (RF-2): los radios de materia van en su propio grupo («Nueva materia» queda fuera). */}
+              <View accessibilityRole="radiogroup" accessibilityLabel="Materia" style={styles.filaRadiosMateria}>
               {materias.map((mat) => {
                 const seleccionada = materiaId === mat.id;
                 return (
@@ -359,6 +361,7 @@ export default function SesionEstudioModal({
                   </TouchableOpacity>
                 );
               })}
+              </View>
 
               <TouchableOpacity
                 accessibilityRole="button" accessibilityLabel="Nueva materia"
@@ -397,6 +400,7 @@ export default function SesionEstudioModal({
                 <ContadorCaracteres actual={nombreNuevaMateria.length} max={MATERIA_MAX} />
 
                 <View style={styles.filaCategoriaNuevaMateria}>
+                  <View accessibilityRole="radiogroup" accessibilityLabel="Categoría" style={styles.grupoCategoriaNuevaMateria}>
                   <TouchableOpacity
                     accessibilityRole="radio" accessibilityLabel="Categoría Escuela" aria-checked={categoriaNuevaMateria === 'Escuela'}
                     style={[
@@ -442,6 +446,7 @@ export default function SesionEstudioModal({
                       Personal
                     </Text>
                   </TouchableOpacity>
+                  </View>
 
                   <TouchableOpacity
                     accessibilityRole="button" accessibilityLabel="Guardar nueva materia"
@@ -539,6 +544,8 @@ export default function SesionEstudioModal({
             </View>
 
             <View style={styles.filaChipsMinutos}>
+              {/* Spec 109 (RF-2): los minutos rápidos forman un grupo; «Otro» es un campo aparte. */}
+              <View accessibilityRole="radiogroup" accessibilityLabel="Tiempo dedicado" style={styles.grupoChipsMinutos}>
               {MINUTOS_RAPIDOS.map((val) => {
                 const activo = Number(minutos) === val && !minutosManual;
                 return (
@@ -562,6 +569,7 @@ export default function SesionEstudioModal({
                   </TouchableOpacity>
                 );
               })}
+              </View>
 
               <View style={[styles.contenedorInputMinutosManual, errores.minutos && styles.inputConError]}>
                 <Feather
@@ -758,6 +766,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginBottom: 8,
   },
+  filaRadiosMateria: {
+    flexDirection: 'row',
+  },
   chipMateria: {
     height: 44,
     paddingHorizontal: 16,
@@ -825,6 +836,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   filaCategoriaNuevaMateria: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  grupoCategoriaNuevaMateria: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -907,6 +924,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  // Spec 109: 4 chips de flex 1 (y sus 3 huecos) frente al flex 1,2 de «Otro», como antes de agruparlos.
+  grupoChipsMinutos: {
+    flex: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   chipMinutos: {
     flex: 1,
     height: 44,
@@ -932,7 +956,8 @@ const styles = StyleSheet.create({
   },
   contenedorInputMinutosManual: {
     flex: 1.2,
-    height: 44,
+    // Spec 109 (RF-5): toda la caja de «Otro» es zona táctil de 44 (el campo la llena con `stretch`).
+    minHeight: TOKENS.touchTarget.minSize,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: TOKENS.colors.surface,
@@ -943,11 +968,14 @@ const styles = StyleSheet.create({
   },
   inputMinutosManual: {
     flex: 1,
+    // Spec 109 (RF-5): llena el alto de la caja, también el píxel de borde de arriba y de abajo (44).
+    alignSelf: 'stretch',
+    marginVertical: -TOKENS.borders.width,
     color: TOKENS.colors.textPrimary,
     fontSize: 13,
     fontWeight: '700',
     padding: 0,
-    margin: 0,
+    marginHorizontal: 0,
   },
   inputTextArea: {
     minHeight: 140,

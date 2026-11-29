@@ -17,12 +17,12 @@ export const crearRenderPasoSexo = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>SEXO</Text>
-          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Cuál es tu sexo?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>¿Cuál es tu sexo?</Text>
           <Text style={styles.stepSubtitle}>
             Lo necesitamos para estimar cuántas calorías gastas.
           </Text>
   
-          <View style={styles.sexCardsRow}>
+          <View style={styles.sexCardsRow} accessibilityRole="radiogroup" accessibilityLabel="Sexo">
             {SEXOS_PERFIL_VALIDOS.map((opcionSexo) => {
               const activo = sexo === opcionSexo;
               return (

@@ -150,7 +150,7 @@ export default function DaySummaryModal({
               {/* Encabezado con fecha y botón cerrar */}
               <View style={styles.encabezado}>
                 <View style={{ flex: 1 }}>
-                  <Text accessibilityRole="header" style={styles.fechaTexto}>
+                  <Text accessibilityRole="header" aria-level={2} style={styles.fechaTexto}>
                     {formatearFechaLegible(fechaStr)}
                   </Text>
                   <Text style={styles.subtituloModal}>

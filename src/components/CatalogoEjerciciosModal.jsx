@@ -296,7 +296,7 @@ export default function CatalogoEjerciciosModal({
             <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
           </TouchableOpacity>
 
-          <Text style={styles.tituloModal} accessibilityRole="header">
+          <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
             Catálogo de Ejercicios
           </Text>
 
@@ -340,7 +340,7 @@ export default function CatalogoEjerciciosModal({
           ) : null}
         </View>
 
-        <View style={styles.contenedorFiltros}>
+        <View style={styles.contenedorFiltros} accessibilityRole="radiogroup" accessibilityLabel="Filtrar por grupo muscular">
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -492,7 +492,7 @@ export default function CatalogoEjerciciosModal({
                 bounces={false}
               >
                 <View style={styles.cabeceraSubModal}>
-                  <Text style={styles.tituloSubModal} accessibilityRole="header">
+                  <Text style={styles.tituloSubModal} accessibilityRole="header" aria-level={2}>
                     Nuevo Ejercicio
                   </Text>
                   <TouchableOpacity
@@ -520,7 +520,7 @@ export default function CatalogoEjerciciosModal({
                 />
 
                 <Text style={styles.etiquetaCampo}>GRUPO MUSCULAR</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }} accessibilityRole="radiogroup" accessibilityLabel="Grupo muscular">
                   {GRUPOS_MUSCULARES_REGISTRO.map((g) => (
                     <TouchableOpacity
                       accessibilityRole="radio" accessibilityLabel={`Grupo muscular ${g}`} aria-checked={nuevoGrupo === g}
@@ -536,7 +536,7 @@ export default function CatalogoEjerciciosModal({
                 </ScrollView>
 
                 <Text style={styles.etiquetaCampo}>IMPLEMENTO</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }} accessibilityRole="radiogroup" accessibilityLabel="Implemento">
                   {IMPLEMENTOS.map((imp) => (
                     <TouchableOpacity
                       accessibilityRole="radio" accessibilityLabel={`Implemento ${imp}`} aria-checked={nuevoImplemento === imp}

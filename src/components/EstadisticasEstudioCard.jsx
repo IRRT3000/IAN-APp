@@ -85,7 +85,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
 
   return (
     <View style={styles.tarjeta}>
-      <Text style={styles.etiqueta} accessibilityRole="header">
+      <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
         ESTADÍSTICAS
       </Text>
 

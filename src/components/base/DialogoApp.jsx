@@ -140,7 +140,7 @@ function DialogoAppWeb() {
           aria-labelledby={idTitulo}
           aria-describedby={actual.mensaje ? idMensaje : undefined}
         >
-          <Text nativeID={idTitulo} accessibilityRole="header" style={styles.titulo}>
+          <Text nativeID={idTitulo} accessibilityRole="header" aria-level={2} style={styles.titulo}>
             {actual.titulo}
           </Text>
           {actual.mensaje ? (

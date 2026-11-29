@@ -204,7 +204,7 @@ export default function ModalRutinas({
     >
       <View style={[styles.contenedor, { paddingTop: insets.top }]}>
         <View style={styles.cabecera}>
-          <Text style={styles.titulo} accessibilityRole="header">
+          <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
             {titulo}
           </Text>
           <TouchableOpacity
@@ -249,7 +249,7 @@ export default function ModalRutinas({
               </View>
 
               <View style={styles.encabezado}>
-                <Text style={styles.encabezadoTexto} accessibilityRole="header">
+                <Text style={styles.encabezadoTexto} accessibilityRole="header" aria-level={3}>
                   Mis rutinas
                 </Text>
                 <Text style={styles.conteo}>{`${rutinas.length} de ${MAX_RUTINAS}`}</Text>
@@ -269,13 +269,13 @@ export default function ModalRutinas({
               )}
 
               <View style={[styles.encabezado, styles.encabezadoPlantillas]}>
-                <Text style={styles.encabezadoTexto} accessibilityRole="header">
+                <Text style={styles.encabezadoTexto} accessibilityRole="header" aria-level={3}>
                   Plantillas
                 </Text>
               </View>
               {PROGRAMAS_PLANTILLA.map((programa) => (
                 <View key={programa.id} style={styles.programa}>
-                  <Text style={styles.tituloPrograma} accessibilityRole="header">
+                  <Text style={styles.tituloPrograma} accessibilityRole="header" aria-level={3}>
                     {programa.titulo}
                   </Text>
                   <Text style={styles.ayudaPrograma}>{programa.ayuda}</Text>

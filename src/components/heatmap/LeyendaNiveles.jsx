@@ -19,7 +19,7 @@ export default function LeyendaNiveles({ style }) {
     <View
       style={[styles.contenedor, style]}
       accessible
-      accessibilityRole="img"
+      role="img"
       accessibilityLabel={nombreLeyendaNiveles()}
       testID="leyenda-niveles"
     >

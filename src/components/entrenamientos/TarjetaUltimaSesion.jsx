@@ -48,7 +48,7 @@ export default function TarjetaUltimaSesion({ ultimaSesion, onRepetir, objetivo 
       <View style={styles.bloqueTexto}>
         <View style={styles.filaTitulo}>
           <Feather name="clock" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
-          <Text style={styles.titulo} accessibilityRole="header">
+          <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
             {`La última vez · ${fecha}`}
           </Text>
         </View>

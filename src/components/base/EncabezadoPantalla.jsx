@@ -32,7 +32,7 @@ export default function EncabezadoPantalla({ titulo, subtitulo, accion, volver, 
       ) : null}
       <View style={styles.columna}>
         <Text
-          accessibilityRole="header"
+          accessibilityRole="header" aria-level={1}
           numberOfLines={2}
           style={[grande ? TOKENS.typography.display : TOKENS.typography.title1, styles.titulo]}
         >

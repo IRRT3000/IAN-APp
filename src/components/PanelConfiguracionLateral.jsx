@@ -519,7 +519,7 @@ export default function PanelConfiguracionLateral({
                 >
                   <Feather name="arrow-left" size={20} color={TOKENS.colors.textPrimary} />
                 </TouchableOpacity>
-                <Text style={styles.tituloDrawer} accessibilityRole="header">Configuración</Text>
+                <Text style={styles.tituloDrawer} accessibilityRole="header" aria-level={2}>Configuración</Text>
               </View>
 
               <KeyboardAvoidingView

@@ -325,8 +325,13 @@ export default function EstudioView({
         />
       ) : null}
 
-      {/* 3. Filtros Horizontales por Materia */}
-      <View style={styles.contenedorFiltros}>
+      {/* 3. Filtros Horizontales por Materia. Spec 109: sus pestañas van en un tablist (flechas). */}
+      <View
+        style={styles.contenedorFiltros}
+        accessibilityRole="tablist"
+        aria-orientation="horizontal"
+        accessibilityLabel="Filtrar por materia"
+      >
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
