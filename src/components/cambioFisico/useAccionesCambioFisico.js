@@ -4,7 +4,7 @@
  */
 import * as ImagePicker from 'expo-image-picker';
 import { MAX_FOTOS_POR_ANALISIS, formatearHora12h, obtenerEstadoHoraInicial } from './base';
-import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
+import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarMetaNutricion, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
 import { ofrecerDeshacer } from '../../utils/deshacer';
 import { Platform } from 'react-native';
 import { analizarCambioFisicoConGemini, compararCambioFisicoConGemini } from '../../services/gemini';
@@ -45,12 +45,50 @@ const datosPerfilParaRegistro = (perfilReal, perfilActivo) => {
 export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
+    // Spec 105 (RF-d3): tocar el objetivo que ya está elegido no hace nada. Sin perfil real ningún chip
+    // está elegido (RF-d4), así que cualquiera cambia.
+    const anterior = perfilReal ? perfilActivo?.objetivo ?? null : null;
+    if (anterior && nuevoObjetivo === anterior) return;
     vibrarSeleccionBascula();
     const actualizado = await actualizarObjetivoPerfil(nuevoObjetivo);
+    // Ante un fallo, `actualizarObjetivoPerfil` devuelve el perfil por defecto (sin `actualizadoEn`): ni se
+    // pone en pantalla ni se ofrece deshacer.
+    if (actualizado?.objetivo !== nuevoObjetivo || !actualizado?.actualizadoEn) {
+      vibrarError();
+      mostrarAlerta('No se pudo cambiar el objetivo', 'Tu objetivo sigue como estaba. Inténtalo de nuevo.');
+      return;
+    }
     setPerfilInterno(actualizado);
     if (typeof onPerfilActualizado === 'function') {
       onPerfilActualizado(actualizado);
     }
+    // Sin perfil real el chip no se marca (RF-d4): se anuncia para que el toque tenga respuesta.
+    if (!anterior) {
+      anunciar(`Objetivo ${nuevoObjetivo} guardado`);
+      return;
+    }
+    // Un toque cambia las metas automáticas: se ofrece «Deshacer» con el mecanismo único de la Spec 094.
+    // Con una meta propia las calorías no cambian, así que el aviso no dice que se recalculan.
+    let metaPropia = false;
+    try {
+      metaPropia = (await cargarMetaNutricion())?.modo === 'manual';
+    } catch {
+      metaPropia = true;
+    }
+    ofrecerDeshacer({
+      texto: metaPropia ? `Objetivo: ${nuevoObjetivo}` : `Objetivo: ${nuevoObjetivo}. Tus metas se recalculan`,
+      textoDeshecho: `Objetivo: ${anterior}`,
+      onDeshacer: async () => {
+        const restaurado = await actualizarObjetivoPerfil(anterior);
+        if (restaurado?.objetivo !== anterior || !restaurado?.actualizadoEn) {
+          throw new Error('No se pudo volver al objetivo anterior.');
+        }
+        setPerfilInterno(restaurado);
+        if (typeof onPerfilActualizado === 'function') {
+          onPerfilActualizado(restaurado);
+        }
+      },
+    });
   };
 
   const agregarActivosSeleccionados = (assets = []) => {

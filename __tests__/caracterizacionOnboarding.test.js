@@ -98,7 +98,13 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     expect(toJSON()).toMatchSnapshot('escena 7 - actividad');
     sinJerga(toJSON());
 
+    // Spec 105 (RF-e2): actividad y días ya no vienen elegidos en el primer alta; se eligen los de antes.
+    const eleccion = { 'escena 8 - dias': 'Actividad Ligera', 'escena 10 - proteina': '3 días' };
     for (const nombre of ['escena 8 - dias', 'escena 10 - proteina', 'escena 11 - grasa', 'escena 12 - resumen']) {
+      if (eleccion[nombre]) {
+        await fireEvent.press(screen.getByLabelText(eleccion[nombre]));
+        await avanzarTiempo();
+      }
       await presionarTexto('Continuar');
       expect(toJSON()).toMatchSnapshot(nombre);
       sinJerga(toJSON());

@@ -5,6 +5,8 @@
 import { useMemo } from 'react';
 import { guardarMetaNutricion, guardarPerfilCompletoUsuario, LIMITES_META_NUTRICION } from '../../services/storage';
 import { guardarMetaAgua } from '../../services/preferenciaMetaAgua';
+import { guardarMetaSemanal } from '../../services/preferenciaMetaSemanal';
+import { anunciarError } from '../../utils/accesibilidad';
 import { METAS_AGUA_ML } from '../../utils/metaAgua';
 import {
   calcularMetaAgua,
@@ -23,6 +25,7 @@ const PASO_AGUA = 500;
 export function useAccionesMetas({
   ajusteKcal,
   aguaElegidaMl,
+  diasElegidos,
   diasEntrenoSemana,
   diasPorDefecto,
   estaturaCm,
@@ -37,6 +40,7 @@ export function useAccionesMetas({
   ritmoKgSemana,
   setAguaElegidaMl,
   setAjusteKcal,
+  setDiasElegidos,
   setDiasEntrenoSemana,
   setNivelActividad,
   setPorcentajeGrasa,
@@ -104,6 +108,7 @@ export function useAccionesMetas({
   const seleccionarDias = (dias) => {
     vibrarSeleccionBascula();
     setDiasEntrenoSemana(dias);
+    setDiasElegidos?.(true);
   };
   const seleccionarRitmo = (ritmo) => {
     vibrarToqueComparacion();
@@ -141,7 +146,10 @@ export function useAccionesMetas({
   /** «Saltar»: la pregunta vuelve a su valor por defecto. */
   const restablecerPregunta = (escena) => {
     if (escena === PASO_ACTIVIDAD) setNivelActividad(NIVEL_ACTIVIDAD_POR_DEFECTO);
-    if (escena === PASO_DIAS) setDiasEntrenoSemana(diasPorDefecto);
+    if (escena === PASO_DIAS) {
+      setDiasEntrenoSemana(diasPorDefecto);
+      setDiasElegidos?.(false);
+    }
     if (escena === PASO_RITMO) setRitmoKgSemana(ritmoPorDefecto(objetivo, menor));
     if (escena === PASO_PROTEINA) setPreferenciaProteina('auto');
     if (escena === PASO_GRASA) setPorcentajeGrasa(null);
@@ -180,6 +188,16 @@ export function useAccionesMetas({
           }
         : { modo: 'auto' }
     );
+    // Spec 105 (RF-e1, D2): los días elegidos pasan a ser la meta semanal de Inicio y Entrenos; con 0 días,
+    // la meta es 1. Si saltó la pregunta, no se toca. Un fallo aquí no deshace lo anterior: la meta queda
+    // en esta sesión (lo hace guardarMetaSemanal) y se avisa.
+    if (diasElegidos && Number.isInteger(diasEntrenoSemana)) {
+      try {
+        await guardarMetaSemanal(Math.max(1, diasEntrenoSemana));
+      } catch {
+        anunciarError('No se pudo guardar la meta semanal.');
+      }
+    }
     return perfil;
   };
 

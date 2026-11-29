@@ -24,6 +24,12 @@ export const describirResumen = (resumen = {}) =>
     plural(resumen.fotos || 0, 'foto', 'fotos'),
   ].join(', ');
 
+/** Spec 105 (RF-d1): frase de los registros fuera de rango que no se restaurarán; '' si no hay. */
+export const describirOmitidos = (omitidos = 0) =>
+  omitidos > 0
+    ? ` ${plural(omitidos, 'registro fuera de rango no se restaurará', 'registros fuera de rango no se restaurarán')}.`
+    : '';
+
 const avisarError = (titulo, mensaje) => {
   vibrarError();
   reproducirSonido('error');
@@ -119,7 +125,7 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
     const fecha = validado.creado ? `Respaldo del ${validado.creado}` : 'Respaldo';
     mostrarAlerta(
       'Restaurar respaldo',
-      `${fecha}: ${describirResumen(validado.resumen)}.\n\nReemplazará los datos actuales de este dispositivo. Tu clave de Gemini no cambia.`,
+      `${fecha}: ${describirResumen(validado.resumen)}.${describirOmitidos(validado.resumen?.omitidos)}\n\nReemplazará los datos actuales de este dispositivo. Tu clave de Gemini no cambia.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Restaurar', style: 'destructive', onPress: () => aplicar(validado) },

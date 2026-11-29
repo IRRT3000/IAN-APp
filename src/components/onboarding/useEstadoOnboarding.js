@@ -100,6 +100,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
 
   // Días por defecto cuando el perfil no los tiene: la meta semanal de entrenos (Spec 034).
   const [diasPorDefecto, setDiasPorDefecto] = useState(DIAS_ENTRENO_POR_DEFECTO);
+  // Spec 105 (RF-e1): ¿eligió un número de días en esta apertura? Solo entonces pasa a ser la meta semanal.
+  const [diasElegidos, setDiasElegidos] = useState(false);
 
   const [errorValidacion, setErrorValidacion] = useState('');
 
@@ -202,6 +204,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
 
     setErroresCampos({});
     setPesoObjetivoKg(null);
+    setDiasElegidos(false);
 
     const base = perfilInicial || PERFIL_USUARIO_BASE;
     // Spec 095 (RF-5): sin un perfil completo (alta nueva o «Completar perfil» tras saltar) no se
@@ -282,8 +285,15 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       setObjetivo(OBJETIVOS_PERFIL_VALIDOS.includes(base.objetivo) ? base.objetivo : null);
     }
 
-    setNivelActividad(base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO);
-    setDiasEntrenoSemana(Number.isInteger(base.diasEntrenoSemana) ? base.diasEntrenoSemana : DIAS_ENTRENO_POR_DEFECTO);
+    // Spec 105 (RF-e2): en el primer alta (sin perfil completo) actividad y días empiezan sin elegir, como
+    // los pasos 2–6; en edición y «Recalcular» muestran lo guardado (o el valor por defecto, como antes).
+    if (perfilCompleto) {
+      setNivelActividad(base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO);
+      setDiasEntrenoSemana(Number.isInteger(base.diasEntrenoSemana) ? base.diasEntrenoSemana : DIAS_ENTRENO_POR_DEFECTO);
+    } else {
+      setNivelActividad(null);
+      setDiasEntrenoSemana(null);
+    }
     setRitmoKgSemana(Number(base.ritmoKgSemana) > 0 ? Number(base.ritmoKgSemana) : null);
     setPreferenciaProteina(base.preferenciaProteina || 'auto');
     setPorcentajeGrasa(Number(base.porcentajeGrasa) > 0 ? Number(base.porcentajeGrasa) : null);
@@ -311,7 +321,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
         .then((dias) => {
           if (cancelado || !Number.isInteger(dias)) return;
           setDiasPorDefecto(dias);
-          setDiasEntrenoSemana(dias);
+          // En el primer alta la meta semanal no se preselecciona (RF-e2): solo es el valor de «Saltar».
+          if (perfilCompleto) setDiasEntrenoSemana(dias);
         })
         .catch(() => {});
     }
@@ -470,5 +481,5 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     [sceneTranslateX, sceneScale, sceneOpacity]
   );
 
-  return { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
+  return { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
 }

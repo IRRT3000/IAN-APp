@@ -78,6 +78,27 @@ describe('GraficaPeso con tendencia y meta', () => {
     expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
   });
 
+  it('Spec 105 (CA-d2): con 7 días de pesos no hay frase de meta; con 14, sí', async () => {
+    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
+    const corto = BAJANDO.slice(-8); // del 21 al 28: 7 días entre el primero y el último
+    await render(<GraficaPeso registros={corto} hoy={HOY} />);
+    expect(await screen.findByRole('button', { name: 'Meta de peso: 76 kilos. Cambiar' })).toBeTruthy();
+    expect(screen.queryByText(/meta de 76 kg/)).toBeNull();
+  });
+
+  it('Spec 105: con menos de 14 días «Ya estás en tu meta» sí se muestra', async () => {
+    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 78 }));
+    const corto = [r('2026-11-25', 78.1), r('2026-11-26', 78), r('2026-11-27', 78)];
+    await render(<GraficaPeso registros={corto} hoy={HOY} />);
+    expect(await screen.findByText('Ya estás en tu meta de 78 kg')).toBeTruthy();
+  });
+
+  it('Spec 105 (CA-d2): con 14 días de pesos sí hay frase de meta', async () => {
+    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
+    await render(<GraficaPeso registros={BAJANDO.slice(-15)} hoy={HOY} />);
+    expect(await screen.findByText(/^A este ritmo llegas a 76 kg hacia el /)).toBeTruthy();
+  });
+
   it('con un solo punto el botón de meta sigue visible', async () => {
     await render(<GraficaPeso registros={[r('2026-11-27', 78.4)]} hoy={HOY} />);
     expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
@@ -93,7 +114,7 @@ describe('GraficaPeso con tendencia y meta', () => {
     expect(textoFechaMeta({ estado: 'fecha', fecha: '2027-03-14' }, 75)).toBe(
       'A este ritmo llegas a 75 kg hacia el 14 mar 2027'
     );
-    expect(textoFechaMeta({ estado: 'lejos' }, 75)).toBe('Tu meta de 75 kg está a más de 2 años a este ritmo');
+    expect(textoFechaMeta({ estado: 'lejos' }, 75)).toBe('A este ritmo, tu meta de 75 kg aún queda lejos');
     expect(textoFechaMeta({ estado: 'sentidoContrario' }, 75)).toBe('Ahora te alejas de tu meta de 75 kg');
     expect(textoFechaMeta({ estado: 'estable' }, 75)).toBe('Tu peso está estable');
   });

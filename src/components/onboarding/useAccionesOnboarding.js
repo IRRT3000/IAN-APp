@@ -7,11 +7,12 @@
 import { Keyboard, Platform } from 'react-native';
 import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario } from '../../services/storage';
 import { guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
-import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { anunciarError } from '../../utils/accesibilidad';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
+import { NIVEL_ACTIVIDAD_POR_DEFECTO } from '../../utils/metaNutricional';
 import { validarEdadAlta, validarFechaAlta, validarMedidasAlta } from '../../utils/validacionAlta';
 
 // Referencias de los +/− con el campo vacío (Spec 095, M5).
@@ -43,12 +44,16 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
+  // Spec 105 (RF-e3): corregir un campo quita también el aviso general rojo del paso.
+  const limpiarAvisoPaso = () => setErrorValidacion('');
+
   // Spec 095 (RF-4): al escribir (o con un +/−) el campo deja de estar marcado como inválido.
   const limpiarError = (clave) => {
+    limpiarAvisoPaso();
     setErroresCampos((prev) => {
       if (!prev || !prev[clave]) return prev;
       const { [clave]: _quitado, ...resto } = prev;
@@ -286,6 +291,9 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
     if (escena === PASO_OBJETIVO && !OBJETIVOS_PERFIL_VALIDOS.includes(objetivo)) {
       return fallar('Elige tu objetivo para calcular tu meta.');
     }
+    // Spec 105 (RF-e2): en el primer alta actividad y días empiezan sin elegir y son obligatorios.
+    if (escena === PASO_ACTIVIDAD && !nivelActividad) return fallar('Elige una opción para seguir.');
+    if (escena === PASO_DIAS && !Number.isInteger(diasEntrenoSemana)) return fallar('Elige una opción para seguir.');
     setErrorValidacion('');
     setErroresCampos({});
     return true;
@@ -335,6 +343,16 @@ export function useAccionesOnboarding({ asegurarRitmo, flujo, guardarMetas, modo
       fechaInicioEntreno: fechaInicioEntrenoEfectiva,
       objetivo,
       onboardingCompletado: true,
+      // Spec 105 (105e.2): este guardado ya marca el perfil como completo, antes de las preguntas de metas.
+      // En un alta nueva no se deja `null` en actividad y días (la app calcularía con otro factor si el alta
+      // se cierra aquí): se guardan los valores por defecto del asistente, y el resumen guarda lo elegido.
+      // En edición se conserva lo guardado (no cambia el cálculo de un perfil existente).
+      ...(altaNueva
+        ? {
+            nivelActividad: nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO,
+            diasEntrenoSemana: Number.isInteger(diasEntrenoSemana) ? diasEntrenoSemana : diasPorDefecto,
+          }
+        : {}),
     };
 
     const perfilGuardado = await guardarPerfilCompletoUsuario(payloadPerfil);

@@ -18,7 +18,8 @@ import { etiquetaPerfil, textoEdadCorto, textoEntrenoCorto, textoPesoCorto } fro
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
   const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
-  const objetivoActivo = perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo;
+  // Spec 105 (RF-d4): sin perfil real ningún objetivo aparece elegido (nunca «Mantenimiento» por defecto).
+  const objetivoActivo = perfilReal ? perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo : null;
   const n = registrosDelDia.length;
   const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
   const hayPesoRegistrado = Number(listaRegistros?.[0]?.pesoKg) > 0;

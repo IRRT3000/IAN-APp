@@ -4,7 +4,7 @@
  * Spec 095: día, mes y año se teclean (CampoNumeroAlta); los +/− quedan como apoyo.
  */
 import Animated from 'react-native-reanimated';
-import { BotonInteractivo, MESES_CORTOS, formatearFechaLegible } from './base';
+import { BotonInteractivo, MESES_CORTOS } from './base';
 import { Feather } from '@expo/vector-icons';
 import { View } from 'react-native';
 import { Text } from '../base/Texto';
@@ -13,7 +13,7 @@ import { styles } from './estilos';
 import CampoNumeroAlta from './CampoNumeroAlta';
 
 export const crearRenderPasoNacimiento = (ctx) => (...args) => {
-  const { ajustarAnioNacimiento, ajustarDiaNacimiento, ajustarMesNacimiento, anioNac, bloque1AnimStyle, bloque2AnimStyle, cambiarCampo, diaNac, edadBadgeAnimStyle, edadCalculada, erroresCampos, fechaNacimientoYYYYMMDD, mesNac, ponerTituloPaso, registrarCampo } = ctx;
+  const { ajustarAnioNacimiento, ajustarDiaNacimiento, ajustarMesNacimiento, anioNac, bloque1AnimStyle, bloque2AnimStyle, cambiarCampo, diaNac, edadBadgeAnimStyle, edadCalculada, erroresCampos, fechaNacimientoLegible, mesNac, ponerTituloPaso, registrarCampo } = ctx;
 
   const columna = ({ clave, etiqueta, nombreCampo, valor, maxLength, ajustar, sub }) => (
     <View style={styles.dateSpinnerColumn}>
@@ -62,7 +62,7 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
           <View style={styles.sectionHeaderSpread}>
             <Text style={styles.fieldLabel}>FECHA ELEGIDA</Text>
             <Text style={styles.fieldSubtleHint}>
-              {formatearFechaLegible(fechaNacimientoYYYYMMDD)}
+              {fechaNacimientoLegible || '--/--/----'}
             </Text>
           </View>
 

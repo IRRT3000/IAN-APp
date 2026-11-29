@@ -35,12 +35,12 @@ const T = TOKENS.typography;
 /** «Hoy» o «viernes 27 de noviembre». */
 const textoDia = (fecha) => (fecha === obtenerFechaLocal() ? 'Hoy' : etiquetaFecha(fecha, { conAnio: false }) || String(fecha || ''));
 
-export default function ModalCardio({ visible, fecha, registroEditando = null, onGuardado, onCerrar }) {
+export default function ModalCardio({ visible, fecha, registroEditando = null, actividadInicial = null, onGuardado, onCerrar }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
   const esEdicion = esCardio(registroEditando);
   // Foto del formulario al abrir (el modal se monta en cada apertura): la Spec 096 la compara con el actual.
-  const [inicial] = useState(() => formularioCardioInicial(registroEditando));
+  const [inicial] = useState(() => formularioCardioInicial(registroEditando, actividadInicial));
   const [form, setForm] = useState(inicial);
   const [errores, setErrores] = useState({});
   const [guardando, setGuardando] = useState(false);
@@ -177,7 +177,7 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, o
               keyboardType="number-pad"
               value={form.minutosTexto}
               onChangeText={cambiar('minutosTexto', 'minutos')}
-              placeholder="30"
+              placeholder="Ej. 30"
               placeholderTextColor={C.textMuted}
             />
             {errores.minutos ? <Text style={styles.error}>{errores.minutos}</Text> : null}

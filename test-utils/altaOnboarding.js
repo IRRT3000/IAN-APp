@@ -34,6 +34,9 @@ export const DATOS_ALTA = {
   peso: '74',
   inicio: { dia: '1', mes: '11', anio: '2025' },
   objetivo: 'Mantenimiento',
+  // Spec 105 (RF-e2): actividad y días tampoco vienen elegidos en el primer alta.
+  actividad: 'Ligera',
+  dias: '3 días',
 };
 
 /** Rellena el paso del perfil que esté en pantalla (el nombre es opcional y se deja vacío). */
@@ -54,6 +57,10 @@ export async function rellenarPasoActual(datos = DATOS_ALTA) {
     await escribir('Año de inicio', datos.inicio.anio);
   } else if (screen.queryByText('¿Cuál es tu objetivo?')) {
     await pulsarEtiqueta(`Objetivo ${datos.objetivo}`);
+  } else if (screen.queryByText('¿Cuánto te mueves fuera del gimnasio?')) {
+    await pulsarEtiqueta(`Actividad ${datos.actividad ?? DATOS_ALTA.actividad}`);
+  } else if (screen.queryByText('¿Cuántos días entrenas a la semana?')) {
+    await pulsarEtiqueta(datos.dias ?? DATOS_ALTA.dias);
   }
 }
 

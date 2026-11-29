@@ -157,3 +157,21 @@ describe('formatos', () => {
     expect(fechaCortaConAnio('2027-03-14')).toBe('14 mar 2027');
   });
 });
+
+describe('Spec 105 (CA-d2): un peso no hace saltar la tendencia', () => {
+  const ultima = (s) => s[s.length - 1];
+
+  it('con pesos diarios el salto se acota a 1,5 kg; el peso real se conserva', () => {
+    const base = serieDiaria('2026-11-01', 7, () => 91);
+    const alto = serieTendencia([...base, p('2026-11-08', 94.5)]);
+    const acotado = serieTendencia([...base, p('2026-11-08', 92.5)]);
+    expect(ultima(alto).tendenciaExacta).toBeCloseTo(ultima(acotado).tendenciaExacta, 10);
+    expect(ultima(alto).pesoKg).toBe(94.5);
+  });
+
+  it('con 14 días entre pesos el tope es 10,5 kg y no recorta un cambio de 3 kg', () => {
+    const s = serieTendencia([p('2026-11-01', 90), p('2026-11-15', 87)]);
+    expect(ultima(s).tendenciaExacta).toBeCloseTo(90 - 3 * (1 - 0.9 ** 14), 10);
+    expect(ultima(s).tendenciaExacta).toBeCloseTo(87.69, 2);
+  });
+});

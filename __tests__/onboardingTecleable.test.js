@@ -341,7 +341,7 @@ describe('CA-8 (UI): cada escena tiene su título como encabezado', () => {
     // Preguntas de metas y resumen.
     for (let i = 0; i < 4; i += 1) {
       expect(screen.getAllByRole('header')).toHaveLength(1);
-      await pulsarTexto('Continuar');
+      await rellenarYContinuar(1);
     }
     expect(screen.getByRole('header', { name: 'Esto es lo que te recomendamos' })).toBeTruthy();
     await pulsarTexto('Guardar perfil');
