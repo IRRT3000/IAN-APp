@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,24 +7,12 @@ import {
 } from 'react-native';
 import ModalAccesible from './ModalAccesible';
 import { Text } from './base/Texto';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
-import {
-  vibrarConfirmacionBorrado,
-  vibrarInicioPresionBorrado,
-  vibrarSeleccionBascula,
-} from '../services/haptics';
+import { vibrarSeleccionBascula } from '../services/haptics';
+import BotonBorrar from './base/BotonBorrar';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { reproducirSonido } from '../services/sonidos';
-
-const DURACION_PULSACION_BORRADO_MS = 1000;
 
 // Spec 043: colores de la escala desde los tokens; aquí solo se añade la etiqueta.
 const ESTILOS_COMPRENSION = Object.fromEntries(
@@ -33,78 +21,6 @@ const ESTILOS_COMPRENSION = Object.fromEntries(
     { ...colores, label: nivel.toUpperCase() },
   ])
 );
-
-/**
- * Cápsula de borrado sostenido de 1000ms con barra de llenado líquido en UI Thread.
- */
-function CapsulaBorradoSeguroSesion({ onBorrar }) {
-  const progreso = useSharedValue(0);
-  const timerRef = useRef(null);
-  const completadoRef = useRef(false);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  const handlePressIn = () => {
-    completadoRef.current = false;
-    vibrarInicioPresionBorrado();
-    progreso.value = withTiming(1, {
-      duration: DURACION_PULSACION_BORRADO_MS,
-      easing: Easing.linear,
-    });
-
-    timerRef.current = setTimeout(() => {
-      completadoRef.current = true;
-      vibrarConfirmacionBorrado();
-      reproducirSonido('borrado');
-      progreso.value = withTiming(0, { duration: 150 });
-      if (typeof onBorrar === 'function') {
-        onBorrar();
-      }
-    }, DURACION_PULSACION_BORRADO_MS);
-  };
-
-  const handlePressOut = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    if (!completadoRef.current) {
-      progreso.value = withTiming(0, { duration: 180 });
-    }
-  };
-
-  const estiloProgreso = useAnimatedStyle(() => ({
-    width: `${progreso.value * 100}%`,
-  }));
-
-  return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={styles.botonBorradoContenedor}
-      accessibilityRole="button"
-      accessibilityLabel="Eliminar sesión"
-      accessibilityHint="Mantén pulsado un segundo para eliminar, o usa la acción Eliminar del lector de pantalla"
-      accessibilityActions={[{ name: 'borrar', label: 'Eliminar' }]}
-      onAccessibilityAction={(evento) => {
-        if (evento.nativeEvent.actionName === 'borrar' && typeof onBorrar === 'function') onBorrar();
-      }}
-    >
-      <Animated.View style={[styles.barraProgresoFill, estiloProgreso]} />
-      <View style={styles.contenidoBorrado}>
-        <Feather name="trash-2" size={15} color={TOKENS.colors.danger} />
-        <Text style={styles.textoBorrado}>Borrar (1s)</Text>
-      </View>
-    </TouchableOpacity>
-  );
-}
 
 export default function DetalleSesionEstudioModal({
   visible = false,
@@ -135,13 +51,15 @@ export default function DetalleSesionEstudioModal({
     }
   };
 
+  // Spec 094: un toque cierra el detalle y borra; «Deshacer» aparece encima de la barra de pestañas.
   const handleEjecutarBorrado = () => {
-    if (typeof onBorrar === 'function') {
-      onBorrar(sesion.id, sesion.fecha);
-    }
     if (typeof onCerrar === 'function') {
       onCerrar();
     }
+    if (typeof onBorrar === 'function') {
+      return onBorrar(sesion.id, sesion.fecha);
+    }
+    return undefined;
   };
 
   return (
@@ -301,8 +219,7 @@ export default function DetalleSesionEstudioModal({
             <Text style={styles.textoBotonSecundarioEditar}>Editar sesión</Text>
           </TouchableOpacity>
 
-          {/* Botón Borrado Sostenido 1000ms */}
-          <CapsulaBorradoSeguroSesion onBorrar={handleEjecutarBorrado} />
+          <BotonBorrar ancho que={`sesión de ${nombreMateria}`} onBorrar={handleEjecutarBorrado} />
         </View>
       </View>
     </ModalAccesible>
@@ -509,35 +426,5 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     fontSize: 14,
     fontWeight: '700',
-  },
-  botonBorradoContenedor: {
-    flex: 1,
-    height: TOKENS.touchTarget.ctaHeight,
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.danger,
-    overflow: 'hidden',
-    position: 'relative',
-    justifyContent: 'center',
-  },
-  barraProgresoFill: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    backgroundColor: TOKENS.colors.danger,
-    opacity: 0.55,
-  },
-  contenidoBorrado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  textoBorrado: {
-    color: TOKENS.colors.danger,
-    fontSize: 13,
-    fontWeight: '800',
   },
 });

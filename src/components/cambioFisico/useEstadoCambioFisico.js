@@ -25,8 +25,6 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
 
   const [comparandoId, setComparandoId] = useState(null);
 
-  const [avisoBorradoId, setAvisoBorradoId] = useState(null);
-
   const [modalVisible, setModalVisible] = useState(false);
 
   const [pesoSeleccionadoKg, setPesoSeleccionadoKg] = useState(
@@ -45,8 +43,6 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
   const [momentoDia, setMomentoDia] = useState('En ayunas');
 
   const fotosBase64PorRegistroRef = useRef({});
-
-  const timerAvisoRef = useRef(null);
 
   const fechaHoy = obtenerFechaLocal();
 
@@ -137,15 +133,6 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     }
   }, [cambiosExternos, perfilExterno, sincronizarDatosLocales]);
 
-  useEffect(() => {
-    return () => {
-      if (timerAvisoRef.current) {
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- timerAvisoRef guarda un setTimeout, no un nodo; se lee al desmontar a propósito (código original).
-        clearTimeout(timerAvisoRef.current);
-      }
-    };
-  }, []);
-
   // Spec 093: sin perfil real solo cuenta un registro de peso real; si no hay, null («—»).
   const ultimoPesoConocido = useMemo(() => {
     if (listaRegistros.length > 0 && Number(listaRegistros[0]?.pesoKg) > 0) {
@@ -158,5 +145,5 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     return pesoBasePerfil;
   }, [listaRegistros, perfilActivo, perfilReal, pesoBasePerfil]);
 
-  return { fechaSeleccionada, setFechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, avisoBorradoId, setAvisoBorradoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, timerAvisoRef, fechaHoy, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, sincronizarDatosLocales, ultimoPesoConocido };
+  return { fechaSeleccionada, setFechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, periodo12, setPeriodo12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, sincronizarDatosLocales, ultimoPesoConocido };
 }

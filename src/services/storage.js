@@ -752,14 +752,44 @@ export const actualizarEntrenamiento = async (id, seriesDetalle) => {
 };
 
 /**
+ * Devuelve una lista nueva con `item` en `min(indice, length)` (Spec 094).
+ * @param {Array<Object>} lista
+ * @param {Object} item
+ * @param {number} indice
+ * @returns {Array<Object>}
+ */
+/**
+ * Cola por clave para borrar y restaurar (Spec 094): dos escrituras simultáneas (doble toque,
+ * «Deshacer» mientras llega otro borrado) se ejecutan en orden y no se pisan.
+ */
+const colasPorClave = new Map();
+const encolarClave = (clave, tarea) => {
+  const anterior = colasPorClave.get(clave) || Promise.resolve();
+  const siguiente = anterior.then(tarea, tarea);
+  colasPorClave.set(clave, siguiente.catch(() => {}));
+  return siguiente;
+};
+
+const insertarEnIndice = (lista, item, indice) => {
+  const n = Number.isInteger(indice) && indice >= 0 ? indice : lista.length;
+  const posicion = Math.min(n, lista.length);
+  return [...lista.slice(0, posicion), { ...item }, ...lista.slice(posicion)];
+};
+
+/**
  * Elimina de forma inmutable un registro de entrenamiento por su ID en AsyncStorage.
  * Lanza excepción si falla la escritura en AsyncStorage para mantener la consistencia visual (RF-12).
  * @param {string} id - Identificador único del entrenamiento a eliminar
+ * @param {{ alBorrar?: (borrado: { item: Object, indice: number }) => void }} [opciones]
+ *   `alBorrar` recibe el registro tal como estaba guardado y su índice, tras escribir (Spec 094).
  * @returns {Promise<Array<Object>>} Lista actualizada e inmutable de entrenamientos
  */
-export const eliminarEntrenamiento = async (id) => {
+const eliminarEntrenamientoSinCola = async (id, opciones = {}) => {
   try {
     const entrenamientosActuales = await cargarEntrenamientos();
+    const indiceBorrado = entrenamientosActuales.findIndex(
+      (registro) => String(registro.id) === String(id)
+    );
     const nuevaListaInmutable = entrenamientosActuales
       .filter((registro) => String(registro.id) !== String(id))
       .map((registro) => ({
@@ -774,6 +804,13 @@ export const eliminarEntrenamiento = async (id) => {
       JSON.stringify(nuevaListaInmutable)
     );
 
+    if (indiceBorrado >= 0 && typeof opciones.alBorrar === 'function') {
+      opciones.alBorrar({
+        item: entrenamientosActuales[indiceBorrado],
+        indice: indiceBorrado,
+      });
+    }
+
     return nuevaListaInmutable.map((item) => ({
       ...item,
       seriesDetalle: Array.isArray(item.seriesDetalle)
@@ -785,6 +822,36 @@ export const eliminarEntrenamiento = async (id) => {
     throw new Error('No se pudo eliminar el entrenamiento del almacenamiento local.');
   }
 };
+
+/**
+ * Inserta un registro de nuevo en su posición original tras «Deshacer» (Spec 094).
+ * Si el `id` ya está en la lista, no lo duplica. Lanza si falla la escritura.
+ * @param {Object} item - El registro tal como estaba guardado
+ * @param {number} indice - Su índice en la lista guardada antes de borrarlo
+ * @returns {Promise<Array<Object>>} Lista actualizada e inmutable de entrenamientos
+ */
+const restaurarEntrenamientoSinCola = async (item, indice) => {
+  try {
+    const actuales = await cargarEntrenamientos();
+    const yaEsta = actuales.some((registro) => String(registro.id) === String(item?.id));
+    const nuevaLista = yaEsta ? actuales : insertarEnIndice(actuales, item, indice);
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
+    return nuevaLista.map((registro) => ({
+      ...registro,
+      seriesDetalle: Array.isArray(registro.seriesDetalle)
+        ? registro.seriesDetalle.map((s) => ({ ...s }))
+        : [],
+    }));
+  } catch (error) {
+    console.error('Error al restaurar entrenamiento en AsyncStorage:', error);
+    throw new Error('No se pudo recuperar el entrenamiento.');
+  }
+};
+
+export const eliminarEntrenamiento = (id, opciones = {}) =>
+  encolarClave(STORAGE_KEY, () => eliminarEntrenamientoSinCola(id, opciones));
+export const restaurarEntrenamiento = (item, indice) =>
+  encolarClave(STORAGE_KEY, () => restaurarEntrenamientoSinCola(item, indice));
 
 /**
  * Carga el catálogo de ejercicios personalizados creados por el usuario desde AsyncStorage (RF-8).
@@ -1236,14 +1303,17 @@ export const guardarMetaNutricion = async (meta = {}) => {
  * Elimina de forma inmutable un registro de comida por su ID en AsyncStorage.
  * Lanza excepción si falla la escritura en AsyncStorage para mantener la consistencia visual (RF-12).
  * @param {string} id - Identificador único de la comida a eliminar
+ * @param {{ alBorrar?: Function, conservarFotos?: boolean }} [opciones] - Spec 094: `alBorrar({ item, indice })`
+ *   tras escribir; con `conservarFotos` no se borran las fotos (las borra quien confirme el borrado).
  * @returns {Promise<Array<Object>>} Lista actualizada e inmutable de comidas
  */
-export const eliminarComida = async (id) => {
+const eliminarComidaSinCola = async (id, opciones = {}) => {
   try {
     const comidasActuales = await cargarComidas();
-    const comidaBorrada = comidasActuales.find(
+    const indiceBorrado = comidasActuales.findIndex(
       (comida) => String(comida.id) === String(id)
     );
+    const comidaBorrada = indiceBorrado >= 0 ? comidasActuales[indiceBorrado] : undefined;
     const nuevaListaInmutable = comidasActuales
       .filter((comida) => String(comida.id) !== String(id))
       .map((comida) => ({ ...comida }));
@@ -1254,8 +1324,11 @@ export const eliminarComida = async (id) => {
     );
 
     // Solo tras escribir la lista se borra la foto; eliminarFotos nunca lanza (Spec 020, plan §6).
-    if (comidaBorrada) {
+    if (comidaBorrada && !opciones.conservarFotos) {
       await eliminarFotos([comidaBorrada.uriFoto, comidaBorrada.fotoUri]);
+    }
+    if (comidaBorrada && typeof opciones.alBorrar === 'function') {
+      opciones.alBorrar({ item: comidaBorrada, indice: indiceBorrado });
     }
 
     return nuevaListaInmutable.map((item) => ({ ...item }));
@@ -1264,6 +1337,31 @@ export const eliminarComida = async (id) => {
     throw new Error('No se pudo eliminar la comida del almacenamiento local.');
   }
 };
+
+/**
+ * Inserta una comida de nuevo en su posición original tras «Deshacer» (Spec 094).
+ * Si el `id` ya está, no la duplica. Lanza si falla la escritura.
+ * @param {Object} item
+ * @param {number} indice
+ * @returns {Promise<Array<Object>>} Lista actualizada e inmutable de comidas
+ */
+const restaurarComidaSinCola = async (item, indice) => {
+  try {
+    const actuales = await cargarComidas();
+    const yaEsta = actuales.some((comida) => String(comida.id) === String(item?.id));
+    const nuevaLista = yaEsta ? actuales : insertarEnIndice(actuales, item, indice);
+    await AsyncStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(nuevaLista));
+    return nuevaLista.map((comida) => ({ ...comida }));
+  } catch (error) {
+    console.error('Error al restaurar comida en AsyncStorage:', error);
+    throw new Error('No se pudo recuperar la comida.');
+  }
+};
+
+export const eliminarComida = (id, opciones = {}) =>
+  encolarClave(STORAGE_KEY_COMIDAS, () => eliminarComidaSinCola(id, opciones));
+export const restaurarComida = (item, indice) =>
+  encolarClave(STORAGE_KEY_COMIDAS, () => restaurarComidaSinCola(item, indice));
 
 /**
  * Clona de manera profunda e inmutable un registro de cambio físico.
@@ -1467,14 +1565,16 @@ export const actualizarComparacionCambioFisico = async (
 /**
  * Elimina de forma inmutable un registro de cambio físico por su ID en AsyncStorage (RF-17).
  * @param {string} id
+ * @param {{ alBorrar?: Function, conservarFotos?: boolean }} [opciones] - Igual que en `eliminarComida` (Spec 094).
  * @returns {Promise<Array<Object>>}
  */
-export const eliminarCambioFisico = async (id) => {
+const eliminarCambioFisicoSinCola = async (id, opciones = {}) => {
   try {
     const registrosActuales = await cargarCambiosFisicos();
-    const registroBorrado = registrosActuales.find(
+    const indiceBorrado = registrosActuales.findIndex(
       (registro) => String(registro.id) === String(id)
     );
+    const registroBorrado = indiceBorrado >= 0 ? registrosActuales[indiceBorrado] : undefined;
     const nuevaListaInmutable = registrosActuales
       .filter((registro) => String(registro.id) !== String(id))
       .map(clonarCambioFisico);
@@ -1485,8 +1585,11 @@ export const eliminarCambioFisico = async (id) => {
     );
 
     // Solo tras escribir la lista se borran sus fotos; eliminarFotos nunca lanza (Spec 020, plan §6).
-    if (registroBorrado) {
+    if (registroBorrado && !opciones.conservarFotos) {
       await eliminarFotos(registroBorrado.urisFotos || []);
+    }
+    if (registroBorrado && typeof opciones.alBorrar === 'function') {
+      opciones.alBorrar({ item: clonarCambioFisico(registroBorrado), indice: indiceBorrado });
     }
 
     return nuevaListaInmutable.map(clonarCambioFisico);
@@ -1497,6 +1600,33 @@ export const eliminarCambioFisico = async (id) => {
     );
   }
 };
+
+/**
+ * Inserta un registro físico de nuevo en su posición original tras «Deshacer» (Spec 094).
+ * Si el `id` ya está, no lo duplica. Lanza si falla la escritura.
+ * @param {Object} item
+ * @param {number} indice
+ * @returns {Promise<Array<Object>>}
+ */
+const restaurarCambioFisicoSinCola = async (item, indice) => {
+  try {
+    const actuales = await cargarCambiosFisicos();
+    const yaEsta = actuales.some((registro) => String(registro.id) === String(item?.id));
+    const nuevaLista = yaEsta
+      ? actuales
+      : insertarEnIndice(actuales, clonarCambioFisico(item), indice).map(clonarCambioFisico);
+    await AsyncStorage.setItem(STORAGE_KEY_CAMBIOS_FISICOS, JSON.stringify(nuevaLista));
+    return nuevaLista.map(clonarCambioFisico);
+  } catch (error) {
+    console.error('Error al restaurar cambio físico en AsyncStorage:', error);
+    throw new Error('No se pudo recuperar el registro físico.');
+  }
+};
+
+export const eliminarCambioFisico = (id, opciones = {}) =>
+  encolarClave(STORAGE_KEY_CAMBIOS_FISICOS, () => eliminarCambioFisicoSinCola(id, opciones));
+export const restaurarCambioFisico = (item, indice) =>
+  encolarClave(STORAGE_KEY_CAMBIOS_FISICOS, () => restaurarCambioFisicoSinCola(item, indice));
 
 /**
  * Obtiene un arreglo inmutable con las fechas únicas (YYYY-MM-DD) que tienen actividad registrada

@@ -5,6 +5,8 @@ import {
   guardarSesionEstudio,
   actualizarSesionEstudio,
   eliminarSesionEstudio,
+  restaurarSesionEstudio,
+  cargarSesionesEstudio,
   guardarMateria,
   actualizarMateria,
   eliminarMateria,
@@ -17,6 +19,7 @@ import { analizarEstudioDelDiaConGemini } from '../services/gemini';
 import { vibrarEjercicioCompletado, vibrarError } from '../services/haptics';
 import { anunciar } from './accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
+import { ofrecerDeshacer } from './deshacer';
 
 /**
  * Candado de módulo para evitar llamadas concurrentes a Gemini
@@ -174,11 +177,40 @@ export function useEstudio({
     [materiasExternas, onSesionesActualizadas]
   );
 
+  // Spec 094: un toque borra y se ofrece «Deshacer»; al deshacer se relee la lista para conservar su orden.
   const borrarSesion = useCallback(
     async (id, fecha) => {
-      await eliminarSesionEstudio(id, fecha);
+      let borrado;
+      try {
+        borrado = await eliminarSesionEstudio(id, fecha);
+      } catch (error) {
+        mostrarAlerta(
+          'Error al eliminar',
+          error?.message || 'No se pudo eliminar la sesión de estudio.',
+          [{ text: 'Entendido', style: 'cancel' }]
+        );
+        return null;
+      }
       if (typeof onSesionesActualizadas === 'function') {
         onSesionesActualizadas((prev) => prev.filter((s) => s.id !== id));
+      }
+      if (borrado?.sesion) {
+        const { sesion, indice } = borrado;
+        ofrecerDeshacer({
+          texto: 'Sesión borrada',
+          onDeshacer: async () => {
+            await restaurarSesionEstudio(sesion, indice);
+            // Solo un fallo de restaurar llega al aviso; el refresco falla aparte (la sesión ya volvió).
+            try {
+              const lista = await cargarSesionesEstudio();
+              if (typeof onSesionesActualizadas === 'function') {
+                onSesionesActualizadas(lista);
+              }
+            } catch (error) {
+              console.error('Error al refrescar tras deshacer el borrado de una sesión:', error);
+            }
+          },
+        });
       }
       return id;
     },

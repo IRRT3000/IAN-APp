@@ -316,16 +316,44 @@ export function actualizarSesionEstudio(id, fecha, cambios, { materias = [] } = 
  * Elimina una sesión de estudio por ID y fecha (para ubicar su partición mensual).
  * @param {string} id
  * @param {string} fecha
- * @returns {Promise<string>} ID de la sesión eliminada
+ * @returns {Promise<{ id: string, sesion: Object|null, indice: number }>} La sesión borrada y su índice
+ *   en la lista del mes, para poder deshacer (Spec 094). `sesion` es null si no estaba.
  */
 export function eliminarSesionEstudio(id, fecha) {
   return encolar(async () => {
     const clave = claveSesionesDeMes(fecha);
     const sesionesMes = await leerArregloEstricto(clave);
 
+    const indice = sesionesMes.findIndex((s) => s.id === id);
     const actualizadas = sesionesMes.filter((s) => s.id !== id);
     await AsyncStorage.setItem(clave, JSON.stringify(actualizadas));
-    return id;
+    return { id, sesion: indice >= 0 ? { ...sesionesMes[indice] } : null, indice };
+  });
+}
+
+/**
+ * Vuelve a guardar una sesión borrada en su posición original del mes (Spec 094, «Deshacer»).
+ * No la valida otra vez (ya era válida) y no la duplica si su `id` ya está.
+ * @param {Object} sesion - La sesión tal como estaba guardada
+ * @param {number} indice - Su índice en la lista del mes antes de borrarla
+ * @returns {Promise<Object>} La sesión restaurada
+ */
+export function restaurarSesionEstudio(sesion, indice) {
+  return encolar(async () => {
+    const clave = claveSesionesDeMes(sesion.fecha);
+    const sesionesMes = await leerArregloEstricto(clave);
+    if (sesionesMes.some((s) => s.id === sesion.id)) {
+      return { ...sesion };
+    }
+    const n = Number.isInteger(indice) && indice >= 0 ? indice : sesionesMes.length;
+    const posicion = Math.min(n, sesionesMes.length);
+    const actualizadas = [
+      ...sesionesMes.slice(0, posicion),
+      { ...sesion },
+      ...sesionesMes.slice(posicion),
+    ];
+    await AsyncStorage.setItem(clave, JSON.stringify(actualizadas));
+    return { ...sesion };
   });
 }
 

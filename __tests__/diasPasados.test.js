@@ -91,7 +91,7 @@ describe('CA-1: Entrenos en un día pasado', () => {
 
     expect(screen.getByText('Puedes añadir o corregir registros de este día.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Editar Press banca' })).toBeTruthy();
-    expect(screen.getByLabelText('Borrar ejercicio')).toBeTruthy();
+    expect(screen.getByLabelText('Borrar Press banca')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: `Añadir ejercicio al ${legibleAyer()}` }));
     await fireEvent.press(screen.getByRole('button', { name: 'Elegir Press banca' }));
 
@@ -234,7 +234,7 @@ describe('CA-3: Nutrición en un día pasado', () => {
 
   it('la tarjeta de ayer se puede editar y borrar', async () => {
     await montarEnAyer();
-    expect(screen.getByLabelText('Borrar comida')).toBeTruthy();
+    expect(screen.getByLabelText('Borrar Pollo con arroz')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Pollo con arroz' }));
     await fireEvent.changeText(await screen.findByLabelText('Calorías en kilocalorías'), '700');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));

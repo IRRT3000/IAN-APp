@@ -100,10 +100,10 @@ describe('NutricionView sin IA', () => {
     await render(<NutricionView perfilUsuario={PERFIL} />);
     const editar = await screen.findByRole('button', { name: 'Editar Pollo' });
     expect(() =>
-      // within del botón de edición no debe encontrar la cápsula de borrado
-      require('@testing-library/react-native').within(editar).getByLabelText('Borrar comida')
+      // within del botón de edición no debe encontrar el botón «Borrar» (Spec 094)
+      require('@testing-library/react-native').within(editar).getByLabelText('Borrar Pollo')
     ).toThrow();
-    expect(screen.getByLabelText('Borrar comida')).toBeTruthy();
+    expect(screen.getByLabelText('Borrar Pollo')).toBeTruthy();
   });
 
   test('barra de progreso y textos de meta (CA-7)', async () => {

@@ -7,7 +7,7 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 import { anunciar } from '../src/utils/accesibilidad';
 import RegionAnuncios from '../src/components/base/RegionAnuncios';
-import { CapsulaBorradoSeguroFisico } from '../src/components/cambioFisico/base';
+import BotonBorrar from '../src/components/base/BotonBorrar';
 
 const plataformaOriginal = Platform.OS;
 afterEach(() => {
@@ -74,15 +74,14 @@ describe('RegionAnuncios (web)', () => {
   });
 });
 
-describe('Acción accesible de borrado (Spec 023, RF-1)', () => {
-  test('la acción "borrar" del lector de pantalla abre el borrado sin pulsación sostenida', async () => {
+describe('Botón de borrado accesible (Spec 023, RF-1; Spec 094)', () => {
+  test('un toque simple borra, sin pulsación sostenida, y el nombre dice qué se borra', async () => {
     const { fireEvent } = require('@testing-library/react-native');
     const onBorrar = jest.fn();
-    const { unmount } = await render(<CapsulaBorradoSeguroFisico onBorrar={onBorrar} onAvisoCorto={jest.fn()} />);
-    const boton = screen.getByLabelText('Borrar registro');
-    await fireEvent(boton, 'accessibilityAction', { nativeEvent: { actionName: 'borrar' } });
-    expect(onBorrar).toHaveBeenCalledTimes(1);
-    await fireEvent(boton, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    const { unmount } = await render(<BotonBorrar que="registro" onBorrar={onBorrar} />);
+    const boton = screen.getByRole('button', { name: 'Borrar registro' });
+    expect(screen.getByText('Borrar')).toBeTruthy();
+    await fireEvent.press(boton);
     expect(onBorrar).toHaveBeenCalledTimes(1);
     unmount();
   });

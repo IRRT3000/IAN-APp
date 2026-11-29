@@ -7,11 +7,6 @@ import {
   View,
 } from 'react-native';
 import { Text } from './base/Texto';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import SelectorSemanal from './SelectorSemanal';
 import CatalogoEjerciciosModal from './CatalogoEjerciciosModal';
@@ -34,14 +29,11 @@ import {
   eliminarSesionActivaDraft,
   guardarEntrenamiento,
   obtenerFechaLocal,
+  restaurarEntrenamiento,
 } from '../services/storage';
-import {
-  vibrarConfirmacionBorrado,
-  vibrarInicioPresionBorrado,
-  vibrarSeleccionBascula,
-} from '../services/haptics';
+import { ofrecerDeshacer } from '../utils/deshacer';
+import { vibrarSeleccionBascula } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
-import { reproducirSonido } from '../services/sonidos';
 import {
   formatearKg,
   historialEjercicio,
@@ -56,6 +48,7 @@ import { esFechaValida } from '../utils/dateUtilsLocal';
 import {
   BannerHistorial,
   Boton,
+  BotonBorrar,
   EncabezadoPantalla,
   EncabezadoSeccion,
   EntradaSuave,
@@ -77,69 +70,6 @@ const fechaEnTira = (fecha, hoy) => {
 
 const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 
-const DURACION_PULSACION_BORRADO_MS = 1000;
-
-/**
- * Cápsula de Progreso Líquido para borrado sostenido de 1000ms en UI Thread (Spec 006).
- */
-function CapsulaBorradoSeguro({ onBorrar, onAvisoCorto }) {
-  const progreso = useSharedValue(0);
-  const timerRef = useRef(null);
-  const presionadoLargoRef = useRef(false);
-
-  const handlePressIn = () => {
-    presionadoLargoRef.current = false;
-    vibrarInicioPresionBorrado();
-    progreso.value = withTiming(1, { duration: DURACION_PULSACION_BORRADO_MS });
-    timerRef.current = setTimeout(() => {
-      presionadoLargoRef.current = true;
-      vibrarConfirmacionBorrado();
-      reproducirSonido('borrado');
-      onBorrar();
-      progreso.value = withTiming(0, { duration: 150 });
-    }, DURACION_PULSACION_BORRADO_MS);
-  };
-
-  const handlePressOut = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-    if (!presionadoLargoRef.current) {
-      progreso.value = withTiming(0, { duration: 180 });
-      if (typeof onAvisoCorto === 'function') {
-        onAvisoCorto();
-      }
-    }
-  };
-
-  const estiloFill = useAnimatedStyle(() => ({
-    width: `${progreso.value * 100}%`,
-  }));
-
-  return (
-    <TouchableOpacity
-      accessibilityRole="button" accessibilityLabel="Borrar ejercicio" accessibilityHint="Mantén pulsado un segundo para borrar, o usa la acción Borrar del lector de pantalla"
-      accessibilityActions={[{ name: 'borrar', label: 'Borrar' }]}
-      onAccessibilityAction={(evento) => {
-        if (evento.nativeEvent.actionName === 'borrar') onBorrar();
-      }}
-      activeOpacity={0.9}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={styles.capsulaBorradoContenedor}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-    >
-      <Animated.View style={[styles.capsulaBorradoFill, estiloFill]} />
-      <View style={styles.capsulaBorradoContenido}>
-        <Feather name="trash-2" size={12} color={TOKENS.colors.danger} />
-        <Text style={styles.capsulaBorradoTexto} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-          1s
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
-}
-
 /** «3 series · máx 80 kg · 1300 kg»: el volumen solo si existe. */
 export const resumenRegistro = (item) => {
   const series = Number(item?.series) || 0;
@@ -157,10 +87,8 @@ export const resumenRegistro = (item) => {
  */
 function TarjetaEntrenamientoItem({
   item,
-  mostrandoAviso,
   esRecord = false,
   onBorrar,
-  onAvisoCorto,
   onVerProgreso,
   onEditar,
 }) {
@@ -234,7 +162,7 @@ function TarjetaEntrenamientoItem({
         ) : null}
         <View style={styles.espaciadorAcciones} />
         {/* Spec 051: los días pasados de la tira también se corrigen. */}
-        <CapsulaBorradoSeguro onBorrar={() => onBorrar(item)} onAvisoCorto={() => onAvisoCorto(item.id)} />
+        <BotonBorrar que={item.ejercicio || 'ejercicio'} onBorrar={() => onBorrar(item)} />
       </View>
 
       {tieneSeriesDetalle ? (
@@ -264,12 +192,6 @@ function TarjetaEntrenamientoItem({
         </View>
       ) : null}
 
-      {mostrandoAviso ? (
-        <View style={styles.bannerAvisoBorrado}>
-          <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={styles.iconoAccionTarjeta} />
-          <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar este ejercicio</Text>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -290,7 +212,6 @@ export default function EntrenamientosView({
   const [ejercicioActivo, setEjercicioActivo] = useState(null);
   const [draftSesion, setDraftSesion] = useState(null);
   const [ejerciciosPersonalizados, setEjerciciosPersonalizados] = useState([]);
-  const [avisoBorradoId, setAvisoBorradoId] = useState(null);
   const [progresoDe, setProgresoDe] = useState(null);
   // Spec 085: la acción «Compartir» solo existe si el sistema tiene menú de compartir (nunca en la web).
   const [puedeCompartir, setPuedeCompartir] = useState(false);
@@ -311,7 +232,6 @@ export default function EntrenamientosView({
   const [registroEditando, setRegistroEditando] = useState(null);
   // Spec 051: día con el que Live Mode guarda el ejercicio nuevo (puede ser un día pasado de la tira).
   const [fechaRegistro, setFechaRegistro] = useState(null);
-  const timerAvisoRef = useRef(null);
   // Spec 059: récord del último ejercicio guardado ({ ejercicio, marca }) y hora del último guardado nuevo (RF-3).
   const [recordReciente, setRecordReciente] = useState(null);
   const guardadoEnRef = useRef(0);
@@ -386,9 +306,6 @@ export default function EntrenamientosView({
 
     return () => {
       montado = false;
-      if (timerAvisoRef.current) {
-        clearTimeout(timerAvisoRef.current);
-      }
     };
   }, [cambiarEstadoLiveMode]);
 
@@ -561,20 +478,15 @@ export default function EntrenamientosView({
     setFechaRegistro(null);
   };
 
-  const mostrarAvisoToqueCorto = (idEntrenamiento) => {
-    setAvisoBorradoId(idEntrenamiento);
-    if (timerAvisoRef.current) {
-      clearTimeout(timerAvisoRef.current);
-    }
-    timerAvisoRef.current = setTimeout(() => {
-      setAvisoBorradoId(null);
-    }, 2500);
-  };
-
-  const ejecutarBorradoEntrenamiento = async (idEntrenamiento) => {
+  // Spec 094: un toque borra; «Deshacer» lo vuelve a guardar en su sitio durante unos segundos.
+  const borrarEntrenamiento = async (item) => {
+    let borrado = null;
     try {
-      const listaActualizada = await eliminarEntrenamiento(idEntrenamiento);
-      setAvisoBorradoId(null);
+      const listaActualizada = await eliminarEntrenamiento(item.id, {
+        alBorrar: (datos) => {
+          borrado = datos;
+        },
+      });
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
       }
@@ -584,23 +496,24 @@ export default function EntrenamientosView({
         error?.message || 'No se pudo eliminar el entrenamiento.',
         [{ text: 'Entendido', style: 'cancel' }]
       );
+      return;
     }
-  };
-
-  const solicitarConfirmacionBorrado = (item) => {
-    setAvisoBorradoId(null);
-    mostrarAlerta(
-      'Eliminar entrenamiento',
-      `¿Estás seguro de eliminar "${item.ejercicio}"?\n\nEsta acción borrará el registro definitivamente del historial.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: () => ejecutarBorradoEntrenamiento(item.id),
-        },
-      ]
-    );
+    if (!borrado) return;
+    const { item: registro, indice } = borrado;
+    ofrecerDeshacer({
+      texto: 'Ejercicio borrado',
+      onDeshacer: async () => {
+        const lista = await restaurarEntrenamiento(registro, indice);
+        // Solo un fallo de restaurar llega al aviso; el refresco falla aparte.
+        try {
+          if (typeof onEntrenamientosActualizados === 'function') {
+            await onEntrenamientosActualizados(lista);
+          }
+        } catch (error) {
+          console.error('Error al refrescar tras deshacer un borrado de entreno:', error);
+        }
+      },
+    });
   };
 
   return (
@@ -630,10 +543,8 @@ export default function EntrenamientosView({
         renderItem={({ item }) => (
           <TarjetaEntrenamientoItem
             item={item}
-            mostrandoAviso={avisoBorradoId === item.id}
             esRecord={idsRecord.has(item.id)}
-            onBorrar={solicitarConfirmacionBorrado}
-            onAvisoCorto={mostrarAvisoToqueCorto}
+            onBorrar={borrarEntrenamiento}
             onVerProgreso={setProgresoDe}
             onEditar={iniciarEdicion}
           />
@@ -852,31 +763,6 @@ const styles = StyleSheet.create({
   textoAccionTarjeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   iconoAccionTarjeta: { marginRight: TOKENS.spacing.sm },
   espaciadorAcciones: { flexGrow: 1 },
-  capsulaBorradoContenedor: {
-    minHeight: TOKENS.touchTarget.minSize,
-    minWidth: 64,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.dangerBg,
-    overflow: 'hidden',
-    justifyContent: 'center',
-  },
-  capsulaBorradoFill: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    backgroundColor: C.danger,
-    opacity: 0.35,
-  },
-  capsulaBorradoContenido: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: TOKENS.spacing.ms,
-  },
-  // Spec 054: «1s» en textPrimary; en danger sobre dangerBg no llegaba a AA.
-  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.textPrimary },
   seccionDesglose: {
     marginTop: TOKENS.spacing.ms,
     borderTopWidth: TOKENS.borders.width,
@@ -901,13 +787,4 @@ const styles = StyleSheet.create({
   },
   numeroSerieChip: { ...T.caption, color: C.textMuted, fontWeight: '700' },
   textoSerieChip: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'] },
-  bannerAvisoBorrado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: TOKENS.spacing.sm,
-    padding: TOKENS.spacing.sm,
-    borderRadius: TOKENS.radii.sm,
-    backgroundColor: C.dangerBg,
-  },
-  textoAvisoBorrado: { ...T.caption, color: C.danger, flexShrink: 1 },
 });

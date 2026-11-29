@@ -8,18 +8,13 @@ import {
   View,
 } from 'react-native';
 import { Text } from './base/Texto';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import * as ImagePicker from 'expo-image-picker';
-import { Feather } from '@expo/vector-icons';
 import SelectorSemanal from './SelectorSemanal';
 import {
   BannerHistorial,
   BarraProgreso,
   Boton,
+  BotonBorrar,
   Chip,
   EncabezadoPantalla,
   EncabezadoSeccion,
@@ -44,7 +39,7 @@ import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
-import { eliminarFoto, persistirFoto } from '../services/fotosStorage';
+import { eliminarFoto, eliminarFotos, persistirFoto } from '../services/fotosStorage';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
   actualizarComida,
@@ -55,7 +50,9 @@ import {
   guardarMetaNutricion,
   guardarVariasComidas,
   obtenerFechaLocal,
+  restaurarComida,
 } from '../services/storage';
+import { ofrecerDeshacer } from '../utils/deshacer';
 import {
   calcularMetaNutricional,
   calcularProgreso,
@@ -67,8 +64,6 @@ import {
   resolverMetaParaMostrar,
 } from '../utils/useMetaNutricionActiva';
 import {
-  vibrarConfirmacionBorrado,
-  vibrarInicioPresionBorrado,
   vibrarSeleccionBascula,
   vibrarExito,
 } from '../services/haptics';
@@ -77,67 +72,7 @@ import { anunciar } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { estadoMeta } from '../utils/estadoMeta';
 
-const DURACION_PULSACION_BORRADO_MS = 1000;
-
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
-
-function CapsulaBorradoSeguroNutricion({ onBorrar, onAvisoCorto }) {
-  const progreso = useSharedValue(0);
-  const timerRef = useRef(null);
-  const presionadoLargoRef = useRef(false);
-
-  const handlePressIn = () => {
-    presionadoLargoRef.current = false;
-    vibrarInicioPresionBorrado();
-    progreso.value = withTiming(1, { duration: DURACION_PULSACION_BORRADO_MS });
-    timerRef.current = setTimeout(() => {
-      presionadoLargoRef.current = true;
-      vibrarConfirmacionBorrado();
-      reproducirSonido('borrado');
-      onBorrar();
-      progreso.value = withTiming(0, { duration: 150 });
-    }, DURACION_PULSACION_BORRADO_MS);
-  };
-
-  const handlePressOut = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-    if (!presionadoLargoRef.current) {
-      progreso.value = withTiming(0, { duration: 180 });
-      if (typeof onAvisoCorto === 'function') {
-        onAvisoCorto();
-      }
-    }
-  };
-
-  const estiloFill = useAnimatedStyle(() => ({
-    width: `${progreso.value * 100}%`,
-  }));
-
-  return (
-    <TouchableOpacity
-      accessibilityRole="button" accessibilityLabel="Borrar comida" accessibilityHint="Mantén pulsado un segundo para borrar, o usa la acción Borrar del lector de pantalla"
-      accessibilityActions={[{ name: 'borrar', label: 'Borrar' }]}
-      onAccessibilityAction={(evento) => {
-        if (evento.nativeEvent.actionName === 'borrar') onBorrar();
-      }}
-      activeOpacity={0.9}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={styles.capsulaBorradoContenedor}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-    >
-      <Animated.View style={[styles.capsulaBorradoFill, estiloFill]} />
-      <View style={styles.capsulaBorradoContenido}>
-        <Feather name="trash-2" size={12} color={TOKENS.colors.danger} />
-        <Text style={styles.capsulaBorradoTexto} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-          1s
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
-}
 
 export default function NutricionView({
   comidasExternas,
@@ -171,11 +106,9 @@ export default function NutricionView({
     setModalAnalisisVisible(true);
   };
   const [borradorFoto, setBorradorFoto] = useState(null);
-  const [avisoBorradoId, setAvisoBorradoId] = useState(null);
   const [modalManual, setModalManual] = useState(() => ({ visible: Boolean(abrirAlEntrar), comida: null }));
   const [modalMetaVisible, setModalMetaVisible] = useState(false);
   const [metaGuardada, setMetaGuardada] = useState({ modo: 'auto' });
-  const timerAvisoRef = useRef(null);
   const guardandoRecienteRef = useRef(false);
   // Spec 041: sin clave de Gemini, «Manual» pasa a ser la acción principal. null = aún cargando.
   const [tieneClave, setTieneClave] = useState(null);
@@ -267,14 +200,6 @@ export default function NutricionView({
     [perfilReal, perfilUsuario]
   );
 
-  useEffect(() => {
-    return () => {
-      if (timerAvisoRef.current) {
-        clearTimeout(timerAvisoRef.current);
-      }
-    };
-  }, []);
-
   // Extraer días con comida para los puntos de actividad del selector semanal
   const diasConComida = useMemo(() => {
     return Array.from(
@@ -335,49 +260,48 @@ export default function NutricionView({
   );
   const esSemanaActual = inicioSemana(fechaSeleccionada) === inicioSemana(fechaHoy);
 
-  const mostrarAvisoToqueCorto = (idComida) => {
-    setAvisoBorradoId(idComida);
-    if (timerAvisoRef.current) {
-      clearTimeout(timerAvisoRef.current);
+  // Spec 094: un toque borra; las fotos solo se borran del disco si el aviso expira sin «Deshacer».
+  const aplicarListaComidas = (lista) => {
+    if (typeof onComidaRegistrada === 'function') {
+      onComidaRegistrada(lista);
+    } else {
+      setComidasInternas(lista);
     }
-    timerAvisoRef.current = setTimeout(() => {
-      setAvisoBorradoId(null);
-    }, 2500);
   };
 
-  const ejecutarBorradoComida = async (idComida) => {
+  const borrarComida = async (item) => {
+    let borrado = null;
     try {
-      const listaActualizada = await eliminarComida(idComida);
-      setAvisoBorradoId(null);
-      if (typeof onComidaRegistrada === 'function') {
-        onComidaRegistrada(listaActualizada);
-      } else {
-        setComidasInternas(listaActualizada);
-      }
+      const listaActualizada = await eliminarComida(item.id, {
+        conservarFotos: true,
+        alBorrar: (datos) => {
+          borrado = datos;
+        },
+      });
+      aplicarListaComidas(listaActualizada);
     } catch (error) {
       mostrarAlerta(
         'Error al eliminar',
         error?.message || 'No se pudo eliminar la comida.',
         [{ text: 'Entendido', style: 'cancel' }]
       );
+      return;
     }
-  };
-
-  const solicitarConfirmacionBorrado = (item) => {
-    setAvisoBorradoId(null);
-    const nombreMostrar = item.nombre || item.descripcion || item.tipo;
-    mostrarAlerta(
-      'Eliminar registro de comida',
-      `¿Deseas eliminar "${nombreMostrar}"?\n\nEsta acción borrará el registro de calorías y macros de tu historial.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: () => ejecutarBorradoComida(item.id),
-        },
-      ]
-    );
+    if (!borrado) return;
+    const { item: comida, indice } = borrado;
+    ofrecerDeshacer({
+      texto: 'Comida borrada',
+      onDeshacer: async () => {
+        const lista = await restaurarComida(comida, indice);
+        // Solo un fallo de restaurar llega al aviso; el refresco falla aparte.
+        try {
+          await aplicarListaComidas(lista);
+        } catch (error) {
+          console.error('Error al refrescar tras deshacer un borrado de comida:', error);
+        }
+      },
+      onConfirmar: () => eliminarFotos([comida.uriFoto, comida.fotoUri]),
+    });
   };
 
   const solicitarPermisoCamara = async () => {
@@ -985,7 +909,7 @@ export default function NutricionView({
           const prot = item.proteinas ?? item.macros?.proteinas ?? 0;
           const carb = item.carbohidratos ?? item.macros?.carbohidratos ?? 0;
           const gras = item.grasas ?? item.macros?.grasas ?? 0;
-          // Solo el cuerpo es táctil: la cápsula de borrado queda fuera para no anidar botones (Spec 028).
+          // Solo el cuerpo es táctil: el botón «Borrar» queda fuera para no anidar botones (Spec 028).
           // Spec 051: editable en cualquier día de la tira.
           const CuerpoTarjeta = TouchableOpacity;
           const propsCuerpo = {
@@ -1013,23 +937,13 @@ export default function NutricionView({
                     <Text style={styles.unidadKcalComida}>kcal</Text>
                   </View>
                 </CuerpoTarjeta>
-                <CapsulaBorradoSeguroNutricion
-                  onBorrar={() => solicitarConfirmacionBorrado(item)}
-                  onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
-                />
+                <BotonBorrar que={tituloComida || 'comida'} onBorrar={() => borrarComida(item)} />
               </View>
 
               {item.detalles && String(item.detalles).trim().length > 0 ? (
                 <View style={styles.bloqueDetallesIA}>
                   <Text style={styles.etiquetaDetallesIA}>Nota de la IA</Text>
                   <Text style={styles.textoDetallesIA}>{String(item.detalles).trim()}</Text>
-                </View>
-              ) : null}
-
-              {avisoBorradoId === item.id ? (
-                <View style={styles.bannerAvisoBorrado}>
-                  <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={{ marginRight: 6 }} />
-                  <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar esta comida</Text>
                 </View>
               ) : null}
             </View>
@@ -1171,38 +1085,4 @@ const styles = StyleSheet.create({
   },
   etiquetaDetallesIA: { ...T.label, color: C.textMuted, marginBottom: 4 },
   textoDetallesIA: { ...T.callout, color: C.textSecondary },
-  capsulaBorradoContenedor: {
-    minHeight: TOKENS.touchTarget.minSize,
-    minWidth: 56,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.dangerBg,
-    overflow: 'hidden',
-    justifyContent: 'center',
-  },
-  capsulaBorradoFill: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    backgroundColor: C.danger,
-    opacity: 0.35,
-  },
-  capsulaBorradoContenido: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: TOKENS.spacing.ms,
-  },
-  // Spec 054: «1s» en textPrimary; en danger sobre dangerBg no llegaba a AA.
-  capsulaBorradoTexto: { ...T.caption, fontWeight: '700', color: C.textPrimary },
-  bannerAvisoBorrado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: TOKENS.spacing.sm,
-    padding: TOKENS.spacing.sm,
-    borderRadius: TOKENS.radii.sm,
-    backgroundColor: C.dangerBg,
-  },
-  textoAvisoBorrado: { ...T.caption, color: C.danger, flexShrink: 1 },
 });

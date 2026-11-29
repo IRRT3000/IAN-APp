@@ -112,9 +112,10 @@ describe('useAccionesCambioFisico: mismos servicios con los mismos argumentos', 
       useAccionesCambioFisico(conDefectos({ setRegistrosInternos, perfilActivo: PERFIL, fotosBase64PorRegistroRef: { current: {} } }))
     );
     await act(async () => {
-      await result.current.ejecutarBorradoRegistro('r-7');
+      await result.current.borrarRegistro({ id: 'r-7' });
     });
-    expect(eliminar).toHaveBeenCalledWith('r-7');
+    // Spec 094: las fotos se conservan hasta que expira «Deshacer».
+    expect(eliminar).toHaveBeenCalledWith('r-7', expect.objectContaining({ conservarFotos: true }));
     expect(setRegistrosInternos).toHaveBeenCalledWith([]);
   });
 

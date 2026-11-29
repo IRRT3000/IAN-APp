@@ -3749,92 +3749,75 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               </View>
             </View>
             <View
-              accessibilityActions={
+              style={
                 [
+                  null,
                   {
-                    "label": "Borrar",
-                    "name": "borrar",
+                    "transform": [
+                      {
+                        "scale": 1,
+                      },
+                    ],
                   },
                 ]
               }
-              accessibilityHint="Mantén pulsado un segundo para borrar, o usa la acción Borrar del lector de pantalla"
-              accessibilityLabel="Borrar registro"
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": undefined,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={false}
-              hitSlop={
-                {
-                  "bottom": 8,
-                  "left": 8,
-                  "right": 8,
-                  "top": 8,
-                }
-              }
-              onAccessibilityAction={[Function]}
-              onClick={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "#2A1714",
-                  "borderColor": "#E07B6F",
-                  "borderRadius": 9999,
-                  "borderWidth": 1,
-                  "height": 28,
-                  "justifyContent": "center",
-                  "opacity": 1,
-                  "overflow": "hidden",
-                  "width": 58,
-                }
-              }
             >
               <View
+                accessibilityLabel="Borrar chequeo del 23 de noviembre"
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                hitSlop={
+                  {
+                    "bottom": 4,
+                    "left": 4,
+                    "right": 4,
+                    "top": 4,
+                  }
+                }
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
                 style={
                   [
                     {
-                      "backgroundColor": "#E07B6F",
-                      "borderRadius": 9999,
-                      "bottom": 0,
-                      "left": 0,
-                      "position": "absolute",
-                      "top": 0,
+                      "alignItems": "center",
+                      "backgroundColor": "#2A1714",
+                      "borderRadius": 12,
+                      "flexDirection": "row",
+                      "gap": 4,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                      "paddingHorizontal": 12,
                     },
-                    {
-                      "width": "0%",
-                    },
+                    null,
+                    undefined,
                   ]
-                }
-              />
-              <View
-                style={
-                  {
-                    "alignItems": "center",
-                    "flexDirection": "row",
-                    "zIndex": 2,
-                  }
                 }
               >
                 <Text
@@ -3844,7 +3827,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     [
                       {
                         "color": "#E07B6F",
-                        "fontSize": 12,
+                        "fontSize": 16,
                       },
                       undefined,
                       {
@@ -3859,17 +3842,18 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   
                 </Text>
                 <Text
-                  maxFontSizeMultiplier={1.4}
+                  maxFontSizeMultiplier={1.2}
                   style={
                     {
-                      "color": "#E07B6F",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "marginLeft": 4,
+                      "color": "#EDEBE6",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
+                      "lineHeight": 20,
                     }
                   }
                 >
-                  1s
+                  Borrar
                 </Text>
               </View>
             </View>
@@ -4189,92 +4173,75 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               </Text>
             </View>
             <View
-              accessibilityActions={
+              style={
                 [
+                  null,
                   {
-                    "label": "Borrar",
-                    "name": "borrar",
+                    "transform": [
+                      {
+                        "scale": 1,
+                      },
+                    ],
                   },
                 ]
               }
-              accessibilityHint="Mantén pulsado un segundo para borrar, o usa la acción Borrar del lector de pantalla"
-              accessibilityLabel="Borrar registro"
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": undefined,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={false}
-              hitSlop={
-                {
-                  "bottom": 8,
-                  "left": 8,
-                  "right": 8,
-                  "top": 8,
-                }
-              }
-              onAccessibilityAction={[Function]}
-              onClick={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "#2A1714",
-                  "borderColor": "#E07B6F",
-                  "borderRadius": 9999,
-                  "borderWidth": 1,
-                  "height": 28,
-                  "justifyContent": "center",
-                  "opacity": 1,
-                  "overflow": "hidden",
-                  "width": 58,
-                }
-              }
             >
               <View
+                accessibilityLabel="Borrar chequeo del 23 de noviembre"
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                hitSlop={
+                  {
+                    "bottom": 4,
+                    "left": 4,
+                    "right": 4,
+                    "top": 4,
+                  }
+                }
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
                 style={
                   [
                     {
-                      "backgroundColor": "#E07B6F",
-                      "borderRadius": 9999,
-                      "bottom": 0,
-                      "left": 0,
-                      "position": "absolute",
-                      "top": 0,
+                      "alignItems": "center",
+                      "backgroundColor": "#2A1714",
+                      "borderRadius": 12,
+                      "flexDirection": "row",
+                      "gap": 4,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                      "paddingHorizontal": 12,
                     },
-                    {
-                      "width": "0%",
-                    },
+                    null,
+                    undefined,
                   ]
-                }
-              />
-              <View
-                style={
-                  {
-                    "alignItems": "center",
-                    "flexDirection": "row",
-                    "zIndex": 2,
-                  }
                 }
               >
                 <Text
@@ -4284,7 +4251,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     [
                       {
                         "color": "#E07B6F",
-                        "fontSize": 12,
+                        "fontSize": 16,
                       },
                       undefined,
                       {
@@ -4299,17 +4266,18 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   
                 </Text>
                 <Text
-                  maxFontSizeMultiplier={1.4}
+                  maxFontSizeMultiplier={1.2}
                   style={
                     {
-                      "color": "#E07B6F",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "marginLeft": 4,
+                      "color": "#EDEBE6",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
+                      "lineHeight": 20,
                     }
                   }
                 >
-                  1s
+                  Borrar
                 </Text>
               </View>
             </View>

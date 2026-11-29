@@ -4,7 +4,8 @@
  */
 import * as ImagePicker from 'expo-image-picker';
 import { MAX_FOTOS_POR_ANALISIS, formatearHora12h, obtenerEstadoHoraInicial } from './base';
-import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal } from '../../services/storage';
+import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
+import { ofrecerDeshacer } from '../../utils/deshacer';
 import { Platform } from 'react-native';
 import { analizarCambioFisicoConGemini, compararCambioFisicoConGemini } from '../../services/gemini';
 import { eliminarFotos, persistirFoto } from '../../services/fotosStorage';
@@ -41,7 +42,7 @@ const datosPerfilParaRegistro = (perfilReal, perfilActivo) => {
   };
 };
 
-export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoBorradoId, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, timerAvisoRef, ultimoPesoConocido }) {
+export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
     vibrarSeleccionBascula();
@@ -440,52 +441,55 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     }
   };
 
-  const mostrarAvisoToqueCorto = (idRegistro) => {
-    if (!esHoy) return;
-    setAvisoBorradoId(idRegistro);
-    if (timerAvisoRef.current) {
-      clearTimeout(timerAvisoRef.current);
+  // Spec 094: un toque borra; las fotos solo se borran del disco si el aviso expira sin «Deshacer».
+  const aplicarLista = async (lista) => {
+    setRegistrosInternos(lista);
+    if (typeof onCambioFisicoActualizado === 'function') {
+      await onCambioFisicoActualizado(lista);
     }
-    timerAvisoRef.current = setTimeout(() => {
-      setAvisoBorradoId(null);
-    }, 2500);
   };
 
-  const ejecutarBorradoRegistro = async (idRegistro) => {
+  const borrarRegistro = async (item) => {
+    if (!esHoy) return;
+    let borrado = null;
+    let listaActualizada;
     try {
-      const listaActualizada = await eliminarCambioFisico(idRegistro);
-      anunciar('Registro borrado');
-      setRegistrosInternos(listaActualizada);
-      setAvisoBorradoId(null);
-
-      if (typeof onCambioFisicoActualizado === 'function') {
-        await onCambioFisicoActualizado(listaActualizada);
-      }
+      listaActualizada = await eliminarCambioFisico(item.id, {
+        conservarFotos: true,
+        alBorrar: (datos) => {
+          borrado = datos;
+        },
+      });
     } catch (error) {
       const mensaje =
         error?.message || 'No se pudo eliminar el chequeo físico.';
       mostrarAlerta('Error al eliminar', mensaje, [
         { text: 'Entendido', style: 'cancel' },
       ]);
+      return;
+    }
+    if (borrado) {
+      const { item: registro, indice } = borrado;
+      ofrecerDeshacer({
+        texto: registro.soloPeso ? 'Peso borrado' : 'Chequeo borrado',
+        onDeshacer: async () => {
+          // Solo un fallo de restaurar llega al aviso; el refresco falla aparte (el registro ya volvió).
+          const lista = await restaurarCambioFisico(registro, indice);
+          try {
+            await aplicarLista(lista);
+          } catch (error) {
+            console.error('Error al refrescar tras deshacer un borrado físico:', error);
+          }
+        },
+        onConfirmar: () => eliminarFotos(registro.urisFotos || []),
+      });
+    }
+    try {
+      await aplicarLista(listaActualizada);
+    } catch (error) {
+      console.error('Error al refrescar tras borrar un registro físico:', error);
     }
   };
 
-  const solicitarConfirmacionBorrado = (item) => {
-    if (!esHoy) return;
-    setAvisoBorradoId(null);
-    mostrarAlerta(
-      'Eliminar chequeo físico',
-      `¿Deseas eliminar el análisis del ${item.fecha} (${item.pesoKg} kg · Veredicto ${item.veredicto}/10)?\n\nEsta acción borrará el registro definitivamente.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: () => ejecutarBorradoRegistro(item.id),
-        },
-      ]
-    );
-  };
-
-  return { guardarPesoRapido, cambiarObjetivo, agregarActivosSeleccionados, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, ejecutarBorradoRegistro, solicitarConfirmacionBorrado };
+  return { guardarPesoRapido, cambiarObjetivo, agregarActivosSeleccionados, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, alternarPeriodo12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, borrarRegistro };
 }

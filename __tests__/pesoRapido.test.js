@@ -4,7 +4,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import CambioFisicoView from '../src/components/CambioFisicoView';
 import { parsearPeso, pesoValido } from '../src/components/cambioFisico/ModalAnotarPeso';
 import {
@@ -112,13 +112,14 @@ describe('CA-3: lista y comparación', () => {
     expect(screen.getAllByText('Primer registro base')).toHaveLength(1);
   });
 
-  it('un toque corto en la cápsula del peso suelto muestra el aviso de borrado', async () => {
+  it('un toque en «Borrar» del peso suelto lo borra sin alerta (Spec 094)', async () => {
     const lista = [{ ...base, id: 'p1', hora12h: '08:00 AM', pesoKg: 79.6, soloPeso: true, urisFotos: [], cantidadFotos: 0 }];
     await AsyncStorage.setItem(STORAGE_KEY_CAMBIOS_FISICOS, JSON.stringify(lista));
     await montar(lista);
-    const capsula = screen.getAllByRole('button').find((b) => /borrar/i.test(b.props.accessibilityLabel || ''));
-    await fireEvent(capsula, 'pressIn');
-    await fireEvent(capsula, 'pressOut');
-    expect(screen.getByText('Mantén presionado 1 segundo para eliminar este peso')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Borrar peso de 79,6 kg' }));
+    await waitFor(async () =>
+      expect(JSON.parse(await AsyncStorage.getItem(STORAGE_KEY_CAMBIOS_FISICOS))).toEqual([])
+    );
+    expect(screen.queryByText('Mantén presionado 1 segundo para eliminar este peso')).toBeNull();
   });
 });

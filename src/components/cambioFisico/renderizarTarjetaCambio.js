@@ -4,14 +4,15 @@
  */
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '../base/Texto';
-import { CapsulaBorradoSeguroFisico } from './base';
+import BotonBorrar from '../base/BotonBorrar';
+import { etiquetaFecha } from '../../utils/etiquetasFecha';
 import { Feather } from '@expo/vector-icons';
 import FotoPersistida from '../FotoPersistida';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 
 export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
-  const { analizando, avisoBorradoId, comparandoId, esHoy, listaRegistros, manejarComparacionEnUnToque, mostrarAvisoToqueCorto, solicitarConfirmacionBorrado } = ctx;
+  const { analizando, borrarRegistro, comparandoId, esHoy, listaRegistros, manejarComparacionEnUnToque } = ctx;
   const renderizarTarjetaCambio = ({ item }) => {
       // Spec 047: el anterior se busca por id en la lista completa (no por el índice del día) y salta los
       // pesos anotados sin fotos, que no se pueden comparar.
@@ -19,7 +20,6 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
       const registroAnterior =
         posicion >= 0 ? listaRegistros.slice(posicion + 1).find((r) => !r.soloPeso) ?? null : null;
       const estaComparandoEste = comparandoId === item.id;
-      const mostrandoAviso = avisoBorradoId === item.id;
 
       if (item.soloPeso) {
         return (
@@ -38,18 +38,12 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                 <Text style={styles.unidadPesoSolo}>kg</Text>
               </View>
               {esHoy ? (
-                <CapsulaBorradoSeguroFisico
-                  onBorrar={() => solicitarConfirmacionBorrado(item)}
-                  onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
+                <BotonBorrar
+                  que={`peso de ${Number(item.pesoKg).toFixed(1).replace('.', ',')} kg`}
+                  onBorrar={() => borrarRegistro(item)}
                 />
               ) : null}
             </View>
-            {mostrandoAviso ? (
-              <View style={styles.bannerAvisoBorrado}>
-                <Feather name="alert-circle" size={12} color={TOKENS.colors.danger} style={{ marginRight: 6 }} />
-                <Text style={styles.textoAvisoBorrado}>Mantén presionado 1 segundo para eliminar este peso</Text>
-              </View>
-            ) : null}
           </View>
         );
       }
@@ -223,9 +217,9 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
             )}
   
             {esHoy ? (
-              <CapsulaBorradoSeguroFisico
-                onBorrar={() => solicitarConfirmacionBorrado(item)}
-                onAvisoCorto={() => mostrarAvisoToqueCorto(item.id)}
+              <BotonBorrar
+                que={`chequeo del ${etiquetaFecha(item.fecha, { conAnio: false, conDiaSemana: false }) || item.fecha}`}
+                onBorrar={() => borrarRegistro(item)}
               />
             ) : (
               <View style={styles.badgeSoloLecturaItem}>
@@ -239,20 +233,6 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
               </View>
             )}
           </View>
-  
-          {mostrandoAviso ? (
-            <View style={styles.bannerAvisoBorrado}>
-              <Feather
-                name="alert-circle"
-                size={12}
-                color={TOKENS.colors.danger}
-                style={{ marginRight: 6 }}
-              />
-              <Text style={styles.textoAvisoBorrado}>
-                Mantén presionado 1 segundo para eliminar este chequeo físico
-              </Text>
-            </View>
-          ) : null}
         </View>
       );
     };

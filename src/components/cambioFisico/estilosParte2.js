@@ -202,56 +202,6 @@ export const estilosParte2 = {
     fontWeight: '600',
   },
 
-  capsulaBorradoContenedor: {
-    width: 58,
-    height: 28,
-    borderRadius: TOKENS.radii.pill,
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.danger,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  capsulaBorradoFill: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    backgroundColor: TOKENS.colors.danger,
-    borderRadius: TOKENS.radii.pill,
-  },
-
-  capsulaBorradoContenido: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    zIndex: 2,
-  },
-
-  capsulaBorradoTexto: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '800',
-    marginLeft: 4,
-  },
-
-  bannerAvisoBorrado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.xs,
-    padding: TOKENS.spacing.sm,
-    marginTop: 8,
-  },
-
-  textoAvisoBorrado: {
-    color: TOKENS.colors.danger,
-    fontSize: 11,
-    fontWeight: '600',
-    flex: 1,
-  },
-
   fondoModal: {
     flex: 1,
     backgroundColor: TOKENS.colors.scrim,

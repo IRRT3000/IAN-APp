@@ -18,6 +18,7 @@ import RegionAnuncios from './src/components/base/RegionAnuncios';
 import { inicializarSonidos } from './src/services/sonidos';
 import { cargarHapticos } from './src/services/preferenciaHapticos';
 import ConfirmacionGuardado from './src/components/base/ConfirmacionGuardado';
+import AvisoDeshacer from './src/components/base/AvisoDeshacer';
 import { ConfigMovimientoReducido } from './src/utils/movimiento';
 import {
   PERFIL_USUARIO_BASE,
@@ -587,6 +588,8 @@ function AppPrincipal() {
         ) : null}
         {/* Spec 075: «Comida guardada», «Peso guardado»… encima de la barra (no en Live Mode). */}
         {!enLiveMode ? <ConfirmacionGuardado insetsBottom={insets.bottom} /> : null}
+        {/* Spec 094: «Comida borrada · Deshacer» durante 5 s (15 s con lector de pantalla). */}
+        {!enLiveMode ? <AvisoDeshacer insetsBottom={insets.bottom} /> : null}
       </View>
 
       <PanelConfiguracionLateral

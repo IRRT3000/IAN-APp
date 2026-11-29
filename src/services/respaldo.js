@@ -37,6 +37,7 @@ import {
 } from './estudioStorage';
 import { PREFIJO_CLAVE_FOTO_WEB, rotarMiniaturasWeb } from './fotosStorage';
 import { CLAVE_PREFERENCIAS } from './sonidos';
+import { confirmarPendiente } from '../utils/deshacer';
 import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from './checkin';
 
 export const APP_RESPALDO = 'mi-fitness-app';
@@ -332,6 +333,8 @@ const esErrorDeCuota = (error) =>
  */
 export const restaurarRespaldo = async (validado) => {
   if (!validado?.ok) throw new Error(ERRORES_RESPALDO.danado);
+  // Spec 094: un borrado con «Deshacer» pendiente queda definitivo antes de reemplazar los datos.
+  await confirmarPendiente();
   try {
     await escribirFotosNativas(validado.fotos);
   } catch {
