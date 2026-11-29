@@ -28,7 +28,7 @@ export function textoEntrenoCorto(info) {
   }
   if (meses >= 1) return { valor: String(meses), unidad: plural(meses, 'mes', 'meses') };
   if (dias >= 1) return { valor: String(dias), unidad: plural(dias, 'día', 'días') };
-  return { valor: 'Hoy', unidad: '' };
+  return { valor: 'Empiezas', unidad: '' };
 }
 
 /**
@@ -53,7 +53,7 @@ const UNIDADES_LEIDAS = { cm: 'centímetros', kg: 'kilogramos' };
  */
 export function etiquetaPerfil(etiqueta, dato, pie) {
   if (dato?.valor === '—') return `${etiqueta}: sin dato${pie ? `, ${pie}` : ''}`;
-  const valor = dato?.valor === 'Hoy' ? 'hoy' : String(dato?.valor ?? '');
+  const valor = dato?.valor === 'Hoy' || dato?.valor === 'Empiezas' ? String(dato.valor).toLowerCase() : String(dato?.valor ?? '');
   const unidad = dato?.unidad ? ` ${UNIDADES_LEIDAS[dato.unidad] ?? dato.unidad}` : '';
   return `${etiqueta}: ${valor}${unidad}${pie ? `, ${pie}` : ''}`;
 }

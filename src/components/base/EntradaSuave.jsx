@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { Platform } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
+import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
 const DURACION = 220;
 const PASO_RETRASO = 40;
@@ -26,6 +27,8 @@ const crearEntrada = (indice) =>
     .withInitialValues({ opacity: 0, transform: [{ translateY: 8 }] });
 
 export default function EntradaSuave({ clave, indice = 0, style, children }) {
+  // Spec 103: con «Quitar animaciones» (o el sistema) no hay entrada, ni siquiera reducida.
+  const { reducir } = usePreferenciaMovimiento();
   // Se decide y se marca en el primer render: un re-render o un remontaje no la vuelve a animar.
   const [entrada] = useState(() => {
     // En web (react-native-web 0.21 + Reanimated 4.7) la animación de entrada dejaba los bloques con
@@ -33,6 +36,7 @@ export default function EntradaSuave({ clave, indice = 0, style, children }) {
     if (Platform.OS === 'web') return undefined;
     if (!clave || clavesVistas.has(clave)) return undefined;
     clavesVistas.add(clave);
+    if (reducir) return undefined;
     return crearEntrada(indice);
   });
   return (

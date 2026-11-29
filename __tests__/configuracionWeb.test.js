@@ -5,7 +5,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import { Platform } from 'react-native';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 jest.mock('../src/services/apiKeyStorage', () => ({
   ...jest.requireActual('../src/services/apiKeyStorage'),
@@ -36,6 +36,8 @@ afterAll(() => {
 test('dice «EN ESTE NAVEGADOR» y nunca «CIFRADA»', async () => {
   await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={{ nombre: 'Prueba' }} />);
   await act(async () => {});
+  // Spec 103: la sección de Gemini empieza plegada.
+  await fireEvent.press(screen.getByRole('button', { name: /^Clave de Gemini\./ }));
   expect(screen.getByText('ALMACENAMIENTO LOCAL')).toBeTruthy();
   expect(screen.getByText('EN ESTE NAVEGADOR')).toBeTruthy();
   expect(screen.getByText(/^Tu clave se guarda solo en este navegador/)).toBeTruthy();

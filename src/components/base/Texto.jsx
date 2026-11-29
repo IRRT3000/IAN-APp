@@ -7,15 +7,26 @@
  * nombres que react-native para que los archivos solo cambien su import, no su JSX.
  * Un componente puede pasar su propio maxFontSizeMultiplier (p. ej. TOKENS.escalaTexto.compacta).
  * En React 19 `ref` llega como prop y se reenvía con el resto.
+ *
+ * Spec 103: también aplican el tamaño de texto de Configuración (`useFactorTexto`) con `escalarEstilo`,
+ * sin pasar nunca del tope del texto. Con «Normal» el estilo llega intacto (mismo objeto).
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text as TextNativo, TextInput as TextInputNativo } from 'react-native';
-import { TOKENS } from '../../theme/tokens';
+import { useFactorTexto } from '../../utils/estadoPantalla';
+import { escalarEstilo } from '../../utils/escalaTexto';
+
+const useEstiloEscalado = (style, maxFontSizeMultiplier) => {
+  const factor = useFactorTexto();
+  return useMemo(() => escalarEstilo(style, factor, maxFontSizeMultiplier), [style, factor, maxFontSizeMultiplier]);
+};
 
 export function Text(props) {
-  return <TextNativo {...props} maxFontSizeMultiplier={props.maxFontSizeMultiplier ?? TOKENS.escalaTexto.max} />;
+  const escalado = useEstiloEscalado(props.style, props.maxFontSizeMultiplier);
+  return <TextNativo {...props} style={escalado.style} maxFontSizeMultiplier={escalado.maxFontSizeMultiplier} />;
 }
 
 export function TextInput(props) {
-  return <TextInputNativo {...props} maxFontSizeMultiplier={props.maxFontSizeMultiplier ?? TOKENS.escalaTexto.max} />;
+  const escalado = useEstiloEscalado(props.style, props.maxFontSizeMultiplier);
+  return <TextInputNativo {...props} style={escalado.style} maxFontSizeMultiplier={escalado.maxFontSizeMultiplier} />;
 }

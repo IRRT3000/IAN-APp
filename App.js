@@ -17,6 +17,7 @@ import PanelConfiguracionLateral from './src/components/PanelConfiguracionLatera
 import RegionAnuncios from './src/components/base/RegionAnuncios';
 import { inicializarSonidos } from './src/services/sonidos';
 import { cargarHapticos } from './src/services/preferenciaHapticos';
+import { cargarPreferenciasPantalla } from './src/services/preferenciasPantalla';
 import ConfirmacionGuardado from './src/components/base/ConfirmacionGuardado';
 import AvisoDeshacer from './src/components/base/AvisoDeshacer';
 import DialogoApp from './src/components/base/DialogoApp';
@@ -78,14 +79,20 @@ function AppPrincipal() {
   const timerTransicionModalRef = useRef(null);
 
   // Funciones memoizadas para controlar el drawer de configuracion
-  const abrirConfiguracion = useCallback(
-    () => setPanelConfiguracionVisible(true),
-    []
-  );
-  const cerrarConfiguracion = useCallback(
-    () => setPanelConfiguracionVisible(false),
-    []
-  );
+  // Spec 103: `seccion` ('gemini') abre esa sección desplegada. El engranaje pasa un evento: solo
+  // cuenta un texto.
+  const [seccionConfiguracion, setSeccionConfiguracion] = useState(null);
+  const abrirConfiguracion = useCallback((seccion) => {
+    setSeccionConfiguracion(typeof seccion === 'string' ? seccion : null);
+    setPanelConfiguracionVisible(true);
+  }, []);
+  const abrirConfiguracionGemini = useCallback(() => abrirConfiguracion('gemini'), [abrirConfiguracion]);
+  const cerrarConfiguracion = useCallback(() => {
+    setPanelConfiguracionVisible(false);
+    setSeccionConfiguracion(null);
+  }, []);
+  // Spec 103: sube tras «Borrar todos los datos» para remontar el árbol de vistas sin estado viejo.
+  const [versionDatos, setVersionDatos] = useState(0);
   // Spec 102: sube cada vez que Configuración se cierra (por cualquier camino) para que Nutrición relea la clave.
   const [versionConfiguracion, setVersionConfiguracion] = useState(0);
   const configuracionAbiertaRef = useRef(false);
@@ -279,6 +286,37 @@ function AppPrincipal() {
     // Spec 064: un fallo inesperado se registra en lugar de quedar como rechazo sin manejar.
     sincronizarDatos().catch((error) => console.error('Error al sincronizar datos:', error));
   }, [sincronizarDatos]);
+
+  // Spec 103 (RF-6): tras «Borrar todos los datos» (con éxito o no) se vacía lo que hay en memoria,
+  // se remonta el árbol de vistas (un análisis en curso se descarta al desmontar), se vuelve a Inicio
+  // y se relee todo. Sin perfil, `sincronizarDatos` abre la bienvenida.
+  const manejarDatosBorrados = useCallback(() => {
+    // Las vistas muestran su estado de carga hasta que `sincronizarDatos` termine (lo marca su finally).
+    setDatosEstudioCargados(false);
+    // Una petición de hábitos en curso se descarta (su resultado sería de antes del borrado).
+    peticionHabitosRef.current += 1;
+    setResumenAnioActual({});
+    setResumenAnual({});
+    setContextoHabitos(null);
+    setPanelConfiguracionVisible(false);
+    setSeccionConfiguracion(null);
+    setEntrenamientos([]);
+    setDiasConActividad([]);
+    setComidas([]);
+    setCambiosFisicos([]);
+    setSesionesEstudio([]);
+    setMateriasEstudio([]);
+    setPerfilUsuario(PERFIL_USUARIO_BASE);
+    setEnLiveMode(false);
+    navegar('bienvenida');
+    setVersionDatos((v) => v + 1);
+    // Defensa 9: la bienvenida (otro Modal) se abre cuando Configuración ya se cerró.
+    if (timerTransicionModalRef.current) clearTimeout(timerTransicionModalRef.current);
+    timerTransicionModalRef.current = setTimeout(() => {
+      timerTransicionModalRef.current = null;
+      sincronizarDatos().catch((error) => console.error('Error al sincronizar datos:', error));
+    }, 220);
+  }, [navegar, sincronizarDatos]);
 
   // Soporte Android-First: BackHandler retorna a bienvenida antes de salir de la app (RF-4, Spec 010)
   useEffect(() => {
@@ -512,7 +550,7 @@ function AppPrincipal() {
           onRecalcularMetas={abrirRecalculoMetas}
           onCompletarPerfil={abrirAltaCompleta}
           abrirAlEntrar={registroPendiente === 'comida'}
-          onAbrirConfiguracion={abrirConfiguracion}
+          onAbrirConfiguracion={abrirConfiguracionGemini}
           versionConfiguracion={versionConfiguracion}
         />
       );
@@ -573,7 +611,7 @@ function AppPrincipal() {
       >
         <View style={styles.areaContenido}>
           <Animated.View
-            key={vistaActiva}
+            key={`${vistaActiva}-${versionDatos}`}
             entering={FadeIn.duration(180)}
             style={styles.areaTransicion}
           >
@@ -606,6 +644,8 @@ function AppPrincipal() {
         onAbrirOnboardingPerfil={abrirEdicionPerfil}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onDatosRestaurados={sincronizarDatos}
+        seccionInicial={seccionConfiguracion}
+        onDatosBorrados={manejarDatosBorrados}
         onRecalcularMetas={abrirRecalculoMetas}
         onCompletarPerfil={abrirAltaCompleta}
         horaRecordatorioAutomatica={horaRecordatorioAutomatica}
@@ -636,6 +676,8 @@ export default function App() {
     inicializarSonidos();
     // Spec 075: preferencia «Vibraciones».
     cargarHapticos();
+    // Spec 103: tamaño de texto y «Quitar animaciones».
+    cargarPreferenciasPantalla();
   }, []);
 
   return (

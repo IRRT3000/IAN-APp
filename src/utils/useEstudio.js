@@ -20,12 +20,18 @@ import { vibrarEjercicioCompletado, vibrarError } from '../services/haptics';
 import { anunciar } from './accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { ofrecerDeshacer } from './deshacer';
+import { esGeneracionActual, obtenerGeneracionDatos } from './generacionDatos';
 
 /**
  * Candado de módulo para evitar llamadas concurrentes a Gemini
  * y sobrevivir al desmontaje / remonte de vistas (Defensa 2).
  */
 let analisisEnCurso = null;
+
+/** Spec 103: tras «Borrar todos los datos» el análisis en curso se olvida (y no guardará nada). */
+export const olvidarAnalisisEstudioEnCurso = () => {
+  analisisEnCurso = null;
+};
 
 /**
  * Hook que encapsula la lógica de negocio, filtros y persistencia para la pestaña de Estudio.
@@ -274,7 +280,10 @@ export function useEstudio({
     setAnalizando(true);
     setProgreso(null);
 
-    const promesaAnalisis = (async () => {
+    // Spec 103: si se borran los datos durante el análisis, no se escribe ni se avisa nada.
+    const generacion = obtenerGeneracionDatos();
+    let promesaAnalisis = null;
+    promesaAnalisis = (async () => {
       try {
         const yaExiste = await existeClaveResumenEstudio(fechaHoyActual);
         if (yaExiste) {
@@ -314,6 +323,7 @@ export function useEstudio({
           modeloUsado,
         };
 
+        if (!esGeneracionActual(generacion)) return;
         await guardarResumenEstudio(fechaHoyActual, entrada);
 
         if (montadoRef.current && fechaSeleccionadaRef.current === fechaHoyActual) {
@@ -323,6 +333,7 @@ export function useEstudio({
         anunciar('Resumen del día de estudio listo');
         reproducirSonido('exito');
       } catch (error) {
+        if (!esGeneracionActual(generacion)) return;
         if (error?.message && error.message.includes('Ya existe')) {
           const resumenGuardado = await obtenerResumenEstudio(fechaHoyActual);
           if (montadoRef.current && fechaSeleccionadaRef.current === fechaHoyActual) {
@@ -343,7 +354,7 @@ export function useEstudio({
           );
         }
       } finally {
-        analisisEnCurso = null;
+        if (analisisEnCurso?.promesa === promesaAnalisis) analisisEnCurso = null;
         if (montadoRef.current) {
           setAnalizando(false);
           setProgreso(null);

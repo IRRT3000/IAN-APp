@@ -12,6 +12,7 @@
 import React, { useSyncExternalStore } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { ReduceMotion, ReducedMotionConfig, useReducedMotion } from 'react-native-reanimated';
+import { useQuitarAnimaciones } from './estadoPantalla';
 
 let valorActual = null;
 const oyentes = new Set();
@@ -45,13 +46,17 @@ const suscribir = (fn) => {
   return () => oyentes.delete(fn);
 };
 
-/** Hook reactivo: { reducir } se actualiza si el usuario cambia el ajuste con la app abierta. */
+/**
+ * Hook reactivo: { reducir } se actualiza si el usuario cambia el ajuste con la app abierta.
+ * Spec 103: `reducir` = sistema o «Quitar animaciones» de la app; `reducirSistema` es solo el del sistema.
+ */
 export function usePreferenciaMovimiento() {
   // Hasta el primer dato del sistema se usa la lectura de arranque de Reanimated (sin destello).
   const valorArranque = Boolean(useReducedMotion());
   const leer = () => valorActual ?? valorArranque;
-  const reducir = useSyncExternalStore(suscribir, leer, leer);
-  return { reducir };
+  const reducirSistema = useSyncExternalStore(suscribir, leer, leer);
+  const quitarAnimaciones = useQuitarAnimaciones();
+  return { reducir: reducirSistema || quitarAnimaciones, reducirSistema };
 }
 
 /**

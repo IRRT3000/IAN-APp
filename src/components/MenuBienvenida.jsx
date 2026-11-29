@@ -28,6 +28,7 @@ import { hayCheckinRegistrado } from '../services/checkin';
 import { HORAS_SUENO_AREA } from '../utils/waterGlassEngine';
 import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
 import { useCheckins } from '../utils/useCheckins';
+import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
 import { estadoMeta } from '../utils/estadoMeta';
 import { textoEntrenoDia } from '../utils/cardio';
@@ -77,8 +78,10 @@ export default function MenuBienvenida({
   const scrollRef = useRef(null);
   const yCheckinRef = useRef(0);
   const [pedirEdicionCheckin, setPedirEdicionCheckin] = useState(0);
+  // Spec 103: con «Quitar animaciones» (o el sistema) el salto es directo.
+  const { reducir } = usePreferenciaMovimiento();
   const irACheckin = () => {
-    scrollRef.current?.scrollTo?.({ y: Math.max(0, yCheckinRef.current - TOKENS.spacing.md), animated: true });
+    scrollRef.current?.scrollTo?.({ y: Math.max(0, yCheckinRef.current - TOKENS.spacing.md), animated: !reducir });
     setPedirEdicionCheckin((n) => n + 1);
   };
   const descubrimientos = useMemo(

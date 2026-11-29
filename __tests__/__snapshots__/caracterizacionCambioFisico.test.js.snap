@@ -144,8 +144,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   },
                   {
                     "clave": "entreno",
-                    "etiqueta": "Entrenando",
-                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
+                    "etiqueta": "Experiencia",
+                    "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
                     "pie": <Text
                       accessibilityElementsHidden={true}
                       importantForAccessibility="no-hide-descendants"
@@ -1732,7 +1732,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
+                    accessibilityLabel="Experiencia: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -1756,7 +1756,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         }
                       }
                     >
-                      Entrenando
+                      Experiencia
                     </Text>
                     <View
                       style={
@@ -4644,8 +4644,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   },
                   {
                     "clave": "entreno",
-                    "etiqueta": "Entrenando",
-                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
+                    "etiqueta": "Experiencia",
+                    "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
                     "pie": <Text
                       accessibilityElementsHidden={true}
                       importantForAccessibility="no-hide-descendants"
@@ -6368,7 +6368,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
+                    accessibilityLabel="Experiencia: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -6392,7 +6392,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         }
                       }
                     >
-                      Entrenando
+                      Experiencia
                     </Text>
                     <View
                       style={
@@ -7802,8 +7802,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   },
                   {
                     "clave": "entreno",
-                    "etiqueta": "Entrenando",
-                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
+                    "etiqueta": "Experiencia",
+                    "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
                     "pie": <Text
                       accessibilityElementsHidden={true}
                       importantForAccessibility="no-hide-descendants"
@@ -9493,7 +9493,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
+                    accessibilityLabel="Experiencia: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -9517,7 +9517,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         }
                       }
                     >
-                      Entrenando
+                      Experiencia
                     </Text>
                     <View
                       style={
@@ -13270,8 +13270,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   },
                   {
                     "clave": "entreno",
-                    "etiqueta": "Entrenando",
-                    "etiquetaAccesible": "Entrenando: 2 años, desde el 01/02/2024",
+                    "etiqueta": "Experiencia",
+                    "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
                     "pie": <Text
                       accessibilityElementsHidden={true}
                       importantForAccessibility="no-hide-descendants"
@@ -14774,7 +14774,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 >
                   <View
-                    accessibilityLabel="Entrenando: 2 años, desde el 01/02/2024"
+                    accessibilityLabel="Experiencia: 2 años, desde el 01/02/2024"
                     accessible={true}
                     style={
                       [
@@ -14798,7 +14798,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         }
                       }
                     >
-                      Entrenando
+                      Experiencia
                     </Text>
                     <View
                       style={

@@ -29,8 +29,8 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
       ? { clave: 'edad', etiqueta: 'Edad', dato: textoEdadCorto(edadInfo.anios), pie: `Nac. ${edadInfo.fechaNacimiento}`, pieLeido: `fecha de nacimiento ${edadInfo.fechaNacimiento}` }
       : { clave: 'edad', etiqueta: 'Edad', dato: SIN_DATO, pie: '', pieLeido: '' },
     tiempoEntrenoInfo
-      ? { clave: 'entreno', etiqueta: 'Entrenando', dato: textoEntrenoCorto(tiempoEntrenoInfo), pie: `Desde ${tiempoEntrenoInfo.fechaInicio}`, pieLeido: `desde el ${tiempoEntrenoInfo.fechaInicio}` }
-      : { clave: 'entreno', etiqueta: 'Entrenando', dato: SIN_DATO, pie: '', pieLeido: '' },
+      ? { clave: 'entreno', etiqueta: 'Experiencia', dato: textoEntrenoCorto(tiempoEntrenoInfo), pie: `Desde ${tiempoEntrenoInfo.fechaInicio}`, pieLeido: `desde el ${tiempoEntrenoInfo.fechaInicio}` }
+      : { clave: 'entreno', etiqueta: 'Experiencia', dato: SIN_DATO, pie: '', pieLeido: '' },
     alturaCmPerfil !== null && alturaCmPerfil !== undefined
       ? { clave: 'estatura', etiqueta: 'Estatura', dato: { valor: String(alturaCmPerfil), unidad: 'cm' }, pie: sexoPerfil, pieLeido: sexoPerfil }
       : { clave: 'estatura', etiqueta: 'Estatura', dato: SIN_DATO, pie: '', pieLeido: '' },

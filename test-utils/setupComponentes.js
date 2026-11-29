@@ -65,6 +65,8 @@ jest.mock('expo-notifications', () => ({
 // test para que los snapshots no dependan del orden de ejecución.
 beforeEach(() => {
   require('../src/components/base/EntradaSuave').__reiniciarEntradasParaTests();
+  // Spec 103: tamaño de texto «Normal» y animaciones activas al empezar cada test.
+  require('../src/utils/estadoPantalla').__reiniciarPantallaParaTests();
 });
 
 // Spec 091: cámara del escáner. `useCameraPermissions` concede por defecto; los tests lo cambian con mockReturnValue.

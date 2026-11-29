@@ -8,8 +8,8 @@ describe('textosPerfil (Spec 068, CA-1)', () => {
     expect(textoEdadCorto(16)).toEqual({ valor: '16', unidad: 'años' });
   });
 
-  test('entrenando: Hoy, días, meses y años', () => {
-    expect(textoEntrenoCorto({ mesesTotales: 0, dias: 0 })).toEqual({ valor: 'Hoy', unidad: '' });
+  test('entrenando: Empiezas (Spec 103), días, meses y años', () => {
+    expect(textoEntrenoCorto({ mesesTotales: 0, dias: 0 })).toEqual({ valor: 'Empiezas', unidad: '' });
     expect(textoEntrenoCorto({ mesesTotales: 0, dias: 1 })).toEqual({ valor: '1', unidad: 'día' });
     expect(textoEntrenoCorto({ mesesTotales: 0, dias: 27 })).toEqual({ valor: '27', unidad: 'días' });
     expect(textoEntrenoCorto({ mesesTotales: 1, dias: 3 })).toEqual({ valor: '1', unidad: 'mes' });
@@ -21,7 +21,7 @@ describe('textosPerfil (Spec 068, CA-1)', () => {
     const info = calcularTiempoEntrenando(new Date(2026, 10, 28), '2025-11-01');
     expect(textoEntrenoCorto(info)).toEqual({ valor: '1', unidad: 'año' });
     expect(textoEntrenoCorto(calcularTiempoEntrenando(new Date(2026, 10, 28), '2026-11-28'))).toEqual({
-      valor: 'Hoy',
+      valor: 'Empiezas',
       unidad: '',
     });
   });
@@ -39,8 +39,8 @@ describe('textosPerfil (Spec 068, CA-1)', () => {
     expect(etiquetaPerfil('Entrenando', { valor: '27', unidad: 'días' }, 'desde el 01/11/2025')).toBe(
       'Entrenando: 27 días, desde el 01/11/2025'
     );
-    expect(etiquetaPerfil('Entrenando', { valor: 'Hoy', unidad: '' }, 'desde el 28/11/2026')).toBe(
-      'Entrenando: hoy, desde el 28/11/2026'
+    expect(etiquetaPerfil('Experiencia', { valor: 'Empiezas', unidad: '' }, 'desde el 28/11/2026')).toBe(
+      'Experiencia: empiezas, desde el 28/11/2026'
     );
     expect(etiquetaPerfil('Estatura', { valor: '182', unidad: 'cm' }, 'Hombre')).toBe('Estatura: 182 centímetros, Hombre');
     expect(etiquetaPerfil('Peso', { valor: '74,5', unidad: 'kg' })).toBe('Peso: 74,5 kilogramos');

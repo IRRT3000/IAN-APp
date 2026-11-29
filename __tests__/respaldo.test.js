@@ -661,3 +661,38 @@ describe('Spec 101 (CA-6): las rutinas viajan en el respaldo', () => {
     expect(respaldo.validarRespaldo(JSON.parse(JSON.stringify(r))).ok).toBe(true);
   });
 });
+
+describe('Spec 103 (CA-13): tamaño de texto y «Quitar animaciones» en el respaldo', () => {
+  const { cargarPreferenciasPantalla } = require('../src/services/preferenciasPantalla');
+  const { obtenerEstadoPantalla, __reiniciarPantallaParaTests } = require('../src/utils/estadoPantalla');
+  afterEach(() => __reiniciarPantallaParaTests());
+
+  test('restaurar y recargar aplica las dos preferencias sin reiniciar', async () => {
+    await sembrar(DATOS_BASE);
+    const prefs = JSON.stringify({ sonidos: false, tamanoTexto: 'grande', quitarAnimaciones: true });
+    await respaldo.restaurarRespaldo(respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [K.preferencias]: prefs })));
+    await cargarPreferenciasPantalla();
+    expect(obtenerEstadoPantalla()).toEqual({ tamanoTexto: 'grande', quitarAnimaciones: true });
+    expect(JSON.parse(await AsyncStorage.getItem(K.preferencias))).toEqual({
+      sonidos: false,
+      tamanoTexto: 'grande',
+      quitarAnimaciones: true,
+    });
+  });
+
+  test('valores inválidos («false», 1, «gigante») se ignoran y el resto de preferencias viaja', () => {
+    [
+      { sonidos: false, quitarAnimaciones: 'false' },
+      { sonidos: false, quitarAnimaciones: 1 },
+      { sonidos: false, tamanoTexto: 'gigante' },
+    ].forEach((p) => {
+      const v = respaldo.validarRespaldo(respaldoValido({ ...DATOS_BASE, [K.preferencias]: JSON.stringify(p) }));
+      expect(v.ok).toBe(true);
+      expect(JSON.parse(v.datos[K.preferencias])).toEqual({ sonidos: false });
+    });
+    const valido = respaldo.validarRespaldo(
+      respaldoValido({ ...DATOS_BASE, [K.preferencias]: JSON.stringify({ tamanoTexto: 'muy_grande', quitarAnimaciones: false }) })
+    );
+    expect(JSON.parse(valido.datos[K.preferencias])).toEqual({ tamanoTexto: 'muy_grande', quitarAnimaciones: false });
+  });
+});

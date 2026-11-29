@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { Modal, Platform } from 'react-native';
 import RegionAnuncios from './base/RegionAnuncios';
 import { crearGestorModales } from '../utils/gestorModales';
+import { usePreferenciaMovimiento } from '../utils/movimiento';
 
 /**
  * <Modal> con aislamiento del fondo para lectores de pantalla en web (Spec 026, RF-4).
@@ -32,9 +33,24 @@ const enfocarDialogo = () => {
   destino.focus({ preventScroll: true });
 };
 
-function ModalAccesibleWeb({ visible, children, onShow, ...props }) {
+function ModalAccesibleWeb({ visible, children, onShow, cerrarConEscape = false, ...props }) {
   const id = useId();
   const [esSuperior, setEsSuperior] = useState(false);
+  const { onRequestClose } = props;
+
+  // Spec 103 (RF-7): Escape cierra el modal si es el de arriba de la pila propia. Es un respaldo de la
+  // escucha de react-native-web (que decide el modal activo con su propia pila y en `keyup`): solo lo
+  // activa quien tiene un cierre que tolera dos llamadas (Configuración). Con un diálogo encima, este
+  // modal no es el superior y Escape cierra primero el diálogo.
+  useEffect(() => {
+    if (!cerrarConEscape || !visible || !esSuperior || typeof document === 'undefined') return undefined;
+    if (typeof onRequestClose !== 'function') return undefined;
+    const alPulsar = (evento) => {
+      if (evento?.key === 'Escape') onRequestClose();
+    };
+    document.addEventListener('keydown', alPulsar);
+    return () => document.removeEventListener('keydown', alPulsar);
+  }, [cerrarConEscape, visible, esSuperior, onRequestClose]);
 
   useEffect(() => {
     if (!visible) return undefined;
@@ -61,7 +77,17 @@ function ModalAccesibleWeb({ visible, children, onShow, ...props }) {
   );
 }
 
+/**
+ * Spec 103: con «reducir movimiento» (del sistema o «Quitar animaciones») el Modal no se desliza ni
+ * se funde: su `animationType` no pasa por Reanimated, así que se apaga aquí. Va después de `{...props}`
+ * para ganar al que traiga quien lo usa.
+ */
 export default function ModalAccesible(props) {
-  if (!esWeb) return <Modal {...props} />;
-  return <ModalAccesibleWeb {...props} />;
+  const { reducir } = usePreferenciaMovimiento();
+  const animationType = reducir ? 'none' : props.animationType;
+  if (!esWeb) {
+    const { cerrarConEscape, ...resto } = props;
+    return <Modal {...resto} animationType={animationType} />;
+  }
+  return <ModalAccesibleWeb {...props} animationType={animationType} />;
 }

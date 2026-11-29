@@ -23,6 +23,11 @@ jest.mock('react-native-gesture-handler', () => {
   };
 });
 
+// Spec 103: la sección de Gemini empieza plegada; los tests que usan sus campos la despliegan antes.
+const desplegarGemini = async () => {
+  await fireEvent.press(screen.getByRole('button', { name: /^Clave de Gemini\./ }));
+};
+
 const PERFIL = {
   nombre: 'Prueba',
   sexo: 'Hombre',
@@ -39,9 +44,10 @@ describe('CA-1: Configuración v2', () => {
     await render(<PanelConfiguracionLateral visible onCerrar={onCerrar} perfilUsuario={PERFIL} />);
     await act(async () => {});
     expect(screen.getByRole('header', { name: 'Configuración' })).toBeTruthy();
-    ['Perfil', 'Sonido', 'Respaldo', 'Clave de Gemini'].forEach((s) =>
+    ['Perfil', 'Pantalla', 'Sonido', 'Respaldo', 'Datos'].forEach((s) =>
       expect(screen.getByRole('header', { name: s })).toBeTruthy()
     );
+    expect(screen.getByRole('button', { name: /^Clave de Gemini\./ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Cerrar configuración' }));
     await waitFor(() => expect(onCerrar).toHaveBeenCalledTimes(1));
   });
@@ -51,6 +57,7 @@ describe('Spec 057: badge de almacenamiento seguro', () => {
   it('CA-1 y CA-2: dice «CIFRADA», sin jerga, y la fila permite saltar de línea', async () => {
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await act(async () => {});
+    await desplegarGemini();
     expect(screen.getByText('CIFRADA')).toBeTruthy();
     expect(screen.queryByText('HARDWARE-BACKED')).toBeNull();
     const fila = screen.getByTestId('fila-seguridad');
@@ -62,6 +69,7 @@ describe('Spec 058: la clave de Gemini sin jerga', () => {
   it('CA-1: textos llanos y ninguna etiqueta accesible con «API»', async () => {
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await act(async () => {});
+    await desplegarGemini();
     ['SIN CLAVE', 'PERSONAL', 'CLAVE DE GEMINI', 'Probar y guardar clave', '¿No tienes clave?'].forEach((t) =>
       expect(screen.getByText(t)).toBeTruthy()
     );

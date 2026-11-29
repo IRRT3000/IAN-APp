@@ -51,7 +51,7 @@ const renderFisico = async (registros = []) => {
 describe('Tarjeta «Tu perfil» (Spec 068, CA-2)', () => {
   test('cuatro celdas cortas, sin datos duplicados', async () => {
     const { unmount } = await renderFisico();
-    for (const etiqueta of ['Edad', 'Entrenando', 'Estatura', 'Peso']) {
+    for (const etiqueta of ['Edad', 'Experiencia', 'Estatura', 'Peso']) {
       expect(screen.getAllByText(etiqueta, OCULTOS).length).toBeGreaterThan(0);
     }
     expect(screen.getByText('Nac. 26/11/2010', OCULTOS)).toBeTruthy();
@@ -62,7 +62,7 @@ describe('Tarjeta «Tu perfil» (Spec 068, CA-2)', () => {
     expect(screen.queryByText(/1,82 m/, OCULTOS)).toBeNull();
 
     expect(screen.getByLabelText('Edad: 16 años, fecha de nacimiento 26/11/2010')).toBeTruthy();
-    expect(screen.getByLabelText('Entrenando: 1 año, desde el 01/11/2025')).toBeTruthy();
+    expect(screen.getByLabelText('Experiencia: 1 año, desde el 01/11/2025')).toBeTruthy();
     expect(screen.getByLabelText('Estatura: 182 centímetros, Hombre')).toBeTruthy();
     expect(screen.getByLabelText('Peso: 74 kilogramos, del perfil')).toBeTruthy();
     unmount();

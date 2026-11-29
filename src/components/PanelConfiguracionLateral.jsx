@@ -65,6 +65,11 @@ import {
 } from '../services/sonidos';
 import SeccionRespaldo from './SeccionRespaldo';
 import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
+import SeccionPantalla from './configuracion/SeccionPantalla';
+import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
+import { Pulsable } from './base';
+import { cargarPreferenciasPantalla } from '../services/preferenciasPantalla';
+import { usePreferenciaMovimiento } from '../utils/movimiento';
 import EncabezadoSeccion from './base/EncabezadoSeccion';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 
@@ -84,8 +89,13 @@ export default function PanelConfiguracionLateral({
   onCompletarPerfil,
   horaRecordatorioAutomatica,
   onCambioRecordatorios,
+  // Spec 103: 'gemini' abre la sección de la clave desplegada y desplaza la lista hasta ella.
+  seccionInicial = null,
+  // Spec 103: tras «Borrar todos los datos» (con éxito o no), App vuelve a leerlo todo.
+  onDatosBorrados,
 }) {
   const insets = useSafeInsets();
+  const { reducir } = usePreferenciaMovimiento();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // Spec 046: en Android (edge-to-edge) la ventana del Modal no incluye la barra de navegación; en web
   // e iOS la pantalla puede ser más alta que lo visible, así que allí se usa la ventana.
@@ -126,6 +136,10 @@ export default function PanelConfiguracionLateral({
   const [inputEnfocado, setInputEnfocado] = useState(false);
   const [validando, setValidando] = useState(false);
   const [mensajeEstado, setMensajeEstado] = useState(null);
+  // Spec 103 (RF-5): la sección de Gemini se pliega en cada apertura (salvo si se abre para ella).
+  const [geminiAbierta, setGeminiAbierta] = useState(seccionInicial === 'gemini');
+  const scrollRef = useRef(null);
+  const desplazarAGeminiRef = useRef(false);
 
   const cerrandoRef = useRef(false);
   const translateX = useSharedValue(ANCHO_DRAWER);
@@ -152,6 +166,14 @@ export default function PanelConfiguracionLateral({
     if (cerrandoRef.current) return;
     cerrandoRef.current = true;
 
+    // Spec 103: sin animaciones el cierre no espera al callback del resorte.
+    if (reducir) {
+      opacityBackdrop.set(0);
+      translateX.set(ANCHO_DRAWER);
+      finalizarCierre();
+      return;
+    }
+
     // eslint-disable-next-line react-hooks/immutability -- spec futura
     opacityBackdrop.value = withTiming(0, { duration: 180 });
     // eslint-disable-next-line react-hooks/immutability -- spec futura
@@ -164,7 +186,7 @@ export default function PanelConfiguracionLateral({
         }
       }
     );
-  }, [ANCHO_DRAWER, translateX, opacityBackdrop, finalizarCierre]);
+  }, [ANCHO_DRAWER, translateX, opacityBackdrop, finalizarCierre, reducir]);
 
   useEffect(() => {
     if (!visible) return;
@@ -198,6 +220,18 @@ export default function PanelConfiguracionLateral({
       cerrarDrawer();
     }
   }, [visible, montado, cargarEstadoClave, cerrarDrawer, translateX, opacityBackdrop, ANCHO_DRAWER]);
+
+  // Spec 103 (RF-5): en cada apertura (paso de cerrado a abierto) Gemini empieza plegada, salvo que
+  // se abra para ella. `seccionInicial` solo cuenta al abrir.
+  const visibleAnteriorRef = useRef(false);
+  useEffect(() => {
+    if (visible && !visibleAnteriorRef.current) {
+      setGeminiAbierta(seccionInicial === 'gemini');
+      desplazarAGeminiRef.current = seccionInicial === 'gemini';
+    }
+    visibleAnteriorRef.current = visible;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
 
   // Gesto Pan swipe a la derecha en UI Thread
   const gestoSwipe = Gesture.Pan()
@@ -408,6 +442,23 @@ export default function PanelConfiguracionLateral({
     perfilActivo?.fechaInicioEntreno || PERFIL_USUARIO_BASE.fechaInicioEntreno
   );
 
+  // Spec 103: al abrir desde «Ir a Configuración» de Nutrición, la lista baja hasta Gemini una vez.
+  const alMedirGemini = (evento) => {
+    if (!desplazarAGeminiRef.current) return;
+    const y = evento?.nativeEvent?.layout?.y;
+    if (typeof y !== 'number') return;
+    desplazarAGeminiRef.current = false;
+    scrollRef.current?.scrollTo?.({ y, animated: !reducir });
+  };
+
+  const alBorrarDatos = () => {
+    setSonidosActivosUI(null);
+    setHapticosUI(null);
+    setGeminiAbierta(false);
+    cerrarDrawer();
+    onDatosBorrados?.();
+  };
+
   const handleRecalibrarPasaporte = () => {
     vibrarInicioPresionBorrado();
     const callbackEdicion =
@@ -426,6 +477,7 @@ export default function PanelConfiguracionLateral({
       statusBarTranslucent
       animationType="none"
       onRequestClose={cerrarDrawer}
+      cerrarConEscape
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
@@ -471,6 +523,7 @@ export default function PanelConfiguracionLateral({
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
               >
                 <ScrollView
+                  ref={scrollRef}
                   style={styles.cuerpoScroll}
                   contentContainerStyle={[
                     styles.cuerpoScrollContenido,
@@ -557,7 +610,7 @@ export default function PanelConfiguracionLateral({
                       accessibilityLabel={perfilReal ? undefined : 'Experiencia entrenando: sin dato'}
                     >
                       {perfilReal
-                        ? `Experiencia entrenando: ${tiempoEntrenoPasaporte.texto} (desde ${tiempoEntrenoPasaporte.fechaInicio})`
+                        ? textoExperiencia(tiempoEntrenoPasaporte)
                         : 'Experiencia entrenando: —'}
                     </Text>
 
@@ -618,6 +671,10 @@ export default function PanelConfiguracionLateral({
                       </TouchableOpacity>
                     ) : null}
                   </View>
+
+                  {/* Spec 103: tamaño de texto y «Quitar animaciones» */}
+                  <EncabezadoSeccion etiqueta="Pantalla" style={styles.encabezadoSeccionV2} />
+                  <SeccionPantalla />
 
                   {/* Spec 024: sonidos sutiles de la interfaz (activados por defecto) */}
                   <EncabezadoSeccion etiqueta="Sonido" style={styles.encabezadoSeccionV2} />
@@ -684,6 +741,8 @@ export default function PanelConfiguracionLateral({
                       await recargarMetaSemanal();
                       // Spec 075: la preferencia de vibraciones restaurada.
                       await cargarHapticos();
+                      // Spec 103: tamaño de texto y «Quitar animaciones» restaurados.
+                      await cargarPreferenciasPantalla();
                       setSonidosActivosUI(null);
                       setHapticosUI(null);
                       // Spec 087: el recordatorio restaurado se reprograma.
@@ -692,8 +751,33 @@ export default function PanelConfiguracionLateral({
                     }}
                   />
 
+                  {/* Spec 103 (RF-5): la sección de Gemini, plegada por defecto */}
+                  <View onLayout={alMedirGemini} style={styles.encabezadoSeccionV2}>
+                    <Pulsable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Clave de Gemini. Análisis de fotos y consejos con IA. ${tieneClaveConfigurada ? 'Clave guardada' : 'Sin clave'}`}
+                      aria-expanded={geminiAbierta}
+                      onPress={() => setGeminiAbierta((v) => !v)}
+                      style={styles.cabeceraGemini}
+                    >
+                      <View style={styles.textosCabeceraGemini}>
+                        <Text style={styles.tituloCabeceraGemini}>Clave de Gemini</Text>
+                        <Text style={styles.resumenCabeceraGemini}>Análisis de fotos y consejos con IA</Text>
+                        <Text style={styles.estadoCabeceraGemini}>
+                          {tieneClaveConfigurada ? 'Clave guardada' : 'Sin clave'}
+                        </Text>
+                      </View>
+                      <Feather
+                        name="chevron-down"
+                        size={20}
+                        color={TOKENS.colors.textSecondary}
+                        style={geminiAbierta ? styles.chevronAbierto : null}
+                      />
+                    </Pulsable>
+                  </View>
+                  {geminiAbierta ? (
+                  <>
                   {/* Tarjeta de Estado de Conexión (Halo LED concéntrico + BYOK) */}
-                  <EncabezadoSeccion etiqueta="Clave de Gemini" style={styles.encabezadoSeccionV2} />
                   <View style={styles.tarjetaEstado}>
                     <View style={styles.filaEstadoEncabezado}>
                       <View
@@ -994,6 +1078,12 @@ export default function PanelConfiguracionLateral({
                       </Text>
                     </View>
                   </View>
+                  </>
+                  ) : null}
+
+                  {/* Spec 103 (RF-6): borrar todos los datos, con doble confirmación */}
+                  <EncabezadoSeccion etiqueta="Datos" style={styles.encabezadoSeccionV2} />
+                  <SeccionBorrarDatos onBorrado={alBorrarDatos} />
 
                   {/* Créditos: ilustraciones de ejercicios (licencia RepDB free tier) */}
                   <TouchableOpacity
@@ -1023,7 +1113,30 @@ export default function PanelConfiguracionLateral({
   );
 }
 
+/** Spec 103 (RF-8): con 0 días, «empiezas ahora» en lugar de «Recién iniciado». */
+export const textoExperiencia = (tiempo) =>
+  tiempo?.mesesTotales === 0 && tiempo?.dias === 0
+    ? `Experiencia: empiezas ahora (desde ${tiempo.fechaInicio})`
+    : `Experiencia entrenando: ${tiempo?.texto} (desde ${tiempo?.fechaInicio})`;
+
 const styles = StyleSheet.create({
+  cabeceraGemini: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.ms,
+    minHeight: TOKENS.touchTarget.minSize,
+    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.borderDefault,
+    borderRadius: TOKENS.radii.md,
+    padding: TOKENS.spacing.md,
+    marginBottom: 20,
+  },
+  textosCabeceraGemini: { flex: 1 },
+  tituloCabeceraGemini: { color: TOKENS.colors.textPrimary, fontSize: 14, fontWeight: '600' },
+  resumenCabeceraGemini: { color: TOKENS.colors.textMuted, fontSize: 12, marginTop: 2 },
+  estadoCabeceraGemini: { color: TOKENS.colors.textSecondary, fontSize: 12, fontWeight: '600', marginTop: TOKENS.spacing.xs },
+  chevronAbierto: { transform: [{ rotate: '180deg' }] },
   tarjetaSonidos: {
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderWidth: 1,

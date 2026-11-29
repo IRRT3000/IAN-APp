@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cargarApiKeyGemini } from './apiKeyStorage';
 import { pedirConsejoDelDiaConGemini } from './gemini';
 import { validarConsejo } from '../utils/consejoDiario';
+import { esGeneracionActual, obtenerGeneracionDatos } from '../utils/generacionDatos';
 
 export const STORAGE_KEY_CONSEJO_DIARIO = '@fitness_tracker_consejo_diario_v1';
 
@@ -16,6 +17,12 @@ const enCurso = new Map();
 const fallidos = new Set();
 
 export const __reiniciarConsejoParaTests = () => {
+  enCurso.clear();
+  fallidos.clear();
+};
+
+/** Spec 103: tras «Borrar todos los datos» se olvidan la promesa del día y los fallos de la sesión. */
+export const olvidarConsejoEnCurso = () => {
   enCurso.clear();
   fallidos.clear();
 };
@@ -45,6 +52,8 @@ async function guardarConsejo(fecha, consejo) {
 }
 
 async function resolver(fechaHoy, contexto, pedir) {
+  // Spec 103: si se borran los datos mientras tanto, no se escribe ni se devuelve nada.
+  const generacion = obtenerGeneracionDatos();
   let clave = null;
   try {
     clave = await cargarApiKeyGemini();
@@ -54,6 +63,7 @@ async function resolver(fechaHoy, contexto, pedir) {
   if (!clave) return null;
 
   const guardado = await leerConsejoGuardado(fechaHoy);
+  if (!esGeneracionActual(generacion)) return null;
   if (guardado) return guardado;
 
   if (fallidos.has(fechaHoy) || !contexto?.hayDatos) return null;
@@ -65,13 +75,14 @@ async function resolver(fechaHoy, contexto, pedir) {
   } catch {
     consejo = null;
   }
+  if (!esGeneracionActual(generacion)) return null;
   if (!consejo) {
     // Sin console.warn: en Expo Go LogBox lo mostraría como aviso, y el fallo debe ser silencioso.
     fallidos.add(fechaHoy);
     return null;
   }
   await guardarConsejo(fechaHoy, consejo);
-  return consejo;
+  return esGeneracionActual(generacion) ? consejo : null;
 }
 
 /**
@@ -85,7 +96,8 @@ export function obtenerConsejoDelDia({ fechaHoy, contexto, pedir = pedirConsejoD
   const promesa = resolver(fechaHoy, contexto, pedir)
     .catch(() => null)
     .finally(() => {
-      enCurso.delete(fechaHoy);
+      // Tras `olvidarConsejoEnCurso` puede haber ya otra promesa del día: solo se quita la propia.
+      if (enCurso.get(fechaHoy) === promesa) enCurso.delete(fechaHoy);
     });
   enCurso.set(fechaHoy, promesa);
   return promesa;

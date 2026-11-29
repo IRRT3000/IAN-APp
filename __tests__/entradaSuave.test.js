@@ -6,6 +6,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { EntradaSuave, Text } from '../src/components/base';
 import { __reiniciarEntradasParaTests } from '../src/components/base/EntradaSuave';
+import { fijarQuitarAnimaciones } from '../src/utils/estadoPantalla';
 
 // Contenedor animado (en el mock de Reanimated, Animated.View es un View que conserva `entering`).
 const contenedor = (testID) => screen.getByTestId(testID).parent;
@@ -58,5 +59,11 @@ describe('EntradaSuave', () => {
     __reiniciarEntradasParaTests();
     await montar('reinicio', 'hijo');
     expect(contenedor('hijo').props.entering).toBeDefined();
+  });
+
+  it('Spec 103: con «Quitar animaciones» no hay entrada', async () => {
+    fijarQuitarAnimaciones(true);
+    await montar('sin-animar', 'hijo');
+    expect(contenedor('hijo').props.entering).toBeUndefined();
   });
 });

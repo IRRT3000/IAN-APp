@@ -41,6 +41,7 @@ import { confirmarPendiente } from '../utils/deshacer';
 import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from './checkin';
 import { STORAGE_KEY_RUTINAS } from './rutinas';
 import { esListaRutinasValida, sanearListaRutinas } from '../utils/rutinas';
+import { TAMANOS_TEXTO } from '../utils/estadoPantalla';
 
 export const APP_RESPALDO = 'mi-fitness-app';
 export const VERSION_RESPALDO = 1;
@@ -90,6 +91,15 @@ const SANEADORES = {
   [STORAGE_KEY_NOTAS_EJERCICIO]: (v) => filtrarMapa(v, esNotaEjercicioValida),
   // Spec 101: las rutinas dañadas (o un id repetido) se quitan y las válidas viajan.
   [STORAGE_KEY_RUTINAS]: sanearListaRutinas,
+};
+
+// Spec 103: en las preferencias, un `tamanoTexto` fuera de la lista o un `quitarAnimaciones` que no sea
+// booleano se quitan (el resto de preferencias viaja igual).
+const sanearPreferencias = (v) => {
+  const copia = { ...v };
+  if ('tamanoTexto' in copia && !TAMANOS_TEXTO.includes(copia.tamanoTexto)) delete copia.tamanoTexto;
+  if ('quitarAnimaciones' in copia && typeof copia.quitarAnimaciones !== 'boolean') delete copia.quitarAnimaciones;
+  return copia;
 };
 
 const CLAVES_POR_PREFIJO = [
@@ -281,8 +291,9 @@ export const validarRespaldo = (objeto) => {
       return fallo(ERRORES_RESPALDO.danado);
     }
     if (!forma(parseado)) return fallo(ERRORES_RESPALDO.danado);
-    datos[clave] = valor;
-    bytes += valor.length;
+    const guardado = clave === CLAVE_PREFERENCIAS ? JSON.stringify(sanearPreferencias(parseado)) : valor;
+    datos[clave] = guardado;
+    bytes += guardado.length;
   }
 
   const fotosEntrada = objeto.fotos === undefined ? [] : objeto.fotos;
