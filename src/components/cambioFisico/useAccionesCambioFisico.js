@@ -49,8 +49,8 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
     // Spec 105 (RF-d3): tocar el objetivo que ya está elegido no hace nada. Sin perfil real ningún chip
-    // está elegido (RF-d4), así que cualquiera cambia.
-    const anterior = perfilReal ? perfilActivo?.objetivo ?? null : null;
+    // está elegido (RF-d4), salvo el que el usuario ya eligió aquí (Spec 107, RF-5: `objetivoElegido`).
+    const anterior = (perfilReal || perfilActivo?.objetivoElegido === true) ? (perfilActivo?.objetivo ?? null) : null;
     if (anterior && nuevoObjetivo === anterior) return;
     vibrarSeleccionBascula();
     const actualizado = await actualizarObjetivoPerfil(nuevoObjetivo);
@@ -72,14 +72,18 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     }
     // Un toque cambia las metas automáticas: se ofrece «Deshacer» con el mecanismo único de la Spec 094.
     // Con una meta propia las calorías no cambian, así que el aviso no dice que se recalculan.
+    // Spec 107 (RF-5): sin perfil completo las metas no usan el objetivo, así que tampoco se recalculan.
     let metaPropia = false;
-    try {
-      metaPropia = (await cargarMetaNutricion())?.modo === 'manual';
-    } catch {
-      metaPropia = true;
+    if (perfilReal) {
+      try {
+        metaPropia = (await cargarMetaNutricion())?.modo === 'manual';
+      } catch {
+        metaPropia = true;
+      }
     }
+    const recalcula = perfilReal && !metaPropia;
     ofrecerDeshacer({
-      texto: metaPropia ? `Objetivo: ${nuevoObjetivo}` : `Objetivo: ${nuevoObjetivo}. Tus metas se recalculan`,
+      texto: recalcula ? `Objetivo: ${nuevoObjetivo}. Tus metas se recalculan` : `Objetivo: ${nuevoObjetivo}`,
       textoDeshecho: `Objetivo: ${anterior}`,
       onDeshacer: async () => {
         const restaurado = await actualizarObjetivoPerfil(anterior);

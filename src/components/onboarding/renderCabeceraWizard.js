@@ -12,7 +12,7 @@ import { styles } from './estilos';
 import { vibrarInicioPresionBorrado } from '../../services/haptics';
 
 export const crearRenderCabeceraWizard = (ctx) => (...args) => {
-  const { escena, flujo, handleRetrocederPaso, insets, modo, modoEdicion, onCerrar, saltarOnboarding, saltarPregunta } = ctx;
+  const { escena, flujo, handleRetrocederPaso, insets, modo, modoEdicion, onCerrar, pedirCierre, saltarOnboarding, saltarPregunta } = ctx;
   const renderCabeceraWizard = () => {
       // Spec 069: posición y total según el flujo (11 o 12 pasos, o los del modo metas).
       const posicion = flujo.indexOf(escena) + 1;
@@ -56,7 +56,8 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
                 onPress={() => {
                   vibrarInicioPresionBorrado();
                   Keyboard.dismiss();
-                  onCerrar();
+                  // Spec 107 (RF-1): con cambios sin guardar, pregunta antes de cerrar.
+                  (pedirCierre || onCerrar)();
                 }}
                 scaleDown={0.92}
                 style={styles.headerIconBtn}

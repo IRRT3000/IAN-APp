@@ -2,7 +2,7 @@
  * Render de "renderCabeceraLista". ctx se rellena en el componente antes de renderizar.
  * Extraído sin cambios de CambioFisicoView.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { ActivityIndicator, Image, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { MAX_FOTOS_POR_ANALISIS } from './base';
@@ -20,7 +20,11 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
   const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
   // Spec 105 (RF-d4): sin perfil real ningún objetivo aparece elegido (nunca «Mantenimiento» por defecto).
-  const objetivoActivo = perfilReal ? perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo : null;
+  // Spec 107 (RF-5): sin perfil completo, solo se marca el objetivo que el usuario eligió aquí.
+  const objetivoActivo =
+    (perfilReal || perfilActivo?.objetivoElegido === true) ? (perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo) : null;
+  // Spec 107 (RF-6, D3): en la web no hay cámara; «Galería» ocupa la fila.
+  const conCamara = Platform.OS !== 'web';
   const n = registrosDelDia.length;
   const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
   const hayPesoRegistrado = hayPesoEnRegistros(listaRegistros, { hoy: fechaHoy });
@@ -149,18 +153,20 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                 </View>
 
                 <View style={styles.filaBotonesCaptura}>
+                  {conCamara ? (
+                    <Boton
+                      variante="primario"
+                      tamano="mediano"
+                      icono="camera"
+                      texto="Cámara"
+                      etiqueta="Tomar foto con la cámara"
+                      deshabilitado={limiteAlcanzado}
+                      onPress={abrirCamara}
+                      style={styles.botonCapturaV2}
+                    />
+                  ) : null}
                   <Boton
-                    variante="primario"
-                    tamano="mediano"
-                    icono="camera"
-                    texto="Cámara"
-                    etiqueta="Tomar foto con la cámara"
-                    deshabilitado={limiteAlcanzado}
-                    onPress={abrirCamara}
-                    style={styles.botonCapturaV2}
-                  />
-                  <Boton
-                    variante="secundario"
+                    variante={conCamara ? 'secundario' : 'primario'}
                     tamano="mediano"
                     icono="image"
                     texto="Galería"

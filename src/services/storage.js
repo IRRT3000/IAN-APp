@@ -69,6 +69,8 @@ export const PERFIL_USUARIO_BASE = {
   onboardingCompletado: false,
   // Spec 093: «Saltar por ahora» lo pone en true para no volver a abrir la bienvenida en cada arranque.
   onboardingSaltado: false,
+  // Spec 107 (RF-5): el usuario eligió el objetivo en Físico sin alta completa.
+  objetivoElegido: false,
   actualizadoEn: null,
 };
 
@@ -399,6 +401,7 @@ export const cargarPerfilUsuario = async () => {
       ...sanearCamposMeta(parsed),
       onboardingCompletado: Boolean(parsed.onboardingCompletado),
       onboardingSaltado: parsed.onboardingSaltado === true,
+      objetivoElegido: parsed.objetivoElegido === true,
       actualizadoEn: Number(parsed.actualizadoEn) || null,
     };
   } catch (error) {
@@ -573,6 +576,7 @@ export const actualizarObjetivoPerfil = async (nuevoObjetivo) => {
     const nuevoPerfil = {
       ...perfilActual,
       objetivo: objetivoNormalizado,
+      objetivoElegido: true,
       actualizadoEn: Date.now(),
     };
 

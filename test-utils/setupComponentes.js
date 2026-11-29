@@ -67,6 +67,8 @@ beforeEach(() => {
   require('../src/components/base/EntradaSuave').__reiniciarEntradasParaTests();
   // Spec 103: tamaño de texto «Normal» y animaciones activas al empezar cada test.
   require('../src/utils/estadoPantalla').__reiniciarPantallaParaTests();
+  // Spec 107 (RF-3): un modal cerrado en el test anterior no bloquea las pestañas del siguiente.
+  require('../src/utils/ultimoCierreModal').__reiniciarUltimoCierreModalParaTests();
 });
 
 // Spec 091: cámara del escáner. `useCameraPermissions` concede por defecto; los tests lo cambian con mockReturnValue.

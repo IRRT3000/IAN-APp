@@ -11,6 +11,7 @@ import {
   formatearDuracionLarga,
   inicioSemana,
   mediaSemanal,
+  primeraSemanaConDatos,
   minutosPorMateria,
   minutosPorSemana,
   sesionValida,
@@ -57,12 +58,15 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
     [sesiones, fechaHoy]
   );
 
+  const primeraDesde = useMemo(() => primeraSemanaConDatos(sesiones, fechaHoy), [sesiones, fechaHoy]);
+
   // Sin ninguna sesión válida en el historial, la tarjeta no aparece.
   if (!hayHistorial) return null;
 
   const estaSemana = semanas[semanas.length - 1]?.minutos ?? 0;
   const mejorSemana = Math.max(0, ...semanas.map((s) => s.minutos));
-  const media = mediaSemanal(semanas);
+  // Spec 107 (RF-9): la media cuenta desde la semana del primer registro (sin él, la tarjeta no sale).
+  const media = primeraDesde ? mediaSemanal(semanas, { desde: primeraDesde }) : 0;
   const visibles = materias.slice(0, MAX_MATERIAS);
   const maxMateria = visibles[0]?.minutos || 1;
   const lunes = inicioSemana(ancla);

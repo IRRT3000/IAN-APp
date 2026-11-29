@@ -313,4 +313,30 @@ describe('CA-10: App tras borrar', () => {
     expect(screen.queryAllByText(/Press Militar Viejo/)).toHaveLength(0);
     expect(await AsyncStorage.getItem('@fitness_tracker_entrenamientos_v1')).toBeNull();
   });
+
+  // Spec 107 (RF-4, M9): con «Saltar por ahora» guardado, el borrado quita la marca y la bienvenida
+  // vuelve a abrirse sin recargar.
+  test('tras «Saltar por ahora», borrar todo vuelve a abrir la bienvenida', async () => {
+    const alertas = [];
+    jest.spyOn(Alert, 'alert').mockImplementation((titulo, mensaje, botones) => alertas.push({ titulo, botones }));
+    await AsyncStorage.setItem(
+      '@fitness_tracker_perfil_v1',
+      JSON.stringify({ onboardingSaltado: true, onboardingCompletado: false })
+    );
+    await render(<App />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Abrir configuración' })).toBeTruthy());
+    expect(screen.queryByText('Saltar por ahora')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Abrir configuración' }));
+    await act(async () => {});
+    await fireEvent.press(await screen.findByRole('button', { name: 'Borrar todos los datos' }));
+    await act(async () => alertas.at(-1).botones.find((b) => b.text === 'Continuar').onPress());
+    await act(async () => {
+      await alertas.at(-1).botones.find((b) => b.text === 'Borrar todo').onPress();
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 300));
+    });
+    await waitFor(() => expect(screen.getByText('Saltar por ahora')).toBeTruthy());
+    expect(await AsyncStorage.getItem('@fitness_tracker_perfil_v1')).toBeNull();
+  });
 });

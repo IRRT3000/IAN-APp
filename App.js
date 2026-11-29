@@ -322,11 +322,10 @@ function AppPrincipal() {
   useEffect(() => {
     const onBackPress = () => {
       if (onboardingVisible) {
-        if (modoEdicionPerfil || modoMetas) {
-          cerrarOnboarding();
-          return true;
-        }
-        return true; // Bloquea salida accidental durante la calibración inicial
+        // Spec 107 (RF-1, I6): en «Editar perfil» y en las metas el Atrás lo atiende el
+        // `onRequestClose` del modal (retrocede un paso o pregunta antes de descartar); aquí no se cierra.
+        // En el alta nueva bloquea la salida accidental durante la calibración inicial.
+        return true;
       }
       if (panelConfiguracionVisible) {
         setPanelConfiguracionVisible(false);
@@ -352,9 +351,6 @@ function AppPrincipal() {
     enLiveMode,
     panelConfiguracionVisible,
     onboardingVisible,
-    modoEdicionPerfil,
-    modoMetas,
-    cerrarOnboarding,
     navegar,
   ]);
 

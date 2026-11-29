@@ -13,6 +13,8 @@ import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
+import ContadorCaracteres from './base/ContadorCaracteres';
+import { MATERIA_MAX } from '../utils/validacionEstudio';
 
 export default function GestionMateriasModal({
   visible = false,
@@ -200,9 +202,10 @@ export default function GestionMateriasModal({
                 placeholderTextColor={TOKENS.colors.textMuted}
                 value={nombreNueva}
                 onChangeText={setNombreNueva}
-                maxLength={60}
+                maxLength={MATERIA_MAX}
                 autoFocus
               />
+              <ContadorCaracteres actual={nombreNueva.length} max={MATERIA_MAX} />
 
               <View style={styles.filaSelectorCategoria}>
                 <TouchableOpacity
@@ -290,9 +293,10 @@ export default function GestionMateriasModal({
                         style={styles.input}
                         value={nombreEditando}
                         onChangeText={setNombreEditando}
-                        maxLength={60}
+                        maxLength={MATERIA_MAX}
                         autoFocus
                       />
+                      <ContadorCaracteres actual={(nombreEditando || '').length} max={MATERIA_MAX} />
 
                       <View style={styles.filaSelectorCategoria}>
                         <TouchableOpacity

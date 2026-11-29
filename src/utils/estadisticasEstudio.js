@@ -29,6 +29,14 @@ export function minutosPorSemana(sesiones, hoy = obtenerFechaLocal(), semanas = 
   return inicios.map((inicio) => ({ inicio, minutos: minutos.get(inicio) }));
 }
 
+/** Spec 107 (RF-9): lunes de la semana del registro válido más antiguo, o null si no hay ninguno. */
+export function primeraSemanaConDatos(sesiones, hoy = obtenerFechaLocal()) {
+  const validas = (Array.isArray(sesiones) ? sesiones : []).filter((s) => sesionValida(s, hoy));
+  if (validas.length === 0) return null;
+  const masAntigua = validas.reduce((min, s) => (s.fecha < min ? s.fecha : min), validas[0].fecha);
+  return inicioSemana(masAntigua);
+}
+
 /** Minutos y sesiones por materia en los últimos `dias` días contando hoy, de mayor a menor. */
 export function minutosPorMateria(sesiones, hoy = obtenerFechaLocal(), dias = 30) {
   const desde = sumarDias(hoy, -(dias - 1));
@@ -44,9 +52,14 @@ export function minutosPorMateria(sesiones, hoy = obtenerFechaLocal(), dias = 30
   );
 }
 
-/** Media semanal redondeada: suma de las semanas (con ceros y la actual incompleta) entre su número. */
-export function mediaSemanal(semanas) {
-  const lista = Array.isArray(semanas) ? semanas : [];
+/**
+ * Media semanal redondeada: suma de las semanas (con ceros y la actual incompleta) entre su número.
+ * Spec 107 (RF-9, D4): con `desde` (lunes de la primera semana con datos) solo cuentan las semanas desde
+ * esa; las de antes de empezar a usar Estudio no bajan la media.
+ */
+export function mediaSemanal(semanas, { desde } = {}) {
+  const todas = Array.isArray(semanas) ? semanas : [];
+  const lista = typeof desde === 'string' && desde ? todas.filter((x) => x.inicio >= desde) : todas;
   if (lista.length === 0) return 0;
   return Math.round(lista.reduce((a, x) => a + x.minutos, 0) / lista.length);
 }

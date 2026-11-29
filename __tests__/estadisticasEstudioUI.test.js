@@ -25,8 +25,8 @@ describe('EstadisticasEstudioCard', () => {
       s('2026-11-16', 300, 'huerfana'),
     ]);
     expect(screen.getByLabelText('Esta semana: 3 horas 50 minutos')).toBeTruthy();
-    // 530 minutos en 8 semanas: media 66.
-    expect(screen.getByLabelText('Media: 1 hora 6 minutos por semana')).toBeTruthy();
+    // Spec 107 (RF-9): 530 minutos desde la semana del primer registro (16 y 23): media 265.
+    expect(screen.getByLabelText('Media: 4 horas 25 minutos por semana')).toBeTruthy();
     expect(screen.getByRole('image').props.accessibilityLabel).toBe(
       'Estudio por semana en las últimas 8 semanas: esta semana 3 horas 50 minutos, la mejor 5 horas'
     );

@@ -23,6 +23,7 @@ import {
   MINUTOS_RAPIDOS,
   APUNTES_MAX,
   TEMA_MAX,
+  MATERIA_MAX,
   MINUTOS_MAX,
   MENSAJE_MINUTOS,
 } from '../utils/validacionEstudio';
@@ -30,6 +31,7 @@ import { anunciarError } from '../utils/accesibilidad';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
+import ContadorCaracteres from './base/ContadorCaracteres';
 import { etiquetaFechaConAnioSiOtro } from '../utils/etiquetasFecha';
 
 export default function SesionEstudioModal({
@@ -382,10 +384,11 @@ export default function SesionEstudioModal({
                   placeholderTextColor={TOKENS.colors.textMuted}
                   value={nombreNuevaMateria}
                   onChangeText={setNombreNuevaMateria}
-                  maxLength={60}
+                  maxLength={MATERIA_MAX}
                   returnKeyType="done"
                   onSubmitEditing={handleGuardarNuevaMateriaRapida}
                 />
+                <ContadorCaracteres actual={nombreNuevaMateria.length} max={MATERIA_MAX} />
 
                 <View style={styles.filaCategoriaNuevaMateria}>
                   <TouchableOpacity

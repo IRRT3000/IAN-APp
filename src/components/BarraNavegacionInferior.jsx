@@ -8,6 +8,7 @@ import { useSafeInsets } from '../utils/useSafeInsets';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { altoBarraPestanas } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
+import { toqueBloqueadoPorCierreModal } from '../utils/ultimoCierreModal';
 
 const C = TOKENS.colors;
 
@@ -34,6 +35,8 @@ export default function BarraNavegacionInferior({
   const vistaResaltada = PESTANAS.some((t) => t.id === vistaActiva) ? vistaActiva : 'bienvenida';
 
   const manejarPulsarTab = (id) => {
+    // Spec 107 (RF-3): el toque que cerró un modal no cambia de pestaña al «atravesarlo».
+    if (toqueBloqueadoPorCierreModal()) return;
     if (id !== vistaActiva) {
       vibrarSeleccionBascula();
       onCambiarVista(id);

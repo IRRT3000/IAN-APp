@@ -90,8 +90,8 @@ describe('CA-8: estadísticas de la semana elegida', () => {
     expect(screen.getByLabelText('Semana del lunes 16 de noviembre: 1 hora')).toBeTruthy();
     expect(screen.getByText('SEM. DEL 16/11')).toBeTruthy();
     expect(screen.queryByText('ESTA SEMANA')).toBeNull();
-    // 60 min en 8 semanas: la media no incluye la sesión posterior (30 min del 25).
-    expect(screen.getByLabelText('Media: 8 minutos por semana')).toBeTruthy();
+    // Spec 107 (RF-9): solo cuenta la semana del 16 (la del primer registro); la del 25 queda fuera.
+    expect(screen.getByLabelText('Media: 1 hora por semana')).toBeTruthy();
     // «Últimos 30 días» sigue contando desde hoy (90 minutos).
     expect(screen.getByLabelText('Historia: 1 hora 30 minutos, 2 sesiones')).toBeTruthy();
     expect(screen.getByRole('image').props.accessibilityLabel).toMatch(/hasta la del lunes 16 de noviembre/);

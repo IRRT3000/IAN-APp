@@ -23,6 +23,7 @@ const PASO_KCAL = 50;
 const PASO_AGUA = 500;
 
 export function useAccionesMetas({
+  rebasarSiSinTocar,
   ajusteKcal,
   aguaElegidaMl,
   diasElegidos,
@@ -140,7 +141,11 @@ export function useAccionesMetas({
 
   /** Al entrar en el ritmo: si el guardado no vale para el objetivo o la edad, se usa el de por defecto. */
   const asegurarRitmo = () => {
-    if (!ritmosOfrecidos.includes(ritmoKgSemana)) setRitmoKgSemana(ritmoPorDefecto(objetivo, menor));
+    if (ritmosOfrecidos.includes(ritmoKgSemana)) return;
+    const ritmo = ritmoPorDefecto(objetivo, menor);
+    setRitmoKgSemana(ritmo);
+    // Spec 107: el ritmo por defecto no cuenta como cambio del usuario.
+    rebasarSiSinTocar?.({ ritmoKgSemana: ritmo });
   };
 
   /** «Saltar»: la pregunta vuelve a su valor por defecto. */

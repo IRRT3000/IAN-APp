@@ -71,6 +71,7 @@ import {
   FilaMetricas,
   Tarjeta,
 } from './base';
+import { registrosDelDiaEnOrden } from '../utils/ordenSesionDia';
 
 // Spec 059: tras un guardado desde Live Mode (que ya vibra y suena), la meta semanal que se cumpla en este margen no vuelve a vibrar ni a sonar.
 const VENTANA_GUARDADO_MS = 3000;
@@ -341,9 +342,11 @@ export default function EntrenamientosView({
     };
   }, [cambiarEstadoLiveMode]);
 
-  const entrenamientosFecha = useMemo(() => {
-    return entrenamientos.filter((item) => item.fecha === fechaSeleccionada);
-  }, [entrenamientos, fechaSeleccionada]);
+  // Spec 107 (RF-8): en el orden de la sesión, del primero que se guardó al último.
+  const entrenamientosFecha = useMemo(
+    () => registrosDelDiaEnOrden(entrenamientos, fechaSeleccionada),
+    [entrenamientos, fechaSeleccionada]
+  );
 
   // Spec 030: historial por ejercicio calculado una vez para las insignias de récord.
   const indiceHistoriales = useMemo(() => indexarHistoriales(entrenamientos), [entrenamientos]);

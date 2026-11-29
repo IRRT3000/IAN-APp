@@ -113,6 +113,13 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
   // Defensa 8: candado síncrono contra doble toque al guardar
   const guardandoRef = useRef(false);
 
+  // Spec 107 (RF-1, B1): foto de los campos editables al abrir, para preguntar antes de descartar en
+  // «Editar perfil» y en las metas. `null` = cerrado o sin tomar (entonces no hay cambios).
+  const [instantanea, setInstantanea] = useState(null);
+  const instantaneaRef = useRef(null);
+  // Valores actuales para las cargas asíncronas del inicio (sus `.then` no ven el render).
+  const camposActualesRef = useRef(null);
+
   // ==========================================================================
   // VALORES COMPARTIDOS REANIMATED (UI THREAD)
   // ==========================================================================
@@ -183,6 +190,45 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
 
   const celebCtaSV = useSharedValue(0);
 
+  // Spec 107 (RF-1): solo lo que se puede cambiar en «Editar perfil» y en las metas.
+  const camposEditables = {
+    nombre,
+    sexo,
+    anioNac,
+    mesNac,
+    diaNac,
+    estaturaCm,
+    pesoInicialKg,
+    anioInicio,
+    mesInicio,
+    diaInicio,
+    objetivo,
+    nivelActividad,
+    diasEntrenoSemana,
+    ritmoKgSemana,
+    preferenciaProteina,
+    porcentajeGrasa,
+    ajusteKcal,
+    aguaElegidaMl,
+  };
+  const hayCambios = instantanea !== null && JSON.stringify(camposEditables) !== instantanea;
+  // Spec 107 (B1): un valor que pone la app sola (p. ej. el ritmo por defecto) mueve la foto solo si el
+  // usuario aún no tocó nada.
+  const rebasarSiSinTocar = useCallback((cambios) => {
+    const actuales = camposActualesRef.current;
+    if (instantaneaRef.current === null || !actuales) return;
+    if (JSON.stringify(actuales) !== instantaneaRef.current) return;
+    const nuevos = { ...actuales, ...cambios };
+    const texto = JSON.stringify(nuevos);
+    instantaneaRef.current = texto;
+    camposActualesRef.current = nuevos;
+    setInstantanea(texto);
+  }, []);
+  // Va antes del efecto de inicio: en el commit de apertura, el inicio pisa estos valores viejos.
+  useEffect(() => {
+    if (instantaneaRef.current !== null) camposActualesRef.current = camposEditables;
+  });
+
   // ==========================================================================
   // INICIALIZACIÓN DEL ESTADO AL ABRIR EL MODAL
   // ==========================================================================
@@ -193,6 +239,9 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
   useEffect(() => {
     if (!visible) {
       inicializadoRef.current = false;
+      instantaneaRef.current = null;
+      camposActualesRef.current = null;
+      setInstantanea(null);
       return;
     }
     if (inicializadoRef.current) return;
@@ -211,6 +260,11 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     // Spec 095 (RF-5): sin un perfil completo (alta nueva o «Completar perfil» tras saltar) no se
     // carga ningún dato: el perfil por defecto no es del usuario.
     const perfilCompleto = perfilInicial?.onboardingCompletado === true;
+    // Spec 107 (B1): lo que se pone en los campos de fecha y medidas, para la foto de abajo.
+    let inicialFechaNac = { anio: null, mes: null, dia: null };
+    let inicialFechaIni = { anio: null, mes: null, dia: null };
+    let inicialEstatura = null;
+    let inicialPeso = null;
 
     if (!perfilCompleto) {
       setNombre('');
@@ -239,6 +293,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
         const maxD = obtenerMaxDiasMes(y, m);
         const d = Math.min(fechaNacParsed.dia, maxD);
         yNacResuelto = y;
+        inicialFechaNac = { anio: y, mes: m, dia: d };
         setAnioNac(y);
         setMesNac(m);
         setDiaNac(d);
@@ -249,12 +304,13 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       }
 
       const est = Number(base.alturaCm ?? base.estaturaCm);
-      setEstaturaCm(Number.isFinite(est) && est >= 120 && est <= 230 ? Math.round(est) : null);
+      inicialEstatura = Number.isFinite(est) && est >= 120 && est <= 230 ? Math.round(est) : null;
+      setEstaturaCm(inicialEstatura);
 
       const peso = Number(base.pesoKgBase ?? base.pesoKgActual ?? base.pesoInicialKg);
-      setPesoInicialKg(
-        Number.isFinite(peso) && peso >= PESO_MIN_KG && peso <= PESO_MAX_KG ? Number(peso.toFixed(1)) : null
-      );
+      inicialPeso =
+        Number.isFinite(peso) && peso >= PESO_MIN_KG && peso <= PESO_MAX_KG ? Number(peso.toFixed(1)) : null;
+      setPesoInicialKg(inicialPeso);
 
       const hoyLocal = new Date();
       const anioHoy = hoyLocal.getFullYear();
@@ -274,6 +330,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
             ? Math.min(diaHoy, maxCalendarioIni)
             : maxCalendarioIni;
         const dIni = Math.max(1, Math.min(maxDIni, fechaIniParsed.dia));
+        inicialFechaIni = { anio: yIni, mes: mIni, dia: dIni };
         setAnioInicio(yIni);
         setMesInicio(mIni);
         setDiaInicio(dIni);
@@ -302,6 +359,45 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     setAguaElegidaMl(null);
     setMetaPropiaPrevia(null);
 
+    // Spec 107 (B1): la foto se arma con los mismos valores que se acaban de poner.
+    const inicial = {
+      nombre: perfilCompleto && typeof base.nombre === 'string' ? base.nombre : '',
+      sexo: perfilCompleto && SEXOS_PERFIL_VALIDOS.includes(base.sexo) ? base.sexo : null,
+      anioNac: inicialFechaNac.anio,
+      mesNac: inicialFechaNac.mes,
+      diaNac: inicialFechaNac.dia,
+      estaturaCm: inicialEstatura,
+      pesoInicialKg: inicialPeso,
+      anioInicio: inicialFechaIni.anio,
+      mesInicio: inicialFechaIni.mes,
+      diaInicio: inicialFechaIni.dia,
+      objetivo: perfilCompleto && OBJETIVOS_PERFIL_VALIDOS.includes(base.objetivo) ? base.objetivo : null,
+      nivelActividad: perfilCompleto ? base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO : null,
+      diasEntrenoSemana: perfilCompleto
+        ? Number.isInteger(base.diasEntrenoSemana)
+          ? base.diasEntrenoSemana
+          : DIAS_ENTRENO_POR_DEFECTO
+        : null,
+      ritmoKgSemana: Number(base.ritmoKgSemana) > 0 ? Number(base.ritmoKgSemana) : null,
+      preferenciaProteina: base.preferenciaProteina || 'auto',
+      porcentajeGrasa: Number(base.porcentajeGrasa) > 0 ? Number(base.porcentajeGrasa) : null,
+      ajusteKcal: 0,
+      aguaElegidaMl: null,
+    };
+    const fijarInstantanea = (valores) => {
+      const texto = JSON.stringify(valores);
+      instantaneaRef.current = texto;
+      camposActualesRef.current = valores;
+      setInstantanea(texto);
+    };
+    fijarInstantanea(inicial);
+    // Una carga que llega tarde solo mueve la foto si el usuario aún no tocó nada.
+    const actualizarSiSinTocar = (cambios) => {
+      const actuales = camposActualesRef.current;
+      if (!actuales || JSON.stringify(actuales) !== instantaneaRef.current) return;
+      fijarInstantanea({ ...actuales, ...cambios });
+    };
+
     let cancelado = false;
     // Meta propia previa (para el aviso del resumen) y meta semanal como días por defecto.
     cargarMetaNutricion()
@@ -313,7 +409,9 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     if (modo === 'metas') {
       cargarMetaAgua()
         .then((ml) => {
-          if (!cancelado && ml !== null) setAguaElegidaMl(ml);
+          if (cancelado || ml === null) return;
+          setAguaElegidaMl(ml);
+          actualizarSiSinTocar({ aguaElegidaMl: ml });
         })
         .catch(() => {});
     }
@@ -323,7 +421,10 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
           if (cancelado || !Number.isInteger(dias)) return;
           setDiasPorDefecto(dias);
           // En el primer alta la meta semanal no se preselecciona (RF-e2): solo es el valor de «Saltar».
-          if (perfilCompleto) setDiasEntrenoSemana(dias);
+          if (perfilCompleto) {
+            setDiasEntrenoSemana(dias);
+            actualizarSiSinTocar({ diasEntrenoSemana: dias });
+          }
         })
         .catch(() => {});
     }
@@ -334,6 +435,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     };
   }, [visible, modoEdicion, modo, escenaDeEntrada, perfilInicial, minAnioPermitido, maxAnioPermitido]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
 
   // ==========================================================================
   // COREOGRAFÍA DE ANIMACIONES POR ESCENA
@@ -482,5 +584,5 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     [sceneTranslateX, sceneScale, sceneOpacity]
   );
 
-  return { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
+  return { hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
 }

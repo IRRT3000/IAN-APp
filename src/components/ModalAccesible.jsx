@@ -1,7 +1,9 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Modal, Platform } from 'react-native';
 import RegionAnuncios from './base/RegionAnuncios';
 import { crearGestorModales } from '../utils/gestorModales';
+import { crearTrampaHistorial } from '../utils/trampaHistorial';
+import { marcarCierreModal } from '../utils/ultimoCierreModal';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 
 /**
@@ -23,6 +25,28 @@ const gestor = crearGestorModales({
   obtenerActivo: () => (typeof document !== 'undefined' ? document.activeElement : null),
 });
 
+// Spec 107 (RF-2): el Atrás del navegador cierra el modal de arriba en lugar de salir de la app.
+const trampa = crearTrampaHistorial({
+  obtenerHistory: () =>
+    typeof window !== 'undefined' && window.history && typeof window.history.pushState === 'function'
+      ? window.history
+      : null,
+  escucharPopstate: (fn) => {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('popstate', fn);
+    }
+  },
+  esSuperior: (id) => gestor.esSuperior(id),
+});
+
+/** Spec 107 (RF-3, I5): marca el cierre al pasar de visible a oculto o al desmontarse visible. */
+function useMarcarCierre(visible) {
+  useEffect(() => {
+    if (!visible) return undefined;
+    return marcarCierreModal;
+  }, [visible]);
+}
+
 const enfocarDialogo = () => {
   if (typeof document === 'undefined') return;
   const dialogos = document.querySelectorAll('[aria-modal="true"]');
@@ -37,6 +61,17 @@ function ModalAccesibleWeb({ visible, children, onShow, cerrarConEscape = false,
   const id = useId();
   const [esSuperior, setEsSuperior] = useState(false);
   const { onRequestClose } = props;
+  useMarcarCierre(visible);
+
+  // Spec 107 (RF-2, B3): el Atrás del navegador llama al cierre vigente (se lee del ref en el momento).
+  const alVolverRef = useRef(onRequestClose);
+  useEffect(() => {
+    alVolverRef.current = onRequestClose;
+  });
+  useEffect(() => {
+    if (!visible) return undefined;
+    return trampa.registrar(id, () => alVolverRef.current);
+  }, [visible, id]);
 
   // Spec 103 (RF-7): Escape cierra el modal si es el de arriba de la pila propia. Es un respaldo de la
   // escucha de react-native-web (que decide el modal activo con su propia pila y en `keyup`): solo lo
@@ -77,6 +112,12 @@ function ModalAccesibleWeb({ visible, children, onShow, cerrarConEscape = false,
   );
 }
 
+/** Spec 107 (I5): en nativo el `<Modal>` de siempre, marcando su cierre para la barra de pestañas. */
+function ModalNativo(props) {
+  useMarcarCierre(props.visible);
+  return <Modal {...props} />;
+}
+
 /**
  * Spec 103: con «reducir movimiento» (del sistema o «Quitar animaciones») el Modal no se desliza ni
  * se funde: su `animationType` no pasa por Reanimated, así que se apaga aquí. Va después de `{...props}`
@@ -87,7 +128,7 @@ export default function ModalAccesible(props) {
   const animationType = reducir ? 'none' : props.animationType;
   if (!esWeb) {
     const { cerrarConEscape, ...resto } = props;
-    return <Modal {...resto} animationType={animationType} />;
+    return <ModalNativo {...resto} animationType={animationType} />;
   }
   return <ModalAccesibleWeb {...props} animationType={animationType} />;
 }
