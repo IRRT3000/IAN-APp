@@ -81,3 +81,4 @@ Las líneas citadas son de hoy (con la 097 sin commit): localizarlas por nombre 
 - `textoAreasDelDia` se genera desde `AREAS_DEL_DIA`, y un test comprueba que su orden y sus claves coinciden con `calcularAreasDia` (`waterGlassEngine.js:28-50`). Se cambian también `HeatmapView.jsx:58` y `MapaCalorAnual.jsx:116`.
 - `MapaCalorAnual.jsx` importa `anunciar` de `utils/accesibilidad`.
 - CA-7 usa consultas por rol/testID en lugar de `UNSAFE_getAllByType`.
+- Tras re-revisión (aprobado): lo que dicen las líneas 32-33 del paso 5 sobre el ancho estimado queda sustituido por este bloque; con ancho 0 el componente usa 2 columnas.
