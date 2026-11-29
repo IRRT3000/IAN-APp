@@ -1,6 +1,7 @@
 /**
  * Formulario para registrar una comida a mano o editar una de hoy (Spec 028, RF-1 y RF-2).
  * Spec 084: con clave de Gemini, «Calcular con IA» estima las cifras a partir del texto y deja ajustar los gramos.
+ * Spec 091: al crear, «Escanear código de barras» abre el escáner en el mismo modal y rellena el formulario.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -16,11 +17,13 @@ import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 import { TIPOS_COMIDA } from '../utils/momentoComida';
 import SelectorMomento from './nutricion/SelectorMomento';
 import ListaIngredientes from './nutricion/ListaIngredientes';
+import EscanerCodigo from './nutricion/EscanerCodigo';
 import { analizarComidaPorTexto, GeminiError, LIMITE_DESCRIPCION_COMIDA } from '../services/gemini';
 import { aplicarCambioIngredientes } from '../utils/ingredientes';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { vibrarError, vibrarExito } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
+import Boton from './base/Boton';
 
 export const AVISO_NO_ES_COMIDA =
   'No entendimos una comida en ese texto. Escribe qué comiste, por ejemplo "2 huevos y una tostada".';
@@ -74,6 +77,7 @@ export default function ModalComidaManual({
   const [calculando, setCalculando] = useState(false);
   const [errorIA, setErrorIA] = useState('');
   const [ingredientes, setIngredientes] = useState([]);
+  const [escaneando, setEscaneando] = useState(false);
   const montadoRef = useRef(true);
   const textoActualRef = useRef('');
   useEffect(() => {
@@ -176,10 +180,28 @@ export default function ModalComidaManual({
     }
   };
 
-  const titulo = esEdicion ? 'Editar comida' : 'Registrar comida';
+  // Spec 091: el escáner rellena el formulario y borra lo de la IA (sus gramos eran de otro plato).
+  const usarProducto = (v) => {
+    setNombre(v.nombre);
+    setDescripcion('');
+    setValores({
+      calorias: aTexto(v.calorias),
+      proteinas: aTexto(v.proteinas),
+      carbohidratos: aTexto(v.carbohidratos),
+      grasas: aTexto(v.grasas),
+    });
+    setIngredientes([]);
+    setErrorIA('');
+    setEscaneando(false);
+    anunciar('Datos del producto añadidos');
+  };
+  // Con el escáner abierto, cerrar (X o atrás de Android) vuelve al formulario.
+  const cerrar = escaneando ? () => setEscaneando(false) : onCerrar;
+
+  const titulo = escaneando ? 'Escanear código' : esEdicion ? 'Editar comida' : 'Registrar comida';
 
   return (
-    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
+    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={cerrar}>
       {/* Spec 029: el inset inferior no se usa; en Android edge-to-edge puede incluir el teclado. */}
       <View style={[styles.backdrop, { paddingTop: insets.top + TOKENS.spacing.md }]}>
         <KeyboardAvoidingView
@@ -195,9 +217,9 @@ export default function ModalComidaManual({
               </Text>
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel="Cerrar sin guardar"
+                accessibilityLabel={escaneando ? 'Volver al formulario' : 'Cerrar sin guardar'}
                 style={styles.botonCerrar}
-                onPress={onCerrar}
+                onPress={cerrar}
               >
                 <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
               </TouchableOpacity>
@@ -209,6 +231,23 @@ export default function ModalComidaManual({
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
+              {escaneando ? (
+                <EscanerCodigo onUsar={usarProducto} onVolver={() => setEscaneando(false)} />
+              ) : (
+              <>
+              {!esEdicion ? (
+                <Boton
+                  variante="secundario"
+                  icono="maximize"
+                  texto="Escanear código de barras"
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setEscaneando(true);
+                  }}
+                  anchoCompleto
+                  style={propios.botonEscanear}
+                />
+              ) : null}
               <Text style={styles.etiquetaCampo}>NOMBRE DEL PLATO</Text>
               <TextInput
                 accessibilityLabel="Nombre del plato, obligatorio"
@@ -277,8 +316,11 @@ export default function ModalComidaManual({
               {!nombreValido ? (
                 <Text style={styles.textoAyuda}>Escribe el nombre del plato para poder guardar.</Text>
               ) : null}
+              </>
+              )}
             </ScrollView>
 
+            {escaneando ? null : (
             <View style={styles.footerAcciones}>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -308,6 +350,7 @@ export default function ModalComidaManual({
                 </Text>
               </TouchableOpacity>
             </View>
+            )}
           </View>
         </KeyboardAvoidingView>
       </View>
@@ -322,4 +365,5 @@ const propios = StyleSheet.create({
   botonIAApagado: { opacity: 0.5 },
   error: { ...TOKENS.typography.callout, color: TOKENS.colors.danger, marginBottom: TOKENS.spacing.md },
   lista: { marginTop: TOKENS.spacing.md },
+  botonEscanear: { marginBottom: TOKENS.spacing.md },
 });

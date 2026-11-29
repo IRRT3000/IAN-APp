@@ -37,6 +37,14 @@
       "expo-font",
       "expo-notifications",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Permite usar la cámara para escanear el código de barras de tus comidas.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Permite acceder a tus fotos para analizar comidas y registrar tu cambio físico.",

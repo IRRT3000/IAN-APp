@@ -66,3 +66,13 @@ jest.mock('expo-notifications', () => ({
 beforeEach(() => {
   require('../src/components/base/EntradaSuave').__reiniciarEntradasParaTests();
 });
+
+// Spec 091: cámara del escáner. `useCameraPermissions` concede por defecto; los tests lo cambian con mockReturnValue.
+jest.mock('expo-camera', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    CameraView: (props) => React.createElement(View, { testID: 'camara', ...props }),
+    useCameraPermissions: jest.fn(() => [{ granted: true, canAskAgain: true }, jest.fn(), jest.fn()]),
+  };
+});

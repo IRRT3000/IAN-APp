@@ -53,3 +53,5 @@
 - **Solución:** comprobar `null`/`''` antes de convertir y probar siempre con el objeto tal como lo devuelve `cargarPerfilUsuario`.
 ### INC-020: Borrar el archivo justo después de `Sharing.shareAsync` (Specs 085 y 086)
 - **Causa Raíz:** en Android `shareAsync` resuelve al volver de la hoja de compartir, pero Drive, Gmail o Telegram leen el `content://` después: si se borra, el envío falla sin aviso. **Solución:** no borrar el archivo recién compartido; borrar el anterior en la siguiente captura o dejarlo en la caché. El respaldo tenía el mismo fallo: arreglado en la Spec 086 (`limpiarRespaldosTemporales` solo al empezar la siguiente exportación; nunca al montar una pantalla).
+### INC-021: Open Food Facts en la web (Spec 091, sin verificar)
+- **Riesgo:** desde la nube no se pudo comprobar CORS (el proxy bloquea el host). Una cabecera no segura (`User-Agent` en Firefox) forzaría un preflight que puede fallar como «Sin conexión». **Solución:** en web no se manda `User-Agent` (se identifica con `app_name=IXN`); si en la preview de Vercel falla, revisar la consola por CORS y la CSP (`connect-src`).
