@@ -15,8 +15,6 @@ export const ALTO_TARJETA = 400;
 
 const Text = (props) => <TextoBase maxFontSizeMultiplier={1} {...props} />;
 
-const textoRacha = (n) => `Racha de ${n} días`;
-
 /** Resumen para lectores de pantalla: la tarjeta es un solo elemento. */
 export function etiquetaTarjeta(fecha, resumen) {
   const partes = [
@@ -24,7 +22,6 @@ export function etiquetaTarjeta(fecha, resumen) {
     `${resumen.ejercicios} ${resumen.ejercicios === 1 ? 'ejercicio' : 'ejercicios'}, ${resumen.series} series, ${formatearKg(resumen.volumen)} kilos de volumen`,
     ...resumen.filas.map((f) => `${f.nombre}: ${f.detalle.replace(' kg', ' kilos')}${f.record ? ', récord' : ''}`),
     resumen.restantes > 0 ? textoRestantes(resumen.restantes) : null,
-    resumen.racha ? textoRacha(resumen.racha) : null,
   ];
   return partes.filter(Boolean).join('. ');
 }
@@ -79,13 +76,6 @@ const TarjetaCompartirEntreno = forwardRef(function TarjetaCompartirEntreno({ fe
         ))}
         {resumen.restantes > 0 ? <Text style={styles.restantes}>{textoRestantes(resumen.restantes)}</Text> : null}
       </View>
-
-      {resumen.racha ? (
-        <View style={styles.pie}>
-          <Feather name="zap" size={14} color={C.textSecondary} style={styles.iconoRecord} />
-          <Text style={styles.racha}>{textoRacha(resumen.racha)}</Text>
-        </View>
-      ) : null}
     </View>
   );
 });
@@ -129,6 +119,4 @@ const styles = StyleSheet.create({
   detalle: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   detalleRecord: { color: C.accent },
   restantes: { ...T.caption, color: C.textMuted, marginTop: S.sm },
-  pie: { flexDirection: 'row', alignItems: 'center', marginTop: S.sm },
-  racha: { ...T.callout, color: C.textSecondary },
 });

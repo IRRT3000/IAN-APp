@@ -18,7 +18,6 @@ describe('resumenParaCompartir', () => {
     const r = resumenParaCompartir({
       registros: [reg('a', 'Press banca', [[100, 5], [90, 10]]), reg('b', 'Dominadas', [[0, 12], [0, 15]])],
       idsRecord: new Set(['a']),
-      racha: 4,
     });
     expect(r.ejercicios).toBe(2);
     expect(r.series).toBe(4);
@@ -27,7 +26,6 @@ describe('resumenParaCompartir', () => {
     expect(r.filas[0]).toEqual({ id: 'a', nombre: 'Press banca', detalle: '90 kg × 10', record: true });
     expect(r.filas[1]).toEqual({ id: 'b', nombre: 'Dominadas', detalle: '× 15', record: false });
     expect(r.restantes).toBe(0);
-    expect(r.racha).toBe(4);
   });
 
   it('cuenta las series con el campo series aunque seriesDetalle difiera (coherencia con Entrenos)', () => {
@@ -57,11 +55,8 @@ describe('resumenParaCompartir', () => {
     expect(textoRestantes(1)).toBe('+1 ejercicio más');
   });
 
-  it('oculta la racha con menos de 2 días, 0 o sin dato', () => {
-    [1, 0, undefined, null, 'x'].forEach((racha) => {
-      expect(resumenParaCompartir({ registros: [], racha }).racha).toBeNull();
-    });
-    expect(resumenParaCompartir({ registros: [], racha: 2 }).racha).toBe(2);
+  it('no devuelve racha aunque la reciba (Spec 099, CA-7)', () => {
+    expect(resumenParaCompartir({ registros: [], racha: 5 })).not.toHaveProperty('racha');
   });
 
   it('tolera entradas inválidas', () => {

@@ -204,7 +204,6 @@ export default function EntrenamientosView({
   diasConActividad = [],
   onEntrenamientosActualizados,
   onLiveModeChange,
-  recargaDescansos,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
   cargado = true,
 }) {
@@ -246,12 +245,8 @@ export default function EntrenamientosView({
 
   const hoyDinamico = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === hoyDinamico;
-  // Spec 034: la misma racha y meta que en Inicio (la meta se sincroniza por suscripción).
-  const motivacion = useMotivacionEntrenos({
-    entrenamientos,
-    fechaHoy: hoyDinamico,
-    recarga: recargaDescansos ?? diasConActividad,
-  });
+  // Spec 034: la misma meta que en Inicio (se sincroniza por suscripción).
+  const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy: hoyDinamico });
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
   // Spec 059, RF-3: si el mismo guardado fue récord, la meta no vuelve a vibrar ni a sonar.
   const { celebrando } = useCelebracionMetaSemanal({
@@ -621,15 +616,11 @@ export default function EntrenamientosView({
                     accessible
                     accessibilityLabel={`Esta semana ${motivacion.semana.diasEntrenados} de ${
                       motivacion.semana.meta === 1 ? '1 día' : `${motivacion.semana.meta} días`
-                    }. Racha de ${
-                      motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
                     }`}
                   >
                     <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
                     <Text style={styles.textoMotivacion}>
-                      {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta} · Racha ${
-                        motivacion.racha.actual === 1 ? '1 día' : `${motivacion.racha.actual} días`
-                      }`}
+                      {`Semana ${motivacion.semana.diasEntrenados}/${motivacion.semana.meta}`}
                     </Text>
                   </View>
                 ) : null}
@@ -758,8 +749,6 @@ export default function EntrenamientosView({
           resumen={resumenParaCompartir({
             registros: fuerzaFecha,
             idsRecord,
-            // La racha de hoy no es la de un día pasado.
-            racha: esHoy && motivacion.cargado ? motivacion.racha?.actual : null,
           })}
           onCerrar={() => setCompartiendo(false)}
         />

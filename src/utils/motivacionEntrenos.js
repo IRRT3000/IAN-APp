@@ -3,7 +3,7 @@
  */
 import { esFechaValida } from './dateUtilsLocal';
 import { inicioSemana } from './estadisticasEstudio';
-import { sumarDias } from './rachas';
+import { sumarDias } from './tendenciaPeso';
 
 export const META_POR_DEFECTO = 3;
 export const METAS_VALIDAS = [1, 2, 3, 4, 5, 6, 7];

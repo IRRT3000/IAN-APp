@@ -40,6 +40,9 @@ describe('serieTendencia (CA-1)', () => {
     expect(diasEntre('2026-12-31', '2027-01-01')).toBe(1);
     expect(diasEntre('2026-02-28', '2026-03-01')).toBe(1);
     expect(sumarDias('2026-12-30', 3)).toBe('2027-01-02');
+    // Spec 099, CA-11: sumarDias vive aquí (antes también en utils/rachas).
+    expect(sumarDias('2028-03-01', -1)).toBe('2028-02-29');
+    expect(sumarDias('2026-12-31', 1)).toBe('2027-01-01');
   });
 
   it('el módulo no usa toISOString ni new Date con texto', () => {

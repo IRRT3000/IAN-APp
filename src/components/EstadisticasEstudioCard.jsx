@@ -1,14 +1,11 @@
 /**
- * Tarjeta «Estadísticas» de Estudio (Spec 033, RF-3): esta semana, racha, media y reparto por materia.
+ * Tarjeta «Estadísticas» de Estudio (Spec 033, RF-3): esta semana, media y reparto por materia.
  * Usa todo el historial; gráfica de barras con View, sin dependencias.
  */
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
-import { Feather } from '@expo/vector-icons';
-import { rachaDias } from '../utils/rachas';
-import { leidoComodines, textoComodines } from '../utils/textosRacha';
 import {
   formatearDuracion,
   formatearDuracionLarga,
@@ -23,7 +20,6 @@ const MAX_MATERIAS = 5;
 const ALTURA_MAXIMA = 96;
 
 const fechaCorta = (fecha) => `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`;
-const textoDias = (n) => (n === 1 ? '1 día' : `${n} días`);
 const textoSesiones = (n) => (n === 1 ? '1 sesión' : `${n} sesiones`);
 
 function Cifra({ titulo, valor, detalle, etiqueta }) {
@@ -45,13 +41,13 @@ function Cifra({ titulo, valor, detalle, etiqueta }) {
 function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
   const semanas = useMemo(() => minutosPorSemana(sesiones, fechaHoy, SEMANAS), [sesiones, fechaHoy]);
   const materias = useMemo(() => minutosPorMateria(sesiones, fechaHoy, 30), [sesiones, fechaHoy]);
-  const racha = useMemo(
-    () => rachaDias((Array.isArray(sesiones) ? sesiones : []).filter((x) => sesionValida(x, fechaHoy)).map((x) => x.fecha), fechaHoy, { comodines: true }),
+  const hayHistorial = useMemo(
+    () => (Array.isArray(sesiones) ? sesiones : []).some((x) => sesionValida(x, fechaHoy)),
     [sesiones, fechaHoy]
   );
 
   // Sin ninguna sesión válida en el historial, la tarjeta no aparece.
-  if (racha.ultimaFecha === null) return null;
+  if (!hayHistorial) return null;
 
   const estaSemana = semanas[semanas.length - 1]?.minutos ?? 0;
   const mejorSemana = Math.max(0, ...semanas.map((s) => s.minutos));
@@ -76,12 +72,6 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
           etiqueta={`Esta semana: ${formatearDuracionLarga(estaSemana)}`}
         />
         <Cifra
-          titulo="RACHA"
-          valor={textoDias(racha.actual)}
-          detalle={`Mejor: ${racha.mejor}`}
-          etiqueta={`Racha: ${textoDias(racha.actual)} ${racha.actual === 1 ? "seguido" : "seguidos"}. Mejor racha: ${textoDias(racha.mejor)}`}
-        />
-        <Cifra
           titulo="MEDIA"
           valor={formatearDuracion(media)}
           detalle="por semana"
@@ -89,12 +79,6 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
         />
       </View>
 
-      {racha.comodines > 0 ? (
-        <View style={styles.filaComodin} accessible accessibilityLabel={leidoComodines(racha.comodines, 'estudias')}>
-          <Feather name="shield" size={14} color={TOKENS.colors.textSecondary} style={styles.iconoComodin} />
-          <Text style={styles.textoComodin}>{`${textoComodines(racha.comodines)} guardado${racha.comodines === 1 ? '' : 's'}: si un día no estudias, tu racha sigue.`}</Text>
-        </View>
-      ) : null}
       <View style={styles.grafica} accessible accessibilityRole="image" accessibilityLabel={resumen}>
         {semanas.map((s, indice) => {
           const actual = indice === semanas.length - 1;
@@ -162,9 +146,6 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
 export default React.memo(EstadisticasEstudioCard);
 
 const styles = StyleSheet.create({
-  filaComodin: { flexDirection: 'row', alignItems: 'center', marginBottom: TOKENS.spacing.sm },
-  iconoComodin: { marginRight: TOKENS.spacing.xs },
-  textoComodin: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   tarjeta: {
     backgroundColor: TOKENS.colors.surface,
     borderColor: TOKENS.colors.borderDefault,

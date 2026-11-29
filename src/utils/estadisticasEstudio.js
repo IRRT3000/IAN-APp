@@ -2,7 +2,7 @@
  * Estadísticas de Estudio (Spec 033, RF-2). Lógica pura con fechas locales.
  */
 import { esFechaValida, obtenerFechaLocal } from './dateUtilsLocal';
-import { sumarDias } from './rachas';
+import { sumarDias } from './tendenciaPeso';
 
 /** Lunes de la semana de `fecha` (semana de lunes a domingo). */
 export function inicioSemana(fecha) {

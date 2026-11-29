@@ -31,8 +31,7 @@ beforeEach(async () => {
 });
 
 describe('TarjetaMotivacion', () => {
-  const props = (entrenos, meta, racha, cambiarMeta = jest.fn()) => ({
-    racha,
+  const props = (entrenos, meta, cambiarMeta = jest.fn()) => ({
     semana: resumenSemanaEntrenos(entrenos, HOY, meta),
     meta,
     cargado: true,
@@ -40,8 +39,7 @@ describe('TarjetaMotivacion', () => {
   });
 
   it('etiquetas accesibles, puntos ocultos y estado en plural', async () => {
-    await render(<TarjetaMotivacion {...props([e('2026-11-23'), e('2026-11-25')], 4, { actual: 3, mejor: 9 })} />);
-    expect(screen.getByLabelText('Racha: 3 días seguidos. Mejor racha: 9 días')).toBeTruthy();
+    await render(<TarjetaMotivacion {...props([e('2026-11-23'), e('2026-11-25')], 4)} />);
     expect(screen.getByLabelText('Esta semana: 2 de 4 días')).toBeTruthy();
     expect(screen.getByRole('image').props.accessibilityLabel).toBe(
       'Esta semana entrenaste 2 de 4 días: lunes y miércoles'
@@ -49,24 +47,26 @@ describe('TarjetaMotivacion', () => {
     expect(screen.getByText('Te faltan 2 días para tu meta.')).toBeTruthy();
     expect(screen.queryAllByTestId(/^punto-/)).toHaveLength(0);
     expect(screen.getAllByTestId(/^punto-/, { includeHiddenElements: true })).toHaveLength(7);
+    // Spec 099, CA-2: sin racha ni comodines en textos ni etiquetas.
+    expect(screen.queryByText(/racha|comod/i)).toBeNull();
+    expect(screen.queryByLabelText(/racha|comod/i)).toBeNull();
   });
 
   it('singular, sin entrenos y meta cumplida', async () => {
-    await render(<TarjetaMotivacion {...props([], 1, { actual: 1, mejor: 1 })} />);
-    expect(screen.getByLabelText('Racha: 1 día seguido. Mejor racha: 1 día')).toBeTruthy();
+    await render(<TarjetaMotivacion {...props([], 1)} />);
     expect(screen.getByRole('image').props.accessibilityLabel).toBe('Esta semana entrenaste 0 de 1 día: aún no entrenaste');
     expect(screen.getByLabelText('Esta semana: 0 de 1 día')).toBeTruthy();
     expect(screen.getByText('Te falta 1 día para tu meta.')).toBeTruthy();
   });
 
   it('meta cumplida', async () => {
-    await render(<TarjetaMotivacion {...props([e(HOY)], 1, { actual: 1, mejor: 1 })} />);
+    await render(<TarjetaMotivacion {...props([e(HOY)], 1)} />);
     expect(screen.getByText('Meta de la semana cumplida.')).toBeTruthy();
   });
 
   it('«Cambiar meta» muestra 7 radios; elegir 5 guarda, anuncia y oculta', async () => {
     const cambiarMeta = jest.fn();
-    await render(<TarjetaMotivacion {...props([], 3, { actual: 0, mejor: 0 }, cambiarMeta)} />);
+    await render(<TarjetaMotivacion {...props([], 3, cambiarMeta)} />);
     const boton = screen.getByRole('button', { name: 'Cambiar meta semanal' });
     expect(boton).not.toBeExpanded();
     await fireEvent.press(boton);
@@ -81,42 +81,20 @@ describe('TarjetaMotivacion', () => {
   });
 
   it('no se muestra mientras no ha cargado', async () => {
-    await render(<TarjetaMotivacion {...props([], 3, { actual: 0, mejor: 0 })} cargado={false} />);
-    expect(screen.queryByText('MOTIVACIÓN')).toBeNull();
+    await render(<TarjetaMotivacion {...props([], 3)} cargado={false} />);
+    expect(screen.queryByText('ESTA SEMANA')).toBeNull();
+    expect(screen.getByTestId('reserva-tarjeta-motivacion', { includeHiddenElements: true })).toBeTruthy();
   });
 });
 
 describe('useMotivacionEntrenos', () => {
-  it('un array nuevo en cada render no vuelve a cargar los descansos', async () => {
+  it('no lee los descansos y devuelve 4 claves (Spec 099, CA-3)', async () => {
     const espia = jest.spyOn(storage, 'cargarDiasDescanso');
-    const { result, rerender } = await renderHook(
-      ({ recarga }) => useMotivacionEntrenos({ entrenamientos: [], fechaHoy: HOY, recarga }),
-      { initialProps: { recarga: ['2026-11-20'] } }
-    );
+    const { result } = await renderHook(() => useMotivacionEntrenos({ entrenamientos: [e(HOY)], fechaHoy: HOY }));
     await act(async () => {});
     expect(result.current.cargado).toBe(true);
-    await rerender({ recarga: ['2026-11-20'] });
-    await rerender({ recarga: ['2026-11-20'] });
-    expect(espia).toHaveBeenCalledTimes(1);
-    await rerender({ recarga: ['2026-11-20', HOY] });
-    await act(async () => {});
-    expect(espia).toHaveBeenCalledTimes(2);
-    espia.mockRestore();
-  });
-
-  it('una versión nueva recarga los descansos aunque los días con actividad no cambien', async () => {
-    const espia = jest.spyOn(storage, 'cargarDiasDescanso').mockResolvedValueOnce([]).mockResolvedValueOnce(['2026-11-27']);
-    const entrenos = [e('2026-11-26'), e(HOY)];
-    const { result, rerender } = await renderHook(
-      ({ recarga }) => useMotivacionEntrenos({ entrenamientos: entrenos, fechaHoy: HOY, recarga }),
-      { initialProps: { recarga: 1 } }
-    );
-    await act(async () => {});
-    expect(result.current.racha.actual).toBe(1);
-    await rerender({ recarga: 2 });
-    await act(async () => {});
-    expect(espia).toHaveBeenCalledTimes(2);
-    expect(result.current.racha.actual).toBe(2);
+    expect(Object.keys(result.current).sort()).toEqual(['cambiarMeta', 'cargado', 'meta', 'semana']);
+    expect(espia).toHaveBeenCalledTimes(0);
     espia.mockRestore();
   });
 
@@ -125,7 +103,7 @@ describe('useMotivacionEntrenos', () => {
     const espia = jest
       .spyOn(preferencia, 'cargarMetaSemanal')
       .mockImplementation(() => new Promise((r) => { terminarCarga = r; }));
-    const { result } = await renderHook(() => useMotivacionEntrenos({ entrenamientos: [], fechaHoy: HOY, recarga: [] }));
+    const { result } = await renderHook(() => useMotivacionEntrenos({ entrenamientos: [], fechaHoy: HOY }));
     await act(async () => {
       await preferencia.guardarMetaSemanal(6);
     });
@@ -138,10 +116,11 @@ describe('useMotivacionEntrenos', () => {
 });
 
 describe('línea de Entrenos', () => {
-  it('muestra semana y racha con su etiqueta, también sin diasConActividad', async () => {
+  it('muestra la semana con su etiqueta, también sin diasConActividad', async () => {
     const hoy = storage.obtenerFechaLocal();
     await render(<EntrenamientosView entrenamientos={[e(hoy), e(hoy)]} />);
-    expect(await screen.findByLabelText('Esta semana 1 de 3 días. Racha de 1 día')).toBeTruthy();
-    expect(screen.getByText('Semana 1/3 · Racha 1 día')).toBeTruthy();
+    expect(await screen.findByLabelText('Esta semana 1 de 3 días')).toBeTruthy();
+    expect(screen.getByText('Semana 1/3')).toBeTruthy();
+    expect(screen.queryByText(/racha/i)).toBeNull();
   });
 });

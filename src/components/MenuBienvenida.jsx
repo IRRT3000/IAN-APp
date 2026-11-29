@@ -24,7 +24,6 @@ import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
 import TarjetaCheckin from './inicio/TarjetaCheckin';
 import { ETIQUETAS_ANIMO, textoSueno } from '../utils/textosCheckin';
-import { rachaDias } from '../utils/rachas';
 import { hayCheckinRegistrado } from '../services/checkin';
 import { HORAS_SUENO_AREA } from '../utils/waterGlassEngine';
 import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
@@ -44,7 +43,7 @@ export const META_ESTUDIO_MIN = 60;
 
 /**
  * Inicio (Spec 076, Q4 del dueño): saludo, anillos del día tocables (cada uno lleva a su área),
- * «Siguiente acción», la semana y la racha, y el mes al final. Sin metas inventadas si falta el perfil.
+ * «Siguiente acción», la semana de entrenos y el mes al final. Sin metas inventadas si falta el perfil.
  */
 export default function MenuBienvenida({
   fechaHoy,
@@ -56,7 +55,6 @@ export default function MenuBienvenida({
   contextoHabitos = null,
   perfilUsuario = null,
   entrenamientos,
-  recargaDescansos,
   onAlternarDescanso,
   onIrAFitnessTracker,
   onIrANutricion,
@@ -70,20 +68,11 @@ export default function MenuBienvenida({
   // Spec 093: sin perfil completo, «Completa tu perfil» abre el alta completa.
   onCompletarPerfil,
 }) {
-  // Spec 034: racha de entrenos y semana frente a la meta.
-  const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga: recargaDescansos });
-  // Spec 088 y 090: ánimo y sueño (áreas del día), su racha y los descubrimientos.
+  // Spec 034: semana de entrenos frente a la meta.
+  const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy });
+  // Spec 088 y 090: ánimo y sueño (áreas del día) y los descubrimientos.
   const checkin = useCheckins(fechaHoy);
   const checkinHoy = checkin.checkins[checkin.hoy];
-  const rachaCheckin = useMemo(
-    () =>
-      rachaDias(
-        Object.keys(checkin.checkins).filter((f) => hayCheckinRegistrado(checkin.checkins[f])),
-        checkin.hoy,
-        { comodines: true }
-      ),
-    [checkin.checkins, checkin.hoy]
-  );
   // Los anillos de ánimo y sueño llevan a la tarjeta: desplazamiento y apertura en edición.
   const scrollRef = useRef(null);
   const yCheckinRef = useRef(0);
@@ -319,7 +308,6 @@ export default function MenuBienvenida({
               checkinHoy={checkinHoy}
               onGuardar={checkin.guardar}
               pedirEdicion={pedirEdicionCheckin}
-              racha={rachaCheckin}
             />
           </EntradaSuave>
         </View>

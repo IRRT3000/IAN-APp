@@ -67,7 +67,7 @@ describe('CA-1: lista de hoy', () => {
     expect(screen.getByLabelText('Series: 5')).toBeTruthy();
     expect(screen.getByLabelText('Volumen: 1300 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 2 ejercicios')).toBeTruthy();
-    expect(screen.getByText(/^Semana \d\/\d · Racha /)).toBeTruthy();
+    expect(screen.getByText(/^Semana \d\/\d$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Iniciar nuevo ejercicio' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
     expect(screen.getByText('3 series · máx 30 kg · 900 kg')).toBeTruthy();
@@ -94,6 +94,8 @@ describe('CA-2: día pasado', () => {
     await fireEvent.press(dias[5]);
     const legible = etiquetaFecha(ayer(), { conAnio: false });
     expect(screen.getByText(`Viendo el ${legible}`)).toBeTruthy();
+    // Spec 099, CA-4: la línea de la semana solo sale hoy.
+    expect(screen.queryByText(/^Semana \d\/\d$/)).toBeNull();
     expect(screen.getByText(`${legible} · 1 ejercicio`)).toBeTruthy();
     expect(screen.queryByText(new RegExp(ayer()))).toBeNull();
     expect(screen.getByText('Puedes añadir o corregir registros de este día.')).toBeTruthy();

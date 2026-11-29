@@ -72,7 +72,7 @@ describe('acción «Compartir» en Entrenos (CA-2)', () => {
 });
 
 describe('modal de compartir', () => {
-  const resumen = resumenParaCompartir({ registros: ENTRENOS, idsRecord: new Set(['a']), racha: 3 });
+  const resumen = resumenParaCompartir({ registros: ENTRENOS, idsRecord: new Set(['a']) });
   const montar = () => render(<ModalCompartirEntreno visible fecha="2026-11-28" resumen={resumen} onCerrar={jest.fn()} />);
 
   it('captura la tarjeta y la comparte como PNG', async () => {
@@ -96,7 +96,7 @@ describe('modal de compartir', () => {
     const etiqueta = screen.getByRole('image').props.accessibilityLabel;
     expect(etiqueta).toContain('Sábado, 28 de noviembre de 2026');
     expect(etiqueta).toContain('Press banca: 100 kilos × 5, récord');
-    expect(etiqueta).toContain('Racha de 3 días');
+    expect(etiqueta).not.toContain('Racha');
     expect(screen.getByText('100 kg × 5')).toBeTruthy();
     // La tarjeta no recibe el perfil: ni nombre, ni peso corporal, ni fecha de nacimiento.
     const textos = screen.toJSON() ? JSON.stringify(screen.toJSON()) : '';
