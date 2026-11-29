@@ -66,6 +66,8 @@ it('con datos muestra el gasto, el detalle y el botón; pulsar guarda la meta ma
     expect.objectContaining({ modo: 'manual', calorias: 2310, proteinas: 128, grasas: 64 })
   );
   expect(onMetaGuardada).toHaveBeenCalledWith(expect.objectContaining({ calorias: 2310 }), { modo: 'auto' });
+  // Spec 102: `topado` solo explica la cifra; no se guarda.
+  expect(storage.guardarMetaNutricion.mock.calls[0][0]).not.toHaveProperty('topado');
 });
 
 it('doble toque guarda una sola vez', async () => {
@@ -186,6 +188,26 @@ describe('Spec 102, CA-8: deshacer la meta propuesta', () => {
       await deshacerPendiente(avisos[0].id);
     });
     expect(storage.guardarMetaNutricion).toHaveBeenLastCalledWith({ modo: 'auto' });
+    expect(screen.getByText(/Meta automática según tu perfil/)).toBeTruthy();
+  });
+
+  it('deshacer cuando la vista ya es otra instancia (se cambió de pestaña y se volvió): relee la meta', async () => {
+    // Con el guardado real: escribe en el almacenamiento y avisa con `avisarCambioHabitos`.
+    const real = jest.requireActual('../src/services/storage');
+    storage.guardarMetaNutricion.mockImplementation(real.guardarMetaNutricion);
+    const primera = await render(<NutricionView perfilUsuario={PERFIL} comidasExternas={COMIDAS_R} />);
+    await act(async () => {});
+    await fireEvent.press(await screen.findByRole('button', { name: /^Usar \d+ kcal como meta$/ }));
+    expect(avisos).toHaveLength(1);
+    // Cambio de pestaña: la vista se desmonta y al volver se monta otra (lee la meta manual).
+    await primera.unmount();
+    await montarNutricion();
+    expect(screen.getByText(/Calorías propias/)).toBeTruthy();
+    await act(async () => {
+      await deshacerPendiente(avisos[0].id);
+    });
+    await act(async () => {});
+    expect(JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY_META_NUTRICION))).toEqual({ modo: 'auto' });
     expect(screen.getByText(/Meta automática según tu perfil/)).toBeTruthy();
   });
 

@@ -97,7 +97,8 @@ const acotar = (n, min, max) => Math.min(max, Math.max(min, n));
 
 /**
  * Meta con el gasto medido. null sin perfil completo, en menores, sin estimación o si la diferencia con la meta
- * activa es menor de 100 kcal.
+ * activa es menor de 100 kcal. `topado` (Spec 102) dice si el cambio quedó recortado por el tope de ±300 kcal (y el
+ * piso no lo movió después); no forma parte de la meta que se guarda.
  */
 export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia = new Date() }) {
   if (!estimacion?.gasto || !perfilCompleto(perfil)) return null;
@@ -107,9 +108,11 @@ export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia 
   const sexo = SEXOS_PERFIL_VALIDOS.includes(perfil.sexo) ? perfil.sexo : PERFIL_USUARIO_BASE.sexo;
   const objetivo = OBJETIVOS_PERFIL_VALIDOS.includes(perfil.objetivo) ? perfil.objetivo : 'Mantenimiento';
   const base = { gasto: estimacion.gasto, basal: detalle.basal, sexo, menor: false };
-  let kcal = caloriasConObjetivo({ objetivo, ritmo: perfil.ritmoKgSemana, ...base });
-  if (actual > 0) kcal = acotar(kcal, actual - TOPE_CAMBIO, actual + TOPE_CAMBIO);
-  kcal = acotar(Math.round(aplicarPisoKcal(kcal, base) / 10) * 10, 800, 8000);
+  const sinTope = caloriasConObjetivo({ objetivo, ritmo: perfil.ritmoKgSemana, ...base });
+  let kcal = actual > 0 ? acotar(sinTope, actual - TOPE_CAMBIO, actual + TOPE_CAMBIO) : sinTope;
+  const conPiso = aplicarPisoKcal(kcal, base);
+  const topado = actual > 0 && kcal !== sinTope && conPiso === kcal;
+  kcal = acotar(Math.round(conPiso / 10) * 10, 800, 8000);
   if (actual > 0 && Math.abs(kcal - actual) < UMBRAL_PROPUESTA) return null;
   const peso = Number(perfil.pesoKgActual ?? perfil.pesoKgBase);
   const macros = repartoMacros({ peso, objetivo, preferencia: perfil.preferenciaProteina, calorias: kcal });
@@ -118,6 +121,7 @@ export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia 
     proteinas: Math.min(MAX_MACRO, macros.proteinas),
     carbohidratos: Math.min(MAX_MACRO, macros.carbohidratos),
     grasas: Math.min(MAX_MACRO, macros.grasas),
+    topado,
   };
 }
 
@@ -128,7 +132,7 @@ export const textoGasto = (e) => `Tu gasto real estimado: ${e.gasto} kcal al dí
 export const textoDetalleGasto = (e) => {
   const peso =
     e.cambioKg === 0
-      ? 'tu peso se mantuvo'
+      ? 'tu peso de tendencia se mantuvo'
       : `tu peso de tendencia ${e.cambioKg < 0 ? 'bajó' : 'subió'} ${coma1(e.cambioKg)} kg`;
   return `En ${e.diasTramo} días comiste ${e.mediaKcal} kcal de media y ${peso}.`;
 };
@@ -166,7 +170,7 @@ export const textoFalta = (entrada) => {
 
 /**
  * Por qué se propone la cifra (Spec 102): 2 o 3 frases. Sin meta actual (0 o ausente) no hay «sube/baja»: solo la
- * nota del gasto estimado. La del tope sale cuando la diferencia quedó justo en ±300 kcal.
+ * nota del gasto estimado. La del tope sale cuando `metaPropuesta` marcó la propuesta como `topado`.
  */
 export const textoMotivoPropuesta = ({ propuesta, metaActual } = {}) => {
   const nota = 'El peso sube y baja con el agua; la cifra se afina cada semana.';
@@ -179,6 +183,6 @@ export const textoMotivoPropuesta = ({ propuesta, metaActual } = {}) => {
       : 'Tu gasto real es menor de lo que calculaba la fórmula; con la meta actual irías más lento de lo que buscas.',
     nota,
   ];
-  if (Math.abs(kcal - actual) === TOPE_CAMBIO) frases.push(`El cambio se limita a ${TOPE_CAMBIO} kcal por semana.`);
+  if (propuesta?.topado === true) frases.push(`El cambio se limita a ${TOPE_CAMBIO} kcal por semana.`);
   return frases;
 };

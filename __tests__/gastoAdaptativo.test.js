@@ -129,6 +129,21 @@ describe('metaPropuesta', () => {
     expect(sube.calorias).toBe(2300);
     const baja = metaPropuesta({ estimacion: est(2000), perfil: PERFIL, metaActiva: { calorias: 2600 }, fechaReferencia: FECHA });
     expect(baja.calorias).toBe(2300);
+    // Spec 102: el recorte se marca con `topado`.
+    expect(sube.topado).toBe(true);
+    expect(baja.topado).toBe(true);
+  });
+
+  it('Spec 102: sin recorte, o sin meta activa, `topado` es false', () => {
+    const cerca = metaPropuesta({ estimacion: est(2310), perfil: PERFIL, metaActiva: { calorias: 2100 }, fechaReferencia: FECHA });
+    expect(cerca.calorias).toBe(2310);
+    expect(cerca.topado).toBe(false);
+    // Justo 300 de diferencia sin que el tope actúe: no es «topado».
+    const justo = metaPropuesta({ estimacion: est(2310), perfil: PERFIL, metaActiva: { calorias: 2010 }, fechaReferencia: FECHA });
+    expect(justo.calorias).toBe(2310);
+    expect(justo.topado).toBe(false);
+    const sinMeta = metaPropuesta({ estimacion: est(2310), perfil: PERFIL, metaActiva: null, fechaReferencia: FECHA });
+    expect(sinMeta.topado).toBe(false);
   });
 
   it('el piso gana al tope', () => {
@@ -240,23 +255,31 @@ describe('Spec 102: lo que falta y el motivo', () => {
       'Tu gasto real es mayor de lo que calculaba la fórmula, así que puedes comer más y seguir con tu objetivo.',
       'El peso sube y baja con el agua; la cifra se afina cada semana.',
     ]);
-    const bajar = textoMotivoPropuesta({ propuesta: { calorias: 1900 }, metaActual: 2200 });
+    const bajar = textoMotivoPropuesta({ propuesta: { calorias: 1900, topado: true }, metaActual: 2200 });
     expect(bajar[0]).toBe(
       'Tu gasto real es menor de lo que calculaba la fórmula; con la meta actual irías más lento de lo que buscas.'
     );
     expect(bajar).toContain('El cambio se limita a 300 kcal por semana.');
-    const tope = textoMotivoPropuesta({ propuesta: { calorias: 2060 }, metaActual: 1760 });
+    const tope = textoMotivoPropuesta({ propuesta: { calorias: 2060, topado: true }, metaActual: 1760 });
     expect(tope).toHaveLength(3);
     expect(tope[2]).toBe('El cambio se limita a 300 kcal por semana.');
+    // La frase del tope depende de `topado`, no de que la diferencia sea 300.
+    expect(textoMotivoPropuesta({ propuesta: { calorias: 2060, topado: false }, metaActual: 1760 })).toHaveLength(2);
+    expect(textoMotivoPropuesta({ propuesta: { calorias: 2060, topado: true }, metaActual: 1840 })).toContain(
+      'El cambio se limita a 300 kcal por semana.'
+    );
     expect(textoMotivoPropuesta({ propuesta: { calorias: 2060 }, metaActual: 0 })).toEqual([
       'El peso sube y baja con el agua; la cifra se afina cada semana.',
     ]);
-    expect(textoMotivoPropuesta({ propuesta: { calorias: 2060 } })).toHaveLength(1);
+    expect(textoMotivoPropuesta({ propuesta: { calorias: 2060, topado: true } })).toHaveLength(1);
   });
 
   it('CA-7: el detalle habla del peso de tendencia', () => {
     expect(textoDetalleGasto({ diasTramo: 20, mediaKcal: 2000, cambioKg: -0.8 })).toBe(
       'En 20 días comiste 2000 kcal de media y tu peso de tendencia bajó 0,8 kg.'
+    );
+    expect(textoDetalleGasto({ diasTramo: 14, mediaKcal: 2400, cambioKg: 0 })).toBe(
+      'En 14 días comiste 2400 kcal de media y tu peso de tendencia se mantuvo.'
     );
   });
 });

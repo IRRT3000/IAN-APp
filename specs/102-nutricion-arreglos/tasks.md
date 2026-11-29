@@ -36,6 +36,14 @@ Implementado sobre `claude/project-thread-rof3r6` (a0b2428, con 094, 096 y 099 i
 
 Selector de archivos en la web con clave: con un clic real (`Input.dispatchMouseEvent`) en «Galería», el `input type=file` recibe su `click` con `navigator.userActivation.isActive === true` tras leer la clave, así que el navegador sigue abriendo el selector; no sale la alerta.
 
+## Menores tras la revisión de código (CODIGO_APROBADO)
+- [x] **Candado:** `useExigirClave` devuelve `exigirClave(accion)` y suelta el candado después de la acción (cámara o selector) o de mostrar la alerta: un segundo toque mientras tanto no lanza otra cámara ni otra alerta. Test en `nutricionSinClave.test.js` (cámara y galería).
+- [x] **Deshacer con otra instancia de la vista:** `NutricionView` y `useMetaNutricionActiva` (Inicio) se suscriben a `suscribirCambioHabitos` (que `guardarMetaNutricion` ya dispara) y releen la meta. Tests: `revisionSemanalUI.test.js` (aceptar, desmontar, montar otra vista y deshacer → meta automática) y `metaActivaRelectura.test.js`.
+- [x] **`topado`:** `metaPropuesta` devuelve `topado` (recortada por ±300 y sin que el piso la mueva después); `textoMotivoPropuesta` usa `propuesta.topado` y no `=== 300`; la tarjeta no guarda `topado`. Tests en `gastoAdaptativo.test.js` (incluido el caso de 300 justos sin tope).
+- [x] **«Sin calorías»:** la lista y la confirmación usan la misma regla (`esSinCalorias`: kcal y macros en 0). 0 kcal con proteína confirma «Comida guardada».
+- [x] **Texto:** «tu peso de tendencia se mantuvo».
+- `npm run gate`: 143 suites, 2120 tests, 21 snapshots sin cambios, bundle limpio.
+
 ## Desviaciones y notas
 - `exigirClave` vive en `nutricion/useExigirClave.js` (no dentro de `NutricionView`) por el lint de refs; el comportamiento es el del plan.
 - El aviso de Deshacer de la meta usa el mismo icono de papelera que los borrados (el componente no admite otro icono; fuera de alcance).

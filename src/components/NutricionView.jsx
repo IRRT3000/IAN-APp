@@ -54,6 +54,7 @@ import {
   restaurarComida,
 } from '../services/storage';
 import { ofrecerDeshacer } from '../utils/deshacer';
+import { suscribirCambioHabitos } from '../utils/avisoHabitos';
 import {
   calcularMetaNutricional,
   calcularProgreso,
@@ -74,6 +75,10 @@ import { reproducirSonido } from '../services/sonidos';
 import { estadoMeta } from '../utils/estadoMeta';
 
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
+
+/** Spec 102: sin kcal ni macros (lo mismo para la tarjeta de la lista y la confirmación al guardar). */
+const esSinCalorias = ({ calorias, proteinas, carbohidratos, grasas }) =>
+  [calorias, proteinas, carbohidratos, grasas].every((v) => !(Number(v) > 0));
 
 export default function NutricionView({
   comidasExternas,
@@ -159,11 +164,21 @@ export default function NutricionView({
 
   useEffect(() => {
     let activo = true;
-    cargarMetaNutricion().then((meta) => {
-      if (activo) setMetaGuardada(meta);
-    });
+    let lectura = 0;
+    const leer = () => {
+      lectura += 1;
+      const esta = lectura;
+      cargarMetaNutricion().then((meta) => {
+        if (activo && esta === lectura) setMetaGuardada(meta);
+      });
+    };
+    leer();
+    // Spec 102: guardar la meta avisa; si «Deshacer» llega cuando esta vista ya es otra instancia (se cambió de
+    // pestaña y se volvió), la meta restaurada se relee aquí.
+    const quitar = suscribirCambioHabitos(leer);
     return () => {
       activo = false;
+      quitar();
     };
   }, [versionMetas]);
 
@@ -373,12 +388,10 @@ export default function NutricionView({
   };
 
   const tomarFoto = async () => {
-    if (!(await exigirClave())) return;
-    await capturarConCamara();
+    await exigirClave(capturarConCamara);
   };
   const seleccionarDeGaleria = async () => {
-    if (!(await exigirClave())) return;
-    await elegirDeGaleria();
+    await exigirClave(elegirDeGaleria);
   };
 
   // Spec 070: «Cambiar foto» abre el mismo origen que la primera vez; si se cancela, queda la foto anterior.
@@ -574,7 +587,7 @@ export default function NutricionView({
             fecha: fechaSeleccionada,
           });
       // Spec 102: una comida nueva sin calorías lo dice al guardarse (no sumará a la meta).
-      const nuevaSinCalorias = !comidaEditada && !(Number(valores?.calorias) > 0);
+      const nuevaSinCalorias = !comidaEditada && esSinCalorias(valores ?? {});
       const confirmacion = comidaEditada
         ? 'Comida actualizada'
         : nuevaSinCalorias
@@ -964,8 +977,7 @@ export default function NutricionView({
           const carb = item.carbohidratos ?? item.macros?.carbohidratos ?? 0;
           const gras = item.grasas ?? item.macros?.grasas ?? 0;
           // Spec 102: sin kcal ni macros, la tarjeta lo dice en vez de «P 0 g · … · 0 kcal».
-          const sinCalorias =
-            !(Number(item.calorias) > 0) && !(Number(prot) > 0) && !(Number(carb) > 0) && !(Number(gras) > 0);
+          const sinCalorias = esSinCalorias({ calorias: item.calorias, proteinas: prot, carbohidratos: carb, grasas: gras });
           // Solo el cuerpo es táctil: el botón «Borrar» queda fuera para no anidar botones (Spec 028).
           // Spec 051: editable en cualquier día de la tira.
           const CuerpoTarjeta = TouchableOpacity;

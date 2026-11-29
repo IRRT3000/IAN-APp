@@ -15,8 +15,10 @@ export const MENSAJE_SIN_CLAVE =
   'Para que la IA lea la foto necesitas una clave gratuita de Google (Gemini). Puedes activarla en Configuración o registrar la comida a mano.';
 
 /**
+ * El candado cubre la lectura de la clave y la acción (abrir la cámara o el selector): un segundo toque mientras
+ * tanto no lanza otra cámara ni otra alerta.
  * @param {{ onRegistrarAMano: () => void, onAbrirConfiguracion?: () => void, onClaveLeida: (hay: boolean) => void }} opciones
- * @returns {() => Promise<boolean>} true si hay clave; false si no la hay o ya había una comprobación en curso.
+ * @returns {(accion: () => Promise<any>|any) => Promise<boolean>} ejecuta `accion` solo con clave; true si la ejecutó.
  */
 export function useExigirClave({ onRegistrarAMano, onAbrirConfiguracion, onClaveLeida }) {
   const enCursoRef = useRef(false);
@@ -29,33 +31,41 @@ export function useExigirClave({ onRegistrarAMano, onAbrirConfiguracion, onClave
     []
   );
 
-  return useCallback(async () => {
-    // Candado contra el doble toque mientras se lee la clave.
-    if (enCursoRef.current) return false;
-    enCursoRef.current = true;
-    let clave = null;
-    try {
-      clave = await cargarApiKeyGemini();
-    } catch {
-      clave = null;
-    } finally {
-      enCursoRef.current = false;
-    }
-    const hay = Boolean(clave);
-    onClaveLeida?.(hay);
-    if (hay) return true;
-    const trasCerrar = (accion) => () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
-        timerRef.current = null;
-        accion?.();
-      }, RETARDO_TRAS_ALERTA_MS);
-    };
-    mostrarAlerta(TITULO_SIN_CLAVE, MENSAJE_SIN_CLAVE, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Registrar a mano', onPress: trasCerrar(onRegistrarAMano) },
-      { text: 'Ir a Configuración', onPress: trasCerrar(onAbrirConfiguracion) },
-    ]);
-    return false;
-  }, [onRegistrarAMano, onAbrirConfiguracion, onClaveLeida]);
+  return useCallback(
+    async (accion) => {
+      // Candado contra el doble toque mientras se lee la clave y mientras dura la acción.
+      if (enCursoRef.current) return false;
+      enCursoRef.current = true;
+      try {
+        let clave = null;
+        try {
+          clave = await cargarApiKeyGemini();
+        } catch {
+          clave = null;
+        }
+        const hay = Boolean(clave);
+        onClaveLeida?.(hay);
+        if (hay) {
+          await accion?.();
+          return true;
+        }
+        const trasCerrar = (abrir) => () => {
+          if (timerRef.current) clearTimeout(timerRef.current);
+          timerRef.current = setTimeout(() => {
+            timerRef.current = null;
+            abrir?.();
+          }, RETARDO_TRAS_ALERTA_MS);
+        };
+        mostrarAlerta(TITULO_SIN_CLAVE, MENSAJE_SIN_CLAVE, [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Registrar a mano', onPress: trasCerrar(onRegistrarAMano) },
+          { text: 'Ir a Configuración', onPress: trasCerrar(onAbrirConfiguracion) },
+        ]);
+        return false;
+      } finally {
+        enCursoRef.current = false;
+      }
+    },
+    [onRegistrarAMano, onAbrirConfiguracion, onClaveLeida]
+  );
 }

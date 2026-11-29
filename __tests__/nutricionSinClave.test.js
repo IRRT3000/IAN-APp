@@ -109,6 +109,32 @@ describe('CA-1: Foto y Galería sin clave', () => {
   });
 });
 
+describe('Spec 102: candado durante la acción', () => {
+  it.each([
+    ['cámara', 'Escanear comida con la cámara', () => ImagePicker.launchCameraAsync],
+    ['galería', 'Elegir foto de comida de la galería', () => ImagePicker.launchImageLibraryAsync],
+  ])('con clave, un segundo toque mientras la %s sigue abierta no lanza otra', async (_, nombre, lanzador) => {
+    const abrir = lanzador();
+    espiaClave.mockResolvedValue(CLAVE_FICTICIA);
+    await montar();
+    let cerrar;
+    abrir.mockImplementationOnce(() => new Promise((r) => (cerrar = r)));
+    const boton = screen.getByRole('button', { name: nombre });
+    await fireEvent.press(boton);
+    await act(async () => {});
+    expect(abrir).toHaveBeenCalledTimes(1);
+    await fireEvent.press(boton);
+    await act(async () => {});
+    expect(abrir).toHaveBeenCalledTimes(1);
+    await act(async () => cerrar({ canceled: true }));
+    // Al cerrarse la cámara o el selector, el candado se suelta.
+    await fireEvent.press(boton);
+    await act(async () => {});
+    expect(abrir).toHaveBeenCalledTimes(2);
+    expect(espiaAlerta).not.toHaveBeenCalled();
+  });
+});
+
 describe('CA-2: con clave', () => {
   it('«Galería» abre el selector y no sale ninguna alerta', async () => {
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);

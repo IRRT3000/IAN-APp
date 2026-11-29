@@ -61,7 +61,9 @@ export default function TarjetaRevisionSemanal({ comidas, perfil, metaActiva, fe
       // Spec 102: la meta guardada de antes (no la activa de la prop: la automática se calcula y no se guarda),
       // para que «Deshacer» la vuelva a dejar tal cual.
       const previa = await cargarMetaNutricion();
-      const guardada = await guardarMetaNutricion({ modo: 'manual', ...propuesta });
+      // `topado` solo explica la cifra; no se guarda.
+      const { topado: _topado, ...meta } = propuesta;
+      const guardada = await guardarMetaNutricion({ modo: 'manual', ...meta });
       // Siempre: la meta ya está guardada y Nutrición debe reflejarla aunque esta sección se haya ocultado.
       onMetaGuardada?.(guardada, previa);
     } catch {
