@@ -31,6 +31,7 @@ import { anunciarError } from '../utils/accesibilidad';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
+import { etiquetaFecha } from '../utils/etiquetasFecha';
 
 export default function SesionEstudioModal({
   visible = false,
@@ -252,7 +253,10 @@ export default function SesionEstudioModal({
             <Text style={styles.tituloModal}>
               {esEdicion ? 'Editar Sesión' : 'Nueva Sesión de Estudio'}
             </Text>
-            <Text style={styles.subtituloModal}>Fecha: {fechaEfectiva}</Text>
+            {/* Spec 098: fecha legible («Hoy» o el día elegido, también de semanas anteriores). */}
+            <Text style={styles.subtituloModal}>
+              {`Fecha: ${fechaEfectiva === fechaHoy ? 'Hoy' : etiquetaFecha(fechaEfectiva, { conAnio: false }) || fechaEfectiva}`}
+            </Text>
           </View>
 
           <View style={styles.espaciadorCabecera} />

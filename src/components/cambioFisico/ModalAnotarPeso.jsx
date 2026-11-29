@@ -9,6 +9,7 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
+import { etiquetaFecha } from '../../utils/etiquetasFecha';
 
 export const PESO_MIN_KG = 20;
 export const PESO_MAX_KG = 300;
@@ -24,11 +25,15 @@ export const pesoValido = (kg) => kg !== null && kg >= PESO_MIN_KG && kg <= PESO
 
 const aTexto = (kg) => (Number(kg) > 0 ? String(Math.round(Number(kg) * 10) / 10).replace('.', ',') : '');
 
-export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuardar }) {
+export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuardar, fecha, fechaHoy }) {
   const insets = useSafeInsets();
   const [texto, setTexto] = useState(aTexto(pesoInicial));
-  const [momento, setMomento] = useState(() => obtenerEstadoHoraInicial().momentoDia);
-  // Spec 096 (M1): se compara con el peso y el momento con los que se abrió.
+  // Spec 098: en un día pasado no hay hora real, así que se parte de «En ayunas».
+  const esDiaPasado = Boolean(fecha && fechaHoy && fecha !== fechaHoy);
+  const [momento, setMomento] = useState(() =>
+    esDiaPasado ? 'En ayunas' : obtenerEstadoHoraInicial().momentoDia
+  );
+  // Spec 096 (M1): se compara con el peso y el momento con los que se abrió (el de la Spec 098 incluido).
   const [inicial] = useState(() => ({ texto, momento }));
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -63,6 +68,9 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
               Anotar peso
             </Text>
             <Text style={styles.ayuda}>Sin fotos ni IA. Se suma a tu gráfica de peso.</Text>
+            <Text style={styles.dia}>
+              {`Día: ${esDiaPasado ? etiquetaFecha(fecha, { conAnio: false }) : 'Hoy'}`}
+            </Text>
 
             <View style={styles.filaPeso}>
               <TextInput
@@ -132,6 +140,7 @@ const styles = StyleSheet.create({
   },
   titulo: { ...T.title2, color: C.textPrimary },
   ayuda: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  dia: { ...T.callout, color: C.textPrimary, marginTop: TOKENS.spacing.xs },
   filaPeso: { flexDirection: 'row', alignItems: 'baseline', marginTop: TOKENS.spacing.lg },
   campoPeso: {
     ...T.metricL,

@@ -18,7 +18,7 @@ import { Feather } from '@expo/vector-icons';
 import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
 import { BannerHistorial, Boton, EncabezadoPantalla, EstadoVacio } from './base';
-import { fechaEncabezado } from '../utils/etiquetasFecha';
+import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -218,6 +218,7 @@ export default function EstudioView({
           fechaSeleccionada={fechaSeleccionada}
           onSeleccionarFecha={setFechaSeleccionada}
           diasConActividad={diasConSesiones}
+          navegable
         />
       ) : null}
 
@@ -225,6 +226,7 @@ export default function EstudioView({
         <BannerHistorial
           fecha={fechaSeleccionada}
           onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+          detalle="Puedes añadir o corregir sesiones de este día."
           style={styles.banner}
         />
       ) : null}
@@ -303,6 +305,7 @@ export default function EstudioView({
                     sesiones={sesionesExternas}
                     obtenerMateriaPorId={obtenerMateriaPorId}
                     fechaHoy={fechaHoy}
+                    fechaReferencia={fechaSeleccionada}
                   />
                   {/* Spec 043: sin sesiones ni resumen guardado no se muestra (antes era un aviso vacío). */}
                   {sesionesDelDia.length > 0 || entradaResumen ? (
@@ -343,7 +346,11 @@ export default function EstudioView({
           anchoCompleto
           icono="plus"
           texto="Nueva sesión"
-          etiqueta="Registrar nueva sesión de estudio"
+          etiqueta={
+            esHoy
+              ? 'Registrar nueva sesión de estudio'
+              : `Registrar sesión de estudio el ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
+          }
           onPress={handleAbrirNuevaSesion}
         />
       </View>

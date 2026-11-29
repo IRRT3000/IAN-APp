@@ -91,6 +91,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             ]
           }
           fechaSeleccionada="2026-11-23"
+          navegable={true}
           onSeleccionarFecha={[Function]}
         />
         <EntradaSuave
@@ -540,6 +541,197 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               }
             }
           >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "justifyContent": "space-between",
+                  "marginBottom": 4,
+                }
+              }
+            >
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana anterior"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#EDEBE6",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+              <Text
+                accessibilityLabel="Del 17 al 23 de noviembre"
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                style={
+                  {
+                    "color": "#A9A6A0",
+                    "flex": 1,
+                    "fontSize": 14,
+                    "fontVariant": [
+                      "tabular-nums",
+                    ],
+                    "fontWeight": "500",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                17 – 23 nov
+              </Text>
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana siguiente"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": true,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#8A8780",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+            </View>
             <View
               style={
                 {
@@ -4373,17 +4565,35 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
             ]
           }
           fechaSeleccionada="2026-11-20"
+          navegable={true}
           onSeleccionarFecha={[Function]}
         />
-        <BannerHistorial
-          fecha="2026-11-20"
-          onVolverHoy={[Function]}
-          style={
-            {
-              "marginBottom": 12,
+        <View>
+          <BannerHistorial
+            detalle="Puedes anotar o borrar el peso de este día. Las fotos son solo de hoy."
+            fecha="2026-11-20"
+            onVolverHoy={[Function]}
+            style={
+              {
+                "marginBottom": 12,
+              }
             }
-          }
-        />
+          />
+          <Boton
+            deshabilitado={false}
+            etiqueta="Anotar peso del viernes 20 de noviembre"
+            icono="edit-3"
+            onPress={[Function]}
+            style={
+              {
+                "marginBottom": 12,
+              }
+            }
+            tamano="mediano"
+            texto="Anotar peso"
+            variante="secundario"
+          />
+        </View>
         <EntradaSuave
           clave="fisico-perfil"
           indice={0}
@@ -4656,6 +4866,197 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               }
             }
           >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "justifyContent": "space-between",
+                  "marginBottom": 4,
+                }
+              }
+            >
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana anterior"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#EDEBE6",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+              <Text
+                accessibilityLabel="Del 17 al 23 de noviembre"
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                style={
+                  {
+                    "color": "#A9A6A0",
+                    "flex": 1,
+                    "fontSize": 14,
+                    "fontVariant": [
+                      "tabular-nums",
+                    ],
+                    "fontWeight": "500",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                17 – 23 nov
+              </Text>
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana siguiente"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": true,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#8A8780",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+            </View>
             <View
               style={
                 {
@@ -5464,68 +5865,201 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               </View>
             </View>
           </View>
-          <View
-            style={
-              [
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "#1C1B19",
-                  "borderColor": "#2B2A27",
-                  "borderRadius": 12,
-                  "borderWidth": 1,
-                  "flexDirection": "row",
-                  "gap": 8,
-                  "minHeight": 48,
-                  "padding": 12,
-                },
-                {
-                  "marginBottom": 12,
-                },
-              ]
-            }
-          >
-            <Text
-              allowFontScaling={false}
-              selectable={false}
+          <View>
+            <View
               style={
                 [
                   {
-                    "color": "#A9A6A0",
-                    "fontSize": 16,
+                    "alignItems": "center",
+                    "backgroundColor": "#1C1B19",
+                    "borderColor": "#2B2A27",
+                    "borderRadius": 12,
+                    "borderWidth": 1,
+                    "flexDirection": "row",
+                    "gap": 8,
+                    "minHeight": 48,
+                    "padding": 12,
                   },
-                  undefined,
                   {
-                    "fontFamily": "feather",
-                    "fontStyle": "normal",
-                    "fontWeight": "normal",
+                    "marginBottom": 12,
                   },
-                  {},
                 ]
               }
             >
-              
-            </Text>
-            <Text
-              maxFontSizeMultiplier={1.4}
-              style={
-                {
-                  "color": "#EDEBE6",
-                  "flex": 1,
-                  "fontSize": 14,
-                  "fontWeight": "500",
-                  "letterSpacing": 0,
-                  "lineHeight": 20,
+              <Text
+                allowFontScaling={false}
+                selectable={false}
+                style={
+                  [
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 16,
+                    },
+                    undefined,
+                    {
+                      "fontFamily": "feather",
+                      "fontStyle": "normal",
+                      "fontWeight": "normal",
+                    },
+                    {},
+                  ]
                 }
-              }
-            >
-              Viendo el viernes 20 de noviembre
-            </Text>
+              >
+                
+              </Text>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  style={
+                    {
+                      "color": "#EDEBE6",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "letterSpacing": 0,
+                      "lineHeight": 20,
+                    }
+                  }
+                >
+                  Viendo el viernes 20 de noviembre
+                </Text>
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  style={
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 12,
+                      "fontWeight": "500",
+                      "letterSpacing": 0.1,
+                      "lineHeight": 16,
+                    }
+                  }
+                >
+                  Puedes anotar o borrar el peso de este día. Las fotos son solo de hoy.
+                </Text>
+              </View>
+              <View
+                style={
+                  [
+                    [
+                      false,
+                      undefined,
+                    ],
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Volver a hoy"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  hitSlop={
+                    {
+                      "bottom": 4,
+                      "left": 0,
+                      "right": 0,
+                      "top": 4,
+                    }
+                  }
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    [
+                      {
+                        "alignItems": "center",
+                        "borderRadius": 12,
+                        "borderWidth": 1,
+                        "justifyContent": "center",
+                      },
+                      {
+                        "backgroundColor": "transparent",
+                        "borderColor": "transparent",
+                        "minHeight": 36,
+                        "paddingHorizontal": 12,
+                      },
+                    ]
+                  }
+                >
+                  <View
+                    style={
+                      {
+                        "alignItems": "center",
+                        "flexDirection": "row",
+                        "gap": 8,
+                      }
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      numberOfLines={1}
+                      style={
+                        [
+                          {
+                            "fontSize": 14,
+                            "fontWeight": "600",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                          },
+                          {
+                            "flexShrink": 1,
+                          },
+                          {
+                            "color": "#EDEBE6",
+                          },
+                        ]
+                      }
+                    >
+                      Volver a hoy
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
             <View
               style={
                 [
                   [
                     false,
-                    undefined,
+                    {
+                      "marginBottom": 12,
+                    },
                   ],
                   {
                     "transform": [
@@ -5538,7 +6072,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
               }
             >
               <View
-                accessibilityLabel="Volver a hoy"
+                accessibilityLabel="Anotar peso del viernes 20 de noviembre"
                 accessibilityRole="button"
                 accessibilityState={
                   {
@@ -5560,14 +6094,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 accessible={true}
                 collapsable={false}
                 focusable={true}
-                hitSlop={
-                  {
-                    "bottom": 4,
-                    "left": 0,
-                    "right": 0,
-                    "top": 4,
-                  }
-                }
                 onBlur={[Function]}
                 onClick={[Function]}
                 onFocus={[Function]}
@@ -5586,10 +6112,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       "justifyContent": "center",
                     },
                     {
-                      "backgroundColor": "transparent",
-                      "borderColor": "transparent",
-                      "minHeight": 36,
-                      "paddingHorizontal": 12,
+                      "backgroundColor": "#1C1B19",
+                      "borderColor": "#3D3B37",
+                      "minHeight": 44,
+                      "paddingHorizontal": 16,
                     },
                   ]
                 }
@@ -5603,6 +6129,27 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     }
                   }
                 >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#EDEBE6",
+                          "fontSize": 16,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
                     numberOfLines={1}
@@ -5623,7 +6170,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       ]
                     }
                   >
-                    Volver a hoy
+                    Anotar peso
                   </Text>
                 </View>
               </View>
@@ -7202,6 +7749,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
         <SelectorSemanal
           diasConActividad={[]}
           fechaSeleccionada="2026-11-23"
+          navegable={true}
           onSeleccionarFecha={[Function]}
         />
         <EntradaSuave
@@ -7756,6 +8304,197 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               }
             }
           >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "justifyContent": "space-between",
+                  "marginBottom": 4,
+                }
+              }
+            >
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana anterior"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#EDEBE6",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+              <Text
+                accessibilityLabel="Del 17 al 23 de noviembre"
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                style={
+                  {
+                    "color": "#A9A6A0",
+                    "flex": 1,
+                    "fontSize": 14,
+                    "fontVariant": [
+                      "tabular-nums",
+                    ],
+                    "fontWeight": "500",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                17 – 23 nov
+              </Text>
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana siguiente"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": true,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#8A8780",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+            </View>
             <View
               style={
                 {
@@ -12478,6 +13217,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
         <SelectorSemanal
           diasConActividad={[]}
           fechaSeleccionada="2026-11-23"
+          navegable={true}
           onSeleccionarFecha={[Function]}
         />
         <EntradaSuave
@@ -12845,6 +13585,197 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               }
             }
           >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 8,
+                  "justifyContent": "space-between",
+                  "marginBottom": 4,
+                }
+              }
+            >
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana anterior"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#EDEBE6",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+              <Text
+                accessibilityLabel="Del 17 al 23 de noviembre"
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                style={
+                  {
+                    "color": "#A9A6A0",
+                    "flex": 1,
+                    "fontSize": 14,
+                    "fontVariant": [
+                      "tabular-nums",
+                    ],
+                    "fontWeight": "500",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "textAlign": "center",
+                  }
+                }
+              >
+                17 – 23 nov
+              </Text>
+              <View
+                style={
+                  [
+                    undefined,
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
+                }
+              >
+                <View
+                  accessibilityLabel="Semana siguiente"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": true,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "borderRadius": 8,
+                      "justifyContent": "center",
+                      "minHeight": 44,
+                      "minWidth": 44,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "#8A8780",
+                          "fontSize": 20,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "feather",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+            </View>
             <View
               style={
                 {

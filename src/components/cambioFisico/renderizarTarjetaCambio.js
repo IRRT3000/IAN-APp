@@ -12,7 +12,7 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 
 export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
-  const { analizando, borrarRegistro, comparandoId, esHoy, listaRegistros, manejarComparacionEnUnToque } = ctx;
+  const { analizando, borrarRegistro, comparandoId, listaRegistros, manejarComparacionEnUnToque } = ctx;
   const renderizarTarjetaCambio = ({ item }) => {
       // Spec 047: el anterior se busca por id en la lista completa (no por el índice del día) y salta los
       // pesos anotados sin fotos, que no se pueden comparar.
@@ -27,7 +27,10 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
             <View style={styles.filaSoloPeso}>
               <View style={styles.columnaFechaHora}>
                 <Text style={styles.etiquetaSoloPeso}>Peso anotado</Text>
-                <Text style={styles.fechaTarjeta}>{`${item.hora12h} · ${item.momentoDia}`}</Text>
+                {/* Spec 098: un peso de un día pasado no tiene hora; solo el momento. */}
+                <Text style={styles.fechaTarjeta}>
+                  {item.hora12h ? `${item.hora12h} · ${item.momentoDia}` : item.momentoDia}
+                </Text>
               </View>
               <View
                 style={styles.bloquePesoSolo}
@@ -37,12 +40,10 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                 <Text style={styles.valorPesoSolo}>{Number(item.pesoKg).toFixed(1).replace('.', ',')}</Text>
                 <Text style={styles.unidadPesoSolo}>kg</Text>
               </View>
-              {esHoy ? (
-                <BotonBorrar
-                  que={`peso de ${Number(item.pesoKg).toFixed(1).replace('.', ',')} kg`}
-                  onBorrar={() => borrarRegistro(item)}
-                />
-              ) : null}
+              <BotonBorrar
+                que={`peso de ${Number(item.pesoKg).toFixed(1).replace('.', ',')} kg`}
+                onBorrar={() => borrarRegistro(item)}
+              />
             </View>
           </View>
         );
@@ -216,22 +217,11 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
               </View>
             )}
   
-            {esHoy ? (
-              <BotonBorrar
-                que={`chequeo del ${etiquetaFecha(item.fecha, { conAnio: false, conDiaSemana: false }) || item.fecha}`}
-                onBorrar={() => borrarRegistro(item)}
-              />
-            ) : (
-              <View style={styles.badgeSoloLecturaItem}>
-                <Feather
-                  name="lock"
-                  size={10}
-                  color={TOKENS.colors.textMuted}
-                  style={{ marginRight: 4 }}
-                />
-                <Text style={styles.textoBadgeSoloLecturaItem}>Historial</Text>
-              </View>
-            )}
+            {/* Spec 098: se borra en cualquier día (sin la insignia «Historial»). */}
+            <BotonBorrar
+              que={`chequeo del ${etiquetaFecha(item.fecha, { conAnio: false, conDiaSemana: false }) || item.fecha}`}
+              onBorrar={() => borrarRegistro(item)}
+            />
           </View>
         </View>
       );

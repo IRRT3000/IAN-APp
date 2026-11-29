@@ -50,14 +50,29 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                 fechaSeleccionada={fechaSeleccionada}
                 onSeleccionarFecha={setFechaSeleccionada}
                 diasConActividad={diasConFoto}
+                navegable
               />
 
+              {/* Spec 098: en un día pasado se puede anotar o borrar el peso; las fotos siguen siendo de hoy. */}
               {!esHoy ? (
-                <BannerHistorial
-                  fecha={fechaSeleccionada}
-                  onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
-                  style={styles.bloqueV2}
-                />
+                <View>
+                  <BannerHistorial
+                    fecha={fechaSeleccionada}
+                    onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+                    detalle="Puedes anotar o borrar el peso de este día. Las fotos son solo de hoy."
+                    style={styles.bloqueV2}
+                  />
+                  <Boton
+                    variante="secundario"
+                    tamano="mediano"
+                    icono="edit-3"
+                    texto="Anotar peso"
+                    etiqueta={`Anotar peso del ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`}
+                    deshabilitado={analizando}
+                    onPress={abrirModalPeso}
+                    style={styles.bloqueV2}
+                  />
+                </View>
               ) : null}
 
               {/* Spec 042: «Tu perfil» sin cajas internas; la edición está en el encabezado de la pantalla. */}

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import Animated, {
   useAnimatedStyle,
@@ -10,40 +11,37 @@ import { obtenerFechaLocal } from '../services/storage';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { etiquetaDiaSelector } from '../utils/etiquetasFecha';
+import Pulsable from './base/Pulsable';
+import {
+  diasDeVentana,
+  MAX_SEMANAS_ATRAS,
+  semanasAtras,
+  textoRango,
+  textoRangoLeido,
+} from '../utils/semanasNavegables';
+import { sumarDias } from '../utils/tendenciaPeso';
 
 const INICIALES_DIA_SEMANA = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
 /**
- * Genera de forma inmutable el arreglo de los últimos 7 días con aritmética de fecha local pura (RF-1, Directriz 5).
- * Prohibido el uso de toISOString() o new Date("YYYY-MM-DD").
+ * Arreglo inmutable de los 7 días de la ventana (Spec 098: termina en hoy − 7k).
+ * Aritmética de fecha local pura (RF-1, Directriz 5): nunca se pasa por UTC.
  * @returns {Array<{ fecha: string, inicial: string, diaMes: string, fechaCorta: string, esHoy: boolean }>}
  */
-const calcularDiasSemana = () => {
-  const hoy = new Date();
-  const fechaHoyStr = obtenerFechaLocal(hoy);
-
-  return Array.from({ length: 7 }, (_, index) => {
-    const desplazamiento = 6 - index;
-    const fechaItem = new Date(
-      hoy.getFullYear(),
-      hoy.getMonth(),
-      hoy.getDate() - desplazamiento
-    );
-
-    const fechaStr = obtenerFechaLocal(fechaItem);
-    const diaMes = String(fechaItem.getDate()).padStart(2, '0');
-    const mes = String(fechaItem.getMonth() + 1).padStart(2, '0');
-    const inicial = INICIALES_DIA_SEMANA[fechaItem.getDay()];
-
+const calcularDiasSemana = (hoy, k = 0) =>
+  diasDeVentana(hoy, k).map((fechaStr) => {
+    const [anio, mesNum, diaNum] = fechaStr.split('-').map(Number);
+    const diaMes = String(diaNum).padStart(2, '0');
+    const mes = String(mesNum).padStart(2, '0');
+    const inicial = INICIALES_DIA_SEMANA[new Date(anio, mesNum - 1, diaNum).getDay()];
     return {
       fecha: fechaStr,
       inicial,
       diaMes,
       fechaCorta: `${diaMes}/${mes}`,
-      esHoy: fechaStr === fechaHoyStr,
+      esHoy: fechaStr === hoy,
     };
   });
-};
 
 /**
  * Celda individual de día semanal memoizada con físicas de resorte en UI Thread (Reanimated 4).
@@ -110,12 +108,66 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
   );
 });
 
+/** Spec 098: «Semana anterior», el rango visible y «Semana siguiente». */
+function FilaSemanas({ hoy, k, fechas, onSeleccionarFecha }) {
+  const sinAnterior = k >= MAX_SEMANAS_ATRAS;
+  const sinSiguiente = k <= 0;
+  // Al cambiar de semana se elige el día más reciente de la ventana nueva.
+  const ir = (nuevoK) => onSeleccionarFecha(sumarDias(hoy, -7 * nuevoK));
+  return (
+    <View style={styles.filaSemanas}>
+      <Pulsable
+        accessibilityRole="button"
+        accessibilityLabel="Semana anterior"
+        aria-disabled={sinAnterior}
+        disabled={sinAnterior}
+        haptico="ligero"
+        onPress={() => ir(k + 1)}
+        style={styles.flecha}
+      >
+        <Feather
+          name="chevron-left"
+          size={20}
+          color={sinAnterior ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary}
+        />
+      </Pulsable>
+      <Text
+        accessibilityLabel={textoRangoLeido(fechas, hoy)}
+        maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+        numberOfLines={1}
+        style={styles.textoRango}
+      >
+        {textoRango(fechas, hoy)}
+      </Text>
+      <Pulsable
+        accessibilityRole="button"
+        accessibilityLabel="Semana siguiente"
+        aria-disabled={sinSiguiente}
+        disabled={sinSiguiente}
+        haptico="ligero"
+        onPress={() => ir(k - 1)}
+        style={styles.flecha}
+      >
+        <Feather
+          name="chevron-right"
+          size={20}
+          color={sinSiguiente ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary}
+        />
+      </Pulsable>
+    </View>
+  );
+}
+
 export default function SelectorSemanal({
   fechaSeleccionada,
   onSeleccionarFecha,
   diasConActividad = [],
+  navegable = false,
 }) {
-  const dias = useMemo(() => calcularDiasSemana(), []);
+  const hoy = obtenerFechaLocal();
+  // Spec 098: la ventana siempre es la que contiene la fecha elegida; sin `navegable`, la de hoy.
+  const k = navegable ? semanasAtras(fechaSeleccionada, hoy) : 0;
+  const dias = useMemo(() => calcularDiasSemana(hoy, k), [hoy, k]);
   const conjuntoActividad = useMemo(
     () => new Set(Array.isArray(diasConActividad) ? diasConActividad : []),
     [diasConActividad]
@@ -123,6 +175,14 @@ export default function SelectorSemanal({
 
   return (
     <View style={styles.contenedor}>
+      {navegable ? (
+        <FilaSemanas
+          hoy={hoy}
+          k={k}
+          fechas={dias.map((d) => d.fecha)}
+          onSeleccionarFecha={onSeleccionarFecha}
+        />
+      ) : null}
       <View style={styles.filaDias}>
         {dias.map((item) => {
           const estaSeleccionado = item.fecha === fechaSeleccionada;
@@ -148,6 +208,27 @@ export default function SelectorSemanal({
 const styles = StyleSheet.create({
   contenedor: {
     marginBottom: TOKENS.spacing.ms,
+  },
+  filaSemanas: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.sm,
+    marginBottom: TOKENS.spacing.xs,
+  },
+  flecha: {
+    minWidth: TOKENS.touchTarget.minSize,
+    minHeight: TOKENS.touchTarget.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: TOKENS.radii.sm,
+  },
+  textoRango: {
+    ...TOKENS.typography.callout,
+    flex: 1,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+    color: TOKENS.colors.textSecondary,
   },
   filaDias: {
     flexDirection: 'row',

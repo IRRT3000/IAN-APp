@@ -1,0 +1,127 @@
+/**
+ * Estudio en semanas anteriores (Spec 098, CA-7 a CA-9).
+ */
+import '../test-utils/setupComponentes';
+import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import EstudioView from '../src/components/EstudioView';
+import EstadisticasEstudioCard from '../src/components/EstadisticasEstudioCard';
+import { claveSesionesDeMes } from '../src/services/estudioStorage';
+import { obtenerFechaLocal } from '../src/services/storage';
+import { validarSesionEstudio } from '../src/utils/validacionEstudio';
+import { sumarDias } from '../src/utils/tendenciaPeso';
+import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+
+jest.mock('../src/components/GestionMateriasModal', () => () => null);
+jest.mock('../src/components/DetalleSesionEstudioModal', () => () => null);
+
+const MATERIAS = [{ id: 'm1', nombre: 'Historia', categoria: 'Escuela', color: '#fff' }];
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
+function Envoltorio() {
+  const [sesiones, setSesiones] = useState([]);
+  return (
+    <EstudioView
+      sesionesExternas={sesiones}
+      materiasExternas={MATERIAS}
+      datosCargados
+      onSesionesActualizadas={(f) => setSesiones((prev) => (typeof f === 'function' ? f(prev) : f))}
+      onMateriasActualizadas={jest.fn()}
+    />
+  );
+}
+
+describe('CA-7: registrar una sesión de hace 8 días', () => {
+  it('se guarda con esa fecha y en su clave mensual', async () => {
+    const hoy = obtenerFechaLocal();
+    const hace8 = sumarDias(hoy, -8);
+    const legible = etiquetaFecha(hace8, { conAnio: false });
+    await render(<Envoltorio />);
+    await act(async () => {});
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Semana anterior' }));
+    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${legible}`) }));
+    expect(screen.getByText(`Viendo el ${legible}`)).toBeTruthy();
+    expect(screen.getByText('Puedes añadir o corregir sesiones de este día.')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: `Registrar sesión de estudio el ${legible}` }));
+    expect(screen.getByText(`Fecha: ${legible}`)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: '45 minutos' }));
+    await fireEvent.changeText(screen.getByLabelText('Tema estudiado'), 'Revolución francesa');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Comprensión: Bien' }));
+    await fireEvent.changeText(screen.getByLabelText('Apuntes de la sesión'), 'Causas, etapas y consecuencias.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar sesión de estudio' }));
+
+    await waitFor(async () => {
+      const guardadas = JSON.parse((await AsyncStorage.getItem(claveSesionesDeMes(hace8))) || '[]');
+      expect(guardadas).toHaveLength(1);
+      expect(guardadas[0]).toMatchObject({ fecha: hace8, minutos: 45 });
+    });
+  });
+
+  it('hoy, el modal dice «Fecha: Hoy» y el botón conserva su nombre', async () => {
+    await render(<Envoltorio />);
+    await act(async () => {});
+    await fireEvent.press(screen.getByRole('button', { name: 'Registrar nueva sesión de estudio' }));
+    expect(screen.getByText('Fecha: Hoy')).toBeTruthy();
+  });
+});
+
+describe('CA-8: estadísticas de la semana elegida', () => {
+  const HOY = '2026-11-29';
+  const obtenerMateriaPorId = (id) => ({ id, nombre: 'Historia' });
+  const s = (fecha, minutos) => ({ id: `${fecha}-${minutos}`, fecha, minutos, materiaId: 'm1' });
+
+  it('con fechaReferencia en la semana del 16, la cifra y la última barra son de esa semana', async () => {
+    await render(
+      <EstadisticasEstudioCard
+        sesiones={[s('2026-11-17', 60), s('2026-11-25', 30)]}
+        obtenerMateriaPorId={obtenerMateriaPorId}
+        fechaHoy={HOY}
+        fechaReferencia="2026-11-18"
+      />
+    );
+    expect(screen.getByLabelText('Semana del lunes 16 de noviembre: 1 hora')).toBeTruthy();
+    expect(screen.getByText('SEM. DEL 16/11')).toBeTruthy();
+    expect(screen.queryByText('ESTA SEMANA')).toBeNull();
+    // 60 min en 8 semanas: la media no incluye la sesión posterior (30 min del 25).
+    expect(screen.getByLabelText('Media: 8 minutos por semana')).toBeTruthy();
+    // «Últimos 30 días» sigue contando desde hoy (90 minutos).
+    expect(screen.getByLabelText('Historia: 1 hora 30 minutos, 2 sesiones')).toBeTruthy();
+    expect(screen.getByRole('image').props.accessibilityLabel).toMatch(/hasta la del lunes 16 de noviembre/);
+  });
+
+  it('con fechaReferencia en la semana actual es «ESTA SEMANA»', async () => {
+    await render(
+      <EstadisticasEstudioCard
+        sesiones={[s('2026-11-25', 30)]}
+        obtenerMateriaPorId={obtenerMateriaPorId}
+        fechaHoy={HOY}
+        fechaReferencia="2026-11-24"
+      />
+    );
+    expect(screen.getByLabelText('Esta semana: 30 minutos')).toBeTruthy();
+  });
+});
+
+describe('CA-9: sin futuro', () => {
+  it('validarSesionEstudio rechaza mañana', () => {
+    const hoy = '2026-11-29';
+    const { errores } = validarSesionEstudio(
+      {
+        materiaId: 'm1',
+        tema: 'Tema',
+        comprension: 'Bien',
+        minutos: 30,
+        apuntes: 'Apuntes suficientes para validar.',
+        fecha: '2026-11-30',
+      },
+      { fechaHoy: hoy, materiasExistentes: MATERIAS }
+    );
+    expect(errores.fecha).toBe('No se pueden registrar sesiones en fechas futuras.');
+  });
+});

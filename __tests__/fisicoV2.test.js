@@ -61,6 +61,8 @@ describe('CA-1: Físico v2', () => {
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     expect(screen.queryByText('Nuevo chequeo')).toBeNull();
     expect(screen.getByText('Sin chequeos este día.')).toBeTruthy();
+    // Spec 098: en un día pasado se puede anotar el peso.
+    expect(screen.getByRole('button', { name: /^Anotar peso del / })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
     expect(screen.getByText('Nuevo chequeo')).toBeTruthy();
   });

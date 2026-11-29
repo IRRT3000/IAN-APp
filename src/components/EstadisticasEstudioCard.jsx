@@ -9,11 +9,15 @@ import { TOKENS } from '../theme/tokens';
 import {
   formatearDuracion,
   formatearDuracionLarga,
+  inicioSemana,
   mediaSemanal,
   minutosPorMateria,
   minutosPorSemana,
   sesionValida,
 } from '../utils/estadisticasEstudio';
+import { esFechaValida } from '../utils/dateUtilsLocal';
+import { sumarDias } from '../utils/tendenciaPeso';
+import { etiquetaFecha } from '../utils/etiquetasFecha';
 
 const SEMANAS = 8;
 const MAX_MATERIAS = 5;
@@ -38,8 +42,15 @@ function Cifra({ titulo, valor, detalle, etiqueta }) {
   );
 }
 
-function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
-  const semanas = useMemo(() => minutosPorSemana(sesiones, fechaHoy, SEMANAS), [sesiones, fechaHoy]);
+function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fechaReferencia = fechaHoy }) {
+  // Spec 098: las 8 semanas terminan en la semana (lunes a domingo) del día elegido, nunca después de hoy.
+  const ancla = useMemo(() => {
+    if (!esFechaValida(fechaReferencia) || fechaReferencia > fechaHoy) return fechaHoy;
+    const domingo = sumarDias(inicioSemana(fechaReferencia), 6);
+    return domingo < fechaHoy ? domingo : fechaHoy;
+  }, [fechaReferencia, fechaHoy]);
+  const esSemanaActual = inicioSemana(ancla) === inicioSemana(fechaHoy);
+  const semanas = useMemo(() => minutosPorSemana(sesiones, ancla, SEMANAS), [sesiones, ancla]);
   const materias = useMemo(() => minutosPorMateria(sesiones, fechaHoy, 30), [sesiones, fechaHoy]);
   const hayHistorial = useMemo(
     () => (Array.isArray(sesiones) ? sesiones : []).some((x) => sesionValida(x, fechaHoy)),
@@ -54,9 +65,19 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
   const media = mediaSemanal(semanas);
   const visibles = materias.slice(0, MAX_MATERIAS);
   const maxMateria = visibles[0]?.minutos || 1;
-  const resumen = `Estudio por semana en las últimas ${SEMANAS} semanas: esta semana ${formatearDuracionLarga(
-    estaSemana
-  )}, la mejor ${formatearDuracionLarga(mejorSemana)}`;
+  const lunes = inicioSemana(ancla);
+  const lunesLeido = etiquetaFecha(lunes, { conAnio: lunes.slice(0, 4) !== String(fechaHoy).slice(0, 4) });
+  const tituloSemana = esSemanaActual ? 'ESTA SEMANA' : `SEM. DEL ${fechaCorta(lunes)}`;
+  const etiquetaSemana = esSemanaActual
+    ? `Esta semana: ${formatearDuracionLarga(estaSemana)}`
+    : `Semana del ${lunesLeido}: ${formatearDuracionLarga(estaSemana)}`;
+  const resumen = esSemanaActual
+    ? `Estudio por semana en las últimas ${SEMANAS} semanas: esta semana ${formatearDuracionLarga(
+        estaSemana
+      )}, la mejor ${formatearDuracionLarga(mejorSemana)}`
+    : `Estudio por semana en las ${SEMANAS} semanas hasta la del ${lunesLeido}: esa semana ${formatearDuracionLarga(
+        estaSemana
+      )}, la mejor ${formatearDuracionLarga(mejorSemana)}`;
 
   return (
     <View style={styles.tarjeta}>
@@ -66,10 +87,10 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy }) {
 
       <View style={styles.filaCifras}>
         <Cifra
-          titulo="ESTA SEMANA"
+          titulo={tituloSemana}
           valor={formatearDuracion(estaSemana)}
           detalle="lun a dom"
-          etiqueta={`Esta semana: ${formatearDuracionLarga(estaSemana)}`}
+          etiqueta={etiquetaSemana}
         />
         <Cifra
           titulo="MEDIA"

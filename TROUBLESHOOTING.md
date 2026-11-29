@@ -10,12 +10,8 @@
 ### INC-014: Registros que desaparecen en web al llenarse `localStorage` (~5 MB)
 - **Causa Raíz:** `guardarComida`/`guardarCambioFisico` devolvían `[]` ante un error de escritura y la vista lo tomaba como éxito.
 - **Solución:** Los guardados lanzan el error y la vista muestra `mostrarAlerta`. Las miniaturas web tienen tope de 80 con rotación (`fotosStorage.js`); al rotar, las fotos antiguas muestran un marcador gris.
-### INC-006: Desbordamiento de Drawer y Colisión con Safe Areas / Teclado
-- **Causa Raíz:** `GestureHandlerRootView` con `absoluteFillObject` dentro de `Modal` rompía layout de flexión; dimensiones estáticas y sin insets seguros.
-- **Solución:** `useSafeInsets` con pisos defensivos, `GestureHandlerRootView` con `flex: 1`, `useWindowDimensions()` y `KeyboardAvoidingView`.
-### INC-011: Error 404 en Assets de Metro por Junction Cruzada (C: y D:)
-- **Causa Raíz:** Junction NTFS (`C:` a `D:`) genera URLs con `unstable_path=.%2FD%3A%2F...`; Metro rechaza rutas relativas con unidad Windows.
-- **Solución:** `metro.config.js` con `enhanceMiddleware` que normaliza `unstable_path` y sirve el asset mediante `fs.createReadStream`.
+### INC-006/011: Drawer desbordado en `Modal` y 404 de assets con junction `C:`→`D:`
+- **Solución:** `GestureHandlerRootView` con `flex: 1`, `useSafeInsets`, `useWindowDimensions()` y `KeyboardAvoidingView`; `metro.config.js` normaliza `unstable_path` y sirve el asset con `fs.createReadStream`.
 ### INC-012: Incompatibilidad de SecureStore y Alert.alert en Expo Web
 - **Causa y solución:** `expo-secure-store` no existe en web y `Alert.alert` ignora los callbacks en RNW: fallback a `AsyncStorage` en `apiKeyStorage.js` y puente `mostrarAlerta` (`alertUtils.js`). Desde la Spec 096 el puente usa `<DialogoApp/>` (no `window.confirm`, que reducía a dos botones y ejecutaba el `onPress` de un aviso solo). La acción del botón corre un frame después de cerrar el diálogo para que el foco vuelva bien (`gestorModales` cae al opener original si el foco previo ya no existe).
 ### INC-015: Estado y foco de modales en web (react-native-web 0.21)
@@ -50,3 +46,5 @@
 - **Riesgo:** un cardio «Otra: Remo» se mezclaría con el «Remo» de fuerza (historial, récords, «Última vez», compartir). **Solución:** todo consumidor nuevo de datos de fuerza filtra con `esCardio`/`soloFuerza` (`utils/cardio.js`); lo que cuenta días entrenados no filtra.
 ### INC-025: Fechas inventadas «26/11/2010» en el alta (Spec 095)
 - **Causa Raíz:** `parsearFechaLocalYYYYMMDD` (storage) nunca devuelve `null`: ante una fecha vacía o inválida cae en `2010-11-26`, y `calcularEdadExacta`/`calcularTiempoEntrenando` usan el perfil por defecto. **Solución:** para datos tecleados, `partesFechaISO` de `utils/validacionAlta.js` (estricta) antes de formatear o calcular. En RNW `accessibilityRole="header"` ya emite `role="heading"` (h1); el foco al título pone `tabindex="-1"` antes de `focus({ preventScroll: true })`.
+### INC-026: «Último peso» = `cambiosFisicos[0]` (Spec 098, prevención)
+- **Riesgo:** Físico, la gráfica y el perfil leen el primer registro como el más reciente. Desde que se anotan pesos en días pasados, un guardado que haga `[nuevo, ...lista]` lo rompería. **Solución:** todo guardado o restauración de cambios físicos inserta ordenado por fecha (`indiceOrdenadoPorFecha` en `storage.js`) y solo el registro más reciente actualiza `pesoKgActual`. En tests, no usar `jest.spyOn(AsyncStorage, 'setItem')` + `mockRestore`: el mock ya es un `jest.fn` y el restore le quita la implementación a todas las pruebas siguientes.

@@ -42,7 +42,7 @@ const datosPerfilParaRegistro = (perfilReal, perfilActivo) => {
   };
 };
 
-export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, esHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
+export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, periodo12, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPeriodo12, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
     vibrarSeleccionBascula();
@@ -206,15 +206,21 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
   };
 
   /** Spec 047: guarda un peso sin fotos ni IA. Devuelve true si se guardó. */
-  const guardarPesoRapido = async (pesoKg, momentoElegido) => {
+  // Spec 098: `fecha` permite anotar un peso olvidado en un día pasado (sin hora: solo el momento).
+  const guardarPesoRapido = async (pesoKg, momentoElegido, fecha) => {
     let listaGuardada;
     try {
       const estadoHora = obtenerEstadoHoraInicial();
       const { edadActual, antiguedadActual } = datosPerfilParaRegistro(perfilReal, perfilActivo);
+      const hoy = obtenerFechaLocal();
+      const fechaPeso = fecha || hoy;
       listaGuardada = await guardarCambioFisico({
         soloPeso: true,
-        fecha: obtenerFechaLocal(),
-        hora12h: formatearHora12h(estadoHora.hora, estadoHora.minutos, estadoHora.periodo),
+        fecha: fechaPeso,
+        hora12h:
+          fechaPeso === hoy
+            ? formatearHora12h(estadoHora.hora, estadoHora.minutos, estadoHora.periodo)
+            : '',
         momentoDia: momentoElegido,
         pesoKg,
         alturaCm: alturaCmPerfil,
@@ -406,7 +412,9 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
 
       const datosComparacion = {
         idRegistroAnterior: registroAnterior.id,
-        fechaAnterior: `${registroAnterior.fecha} (${registroAnterior.hora12h || ''})`,
+        fechaAnterior: registroAnterior.hora12h
+          ? `${registroAnterior.fecha} (${registroAnterior.hora12h})`
+          : registroAnterior.fecha,
         pesoAnteriorKg: registroAnterior.pesoKg,
         evolucion: resultadoComparacion.evolucion,
         recomendacionesOptimizacion:
@@ -449,8 +457,8 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     }
   };
 
+  // Spec 098: se puede borrar en cualquier día.
   const borrarRegistro = async (item) => {
-    if (!esHoy) return;
     let borrado = null;
     let listaActualizada;
     try {

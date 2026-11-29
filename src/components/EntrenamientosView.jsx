@@ -50,6 +50,7 @@ import {
 import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
+import { fechaPermitida } from '../utils/semanasNavegables';
 import {
   BannerHistorial,
   Boton,
@@ -64,14 +65,6 @@ import {
 
 // Spec 059: tras un guardado desde Live Mode (que ya vibra y suena), la meta semanal que se cumpla en este margen no vuelve a vibrar ni a sonar.
 const VENTANA_GUARDADO_MS = 3000;
-
-// Spec 051: la tira semanal muestra hoy y los 6 días anteriores (fechas locales, comparación de texto).
-const fechaEnTira = (fecha, hoy) => {
-  if (!esFechaValida(fecha) || !esFechaValida(hoy)) return false;
-  const [a, m, d] = hoy.split('-').map(Number);
-  const desde = obtenerFechaLocal(new Date(a, m - 1, d - 6));
-  return fecha >= desde && fecha <= hoy;
-};
 
 /** «3 series · máx 80 kg · 1300 kg»: el volumen solo si existe. */
 export const resumenRegistro = (item) => {
@@ -285,11 +278,11 @@ export default function EntrenamientosView({
         setEjerciciosPersonalizados(catalogoPers);
 
         if (draftGuardado && draftGuardado.ejercicio) {
-          // Spec 051: el borrador conserva su día; la vista solo se coloca en él si está en la tira.
+          // Spec 051: el borrador conserva su día; la vista se coloca en él si es navegable (Spec 098: 52 semanas).
           const hoy = obtenerFechaLocal();
           const fechaDraft = draftGuardado.fecha || hoy;
           setFechaRegistro(fechaDraft);
-          if (fechaEnTira(fechaDraft, hoy)) setFechaSeleccionada(fechaDraft);
+          if (fechaPermitida(fechaDraft, hoy)) setFechaSeleccionada(fechaDraft);
           setDraftSesion(draftGuardado);
           setEjercicioActivo({
             id: draftGuardado.idEjercicio || `draft-${Date.now()}`,
@@ -465,7 +458,7 @@ export default function EntrenamientosView({
       setEjercicioActivo(null);
       setDraftSesion(null);
       setFechaRegistro(null);
-      if (fechaEnTira(fechaConsolidacion, obtenerFechaLocal())) setFechaSeleccionada(fechaConsolidacion);
+      if (fechaPermitida(fechaConsolidacion, obtenerFechaLocal())) setFechaSeleccionada(fechaConsolidacion);
 
       // Spec 059: Live Mode ya vibra y suena al guardar. Se marca el guardado para que la meta
       // semanal no repita háptico ni sonido; el récord solo anuncia y muestra su franja.
@@ -570,6 +563,7 @@ export default function EntrenamientosView({
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConActividad}
+        navegable
       />
 
       <FlatList

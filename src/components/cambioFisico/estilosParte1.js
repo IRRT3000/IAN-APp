@@ -7,23 +7,6 @@ import { TOKENS } from '../../theme/tokens';
 /** Parte 1 de 3 de los estilos (mismo orden que el original). */
 export const estilosParte1 = {
 
-  badgeSoloLecturaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-
-  textoBadgeSoloLecturaItem: {
-    color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-
   contenedor: {
     flex: 1,
     backgroundColor: TOKENS.colors.canvas,
