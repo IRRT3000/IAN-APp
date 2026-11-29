@@ -3,7 +3,7 @@
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import LiveModeModal from '../src/components/LiveModeModal';
 import * as storage from '../src/services/storage';
 import { anunciar } from '../src/utils/accesibilidad';
@@ -87,14 +87,29 @@ describe('CA-3: nota fija por ejercicio en Live Mode', () => {
     expect(screen.getByLabelText('Nota del ejercicio').props.value).toBe('Agarre ancho');
   });
 
-  it('«Cancelar» descarta el texto sin preguntar y vuelve a la nota guardada', async () => {
+  // Spec 096: «Cancelar» con el borrador cambiado pregunta (antes, Spec 062, descartaba sin preguntar).
+  it('«Cancelar» sin cambios vuelve a la nota guardada sin preguntar', async () => {
+    storage.cargarNotasEjercicio.mockImplementation(() => Promise.resolve(NOTA('Agarre ancho')));
+    await montarLive();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Nota del ejercicio: Agarre ancho/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(mostrarAlerta).not.toHaveBeenCalled();
+    expect(screen.getByText('Agarre ancho')).toBeTruthy();
+  });
+
+  it('«Cancelar» con cambios pregunta y «Descartar» vuelve a la nota guardada sin guardar', async () => {
     storage.cargarNotasEjercicio.mockImplementation(() => Promise.resolve(NOTA('Agarre ancho')));
     await montarLive();
     await fireEvent.press(await screen.findByRole('button', { name: /^Nota del ejercicio: Agarre ancho/ }));
     await fireEvent.changeText(screen.getByLabelText('Nota del ejercicio'), 'Otra cosa');
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(mostrarAlerta).toHaveBeenCalledWith('Descartar cambios', '¿Descartar los cambios?', expect.any(Array));
+    expect(screen.getByLabelText('Nota del ejercicio').props.value).toBe('Otra cosa');
+    const botones = mostrarAlerta.mock.calls[0][2];
+    await act(async () => {
+      botones.find((b) => b.text === 'Descartar').onPress();
+    });
     expect(storage.guardarNotaEjercicio).not.toHaveBeenCalled();
-    expect(mostrarAlerta).not.toHaveBeenCalled();
     expect(screen.getByText('Agarre ancho')).toBeTruthy();
   });
 

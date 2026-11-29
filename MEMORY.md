@@ -2,7 +2,7 @@
 Memoria viva del proyecto entre sesiones. Máximo ~50 líneas: resumir o eliminar lo obsoleto.
 
 ## Estado Actual (2026-11-29)
-- **Dónde nos quedamos (29/11/2026):** rama `claude/project-thread-rof3r6` con las Specs hasta la 094 y la 097 sin commit (sin subir a `main` ni release hasta que ian lo pida). Noche 2: arreglar lo que hallaron las pruebas con 7 perfiles (plan y decisiones en `/mnt/project-files/ixn-noche-2/plan-y-decisiones.md`), Specs 093–104. Supabase fuera por decisión del dueño.
+- **Dónde nos quedamos (29/11/2026):** rama `claude/project-thread-rof3r6` con las Specs hasta la 097 (y la 096) sin commit (sin subir a `main` ni release hasta que ian lo pida). Noche 2: arreglar lo que hallaron las pruebas con 7 perfiles (plan y decisiones en `/mnt/project-files/ixn-noche-2/plan-y-decisiones.md`), Specs 093–104. Supabase fuera por decisión del dueño.
 - **020 Seguridad:** CSP y cabeceras en `vercel.json`, `public/index.html` (`lang="es"`) y manifiesto PWA. `scripts/test-gate.js` existe porque Jest ignoraba los worktrees. SDK 58.0.26 y `npm audit` en 0 altas. Fotos permanentes en `fotosStorage.js` (`foto-doc:` en nativo, `foto-local:` en web con tope de 80). Los guardados lanzan el error en vez de devolver `[]`.
 - **021 Gemini:** un único motor `ejecutarConFailover` con reintentos, tope de 90 s, `thinkingLevel: 'low'` y mensajes claros. Cadena: `3.5-flash-lite` → `3.6-flash` → `3-flash-preview`. Con clave gratuita, Flash-Lite acertó 10/12 dentro de los rangos USDA.
 - **024 Movimiento y feedback:** `usePreferenciaMovimiento` (una suscripción compartida) y `<ConfigMovimientoReducido/>` en `App.js`, que aplica el cambio en vivo a todas las animaciones; hápticos de éxito y error; 5 sonidos sintetizados (`expo-audio` sin micrófono) con interruptor en Configuración. Q14 (opacidad de pulsación) está **pendiente** de que el usuario vea un video.
@@ -44,7 +44,7 @@ Memoria viva del proyecto entre sesiones. Máximo ~50 líneas: resumir o elimina
 - **Persistencia:** inmutable, con claves mensuales para estudio (CursorWindow). Las fotos nunca van dentro de las listas.
 - **Componentes partidos (Spec 022):** renders invocados como funciones con `ctxRender` (lo vigila `contextoRender.test.js`); todo cambio visual actualiza snapshots y justifica el diff.
 - **Accesibilidad:** todo táctil con `accessibilityLabel` + `accessibilityRole`; radios y casillas con `aria-checked`, pestañas con `aria-selected`; el texto se importa de `components/base/Texto`.
-- **Alertas:** usar siempre `mostrarAlerta` (`Alert.alert` no muestra nada en web).
+- **Alertas y descarte (Spec 096):** usar siempre `mostrarAlerta`; en web pasa por `pedirDialogo` → `<DialogoApp/>` en `App()` (cola, `alertdialog`, `onPress` en el frame siguiente al cierre; nunca `window.confirm/alert/prompt`, lo vigila `sinAvisosNavegador.test.js`). Formularios: `useConfirmarDescarte({ hayCambios, onCerrar })` en X, Cancelar y `onRequestClose`, con `hayCambios` contra una foto de los valores al abrir (`useState(() => …)`); tras guardar se llama a `onCerrar` directo. Pendiente: onboarding en edición/metas.
 - **Tests de componentes:** importar `test-utils/setupComponentes`, con RNTL 14 (API async) y el resolver de Jest de Reanimated.
 - **UI:** cero emojis, iconos `Feather`, tokens Dark Luxury OLED. Objetivos táctiles ≥ 44 pt y acciones primarias en la zona del pulgar.
 - **Reparto de roles:** Claude Code planifica y revisa; Antigravity implementa. Cualquiera de los dos asume todos los roles si el otro no está disponible.

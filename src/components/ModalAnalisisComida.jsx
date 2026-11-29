@@ -27,6 +27,7 @@ import SelectorMomento from './nutricion/SelectorMomento';
 import ListaIngredientes from './nutricion/ListaIngredientes';
 import { aplicarCambioIngredientes } from '../utils/ingredientes';
 import { momentoPorHora } from '../utils/momentoComida';
+import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 export default function ModalAnalisisComida({
   visible,
@@ -66,6 +67,10 @@ export default function ModalAnalisisComida({
     fotoPreviaRef.current = fotoUri;
     setErrorAnalisis('');
   }, [fotoUri]);
+
+  // Spec 096: la foto sola no cuenta como cambio; el análisis, la revisión o una descripción sí.
+  const hayCambios = estadoModal !== 'preparacion' || descripcionUsuario.trim() !== '';
+  const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
 
   const ejecutarAnalisis = async () => {
     try {
@@ -166,7 +171,7 @@ export default function ModalAnalisisComida({
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onCerrar}
+      onRequestClose={pedirCierre}
     >
       <View style={styles.backdrop}>
         <KeyboardAvoidingView
@@ -196,7 +201,7 @@ export default function ModalAnalisisComida({
                 <TouchableOpacity
                   accessibilityRole="button" accessibilityLabel="Cerrar análisis de comida"
                   style={styles.botonCerrar}
-                  onPress={onCerrar}
+                  onPress={pedirCierre}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 >
                   <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
@@ -402,7 +407,7 @@ export default function ModalAnalisisComida({
                   <TouchableOpacity
                     accessibilityRole="button" accessibilityLabel="Descartar análisis" aria-disabled={guardando || undefined}
                     style={styles.botonSecundario}
-                    onPress={onCerrar}
+                    onPress={pedirCierre}
                     disabled={guardando}
                     activeOpacity={0.8}
                   >

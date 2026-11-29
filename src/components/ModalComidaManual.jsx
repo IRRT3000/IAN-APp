@@ -24,6 +24,7 @@ import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { vibrarError, vibrarExito } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import Boton from './base/Boton';
+import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 export const AVISO_NO_ES_COMIDA =
   'No entendimos una comida en ese texto. Escribe qué comiste, por ejemplo "2 huevos y una tostada".';
@@ -70,6 +71,8 @@ export default function ModalComidaManual({
     carbohidratos: aTexto(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos),
     grasas: aTexto(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas),
   });
+  // Spec 096: foto de los valores al abrir para saber si hay cambios sin guardar.
+  const [inicial] = useState(() => ({ nombre: nombre.trim(), tipo, valores }));
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
   // Spec 084
@@ -208,7 +211,13 @@ export default function ModalComidaManual({
     anunciar('Datos del producto añadidos');
   };
   // Con el escáner abierto, cerrar (X o atrás de Android) vuelve al formulario.
-  const cerrar = escaneando ? () => setEscaneando(false) : onCerrar;
+  const hayCambios =
+    nombre.trim() !== inicial.nombre ||
+    tipo !== inicial.tipo ||
+    CAMPOS_NUMERICOS.some(({ clave }) => valores[clave] !== inicial.valores[clave]) ||
+    descripcion.trim() !== '';
+  const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
+  const cerrar = escaneando ? () => setEscaneando(false) : pedirCierre;
 
   const titulo = escaneando ? 'Escanear código' : esEdicion ? 'Editar comida' : 'Registrar comida';
 
@@ -344,7 +353,7 @@ export default function ModalComidaManual({
                 accessibilityRole="button"
                 accessibilityLabel="Cancelar"
                 style={styles.botonSecundario}
-                onPress={onCerrar}
+                onPress={pedirCierre}
               >
                 <Text style={styles.textoBotonSecundario}>Cancelar</Text>
               </TouchableOpacity>

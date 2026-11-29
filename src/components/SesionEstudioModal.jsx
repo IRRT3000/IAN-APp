@@ -30,6 +30,7 @@ import {
 import { anunciarError } from '../utils/accesibilidad';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
+import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 export default function SesionEstudioModal({
   visible = false,
@@ -68,6 +69,8 @@ export default function SesionEstudioModal({
   const [apuntes, setApuntes] = useState(
     () => (esEdicion && sesionInicial ? sesionInicial.apuntes || '' : '')
   );
+  // Spec 096: foto de los valores con los que se abrió para saber si hay cambios sin guardar.
+  const [inicial, setInicial] = useState(() => ({ materiaId, tema, comprension, minutos, minutosManual, apuntes }));
   const [errores, setErrores] = useState({});
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
@@ -77,6 +80,17 @@ export default function SesionEstudioModal({
   const [nombreNuevaMateria, setNombreNuevaMateria] = useState('');
   const [categoriaNuevaMateria, setCategoriaNuevaMateria] = useState('Escuela');
   const [errorNuevaMateria, setErrorNuevaMateria] = useState('');
+  const otrosCambios =
+    tema.trim() !== String(inicial.tema).trim() ||
+    comprension !== inicial.comprension ||
+    minutos !== inicial.minutos ||
+    minutosManual !== inicial.minutosManual ||
+    apuntes.trim() !== String(inicial.apuntes).trim();
+  const hayCambios =
+    materiaId !== inicial.materiaId ||
+    otrosCambios ||
+    (mostrandoNuevaMateria && nombreNuevaMateria.trim() !== '');
+  const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
 
   // Teclado
   const [tecladoVisible, setTecladoVisible] = useState(false);
@@ -154,6 +168,10 @@ export default function SesionEstudioModal({
       vibrarSeleccionBascula();
       const creada = actualizadas[actualizadas.length - 1];
       if (creada) {
+        // Crear la materia ya la guarda: por sí sola no cuenta como cambio del formulario.
+        if (!otrosCambios && materiaId === inicial.materiaId) {
+          setInicial((p) => ({ ...p, materiaId: creada.id }));
+        }
         setMateriaId(creada.id);
       }
       setMostrandoNuevaMateria(false);
@@ -210,7 +228,7 @@ export default function SesionEstudioModal({
       animationType="slide"
       transparent={false}
       statusBarTranslucent
-      onRequestClose={onCerrar}
+      onRequestClose={pedirCierre}
     >
       {/* Spec 035: con edge-to-edge la ventana del Modal no encoge con el teclado. iOS usa `padding`; en Android se suma la altura del teclado. */}
       <KeyboardAvoidingView
@@ -222,7 +240,7 @@ export default function SesionEstudioModal({
         <View style={styles.cabeceraModal}>
           <TouchableOpacity
             style={styles.botonCerrar}
-            onPress={onCerrar}
+            onPress={pedirCierre}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
             accessibilityLabel="Cerrar formulario de sesión"

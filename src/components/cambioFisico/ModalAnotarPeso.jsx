@@ -8,6 +8,7 @@ import { Boton, Chip, Text, TextInput } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
+import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 
 export const PESO_MIN_KG = 20;
 export const PESO_MAX_KG = 300;
@@ -27,9 +28,13 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
   const insets = useSafeInsets();
   const [texto, setTexto] = useState(aTexto(pesoInicial));
   const [momento, setMomento] = useState(() => obtenerEstadoHoraInicial().momentoDia);
+  // Spec 096 (M1): se compara con el peso y el momento con los que se abrió.
+  const [inicial] = useState(() => ({ texto, momento }));
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
+  const hayCambios = texto.trim() !== inicial.texto || momento !== inicial.momento;
+  const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
 
   const guardar = async () => {
     if (guardandoRef.current) return;
@@ -49,7 +54,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
   };
 
   return (
-    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
+    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={pedirCierre}>
       {/* Spec 029: sin insets.bottom como padding (en edge-to-edge puede incluir el teclado). */}
       <View style={[styles.fondo, { paddingTop: insets.top + TOKENS.spacing.md }]}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.teclado}>
@@ -90,7 +95,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
             </View>
 
             <View style={styles.filaAcciones}>
-              <Boton variante="secundario" tamano="mediano" texto="Cancelar" onPress={onCerrar} style={styles.accion} />
+              <Boton variante="secundario" tamano="mediano" texto="Cancelar" onPress={pedirCierre} style={styles.accion} />
               <Boton
                 variante="primario"
                 tamano="mediano"

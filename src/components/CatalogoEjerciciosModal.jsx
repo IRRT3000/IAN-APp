@@ -23,6 +23,7 @@ import { vibrarSeleccionBascula } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { soloFuerza } from '../utils/cardio';
+import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 const obtenerIconoImplementoFeather = (implemento) => {
   switch (implemento) {
@@ -69,6 +70,22 @@ export default function CatalogoEjerciciosModal({
   const [nuevoGrupo, setNuevoGrupo] = useState('Pecho');
   const [nuevoImplemento, setNuevoImplemento] = useState('Barra');
   const [errorCreacion, setErrorCreacion] = useState('');
+  // Spec 096: valores con los que se abrió «Nuevo ejercicio» (el nombre sugerido no cuenta como cambio).
+  const [inicialCrear, setInicialCrear] = useState({ nombre: '', grupo: 'Pecho', implemento: 'Barra' });
+  const hayCambiosCrear =
+    subModalVisible &&
+    (nuevoNombre.trim() !== inicialCrear.nombre ||
+      nuevoGrupo !== inicialCrear.grupo ||
+      nuevoImplemento !== inicialCrear.implemento);
+  const pedirCierreCrear = useConfirmarDescarte({
+    hayCambios: hayCambiosCrear,
+    onCerrar: () => {
+      // Al descartar se reponen el grupo y el implemento con los que se abrió.
+      setNuevoGrupo(inicialCrear.grupo);
+      setNuevoImplemento(inicialCrear.implemento);
+      setSubModalVisible(false);
+    },
+  });
 
   const listaCompleta = useMemo(() => {
     return [...ejerciciosPersonalizados, ...CATALOGO_EJERCICIOS_BASE];
@@ -193,7 +210,9 @@ export default function CatalogoEjerciciosModal({
   };
 
   const abrirModalCrear = (nombreSugerido = '') => {
-    setNuevoNombre(nombreSugerido || busqueda.trim());
+    const nombre = nombreSugerido || busqueda.trim();
+    setNuevoNombre(nombre);
+    setInicialCrear({ nombre: nombre.trim(), grupo: nuevoGrupo, implemento: nuevoImplemento });
     setErrorCreacion('');
     setSubModalVisible(true);
   };
@@ -424,7 +443,7 @@ export default function CatalogoEjerciciosModal({
           animationType="fade"
           transparent={true}
           statusBarTranslucent
-          onRequestClose={() => setSubModalVisible(false)}
+          onRequestClose={pedirCierreCrear}
         >
           <KeyboardAvoidingView
             style={styles.overlaySubModal}
@@ -441,7 +460,7 @@ export default function CatalogoEjerciciosModal({
                   <TouchableOpacity
                     accessibilityRole="button" accessibilityLabel="Cerrar"
                     style={styles.botonCerrarSubModal}
-                    onPress={() => setSubModalVisible(false)}
+                    onPress={pedirCierreCrear}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Feather name="x" size={18} color={TOKENS.colors.textSecondary} />

@@ -12,6 +12,7 @@ import { TOKENS } from '../theme/tokens';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { mostrarAlerta } from '../utils/alertUtils';
+import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 export default function GestionMateriasModal({
   visible = false,
@@ -46,6 +47,22 @@ export default function GestionMateriasModal({
     setCategoriaEditando('Escuela');
     setErrorFormulario('');
   };
+
+  // Spec 096 (M1): crear compara con vacío; editar, con la materia guardada (por id).
+  const materiaEditada = idMateriaEditando ? materias.find((m) => m.id === idMateriaEditando) : null;
+  const hayCambios =
+    (modoCrear && nombreNueva.trim() !== '') ||
+    Boolean(
+      materiaEditada &&
+        (nombreEditando.trim() !== String(materiaEditada.nombre ?? '').trim() ||
+          categoriaEditando !== materiaEditada.categoria)
+    );
+  const cerrarYLimpiar = () => {
+    limpiarFormularioCrear();
+    limpiarFormularioEditar();
+    if (typeof onCerrar === 'function') onCerrar();
+  };
+  const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar: cerrarYLimpiar });
 
   const handleGuardarNueva = async () => {
     setErrorFormulario('');
@@ -120,14 +137,14 @@ export default function GestionMateriasModal({
       animationType="slide"
       transparent={false}
       statusBarTranslucent
-      onRequestClose={onCerrar}
+      onRequestClose={pedirCierre}
     >
       <View style={[styles.contenedor, { paddingTop: insets.top }]}>
         {/* Cabecera */}
         <View style={styles.cabecera}>
           <TouchableOpacity
             style={styles.botonCerrar}
-            onPress={onCerrar}
+            onPress={pedirCierre}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
             accessibilityLabel="Cerrar modal de gestión de materias"

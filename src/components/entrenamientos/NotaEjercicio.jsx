@@ -18,6 +18,7 @@ import {
 import { normalizarNombre } from '../../utils/progresoEjercicio';
 import { anunciar } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
+import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 
 const C = TOKENS.colors;
 
@@ -82,10 +83,12 @@ export default function NotaEjercicio({ nombre }) {
   };
 
   const cancelar = () => {
-    // La nota es corta: se descarta sin preguntar y se vuelve a la nota guardada.
+    // Vuelve a la nota guardada sin guardar nada.
     setBorrador('');
     setEditando(false);
   };
+  // Spec 096: «Cancelar» pregunta si el borrador cambió (antes, Spec 062, se descartaba sin preguntar).
+  const pedirCancelar = useConfirmarDescarte({ hayCambios: editando && borrador !== (nota ?? ''), onCerrar: cancelar });
 
   const guardar = async () => {
     if (guardando) return;
@@ -137,7 +140,7 @@ export default function NotaEjercicio({ nombre }) {
           {`${borrador.length}/${MAX_LARGO_NOTA_EJERCICIO}`}
         </Text>
         <View style={styles.filaAcciones}>
-          <Boton variante="fantasma" texto="Cancelar" onPress={cancelar} deshabilitado={guardando} />
+          <Boton variante="fantasma" texto="Cancelar" onPress={pedirCancelar} deshabilitado={guardando} />
           <Boton
             variante="secundario"
             icono="check"

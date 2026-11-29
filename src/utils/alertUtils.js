@@ -1,11 +1,12 @@
 import { Alert, Platform } from 'react-native';
+import { pedirDialogo } from './dialogoApp';
 
 /**
  * Utilidad universal de alertas multiplataforma (Mobile & Web).
- * En Android/iOS nativo invoca Alert.alert.
- * En Web (PWA/navegador), donde Alert.alert no ejecuta callbacks de botones,
- * utiliza window.confirm para acciones destructivas/confirmaciones de múltiples opciones
- * y window.alert para mensajes informativos, garantizando que onPress se ejecute siempre.
+ * En Android/iOS nativo invoca Alert.alert con los mismos argumentos.
+ * En Web (PWA/navegador), donde Alert.alert no ejecuta callbacks, pide el diálogo de la app
+ * (<DialogoApp/>, Spec 096): muestra todos los botones en orden y cada `onPress` se ejecuta solo
+ * al pulsarlo. Nunca usa los avisos del navegador.
  *
  * @param {string} titulo
  * @param {string} [mensaje]
@@ -14,33 +15,8 @@ import { Alert, Platform } from 'react-native';
 export function mostrarAlerta(titulo, mensaje, botones = [{ text: 'OK' }]) {
   const listaBotones = Array.isArray(botones) && botones.length > 0 ? botones : [{ text: 'OK' }];
 
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    const botonDestructivo = listaBotones.find((b) => b.style === 'destructive');
-    const tieneMultiplesOpciones = listaBotones.length > 1;
-
-    // Si tiene opción destructiva o múltiples opciones con callbacks, es una confirmación
-    if (botonDestructivo || (tieneMultiplesOpciones && listaBotones.some((b) => typeof b.onPress === 'function'))) {
-      const botonAccion = botonDestructivo || listaBotones.find((b) => b.style !== 'cancel' && typeof b.onPress === 'function');
-      const botonCancelar = listaBotones.find((b) => b.style === 'cancel');
-
-      const textoCompleto = mensaje ? `${titulo}\n\n${mensaje}` : titulo;
-      const confirmado = window.confirm(textoCompleto);
-      if (confirmado) {
-        if (botonAccion && typeof botonAccion.onPress === 'function') {
-          botonAccion.onPress();
-        }
-      } else if (botonCancelar && typeof botonCancelar.onPress === 'function') {
-        botonCancelar.onPress();
-      }
-      return;
-    }
-
-    const textoCompleto = mensaje ? `${titulo}\n\n${mensaje}` : titulo;
-    window.alert(textoCompleto);
-    const botonOk = listaBotones.find((b) => typeof b.onPress === 'function');
-    if (botonOk) {
-      botonOk.onPress();
-    }
+  if (Platform.OS === 'web') {
+    pedirDialogo({ titulo, mensaje, botones: listaBotones });
     return;
   }
 

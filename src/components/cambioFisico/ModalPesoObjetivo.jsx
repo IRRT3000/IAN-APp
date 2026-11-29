@@ -12,12 +12,16 @@ import { anunciar } from '../../utils/accesibilidad';
 import { parsearPeso } from './ModalAnotarPeso';
 import { esPesoObjetivoValido, guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
 import { PESO_MAXIMO_VALIDO, PESO_MINIMO_VALIDO } from '../../utils/evolucionPeso';
+import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 
 const aTexto = (kg) => (Number(kg) > 0 ? String(Math.round(Number(kg) * 10) / 10).replace('.', ',') : '');
 
 export default function ModalPesoObjetivo({ visible, metaActual, onCerrar, onGuardado }) {
   const insets = useSafeInsets();
   const [texto, setTexto] = useState(aTexto(metaActual));
+  // Spec 096 (M2): se compara con la meta con la que se abrió.
+  const [textoInicial] = useState(texto);
+  const pedirCierre = useConfirmarDescarte({ hayCambios: texto.trim() !== textoInicial, onCerrar });
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
@@ -49,7 +53,7 @@ export default function ModalPesoObjetivo({ visible, metaActual, onCerrar, onGua
   };
 
   return (
-    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
+    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={pedirCierre}>
       {/* Spec 029: sin insets.bottom como padding (en edge-to-edge puede incluir el teclado). */}
       <View style={[styles.fondo, { paddingTop: insets.top + TOKENS.spacing.md }]}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.teclado}>
@@ -83,7 +87,7 @@ export default function ModalPesoObjetivo({ visible, metaActual, onCerrar, onGua
             ) : null}
 
             <View style={styles.filaAcciones}>
-              <Boton variante="secundario" tamano="mediano" texto="Cancelar" onPress={onCerrar} style={styles.accion} />
+              <Boton variante="secundario" tamano="mediano" texto="Cancelar" onPress={pedirCierre} style={styles.accion} />
               <Boton
                 variante="primario"
                 tamano="mediano"

@@ -3,6 +3,7 @@
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
+import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import CambioFisicoView from '../src/components/CambioFisicoView';
@@ -89,7 +90,14 @@ describe('CA-2: modal', () => {
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '400');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
     expect(screen.getByText('El peso debe estar entre 20 y 300 kg.')).toBeTruthy();
+    // Spec 096: con el peso cambiado, «Cancelar» pregunta; «Descartar» cierra sin guardar.
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(alerta).toHaveBeenCalledWith('Descartar cambios', '¿Descartar los cambios?', expect.any(Array));
+    await act(async () => {
+      alerta.mock.calls[0][2].find((b) => b.text === 'Descartar').onPress();
+    });
+    alerta.mockRestore();
     expect(screen.queryByLabelText('Peso en kilogramos')).toBeNull();
     expect(await cargarCambiosFisicos()).toHaveLength(0);
   });

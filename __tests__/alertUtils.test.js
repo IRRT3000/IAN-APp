@@ -1,5 +1,6 @@
 import { Alert, Platform } from 'react-native';
 import { mostrarAlerta } from '../src/utils/alertUtils';
+import { reiniciarDialogoParaTests, suscribirDialogo } from '../src/utils/dialogoApp';
 
 describe('alertUtils - mostrarAlerta', () => {
   const osOriginal = Platform.OS;
@@ -44,66 +45,51 @@ describe('alertUtils - mostrarAlerta', () => {
     });
   });
 
+  // Spec 096: en la web ya no se usan window.confirm ni window.alert; se pide el diálogo de la app.
   describe('comportamiento en Web (Platform.OS === web)', () => {
-    let confirmOriginal;
-    let alertOriginal;
+    let recibidos;
+    let quitar;
 
     beforeEach(() => {
       Platform.OS = 'web';
-      if (!globalThis.window) {
-        globalThis.window = {};
-      }
-      confirmOriginal = globalThis.window.confirm;
-      alertOriginal = globalThis.window.alert;
-      globalThis.window.confirm = jest.fn(() => true);
-      globalThis.window.alert = jest.fn();
+      reiniciarDialogoParaTests();
+      recibidos = [];
+      quitar = suscribirDialogo((d) => recibidos.push(d));
+      jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     });
 
     afterEach(() => {
-      globalThis.window.confirm = confirmOriginal;
-      globalThis.window.alert = alertOriginal;
+      quitar();
+      reiniciarDialogoParaTests();
     });
 
-    test('ejecuta el callback de acción si el usuario confirma en window.confirm', () => {
-      globalThis.window.confirm.mockReturnValue(true);
+    test('pide el diálogo de la app con título, mensaje y todos los botones, sin ejecutar ninguno', () => {
       const onEliminar = jest.fn();
       const onCancelar = jest.fn();
-
-      mostrarAlerta('Eliminar', '¿Deseas eliminar?', [
+      const botones = [
         { text: 'Cancelar', style: 'cancel', onPress: onCancelar },
         { text: 'Eliminar', style: 'destructive', onPress: onEliminar },
-      ]);
+      ];
 
-      expect(globalThis.window.confirm).toHaveBeenCalledWith('Eliminar\n\n¿Deseas eliminar?');
-      expect(onEliminar).toHaveBeenCalledTimes(1);
-      expect(onCancelar).not.toHaveBeenCalled();
-    });
+      mostrarAlerta('Eliminar', '¿Deseas eliminar?', botones);
 
-    test('ejecuta el callback de cancelar si el usuario cancela en window.confirm', () => {
-      globalThis.window.confirm.mockReturnValue(false);
-      const onEliminar = jest.fn();
-      const onCancelar = jest.fn();
-
-      mostrarAlerta('Eliminar', '¿Deseas eliminar?', [
-        { text: 'Cancelar', style: 'cancel', onPress: onCancelar },
-        { text: 'Eliminar', style: 'destructive', onPress: onEliminar },
-      ]);
-
-      expect(globalThis.window.confirm).toHaveBeenCalledWith('Eliminar\n\n¿Deseas eliminar?');
+      expect(recibidos).toHaveLength(1);
+      expect(recibidos[0]).toMatchObject({ titulo: 'Eliminar', mensaje: '¿Deseas eliminar?', botones });
       expect(onEliminar).not.toHaveBeenCalled();
-      expect(onCancelar).toHaveBeenCalledTimes(1);
+      expect(onCancelar).not.toHaveBeenCalled();
+      expect(Alert.alert).not.toHaveBeenCalled();
     });
 
-    test('muestra window.alert para mensajes informativos sin botones destructivos', () => {
+    test('un aviso informativo no ejecuta su onPress hasta que se pulse', () => {
       const onOk = jest.fn();
+      mostrarAlerta('Éxito', 'Operación completada', [{ text: 'Aceptar', onPress: onOk }]);
+      expect(recibidos[0].botones).toHaveLength(1);
+      expect(onOk).not.toHaveBeenCalled();
+    });
 
-      mostrarAlerta('Éxito', 'Operación completada', [
-        { text: 'Aceptar', onPress: onOk },
-      ]);
-
-      expect(globalThis.window.alert).toHaveBeenCalledWith('Éxito\n\nOperación completada');
-      expect(onOk).toHaveBeenCalledTimes(1);
-      expect(globalThis.window.confirm).not.toHaveBeenCalled();
+    test('sin botones usa «OK»', () => {
+      mostrarAlerta('Aviso', 'Texto', null);
+      expect(recibidos[0].botones).toEqual([{ text: 'OK' }]);
     });
   });
 });

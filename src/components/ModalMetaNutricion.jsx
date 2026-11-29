@@ -14,6 +14,7 @@ import { reescalarMacros } from '../utils/metaNutricional';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 import { Chip } from './base';
 import { METAS_AGUA_ML } from '../utils/metaAgua';
+import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
 /** «2,5 L» para las opciones del agua (Spec 073). */
 const litros = (ml) => `${String(ml / 1000).replace('.', ',')} L`;
@@ -61,6 +62,8 @@ export default function ModalMetaNutricion({
     carbohidratos: String(metaActiva?.carbohidratos ?? ''),
     grasas: String(metaActiva?.grasas ?? ''),
   });
+  // Spec 096 (M3): foto de las cifras al abrir para saber si hay cambios (sin leer refs en el render).
+  const [valoresAlAbrir] = useState(() => valores);
   const [error, setError] = useState('');
   const [aguaElegida, setAguaElegida] = useState(metaAguaGuardada);
   // Si el editor se abrió antes de que llegara la meta de agua, se toma al llegar (si no se tocó).
@@ -74,6 +77,10 @@ export default function ModalMetaNutricion({
     setAguaTocada(true);
     setAguaElegida(ml);
   };
+  const hayCambios =
+    CAMPOS.some(({ clave }) => String(valores[clave]).trim() !== valoresAlAbrir[clave].trim()) ||
+    (aguaTocada && aguaElegida !== metaAguaGuardada);
+  const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
   // Valores con los que se abrió: si no se tocan, las calorías se quedan como estaban (automáticas o propias).
   const inicialesRef = useRef(null);
   if (inicialesRef.current === null) {
@@ -166,7 +173,7 @@ export default function ModalMetaNutricion({
   };
 
   return (
-    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
+    <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={pedirCierre}>
       {/* Spec 029: el inset inferior no se usa; en Android edge-to-edge puede incluir el teclado. */}
       <View style={[styles.backdrop, { paddingTop: insets.top + TOKENS.spacing.md }]}>
         <KeyboardAvoidingView
@@ -184,7 +191,7 @@ export default function ModalMetaNutricion({
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar sin guardar"
                 style={styles.botonCerrar}
-                onPress={onCerrar}
+                onPress={pedirCierre}
               >
                 <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
               </TouchableOpacity>
@@ -276,7 +283,7 @@ export default function ModalMetaNutricion({
                 accessibilityRole="button"
                 accessibilityLabel="Cancelar"
                 style={styles.botonSecundario}
-                onPress={onCerrar}
+                onPress={pedirCierre}
               >
                 <Text style={styles.textoBotonSecundario}>Cancelar</Text>
               </TouchableOpacity>

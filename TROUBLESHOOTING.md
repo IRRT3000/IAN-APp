@@ -17,10 +17,10 @@
 - **Causa Raíz:** Junction NTFS (`C:` a `D:`) genera URLs con `unstable_path=.%2FD%3A%2F...`; Metro rechaza rutas relativas con unidad Windows.
 - **Solución:** `metro.config.js` con `enhanceMiddleware` que normaliza `unstable_path` y sirve el asset mediante `fs.createReadStream`.
 ### INC-012: Incompatibilidad de SecureStore y Alert.alert en Expo Web
-- **Causa y solución:** `expo-secure-store` no existe en web y `Alert.alert` ignora los callbacks en RNW: fallback a `AsyncStorage` en `apiKeyStorage.js` y puente `mostrarAlerta` (`alertUtils.js`).
+- **Causa y solución:** `expo-secure-store` no existe en web y `Alert.alert` ignora los callbacks en RNW: fallback a `AsyncStorage` en `apiKeyStorage.js` y puente `mostrarAlerta` (`alertUtils.js`). Desde la Spec 096 el puente usa `<DialogoApp/>` (no `window.confirm`, que reducía a dos botones y ejecutaba el `onPress` de un aviso solo). La acción del botón corre un frame después de cerrar el diálogo para que el foco vuelva bien (`gestorModales` cae al opener original si el foco previo ya no existe).
 ### INC-015: Estado y foco de modales en web (react-native-web 0.21)
 - **Causa Raíz:** RNW ignora `accessibilityState` (solo traduce `aria-*`), y su `ModalFocusTrap` del modal de abajo recupera el foco si se enfoca un submodal antes de que termine su animación.
-- **Solución:** estado con `aria-checked/selected/disabled/busy`; `ModalAccesible` enfoca el título en `onShow`. La prueba estática prohíbe `accessibilityState`.
+- **Solución:** estado con `aria-checked/selected/disabled/busy`; `ModalAccesible` enfoca el título en `onShow`. La prueba estática prohíbe `accessibilityState`. RNW crea el portal de un `Modal` al **montarse** (no al ponerse `visible`) y el orden en `<body>` decide quién queda encima: un modal global como `<DialogoApp/>` se monta solo mientras tiene algo que mostrar (Spec 096).
 ### INC-016: Tarjeta de modal con bloque vacío al abrir el teclado en Android
 - **Causa Raíz:** con edge-to-edge (SDK 58) el `insets.bottom` dentro del `Modal` crece con el teclado; usado como `paddingBottom` de la tarjeta, encogía el contenido a una franja. `KeyboardAvoidingView` sin `behavior` en Android no compensaba nada.
 - **Solución:** padding fijo en la tarjeta, solo `insets.top` en el fondo, `behavior` `height` en Android y `flexShrink: 1` en lugar de `maxHeight: '92%'` (Spec 029).

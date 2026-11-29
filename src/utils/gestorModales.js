@@ -6,6 +6,7 @@
  */
 export function crearGestorModales({ obtenerRaiz, obtenerActivo }) {
   let pila = [];
+  let openerOriginal = null;
   const oyentes = new Set();
 
   const notificar = () => oyentes.forEach((fn) => fn());
@@ -27,20 +28,27 @@ export function crearGestorModales({ obtenerRaiz, obtenerActivo }) {
   const abrir = (id) => {
     if (pila.some((e) => e.id === id)) return;
     const activo = obtenerActivo();
+    if (pila.length === 0) openerOriginal = activo || null;
     pila = [...pila, { id, focoPrevio: activo || null }];
     if (pila.length === 1) ocultarRaiz();
     notificar();
   };
 
+  const enfocable = (nodo) => Boolean(nodo && nodo.isConnected && typeof nodo.focus === 'function');
+
   const cerrar = (id) => {
-    const entrada = pila.find((e) => e.id === id);
-    if (!entrada) return;
+    const indice = pila.findIndex((e) => e.id === id);
+    if (indice < 0) return;
+    const entrada = pila[indice];
     pila = pila.filter((e) => e.id !== id);
     if (pila.length === 0) mostrarRaiz();
-    const destino = entrada.focoPrevio;
-    if (destino && destino.isConnected && typeof destino.focus === 'function') {
-      destino.focus({ preventScroll: true });
-    }
+    // Spec 096 (B1): si el control que lo abrió ya no existe (p. ej. el botón de un diálogo que se cerró),
+    // el foco va al que abrió el modal de debajo, o al primer opener cuando la pila se vacía.
+    const candidatos = [entrada.focoPrevio, ...pila.slice(0, indice).reverse().map((e) => e.focoPrevio)];
+    if (pila.length === 0) candidatos.push(openerOriginal);
+    const destino = candidatos.find(enfocable);
+    if (pila.length === 0) openerOriginal = null;
+    if (destino) destino.focus({ preventScroll: true });
     notificar();
   };
 

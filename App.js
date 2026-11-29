@@ -19,6 +19,7 @@ import { inicializarSonidos } from './src/services/sonidos';
 import { cargarHapticos } from './src/services/preferenciaHapticos';
 import ConfirmacionGuardado from './src/components/base/ConfirmacionGuardado';
 import AvisoDeshacer from './src/components/base/AvisoDeshacer';
+import DialogoApp from './src/components/base/DialogoApp';
 import { ConfigMovimientoReducido } from './src/utils/movimiento';
 import {
   PERFIL_USUARIO_BASE,
@@ -637,6 +638,8 @@ export default function App() {
       <GestureHandlerRootView style={styles.contenedorRoot}>
         <AppPrincipal />
         <RegionAnuncios />
+        {/* Spec 096: en la web, los avisos de `mostrarAlerta` (encima de todo, también de Live Mode). */}
+        <DialogoApp />
         <ConfigMovimientoReducido />
       </GestureHandlerRootView>
     </SafeAreaProvider>

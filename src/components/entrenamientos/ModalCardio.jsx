@@ -15,6 +15,7 @@ import { useSafeInsets } from '../../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../../utils/useAlturaTecladoAndroid';
 import { anunciarError } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
+import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { etiquetaFecha } from '../../utils/etiquetasFecha';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { vibrarError, vibrarSeleccionBascula } from '../../services/haptics';
@@ -23,6 +24,7 @@ import {
   ACTIVIDADES_CARDIO,
   NOMBRE_CARDIO_MAX,
   esCardio,
+  formularioCardioCambiado,
   formularioCardioInicial,
   validarCardio,
 } from '../../utils/cardio';
@@ -75,8 +77,8 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, o
     if (errores.nombre || errores.actividad) setErrores((prev) => ({ ...prev, nombre: null, actividad: null }));
   };
 
-  // Spec 096: aquí entrará `pedirCierre` (con `formularioCardioCambiado(inicial, form)`); hoy cierra directo.
-  const cerrar = onCerrar;
+  // Spec 096: cualquier salida sin guardar pregunta si el formulario cambió desde que se abrió.
+  const cerrar = useConfirmarDescarte({ hayCambios: formularioCardioCambiado(inicial, form), onCerrar });
 
   const guardar = async () => {
     if (guardandoRef.current) return;
