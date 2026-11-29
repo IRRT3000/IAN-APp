@@ -11,7 +11,7 @@ import { claveSesionesDeMes } from '../src/services/estudioStorage';
 import { obtenerFechaLocal } from '../src/services/storage';
 import { validarSesionEstudio } from '../src/utils/validacionEstudio';
 import { sumarDias } from '../src/utils/tendenciaPeso';
-import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { etiquetaFecha, etiquetaFechaConAnioSiOtro } from '../src/utils/etiquetasFecha';
 
 jest.mock('../src/components/GestionMateriasModal', () => () => null);
 jest.mock('../src/components/DetalleSesionEstudioModal', () => () => null);
@@ -48,8 +48,10 @@ describe('CA-7: registrar una sesión de hace 8 días', () => {
     expect(screen.getByText(`Viendo el ${legible}`)).toBeTruthy();
     expect(screen.getByText('Puedes añadir o corregir sesiones de este día.')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: `Registrar sesión de estudio el ${legible}` }));
-    expect(screen.getByText(`Fecha: ${legible}`)).toBeTruthy();
+    // Spec 100 (ajuste de la 098): con el año si hace 8 días cae en el año anterior.
+    const conAnio = etiquetaFechaConAnioSiOtro(hace8, hoy);
+    await fireEvent.press(screen.getByRole('button', { name: `Registrar sesión de estudio el ${conAnio}` }));
+    expect(screen.getByText(`Fecha: ${conAnio}`)).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: '45 minutos' }));
     await fireEvent.changeText(screen.getByLabelText('Tema estudiado'), 'Revolución francesa');
     await fireEvent.press(screen.getByRole('radio', { name: 'Comprensión: Bien' }));

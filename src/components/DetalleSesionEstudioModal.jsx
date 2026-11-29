@@ -21,6 +21,12 @@ const ESTILOS_COMPRENSION = Object.fromEntries(
     { ...colores, label: nivel.toUpperCase() },
   ])
 );
+const COMPRENSION_SIN_INDICAR = {
+  bg: TOKENS.colors.surfaceElevated,
+  border: TOKENS.colors.borderSubtle,
+  text: TOKENS.colors.textMuted,
+  label: 'SIN INDICAR',
+};
 
 export default function DetalleSesionEstudioModal({
   visible = false,
@@ -41,8 +47,9 @@ export default function DetalleSesionEstudioModal({
   const esEscuela = categoriaMateria === 'Escuela';
   const fechaTexto = formatearFechaLegible(sesion.fecha) || sesion.fecha;
 
-  const configComprension =
-    ESTILOS_COMPRENSION[sesion.comprension] || ESTILOS_COMPRENSION['Bien'];
+  // Spec 100: sin comprensión indicada, insignia neutra «SIN INDICAR» (nunca cae en «Bien»).
+  const configComprension = ESTILOS_COMPRENSION[sesion.comprension] || COMPRENSION_SIN_INDICAR;
+  const hayApuntes = typeof sesion.apuntes === 'string' && sesion.apuntes.trim().length > 0;
 
   const handleIniciarEdicion = () => {
     vibrarSeleccionBascula();
@@ -178,7 +185,8 @@ export default function DetalleSesionEstudioModal({
             <Text style={styles.textoTemaDetalle}>{sesion.tema}</Text>
           </View>
 
-          {/* Bloque Apuntes Completos */}
+          {/* Bloque Apuntes Completos (Spec 100: solo si hay apuntes) */}
+          {hayApuntes ? (
           <View style={styles.tarjetaSeccion}>
             <View style={styles.filaCabeceraSeccion}>
               <Text style={styles.labelSeccion}>APUNTES Y NOTAS</Text>
@@ -194,6 +202,7 @@ export default function DetalleSesionEstudioModal({
               </Text>
             </View>
           </View>
+          ) : null}
         </ScrollView>
 
         {/* Barra Inferior Fija de Acciones Ergonómicas */}

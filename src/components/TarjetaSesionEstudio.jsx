@@ -47,8 +47,8 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
     }
   };
 
-  const estiloComprension =
-    ESTILOS_COMPRENSION[sesion.comprension] || ESTILOS_COMPRENSION['Bien'];
+  // Spec 100: sin comprensión indicada no se pinta la insignia (nunca cae en «Bien»).
+  const estiloComprension = ESTILOS_COMPRENSION[sesion.comprension] || null;
 
   const esEscuela = categoriaMateria === 'Escuela';
 
@@ -120,24 +120,26 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
 
         {/* Metadatos: Comprensión y Minutos */}
         <View style={styles.filaMetadatos}>
-          <View
-            style={[
-              styles.badgeComprension,
-              {
-                backgroundColor: estiloComprension.bg,
-                borderColor: estiloComprension.border,
-              },
-            ]}
-          >
-            <Text
+          {estiloComprension ? (
+            <View
               style={[
-                styles.textoBadgeComprension,
-                { color: estiloComprension.text },
+                styles.badgeComprension,
+                {
+                  backgroundColor: estiloComprension.bg,
+                  borderColor: estiloComprension.border,
+                },
               ]}
             >
-              {sesion.comprension}
-            </Text>
-          </View>
+              <Text
+                style={[
+                  styles.textoBadgeComprension,
+                  { color: estiloComprension.text },
+                ]}
+              >
+                {sesion.comprension}
+              </Text>
+            </View>
+          ) : null}
 
           <View style={styles.chipDato}>
             <Feather

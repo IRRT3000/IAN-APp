@@ -5,7 +5,6 @@ export const NIVELES_COMPRENSION = ['Bien', 'Más o menos', 'No tanto', 'Nada'];
 export const MINUTOS_RAPIDOS = [15, 30, 45, 60, 90];
 export const MINUTOS_MAX = 720;
 export const MENSAJE_MINUTOS = `Escribe minutos enteros entre 1 y ${MINUTOS_MAX}.`;
-export const APUNTES_MIN = 10;
 export const APUNTES_MAX = 5000;
 export const TEMA_MAX = 120;
 export const MATERIA_MAX = 60;
@@ -105,8 +104,12 @@ export function validarSesionEstudio(datos, { fechaHoy, materiasExistentes = [],
     errores.tema = `El tema no puede tener más de ${TEMA_MAX} caracteres.`;
   }
 
-  const comprension = datos?.comprension;
-  if (!comprension || !NIVELES_COMPRENSION.includes(comprension)) {
+  // Spec 100: la comprensión es opcional; sin marcar se guarda como null.
+  const comprensionCruda = datos?.comprension;
+  const comprension = comprensionCruda === null || comprensionCruda === undefined || comprensionCruda === ''
+    ? null
+    : comprensionCruda;
+  if (comprension !== null && !NIVELES_COMPRENSION.includes(comprension)) {
     errores.comprension = 'Selecciona un nivel de comprensión válido.';
   }
 
@@ -118,9 +121,8 @@ export function validarSesionEstudio(datos, { fechaHoy, materiasExistentes = [],
   }
 
   const apuntesTexto = typeof datos?.apuntes === 'string' ? datos.apuntes.trim() : '';
-  if (!apuntesTexto || apuntesTexto.length < APUNTES_MIN) {
-    errores.apuntes = `Los apuntes deben tener al menos ${APUNTES_MIN} caracteres.`;
-  } else if (apuntesTexto.length > APUNTES_MAX) {
+  // Spec 100: los apuntes son opcionales; solo se comprueba el máximo.
+  if (apuntesTexto.length > APUNTES_MAX) {
     errores.apuntes = `Los apuntes no pueden superar los ${APUNTES_MAX} caracteres.`;
   }
 

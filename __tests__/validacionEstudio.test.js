@@ -6,7 +6,6 @@ import {
   CATEGORIAS_MATERIA,
   NIVELES_COMPRENSION,
   MINUTOS_MAX,
-  APUNTES_MIN,
   APUNTES_MAX,
   TEMA_MAX,
   MATERIA_MAX,
@@ -155,6 +154,16 @@ describe('validacionEstudio', () => {
       );
       expect(resInvalido.valido).toBe(false);
       expect(resInvalido.errores.comprension).toBeDefined();
+
+      // Spec 100: sin comprensión es válida y se normaliza a null.
+      [null, undefined, ''].forEach((vacia) => {
+        const res = validarSesionEstudio(
+          { ...sesionValida, comprension: vacia },
+          { fechaHoy, materiasExistentes: materiasMock }
+        );
+        expect(res.valido).toBe(true);
+        expect(res.datos.comprension).toBeNull();
+      });
     });
 
     test('valida minutos: 0, 1, 720, 721, decimales y NaN', () => {
@@ -196,19 +205,20 @@ describe('validacionEstudio', () => {
       expect(resNaN.valido).toBe(false);
     });
 
-    test('valida apuntes: 9, 10, 5000 y 5001 caracteres', () => {
-      const res9 = validarSesionEstudio(
-        { ...sesionValida, apuntes: 'A'.repeat(APUNTES_MIN - 1) },
+    // Spec 100: los apuntes son opcionales (sin mínimo); solo queda el máximo de 5000.
+    test('valida apuntes: vacío, 1, 5000 y 5001 caracteres', () => {
+      const resVacio = validarSesionEstudio(
+        { ...sesionValida, apuntes: '' },
         { fechaHoy, materiasExistentes: materiasMock }
       );
-      expect(res9.valido).toBe(false);
-      expect(res9.errores.apuntes).toBeDefined();
+      expect(resVacio.valido).toBe(true);
+      expect(resVacio.datos.apuntes).toBe('');
 
-      const res10 = validarSesionEstudio(
-        { ...sesionValida, apuntes: 'A'.repeat(APUNTES_MIN) },
+      const res1 = validarSesionEstudio(
+        { ...sesionValida, apuntes: 'a' },
         { fechaHoy, materiasExistentes: materiasMock }
       );
-      expect(res10.valido).toBe(true);
+      expect(res1.valido).toBe(true);
 
       const res5000 = validarSesionEstudio(
         { ...sesionValida, apuntes: 'A'.repeat(APUNTES_MAX) },

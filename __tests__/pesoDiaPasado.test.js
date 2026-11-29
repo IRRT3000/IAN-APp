@@ -20,7 +20,7 @@ import {
 import { compararCambioFisicoConGemini } from '../src/services/gemini';
 import { seriePeso } from '../src/utils/evolucionPeso';
 import { sumarDias } from '../src/utils/tendenciaPeso';
-import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { etiquetaFecha, etiquetaFechaConAnioSiOtro } from '../src/utils/etiquetasFecha';
 
 jest.mock('../src/services/gemini', () => ({
   ...jest.requireActual('../src/services/gemini'),
@@ -175,8 +175,10 @@ describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
     expect(screen.queryByText('Nuevo chequeo')).toBeNull();
     expect(screen.getByText('Sin chequeos este día.')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: `Anotar peso del ${legible}` }));
-    expect(screen.getByText(`Día: ${legible}`)).toBeTruthy();
+    // Spec 100 (ajuste de la 098): con el año si el día cae en el año anterior.
+    const conAnio = etiquetaFechaConAnioSiOtro(hace10, hoy());
+    await fireEvent.press(screen.getByRole('button', { name: `Anotar peso del ${conAnio}` }));
+    expect(screen.getByText(`Día: ${conAnio}`)).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'En ayunas' })).toBeChecked();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '74,5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
@@ -239,7 +241,7 @@ describe('CA-6: la fecha se fija al abrir', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Anotar peso del / }));
     // El banner sigue montado detrás del modal.
     await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
-    expect(screen.getByText(`Día: ${etiquetaFecha(hace10, { conAnio: false })}`)).toBeTruthy();
+    expect(screen.getByText(`Día: ${etiquetaFechaConAnioSiOtro(hace10, hoy())}`)).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '75');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
     await act(async () => {});

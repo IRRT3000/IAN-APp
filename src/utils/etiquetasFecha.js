@@ -60,3 +60,13 @@ export function fechaEncabezado(fechaLocal) {
   const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   return i > 0 ? `${mayus(texto.slice(0, i))},${texto.slice(i)}` : mayus(texto);
 }
+
+/**
+ * «viernes 27 de noviembre» si la fecha es del año de `fechaHoy`; si no, con el año
+ * («jueves 31 de diciembre de 2025»). Sin `fechaHoy` válida, sin año (como antes).
+ */
+export function etiquetaFechaConAnioSiOtro(fechaLocal, fechaHoy, { conDiaSemana = true } = {}) {
+  const anioHoy = typeof fechaHoy === 'string' ? fechaHoy.slice(0, 4) : '';
+  const conAnio = Boolean(anioHoy) && typeof fechaLocal === 'string' && fechaLocal.slice(0, 4) !== anioHoy;
+  return etiquetaFecha(fechaLocal, { conAnio, conDiaSemana });
+}

@@ -21,7 +21,6 @@ import {
   validarSesionEstudio,
   NIVELES_COMPRENSION,
   MINUTOS_RAPIDOS,
-  APUNTES_MIN,
   APUNTES_MAX,
   TEMA_MAX,
   MINUTOS_MAX,
@@ -31,7 +30,7 @@ import { anunciarError } from '../utils/accesibilidad';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
-import { etiquetaFecha } from '../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../utils/etiquetasFecha';
 
 export default function SesionEstudioModal({
   visible = false,
@@ -43,6 +42,7 @@ export default function SesionEstudioModal({
   onCerrar,
   onGuardar,
   onCrearMateria,
+  minutosIniciales = null,
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
@@ -55,16 +55,19 @@ export default function SesionEstudioModal({
     () => (esEdicion && sesionInicial ? sesionInicial.tema || '' : '')
   );
   const [comprension, setComprension] = useState(
-    () => (esEdicion && sesionInicial ? sesionInicial.comprension || 'Bien' : 'Bien')
+    // Spec 100: la comprensión es opcional; al crear no hay ninguna marcada.
+    () => (esEdicion && sesionInicial ? sesionInicial.comprension || null : null)
   );
   const [minutos, setMinutos] = useState(
-    () => (esEdicion && sesionInicial ? sesionInicial.minutos || 45 : 45)
+    () => (esEdicion && sesionInicial ? sesionInicial.minutos || 45 : minutosIniciales ?? 45)
   );
   const [minutosManual, setMinutosManual] = useState(() => {
     if (esEdicion && sesionInicial) {
       const min = sesionInicial.minutos || 45;
       return MINUTOS_RAPIDOS.includes(min) ? '' : String(min);
     }
+    // Spec 100: los minutos medidos por el cronómetro van en «Otro» si no coinciden con un chip.
+    if (minutosIniciales != null && !MINUTOS_RAPIDOS.includes(minutosIniciales)) return String(minutosIniciales);
     return '';
   });
   const [apuntes, setApuntes] = useState(
@@ -145,7 +148,8 @@ export default function SesionEstudioModal({
 
   const handleSeleccionarComprension = (nivel) => {
     vibrarSeleccionBascula();
-    setComprension(nivel);
+    // Spec 100: un segundo toque sobre el mismo nivel lo quita.
+    setComprension((p) => (p === nivel ? null : nivel));
     if (errores.comprension) {
       setErrores((prev) => ({ ...prev, comprension: null }));
     }
@@ -255,7 +259,7 @@ export default function SesionEstudioModal({
             </Text>
             {/* Spec 098: fecha legible («Hoy» o el día elegido, también de semanas anteriores). */}
             <Text style={styles.subtituloModal}>
-              {`Fecha: ${fechaEfectiva === fechaHoy ? 'Hoy' : etiquetaFecha(fechaEfectiva, { conAnio: false }) || fechaEfectiva}`}
+              {`Fecha: ${fechaEfectiva === fechaHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaEfectiva, fechaHoy) || fechaEfectiva}`}
             </Text>
           </View>
 
@@ -440,12 +444,16 @@ export default function SesionEstudioModal({
           {/* SECCIÓN 3: Comprensión */}
           <View style={styles.grupoCampo}>
             <View style={styles.filaLabel}>
-              <Text style={styles.labelCampo}>NIVEL DE COMPRENSIÓN</Text>
+              <Text style={styles.labelCampo}>NIVEL DE COMPRENSIÓN (OPCIONAL)</Text>
               {errores.comprension ? (
                 <Text style={styles.textoErrorCampo}>{errores.comprension}</Text>
               ) : null}
             </View>
-            <View style={styles.contenedorPastillasComprension}>
+            <View
+              style={styles.contenedorPastillasComprension}
+              accessibilityRole="radiogroup"
+              accessibilityLabel="Nivel de comprensión, opcional"
+            >
               {NIVELES_COMPRENSION.map((niv) => {
                 const activo = comprension === niv;
                 return (
@@ -532,18 +540,19 @@ export default function SesionEstudioModal({
           {/* SECCIÓN 5: Apuntes */}
           <View style={styles.grupoCampo}>
             <View style={styles.filaLabel}>
-              <Text style={styles.labelCampo}>APUNTES Y NOTAS CLAVE</Text>
+              <Text style={styles.labelCampo}>APUNTES (OPCIONAL)</Text>
               <Text style={styles.contadorCaracteres}>
                 {apuntes.trim().length}/{APUNTES_MAX}
               </Text>
             </View>
             <TextInput
               accessibilityLabel="Apuntes de la sesión"
+              accessibilityHint="Opcional"
               style={[
                 styles.inputTextArea,
                 errores.apuntes && styles.inputConError,
               ]}
-              placeholder={`Notas, fórmulas o conceptos (mínimo ${APUNTES_MIN} caracteres)...`}
+              placeholder="Notas, fórmulas o conceptos. Con apuntes, la IA puede analizar tu día."
               placeholderTextColor={TOKENS.colors.textMuted}
               value={apuntes}
               onChangeText={(a) => {

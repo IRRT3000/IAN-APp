@@ -13,6 +13,7 @@ import { vibrarSeleccionBascula } from '../services/haptics';
 import { textoProgresoGemini } from '../utils/progresoGemini';
 import {
   contarSesionesSinAnalizar,
+  hayApuntesHoy,
   textoSesionesSinAnalizar,
 } from '../utils/resumenEstudio';
 
@@ -103,6 +104,27 @@ export default function ResumenEstudioCard({
               numberOfLines={2}
             >
               Registra al menos una sesión hoy para analizar tu día
+            </Text>
+          </View>
+        ) : !hayApuntesHoy(sesionesHoy) ? (
+          // Spec 100: el análisis necesita apuntes; sin ellos, texto no interactivo en lugar del botón.
+          <View
+            style={[styles.botonCta, styles.botonCtaDeshabilitado]}
+            accessible={true}
+            accessibilityRole="text"
+            accessibilityLabel="Añade apuntes a una sesión de hoy para analizarla con IA"
+          >
+            <Feather
+              name="info"
+              size={15}
+              color={TOKENS.colors.textMuted}
+              style={styles.iconoBotonCta}
+            />
+            <Text
+              style={styles.textoBotonDeshabilitado}
+              numberOfLines={2}
+            >
+              Añade apuntes a una sesión de hoy para analizarla con IA
             </Text>
           </View>
         ) : analizando ? (

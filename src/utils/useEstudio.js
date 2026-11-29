@@ -14,7 +14,7 @@ import {
   existeClaveResumenEstudio,
   guardarResumenEstudio,
 } from '../services/estudioStorage';
-import { construirContextoResumenEstudio } from './resumenEstudio';
+import { construirContextoResumenEstudio, hayApuntesHoy } from './resumenEstudio';
 import { analizarEstudioDelDiaConGemini } from '../services/gemini';
 import { vibrarEjercicioCompletado, vibrarError } from '../services/haptics';
 import { anunciar } from './accesibilidad';
@@ -263,6 +263,11 @@ export function useEstudio({
         'Día no disponible',
         'Cambió el día; vuelve a abrir el día de hoy.'
       );
+      return;
+    }
+
+    // Spec 100: sin apuntes hoy no hay nada que analizar; no se llama a Gemini.
+    if (!hayApuntesHoy(sesionesExternas.filter((s) => s.fecha === fechaHoyActual))) {
       return;
     }
 

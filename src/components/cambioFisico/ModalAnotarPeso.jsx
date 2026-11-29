@@ -9,7 +9,7 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
-import { etiquetaFecha } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 
 export const PESO_MIN_KG = 20;
 export const PESO_MAX_KG = 300;
@@ -69,7 +69,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
             </Text>
             <Text style={styles.ayuda}>Sin fotos ni IA. Se suma a tu gráfica de peso.</Text>
             <Text style={styles.dia}>
-              {`Día: ${esDiaPasado ? etiquetaFecha(fecha, { conAnio: false }) : 'Hoy'}`}
+              {`Día: ${esDiaPasado ? etiquetaFechaConAnioSiOtro(fecha, fechaHoy) : 'Hoy'}`}
             </Text>
 
             <View style={styles.filaPeso}>

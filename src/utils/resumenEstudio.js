@@ -58,6 +58,11 @@ export function obtenerNivelComprensionCanonico(str) {
   return null;
 }
 
+/** Spec 100: true si alguna sesión de la lista tiene apuntes (el análisis con IA los necesita). */
+export function hayApuntesHoy(sesiones) {
+  return Array.isArray(sesiones) && sesiones.some((s) => typeof s?.apuntes === 'string' && s.apuntes.trim().length > 0);
+}
+
 /**
  * Construye el contexto completo que se enviará a Gemini.
  * @param {{ sesiones: any[], materias: any[], fechaHoy: string }} params
@@ -94,7 +99,7 @@ export function construirContextoResumenEstudio({
       materia: infoMateria.nombre,
       categoria: infoMateria.categoria,
       tema: s.tema || '',
-      comprension: s.comprension || 'Bien',
+      comprension: s.comprension || null, // Spec 100: opcional, nunca «Bien» inventado
       minutos: Number(s.minutos) || 0,
       apuntes: s.apuntes || '',
     };
@@ -139,7 +144,7 @@ export function construirContextoResumenEstudio({
         materia: infoMateria.nombre,
         categoria: infoMateria.categoria,
         tema: s.tema || '',
-        comprension: s.comprension || 'Bien',
+        comprension: s.comprension || null, // Spec 100: opcional, nunca «Bien» inventado
         minutos: Number(s.minutos) || 0,
       };
     });
@@ -307,6 +312,7 @@ export function normalizarResumenEstudio(json, contexto) {
       const tema = typeof item.tema === 'string' ? item.tema.trim() : '';
       if (!tema) continue;
 
+      // Spec 100: un tema sin comprensión válida (p. ej. null) se descarta de forma explícita.
       const nivelCanonico = obtenerNivelComprensionCanonico(item.comprension);
       if (!nivelCanonico) continue;
 

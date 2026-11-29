@@ -9,7 +9,7 @@ import { MAX_FOTOS_POR_ANALISIS } from './base';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/storage';
 import SelectorSemanal from '../SelectorSemanal';
 import { BannerHistorial, Boton, Chip, EncabezadoSeccion, EntradaSuave, FilaMetricas, Tarjeta } from '../base';
-import { etiquetaFecha } from '../../utils/etiquetasFecha';
+import { etiquetaFecha, etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
@@ -67,7 +67,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     tamano="mediano"
                     icono="edit-3"
                     texto="Anotar peso"
-                    etiqueta={`Anotar peso del ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`}
+                    etiqueta={`Anotar peso del ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`}
                     deshabilitado={analizando}
                     onPress={abrirModalPeso}
                     style={styles.bloqueV2}

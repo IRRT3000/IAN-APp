@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -18,7 +18,13 @@ import { Feather } from '@expo/vector-icons';
 import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
 import { BannerHistorial, Boton, EncabezadoPantalla, EstadoVacio } from './base';
-import { etiquetaFecha, fechaEncabezado } from '../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
+import { anunciar } from '../utils/accesibilidad';
+import { mostrarAlerta } from '../utils/alertUtils';
+import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
+import { minutosDeCronometro } from '../utils/cronometroEstudio';
+import { useCronometroEstudio } from '../utils/useCronometroEstudio';
+import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { formatearFechaLegible } from '../utils/dateUtilsLocal';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -152,6 +158,18 @@ export default function EstudioView({
   const [modalDetalleVisible, setModalDetalleVisible] = useState(false);
   const [sesionSeleccionadaDetalle, setSesionSeleccionadaDetalle] = useState(null);
   const [modalGestionMateriasVisible, setModalGestionMateriasVisible] = useState(false);
+  // Spec 100: «Terminar» abre «Nueva sesión» con los minutos medidos y la fecha de inicio.
+  const [desdeCronometro, setDesdeCronometro] = useState(null);
+  const crono = useCronometroEstudio();
+  // Funciones estables del hook: los manejadores no cambian cuando cambia el estado del cronómetro.
+  const {
+    terminar: terminarCrono,
+    descartar: descartarCrono,
+    limpiar: limpiarCrono,
+    transcurridoAhora: transcurridoCrono,
+  } = crono;
+  // Candado de «Terminar»: un doble toque no repite háptico ni escritura; se suelta al cerrar el formulario.
+  const terminandoRef = useRef(false);
 
   const esHoy = fechaSeleccionada === fechaHoy;
   const materiaFiltroObj = useMemo(
@@ -184,12 +202,54 @@ export default function EstudioView({
     async (datos) => {
       if (sesionEditando) {
         await actualizarSesion(sesionEditando.id, sesionEditando.fecha, datos);
-      } else {
-        await crearSesion(datos);
+        return;
+      }
+      await crearSesion(datos);
+      // Spec 100: guardada en un día distinto del que se ve (p. ej. cruzó la medianoche): se avisa.
+      if (datos?.fecha && datos.fecha !== fechaSeleccionada) {
+        const texto = `Guardada el ${etiquetaFechaConAnioSiOtro(datos.fecha, fechaHoy, { conDiaSemana: false })}`;
+        anunciar(texto);
+        mostrarConfirmacion(texto);
+      }
+      if (desdeCronometro) {
+        // La sesión ya está guardada: un fallo al borrar el cronómetro no debe hacer creer lo contrario.
+        try {
+          await limpiarCrono();
+        } catch (err) {
+          mostrarAlerta(
+            'No se pudo borrar el cronómetro',
+            err?.marcaGuardada
+              ? 'La sesión se guardó. El cronómetro se ocultó y se borrará la próxima vez que abras Estudio.'
+              : 'La sesión se guardó. Si el cronómetro vuelve a aparecer, descártalo para no registrarla dos veces.'
+          );
+        }
       }
     },
-    [sesionEditando, actualizarSesion, crearSesion]
+    [sesionEditando, actualizarSesion, crearSesion, desdeCronometro, limpiarCrono, fechaSeleccionada, fechaHoy]
   );
+
+  const handleTerminarCronometro = useCallback(async () => {
+    if (terminandoRef.current) return;
+    terminandoRef.current = true;
+    let r = null;
+    try {
+      r = await terminarCrono();
+    } finally {
+      if (!r) terminandoRef.current = false;
+    }
+    if (!r) return;
+    setDesdeCronometro(r);
+    setSesionEditando(null);
+    setModalSesionVisible(true);
+  }, [terminarCrono]);
+
+  const handleDescartarCronometro = useCallback(() => {
+    vibrarSeleccionBascula();
+    mostrarAlerta('¿Descartar el cronómetro?', `Se perderán ${minutosDeCronometro(transcurridoCrono())} min medidos.`, [
+      { text: 'Seguir', style: 'cancel' },
+      { text: 'Descartar', style: 'destructive', onPress: () => descartarCrono() },
+    ]);
+  }, [transcurridoCrono, descartarCrono]);
 
   const claveTransicion = materiaFiltro
     ? `materia-${materiaFiltro}`
@@ -292,7 +352,7 @@ export default function EstudioView({
                   materiaFiltro
                     ? 'Aún no hay sesiones de esta materia. Pulsa «Nueva sesión» para registrar una.'
                     : esHoy
-                      ? 'Aún no hay sesiones hoy. Registra la primera cuando empieces a estudiar.'
+                      ? 'Aún no hay sesiones hoy. Registra la primera o mide la sesión con el cronómetro.'
                       : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
                 }
               />
@@ -340,19 +400,44 @@ export default function EstudioView({
           { bottom: altoBarraPestanas(insets.bottom) },
         ]}
       >
-        <Boton
-          variante="primario"
-          tamano="grande"
-          anchoCompleto
-          icono="plus"
-          texto="Nueva sesión"
-          etiqueta={
-            esHoy
-              ? 'Registrar nueva sesión de estudio'
-              : `Registrar sesión de estudio el ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
-          }
-          onPress={handleAbrirNuevaSesion}
-        />
+        {crono.cargado && crono.estado ? (
+          <BarraCronometroEstudio
+            estado={crono.estado}
+            marcaMs={crono.marcaMs}
+            reanudarDeshabilitado={crono.enTope}
+            notaTope={crono.enTope ? 'Llegaste al máximo de 12 horas' : ''}
+            onPausar={crono.pausar}
+            onReanudar={crono.reanudar}
+            onTerminar={handleTerminarCronometro}
+            onDescartar={handleDescartarCronometro}
+          />
+        ) : (
+          <View style={styles.filaBarra}>
+            <Boton
+              variante="primario"
+              tamano="grande"
+              icono="plus"
+              texto="Nueva sesión"
+              etiqueta={
+                esHoy
+                  ? 'Registrar nueva sesión de estudio'
+                  : `Registrar sesión de estudio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`
+              }
+              onPress={handleAbrirNuevaSesion}
+              style={styles.botonNuevaSesion}
+            />
+            {esHoy && crono.cargado ? (
+              <Boton
+                variante="secundario"
+                tamano="grande"
+                icono="play"
+                texto="Cronómetro"
+                etiqueta="Iniciar cronómetro de estudio"
+                onPress={crono.iniciar}
+              />
+            ) : null}
+          </View>
+        )}
       </View>
 
       {/* Modal Crear / Editar Sesión */}
@@ -361,12 +446,16 @@ export default function EstudioView({
           visible={modalSesionVisible}
           esEdicion={Boolean(sesionEditando)}
           sesionInicial={sesionEditando}
-          fechaSeleccionada={fechaSeleccionada}
+          fechaSeleccionada={desdeCronometro?.fecha ?? fechaSeleccionada}
           fechaHoy={fechaHoy}
           materias={materiasExternas}
+          minutosIniciales={desdeCronometro?.minutos ?? null}
           onCerrar={() => {
             setModalSesionVisible(false);
             setSesionEditando(null);
+            // Spec 100: cerrar sin guardar deja el cronómetro en pausa con el mismo tiempo.
+            setDesdeCronometro(null);
+            terminandoRef.current = false;
           }}
           onGuardar={handleGuardarSesion}
           onCrearMateria={crearNuevaMateria}
@@ -443,6 +532,8 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textInverse,
   },
   banner: { marginBottom: TOKENS.spacing.sm },
+  filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
+  botonNuevaSesion: { flex: 1 },
   puntoCategoriaPastilla: {
     width: 6,
     height: 6,
