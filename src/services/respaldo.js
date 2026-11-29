@@ -52,6 +52,7 @@ import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
 import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
 import { CLAVE_CONSTANCIA, sanearConstancia } from '../utils/constancia';
 import { marcarRespaldoHecho } from './ultimoRespaldo';
+import { MAX_MIS_COMIDAS, STORAGE_KEY_MIS_COMIDAS, esMiComidaValida } from './misComidas';
 import {
   cambioFisicoEnRango,
   comidaEnRango,
@@ -101,6 +102,8 @@ const CLAVES_EXACTAS = {
   [CLAVE_RECORDATORIOS_HABITO]: esObjeto,
   // Spec 116: forma laxa; al restaurar se sanea (fechas reales, sin `__proto__`, como mucho 12 semanas).
   [CLAVE_CONSTANCIA]: esObjeto,
+  // Spec 122 (B1): forma de lista; las entradas no válidas se omiten al restaurar (ver TOPES_POR_CLAVE).
+  [STORAGE_KEY_MIS_COMIDAS]: esLista,
 };
 
 // Spec 118 (B2): claves que se sanean y se vuelven a serializar al restaurar.
@@ -150,6 +153,12 @@ const TOPES_POR_CLAVE = {
   [STORAGE_KEY]: entrenoEnRango,
   [STORAGE_KEY_COMIDAS]: comidaEnRango,
   [STORAGE_KEY_CAMBIOS_FISICOS]: cambioFisicoEnRango,
+  // Spec 122 (B1): una entrada de Mis comidas no válida se omite y cuenta como omitida.
+  [STORAGE_KEY_MIS_COMIDAS]: esMiComidaValida,
+};
+// Spec 122: listas con un número máximo de entradas; al restaurar sobran las últimas y cuentan como omitidas.
+const MAXIMO_POR_CLAVE = {
+  [STORAGE_KEY_MIS_COMIDAS]: MAX_MIS_COMIDAS,
 };
 const topesDeClave = (clave) =>
   TOPES_POR_CLAVE[clave] ?? (clave.startsWith(PREFIJO_SESIONES_ESTUDIO) ? sesionEstudioEnRango : null);
@@ -380,6 +389,11 @@ export const validarRespaldo = (objeto) => {
         parseado.filter((r) => !conservados.has(r)).forEach((r) => refsFotosDe(r).forEach((u) => refsOmitidas.add(u)));
       }
       filtrado.lista.forEach((r) => refsFotosDe(r).forEach((u) => refsConservadas.add(u)));
+      const maximo = MAXIMO_POR_CLAVE[clave];
+      if (maximo && filtrado.lista.length > maximo) {
+        omitidos += filtrado.lista.length - maximo;
+        guardado = JSON.stringify(filtrado.lista.slice(0, maximo));
+      }
     }
     datos[clave] = guardado;
     bytes += guardado.length;

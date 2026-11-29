@@ -33,6 +33,15 @@ import { inicioSemana } from '../utils/estadisticasEstudio';
 import ModalAnalisisComida from './ModalAnalisisComida';
 import ModalComidaManual from './ModalComidaManual';
 import HojaAnadirReciente from './nutricion/HojaAnadirReciente';
+import HojaBuscarPlato from './nutricion/HojaBuscarPlato';
+import {
+  AVISO_TOPE_MIS_COMIDAS,
+  ErrorTopeMisComidas,
+  cargarMisComidas,
+  guardarEnMisComidas,
+} from '../services/misComidas';
+import { DETALLES_APROXIMADO, escalarPlato } from '../utils/buscarPlatos';
+import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
 import { momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
@@ -74,7 +83,7 @@ import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { estadoMeta } from '../utils/estadoMeta';
-import { textoExcesoKcal } from '../utils/textosNutricion';
+import { esAproximado, textoExcesoKcal } from '../utils/textosNutricion';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 
@@ -122,6 +131,9 @@ export default function NutricionView({
   };
   const [borradorFoto, setBorradorFoto] = useState(null);
   const [modalManual, setModalManual] = useState(() => ({ visible: Boolean(abrirAlEntrar), comida: null }));
+  // Spec 122: hoja «Buscar plato» (una `key` por apertura) y Mis comidas, leídas al abrirla.
+  const [buscar, setBuscar] = useState({ visible: false, apertura: 0 });
+  const [misComidas, setMisComidas] = useState([]);
   const [modalMetaVisible, setModalMetaVisible] = useState(false);
   const [metaGuardada, setMetaGuardada] = useState({ modo: 'auto' });
   const guardandoRecienteRef = useRef(false);
@@ -470,8 +482,67 @@ export default function NutricionView({
 
   const cerrarHojaReciente = () => setHojaReciente((h) => ({ ...h, visible: false }));
 
-  const confirmarReciente = async (tipo) => {
-    const { plato, fecha: fechaDestino } = hojaReciente;
+  /** Spec 122 (RF-1): abre la búsqueda y relee Mis comidas. */
+  const abrirBuscar = () => {
+    vibrarSeleccionBascula();
+    setBuscar((b) => ({ visible: true, apertura: b.apertura + 1 }));
+    cargarMisComidas().then(setMisComidas);
+  };
+  const cerrarBuscar = () => setBuscar((b) => ({ ...b, visible: false }));
+
+  // Las dos hojas no se apilan: la de buscar se cierra y la siguiente se abre cuando ya se fue (como la 102).
+  const temporizadorBuscarRef = useRef(null);
+  useEffect(() => () => clearTimeout(temporizadorBuscarRef.current), []);
+  const trasCerrarBuscar = (fn) => {
+    cerrarBuscar();
+    clearTimeout(temporizadorBuscarRef.current);
+    temporizadorBuscarRef.current = setTimeout(fn, RETARDO_TRAS_ALERTA_MS);
+  };
+
+  /** RF-3: un plato común o de Mis comidas abre la hoja con momento y porción. */
+  const elegirPlato = (resultado) => {
+    const fecha = fechaSeleccionada;
+    trasCerrarBuscar(() =>
+      setHojaReciente((h) => ({
+        visible: true,
+        plato: { ...resultado, calorias: resultado.kcal },
+        fecha,
+        apertura: h.apertura + 1,
+        momento: momentoPorHora(),
+        conPorcion: true,
+      }))
+    );
+  };
+
+  /** RF-5: abre «Añadir comida a mano» con el nombre escrito; con clave, el cálculo arranca solo. */
+  const calcularPlatoConIA = (texto) => {
+    trasCerrarBuscar(() => {
+      setMomentoSugerido(momentoPorHora());
+      setModalManual({ visible: true, comida: null, nombreInicial: texto, calcular: true });
+    });
+  };
+
+  /** RF-4 (M6): devuelve el mensaje que el modal muestra; el tope se avisa con una alerta. */
+  const guardarComidaEnMisComidas = async (valores) => {
+    try {
+      const { lista, accion } = await guardarEnMisComidas(valores);
+      setMisComidas(lista);
+      const mensaje = accion === 'actualizada' ? 'Actualizada en Mis comidas' : 'Guardada en Mis comidas';
+      anunciar(mensaje);
+      vibrarExito();
+      return mensaje;
+    } catch (error) {
+      mostrarAlerta(
+        'Mis comidas',
+        error instanceof ErrorTopeMisComidas ? AVISO_TOPE_MIS_COMIDAS : error?.message || 'No se pudo guardar.',
+        [{ text: 'Entendido', style: 'cancel' }]
+      );
+      return null;
+    }
+  };
+
+  const confirmarReciente = async (tipo, factor) => {
+    const { plato, fecha: fechaDestino, conPorcion } = hojaReciente;
     if (!plato || guardandoRecienteRef.current) {
       cerrarHojaReciente();
       return;
@@ -479,18 +550,25 @@ export default function NutricionView({
     guardandoRecienteRef.current = true;
     // La hoja se cierra antes de guardar: una alerta de error no queda detrás del modal en la web.
     cerrarHojaReciente();
+    // Spec 122 (RF-3): la porción escala kcal y macros; un plato de la lista se marca como aproximado.
+    const valores = conPorcion
+      ? escalarPlato(plato, factor)
+      : {
+          nombre: plato.nombre,
+          calorias: plato.calorias,
+          proteinas: plato.proteinas,
+          carbohidratos: plato.carbohidratos,
+          grasas: plato.grasas,
+        };
     try {
       const listaActualizada = await guardarComida({
-        nombre: plato.nombre,
-        descripcion: plato.nombre,
+        ...valores,
+        descripcion: valores.nombre,
         tipo,
-        calorias: plato.calorias,
-        proteinas: plato.proteinas,
-        carbohidratos: plato.carbohidratos,
-        grasas: plato.grasas,
         uriFoto: '',
         fotoUri: '',
         fecha: fechaDestino,
+        ...(conPorcion && plato.origen === 'comun' ? { detalles: DETALLES_APROXIMADO } : {}),
       });
       anunciar(`${plato.nombre} añadida a tu día`);
       mostrarConfirmacion('Comida guardada');
@@ -913,6 +991,18 @@ export default function NutricionView({
             importantForAccessibility="no-hide-descendants"
           />
         ) : null}
+        {/* Spec 122 (M4): fila propia de ancho completo, siempre visible (también en días pasados y sin clave). */}
+        <Boton
+          variante="secundario"
+          tamano="mediano"
+          anchoCompleto
+          icono="search"
+          texto="Buscar plato"
+          etiqueta="Buscar plato en la lista de platos comunes"
+          onPress={abrirBuscar}
+          deshabilitado={deshabilitarCaptura}
+          style={styles.bloqueBuscar}
+        />
         {esHoy && sinClave ? (
           <View style={styles.bloqueAvisoClave}>
             <Text style={styles.avisoClave}>
@@ -1043,7 +1133,10 @@ export default function NutricionView({
                 <BotonBorrar que={tituloComida || 'comida'} onBorrar={() => borrarComida(item)} />
               </View>
 
-              {item.detalles && String(item.detalles).trim().length > 0 ? (
+              {/* Spec 122 (M5): un plato de la lista lleva «aproximado» en vez de la nota de la IA. */}
+              {esAproximado(item.detalles) ? (
+                <Text style={styles.etiquetaAproximado}>aproximado</Text>
+              ) : item.detalles && String(item.detalles).trim().length > 0 ? (
                 <View style={styles.bloqueDetallesIA}>
                   <Text style={styles.etiquetaDetallesIA}>Nota de la IA</Text>
                   <Text style={styles.textoDetallesIA}>{String(item.detalles).trim()}</Text>
@@ -1074,8 +1167,22 @@ export default function NutricionView({
         tipoInicial={momentoSugerido}
         conIA={tieneClave === true}
         perfilUsuario={perfilUsuario}
+        nombreInicial={modalManual.nombreInicial}
+        calcularAlAbrir={Boolean(modalManual.calcular)}
         onCerrar={() => setModalManual({ visible: false, comida: null })}
         onGuardar={handleGuardarManual}
+        onGuardarEnMisComidas={guardarComidaEnMisComidas}
+      />
+
+      <HojaBuscarPlato
+        key={`buscar-${buscar.apertura}`}
+        visible={buscar.visible}
+        misComidas={misComidas}
+        onCerrar={cerrarBuscar}
+        onElegir={elegirPlato}
+        onCalcularConIA={calcularPlatoConIA}
+        onIrAConfiguracion={() => trasCerrarBuscar(() => onAbrirConfiguracion?.())}
+        onCambioMisComidas={setMisComidas}
       />
 
       <ModalMetaNutricion
@@ -1109,6 +1216,7 @@ export default function NutricionView({
         visible={hojaReciente.visible}
         plato={hojaReciente.plato}
         momentoSugerido={hojaReciente.momento}
+        conPorcion={Boolean(hojaReciente.conPorcion)}
         textoDia={
           hojaReciente.fecha && hojaReciente.fecha !== obtenerFechaLocal()
             ? ` · el ${etiquetaFechaConAnioSiOtro(hojaReciente.fecha, obtenerFechaLocal())}`
@@ -1144,6 +1252,17 @@ const styles = StyleSheet.create({
   notaPrivacidad: { marginTop: -TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   reservaSecundarios: { minHeight: TOKENS.touchTarget.minSize },
   bloqueAvisoClave: { marginBottom: TOKENS.layout.cardGap },
+  bloqueBuscar: { marginBottom: TOKENS.layout.cardGap },
+  etiquetaAproximado: {
+    ...T.caption,
+    color: C.textMuted,
+    alignSelf: 'flex-start',
+    marginTop: TOKENS.spacing.sm,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderDefault,
+    borderRadius: TOKENS.radii.sm,
+    paddingHorizontal: TOKENS.spacing.xs,
+  },
   avisoClave: { ...T.callout, color: C.textSecondary },
   // Botón de texto alineado con el aviso: el padding horizontal del botón queda fuera del margen.
   botonAvisoClave: { alignSelf: 'flex-start', marginLeft: -TOKENS.spacing.md },

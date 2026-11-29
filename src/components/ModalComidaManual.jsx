@@ -2,6 +2,9 @@
  * Formulario para registrar una comida a mano o editar una de hoy (Spec 028, RF-1 y RF-2).
  * Spec 084: con clave de Gemini, «Calcular con IA» estima las cifras a partir del texto y deja ajustar los gramos.
  * Spec 091: al crear, «Escanear código de barras» abre el escáner en el mismo modal y rellena el formulario.
+ * Spec 122: `nombreInicial` (solo al crear) y `calcularAlAbrir`, que lanza «Calcular con IA» una sola vez cuando
+ * `conIA` pasa a true (B3: si la clave llega tarde, espera; si no hay clave, nunca). En edición,
+ * «Guardar en Mis comidas» guarda los valores ya guardados de la comida (M6).
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -26,6 +29,7 @@ import { reproducirSonido } from '../services/sonidos';
 import Boton from './base/Boton';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import { numeroEstricto } from '../utils/entradaNumerica';
+import { mostrarAlerta } from '../utils/alertUtils';
 
 export const AVISO_NO_ES_COMIDA =
   'No entendimos una comida en ese texto. Escribe qué comiste, por ejemplo "2 huevos y una tostada".';
@@ -56,13 +60,18 @@ export default function ModalComidaManual({
   tipoInicial = 'Desayuno',
   conIA = false,
   perfilUsuario = null,
+  nombreInicial = '',
+  calcularAlAbrir = false,
   onCerrar,
   onGuardar,
+  onGuardarEnMisComidas,
 }) {
   const insets = useSafeInsets();
   const esEdicion = Boolean(comidaInicial);
   const [nombre, setNombre] = useState(
-    String(comidaInicial?.nombre || comidaInicial?.descripcion || '')
+    comidaInicial
+      ? String(comidaInicial?.nombre || comidaInicial?.descripcion || '')
+      : Array.from(String(nombreInicial || '').trim()).slice(0, LIMITE_NOMBRE_COMIDA).join('')
   );
   const [tipo, setTipo] = useState(
     TIPOS_COMIDA.includes(comidaInicial?.tipo) ? comidaInicial.tipo : tipoInicial
@@ -88,12 +97,13 @@ export default function ModalComidaManual({
   useEffect(() => {
     textoActualRef.current = textoParaIA(nombre, descripcion);
   }, [nombre, descripcion]);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // En StrictMode el efecto se monta dos veces: se vuelve a marcar como montado.
+    montadoRef.current = true;
+    return () => {
       montadoRef.current = false;
-    },
-    []
-  );
+    };
+  }, []);
   const puedeCalcular = conIA && textoParaIA(nombre, descripcion).length > 0 && !calculando;
 
   const calcularConIA = async () => {
@@ -142,6 +152,45 @@ export default function ModalComidaManual({
       anunciarError(mensaje);
     } finally {
       if (montadoRef.current) setCalculando(false);
+    }
+  };
+
+  // Spec 122 (B3): una sola vez, cuando la clave ya se conoce (`conIA`) y hay texto.
+  const yaCalculoAlAbrir = useRef(false);
+  useEffect(() => {
+    if (!calcularAlAbrir || esEdicion || !conIA || yaCalculoAlAbrir.current) return;
+    if (!textoParaIA(nombre, descripcion)) return;
+    yaCalculoAlAbrir.current = true;
+    // Arranca una llamada externa (Gemini) al llegar la clave: es sincronizar con un sistema de fuera.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Spec 122 (B3)
+    calcularConIA();
+    // Solo debe reaccionar a la llegada de la clave; el texto se lee del render en curso.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conIA]);
+
+  // Spec 122 (M6): con lo guardado, no con el formulario; el mensaje se ve dentro del modal.
+  const [mensajeMisComidas, setMensajeMisComidas] = useState('');
+  const guardandoMiaRef = useRef(false);
+  const guardarEnMisComidas = async () => {
+    if (guardandoMiaRef.current || !comidaInicial) return;
+    if (hayCambios) {
+      mostrarAlerta('Guarda los cambios antes', 'Guarda los cambios de esta comida y después añádela a Mis comidas.', [
+        { text: 'Entendido', style: 'cancel' },
+      ]);
+      return;
+    }
+    guardandoMiaRef.current = true;
+    try {
+      const mensaje = await onGuardarEnMisComidas?.({
+        nombre: String(comidaInicial.nombre || comidaInicial.descripcion || '').trim(),
+        calorias: comidaInicial.calorias,
+        proteinas: comidaInicial.proteinas ?? comidaInicial.macros?.proteinas,
+        carbohidratos: comidaInicial.carbohidratos ?? comidaInicial.macros?.carbohidratos,
+        grasas: comidaInicial.grasas ?? comidaInicial.macros?.grasas,
+      });
+      if (montadoRef.current && mensaje) setMensajeMisComidas(String(mensaje));
+    } finally {
+      guardandoMiaRef.current = false;
     }
   };
 
@@ -344,6 +393,24 @@ export default function ModalComidaManual({
                 ))}
               </View>
               <ListaIngredientes ingredientes={ingredientes} onCambiar={cambiarIngredientes} style={propios.lista} />
+              {esEdicion && typeof onGuardarEnMisComidas === 'function' ? (
+                <>
+                  <Boton
+                    variante="secundario"
+                    icono="bookmark"
+                    texto="Guardar en Mis comidas"
+                    etiqueta="Guardar en Mis comidas, para añadirla otro día en dos toques"
+                    onPress={guardarEnMisComidas}
+                    anchoCompleto
+                    style={propios.botonMisComidas}
+                  />
+                  {mensajeMisComidas ? (
+                    <Text style={styles.textoAyuda} accessibilityLiveRegion="polite" aria-live="polite">
+                      {mensajeMisComidas}
+                    </Text>
+                  ) : null}
+                </>
+              ) : null}
               {sinCalorias ? (
                 <Text style={styles.textoAyuda}>
                   {conIA
@@ -407,4 +474,5 @@ const propios = StyleSheet.create({
   // Spec 104: el borde lo dibuja la caja de la macro, así que el error la pone en rojo a ella.
   cajaConError: { borderColor: TOKENS.colors.danger },
   botonEscanear: { marginBottom: TOKENS.spacing.md },
+  botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
 });

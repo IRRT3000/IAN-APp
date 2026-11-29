@@ -793,7 +793,7 @@ export const actualizarEntrenamiento = async (id, seriesDetalle) => {
  * «Deshacer» mientras llega otro borrado) se ejecutan en orden y no se pisan.
  */
 const colasPorClave = new Map();
-const encolarClave = (clave, tarea) => {
+export const encolarClave = (clave, tarea) => {
   const anterior = colasPorClave.get(clave) || Promise.resolve();
   const siguiente = anterior.then(tarea, tarea);
   colasPorClave.set(clave, siguiente.catch(() => {}));

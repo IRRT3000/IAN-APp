@@ -1,9 +1,11 @@
 /**
  * Hoja para añadir un plato reciente eligiendo el momento del día (Spec 071, RF-6).
  * Sustituye a la alerta «¿Añadir X como Desayuno?»: la alerta nativa de Android no admite 4 opciones.
+ * Spec 122 (RF-3, M9): con `conPorcion`, un selector de porción (½, 1, 1½, 2) que escala las kcal mostradas y
+ * llega a `onAnadir(momento, factor)`. El factor vuelve a 1 en cada apertura (la `key` del padre la remonta).
  */
 import React, { useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
@@ -11,11 +13,28 @@ import SelectorMomento from './SelectorMomento';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { estilosFormulario as styles } from './estilosFormulario';
+import { Chip } from '../base';
+import { vibrarSeleccionBascula } from '../../services/haptics';
+import { FACTORES_PORCION, escalarPlato, textoFactor } from '../../utils/buscarPlatos';
 
-export default function HojaAnadirReciente({ visible, plato, momentoSugerido, textoDia = '', onCancelar, onAnadir }) {
+const etiquetaPorcion = (factor) => `${textoFactor(factor)} ${factor === 1 || factor === 0.5 ? 'porción' : 'porciones'}`;
+
+export default function HojaAnadirReciente({
+  visible,
+  plato,
+  momentoSugerido,
+  textoDia = '',
+  conPorcion = false,
+  onCancelar,
+  onAnadir,
+}) {
   const insets = useSafeInsets();
   const [momento, setMomento] = useState(momentoSugerido);
+  const [factor, setFactor] = useState(1);
   if (!plato) return null;
+  const aproximado = conPorcion && plato.origen === 'comun';
+  const kcal = conPorcion ? escalarPlato(plato, factor).calorias : plato.calorias;
+  const resumen = `${plato.nombre} · ${aproximado ? '≈ ' : ''}${kcal} kcal${textoDia}`;
   return (
     <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCancelar}>
       <View style={[styles.backdrop, { paddingTop: insets.top + TOKENS.spacing.md }]}>
@@ -29,7 +48,27 @@ export default function HojaAnadirReciente({ visible, plato, momentoSugerido, te
             </TouchableOpacity>
           </View>
           <View style={styles.scrollContent}>
-            <Text style={styles.textoAyuda}>{`${plato.nombre} · ${plato.calorias} kcal${textoDia}`}</Text>
+            <Text style={styles.textoAyuda}>{resumen}</Text>
+            {conPorcion ? (
+              <>
+                {aproximado ? <Text style={propios.nota}>{`Valor aproximado · ${plato.porcion}`}</Text> : null}
+                <Text style={styles.etiquetaCampo}>PORCIÓN</Text>
+                <View style={propios.fila} accessibilityRole="radiogroup" accessibilityLabel="Porción">
+                  {FACTORES_PORCION.map((f) => (
+                    <Chip
+                      key={f}
+                      etiqueta={textoFactor(f)}
+                      etiquetaAccesible={etiquetaPorcion(f)}
+                      seleccionado={factor === f}
+                      onPress={() => {
+                        vibrarSeleccionBascula();
+                        setFactor(f);
+                      }}
+                    />
+                  ))}
+                </View>
+              </>
+            ) : null}
             <Text style={styles.etiquetaCampo}>MOMENTO DEL DÍA</Text>
             <SelectorMomento valor={momento} onCambiar={setMomento} />
           </View>
@@ -41,7 +80,7 @@ export default function HojaAnadirReciente({ visible, plato, momentoSugerido, te
               accessibilityRole="button"
               accessibilityLabel={`Añadir como ${momento}`}
               style={styles.botonPrimario}
-              onPress={() => onAnadir?.(momento)}
+              onPress={() => (conPorcion ? onAnadir?.(momento, factor) : onAnadir?.(momento))}
             >
               <Feather name="plus" size={16} color={TOKENS.colors.textInverse} style={{ marginRight: 6 }} />
               <Text style={styles.textoBotonPrimario}>Añadir</Text>
@@ -52,3 +91,8 @@ export default function HojaAnadirReciente({ visible, plato, momentoSugerido, te
     </ModalAccesible>
   );
 }
+
+const propios = StyleSheet.create({
+  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  nota: { ...TOKENS.typography.caption, color: TOKENS.colors.textMuted, marginBottom: TOKENS.spacing.sm },
+});

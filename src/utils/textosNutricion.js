@@ -4,6 +4,7 @@
  */
 
 import { formatearDecimal } from './formatoNumero';
+import { DETALLES_APROXIMADO } from './buscarPlatos';
 
 /**
  * @param {{ kcal: number, meta: number, estado: 'sin-meta'|'en-curso'|'cumplida'|'por-encima' }} datos
@@ -23,3 +24,11 @@ export function textoExcesoKcal({ kcal, meta, estado } = {}) {
   }
   return null;
 }
+
+/**
+ * Spec 122 (M5): comida añadida desde la lista de platos comunes («Valor aproximado (lista de IXN)»).
+ * @param {unknown} detalles
+ * @returns {boolean}
+ */
+export const esAproximado = (detalles) =>
+  typeof detalles === 'string' && detalles.trim().startsWith(DETALLES_APROXIMADO);
