@@ -58,3 +58,10 @@ describe('CA-2: sin hex ni rgba en los archivos de la Spec 044', () => {
     expect(codigo.match(/#[0-9a-fA-F]{3,8}\b|rgba\(/g)).toBeNull();
   });
 });
+
+it('Spec 090: un día con solo ánimo o sueño cuenta como día activo', async () => {
+  await render(
+    <HeatmapView resumenAnual={{ '2026-03-10': { fecha: '2026-03-10', animo: 3, score: 0.17 } }} anioSeleccionado={2026} fechaHoy="2026-11-28" />
+  );
+  expect(screen.getByLabelText('Días activos: 1')).toBeTruthy();
+});

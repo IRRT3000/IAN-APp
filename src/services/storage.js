@@ -12,6 +12,7 @@ import { normalizarNombre } from '../utils/progresoEjercicio';
 import { avisarCambioHabitos } from '../utils/avisoHabitos';
 import { META_AGUA_POR_DEFECTO } from '../utils/metaAgua';
 import { cargarSesionesEstudio } from './estudioStorage';
+import { cargarCheckins } from './checkin';
 
 export const STORAGE_KEY = '@fitness_tracker_entrenamientos_v1';
 export const STORAGE_KEY_COMIDAS = '@fitness_tracker_comidas_v1';
@@ -1566,7 +1567,7 @@ export const obtenerResumenAnualHabitos = async (
     const metaAgua = opciones?.metaAgua ?? META_AGUA_POR_DEFECTO;
 
     // Spec 077: el agua y las sesiones pueden llegar ya leídas (App las lee una vez por refresco).
-    const [entrenamientos, comidas, cambiosFisicos, diasDescanso, agua, sesionesEstudio] =
+    const [entrenamientos, comidas, cambiosFisicos, diasDescanso, agua, sesionesEstudio, checkins] =
       await Promise.all([
         cargarEntrenamientos(),
         cargarComidas(),
@@ -1574,6 +1575,7 @@ export const obtenerResumenAnualHabitos = async (
         cargarDiasDescanso(),
         opciones?.agua ?? cargarAgua(),
         opciones?.sesionesEstudio ?? cargarSesionesEstudio(),
+        opciones?.checkins ?? cargarCheckins(),
       ]);
 
     const mapaResumen = {};
@@ -1593,6 +1595,8 @@ export const obtenerResumenAnualHabitos = async (
           aguaMl: 0,
           minutosEstudio: 0,
           sesionesEstudioCount: 0,
+          animo: null,
+          suenoHoras: null,
           score: 0.0,
           nivelColor: 0,
         };
@@ -1646,7 +1650,7 @@ export const obtenerResumenAnualHabitos = async (
     }
 
     // 5. Agua del día (Spec 077). El corte de RF-2 mira todo el historial, no solo el año.
-    const contextoHabitos = calcularContextoHabitos({ agua, sesionesEstudio, metaKcal, metaAgua });
+    const contextoHabitos = calcularContextoHabitos({ agua, sesionesEstudio, checkins, metaKcal, metaAgua });
     const mapaAgua = agua && typeof agua === 'object' ? agua : {};
     Object.entries(mapaAgua).forEach(([fecha, ml]) => {
       if (!(Number(ml) > 0) || !esFechaValida(fecha)) return;
@@ -1665,6 +1669,17 @@ export const obtenerResumenAnualHabitos = async (
         entry.sesionesEstudioCount += 1;
       }
     }
+
+    // 6b. Ánimo y sueño (Spec 090): un día con solo check-in también tiene entrada.
+    Object.entries(checkins && typeof checkins === 'object' ? checkins : {}).forEach(([fecha, c]) => {
+      if (!esFechaValida(fecha) || !fecha.startsWith(prefijoAnio) || !c || typeof c !== 'object') return;
+      const animo = Number.isInteger(c.animo) ? c.animo : null;
+      const sueno = Number(c.suenoHoras) > 0 ? Number(c.suenoHoras) : null;
+      if (animo === null && sueno === null) return;
+      const entry = obtenerOCrearEntrada(fecha);
+      entry.animo = animo;
+      entry.suenoHoras = sueno;
+    });
 
     // 7. Áreas, score y nivel de color de cada día con algún registro
     const fechas = Object.keys(mapaResumen);

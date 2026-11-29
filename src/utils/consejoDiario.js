@@ -71,7 +71,16 @@ export function construirContextoConsejo({ fechaHoy, resumenAnual = {}, hoy = {}
   fechas.forEach((f) => {
     const e = resumenAnual?.[f];
     if (!e) return;
-    diasConRegistro += 1;
+    // Spec 090: un día con solo ánimo o sueño no cuenta (el consejo no los usa).
+    if (
+      e.hasWorkout ||
+      e.isRestDay ||
+      num(e.comidasCount) > 0 ||
+      num(e.aguaMl) > 0 ||
+      num(e.minutosEstudio) > 0
+    ) {
+      diasConRegistro += 1;
+    }
     if (e.hasWorkout) diasEntreno += 1;
     else if (e.isRestDay) diasDescanso += 1;
     if (num(e.comidasCount) > 0) {

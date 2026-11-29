@@ -4,7 +4,7 @@
 import { esFechaValida } from './dateUtilsLocal';
 import { diasEntre } from './tendenciaPeso';
 
-/** Un día cuenta si tiene entreno, comida, agua o estudio. Un descanso o una foto sola no cuentan. */
+/** Un día cuenta si tiene entreno, comida, agua, estudio, ánimo o sueño (Spec 090). Un descanso o una foto sola no cuentan. */
 export function hayActividad(dia) {
   if (!dia || typeof dia !== 'object') return false;
   const entrenos = Array.isArray(dia.entrenamientos) ? dia.entrenamientos.length : 0;
@@ -12,7 +12,10 @@ export function hayActividad(dia) {
     entrenos > 0 ||
     (Number(dia.comidasCount) || 0) > 0 ||
     (Number(dia.aguaMl) || 0) > 0 ||
-    (Number(dia.minutosEstudio) || 0) > 0
+    (Number(dia.minutosEstudio) || 0) > 0 ||
+    // Spec 090: ánimo y sueño son áreas.
+    Number.isInteger(dia.animo) ||
+    (Number(dia.suenoHoras) || 0) > 0
   );
 }
 

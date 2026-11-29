@@ -50,8 +50,26 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+describe('Spec 090, CA-5: anillos de ánimo y sueño', () => {
+  test('sin registro dicen «sin registrar»; con registro, sus cifras; tocar abre la tarjeta en edición', async () => {
+    await montar();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Ánimo: sin registrar. Registrar ánimo y sueño' })).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'Sueño: sin registrar. Registrar ánimo y sueño' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));
+    expect(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sueño: 7 horas. Registrar ánimo y sueño' })).toBeTruthy();
+    expect(screen.getByText('4/5')).toBeTruthy();
+    expect(screen.getByText('7 h')).toBeTruthy();
+    // Con los dos datos la tarjeta queda compacta; el anillo la abre en edición.
+    expect(screen.queryByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' }));
+    expect(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeTruthy();
+  });
+});
+
 describe('CA-2: anillos tocables', () => {
-  test('4 anillos, cada uno lleva a su área; sin el bloque «Hoy» de antes', async () => {
+  test('6 anillos, cada uno lleva a su área; sin el bloque «Hoy» de antes', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 2000, proteinas: 120, carbohidratos: 200, grasas: 60 });
     const h = await montar({ totalEjerciciosHoy: 2, caloriasHoy: 2100, minutosEstudioHoy: 30 });
     await waitFor(() => expect(screen.getByRole('button', { name: /^Agua: .*Abrir Nutrición$/ })).toBeTruthy());
@@ -64,6 +82,7 @@ describe('CA-2: anillos tocables', () => {
     expect(h.onIrAEstudio).toHaveBeenCalled();
     // Entreno (2 ≥ 1) y calorías (2100 ≥ 2000) cumplidos: dos checks.
     expect(screen.getAllByTestId('anillo-cumplido')).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /Abrir|Registrar ánimo y sueño$/ }).filter((b) => /^(Entreno|Calorías|Agua|Estudio|Ánimo|Sueño):/.test(b.props.accessibilityLabel ?? ''))).toHaveLength(6);
     expect(screen.queryByText('HOY')).toBeNull();
   });
 });

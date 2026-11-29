@@ -2,9 +2,14 @@ import { TOKENS } from '../theme/tokens';
 
 /**
  * Motor del llenado diario del mapa de calor (Spec 004, ampliado en la Spec 077).
- * Cuatro áreas con el mismo peso: entreno o descanso, comida, agua y estudio.
+ * Seis áreas con el mismo peso: entreno o descanso, comida, agua, estudio, ánimo y sueño (Spec 090).
  * Fotos de progreso se tratan como insignia sin penalizar el score.
  */
+
+const fechaValida = (f) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f);
+
+/** Horas de sueño con las que el área se llena (Spec 090; las mismas que `UMBRAL_SUENO` de los descubrimientos). */
+export const HORAS_SUENO_AREA = 7;
 
 const numeroPositivo = (v) => {
   const n = Number(v);
@@ -12,12 +17,13 @@ const numeroPositivo = (v) => {
 };
 
 /**
- * Fracción 0–1 de cada área del día (Spec 077, RF-1). El agua y el estudio valen `null`
+ * Fracción 0–1 de cada área del día (Spec 077, RF-1). Agua, estudio, ánimo y sueño valen `null`
  * cuando todavía no cuentan (RF-2: antes del primer registro), así no apagan los días antiguos.
+ * Spec 090: el ánimo suma por registrarlo (no por ser bueno); el sueño, horas / 7 con tope.
  *
  * @param {Object} [dia]
- * @param {{ metaKcal?: number|null, metaAgua?: number|null, aguaCuenta?: boolean, estudioCuenta?: boolean }} [contexto]
- * @returns {{ entreno: number, comida: number, agua: number|null, estudio: number|null }}
+ * @param {{ metaKcal?: number|null, metaAgua?: number|null, aguaCuenta?: boolean, estudioCuenta?: boolean, animoCuenta?: boolean, suenoCuenta?: boolean }} [contexto]
+ * @returns {{ entreno: number, comida: number, agua: number|null, estudio: number|null, animo: number|null, sueno: number|null }}
  */
 export function calcularAreasDia(dia = {}, contexto = {}) {
   const d = dia && typeof dia === 'object' ? dia : {};
@@ -37,19 +43,26 @@ export function calcularAreasDia(dia = {}, contexto = {}) {
 
   const estudio = c.estudioCuenta ? (numeroPositivo(d.minutosEstudio) > 0 ? 1 : 0) : null;
 
-  return { entreno, comida, agua, estudio };
-}
+  const animo = c.animoCuenta ? (Number.isInteger(d.animo) ? 1 : 0) : null;
+  const sueno = c.suenoCuenta ? Math.min(numeroPositivo(d.suenoHoras) / HORAS_SUENO_AREA, 1) : null;
 
-const fechaValida = (f) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f);
+  return { entreno, comida, agua, estudio, animo, sueno };
+}
 
 /**
  * Corte de RF-2 y metas con las que se mide cada día (Spec 077). Lo usan el resumen anual
  * y el resumen de un día vacío, para que ambos digan lo mismo.
  *
- * @param {{ agua?: Record<string, number>, sesionesEstudio?: Array, metaKcal?: number|null, metaAgua?: number|null }} datos
- * @returns {{ primeraFechaAgua: string|null, primeraFechaEstudio: string|null, metaKcal: number|null, metaAgua: number|null }}
+ * @param {{ agua?: Record<string, number>, sesionesEstudio?: Array, checkins?: Record<string, Object>, metaKcal?: number|null, metaAgua?: number|null }} datos
+ * @returns {{ primeraFechaAgua: string|null, primeraFechaEstudio: string|null, primeraFechaAnimo: string|null, primeraFechaSueno: string|null, metaKcal: number|null, metaAgua: number|null }}
  */
-export function calcularContextoHabitos({ agua = {}, sesionesEstudio = [], metaKcal = null, metaAgua = null } = {}) {
+export function calcularContextoHabitos({
+  agua = {},
+  sesionesEstudio = [],
+  checkins = {},
+  metaKcal = null,
+  metaAgua = null,
+} = {}) {
   let primeraFechaAgua = null;
   Object.entries(agua && typeof agua === 'object' ? agua : {}).forEach(([fecha, ml]) => {
     if (!(Number(ml) > 0) || !fechaValida(fecha)) return;
@@ -60,7 +73,15 @@ export function calcularContextoHabitos({ agua = {}, sesionesEstudio = [], metaK
     if (!fechaValida(s?.fecha) || !(Number(s?.minutos) > 0)) return;
     if (primeraFechaEstudio === null || s.fecha < primeraFechaEstudio) primeraFechaEstudio = s.fecha;
   });
-  return { primeraFechaAgua, primeraFechaEstudio, metaKcal, metaAgua };
+  // Spec 090: el corte del ánimo y del sueño es su primer registro, cada uno por separado.
+  let primeraFechaAnimo = null;
+  let primeraFechaSueno = null;
+  Object.entries(checkins && typeof checkins === 'object' ? checkins : {}).forEach(([fecha, c]) => {
+    if (!fechaValida(fecha) || !c || typeof c !== 'object') return;
+    if (Number.isInteger(c.animo) && (primeraFechaAnimo === null || fecha < primeraFechaAnimo)) primeraFechaAnimo = fecha;
+    if (Number(c.suenoHoras) > 0 && (primeraFechaSueno === null || fecha < primeraFechaSueno)) primeraFechaSueno = fecha;
+  });
+  return { primeraFechaAgua, primeraFechaEstudio, primeraFechaAnimo, primeraFechaSueno, metaKcal, metaAgua };
 }
 
 /** Contexto de `calcularAreasDia` para una fecha concreta. */
@@ -71,6 +92,8 @@ export function contextoDeFecha(contextoHabitos, fecha) {
     metaAgua: c.metaAgua ?? null,
     aguaCuenta: Boolean(c.primeraFechaAgua) && fecha >= c.primeraFechaAgua,
     estudioCuenta: Boolean(c.primeraFechaEstudio) && fecha >= c.primeraFechaEstudio,
+    animoCuenta: Boolean(c.primeraFechaAnimo) && fecha >= c.primeraFechaAnimo,
+    suenoCuenta: Boolean(c.primeraFechaSueno) && fecha >= c.primeraFechaSueno,
   };
 }
 
@@ -120,9 +143,9 @@ const nivelDeTokens = (n, etiqueta, descripcion) => {
  * Paleta de los 5 niveles (Spec 077, RF-4): sale de los tonos cálidos v3 «Grafito y salvia».
  */
 export const PALETA_NIVELES_VASO = {
-  0: nivelDeTokens(0, '0 de 4 áreas', 'Sin actividad'),
-  1: nivelDeTokens(1, '1 de 4 áreas', 'Progreso inicial'),
-  2: nivelDeTokens(2, '2 de 4 áreas', 'Medio día'),
-  3: nivelDeTokens(3, '3 de 4 áreas', 'Casi completo'),
-  4: nivelDeTokens(4, '4 de 4 áreas', 'Día completo'),
+  0: nivelDeTokens(0, 'Nivel 0 de 4', 'Sin actividad'),
+  1: nivelDeTokens(1, 'Nivel 1 de 4', 'Progreso inicial'),
+  2: nivelDeTokens(2, 'Nivel 2 de 4', 'Medio día'),
+  3: nivelDeTokens(3, 'Nivel 3 de 4', 'Casi completo'),
+  4: nivelDeTokens(4, 'Nivel 4 de 4', 'Día completo'),
 };

@@ -28,7 +28,10 @@ export default function HeatmapView({
         (e?.comidasCount && e.comidasCount > 0) ||
         e?.isRestDay ||
         e?.aguaMl > 0 ||
-        e?.minutosEstudio > 0
+        e?.minutosEstudio > 0 ||
+        // Spec 090: ánimo y sueño son áreas.
+        Number.isInteger(e?.animo) ||
+        e?.suenoHoras > 0
       ) {
         diasActivos += 1;
       }

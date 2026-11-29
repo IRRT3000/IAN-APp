@@ -96,7 +96,7 @@ describe('CA-3: resumen del día', () => {
   const montar = (resumen) =>
     render(<DaySummaryModal visible fechaStr="2026-03-12" fechaHoy="2026-11-28" resumen={resumen} onClose={jest.fn()} />);
 
-  test('las 4 áreas con sus textos y lo que aporta cada una', async () => {
+  test('las áreas con sus textos y lo que aporta cada una', async () => {
     await montar({
       hasWorkout: true,
       entrenamientos: [{}, {}, {}],
@@ -130,7 +130,7 @@ describe('CA-3: resumen del día', () => {
     await montar({ isRestDay: true, areas: { entreno: 1, comida: 0, agua: null, estudio: null }, score: 0.5, nivelColor: 2 });
     expect(screen.getByLabelText('Entreno: Día de descanso, aporta 50 %')).toBeTruthy();
     expect(screen.getByLabelText('Agua: Sin agua, aún no cuenta')).toBeTruthy();
-    expect(screen.getAllByText('Aún no cuenta')).toHaveLength(2);
+    expect(screen.getAllByText('Aún no cuenta')).toHaveLength(4); // Spec 090: agua, estudio, ánimo y sueño.
   });
 });
 

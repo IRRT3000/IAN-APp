@@ -12,13 +12,14 @@ import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { formatearFechaLegible } from '../../utils/dateUtilsLocal';
 import { PALETA_NIVELES_VASO, calcularAreasDia, contextoDeFecha } from '../../utils/waterGlassEngine';
+import { ETIQUETAS_ANIMO, textoSueno } from '../../utils/textosCheckin';
 import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { TOKENS } from '../../theme/tokens';
 
 /**
  * Modal emergente interactivo que desglosa los hábitos del día seleccionado (Spec 006: Monocromo Matte Luxury):
  * - «Día completo» con porcentaje continuo y barra visual
- * - Las 4 áreas de la Spec 077: entreno o descanso, comida, agua y estudio, con lo que aporta cada una
+ * - Las 6 áreas (Specs 077 y 090): entreno o descanso, comida, agua, estudio, ánimo y sueño, con lo que aporta cada una
  * - Fotos de progreso corporal (insignia)
  * - Botón para alternar descanso únicamente si la fecha es hoy (Inmutabilidad temporal)
  * - CERO EMOJIS: iconos Feather integrados con estética editorial.
@@ -103,6 +104,22 @@ export default function DaySummaryModal({
       detalle: minutosEstudio > 0 ? `${Math.round(minutosEstudio)} min` : 'Sin estudio',
       valor: areas.estudio,
     },
+    {
+      clave: 'animo',
+      icono: 'smile',
+      titulo: 'Ánimo',
+      detalle: Number.isInteger(resumen?.animo)
+        ? `${resumen.animo} de 5, ${ETIQUETAS_ANIMO[resumen.animo - 1]}`
+        : 'Sin registrar',
+      valor: areas.animo ?? null,
+    },
+    {
+      clave: 'sueno',
+      icono: 'moon',
+      titulo: 'Sueño',
+      detalle: Number(resumen?.suenoHoras) > 0 ? textoSueno(resumen.suenoHoras) : 'Sin registrar',
+      valor: areas.sueno ?? null,
+    },
   ].map((f) => {
     const aporte = f.valor === null ? null : Math.round((f.valor * 100) / areasQueCuentan);
     return {
@@ -178,7 +195,7 @@ export default function DaySummaryModal({
                 </View>
               </View>
 
-              {/* Desglose de las 4 áreas (Spec 077) */}
+              {/* Desglose de las 6 áreas (Specs 077 y 090) */}
               <ScrollView
                 style={[styles.contenedorDesglose, { maxHeight: Math.round(altoVentana * 0.45) }]}
                 showsVerticalScrollIndicator={false}

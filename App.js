@@ -40,6 +40,7 @@ import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
 import { useRecordatorios } from './src/utils/useRecordatorios';
 import { horaHabitual } from './src/utils/recordatorios';
 import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
+import { cargarCheckins } from './src/services/checkin';
 import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS } from './src/theme/tokens';
 import { useSafeInsets } from './src/utils/useSafeInsets';
@@ -163,12 +164,14 @@ function AppPrincipal() {
       const peticion = peticionHabitosRef.current;
 
       // Metas, agua y estudio se leen una vez y se comparten entre los dos años (Spec 077).
-      const [metas, agua, sesiones] = await Promise.all([
+      const [metas, agua, sesiones, checkins] = await Promise.all([
         cargarMetasMapaCalor(),
         cargarAgua(),
         cargarSesionesEstudio(),
+        cargarCheckins(),
       ]);
-      const opciones = { ...metas, agua, sesionesEstudio: sesiones };
+      // Spec 090: los check-ins entran en el resumen y en el corte de `calcularContextoHabitos`.
+      const opciones = { ...metas, agua, sesionesEstudio: sesiones, checkins };
 
       const [delAnioActual, delAnioSeleccionado] = await Promise.all([
         obtenerResumenAnualHabitos(anioActual, opciones),

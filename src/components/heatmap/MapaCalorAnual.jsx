@@ -113,7 +113,7 @@ export default function MapaCalorAnual({
           <Text style={styles.textoExtremoLeyenda}>100%</Text>
         </View>
         <Text style={styles.textoAreasLeyenda}>
-          Cada día suma 4 áreas: entreno o descanso, comida, agua y estudio.
+          Cada día suma 6 áreas: entreno o descanso, comida, agua, estudio, ánimo y sueño.
         </Text>
       </View>
 

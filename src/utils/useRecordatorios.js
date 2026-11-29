@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import { cargarAgua } from '../services/storage';
+import { cargarCheckins, hayCheckinRegistrado } from '../services/checkin';
 import { reprogramarRecordatorios } from '../services/recordatorios';
 import { suscribirCambioHabitos } from './avisoHabitos';
 import { obtenerFechaLocal } from './dateUtilsLocal';
@@ -31,10 +32,10 @@ export function useRecordatorios({ datosCargados, entrenamientos, comidas, sesio
         reprogramarRecordatorios(async (pref) => {
           const hoy = obtenerFechaLocal();
           const { entrenamientos: e, comidas: c, sesionesEstudio: s } = datosRef.current;
-          const agua = await cargarAgua();
+          const [agua, checkins] = await Promise.all([cargarAgua(), cargarCheckins()]);
           const estudio = deHoy(s, hoy).some((x) => Number(x?.minutos) > 0);
           const hayActividadHoy =
-            deHoy(e, hoy).length > 0 || deHoy(c, hoy).length > 0 || estudio || (Number(agua?.[hoy]) || 0) > 0;
+            deHoy(e, hoy).length > 0 || deHoy(c, hoy).length > 0 || estudio || (Number(agua?.[hoy]) || 0) > 0 || hayCheckinRegistrado(checkins?.[hoy]);
           const registros = [...(Array.isArray(e) ? e : []), ...(Array.isArray(c) ? c : [])];
           return { hoy, ahora: new Date(), hora: horaEfectiva(pref.hora, registros, hoy), hayActividadHoy };
         });

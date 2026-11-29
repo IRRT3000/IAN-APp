@@ -4,6 +4,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { esFechaValida } from '../utils/dateUtilsLocal';
+import { avisarCambioHabitos } from '../utils/avisoHabitos';
 
 export const STORAGE_KEY_CHECKIN = '@fitness_tracker_checkin_v1';
 export const ANIMO_MIN = 1;
@@ -25,6 +26,10 @@ export const esEntradaCheckinValida = (fecha, valor) => {
   if ('suenoHoras' in valor && !esSueno(valor.suenoHoras)) return false;
   return true;
 };
+
+/** ¿La entrada de un día tiene ánimo o sueño? (Spec 090) */
+export const hayCheckinRegistrado = (c) =>
+  Boolean(c) && typeof c === 'object' && (Number.isInteger(c.animo) || Number(c.suenoHoras) > 0);
 
 /** Validador estricto del mapa entero (respaldo). */
 export const esMapaCheckinValido = (v) =>
@@ -75,5 +80,7 @@ export const guardarCheckin = (fecha, cambios) => {
     return nuevo;
   });
   cola = tarea.catch(() => {});
+  // Spec 090: el mapa y los recordatorios se recalculan. Aparte de `tarea`: un fallo del aviso no cambia el guardado.
+  tarea.then(() => avisarCambioHabitos()).catch(() => {});
   return tarea;
 };

@@ -36,3 +36,14 @@ it('no dispara antes de cargar los datos y agrupa los cambios en una reprogramac
   expect(datos).toMatchObject({ hoy: obtenerFechaLocal(), hora: 7, hayActividadHoy: true });
   expect(datos.ahora).toBeInstanceOf(Date);
 });
+
+it('Spec 090: un check-in de hoy cuenta como actividad', async () => {
+  storage.cargarAgua.mockResolvedValue({});
+  const checkin = require('../src/services/checkin');
+  jest.spyOn(checkin, 'cargarCheckins').mockResolvedValue({ [obtenerFechaLocal()]: { animo: 3 } });
+  const base = { entrenamientos: [], comidas: [], sesionesEstudio: [], version: 0 };
+  await render(<Prueba {...base} datosCargados />);
+  await act(async () => jest.advanceTimersByTime(1000));
+  const obtener = servicio.reprogramarRecordatorios.mock.calls[0][0];
+  expect(await obtener({ activo: true, hora: 7 })).toMatchObject({ hayActividadHoy: true });
+});

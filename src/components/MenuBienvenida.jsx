@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import DaySummaryModal from './heatmap/DaySummaryModal';
 import MonthBlock from './heatmap/MonthBlock';
@@ -21,6 +21,10 @@ import { siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
 import TarjetaCheckin from './inicio/TarjetaCheckin';
+import { ETIQUETAS_ANIMO, textoSueno } from '../utils/textosCheckin';
+import { rachaDias } from '../utils/rachas';
+import { hayCheckinRegistrado } from '../services/checkin';
+import { HORAS_SUENO_AREA } from '../utils/waterGlassEngine';
 import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
 import { useCheckins } from '../utils/useCheckins';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
@@ -62,8 +66,26 @@ export default function MenuBienvenida({
 }) {
   // Spec 034: racha de entrenos y semana frente a la meta.
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga: recargaDescansos });
-  // Spec 088: ánimo y sueño (registro aparte, no cuenta como área) y descubrimientos.
+  // Spec 088 y 090: ánimo y sueño (áreas del día), su racha y los descubrimientos.
   const checkin = useCheckins(fechaHoy);
+  const checkinHoy = checkin.checkins[checkin.hoy];
+  const rachaCheckin = useMemo(
+    () =>
+      rachaDias(
+        Object.keys(checkin.checkins).filter((f) => hayCheckinRegistrado(checkin.checkins[f])),
+        checkin.hoy,
+        { comodines: true }
+      ),
+    [checkin.checkins, checkin.hoy]
+  );
+  // Los anillos de ánimo y sueño llevan a la tarjeta: desplazamiento y apertura en edición.
+  const scrollRef = useRef(null);
+  const yCheckinRef = useRef(0);
+  const [pedirEdicionCheckin, setPedirEdicionCheckin] = useState(0);
+  const irACheckin = () => {
+    scrollRef.current?.scrollTo?.({ y: Math.max(0, yCheckinRef.current - TOKENS.spacing.md), animated: true });
+    setPedirEdicionCheckin((n) => n + 1);
+  };
   const descubrimientos = useMemo(
     () =>
       datosCargados && checkin.cargado
@@ -92,6 +114,9 @@ export default function MenuBienvenida({
   const abrirPerfil = typeof onAbrirEdicionPerfil === 'function' ? onAbrirEdicionPerfil : onAbrirConfiguracion;
 
   const metaProteinas = Number(meta?.proteinas) > 0 ? Number(meta.proteinas) : 0;
+
+  const animoHoy = Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null;
+  const suenoHoy = Number(checkinHoy?.suenoHoras) > 0 ? Number(checkinHoy.suenoHoras) : null;
 
   const anillos = [
     {
@@ -141,6 +166,28 @@ export default function MenuBienvenida({
       etiquetaAccesible: `Estudio: ${minutos} de ${META_ESTUDIO_MIN} minutos. Abrir Estudio`,
       onPress: onIrAEstudio,
     },
+    {
+      clave: 'animo',
+      etiqueta: 'Ánimo',
+      icono: 'smile',
+      valor: animoHoy ?? 0,
+      meta: 5,
+      cifra: animoHoy === null ? '–' : `${animoHoy}/5`,
+      etiquetaAccesible: `Ánimo: ${
+        animoHoy === null ? 'sin registrar' : `${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}`
+      }. Registrar ánimo y sueño`,
+      onPress: irACheckin,
+    },
+    {
+      clave: 'sueno',
+      etiqueta: 'Sueño',
+      icono: 'moon',
+      valor: suenoHoy ?? 0,
+      meta: HORAS_SUENO_AREA,
+      cifra: suenoHoy === null ? '–' : textoSueno(suenoHoy),
+      etiquetaAccesible: `Sueño: ${suenoHoy === null ? 'sin registrar' : textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
+      onPress: irACheckin,
+    },
   ];
 
   const diasSinActividadHoy = useMemo(
@@ -163,7 +210,13 @@ export default function MenuBienvenida({
       aguaMl: agua.ml,
       metaAgua: agua.meta,
       // Spec 082: los datos de hoy llegan en vivo; el resumen anual solo se mira para días anteriores.
-      hoyHayActividad: ejercicios > 0 || kcal > 0 || agua.ml > 0 || minutos > 0 || hayActividad(resumenAnual?.[fechaHoy]),
+      hoyHayActividad:
+        ejercicios > 0 ||
+        kcal > 0 ||
+        agua.ml > 0 ||
+        minutos > 0 ||
+        hayCheckinRegistrado(checkinHoy) ||
+        hayActividad(resumenAnual?.[fechaHoy]),
       diasSinActividad: diasSinActividadHoy,
       estancado: ejercicioEstancadoHoy,
     },
@@ -197,7 +250,7 @@ export default function MenuBienvenida({
 
   return (
     <View style={styles.raiz}>
-    <ScrollView style={styles.scrollView} contentContainerStyle={[styles.scrollContent, puedeRegistrar && styles.huecoBotonRegistrar]} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} style={styles.scrollView} contentContainerStyle={[styles.scrollContent, puedeRegistrar && styles.huecoBotonRegistrar]} showsVerticalScrollIndicator={false}>
       <EncabezadoPantalla
         grande
         sinInsetSuperior
@@ -232,9 +285,20 @@ export default function MenuBienvenida({
       </EntradaSuave>
 
       {checkin.cargado ? (
-        <EntradaSuave clave="inicio-checkin" indice={2} style={styles.bloque}>
-          <TarjetaCheckin checkinHoy={checkin.checkins[checkin.hoy]} onGuardar={checkin.guardar} />
-        </EntradaSuave>
+        <View
+          onLayout={(e) => {
+            yCheckinRef.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <EntradaSuave clave="inicio-checkin" indice={2} style={styles.bloque}>
+            <TarjetaCheckin
+              checkinHoy={checkinHoy}
+              onGuardar={checkin.guardar}
+              pedirEdicion={pedirEdicionCheckin}
+              racha={rachaCheckin}
+            />
+          </EntradaSuave>
+        </View>
       ) : null}
 
       {consejo ? (
