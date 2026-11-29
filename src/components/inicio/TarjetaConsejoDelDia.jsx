@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Boton, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { Boton, BotonIA, EncabezadoSeccion, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { ACCIONES_CONSEJO } from '../../utils/consejoDiario';
 import { useSumarVaso } from '../../utils/useSumarVaso';
@@ -35,6 +35,26 @@ export default function TarjetaConsejoDelDia({ consejo, fechaHoy, onAguaSumada, 
           onPress={alPulsar}
         />
       ) : null}
+    </Tarjeta>
+  );
+}
+
+/**
+ * Spec 115 (B2): sin clave, Inicio muestra esta tarjeta compacta con el botón de IA apagado (no hay consejo local
+ * inventado). Con clave, el consejo sigue siendo automático (una llamada al día) y esta tarjeta no sale.
+ */
+export function TarjetaConsejoSinClave({ onIrAConfiguracion }) {
+  return (
+    <Tarjeta>
+      <EncabezadoSeccion etiqueta="Consejo del día" style={styles.encabezado} />
+      <BotonIA
+        texto="Consejo del día con IA"
+        etiquetaAccesible="Consejo del día con IA"
+        variante="secundario"
+        disponible={false}
+        onIrAConfiguracion={onIrAConfiguracion}
+        testID="boton-consejo-ia"
+      />
     </Tarjeta>
   );
 }

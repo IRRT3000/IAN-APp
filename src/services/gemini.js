@@ -30,6 +30,11 @@ import { formatearFechaLegible } from '../utils/dateUtilsLocal';
 import { normalizarResumenEstudio } from '../utils/resumenEstudio';
 import { formatearHora24 } from '../utils/formatoHora';
 import { ESQUEMA_CONSEJO, construirPromptConsejo, validarConsejo } from '../utils/consejoDiario';
+import {
+  ESQUEMA_ANALISIS_SESION,
+  construirPromptAnalisisSesion,
+  validarAnalisisSesion,
+} from '../utils/analisisSesion';
 import { sanearIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
@@ -563,6 +568,7 @@ export const NIVEL_RAZONAMIENTO = {
   comparacion: 'low',
   estudio: 'low',
   consejo: 'low',
+  sesion: 'low',
 };
 
 /** Tope de tokens de salida para que el razonamiento no se coma la respuesta (RF-7). */
@@ -782,7 +788,7 @@ export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
   }
   const clase = prioritaria || fallos[fallos.length - 1]?.clase || 'SATURACION';
   if (clase === 'SEGURIDAD') {
-    return contexto === 'estudio'
+    return contexto === 'estudio' || contexto === 'sesion'
       ? 'Gemini no pudo procesar este resumen.'
       : 'Gemini no pudo analizar esta imagen.';
   }
@@ -1410,6 +1416,42 @@ export const pedirConsejoDelDiaConGemini = async (contexto, opciones = {}) => {
       return { consejo, modeloUsado: modelo };
     },
     timeoutMs: opciones.timeoutMs ?? TIMEOUT_CONSEJO_MS,
+    entorno: opciones.entorno,
+  });
+};
+
+/** Spec 115: tiempo máximo por petición del análisis de la sesión de Entrenos. */
+export const TIMEOUT_ANALISIS_SESION_MS = 30000;
+
+/**
+ * «Analizar mi sesión» (Spec 115, RF-4): una petición con salida JSON y esquema; la app valida de nuevo.
+ * Los reintentos y el cambio de modelo los pone `ejecutarConFailover`.
+ * @param {Object} contexto - de `construirContextoSesion`
+ * @returns {Promise<{ analisis: { resumen: string, puntos: string[], sugerencia: Object|null }, modeloUsado: string }>}
+ */
+export const analizarSesionEntrenoConGemini = async (contexto, opciones = {}) => {
+  if (!contexto?.hayFuerza || !Array.isArray(contexto.ejercicios) || contexto.ejercicios.length === 0) {
+    throw new GeminiError('No hay ejercicios de fuerza en este día para analizar.');
+  }
+  const apiKey = await obtenerApiKeyActiva();
+  const promptTexto = construirPromptAnalisisSesion(contexto);
+  const nombres = contexto.ejercicios.map((e) => e.nombre);
+  return ejecutarConFailover({
+    apiKey,
+    contexto: 'sesion',
+    construirPeticion: () => ({
+      promptTexto,
+      temperature: 0.3,
+      nivelRazonamiento: NIVEL_RAZONAMIENTO.sesion,
+      esquemaRespuesta: ESQUEMA_ANALISIS_SESION,
+    }),
+    interpretar: (json, modelo) => {
+      const analisis = validarAnalisisSesion(json, nombres);
+      if (!analisis) throw respuestaIncompleta('análisis de la sesión');
+      return { analisis, modeloUsado: modelo };
+    },
+    onProgreso: opciones.onProgreso,
+    timeoutMs: opciones.timeoutMs ?? TIMEOUT_ANALISIS_SESION_MS,
     entorno: opciones.entorno,
   });
 };

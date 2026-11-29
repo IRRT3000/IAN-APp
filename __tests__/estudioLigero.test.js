@@ -215,11 +215,12 @@ describe('CA-5: IA', () => {
 
   test('ResumenEstudioCard: sin apuntes muestra el aviso; con apuntes, el botón', async () => {
     await render(<ResumenEstudioCard esHoy hayDatos sesionesHoy={[sinApuntes]} onAnalizar={jest.fn()} />);
-    expect(screen.queryByRole('button', { name: 'Analizar mi día de estudio con inteligencia artificial' })).toBeNull();
+    // Spec 115: con o sin clave (sin clave, el nombre añade el motivo), el botón empieza igual.
+    expect(screen.queryByRole('button', { name: /^Analizar mi día de estudio con inteligencia artificial/ })).toBeNull();
     expect(screen.getByText('Añade apuntes a una sesión de hoy para analizarla con IA')).toBeTruthy();
     await screen.unmount();
     await render(<ResumenEstudioCard esHoy hayDatos sesionesHoy={[sinApuntes, conApuntes]} onAnalizar={jest.fn()} />);
-    expect(screen.getByRole('button', { name: 'Analizar mi día de estudio con inteligencia artificial' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Analizar mi día de estudio con inteligencia artificial/ })).toBeTruthy();
   });
 
   test('manejarAnalizar no llama a Gemini sin apuntes hoy', async () => {

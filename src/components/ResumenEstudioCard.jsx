@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import { Text } from './base/Texto';
+import BotonIA from './base/BotonIA';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
@@ -42,6 +43,8 @@ export default function ResumenEstudioCard({
   analizando = false,
   progreso = null,
   onAnalizar,
+  // Spec 115: «Ir a Configuración» desde el botón de IA sin clave.
+  onAbrirConfiguracion,
 }) {
   const [detalleExpandido, setDetalleExpandido] = useState(false);
 
@@ -64,8 +67,9 @@ export default function ResumenEstudioCard({
     const handlePressAnalizar = () => {
       vibrarSeleccionBascula();
       if (typeof onAnalizar === 'function') {
-        onAnalizar();
+        return onAnalizar();
       }
+      return undefined;
     };
 
     return (
@@ -149,23 +153,16 @@ export default function ResumenEstudioCard({
             </Text>
           </View>
         ) : (
-          <TouchableOpacity
-            style={[styles.botonCta, styles.botonCtaActivo]}
-            activeOpacity={0.88}
+          // Spec 115: el botón de IA común (sin clave, apagado y con «Ir a Configuración»).
+          <BotonIA
+            texto="Analizar mi día de estudio"
+            etiquetaAccesible="Analizar mi día de estudio con inteligencia artificial"
+            tamano="grande"
+            apartado="estudio"
             onPress={handlePressAnalizar}
-            accessibilityRole="button"
-            accessibilityLabel="Analizar mi día de estudio con inteligencia artificial"
-          >
-            <Feather
-              name="cpu"
-              size={17}
-              color={TOKENS.colors.textInverse}
-              style={styles.iconoBotonCta}
-            />
-            <Text style={styles.textoBotonActivo}>
-              Analizar mi día de estudio
-            </Text>
-          </TouchableOpacity>
+            onIrAConfiguracion={onAbrirConfiguracion}
+            testID="boton-analizar-estudio"
+          />
         )}
       </Animated.View>
     );

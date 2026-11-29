@@ -12,6 +12,8 @@ import { crearRenderModalBascula } from './cambioFisico/renderModalBascula';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { formatearDecimal } from '../utils/formatoNumero';
+import { useClaveIA } from '../utils/useClaveIA';
+import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
 
 
 export default function CambioFisicoView({
@@ -29,11 +31,26 @@ export default function CambioFisicoView({
   cargado = true,
   // Spec 078: el «+» de Inicio llega con «Anotar peso» ya abierto (solo cuenta al montar).
   abrirAlEntrar = false,
+  // Spec 115: «Ir a Configuración» desde los botones de IA sin clave.
+  onAbrirConfiguracion,
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
   const { fechaHoy, fechaSeleccionada, setFechaSeleccionada, setRegistrosInternos, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, ultimoPesoConocido } = useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario });
   const { guardarPesoRapido, cambiarObjetivo, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, borrarRegistro } = useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, pesoAjustado, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido });
+
+  // Spec 115: estado único de la clave para el modal de báscula y «Comparar».
+  const claveIA = useClaveIA();
+  // Desde el modal de báscula: primero se cierra el modal y luego se abre Configuración (sin apilar dos modales).
+  const irAConfiguracionIA = () => {
+    if (typeof onAbrirConfiguracion !== 'function') return;
+    if (modalVisible) {
+      setModalVisible(false);
+      setTimeout(() => onAbrirConfiguracion(), RETARDO_TRAS_ALERTA_MS);
+    } else {
+      onAbrirConfiguracion();
+    }
+  };
 
   // Spec 047: anotar el peso sin fotos.
   const [modalPesoVisible, setModalPesoVisible] = useState(() => Boolean(abrirAlEntrar));
@@ -67,7 +84,7 @@ export default function CambioFisicoView({
           pesoBasePerfil
         )} kg)`;
 
-  Object.assign(ctxRender, { abrirModalPeso, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, comparandoId, confirmarYAnalizarCambioFisico, diasConFoto, edadInfo, esHoy, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, pesoAjustado, pesoSeleccionadoKg, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, setModalVisible, setMomentoDia, sexoPerfil, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido });
+  Object.assign(ctxRender, { abrirModalPeso, claveIA, irAConfiguracionIA, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, comparandoId, confirmarYAnalizarCambioFisico, diasConFoto, edadInfo, esHoy, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, pesoAjustado, pesoSeleccionadoKg, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, setModalVisible, setMomentoDia, sexoPerfil, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido });
 
   return (
     <View style={styles.contenedor}>
@@ -90,6 +107,8 @@ export default function CambioFisicoView({
         data={registrosDelDia}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderizarTarjetaCambio}
+        // Spec 115: «Comparar» cambia de aspecto cuando se guarda o se borra la clave (instantánea estable).
+        extraData={claveIA}
         style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contenidoLista}

@@ -1,0 +1,179 @@
+/**
+ * «Analizar mi sesión» bajo la lista del día de Entrenos (Spec 115, RF-4).
+ * - Día con fuerza y sin análisis: el `BotonIA` (sin clave, apagado y con «Ir a Configuración»).
+ * - Con análisis guardado: la tarjeta con el resumen, los puntos y la sugerencia, «Cerrar» y «Volver a analizar».
+ *   Se lee de lo guardado: reabrir Entrenos no vuelve a llamar a Gemini (CA-3).
+ * - Un fallo (también una respuesta que no cumple el esquema) muestra el error y no guarda nada.
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Boton, BotonIA, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { TOKENS } from '../../theme/tokens';
+import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
+import { firmaSesion } from '../../utils/analisisSesion';
+import { soloFuerza } from '../../utils/cardio';
+import { mostrarAlerta } from '../../utils/alertUtils';
+import { anunciar } from '../../utils/accesibilidad';
+import { vibrarError, vibrarExito } from '../../services/haptics';
+import { reproducirSonido } from '../../services/sonidos';
+
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
+export default function TarjetaAnalisisSesion({ fecha, registrosDelDia = [], entrenamientos = [], onIrAConfiguracion }) {
+  const [estado, setEstado] = useState({ fecha: null, entrada: null });
+  // «Cerrar» vale para el día en que se pulsó (al cambiar de día, la tarjeta vuelve a verse).
+  const [cerradaEn, setCerradaEn] = useState(null);
+  // El día que se está analizando (otro día de la tira no queda «Analizando…»).
+  const [analizandoFecha, setAnalizandoFecha] = useState(null);
+  const montadoRef = useRef(true);
+  const fechaRef = useRef(fecha);
+  useEffect(() => {
+    fechaRef.current = fecha;
+  }, [fecha]);
+  useEffect(
+    () => () => {
+      montadoRef.current = false;
+    },
+    []
+  );
+
+  useEffect(() => {
+    let vigente = true;
+    leerAnalisisSesion(fecha).then((entrada) => {
+      if (vigente) setEstado({ fecha, entrada });
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [fecha]);
+
+  const fuerza = soloFuerza(registrosDelDia);
+  const entrada = estado.fecha === fecha ? estado.entrada : null;
+  const leido = estado.fecha === fecha;
+
+  const analizar = async () => {
+    const dia = fecha;
+    setAnalizandoFecha(dia);
+    try {
+      const nueva = await analizarSesionDelDia({ fecha: dia, registrosDelDia, entrenamientos });
+      if (!montadoRef.current || !nueva || fechaRef.current !== dia) return;
+      setEstado({ fecha: dia, entrada: nueva });
+      setCerradaEn(null);
+      vibrarExito();
+      reproducirSonido('exito');
+      anunciar('Análisis de la sesión listo');
+    } catch (error) {
+      // Si el usuario ya cambió de día, el error de otro día no se muestra aquí.
+      if (!montadoRef.current || fechaRef.current !== dia) return;
+      vibrarError();
+      reproducirSonido('error');
+      mostrarAlerta(
+        'No se pudo analizar la sesión',
+        error?.message || 'Gemini no respondió. Inténtalo de nuevo.',
+        [{ text: 'Entendido', style: 'cancel' }]
+      );
+    } finally {
+      if (montadoRef.current) setAnalizandoFecha((actual) => (actual === dia ? null : actual));
+    }
+  };
+
+  if (!leido) return null;
+  if (!entrada && fuerza.length === 0) return null;
+
+  if (!entrada) {
+    return (
+      <View style={styles.bloque}>
+        <BotonIA
+          texto="Analizar mi sesión"
+          etiquetaAccesible="Analizar mi sesión con IA"
+          variante="secundario"
+          apartado="entrenos"
+          key={fecha}
+          ocupado={analizandoFecha === fecha}
+          onPress={analizar}
+          onIrAConfiguracion={onIrAConfiguracion}
+          testID="boton-analizar-sesion"
+        />
+      </View>
+    );
+  }
+
+  if (cerradaEn === fecha) {
+    return (
+      <View style={styles.bloque}>
+        <Boton
+          variante="fantasma"
+          icono="cpu"
+          texto="Ver análisis de la sesión"
+          onPress={() => setCerradaEn(null)}
+          anchoCompleto
+        />
+      </View>
+    );
+  }
+
+  const { resumen, puntos, sugerencia } = entrada.analisis;
+  const desactualizado = fuerza.length > 0 && typeof entrada.firma === 'string' && entrada.firma !== firmaSesion(fuerza);
+
+  return (
+    <Tarjeta style={styles.bloque}>
+      <View testID="analisis-sesion">
+        <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
+        <Text style={styles.resumen}>{resumen}</Text>
+        {puntos.map((p, i) => (
+          <View key={`p-${i}`} style={styles.filaPunto}>
+            <Text style={styles.vineta} aria-hidden>
+              ·
+            </Text>
+            <Text style={styles.punto}>{p}</Text>
+          </View>
+        ))}
+        {sugerencia ? (
+          <View style={styles.sugerencia}>
+            <Text style={styles.etiquetaSugerencia}>{`Próxima vez · ${sugerencia.ejercicio}`}</Text>
+            <Text style={styles.punto}>{sugerencia.texto}</Text>
+          </View>
+        ) : null}
+        {desactualizado ? (
+          <Text style={styles.nota}>Cambiaste los ejercicios de este día después del análisis.</Text>
+        ) : null}
+      </View>
+      <View style={styles.acciones}>
+        <Boton
+          variante="fantasma"
+          texto="Cerrar"
+          etiqueta="Cerrar el análisis de la sesión"
+          onPress={() => setCerradaEn(fecha)}
+          style={styles.accion}
+        />
+        {fuerza.length > 0 ? (
+          <BotonIA
+            texto="Volver a analizar"
+            etiquetaAccesible="Volver a analizar mi sesión con IA"
+            variante="secundario"
+            key={fecha}
+          ocupado={analizandoFecha === fecha}
+            onPress={analizar}
+            onIrAConfiguracion={onIrAConfiguracion}
+            style={styles.accion}
+          />
+        ) : null}
+      </View>
+    </Tarjeta>
+  );
+}
+
+const styles = StyleSheet.create({
+  bloque: { marginTop: TOKENS.spacing.md },
+  encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
+  resumen: { ...T.body, color: C.textPrimary, marginBottom: TOKENS.spacing.sm },
+  filaPunto: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.xs },
+  vineta: { ...T.body, color: C.textSecondary },
+  punto: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
+  sugerencia: { marginTop: TOKENS.spacing.sm },
+  etiquetaSugerencia: { ...T.caption, color: C.textPrimary, marginBottom: TOKENS.spacing.xs },
+  nota: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
+  acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
+  accion: { flexGrow: 1, flexBasis: 140 },
+});

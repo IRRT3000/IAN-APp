@@ -26,6 +26,8 @@ const PERFIL = {
 const TITULO = 'Falta activar el análisis con IA';
 const MENSAJE =
   'Para que la IA lea la foto necesitas una clave gratuita de Google (Gemini). Puedes activarla en Configuración o registrar la comida a mano.';
+// Spec 115: sin clave, Foto y Galería son botones de IA apagados; su nombre añade el motivo.
+const sinClave = (nombre) => `${nombre}. No disponible: necesita tu clave de Gemini.`;
 const AVISO_FIJO = 'Para analizar fotos con IA necesitas una clave gratuita de Google.';
 
 let espiaAlerta;
@@ -52,8 +54,8 @@ const botonesDeAlerta = () => espiaAlerta.mock.calls[0][2];
 
 describe('CA-1: Foto y Galería sin clave', () => {
   it.each([
-    ['Foto', 'Foto de la comida: escanear con la cámara'],
-    ['Galería', 'Galería: elegir foto de comida'],
+    ['Foto', sinClave('Foto de la comida: escanear con la cámara')],
+    ['Galería', sinClave('Galería: elegir foto de comida')],
   ])('%s: no abre nada y avisa con tres botones en orden', async (_, nombre) => {
     await montar();
     await fireEvent.press(screen.getByRole('button', { name: nombre }));
@@ -70,7 +72,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
 
   it('«Registrar a mano» abre el formulario manual vacío', async () => {
     await montar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' }));
+    await fireEvent.press(screen.getByRole('button', { name: sinClave('Foto de la comida: escanear con la cámara') }));
     await act(async () => {});
     await act(async () => botonesDeAlerta()[1].onPress());
     const nombre = await waitFor(() => screen.getByLabelText('Nombre del plato, obligatorio'));
@@ -82,7 +84,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
   it('«Ir a Configuración» llama a onAbrirConfiguracion una vez', async () => {
     const onAbrirConfiguracion = jest.fn();
     await montar({ onAbrirConfiguracion });
-    await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir foto de comida' }));
+    await fireEvent.press(screen.getByRole('button', { name: sinClave('Galería: elegir foto de comida') }));
     await act(async () => {});
     await act(async () => botonesDeAlerta()[2].onPress());
     await waitFor(() => expect(onAbrirConfiguracion).toHaveBeenCalledTimes(1));
@@ -92,7 +94,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
     let resolver;
     await montar();
     espiaClave.mockImplementation(() => new Promise((r) => (resolver = r)));
-    const boton = screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' });
+    const boton = screen.getByRole('button', { name: sinClave('Foto de la comida: escanear con la cámara') });
     await fireEvent.press(boton);
     await fireEvent.press(boton);
     await act(async () => resolver(null));
@@ -102,7 +104,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
   it('si leer la clave falla, se trata como sin clave', async () => {
     await montar();
     espiaClave.mockRejectedValue(new Error('almacén roto'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir foto de comida' }));
+    await fireEvent.press(screen.getByRole('button', { name: sinClave('Galería: elegir foto de comida') }));
     await act(async () => {});
     expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();
     expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO);

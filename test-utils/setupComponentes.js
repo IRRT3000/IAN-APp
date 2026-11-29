@@ -69,6 +69,9 @@ beforeEach(() => {
   require('../src/utils/estadoPantalla').__reiniciarPantallaParaTests();
   // Spec 107 (RF-3): un modal cerrado en el test anterior no bloquea las pestañas del siguiente.
   require('../src/utils/ultimoCierreModal').__reiniciarUltimoCierreModalParaTests();
+  // Spec 115: cada test empieza sin saber si hay clave de Gemini y sin notas de privacidad reclamadas.
+  require('../src/utils/useClaveIA').__reiniciarClaveIAParaTests();
+  require('../src/services/avisoPrivacidadIA').__reiniciarAvisoPrivacidadParaTests();
 });
 
 // Spec 091: cámara del escáner. `useCameraPermissions` concede por defecto; los tests lo cambian con mockReturnValue.

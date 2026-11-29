@@ -18,7 +18,8 @@ import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
-import TarjetaConsejoDelDia from './inicio/TarjetaConsejoDelDia';
+import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
+import { useClaveIA } from '../utils/useClaveIA';
 import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useConsejoDelDia } from '../utils/useConsejoDelDia';
 import { siguienteAccion } from '../utils/siguienteAccion';
@@ -79,6 +80,8 @@ export default function MenuBienvenida({
   datosCargados = false,
   onIrAHeatmap,
   onAbrirConfiguracion,
+  // Spec 115: «Ir a Configuración» con la sección de Gemini abierta (el engranaje sigue con `onAbrirConfiguracion`).
+  onAbrirConfiguracionIA,
   onAbrirEdicionPerfil,
   // Spec 093: sin perfil completo, «Completa tu perfil» abre el alta completa.
   onCompletarPerfil,
@@ -303,8 +306,12 @@ export default function MenuBienvenida({
       }),
     [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario]
   );
+  // Spec 115 (B2): sin clave, una tarjeta compacta con el botón de IA apagado en lugar del consejo.
+  const claveIA = useClaveIA();
+  const sinClaveIA = !claveIA.cargando && !claveIA.disponible;
   const consejo = useConsejoDelDia({
-    habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado),
+    // Spec 115: con `claveIA.disponible`, guardar la clave con Inicio montado pide el consejo al momento.
+    habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado && claveIA.disponible),
     fechaHoy,
     contexto: contextoConsejo,
   });
@@ -380,7 +387,13 @@ export default function MenuBienvenida({
         </View>
       ) : null}
 
-      {consejo ? (
+      {datosCargados && sinClaveIA ? (
+        <EntradaSuave clave="inicio-consejo-sin-clave" indice={2} style={styles.bloque}>
+          <TarjetaConsejoSinClave onIrAConfiguracion={onAbrirConfiguracionIA ?? onAbrirConfiguracion} />
+        </EntradaSuave>
+      ) : null}
+
+      {consejo && !sinClaveIA ? (
         <EntradaSuave clave="inicio-consejo" indice={2} style={styles.bloque}>
           <TarjetaConsejoDelDia
             consejo={consejo}

@@ -525,6 +525,7 @@ function AppPrincipal() {
           crono={crono}
           metaEstudioMin={metaEstudioMin}
           onCambiarMetaEstudio={cambiarMetaEstudio}
+          onAbrirConfiguracion={abrirConfiguracionGemini}
         />
       );
     }
@@ -559,6 +560,7 @@ function AppPrincipal() {
           onAbrirEdicionPerfil={abrirEdicionPerfil}
           onCompletarPerfil={abrirAltaCompleta}
           abrirAlEntrar={registroPendiente === 'peso'}
+          onAbrirConfiguracion={abrirConfiguracionGemini}
         />
       );
     }
@@ -589,6 +591,7 @@ function AppPrincipal() {
           diasConActividad={diasConActividad}
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}
+          onAbrirConfiguracion={abrirConfiguracionGemini}
         />
       );
     }
@@ -618,6 +621,7 @@ function AppPrincipal() {
         onIrACambioFisico={() => navegar('fisico')}
         onIrAHeatmap={() => navegar('heatmap')}
         onAbrirConfiguracion={abrirConfiguracion}
+        onAbrirConfiguracionIA={abrirConfiguracionGemini}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onCompletarPerfil={abrirAltaCompleta}
       />

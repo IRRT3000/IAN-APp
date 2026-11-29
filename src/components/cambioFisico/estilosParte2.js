@@ -167,6 +167,9 @@ export const estilosParte2 = {
     marginTop: 8,
   },
 
+  // Spec 115: el botón de IA sin clave puede encogerse junto a «Borrar».
+  botonIAComparar: { flex: 1, minWidth: 0, marginRight: TOKENS.spacing.sm },
+
   botonComparar: {
     flexDirection: 'row',
     alignItems: 'center',

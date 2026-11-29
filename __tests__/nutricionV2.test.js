@@ -55,7 +55,8 @@ describe('CA-2: encabezado y acción principal', () => {
     // El principal va antes que los secundarios en el árbol.
     const nombres = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
     const iManual = nombres.indexOf('Manual: registrar comida a mano, sin foto');
-    const iCamara = nombres.indexOf('Foto de la comida: escanear con la cámara');
+    // Spec 115: sin clave, «Foto» es el botón de IA apagado (el nombre añade el motivo).
+    const iCamara = nombres.indexOf('Foto de la comida: escanear con la cámara. No disponible: necesita tu clave de Gemini.');
     expect(iManual).toBeGreaterThanOrEqual(0);
     expect(iManual).toBeLessThan(iCamara);
   });

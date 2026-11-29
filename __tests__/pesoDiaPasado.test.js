@@ -7,6 +7,7 @@ import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import CambioFisicoView from '../src/components/CambioFisicoView';
+import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import {
   STORAGE_KEY_CAMBIOS_FISICOS,
   cargarCambiosFisicos,
@@ -56,6 +57,8 @@ const peso = (id, fecha, pesoKg, extra = {}) => ({
 beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
+  // Spec 115: «Comparar» con clave (falsa; Gemini está simulado). Sin clave sería el botón de IA apagado.
+  jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-de-prueba');
 });
 
 describe('CA-3: guardarCambioFisico con fecha', () => {

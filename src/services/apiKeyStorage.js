@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { avisarCambioClave } from '../utils/eventoClaveIA';
 
 export const CLAVE_SECURE_STORE_API_KEY = 'fitness_tracker_gemini_api_key';
 export const CLAVE_STORAGE_API_KEY_LEGADA = '@fitness_tracker_gemini_api_key';
@@ -89,7 +90,7 @@ const migrarClaveLegada = async () => {
   return limpia;
 };
 
-export const guardarApiKeyGemini = async (clave) => {
+const guardarSinAviso = async (clave) => {
   const claveLimpia = normalizarApiKey(clave);
   if (!esFormatoApiKeyValido(claveLimpia)) {
     return false;
@@ -152,7 +153,7 @@ export const cargarApiKeyGemini = async () => {
   return migrarClaveLegada();
 };
 
-export const eliminarApiKeyGemini = async () => {
+const eliminarSinAviso = async () => {
   if (Platform.OS === 'web') {
     try {
       await AsyncStorage.removeItem(CLAVE_STORAGE_API_KEY_WEB);
@@ -173,4 +174,24 @@ export const eliminarApiKeyGemini = async () => {
 
   const exitoLegado = await eliminarCopiaLegada();
   return exitoSeguro && exitoLegado;
+};
+
+/**
+ * Spec 115 (B3): guardar o borrar la clave avisa a `useClaveIA` (los botones de IA cambian sin recargar).
+ * El aviso sale siempre, también si la escritura falla o no quedaba nada que borrar: la vista relee y decide.
+ */
+export const guardarApiKeyGemini = async (clave) => {
+  try {
+    return await guardarSinAviso(clave);
+  } finally {
+    avisarCambioClave();
+  }
+};
+
+export const eliminarApiKeyGemini = async () => {
+  try {
+    return await eliminarSinAviso();
+  } finally {
+    avisarCambioClave();
+  }
 };

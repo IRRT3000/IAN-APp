@@ -19,6 +19,7 @@ import ModalCardio from './entrenamientos/ModalCardio';
 import { RETARDO_TRAS_ALERTA_MS } from './nutricion/useExigirClave';
 import TarjetaCardio from './entrenamientos/TarjetaCardio';
 import ModalRutinas from './entrenamientos/ModalRutinas';
+import TarjetaAnalisisSesion from './entrenamientos/TarjetaAnalisisSesion';
 import { ejercicioActivoDeRutina, sanearRutinaEnCurso } from '../utils/rutinas';
 import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
@@ -216,6 +217,8 @@ export default function EntrenamientosView({
   onLiveModeChange,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
   cargado = true,
+  // Spec 115: «Ir a Configuración» desde «Analizar mi sesión» sin clave.
+  onAbrirConfiguracion,
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
@@ -842,6 +845,17 @@ export default function EntrenamientosView({
               }
             />
           </View>
+        }
+        ListFooterComponent={
+          // Spec 115 (RF-4): «Analizar mi sesión» del día seleccionado si tiene fuerza (o su análisis guardado).
+          cargado ? (
+            <TarjetaAnalisisSesion
+              fecha={fechaSeleccionada}
+              registrosDelDia={entrenamientosFecha}
+              entrenamientos={entrenamientos}
+              onIrAConfiguracion={onAbrirConfiguracion}
+            />
+          ) : null
         }
         ListEmptyComponent={
           !cargado ? null : esHoy ? (

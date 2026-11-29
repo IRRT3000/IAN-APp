@@ -6,11 +6,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { cargarApiKeyGemini } from '../../services/apiKeyStorage';
 import { mostrarAlerta } from '../../utils/alertUtils';
+import { RETARDO_TRAS_ALERTA_MS, TITULO_SIN_CLAVE_IA } from '../../utils/textosIA';
 
-// Defensa 9 (App.js): el modal se abre cuando la alerta ya se cerró, para no apilar dos modales a la vez.
-export const RETARDO_TRAS_ALERTA_MS = 220;
+// Spec 115: el retardo y el título viven en `utils/textosIA` (los comparten todos los botones de IA).
+export { RETARDO_TRAS_ALERTA_MS };
 
-export const TITULO_SIN_CLAVE = 'Falta activar el análisis con IA';
+export const TITULO_SIN_CLAVE = TITULO_SIN_CLAVE_IA;
 export const MENSAJE_SIN_CLAVE =
   'Para que la IA lea la foto necesitas una clave gratuita de Google (Gemini). Puedes activarla en Configuración o registrar la comida a mano.';
 

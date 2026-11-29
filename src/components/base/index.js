@@ -19,3 +19,4 @@ export { default as InterruptorFila } from './InterruptorFila';
 export { default as ContadorCaracteres } from './ContadorCaracteres';
 export { default as AvisoError } from './AvisoError';
 export { default as TextoErrorCampo } from './TextoErrorCampo';
+export { default as BotonIA } from './BotonIA';

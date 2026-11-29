@@ -43,6 +43,8 @@ import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from
 import { STORAGE_KEY_RUTINAS } from './rutinas';
 import { esListaRutinasValida, sanearListaRutinas } from '../utils/rutinas';
 import { TAMANOS_TEXTO } from '../utils/estadoPantalla';
+import { sanearAvisoIA } from '../utils/avisoPrivacidadIA';
+import { PREFIJO_ANALISIS_SESION } from '../utils/analisisSesion';
 import { esMetaEstudioValida } from '../utils/metaEstudio';
 import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
 import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
@@ -127,6 +129,8 @@ const sanearPreferencias = (v) => {
   const copia = { ...v };
   if ('tamanoTexto' in copia && !TAMANOS_TEXTO.includes(copia.tamanoTexto)) delete copia.tamanoTexto;
   if ('quitarAnimaciones' in copia && typeof copia.quitarAnimaciones !== 'boolean') delete copia.quitarAnimaciones;
+  // Spec 115 (RF-5): la marca de la nota de privacidad, solo con los apartados de la lista y booleanos.
+  if ('iaAvisoVisto' in copia) copia.iaAvisoVisto = sanearAvisoIA(copia.iaAvisoVisto);
   return copia;
 };
 
@@ -149,6 +153,8 @@ const refsFotosDe = (r) =>
 const CLAVES_POR_PREFIJO = [
   { prefijo: PREFIJO_SESIONES_ESTUDIO, sufijo: /^\d{4}-\d{2}$/, forma: esLista },
   { prefijo: PREFIJO_RESUMEN_ESTUDIO, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esObjeto },
+  // Spec 115 (RF-4): análisis de la sesión de fuerza, una clave por día.
+  { prefijo: PREFIJO_ANALISIS_SESION, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esObjeto },
 ];
 
 const esClaveFotoWeb = (clave) =>

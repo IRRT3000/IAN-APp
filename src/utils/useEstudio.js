@@ -22,6 +22,8 @@ import { anunciar } from './accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { ofrecerDeshacer } from './deshacer';
 import { esGeneracionActual, obtenerGeneracionDatos } from './generacionDatos';
+import { cargarApiKeyGemini } from '../services/apiKeyStorage';
+import { avisarSinClaveIA } from './textosIA';
 
 /**
  * Candado de módulo para evitar llamadas concurrentes a Gemini
@@ -42,6 +44,8 @@ export function useEstudio({
   materiasExternas = [],
   onSesionesActualizadas,
   onMateriasActualizadas,
+  // Spec 115: sin clave, el aviso ofrece «Ir a Configuración».
+  onAbrirConfiguracion,
 }) {
   const fechaHoy = obtenerFechaLocal();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(fechaHoy);
@@ -291,6 +295,19 @@ export function useEstudio({
       return;
     }
 
+    // Spec 115: sin clave no se llama a Gemini; se explica qué falta (el botón ya lo hace, esto es la defensa).
+    let hayClave = false;
+    try {
+      hayClave = Boolean(await cargarApiKeyGemini());
+    } catch {
+      hayClave = false;
+    }
+    if (!hayClave) {
+      avisarSinClaveIA({ onIrAConfiguracion: onAbrirConfiguracion });
+      return;
+    }
+    if (analisisEnCurso) return;
+
     setAnalizando(true);
     setProgreso(null);
 
@@ -382,7 +399,7 @@ export function useEstudio({
     };
 
     await promesaAnalisis;
-  }, [fechaSeleccionada, sesionesExternas, materiasExternas]);
+  }, [fechaSeleccionada, sesionesExternas, materiasExternas, onAbrirConfiguracion]);
 
   return {
     fechaHoy,

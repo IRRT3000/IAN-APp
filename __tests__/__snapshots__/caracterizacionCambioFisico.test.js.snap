@@ -513,6 +513,12 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
         },
       ]
     }
+    extraData={
+      {
+        "cargando": false,
+        "disponible": true,
+      }
+    }
     getItem={[Function]}
     getItemCount={[Function]}
     keyExtractor={[Function]}
@@ -4862,6 +4868,12 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
       }
     }
     data={[]}
+    extraData={
+      {
+        "cargando": false,
+        "disponible": true,
+      }
+    }
     getItem={[Function]}
     getItemCount={[Function]}
     keyExtractor={[Function]}
@@ -8324,6 +8336,12 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
       }
     }
     data={[]}
+    extraData={
+      {
+        "cargando": false,
+        "disponible": true,
+      }
+    }
     getItem={[Function]}
     getItemCount={[Function]}
     keyExtractor={[Function]}
@@ -13073,6 +13091,24 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 </Text>
               </View>
             </View>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                [
+                  {
+                    "color": "#8A8780",
+                    "fontSize": 12,
+                    "fontWeight": "500",
+                    "letterSpacing": 0.1,
+                    "lineHeight": 16,
+                    "marginTop": 4,
+                  },
+                  undefined,
+                ]
+              }
+            >
+              Se envía a Google Gemini solo lo necesario para este análisis.
+            </Text>
           </View>
         </RCTScrollView>
       </View>
@@ -13508,6 +13544,12 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
       }
     }
     data={[]}
+    extraData={
+      {
+        "cargando": false,
+        "disponible": true,
+      }
+    }
     getItem={[Function]}
     getItemCount={[Function]}
     keyExtractor={[Function]}

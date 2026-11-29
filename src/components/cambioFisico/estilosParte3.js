@@ -66,6 +66,9 @@ export const estilosParte3 = {
     fontWeight: '700',
   },
 
+  // Spec 115: el botón de IA sin clave ocupa el hueco de «Analizar con Gemini».
+  botonIAModal: { flex: 1.5 },
+
   botonConfirmarModal: {
     flex: 1.5,
     height: 52,

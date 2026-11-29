@@ -53,6 +53,8 @@ test('un consejo pendiente al borrar no aparece y su clave no se reescribe', asy
 
 test('un análisis de Estudio en curso al borrar no guarda el resumen ni avisa', async () => {
   const hoy = obtenerFechaLocal();
+  // Spec 115: sin clave, manejarAnalizar ya no llama a Gemini (clave falsa, Gemini simulado).
+  jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-de-prueba');
   jest.spyOn(estudioStorage, 'existeClaveResumenEstudio').mockResolvedValue(false);
   const guardar = jest.spyOn(estudioStorage, 'guardarResumenEstudio');
   const anunciar = jest.spyOn(accesibilidad, 'anunciar');

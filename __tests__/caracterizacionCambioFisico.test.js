@@ -8,6 +8,7 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import CambioFisicoView from '../src/components/CambioFisicoView';
+import * as apiKeyStorage from '../src/services/apiKeyStorage';
 
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
 
@@ -83,6 +84,8 @@ const renderVista = async (props = {}) => {
 beforeEach(() => {
   jest.useFakeTimers({ now: AHORA, doNotFake: ['nextTick', 'queueMicrotask'] });
   jest.spyOn(Math, 'random').mockReturnValue(0.5);
+  // Spec 115: la caracterización es la de siempre, con clave (falsa). Sin clave, «Comparar» es el botón de IA apagado.
+  jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-de-prueba');
 });
 
 afterEach(() => {

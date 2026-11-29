@@ -17,6 +17,8 @@ import { cargarPreferenciasPantalla } from './preferenciasPantalla';
 import { olvidarConsejoEnCurso } from './consejoDiario';
 import { olvidarAnalisisEstudioEnCurso } from '../utils/useEstudio';
 import { avanzarGeneracionDatos } from '../utils/generacionDatos';
+import { olvidarAvisosPrivacidadIA } from './avisoPrivacidadIA';
+import { olvidarAnalisisSesionEnCurso } from './analisisSesion';
 
 export const PREFIJO_CLAVES_APP = '@fitness_tracker_';
 
@@ -42,6 +44,8 @@ const recargarPreferenciasEnMemoria = async () => {
     recargarMetaSemanal().catch(() => {}),
     cargarPreferenciasPantalla().catch(() => {}),
   ]);
+  // Spec 115 (RF-5): sin preferencias, la nota de privacidad de la IA vuelve a poder salir.
+  olvidarAvisosPrivacidadIA();
 };
 
 /**
@@ -53,6 +57,7 @@ export const borrarTodosLosDatos = async () => {
   avanzarGeneracionDatos();
   olvidarConsejoEnCurso();
   olvidarAnalisisEstudioEnCurso();
+  olvidarAnalisisSesionEnCurso();
 
   // 1. Un borrado con «Deshacer» abierto queda definitivo (su onConfirmar borra sus fotos).
   await confirmarPendiente();

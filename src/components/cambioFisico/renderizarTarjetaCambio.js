@@ -5,6 +5,7 @@
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '../base/Texto';
 import BotonBorrar from '../base/BotonBorrar';
+import BotonIA from '../base/BotonIA';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { Feather } from '@expo/vector-icons';
@@ -21,7 +22,10 @@ const fechaAnteriorParaMostrar = (texto) =>
   String(texto ?? '').replace(/\(([^()]+)\)/, (todo, hora) => `(${horaParaMostrar(hora)})`);
 
 export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
-  const { analizando, borrarRegistro, comparandoId, listaRegistros, manejarComparacionEnUnToque } = ctx;
+  const { analizando, borrarRegistro, claveIA, comparandoId, irAConfiguracionIA, listaRegistros, manejarComparacionEnUnToque } = ctx;
+  // Sin clave o sin saber aún si la hay: el botón de IA (apagado o su hueco), nunca el «Comparar» activo.
+  const sinClave = claveIA?.disponible !== true;
+  const claveCargando = claveIA?.cargando !== false;
   const renderizarTarjetaCambio = ({ item }) => {
       // Spec 047: el anterior se busca por id en la lista completa (no por el índice del día) y salta los
       // pesos anotados sin fotos, que no se pueden comparar.
@@ -182,7 +186,18 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
           ) : null}
   
           <View style={styles.filaAccionesTarjeta}>
-            {registroAnterior ? (
+            {registroAnterior && sinClave ? (
+              // Spec 115: sin clave, «Comparar» es el botón de IA común (apagado y con «Ir a Configuración»).
+              <BotonIA
+                texto={item.comparacionAnterior ? 'Re-comparar con anterior' : 'Comparar con registro anterior'}
+                variante="secundario"
+                disponible={false}
+                cargando={claveCargando}
+                anchoCompleto={false}
+                onIrAConfiguracion={irAConfiguracionIA}
+                style={styles.botonIAComparar}
+              />
+            ) : registroAnterior ? (
               <TouchableOpacity
                 accessibilityRole="button" accessibilityLabel="Comparar con el registro anterior"
                 style={[

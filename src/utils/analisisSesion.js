@@ -1,0 +1,221 @@
+/**
+ * «Analizar mi sesión» de Entrenos (Spec 115, RF-4): contexto, prompt, esquema y validación. Funciones puras.
+ * Solo viajan los nombres de los ejercicios (limpios), las series (peso y reps), «la última vez» y los récords
+ * previos. Nunca las notas libres, el perfil ni la clave.
+ */
+import { soloFuerza } from './cardio';
+import { formatearPesoSerie } from './formatoNumero';
+import { nombreCanonicoEjercicio } from './nombresEjercicio';
+import {
+  historialEjercicio,
+  normalizarNombre,
+  recordsEjercicio,
+  registroEsRecord,
+  seriesDeRegistro,
+  ultimaSesionEjercicio,
+} from './progresoEjercicio';
+
+/** Una clave por día (como `PREFIJO_RESUMEN_ESTUDIO`): el respaldo y «Borrar todo» la cubren por prefijo. */
+export const PREFIJO_ANALISIS_SESION = '@fitness_tracker_analisis_sesion_';
+export const MAX_DIAS_ANALISIS_SESION = 60;
+export const LARGO_RESUMEN_SESION = 240;
+export const MAX_PUNTOS_SESION = 3;
+export const LARGO_PUNTO_SESION = 160;
+export const LARGO_SUGERENCIA_SESION = 200;
+export const MAX_EJERCICIOS_SESION = 15;
+export const MAX_SERIES_POR_EJERCICIO = 20;
+const LARGO_NOMBRE = 80;
+
+/** Esquema de respuesta en el formato OpenAPI de Gemini. */
+export const ESQUEMA_ANALISIS_SESION = Object.freeze({
+  type: 'OBJECT',
+  properties: {
+    resumen: { type: 'STRING' },
+    puntos: { type: 'ARRAY', items: { type: 'STRING' } },
+    sugerencia: {
+      type: 'OBJECT',
+      nullable: true,
+      properties: {
+        ejercicio: { type: 'STRING' },
+        texto: { type: 'STRING' },
+      },
+      required: ['ejercicio', 'texto'],
+      propertyOrdering: ['ejercicio', 'texto'],
+    },
+  },
+  required: ['resumen', 'puntos', 'sugerencia'],
+  propertyOrdering: ['resumen', 'puntos', 'sugerencia'],
+});
+
+/** Mismo criterio que `limpiarTextoUsuario` de `gemini.js` (sin importarlo: evita el ciclo con el servicio). */
+const limpiarNombre = (texto) =>
+  Array.from(String(texto ?? '').replace(/\s+/g, ' ').trim())
+    .slice(0, LARGO_NOMBRE)
+    .join('')
+    .replace(/"/g, "'");
+
+const esFechaTexto = (fecha) => typeof fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fecha);
+
+/** «YYYY-MM-DD» real (sin `new Date`): mes 1–12 y día dentro del mes, con años bisiestos. */
+export function esFechaAnalisisValida(fecha) {
+  if (!esFechaTexto(fecha)) return false;
+  const [y, m, d] = fecha.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1) return false;
+  const bisiesto = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const dias = [31, bisiesto ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  return d <= dias;
+}
+
+const seriesUtiles = (series) =>
+  (Array.isArray(series) ? series : [])
+    .filter((s) => s.peso > 0 || s.repeticiones > 0)
+    .slice(0, MAX_SERIES_POR_EJERCICIO)
+    .map((s) => ({ peso: s.peso, reps: s.repeticiones }));
+
+/** Firma de los registros de fuerza del día: cambia si se añade o se borra un ejercicio. */
+export const firmaSesion = (registros) =>
+  soloFuerza(Array.isArray(registros) ? registros : [])
+    .map((r) => String(r?.id ?? ''))
+    .sort()
+    .join('|');
+
+/**
+ * Resumen local de la sesión de fuerza de `fecha`.
+ * @param {Array} registrosDelDia - registros de ese día, en el orden de la sesión
+ * @param {Array} historial - todos los entrenamientos (para «la última vez» y los récords previos)
+ * @param {string} fecha - «YYYY-MM-DD» local
+ */
+export function construirContextoSesion(registrosDelDia, historial, fecha) {
+  const fuerza = soloFuerza(Array.isArray(registrosDelDia) ? registrosDelDia : []).filter((r) => r?.fecha === fecha);
+  const todos = Array.isArray(historial) ? historial : [];
+  const anteriores = todos.filter((r) => esFechaTexto(r?.fecha) && r.fecha < fecha);
+
+  const grupos = [];
+  const porClave = new Map();
+  fuerza.forEach((registro) => {
+    const clave = normalizarNombre(registro?.ejercicio);
+    if (!clave) return;
+    if (!porClave.has(clave)) {
+      const grupo = {
+        clave,
+        original: registro.ejercicio,
+        nombre: limpiarNombre(nombreCanonicoEjercicio(registro.ejercicio)),
+        registros: [],
+      };
+      porClave.set(clave, grupo);
+      grupos.push(grupo);
+    }
+    porClave.get(clave).registros.push(registro);
+  });
+
+  const ejercicios = grupos.slice(0, MAX_EJERCICIOS_SESION).map((grupo) => {
+    const series = seriesUtiles(grupo.registros.flatMap((r) => seriesDeRegistro(r)));
+    const ultima = ultimaSesionEjercicio(anteriores, grupo.original);
+    const records = recordsEjercicio(historialEjercicio(anteriores, grupo.original));
+    return {
+      nombre: grupo.nombre,
+      series,
+      ultimaVez: ultima ? { fecha: ultima.fecha, series: seriesUtiles(ultima.series) } : null,
+      recordPrevio: records
+        ? { pesoMaximo: records.pesoMaximo?.valor ?? 0, mejor1RM: records.mejor1RM?.valor ?? 0 }
+        : null,
+      esRecord: grupo.registros.some((r) => registroEsRecord(todos, r)),
+    };
+  });
+
+  const totalSeries = ejercicios.reduce((n, e) => n + e.series.length, 0);
+  const volumen = ejercicios.reduce((v, e) => v + e.series.reduce((a, s) => a + s.peso * s.reps, 0), 0);
+  return {
+    fecha,
+    ejercicios,
+    totalSeries,
+    volumen: Math.round(volumen * 100) / 100,
+    hayFuerza: ejercicios.some((e) => e.series.length > 0),
+    firma: firmaSesion(fuerza),
+  };
+}
+
+const textoSerie = (s) => (s.peso > 0 ? `${formatearPesoSerie(s.peso)} kg × ${s.reps}` : `peso corporal × ${s.reps}`);
+const textoSeries = (series) => (series.length ? series.map(textoSerie).join(', ') : 'sin series');
+
+/** Prompt del análisis (RF-4). Sin notas, perfil ni clave. */
+export function construirPromptAnalisisSesion(c) {
+  const bloques = c.ejercicios
+    .map((e, i) => {
+      const lineas = [`${i + 1}. "${e.nombre}": ${textoSeries(e.series)}`];
+      lineas.push(e.ultimaVez ? `   La última vez (${e.ultimaVez.fecha}): ${textoSeries(e.ultimaVez.series)}` : '   La última vez: primera vez que lo registra');
+      if (e.recordPrevio) {
+        lineas.push(
+          `   Récord previo: peso máximo ${formatearPesoSerie(e.recordPrevio.pesoMaximo)} kg; 1RM estimado ${formatearPesoSerie(e.recordPrevio.mejor1RM)} kg`
+        );
+      }
+      if (e.esRecord) lineas.push('   Hoy supera su récord previo.');
+      return lineas.join('\n');
+    })
+    .join('\n');
+  return `Actúa como un entrenador de fuerza sobrio y cercano. Analiza esta sesión de gimnasio registrada en una app.
+
+SESIÓN (${c.fecha}): ${c.ejercicios.length} ejercicios, ${c.totalSeries} series, volumen ${formatearPesoSerie(c.volumen)} kg.
+${bloques}
+
+REGLAS:
+1. Usa solo los datos de arriba; no inventes cifras, ejercicios ni sensaciones.
+2. Compara con «la última vez» cuando exista (más peso, más reps o menos) y menciona los récords.
+3. Nada médico. Sin emojis. Español neutro, en segunda persona. Habla solo de esta sesión y de la última vez.
+4. "resumen": máximo ${LARGO_RESUMEN_SESION} caracteres.
+5. "puntos": de 1 a ${MAX_PUNTOS_SESION} observaciones concretas, máximo ${LARGO_PUNTO_SESION} caracteres cada una.
+6. "sugerencia": una idea para la próxima vez sobre UNO de los ejercicios de la lista, con "ejercicio" escrito exactamente como aparece entre comillas; o null si no hay nada útil que sugerir.
+
+Devuelve solo el objeto JSON del esquema.`;
+}
+
+const recortar = (v, max) => {
+  if (typeof v !== 'string') return '';
+  const limpio = v.replace(/\s+/g, ' ').trim();
+  return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
+};
+
+/**
+ * Valida y normaliza la respuesta de Gemini. `null` si no sirve.
+ * `sugerencia.ejercicio` debe ser uno de los enviados (si no, la sugerencia es `null`).
+ * @param {Object} json
+ * @param {string[]} nombres - nombres de los ejercicios enviados
+ */
+export function validarAnalisisSesion(json, nombres = []) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
+  const resumen = recortar(json.resumen, LARGO_RESUMEN_SESION);
+  if (!resumen || !Array.isArray(json.puntos)) return null;
+  const puntos = json.puntos
+    .map((p) => recortar(p, LARGO_PUNTO_SESION))
+    .filter(Boolean)
+    .slice(0, MAX_PUNTOS_SESION);
+  let sugerencia = null;
+  const s = json.sugerencia;
+  if (s && typeof s === 'object' && !Array.isArray(s)) {
+    const clave = normalizarNombre(typeof s.ejercicio === 'string' ? s.ejercicio : '');
+    const elegido = clave ? (Array.isArray(nombres) ? nombres : []).find((n) => normalizarNombre(n) === clave) : null;
+    const texto = recortar(s.texto, LARGO_SUGERENCIA_SESION);
+    if (elegido && texto) sugerencia = { ejercicio: elegido, texto };
+  }
+  return { resumen, puntos, sugerencia };
+}
+
+const esTextoHasta = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+
+/** ¿Es una entrada guardada válida? `{ fecha, analisis: { resumen, puntos, sugerencia }, creadoEn, firma }` */
+export function esAnalisisSesionValido(entrada) {
+  if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) return false;
+  if (!esFechaAnalisisValida(entrada.fecha)) return false;
+  if (!Number.isFinite(entrada.creadoEn)) return false;
+  if (entrada.firma !== undefined && typeof entrada.firma !== 'string') return false;
+  const a = entrada.analisis;
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return false;
+  if (!esTextoHasta(a.resumen, LARGO_RESUMEN_SESION)) return false;
+  if (!Array.isArray(a.puntos) || a.puntos.length > MAX_PUNTOS_SESION) return false;
+  if (!a.puntos.every((p) => esTextoHasta(p, LARGO_PUNTO_SESION))) return false;
+  if (a.sugerencia === null) return true;
+  const s = a.sugerencia;
+  return Boolean(
+    s && typeof s === 'object' && !Array.isArray(s) && esTextoHasta(s.ejercicio, LARGO_NOMBRE) && esTextoHasta(s.texto, LARGO_SUGERENCIA_SESION)
+  );
+}

@@ -135,6 +135,8 @@ export default function EstudioView({
   // Spec 114 (RF-1): meta diaria de estudio; la guarda App (`onCambiarMetaEstudio`) e Inicio se actualiza al momento.
   metaEstudioMin = META_ESTUDIO_POR_DEFECTO,
   onCambiarMetaEstudio,
+  // Spec 115: «Ir a Configuración» desde el botón de IA sin clave.
+  onAbrirConfiguracion,
 }) {
   const insets = useSafeInsets();
 
@@ -165,6 +167,7 @@ export default function EstudioView({
     materiasExternas,
     onSesionesActualizadas,
     onMateriasActualizadas,
+    onAbrirConfiguracion,
   });
 
   // Modales
@@ -441,6 +444,7 @@ export default function EstudioView({
                     analizando={analizando}
                     progreso={progreso}
                     onAnalizar={manejarAnalizar}
+                    onAbrirConfiguracion={onAbrirConfiguracion}
                   />
                   ) : null}
                 </>

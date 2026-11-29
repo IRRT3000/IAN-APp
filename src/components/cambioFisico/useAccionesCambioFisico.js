@@ -9,6 +9,7 @@ import { formatearDecimal } from '../../utils/formatoNumero';
 import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarMetaNutricion, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
 import { ofrecerDeshacer } from '../../utils/deshacer';
 import { Platform } from 'react-native';
+import { useRef } from 'react';
 import { analizarCambioFisicoConGemini, compararCambioFisicoConGemini } from '../../services/gemini';
 import { eliminarFotos, persistirFoto } from '../../services/fotosStorage';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -47,6 +48,8 @@ const datosPerfilParaRegistro = (perfilReal, perfilActivo) => {
 };
 
 export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, pesoBasePerfil, pesoAjustado, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido }) {
+  // Spec 115 (CA-4): candado síncrono de «Comparar»; `comparandoId` (estado) llega tarde a un doble toque.
+  const comparandoRef = useRef(false);
   const cambiarObjetivo = async (nuevoObjetivo) => {
     if (analizando) return;
     // Spec 105 (RF-d3): tocar el objetivo que ya está elegido no hace nada. Sin perfil real ningún chip
@@ -436,7 +439,8 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
   };
 
   const manejarComparacionEnUnToque = async (registroActual, registroAnterior) => {
-    if (!registroActual || !registroAnterior || Boolean(comparandoId)) return;
+    if (!registroActual || !registroAnterior || Boolean(comparandoId) || comparandoRef.current) return;
+    comparandoRef.current = true;
 
     vibrarToqueComparacion();
     setComparandoId(registroActual.id);
@@ -488,6 +492,7 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
         { text: 'Entendido', style: 'cancel' },
       ]);
     } finally {
+      comparandoRef.current = false;
       setComparandoId(null);
     }
   };

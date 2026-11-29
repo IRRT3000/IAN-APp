@@ -24,7 +24,8 @@ import {
   Metrica,
   Tarjeta,
 } from './base';
-import { cargarApiKeyGemini } from '../services/apiKeyStorage';
+import BotonIA, { NotaPrivacidadIA } from './base/BotonIA';
+import { obtenerEstadoClaveIA, releerClaveIA, useClaveIA } from '../utils/useClaveIA';
 import { comidasDelDiaAnterior, comidasRecientes, diaAnterior } from '../utils/comidasRecientes';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { resumenSemanaNutricion } from '../utils/resumenNutricion';
@@ -125,7 +126,9 @@ export default function NutricionView({
   const [metaGuardada, setMetaGuardada] = useState({ modo: 'auto' });
   const guardandoRecienteRef = useRef(false);
   // Spec 041: sin clave de Gemini, «Manual» pasa a ser la acción principal. null = aún cargando.
-  const [tieneClave, setTieneClave] = useState(null);
+  // Spec 115: estado único de la clave (null mientras no se sabe; solo el booleano, nunca el valor).
+  const claveIA = useClaveIA();
+  const tieneClave = claveIA.cargando ? null : claveIA.disponible;
 
   const fechaHoy = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === fechaHoy;
@@ -146,20 +149,13 @@ export default function NutricionView({
     }
   }, [comidasExternas, sincronizarComidas]);
 
+  // Spec 115: Configuración avisa al guardar o borrar la clave (`useClaveIA` se actualiza solo); al cerrarla se
+  // relee igualmente (Spec 102), por si la clave cambió por otro camino.
+  const versionConfigVistaRef = useRef(versionConfiguracion);
   useEffect(() => {
-    let activo = true;
-    // Solo se comprueba si existe; el valor de la clave nunca se guarda en el estado ni se muestra.
-    cargarApiKeyGemini()
-      .then((clave) => {
-        if (activo) setTieneClave(Boolean(clave));
-      })
-      .catch(() => {
-        if (activo) setTieneClave(false);
-      });
-    return () => {
-      activo = false;
-    };
-    // Spec 102: se relee al cerrar Configuración (la clave es BYOK y puede cambiar con la app abierta).
+    if (versionConfigVistaRef.current === versionConfiguracion) return;
+    versionConfigVistaRef.current = versionConfiguracion;
+    releerClaveIA();
   }, [versionConfiguracion]);
 
   const abrirManualVacio = () => {
@@ -339,7 +335,11 @@ export default function NutricionView({
   const exigirClave = useExigirClave({
     onRegistrarAMano: abrirManualVacio,
     onAbrirConfiguracion,
-    onClaveLeida: setTieneClave,
+    // La lectura al tocar manda: si no coincide con lo que se ve, se relee para todas las vistas.
+    onClaveLeida: (hay) => {
+      const actual = obtenerEstadoClaveIA();
+      if (actual.cargando || actual.disponible !== hay) releerClaveIA();
+    },
   });
 
   const solicitarPermisoCamara = async () => {
@@ -683,6 +683,7 @@ export default function NutricionView({
     texto: 'Foto de la comida',
     etiqueta: 'Foto de la comida: escanear con la cámara',
     onPress: tomarFoto,
+    ia: true,
   };
   const botonManual = {
     icono: 'edit-3',
@@ -695,6 +696,7 @@ export default function NutricionView({
     texto: 'Galería',
     etiqueta: 'Galería: elegir foto de comida',
     onPress: seleccionarDeGaleria,
+    ia: true,
   };
   // Spec 051: en un día pasado solo se registra a mano (la foto es del plato de ahora).
   const botonManualPasado = {
@@ -873,21 +875,35 @@ export default function NutricionView({
         />
         {secundarios.length > 0 ? (
           <View style={styles.filaSecundarios}>
-            {secundarios.map((b) => (
-              <Boton
-                key={b.etiqueta}
-                variante="secundario"
-                tamano="mediano"
-                icono={b.icono}
-                texto={b.texto}
-                etiqueta={b.etiqueta}
-                onPress={b.onPress}
-                deshabilitado={deshabilitarCaptura}
-                style={styles.botonSecundario}
-              />
-            ))}
+            {secundarios.map((b) =>
+              // Spec 115: sin clave, Foto y Galería llevan la marca del botón de IA apagado y conservan su aviso
+              // con «Registrar a mano» (Spec 102).
+              b.ia && sinClave ? (
+                <BotonIA
+                  key={b.etiqueta}
+                  texto={b.texto}
+                  etiquetaAccesible={b.etiqueta}
+                  disponible={false}
+                  onPressSinClave={b.onPress}
+                  style={styles.botonSecundario}
+                />
+              ) : (
+                <Boton
+                  key={b.etiqueta}
+                  variante="secundario"
+                  tamano="mediano"
+                  icono={b.icono}
+                  texto={b.texto}
+                  etiqueta={b.etiqueta}
+                  onPress={b.onPress}
+                  deshabilitado={deshabilitarCaptura}
+                  style={styles.botonSecundario}
+                />
+              )
+            )}
           </View>
         ) : null}
+        <NotaPrivacidadIA apartado="nutricion" activa={esHoy && tieneClave === true} style={styles.notaPrivacidad} />
         {reservarSecundarios ? (
           <View
             testID="reserva-acciones-nutricion"
@@ -1125,6 +1141,7 @@ const styles = StyleSheet.create({
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   botonSecundario: { flex: 1 },
+  notaPrivacidad: { marginTop: -TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   reservaSecundarios: { minHeight: TOKENS.touchTarget.minSize },
   bloqueAvisoClave: { marginBottom: TOKENS.layout.cardGap },
   avisoClave: { ...T.callout, color: C.textSecondary },

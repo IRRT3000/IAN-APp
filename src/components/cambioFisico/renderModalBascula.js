@@ -12,9 +12,10 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import { vibrarSeleccionBascula } from '../../services/haptics';
 import { formatearDecimal } from '../../utils/formatoNumero';
+import BotonIA, { NotaPrivacidadIA } from '../base/BotonIA';
 
 export const crearRenderModalBascula = (ctx) => (...args) => {
-  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, analizando, confirmarYAnalizarCambioFisico, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
+  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, analizando, claveIA, confirmarYAnalizarCambioFisico, irAConfiguracionIA, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
   const renderModalBascula = () => (
         <ModalAccesible
           visible={modalVisible}
@@ -166,21 +167,35 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   <Text style={styles.textoCancelarModal}>Cancelar</Text>
                 </TouchableOpacity>
   
-                <TouchableOpacity
-                  accessibilityRole="button" accessibilityLabel="Analizar con Gemini" aria-busy={analizando || undefined}
-                  aria-disabled={analizando || !pesoAjustado}
-                  style={[
-                    styles.botonConfirmarModal,
-                    (analizando || !pesoAjustado) && styles.botonDeshabilitado,
-                  ]}
-                  disabled={analizando || !pesoAjustado}
-                  onPress={confirmarYAnalizarCambioFisico}
-                >
-                  <Text style={[styles.textoConfirmarModal, (analizando || !pesoAjustado) && styles.textoDeshabilitado]}>
-                    Analizar con Gemini
-                  </Text>
-                </TouchableOpacity>
+                {/* Spec 115: sin clave, el botón de IA común (apagado, explica y ofrece Configuración). */}
+                {/* Mientras no se sabe si hay clave, un hueco de la misma altura (nunca el botón activo). */}
+                {claveIA?.disponible !== true ? (
+                  <BotonIA
+                    texto="Analizar con Gemini"
+                    disponible={false}
+                    cargando={claveIA?.cargando !== false}
+                    tamano="grande"
+                    onIrAConfiguracion={irAConfiguracionIA}
+                    style={styles.botonIAModal}
+                  />
+                ) : (
+                  <TouchableOpacity
+                    accessibilityRole="button" accessibilityLabel="Analizar con Gemini" aria-busy={analizando || undefined}
+                    aria-disabled={analizando || !pesoAjustado}
+                    style={[
+                      styles.botonConfirmarModal,
+                      (analizando || !pesoAjustado) && styles.botonDeshabilitado,
+                    ]}
+                    disabled={analizando || !pesoAjustado}
+                    onPress={confirmarYAnalizarCambioFisico}
+                  >
+                    <Text style={[styles.textoConfirmarModal, (analizando || !pesoAjustado) && styles.textoDeshabilitado]}>
+                      Analizar con Gemini
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
+              <NotaPrivacidadIA apartado="fisico" activa={Boolean(claveIA?.disponible && modalVisible)} />
               </ScrollView>
             </View>
           </View>

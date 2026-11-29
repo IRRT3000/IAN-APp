@@ -8,6 +8,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import MenuBienvenida from '../src/components/MenuBienvenida';
 import { obtenerFechaLocal } from '../src/services/storage';
 import * as hook from '../src/utils/useConsejoDelDia';
+import * as apiKeyStorage from '../src/services/apiKeyStorage';
 
 jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
 
@@ -36,6 +37,8 @@ const montar = async (props = {}) => {
 
 beforeEach(async () => {
   await AsyncStorage.clear();
+  // Spec 115 (B2): el consejo es el flujo con clave (falsa; el hook está simulado). Sin clave sale otra tarjeta.
+  jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-de-prueba');
 });
 afterEach(() => {
   jest.restoreAllMocks();
