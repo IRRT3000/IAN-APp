@@ -4,6 +4,7 @@
  * fotos ni texto libre del usuario.
  */
 import { obtenerFechaLocal } from './dateUtilsLocal';
+import { etiquetaObjetivo } from './textosObjetivo';
 
 /** Copia de `OBJETIVOS_PERFIL_VALIDOS` (storage.js); un test vigila que coincidan. Así nunca sale texto libre. */
 export const OBJETIVOS_CONSEJO = ['Mantenimiento', 'Volumen', 'Definición', 'Recomposición'];
@@ -153,7 +154,7 @@ HOY (en curso, hora local ${c.hora}):
 METAS:
 - Kcal: ${oNoDefinida(c.metas.kcal)} | Proteína: ${oNoDefinida(c.metas.proteinas, ' g')} | Agua: ${oNoDefinida(c.metas.aguaMl, ' ml')}
 - Días de entreno por semana: ${oNoDefinida(c.metas.diasEntrenoSemana)}
-- Objetivo: ${c.objetivo || 'sin definir'}
+- Objetivo: ${etiquetaObjetivo(c.objetivo) || 'sin definir'}
 
 REGLAS:
 1. Un solo consejo concreto y accionable para hoy. Si los datos lo permiten, relaciona al menos dos áreas (por ejemplo, agua y entreno, o estudio y descanso).

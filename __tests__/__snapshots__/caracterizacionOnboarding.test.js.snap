@@ -4813,7 +4813,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    <View>
+                    <View
+                      style={
+                        {
+                          "flexShrink": 1,
+                        }
+                      }
+                    >
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
@@ -5277,7 +5283,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    <View>
+                    <View
+                      style={
+                        {
+                          "flexShrink": 1,
+                        }
+                      }
+                    >
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
@@ -5883,7 +5895,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    <View>
+                    <View
+                      style={
+                        {
+                          "flexShrink": 1,
+                        }
+                      }
+                    >
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={

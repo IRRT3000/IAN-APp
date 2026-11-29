@@ -2,6 +2,7 @@
  * Estilos del componente.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
+import { Platform } from 'react-native';
 import { TOKENS } from '../../theme/tokens';
 
 /** Parte 3 de 3 de los estilos (mismo orden que el original). */
@@ -338,9 +339,11 @@ export const estilosParte3 = {
     fontVariant: ['tabular-nums'],
   },
 
+  // Spec 113 (RF-1): en la web RNW da size=20 al <input> (~479 px con 28 px de fuente);
+  // ahí se fija un ancho acotado. El nativo no cambia.
   campoNumeroGrande: {
     alignSelf: 'auto',
-    minWidth: 96,
+    ...(Platform.OS === 'web' ? { width: 112, minWidth: 0 } : { minWidth: 96 }),
     paddingHorizontal: TOKENS.spacing.sm,
     fontSize: 28,
     fontWeight: '900',

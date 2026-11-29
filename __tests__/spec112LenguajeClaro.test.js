@@ -95,7 +95,10 @@ describe('CA-4: catálogo en español', () => {
 
   test('cada término en inglés queda en sinonimos y el nombre viejo completo en nombresAnteriores', () => {
     const renombrados = CATALOGO_EJERCICIOS_BASE.filter((e) => e.nombresAnteriores);
-    expect(renombrados).toHaveLength(12);
+    // Spec 113: la lista crece; cada nombre viejo resuelve a su nombre actual.
+    renombrados.forEach((e) => {
+      e.nombresAnteriores.forEach((viejo) => expect(nombreCanonicoEjercicio(viejo)).toBe(e.nombre));
+    });
     PROHIBIDOS.forEach((t) => {
       expect(renombrados.some((e) => e.sinonimos.some((s) => s.toLowerCase() === t.toLowerCase()))).toBe(true);
     });

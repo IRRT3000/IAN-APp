@@ -100,6 +100,9 @@ export const estilosParte2 = {
     justifyContent: 'space-between',
   },
 
+  // Spec 113 (CA-1): la etiqueta cede ancho (y parte su texto) antes de que el campo y la unidad se salgan.
+  instrumentTopRowIzquierda: { flexShrink: 1 },
+
   instrumentRangeHint: {
     color: TOKENS.colors.textMuted,
     fontSize: 11.5,

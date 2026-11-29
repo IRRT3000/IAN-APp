@@ -35,7 +35,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
 
           <View style={styles.instrumentCard}>
             <View style={styles.instrumentTopRow}>
-              <View>
+              <View style={styles.instrumentTopRowIzquierda}>
                 <Text style={styles.fieldLabel}>ESTATURA TOTAL</Text>
                 <Text style={styles.instrumentRangeHint}>Rango: 120 – 230 cm</Text>
               </View>
@@ -79,7 +79,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
         <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
           <View style={styles.instrumentCard}>
             <View style={styles.instrumentTopRow}>
-              <View>
+              <View style={styles.instrumentTopRowIzquierda}>
                 <Text style={styles.fieldLabel}>PESO DE HOY</Text>
                 <Text style={styles.instrumentRangeHint}>{TEXTO_RANGO_PESO}</Text>
               </View>
@@ -125,7 +125,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
           {mostrarPesoObjetivo ? (
             <View style={styles.instrumentCard}>
               <View style={styles.instrumentTopRow}>
-                <View>
+                <View style={styles.instrumentTopRowIzquierda}>
                   <Text style={styles.fieldLabel}>PESO OBJETIVO (OPCIONAL)</Text>
                   <Text style={styles.instrumentRangeHint}>{TEXTO_RANGO_PESO}</Text>
                 </View>

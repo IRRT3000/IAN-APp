@@ -59,7 +59,7 @@ const DEFINICIONES = [
       ['base-espalda-4', 8], // Dominadas pronadas
       ['base-espalda-2', 8], // Remo con barra pronado
       ['base-espalda-3', 10], // Remo en polea baja
-      ['base-hombro-7', 15], // Face pull en polea alta
+      ['base-hombro-7', 15], // Jalón a la cara en polea alta
       ['base-brazo-3', 12], // Curl martillo con mancuernas
     ],
   },

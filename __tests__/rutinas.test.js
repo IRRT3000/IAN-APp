@@ -220,7 +220,7 @@ describe('CA-3 plantillas', () => {
       'Dominadas pronadas 8',
       'Remo con barra pronado 8',
       'Remo en polea baja 10',
-      'Face pull en polea alta 15',
+      'Jalón a la cara en polea alta 15',
       'Curl martillo con mancuernas 12',
     ]);
     expect(texto('plantilla-pierna-b')).toEqual([
