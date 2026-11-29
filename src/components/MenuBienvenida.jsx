@@ -31,6 +31,7 @@ import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
 import { useCheckins } from '../utils/useCheckins';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
 import { estadoMeta } from '../utils/estadoMeta';
+import { textoEntrenoDia } from '../utils/cardio';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -130,6 +131,13 @@ export default function MenuBienvenida({
   const animoHoy = Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null;
   const suenoHoy = Number(checkinHoy?.suenoHoras) > 0 ? Number(checkinHoy.suenoHoras) : null;
 
+  // Spec 097: «2 ejercicios», «30 min de cardio» o los dos; la cifra sigue contando registros.
+  // Sin la lista (p. ej. aún cargando), se usa el contador que manda App.
+  const textoEntrenoHoy = useMemo(() => {
+    const deHoy = (Array.isArray(entrenamientos) ? entrenamientos : []).filter((e) => e?.fecha === fechaHoy);
+    return deHoy.length > 0 ? textoEntrenoDia(deHoy) : textoEjercicios(ejercicios);
+  }, [entrenamientos, fechaHoy, ejercicios]);
+
   const anillos = [
     {
       clave: 'entreno',
@@ -138,7 +146,7 @@ export default function MenuBienvenida({
       valor: ejercicios,
       meta: 1,
       cifra: ejercicios,
-      etiquetaAccesible: `Entreno: ${textoEjercicios(ejercicios)}. Abrir Entrenos`,
+      etiquetaAccesible: `Entreno: ${textoEntrenoHoy}. Abrir Entrenos`,
       onPress: onIrAFitnessTracker,
     },
     {

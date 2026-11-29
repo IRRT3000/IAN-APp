@@ -3,6 +3,7 @@
  */
 import { esFechaValida } from './dateUtilsLocal';
 import { indexarHistoriales, normalizarNombre } from './progresoEjercicio';
+import { esCardio } from './cardio';
 import { diasEntre } from './tendenciaPeso';
 
 export const REPS_TOPE = 12;
@@ -63,7 +64,7 @@ export function detectarEstancamiento(historial) {
  */
 export function ejercicioEstancado(entrenamientos, hoy) {
   if (!Array.isArray(entrenamientos) || !esFechaValida(String(hoy ?? ''))) return null;
-  const pasados = entrenamientos.filter((r) => esFechaValida(r?.fecha) && r.fecha <= hoy);
+  const pasados = entrenamientos.filter((r) => !esCardio(r) && esFechaValida(r?.fecha) && r.fecha <= hoy);
   const nombreVisible = new Map();
   pasados.forEach((r) => {
     const clave = normalizarNombre(r?.ejercicio);

@@ -22,6 +22,7 @@ import MiniaturaEjercicio from './MiniaturaEjercicio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { soloFuerza } from '../utils/cardio';
 
 const obtenerIconoImplementoFeather = (implemento) => {
   switch (implemento) {
@@ -97,7 +98,8 @@ export default function CatalogoEjerciciosModal({
     const nombresVistos = new Set();
     const recientes = [];
 
-    const ordenados = [...entrenamientos].sort(
+    // Spec 097: el cardio no entra en los recientes del catálogo.
+    const ordenados = soloFuerza(entrenamientos).sort(
       (a, b) => (b.creadoEn || 0) - (a.creadoEn || 0)
     );
 

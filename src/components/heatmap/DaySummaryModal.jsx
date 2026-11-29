@@ -15,6 +15,7 @@ import { PALETA_NIVELES_VASO, calcularAreasDia, contextoDeFecha } from '../../ut
 import { ETIQUETAS_ANIMO, textoSueno } from '../../utils/textosCheckin';
 import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { TOKENS } from '../../theme/tokens';
+import { textoEntrenoDia } from '../../utils/cardio';
 
 /**
  * Modal emergente interactivo que desglosa los hábitos del día seleccionado (Spec 006: Monocromo Matte Luxury):
@@ -59,7 +60,6 @@ export default function DaySummaryModal({
   // Spec 077: un día sin entrada (vacío) se mide con el mismo corte y las mismas metas que el mapa.
   const areas = resumen?.areas ?? calcularAreasDia(resumen || {}, contextoDeFecha(contextoHabitos, fechaStr));
   const areasQueCuentan = Object.values(areas).filter((v) => v !== null).length || 1;
-  const ejercicios = resumen?.entrenamientos?.length || 0;
   const aguaMl = resumen?.aguaMl || 0;
   const metaAgua = resumen?.metaAgua || contextoHabitos?.metaAgua || 0;
   const minutosEstudio = resumen?.minutosEstudio || 0;
@@ -68,8 +68,9 @@ export default function DaySummaryModal({
       clave: 'entreno',
       icono: !hasWorkout && isRestDay ? 'moon' : 'activity',
       titulo: 'Entreno',
+      // Spec 097: «2 ejercicios», «30 min de cardio» o los dos.
       detalle: hasWorkout
-        ? ejercicios === 1 ? '1 ejercicio' : `${ejercicios} ejercicios`
+        ? textoEntrenoDia(resumen?.entrenamientos)
         : isRestDay
         ? 'Día de descanso'
         : 'Sin entreno ni descanso',

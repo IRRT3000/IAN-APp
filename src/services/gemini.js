@@ -34,6 +34,7 @@ import {
 import { ESQUEMA_CONSEJO, construirPromptConsejo, validarConsejo } from '../utils/consejoDiario';
 import { sanearIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
+import { esCardio, textoCardioGemini } from '../utils/cardio';
 
 const GEMINI_API_BASE_URL =
   'https://generativelanguage.googleapis.com/v1beta/models';
@@ -345,7 +346,7 @@ Las cifras son números (máximo 1 decimal) con el total de todo lo descrito. En
  * @param {number} cantidadFotos
  * @returns {string}
  */
-const construirPromptCambioFisico = (contexto, cantidadFotos) => {
+export const construirPromptCambioFisico = (contexto, cantidadFotos) => {
   const {
     edadTexto = 'edad no especificada',
     fechaNacimiento = 'no especificada',
@@ -370,9 +371,11 @@ const construirPromptCambioFisico = (contexto, cantidadFotos) => {
   const resumenEntrenos =
     Array.isArray(entrenamientosHoy) && entrenamientosHoy.length > 0
       ? entrenamientosHoy
-          .map(
-            (e, idx) =>
-              `  ${idx + 1}. ${e.ejercicio}: ${e.series} series x ${e.repeticiones} reps con ${e.peso} kg`
+          .map((e, idx) =>
+            // Spec 097: el cardio se describe por tiempo, sin series ni peso.
+            esCardio(e)
+              ? `  ${idx + 1}. ${textoCardioGemini(e)}`
+              : `  ${idx + 1}. ${e.ejercicio}: ${e.series} series x ${e.repeticiones} reps con ${e.peso} kg`
           )
           .join('\n')
       : '  Ningún entrenamiento registrado todavía en el día de hoy (0 entrenamientos).';

@@ -6,8 +6,7 @@
 - **Causa Raíz:** `.env` no viaja a builds remotos, y toda variable `EXPO_PUBLIC_*` queda incrustada en texto plano en el bundle.
 - **Solución:** BYOK con `apiKeyStorage.js` (SecureStore; en web, AsyncStorage protegido por CSP), sin fallbacks públicos en `gemini.js` y con barrera en `bundle-check.js`.
 ### INC-013: `npm test` en verde sin ejecutar ninguna prueba dentro de worktrees
-- **Causa Raíz:** `testPathIgnorePatterns: "/.claude/"` coincidía con la ruta `.claude/worktrees/…` de todo el worktree.
-- **Solución:** Patrones con `<rootDir>/.claude/` y `scripts/test-gate.js`, que falla si no corrió ninguna suite.
+- **Causa y solución:** `testPathIgnorePatterns: "/.claude/"` coincidía con `.claude/worktrees/…`; se usa `<rootDir>/.claude/` y `scripts/test-gate.js` falla si no corrió ninguna suite.
 ### INC-014: Registros que desaparecen en web al llenarse `localStorage` (~5 MB)
 - **Causa Raíz:** `guardarComida`/`guardarCambioFisico` devolvían `[]` ante un error de escritura y la vista lo tomaba como éxito.
 - **Solución:** Los guardados lanzan el error y la vista muestra `mostrarAlerta`. Las miniaturas web tienen tope de 80 con rotación (`fotosStorage.js`); al rotar, las fotos antiguas muestran un marcador gris.
@@ -18,8 +17,7 @@
 - **Causa Raíz:** Junction NTFS (`C:` a `D:`) genera URLs con `unstable_path=.%2FD%3A%2F...`; Metro rechaza rutas relativas con unidad Windows.
 - **Solución:** `metro.config.js` con `enhanceMiddleware` que normaliza `unstable_path` y sirve el asset mediante `fs.createReadStream`.
 ### INC-012: Incompatibilidad de SecureStore y Alert.alert en Expo Web
-- **Causa Raíz:** `expo-secure-store` no existe en Web; `Alert.alert` ignora callbacks de botones en `react-native-web`.
-- **Solución:** Fallback web a `AsyncStorage` en `apiKeyStorage.js` y puente `mostrarAlerta` (`alertUtils.js`) con `window.confirm`.
+- **Causa y solución:** `expo-secure-store` no existe en web y `Alert.alert` ignora los callbacks en RNW: fallback a `AsyncStorage` en `apiKeyStorage.js` y puente `mostrarAlerta` (`alertUtils.js`).
 ### INC-015: Estado y foco de modales en web (react-native-web 0.21)
 - **Causa Raíz:** RNW ignora `accessibilityState` (solo traduce `aria-*`), y su `ModalFocusTrap` del modal de abajo recupera el foco si se enfoca un submodal antes de que termine su animación.
 - **Solución:** estado con `aria-checked/selected/disabled/busy`; `ModalAccesible` enfoca el título en `onShow`. La prueba estática prohíbe `accessibilityState`.
@@ -48,3 +46,5 @@
 - **Causa Raíz:** `valor.replace(/[^0-9.]/g, '')` quitaba la coma: «82,5» se guardaba como 825 kg; en estudio «12,5» pasaba a 125 min. **Solución:** limpiar con `limpiarDecimal` (coma → punto) o validar el texto crudo; nunca quitar caracteres que cambian el valor. Buscar `replace(/[^0-9` antes de cerrar una spec de entrada numérica.
 ### INC-023: Fotos huérfanas si la app se cierra con «Deshacer» abierto (Spec 094, aceptado)
 - **Causa Raíz:** comidas y chequeos se borran con `conservarFotos`; la foto se borra al expirar el aviso. Si la app muere antes, el registro ya no está y la foto queda en disco. **Solución:** aceptado (inofensivo, igual que al restaurar un respaldo); un borrado nuevo, desmontar el aviso o restaurar un respaldo confirman el pendiente.
+### INC-024: El cardio comparte la lista de entrenos (Spec 097, prevención)
+- **Riesgo:** un cardio «Otra: Remo» se mezclaría con el «Remo» de fuerza (historial, récords, «Última vez», compartir). **Solución:** todo consumidor nuevo de datos de fuerza filtra con `esCardio`/`soloFuerza` (`utils/cardio.js`); lo que cuenta días entrenados no filtra.

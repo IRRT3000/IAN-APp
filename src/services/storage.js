@@ -9,6 +9,7 @@ import {
 } from '../utils/waterGlassEngine';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { normalizarNombre } from '../utils/progresoEjercicio';
+import { esCardio, sanearDatosCardio } from '../utils/cardio';
 import { avisarCambioHabitos } from '../utils/avisoHabitos';
 import { META_AGUA_POR_DEFECTO } from '../utils/metaAgua';
 import { cargarSesionesEstudio } from './estudioStorage';
@@ -738,6 +739,10 @@ export const actualizarEntrenamiento = async (id, seriesDetalle) => {
   if (indice === -1) {
     throw new Error('No se encontró el ejercicio que quieres editar.');
   }
+  // Spec 097: un cardio se edita con actualizarCardio, nunca con series.
+  if (esCardio(actuales[indice])) {
+    throw new Error('Este registro es de cardio.');
+  }
   const agregados = normalizarSeriesYAgregados(seriesDetalle);
   const nuevaLista = actuales.map((registro, idx) =>
     idx === indice ? { ...registro, ...agregados } : registro
@@ -852,6 +857,66 @@ export const eliminarEntrenamiento = (id, opciones = {}) =>
   encolarClave(STORAGE_KEY, () => eliminarEntrenamientoSinCola(id, opciones));
 export const restaurarEntrenamiento = (item, indice) =>
   encolarClave(STORAGE_KEY, () => restaurarEntrenamientoSinCola(item, indice));
+
+const clonarLista = (lista) =>
+  lista.map((item) => ({
+    ...item,
+    seriesDetalle: Array.isArray(item.seriesDetalle) ? item.seriesDetalle.map((s) => ({ ...s })) : [],
+  }));
+
+/**
+ * Guarda un cardio al principio de la lista de entrenamientos (Spec 097, RF-3).
+ * Lanza si los datos o la fecha no son válidos o si falla la escritura (INC-014).
+ * @param {{ actividad, ejercicio, minutos, distanciaKm }} datos
+ * @param {string} fecha YYYY-MM-DD local
+ * @returns {Promise<Array<Object>>}
+ */
+export const guardarCardio = (datos, fecha) =>
+  encolarClave(STORAGE_KEY, async () => {
+    const limpios = sanearDatosCardio(datos);
+    if (!limpios) throw new Error('Revisa los datos del cardio.');
+    if (!esFechaValida(fecha)) throw new Error('La fecha del cardio no es válida.');
+    const actuales = await cargarEntrenamientos();
+    const nuevo = {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+      tipo: 'cardio',
+      ...limpios,
+      grupoMuscular: 'Cardio',
+      implemento: 'Ninguno',
+      series: 0,
+      repeticiones: 0,
+      peso: 0,
+      pesoMaximo: 0,
+      volumenTotal: 0,
+      seriesDetalle: [],
+      fecha,
+      creadoEn: Date.now(),
+    };
+    const nuevaLista = [nuevo, ...actuales];
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
+    return clonarLista(nuevaLista);
+  });
+
+/**
+ * Cambia actividad, minutos y distancia de un cardio (Spec 097, RF-5). Conserva id, fecha y creadoEn.
+ * Lanza si el registro no existe, no es cardio, los datos no son válidos o falla la escritura.
+ */
+export const actualizarCardio = (id, datos) =>
+  encolarClave(STORAGE_KEY, async () => {
+    const limpios = sanearDatosCardio(datos);
+    if (!limpios) throw new Error('Revisa los datos del cardio.');
+    const actuales = await cargarEntrenamientos();
+    const indice = actuales.findIndex((r) => String(r.id) === String(id));
+    if (indice === -1) throw new Error('No se encontró el cardio que quieres editar.');
+    if (!esCardio(actuales[indice])) throw new Error('Este registro no es de cardio.');
+    const nuevaLista = actuales.map((registro, idx) =>
+      idx === indice
+        ? { ...registro, ...limpios, id: registro.id, fecha: registro.fecha, creadoEn: registro.creadoEn }
+        : registro
+    );
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
+    return clonarLista(nuevaLista);
+  });
 
 /**
  * Carga el catálogo de ejercicios personalizados creados por el usuario desde AsyncStorage (RF-8).

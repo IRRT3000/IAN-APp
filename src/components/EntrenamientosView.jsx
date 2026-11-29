@@ -14,6 +14,10 @@ import LiveModeModal from './LiveModeModal';
 import MiniaturaEjercicio from './MiniaturaEjercicio';
 import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
 import ModalCompartirEntreno from './entrenamientos/ModalCompartirEntreno';
+import ModalCardio from './entrenamientos/ModalCardio';
+import TarjetaCardio from './entrenamientos/TarjetaCardio';
+import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
+import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
 import FranjaMetaCumplida, { textoNuevoRecord } from './entrenamientos/FranjaMetaCumplida';
@@ -32,7 +36,8 @@ import {
   restaurarEntrenamiento,
 } from '../services/storage';
 import { ofrecerDeshacer } from '../utils/deshacer';
-import { vibrarSeleccionBascula } from '../services/haptics';
+import { vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
+import { reproducirSonido } from '../services/sonidos';
 import { TOKENS } from '../theme/tokens';
 import {
   formatearKg,
@@ -67,8 +72,6 @@ const fechaEnTira = (fecha, hoy) => {
   const desde = obtenerFechaLocal(new Date(a, m - 1, d - 6));
   return fecha >= desde && fecha <= hoy;
 };
-
-const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`);
 
 /** «3 series · máx 80 kg · 1300 kg»: el volumen solo si existe. */
 export const resumenRegistro = (item) => {
@@ -230,6 +233,10 @@ export default function EntrenamientosView({
     };
   }, []);
   const [registroEditando, setRegistroEditando] = useState(null);
+  // Spec 097: modal de cardio (crear en el día seleccionado o editar uno guardado).
+  const [cardioAbierto, setCardioAbierto] = useState(false);
+  const [cardioEditando, setCardioEditando] = useState(null);
+  const [aperturaCardio, setAperturaCardio] = useState(0);
   // Spec 051: día con el que Live Mode guarda el ejercicio nuevo (puede ser un día pasado de la tira).
   const [fechaRegistro, setFechaRegistro] = useState(null);
   // Spec 059: récord del último ejercicio guardado ({ ejercicio, marca }) y hora del último guardado nuevo (RF-3).
@@ -325,9 +332,11 @@ export default function EntrenamientosView({
     [entrenamientos, entrenamientosFecha, indiceHistoriales]
   );
 
+  // Spec 097: «Ejercicios», series, volumen y «Compartir» son solo de fuerza.
+  const fuerzaFecha = useMemo(() => soloFuerza(entrenamientosFecha), [entrenamientosFecha]);
   const resumenDia = useMemo(
     () =>
-      entrenamientosFecha.reduce(
+      fuerzaFecha.reduce(
         (acc, item) => ({
           series: acc.series + (Number(item.series) || 0),
           // Derivado de las series (peso × reps) para que los registros antiguos sin volumenTotal cuenten.
@@ -335,7 +344,7 @@ export default function EntrenamientosView({
         }),
         { series: 0, volumen: 0 }
       ),
-    [entrenamientosFecha]
+    [fuerzaFecha]
   );
 
   // Spec 036/040: series de la última vez para «Repetir» y los valores en gris de Live Mode.
@@ -369,8 +378,39 @@ export default function EntrenamientosView({
     cambiarEstadoLiveMode(true);
   };
 
+  const abrirCardio = (registro = null) => {
+    setCardioEditando(registro);
+    setAperturaCardio((n) => n + 1);
+    setCardioAbierto(true);
+  };
+
+  const cerrarCardio = () => {
+    setCardioAbierto(false);
+    setCardioEditando(null);
+  };
+
+  // Spec 097, RF-3: ya está guardado; aquí solo se refresca, se confirma y se cierra.
+  // Marca guardadoEnRef para que la celebración de la meta semanal no repita háptico ni sonido (Spec 059).
+  const manejarCardioGuardado = (lista, editado) => {
+    guardadoEnRef.current = Date.now();
+    cerrarCardio();
+    const texto = editado ? 'Cardio actualizado' : 'Cardio guardado';
+    anunciar(texto);
+    mostrarConfirmacion(texto);
+    vibrarExito();
+    reproducirSonido('exito');
+    if (typeof onEntrenamientosActualizados === 'function') {
+      onEntrenamientosActualizados(lista);
+    }
+  };
+
   const iniciarEdicion = (registro) => {
     vibrarSeleccionBascula();
+    // Spec 097, RF-5: un cardio se edita en su modal, nunca en Live Mode.
+    if (esCardio(registro)) {
+      abrirCardio(registro);
+      return;
+    }
     setRegistroEditando(registro);
     setDraftSesion(null);
     setEjercicioActivo({
@@ -501,7 +541,7 @@ export default function EntrenamientosView({
     if (!borrado) return;
     const { item: registro, indice } = borrado;
     ofrecerDeshacer({
-      texto: 'Ejercicio borrado',
+      texto: esCardio(registro) ? `${String(registro.ejercicio || 'Cardio').trim()} borrado` : 'Ejercicio borrado',
       onDeshacer: async () => {
         const lista = await restaurarEntrenamiento(registro, indice);
         // Solo un fallo de restaurar llega al aviso; el refresco falla aparte.
@@ -540,7 +580,10 @@ export default function EntrenamientosView({
       <FlatList
         data={entrenamientosFecha}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
+        renderItem={({ item }) =>
+          esCardio(item) ? (
+            <TarjetaCardio item={item} onEditar={iniciarEdicion} onBorrar={borrarEntrenamiento} />
+          ) : (
           <TarjetaEntrenamientoItem
             item={item}
             esRecord={idsRecord.has(item.id)}
@@ -548,7 +591,8 @@ export default function EntrenamientosView({
             onVerProgreso={setProgresoDe}
             onEditar={iniciarEdicion}
           />
-        )}
+          )
+        }
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
@@ -566,7 +610,7 @@ export default function EntrenamientosView({
               <Tarjeta>
                 <FilaMetricas
                   items={[
-                    { etiqueta: 'Ejercicios', valor: String(entrenamientosFecha.length) },
+                    { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                     { etiqueta: 'Series', valor: String(resumenDia.series) },
                     { etiqueta: 'Volumen', valor: formatearKg(resumenDia.volumen), unidad: 'kg' },
                   ]}
@@ -614,11 +658,28 @@ export default function EntrenamientosView({
               style={styles.bloque}
             />
 
+            <Boton
+              variante="secundario"
+              anchoCompleto
+              icono="clock"
+              texto="Registrar cardio"
+              etiqueta={
+                esHoy
+                  ? 'Registrar cardio'
+                  : `Registrar cardio el ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
+              }
+              onPress={() => {
+                vibrarSeleccionBascula();
+                abrirCardio(null);
+              }}
+              style={styles.bloque}
+            />
+
             <EncabezadoSeccion
-              etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoEjercicios(entrenamientosFecha.length)}`}
+              etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoEntrenoDia(entrenamientosFecha)}`}
               style={styles.encabezadoLista}
               accion={
-                puedeCompartir && entrenamientosFecha.length > 0
+                puedeCompartir && fuerzaFecha.length > 0
                   ? {
                       texto: 'Compartir',
                       etiqueta: 'Compartir entreno del día como imagen',
@@ -679,12 +740,23 @@ export default function EntrenamientosView({
         />
       ) : null}
 
-      {compartiendo && entrenamientosFecha.length > 0 ? (
+      {cardioAbierto ? (
+        <ModalCardio
+          key={`cardio-${aperturaCardio}`}
+          visible
+          fecha={fechaSeleccionada}
+          registroEditando={cardioEditando}
+          onGuardado={manejarCardioGuardado}
+          onCerrar={cerrarCardio}
+        />
+      ) : null}
+
+      {compartiendo && fuerzaFecha.length > 0 ? (
         <ModalCompartirEntreno
           visible
           fecha={fechaSeleccionada}
           resumen={resumenParaCompartir({
-            registros: entrenamientosFecha,
+            registros: fuerzaFecha,
             idsRecord,
             // La racha de hoy no es la de un día pasado.
             racha: esHoy && motivacion.cargado ? motivacion.racha?.actual : null,

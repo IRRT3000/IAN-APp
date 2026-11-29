@@ -3,6 +3,7 @@
  */
 import { fechaEncabezado } from './etiquetasFecha';
 import { formatearKg, resumirSeries, seriesDeRegistro } from './progresoEjercicio';
+import { soloFuerza } from './cardio';
 
 export const NOMBRE_APP = 'IXN';
 export const MAX_FILAS_COMPARTIR = 6;
@@ -24,7 +25,8 @@ function detalleMejorSerie(registro) {
  * @returns {{ ejercicios, series, volumen, filas: Array<{ id, nombre, detalle, record }>, restantes, racha }}
  */
 export function resumenParaCompartir({ registros, idsRecord, racha } = {}) {
-  const lista = Array.isArray(registros) ? registros : [];
+  // Spec 097: compartir es solo de fuerza.
+  const lista = soloFuerza(registros);
   const records = idsRecord instanceof Set ? idsRecord : new Set();
   // Mismas cuentas que el resumen del día de Entrenos.
   const series = lista.reduce((acc, r) => acc + (Number(r?.series) || 0), 0);

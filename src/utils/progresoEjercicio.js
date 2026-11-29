@@ -4,6 +4,7 @@
  */
 
 import { esFechaValida } from './dateUtilsLocal';
+import { esCardio } from './cardio';
 
 export const REPS_MAX_1RM = 12;
 
@@ -37,6 +38,8 @@ export function normalizarNombre(nombre) {
 
 /** Series de un registro como números. El legado se expande a `series` series idénticas. */
 export function seriesDeRegistro(registro) {
+  // Spec 097: el cardio no tiene series (defensa además de los filtros de cada consumidor).
+  if (esCardio(registro)) return [];
   if (Array.isArray(registro?.seriesDetalle) && registro.seriesDetalle.length > 0) {
     return registro.seriesDetalle.map((s) => ({
       peso: aNumero(s?.peso),
@@ -79,6 +82,7 @@ export function resumirSeries(series) {
 export function indexarHistoriales(entrenamientos) {
   const porNombre = new Map();
   (Array.isArray(entrenamientos) ? entrenamientos : []).forEach((registro) => {
+    if (esCardio(registro)) return;
     const clave = normalizarNombre(registro?.ejercicio);
     const fecha = registro?.fecha;
     if (!clave || typeof fecha !== 'string' || !FECHA_VALIDA.test(fecha)) return;
@@ -121,6 +125,7 @@ export function recordsEjercicio(historial) {
 /** ¿Este registro supera los récords de los días anteriores? `indice` es opcional. */
 export function registroEsRecord(entrenamientos, registro, indice = null) {
   const fecha = registro?.fecha;
+  if (esCardio(registro)) return false;
   if (typeof fecha !== 'string' || !FECHA_VALIDA.test(fecha)) return false;
   const propio = resumirSeries(seriesDeRegistro(registro));
   if (propio.pesoMaximo <= 0) return false;
@@ -143,7 +148,7 @@ export function ultimaSesionEjercicio(entrenamientos, nombre) {
   const clave = normalizarNombre(nombre);
   if (!clave || !Array.isArray(entrenamientos)) return null;
   const delEjercicio = entrenamientos.filter(
-    (r) => esFechaValida(r?.fecha) && normalizarNombre(r?.ejercicio) === clave
+    (r) => !esCardio(r) && esFechaValida(r?.fecha) && normalizarNombre(r?.ejercicio) === clave
   );
   if (delEjercicio.length === 0) return null;
   const fecha = delEjercicio.reduce((max, r) => (r.fecha > max ? r.fecha : max), delEjercicio[0].fecha);

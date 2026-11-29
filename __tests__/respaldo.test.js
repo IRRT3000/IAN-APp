@@ -578,3 +578,39 @@ describe('Spec 086: respaldo temporal en la caché', () => {
     expect(enCache()).toHaveLength(1);
   });
 });
+
+describe('Spec 097 (CA-10): el cardio viaja en el respaldo sin clave nueva', () => {
+  const CARDIO = {
+    id: 'k1',
+    tipo: 'cardio',
+    actividad: 'correr',
+    ejercicio: 'Correr',
+    minutos: 30,
+    distanciaKm: 2.5,
+    grupoMuscular: 'Cardio',
+    implemento: 'Ninguno',
+    series: 0,
+    repeticiones: 0,
+    peso: 0,
+    pesoMaximo: 0,
+    volumenTotal: 0,
+    seriesDetalle: [],
+    fecha: '2026-11-27',
+    creadoEn: 1700000000000,
+  };
+  const LEGADO = { id: 'e1', ejercicio: 'Sentadilla', fecha: '2026-11-26', series: 3 };
+
+  test('exportar con cardio pasa la validación y se restaura idéntico (con un registro antiguo sin tipo)', async () => {
+    const datos = { ...DATOS_BASE, [K.entrenamientos]: JSON.stringify([CARDIO, LEGADO]) };
+    await sembrar(datos);
+    const r = await respaldo.construirRespaldo();
+    await AsyncStorage.clear();
+    const validado = respaldo.validarRespaldo(JSON.parse(JSON.stringify(r)));
+    expect(validado.ok).toBe(true);
+    expect(validado.resumen.entrenamientos).toBe(2);
+    await respaldo.restaurarRespaldo(validado);
+    const restaurado = await volcado();
+    expect(restaurado).toEqual(datos);
+    expect(JSON.parse(restaurado[K.entrenamientos])).toEqual([CARDIO, LEGADO]);
+  });
+});
