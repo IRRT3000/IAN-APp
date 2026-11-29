@@ -411,7 +411,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           >
             <Boton
               deshabilitado={false}
-              etiqueta="Tomar foto con la cámara"
+              etiqueta="Cámara: tomar foto"
               icono="camera"
               onPress={[Function]}
               style={
@@ -425,7 +425,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             />
             <Boton
               deshabilitado={false}
-              etiqueta="Elegir fotos de la galería, hasta 10"
+              etiqueta="Galería: elegir fotos, hasta 10"
               icono="image"
               onPress={[Function]}
               style={
@@ -3008,7 +3008,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 }
               >
                 <View
-                  accessibilityLabel="Tomar foto con la cámara"
+                  accessibilityLabel="Cámara: tomar foto"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -3131,7 +3131,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 }
               >
                 <View
-                  accessibilityLabel="Elegir fotos de la galería, hasta 10"
+                  accessibilityLabel="Galería: elegir fotos, hasta 10"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -7960,7 +7960,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           >
             <Boton
               deshabilitado={false}
-              etiqueta="Tomar foto con la cámara"
+              etiqueta="Cámara: tomar foto"
               icono="camera"
               onPress={[Function]}
               style={
@@ -7974,7 +7974,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             />
             <Boton
               deshabilitado={false}
-              etiqueta="Elegir fotos de la galería, hasta 10"
+              etiqueta="Galería: elegir fotos, hasta 10"
               icono="image"
               onPress={[Function]}
               style={
@@ -10701,7 +10701,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 }
               >
                 <View
-                  accessibilityLabel="Tomar foto con la cámara"
+                  accessibilityLabel="Cámara: tomar foto"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -10824,7 +10824,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 }
               >
                 <View
-                  accessibilityLabel="Elegir fotos de la galería, hasta 10"
+                  accessibilityLabel="Galería: elegir fotos, hasta 10"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -11624,6 +11624,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
         >
           <View>
             <Text
+              accessibilityRole="header"
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -13268,7 +13269,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           >
             <Boton
               deshabilitado={false}
-              etiqueta="Tomar foto con la cámara"
+              etiqueta="Cámara: tomar foto"
               icono="camera"
               onPress={[Function]}
               style={
@@ -13282,7 +13283,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             />
             <Boton
               deshabilitado={false}
-              etiqueta="Elegir fotos de la galería, hasta 10"
+              etiqueta="Galería: elegir fotos, hasta 10"
               icono="image"
               onPress={[Function]}
               style={
@@ -15822,7 +15823,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 }
               >
                 <View
-                  accessibilityLabel="Tomar foto con la cámara"
+                  accessibilityLabel="Cámara: tomar foto"
                   accessibilityRole="button"
                   accessibilityState={
                     {
@@ -15945,7 +15946,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 }
               >
                 <View
-                  accessibilityLabel="Elegir fotos de la galería, hasta 10"
+                  accessibilityLabel="Galería: elegir fotos, hasta 10"
                   accessibilityRole="button"
                   accessibilityState={
                     {

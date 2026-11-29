@@ -105,7 +105,7 @@ export default function HojaRegistro({ visible, onCerrar, onElegir, fechaHoy, ag
                 tamano="mediano"
                 icono="plus"
                 texto="250 ml"
-                etiqueta="Sumar 250 mililitros de agua"
+                etiqueta="250 ml: sumar un vaso de agua"
                 deshabilitado={guardando}
                 onPress={alSumar}
               />

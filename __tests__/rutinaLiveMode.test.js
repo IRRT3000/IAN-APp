@@ -60,7 +60,7 @@ const pulsar = async (name) => {
   await vaciar();
 };
 const empezar = async (nombre, esPlantilla = true) => {
-  await pulsar('Abrir rutinas');
+  await pulsar('Rutinas: abrir la lista');
   await pulsar(`Empezar ${esPlantilla ? 'plantilla' : 'rutina'} ${nombre}`);
 };
 const filas = () => screen.queryAllByLabelText(/^Peso en kilogramos, serie \d+$/);

@@ -41,7 +41,7 @@ describe('CA-2: encabezado y acción principal', () => {
     expect(screen.getByRole('header', { name: 'Nutrición' })).toBeTruthy();
     expect(screen.queryByText(/Nutrición Editorial|Calibrado IA|Ojo Nutricional/)).toBeNull();
     expect(screen.queryByText(new RegExp(HOY))).toBeNull();
-    expect(screen.getByRole('button', { name: 'Escanear comida con la cámara' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeTruthy();
     expect(screen.getByText('Foto de la comida')).toBeTruthy();
     expect(screen.queryByText(/necesitas una clave gratuita/)).toBeNull();
     // Spec 054: el vacío nombra la acción principal visible.
@@ -54,8 +54,8 @@ describe('CA-2: encabezado y acción principal', () => {
     expect(screen.getByText('Para analizar fotos con IA necesitas una clave gratuita de Google.')).toBeTruthy();
     // El principal va antes que los secundarios en el árbol.
     const nombres = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
-    const iManual = nombres.indexOf('Registrar comida a mano, sin foto');
-    const iCamara = nombres.indexOf('Escanear comida con la cámara');
+    const iManual = nombres.indexOf('Manual: registrar comida a mano, sin foto');
+    const iCamara = nombres.indexOf('Foto de la comida: escanear con la cámara');
     expect(iManual).toBeGreaterThanOrEqual(0);
     expect(iManual).toBeLessThan(iCamara);
   });

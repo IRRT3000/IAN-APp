@@ -83,7 +83,7 @@ const leerClave = async () => {
 };
 const boton = (nombre) => screen.getByRole('button', { name: nombre });
 const iniciar = async () => {
-  await fireEvent.press(boton('Iniciar cronómetro de estudio'));
+  await fireEvent.press(boton('Cronómetro de estudio: iniciar'));
   await avanzar(0);
 };
 
@@ -143,7 +143,7 @@ describe('CA-7: persistencia', () => {
   test('con un valor corrupto arranca inactiva y borra la clave', async () => {
     await AsyncStorage.setItem(CLAVE_CRONOMETRO_ESTUDIO, '{roto');
     await montar();
-    expect(boton('Iniciar cronómetro de estudio')).toBeTruthy();
+    expect(boton('Cronómetro de estudio: iniciar')).toBeTruthy();
     expect(screen.queryByTestId('barra-cronometro-estudio')).toBeNull();
     expect(await AsyncStorage.getItem(CLAVE_CRONOMETRO_ESTUDIO)).toBeNull();
   });
@@ -152,11 +152,11 @@ describe('CA-7: persistencia', () => {
 describe('CA-8: flujo', () => {
   test('hoy: «Nueva sesión» y «Cronómetro»; en un día pasado, solo «Nueva sesión»', async () => {
     await montar();
-    expect(boton('Registrar nueva sesión de estudio')).toBeTruthy();
-    expect(boton('Iniciar cronómetro de estudio')).toBeTruthy();
+    expect(boton('Nueva sesión de estudio')).toBeTruthy();
+    expect(boton('Cronómetro de estudio: iniciar')).toBeTruthy();
     await fireEvent.press(boton('Semana anterior'));
-    expect(screen.queryByRole('button', { name: 'Iniciar cronómetro de estudio' })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Registrar sesión de estudio el / })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cronómetro de estudio: iniciar' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Nueva sesión de estudio el / })).toBeTruthy();
   });
 
   test('«Pausar» congela el tiempo aunque avance el reloj', async () => {
@@ -189,7 +189,7 @@ describe('CA-8: flujo', () => {
     expect(guardadas[0]).toMatchObject({ minutos: 30, fecha: hoy, comprension: null, apuntes: '' });
     expect(await leerClave()).toBeNull();
     expect(screen.queryByTestId('barra-cronometro-estudio')).toBeNull();
-    expect(boton('Iniciar cronómetro de estudio')).toBeTruthy();
+    expect(boton('Cronómetro de estudio: iniciar')).toBeTruthy();
   });
 
   test('con 37 min «Otro» vale 37; cerrar con la X lo deja en pausa con el mismo tiempo', async () => {
@@ -240,7 +240,7 @@ describe('CA-8: flujo', () => {
     });
     expect(await leerClave()).toBeNull();
     expect(anunciar).toHaveBeenCalledWith('Cronómetro descartado');
-    expect(boton('Iniciar cronómetro de estudio')).toBeTruthy();
+    expect(boton('Cronómetro de estudio: iniciar')).toBeTruthy();
   });
 
   test('si borrar el cronómetro falla al guardar: una sola sesión, el formulario se cierra y la barra se oculta', async () => {
@@ -395,7 +395,7 @@ describe('Ajustes de la revisión de código', () => {
     __reiniciarCronometroEstudioParaTests();
     await montar();
     expect(screen.queryByTestId('barra-cronometro-estudio')).toBeNull();
-    expect(boton('Iniciar cronómetro de estudio')).toBeTruthy();
+    expect(boton('Cronómetro de estudio: iniciar')).toBeTruthy();
     expect(await leerClave()).toBeNull();
     const hoy = obtenerFechaLocal(INICIO);
     expect(JSON.parse(await AsyncStorage.getItem(claveSesionesDeMes(hoy)))).toHaveLength(1);

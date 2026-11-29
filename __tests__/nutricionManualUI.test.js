@@ -62,7 +62,7 @@ const sembrarComidaDeHoy = () =>
 describe('NutricionView sin IA', () => {
   test('registro manual sin foto ni API key (CA-1)', async () => {
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida a mano, sin foto' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
 
     const guardar = await screen.findByRole('button', { name: 'Guardar en mi día' });
     expect(guardar).toBeDisabled();
@@ -185,7 +185,7 @@ describe('Spec 102: comida sin calorías', () => {
   test('CA-11: guardar sin calorías confirma «Comida guardada, sin calorías»', async () => {
     const espia = jest.spyOn(confirmacion, 'mostrarConfirmacion');
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida a mano, sin foto' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Arroz con pollo');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
     await waitFor(async () => expect((await cargarComidas()).length).toBe(1));
@@ -196,7 +196,7 @@ describe('Spec 102: comida sin calorías', () => {
   test('0 kcal con proteína: confirmación normal, igual que la lista (que muestra sus macros)', async () => {
     const espia = jest.spyOn(confirmacion, 'mostrarConfirmacion');
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida a mano, sin foto' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Claras');
     await fireEvent.changeText(screen.getByLabelText('Proteínas en gramos'), '5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));

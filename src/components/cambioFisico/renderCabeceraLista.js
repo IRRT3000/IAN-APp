@@ -159,7 +159,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                       tamano="mediano"
                       icono="camera"
                       texto="Cámara"
-                      etiqueta="Tomar foto con la cámara"
+                      etiqueta="Cámara: tomar foto"
                       deshabilitado={limiteAlcanzado}
                       onPress={abrirCamara}
                       style={styles.botonCapturaV2}
@@ -170,7 +170,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     tamano="mediano"
                     icono="image"
                     texto="Galería"
-                    etiqueta="Elegir fotos de la galería, hasta 10"
+                    etiqueta="Galería: elegir fotos, hasta 10"
                     deshabilitado={limiteAlcanzado}
                     onPress={abrirGaleria}
                     style={styles.botonCapturaV2}

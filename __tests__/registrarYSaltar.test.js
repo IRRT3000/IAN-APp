@@ -256,7 +256,7 @@ describe('CA-4: Físico y Configuración sin perfil completo', () => {
     await render(<CambioFisicoView {...propsFisico()} onCompletarPerfil={jest.fn()} />);
     await act(async () => {});
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Elegir fotos de la galería, hasta 10' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir fotos, hasta 10' }));
     });
     await fireEvent.press(await screen.findByRole('button', { name: 'Continuar a báscula y hora' }));
     const boton = await screen.findByRole('button', { name: 'Analizar con Gemini' });

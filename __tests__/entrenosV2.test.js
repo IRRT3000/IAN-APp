@@ -68,7 +68,7 @@ describe('CA-1: lista de hoy', () => {
     expect(screen.getByLabelText('Volumen: 1300 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 2 ejercicios')).toBeTruthy();
     expect(screen.getByText(/^Semana \d\/\d$/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Iniciar nuevo ejercicio' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Empezar ejercicio' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
     expect(screen.getByText('3 series · máx 30 kg · 900 kg')).toBeTruthy();
     expect(screen.queryByText(/ejercicio\(s\)/)).toBeNull();
@@ -99,13 +99,13 @@ describe('CA-2: día pasado', () => {
     expect(screen.getByText(`${legible} · 1 ejercicio`)).toBeTruthy();
     expect(screen.queryByText(new RegExp(ayer()))).toBeNull();
     expect(screen.getByText('Puedes añadir o corregir registros de este día.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Iniciar nuevo ejercicio' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Empezar ejercicio' })).toBeNull();
     expect(screen.getByRole('button', { name: `Añadir ejercicio al ${legible}` })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Editar Press banca' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
     expect(screen.queryByText(/^Viendo el /)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Iniciar nuevo ejercicio' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Empezar ejercicio' })).toBeTruthy();
   });
 });
 

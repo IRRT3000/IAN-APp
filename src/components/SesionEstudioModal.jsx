@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
+import TextoErrorCampo from './base/TextoErrorCampo';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
@@ -78,6 +79,8 @@ export default function SesionEstudioModal({
   // Spec 096: foto de los valores con los que se abrió para saber si hay cambios sin guardar.
   const [inicial, setInicial] = useState(() => ({ materiaId, tema, comprension, minutos, minutosManual, apuntes }));
   const [errores, setErrores] = useState({});
+  // Spec 108 (B2): sube con cada intento fallido para que el mismo error se vuelva a anunciar.
+  const [intentoGuardado, setIntentoGuardado] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
 
@@ -247,6 +250,9 @@ export default function SesionEstudioModal({
 
     if (!validacion.valido) {
       setErrores(validacion.errores);
+      setIntentoGuardado((n) => n + 1);
+      // Spec 108 (B3): en nativo se anuncia una vez; en la web lo leen los textos con rol de alerta.
+      anunciarError(Object.values(validacion.errores).filter(Boolean).join(' '));
       return;
     }
 
@@ -293,7 +299,7 @@ export default function SesionEstudioModal({
           </TouchableOpacity>
 
           <View style={styles.bloqueTituloModal}>
-            <Text style={styles.tituloModal}>
+            <Text style={styles.tituloModal} accessibilityRole="header">
               {esEdicion ? 'Editar Sesión' : 'Nueva Sesión de Estudio'}
             </Text>
             {/* Spec 098: fecha legible («Hoy» o el día elegido, también de semanas anteriores). */}
@@ -320,7 +326,7 @@ export default function SesionEstudioModal({
             <View style={styles.filaLabel}>
               <Text style={styles.labelCampo}>MATERIA</Text>
               {errores.materiaId ? (
-                <Text style={styles.textoErrorCampo}>{errores.materiaId}</Text>
+                <TextoErrorCampo key={`materiaId-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.materiaId}</TextoErrorCampo>
               ) : null}
             </View>
 
@@ -479,7 +485,7 @@ export default function SesionEstudioModal({
               maxLength={TEMA_MAX}
             />
             {errores.tema ? (
-              <Text style={styles.textoErrorCampo}>{errores.tema}</Text>
+              <TextoErrorCampo key={`tema-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.tema}</TextoErrorCampo>
             ) : null}
           </View>
 
@@ -488,7 +494,7 @@ export default function SesionEstudioModal({
             <View style={styles.filaLabel}>
               <Text style={styles.labelCampo}>NIVEL DE COMPRENSIÓN (OPCIONAL)</Text>
               {errores.comprension ? (
-                <Text style={styles.textoErrorCampo}>{errores.comprension}</Text>
+                <TextoErrorCampo key={`comprension-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.comprension}</TextoErrorCampo>
               ) : null}
             </View>
             <View
@@ -528,7 +534,7 @@ export default function SesionEstudioModal({
             <View style={styles.filaLabel}>
               <Text style={styles.labelCampo}>TIEMPO DEDICADO</Text>
               {errores.minutos ? (
-                <Text style={styles.textoErrorCampo}>{errores.minutos}</Text>
+                <TextoErrorCampo key={`minutos-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.minutos}</TextoErrorCampo>
               ) : null}
             </View>
 
@@ -607,7 +613,7 @@ export default function SesionEstudioModal({
               textAlignVertical="top"
             />
             {errores.apuntes ? (
-              <Text style={styles.textoErrorCampo}>{errores.apuntes}</Text>
+              <TextoErrorCampo key={`apuntes-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.apuntes}</TextoErrorCampo>
             ) : null}
           </View>
         </ScrollView>

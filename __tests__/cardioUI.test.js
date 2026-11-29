@@ -206,7 +206,7 @@ describe('CA-5: crear', () => {
 describe('Spec 105 (CA-f3): desde la búsqueda del catálogo', () => {
   test('«Registrar como cardio» cierra el catálogo y abre cardio con esa actividad marcada', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Iniciar nuevo ejercicio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Empezar ejercicio' }));
     expect(screen.getByText('CATÁLOGO ABIERTO')).toBeTruthy();
     jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
     await fireEvent.press(screen.getByRole('button', { name: 'Doble cardio nadar' }));

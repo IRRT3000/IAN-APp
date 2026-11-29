@@ -258,9 +258,10 @@ export default function NutricionView({
   // La etiqueta accesible conserva la fecha completa.
   const origenCorto = origenCopiar.split(' de ')[0];
   const textoBotonCopiar = `Copiar comidas ${origenCorto} (${comidasAnterior.length})`;
-  const etiquetaBotonCopiar = `Copiar ${
+  // Spec 108 (RF-6): empieza por el texto visible (sin el número entre paréntesis).
+  const etiquetaBotonCopiar = `Copiar comidas ${origenCorto}: ${
     comidasAnterior.length === 1 ? '1 comida' : `${comidasAnterior.length} comidas`
-  } ${origenCopiar} a este día`;
+  }${origenCorto === origenCopiar ? '' : ` ${origenCopiar}`} a este día`;
 
   // Totales calculados exclusivamente sobre la fecha seleccionada
   const totalesDia = useMemo(
@@ -679,26 +680,26 @@ export default function NutricionView({
   const botonFoto = {
     icono: 'camera',
     texto: 'Foto de la comida',
-    etiqueta: 'Escanear comida con la cámara',
+    etiqueta: 'Foto de la comida: escanear con la cámara',
     onPress: tomarFoto,
   };
   const botonManual = {
     icono: 'edit-3',
     texto: 'Manual',
-    etiqueta: 'Registrar comida a mano, sin foto',
+    etiqueta: 'Manual: registrar comida a mano, sin foto',
     onPress: abrirManualVacio,
   };
   const botonGaleria = {
     icono: 'image',
     texto: 'Galería',
-    etiqueta: 'Elegir foto de comida de la galería',
+    etiqueta: 'Galería: elegir foto de comida',
     onPress: seleccionarDeGaleria,
   };
   // Spec 051: en un día pasado solo se registra a mano (la foto es del plato de ahora).
   const botonManualPasado = {
     ...botonManual,
     texto: 'Añadir comida a mano',
-    etiqueta: `Añadir comida al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`,
+    etiqueta: `Añadir comida a mano al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`,
   };
   // Spec 054: mientras no se sabe si hay clave, el registro a mano ya se puede usar y
   // Foto y Galería esperan en un hueco de su misma altura (sin destellos ni saltos).

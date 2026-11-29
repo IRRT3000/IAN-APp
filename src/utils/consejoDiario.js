@@ -16,7 +16,7 @@ export const ACCIONES_VALIDAS = ['entreno', 'comida', 'agua', 'estudio', 'semana
 export const ACCIONES_CONSEJO = Object.freeze({
   entreno: { texto: 'Empezar entreno', icono: 'activity' },
   comida: { texto: 'Registrar comida', icono: 'pie-chart' },
-  agua: { texto: '+ 250 ml', icono: 'droplet', etiqueta: 'Sumar 250 mililitros de agua' },
+  agua: { texto: '+ 250 ml', icono: 'droplet', etiqueta: '+ 250 ml: sumar un vaso de agua' },
   estudio: { texto: 'Registrar estudio', icono: 'book-open' },
   semana: { texto: 'Ver tu año', icono: 'calendar' },
 });

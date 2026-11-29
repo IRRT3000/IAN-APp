@@ -35,7 +35,7 @@ describe('GraficaPeso con tendencia y meta', () => {
   it('con meta guardada muestra la fecha estimada', async () => {
     await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
     await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
-    expect(await screen.findByRole('button', { name: 'Meta de peso: 76 kilos. Cambiar' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Meta: 76 kg, cambiar la meta de peso' })).toBeTruthy();
     expect(screen.getByText(/^A este ritmo llegas a 76 kg hacia el /)).toBeTruthy();
   });
 
@@ -44,10 +44,10 @@ describe('GraficaPeso con tendencia y meta', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Fijar meta de peso' }));
     await fireEvent.changeText(screen.getByLabelText('Meta de peso en kilogramos'), '76,5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar meta de peso' }));
-    expect(await screen.findByRole('button', { name: 'Meta de peso: 76,5 kilos. Cambiar' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Meta: 76,5 kg, cambiar la meta de peso' })).toBeTruthy();
     expect((await leerPrefs()).pesoObjetivoKg).toBe(76.5);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Meta de peso: 76,5 kilos. Cambiar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Meta: 76,5 kg, cambiar la meta de peso' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Quitar meta de peso' }));
     expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
     expect((await leerPrefs()).pesoObjetivoKg).toBeUndefined();
@@ -82,7 +82,7 @@ describe('GraficaPeso con tendencia y meta', () => {
     await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
     const corto = BAJANDO.slice(-8); // del 21 al 28: 7 días entre el primero y el último
     await render(<GraficaPeso registros={corto} hoy={HOY} />);
-    expect(await screen.findByRole('button', { name: 'Meta de peso: 76 kilos. Cambiar' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Meta: 76 kg, cambiar la meta de peso' })).toBeTruthy();
     expect(screen.queryByText(/meta de 76 kg/)).toBeNull();
   });
 

@@ -5,6 +5,16 @@ import { crearGestorModales } from '../utils/gestorModales';
 import { crearTrampaHistorial } from '../utils/trampaHistorial';
 import { marcarCierreModal } from '../utils/ultimoCierreModal';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
+import {
+  buscarTituloModalSuperior,
+  buscarTituloPantalla,
+  enfocarNodo,
+  enlazarTitulo,
+  focoPerdido,
+} from '../utils/focoRespaldo';
+
+// Spec 108: se reexportan para quien ya importa de aquí.
+export { enlazarTitulo, enfocarRespaldo } from '../utils/focoRespaldo';
 
 /**
  * <Modal> con aislamiento del fondo para lectores de pantalla en web (Spec 026, RF-4).
@@ -23,6 +33,12 @@ const esWeb = Platform.OS === 'web';
 const gestor = crearGestorModales({
   obtenerRaiz: () => (typeof document !== 'undefined' ? document.getElementById('root') : null),
   obtenerActivo: () => (typeof document !== 'undefined' ? document.activeElement : null),
+  // Spec 108 (RF-5, B1): sin control al que volver, el título del modal de arriba o el de la pantalla.
+  obtenerRespaldo: (hayModales) => {
+    if (typeof document === 'undefined') return null;
+    return hayModales ? buscarTituloModalSuperior(document) : buscarTituloPantalla(document.getElementById('root'));
+  },
+  enfocarRespaldo: enfocarNodo,
 });
 
 // Spec 107 (RF-2): el Atrás del navegador cierra el modal de arriba en lugar de salir de la app.
@@ -47,18 +63,29 @@ function useMarcarCierre(visible) {
   }, [visible]);
 }
 
-const enfocarDialogo = () => {
+/**
+ * Spec 108 (RF-4): antes de mover el foco, el diálogo de arriba (y el `aria-modal` que lo envuelve, como
+ * en `DialogoApp`) recibe su nombre con `aria-labelledby` (o `aria-label` con la prop `etiqueta`).
+ */
+const enfocarDialogo = (etiqueta) => {
   if (typeof document === 'undefined') return;
   const dialogos = document.querySelectorAll('[aria-modal="true"]');
   const dialogo = dialogos[dialogos.length - 1];
   if (!dialogo) return;
+  let actual = dialogo;
+  while (actual) {
+    enlazarTitulo(actual, { etiqueta });
+    actual = actual.parentElement ? actual.parentElement.closest('[aria-modal="true"]') : null;
+  }
   const destino = dialogo.querySelector('[role="heading"]') || dialogo;
   if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
   destino.focus({ preventScroll: true });
 };
 
-function ModalAccesibleWeb({ visible, children, onShow, cerrarConEscape = false, ...props }) {
+function ModalAccesibleWeb({ visible, children, onShow, onDismiss, cerrarConEscape = false, etiqueta, ...props }) {
   const id = useId();
+  // Spec 108 (RF-4): aperturas del gestor cuando este modal se cerró (ver `alOcultar`).
+  const aperturasAlCerrarRef = useRef(null);
   const [esSuperior, setEsSuperior] = useState(false);
   const { onRequestClose } = props;
   useMarcarCierre(visible);
@@ -96,16 +123,35 @@ function ModalAccesibleWeb({ visible, children, onShow, cerrarConEscape = false,
       cancelar();
       setEsSuperior(false);
       gestor.cerrar(id);
+      aperturasAlCerrarRef.current = gestor.aperturas();
     };
   }, [visible, id]);
 
   const alMostrar = (...args) => {
-    enfocarDialogo();
+    enfocarDialogo(etiqueta);
     if (typeof onShow === 'function') onShow(...args);
   };
 
+  // Spec 108 (RF-4, RF-5): al terminar de fundirse, react-native-web devuelve el foco a quien abrió este
+  // modal (y lo pisa el del gestor). Si mientras tanto se abrió otro (el catálogo se funde bajo la sesión
+  // en vivo), ese opener está bajo la pantalla inerte y la trampa del de arriba acaba en su primer botón:
+  // el foco vuelve a su título. Sin modales, si lo devolvió a `body` (el alta abre sin foco), va al título
+  // de la pantalla.
+  const alOcultar = (...args) => {
+    const cerradoCon = aperturasAlCerrarRef.current;
+    aperturasAlCerrarRef.current = null;
+    if (cerradoCon !== null && typeof document !== 'undefined') {
+      if (gestor.tamano() > 0 && gestor.aperturas() > cerradoCon) {
+        enfocarNodo(buscarTituloModalSuperior(document));
+      } else if (gestor.tamano() === 0 && focoPerdido(document.activeElement)) {
+        enfocarNodo(buscarTituloPantalla(document.getElementById('root')));
+      }
+    }
+    if (typeof onDismiss === 'function') onDismiss(...args);
+  };
+
   return (
-    <Modal visible={visible} onShow={alMostrar} {...props}>
+    <Modal visible={visible} onShow={alMostrar} onDismiss={alOcultar} {...props}>
       {children}
       {visible && esSuperior ? <RegionAnuncios /> : null}
     </Modal>
@@ -127,7 +173,7 @@ export default function ModalAccesible(props) {
   const { reducir } = usePreferenciaMovimiento();
   const animationType = reducir ? 'none' : props.animationType;
   if (!esWeb) {
-    const { cerrarConEscape, ...resto } = props;
+    const { cerrarConEscape, etiqueta, ...resto } = props;
     return <ModalNativo {...resto} animationType={animationType} />;
   }
   return <ModalAccesibleWeb {...props} animationType={animationType} />;

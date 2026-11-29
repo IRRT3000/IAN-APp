@@ -25,7 +25,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
           <View style={styles.fondoModal}>
             <View style={styles.contenedorModal}>
               <ScrollView style={{ maxHeight: '85%' }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} bounces={false}>
-              <Text style={styles.tituloModal}>
+              <Text accessibilityRole="header" style={styles.tituloModal}>
                 Contexto del Chequeo ({fotosSeleccionadas.length} foto
                 {fotosSeleccionadas.length === 1 ? '' : 's'})
               </Text>

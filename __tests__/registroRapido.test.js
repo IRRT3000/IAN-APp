@@ -96,7 +96,7 @@ describe('CA-1: botón «+» y hoja', () => {
     ]) {
       await fireEvent.press(screen.getByRole('button', { name: 'Registrar algo' }));
       expect(screen.getByRole('header', { name: 'Registrar' })).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Sumar 250 mililitros de agua' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' })).toBeTruthy();
       await fireEvent.press(screen.getByRole('button', { name: nombre }));
       expect(onRegistrar).toHaveBeenLastCalledWith(tipo);
       // La hoja se cierra al elegir.
@@ -123,7 +123,7 @@ describe('CA-2: agua desde la hoja', () => {
     await abrirHoja();
     expect(screen.getByLabelText('Agua de hoy: 1 L de 3 L')).toBeTruthy();
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Sumar 250 mililitros de agua' }));
+      await fireEvent.press(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' }));
     });
     expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1250);
     expect(screen.getByText('Sumaste 250 ml')).toBeTruthy();
@@ -136,7 +136,7 @@ describe('CA-2: agua desde la hoja', () => {
     jest.spyOn(storage, 'sumarAgua').mockRejectedValue(new Error('disco'));
     await abrirHoja();
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Sumar 250 mililitros de agua' }));
+      await fireEvent.press(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' }));
     });
     expect(alerta).toHaveBeenCalledWith('No se pudo guardar el agua', expect.any(String));
     expect(screen.queryByText('Sumaste 250 ml')).toBeNull();

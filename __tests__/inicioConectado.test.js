@@ -105,7 +105,7 @@ describe('CA-3: «+ 250 ml» desde la tarjeta', () => {
 
   test('suma 250 ml y actualiza el anillo', async () => {
     await montarConAgua();
-    const boton = await screen.findByRole('button', { name: 'Sumar 250 mililitros de agua' });
+    const boton = await screen.findByRole('button', { name: '+ 250 ml: sumar un vaso de agua' });
     await act(async () => {
       await fireEvent.press(boton);
     });
@@ -117,7 +117,7 @@ describe('CA-3: «+ 250 ml» desde la tarjeta', () => {
     const alerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
     jest.spyOn(storage, 'sumarAgua').mockRejectedValue(new Error('disco'));
     await montarConAgua();
-    const boton = await screen.findByRole('button', { name: 'Sumar 250 mililitros de agua' });
+    const boton = await screen.findByRole('button', { name: '+ 250 ml: sumar un vaso de agua' });
     await act(async () => {
       await fireEvent.press(boton);
     });

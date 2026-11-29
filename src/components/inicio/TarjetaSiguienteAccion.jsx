@@ -24,7 +24,7 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
           anchoCompleto
           icono={accion.icono}
           texto={accion.texto}
-          etiqueta={accion.id === 'agua' ? 'Sumar 250 mililitros de agua' : accion.texto}
+          etiqueta={accion.id === 'agua' ? `${accion.texto}: sumar un vaso de agua` : accion.texto}
           deshabilitado={guardando}
           onPress={alPulsar}
         />

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
+import AvisoError from './base/AvisoError';
 import { Feather } from '@expo/vector-icons';
 import CalculadoraPesoModal from './CalculadoraPesoModal';
 import {
@@ -116,6 +117,8 @@ export default function LiveModeModal({
   const { saltar: saltarDescanso, iniciar: iniciarDescanso } = temporizador;
   const [series, setSeries] = useState([]);
   const [errorValidacion, setErrorValidacion] = useState('');
+  // Spec 108 (B2): sube con cada intento fallido para que el mismo error se vuelva a anunciar.
+  const [intentoError, setIntentoError] = useState(0);
   // Spec 105a: errores por fila y campo `{ [indice]: { peso?, repeticiones? } }`.
   const [seriesInvalidas, setSeriesInvalidas] = useState({});
   const [tecladoVisible, setTecladoVisible] = useState(false);
@@ -613,6 +616,7 @@ export default function LiveModeModal({
     if (!series || series.length === 0) {
       vibrarConfirmacionBorrado();
       setErrorValidacion('Debes registrar al menos 1 serie para guardar.');
+      setIntentoError((n) => n + 1);
       return;
     }
 
@@ -621,6 +625,7 @@ export default function LiveModeModal({
       const mensaje = `Máximo ${MAX_SERIES} series por ejercicio. Quita ${series.length - MAX_SERIES} para guardar.`;
       setErrorValidacion(mensaje);
       anunciarError(mensaje);
+      setIntentoError((n) => n + 1);
       return;
     }
 
@@ -629,6 +634,7 @@ export default function LiveModeModal({
       setSeriesInvalidas(preparadas.invalidas);
       vibrarConfirmacionBorrado();
       setErrorValidacion(preparadas.mensaje);
+      setIntentoError((n) => n + 1);
       anunciarError(preparadas.mensaje);
       return;
     }
@@ -808,7 +814,9 @@ export default function LiveModeModal({
                 </Text>
               </View>
             </View>
-            <Text style={styles.nombreEjercicio}>{ejercicioActivo.nombre}</Text>
+            <Text style={styles.nombreEjercicio} accessibilityRole="header">
+              {ejercicioActivo.nombre}
+            </Text>
             {itemRutina ? (
               <View style={styles.bloqueRutina}>
                 {/* Spec 105b: una sola línea que puede pasar de línea. */}
@@ -827,17 +835,8 @@ export default function LiveModeModal({
             {extrasArriba ? extrasEjercicio : null}
           </View>
 
-          {errorValidacion ? (
-            <View style={styles.bannerError}>
-              <Feather
-                name="alert-circle"
-                size={16}
-                color={TOKENS.colors.danger}
-                style={{ marginRight: 8 }}
-              />
-              <Text style={styles.textoError}>{errorValidacion}</Text>
-            </View>
-          ) : null}
+          {/* Spec 108 (RF-1): bloque con rol de alerta en la web; la key nueva lo vuelve a anunciar. */}
+          <AvisoError key={`error-${intentoError}`} mensaje={errorValidacion} testID="error-live-mode" />
 
           {/* Tabla de Series. Spec 105b: va antes que «La última vez» para que las filas se vean al abrir. */}
           <View style={styles.tablaSeries} testID="tabla-series" onLayout={medirTabla}>
@@ -1169,22 +1168,6 @@ const styles = StyleSheet.create({
     ...TOKENS.typography.callout,
     color: TOKENS.colors.textSecondary,
     marginTop: TOKENS.spacing.xs,
-  },
-  bannerError: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderRadius: TOKENS.radii.sm,
-    padding: 12,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.danger,
-  },
-  textoError: {
-    color: TOKENS.colors.danger,
-    fontSize: 12,
-    fontWeight: '600',
-    flex: 1,
   },
   tablaSeries: {
     backgroundColor: TOKENS.colors.surface,

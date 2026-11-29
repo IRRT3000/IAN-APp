@@ -296,7 +296,9 @@ export default function CatalogoEjerciciosModal({
             <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
           </TouchableOpacity>
 
-          <Text style={styles.tituloModal}>Catálogo de Ejercicios</Text>
+          <Text style={styles.tituloModal} accessibilityRole="header">
+            Catálogo de Ejercicios
+          </Text>
 
           <TouchableOpacity
             accessibilityRole="button"
@@ -433,8 +435,24 @@ export default function CatalogoEjerciciosModal({
                 color={TOKENS.colors.textMuted}
                 style={{ marginBottom: 12 }}
               />
-              <Text style={styles.textoVacio}>No se encontraron ejercicios.</Text>
-              {busqueda.trim().length > 0 ? (
+            </View>
+          }
+          // Spec 108 (RF-2): la región `polite` está siempre montada (vacía con resultados), así el lector
+          // anuncia «No se encontraron ejercicios.» al aparecer. Va en el pie para quedar bajo el icono.
+          ListFooterComponent={
+            <View style={listaFiltrada.length === 0 ? styles.pieVacio : null}>
+              {/* Solo el texto va en la región `polite`: el botón cambia con cada tecla y se anunciaría sin parar. */}
+              <View
+                testID="region-catalogo-vacio"
+                accessibilityLiveRegion="polite"
+                role="status"
+                aria-live="polite"
+              >
+                {listaFiltrada.length === 0 ? (
+                  <Text style={styles.textoVacio}>No se encontraron ejercicios.</Text>
+                ) : null}
+              </View>
+              {listaFiltrada.length === 0 && busqueda.trim().length > 0 ? (
                 <TouchableOpacity
                   accessibilityRole="button" accessibilityLabel="Crear ejercicio personalizado con esta búsqueda"
                   style={styles.botonCrearDesdeBusqueda}
@@ -474,7 +492,9 @@ export default function CatalogoEjerciciosModal({
                 bounces={false}
               >
                 <View style={styles.cabeceraSubModal}>
-                  <Text style={styles.tituloSubModal}>Nuevo Ejercicio</Text>
+                  <Text style={styles.tituloSubModal} accessibilityRole="header">
+                    Nuevo Ejercicio
+                  </Text>
                   <TouchableOpacity
                     accessibilityRole="button" accessibilityLabel="Cerrar"
                     style={styles.botonCerrarSubModal}
@@ -688,7 +708,13 @@ const styles = StyleSheet.create({
   estadoVacio: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 48,
+    paddingTop: 48,
+    paddingHorizontal: 20,
+  },
+  // Spec 108 (RF-2): el resto del estado vacío (texto y «Crear…») vive en el pie, dentro de la región viva.
+  pieVacio: {
+    alignItems: 'center',
+    paddingBottom: 48,
     paddingHorizontal: 20,
   },
   textoVacio: {

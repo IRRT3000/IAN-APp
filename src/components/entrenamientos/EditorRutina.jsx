@@ -237,7 +237,7 @@ export default function EditorRutina({
         icono="plus"
         anchoCompleto
         texto={lleno ? MENSAJES_RUTINA.limiteEjercicios : 'Añadir ejercicio'}
-        etiqueta="Añadir ejercicio"
+        etiqueta={lleno ? `${MENSAJES_RUTINA.limiteEjercicios}: no se pueden añadir más` : 'Añadir ejercicio'}
         deshabilitado={lleno}
         onPress={() => {
           vibrarSeleccionBascula();

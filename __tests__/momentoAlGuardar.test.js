@@ -47,7 +47,7 @@ describe('CA-2: sin chips antes de la foto', () => {
   test('Nutrición no muestra el selector de momento', async () => {
     fijarHora(9);
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
-    await waitFor(() => expect(screen.getByLabelText('Elegir foto de comida de la galería')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Galería: elegir foto de comida')).toBeTruthy());
     expect(screen.queryByRole('radiogroup', { name: 'Tipo de comida' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Momento del día' })).toBeNull();
     await unmount();
@@ -60,8 +60,8 @@ describe('CA-3: foto, momento en la revisión', () => {
     ImagePicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///cache/p.jpg', base64: 'PPPP' }] });
     jest.spyOn(gemini, 'analizarComidaConGemini').mockResolvedValue({ nombre: 'Tacos', calorias: 450, proteinas: 25, carbohidratos: 40, grasas: 18, detalles: '' });
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
-    await waitFor(() => expect(screen.getByLabelText('Elegir foto de comida de la galería')).toBeTruthy());
-    await fireEvent.press(screen.getByLabelText('Elegir foto de comida de la galería'));
+    await waitFor(() => expect(screen.getByLabelText('Galería: elegir foto de comida')).toBeTruthy());
+    await fireEvent.press(screen.getByLabelText('Galería: elegir foto de comida'));
     await act(async () => {});
     expect(screen.queryByText('CENA')).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Momento del día' })).toBeNull();
@@ -88,7 +88,7 @@ describe('CA-4: manual', () => {
   ])('a las %i:00 una comida nueva arranca en %s', async (hora, esperado) => {
     fijarHora(hora);
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida a mano, sin foto' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     await screen.findByLabelText('Nombre del plato, obligatorio');
     expect(marcado(esperado)).toBe(true);
     await unmount();

@@ -275,7 +275,7 @@ describe('CA-4: tarjeta «Consejo del día»', () => {
     const onAguaSumada = jest.fn();
     await render(<TarjetaConsejoDelDia consejo={CONSEJO} fechaHoy={HOY} onAguaSumada={onAguaSumada} />);
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Sumar 250 mililitros de agua' }));
+      await fireEvent.press(screen.getByRole('button', { name: '+ 250 ml: sumar un vaso de agua' }));
     });
     expect((await storage.cargarAgua())[HOY]).toBe(250);
     expect(onAguaSumada).toHaveBeenCalledWith(250);

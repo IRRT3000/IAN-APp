@@ -9,6 +9,8 @@
  * - El foco no se mueve a la cápsula: el mínimo aceptado es el anuncio único con `anunciar` más los 15 s.
  *   Por eso no lleva región viva ni se oculta al lector.
  * - Al expirar (o al desmontarse) confirma el borrado; al deshacer anuncia «Recuperado» (o `textoDeshecho`).
+ * - Spec 108 (B4): en la web, al borrar (el botón que borró se desmonta) y al deshacer (la cápsula se va),
+ *   el foco va al título de la pantalla con `enfocarRespaldo`, para que nunca caiga en `body`.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
@@ -23,6 +25,7 @@ import { anunciar } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 import { altoBarraPestanas } from '../../utils/barraPestanas';
+import { enfocarRespaldo } from '../../utils/focoRespaldo';
 
 export const DURACION_DESHACER_MS = 5000;
 export const DURACION_DESHACER_LECTOR_MS = 15000;
@@ -107,6 +110,8 @@ export default function AvisoDeshacer({ insetsBottom = 0 }) {
       programar();
       anunciar(`${nuevo.texto}. Deshacer disponible`);
       consultarLector();
+      // Spec 108 (B4): solo si el foco se perdió (el botón «Borrar» ya no existe).
+      enfocarRespaldo();
     });
 
     controlRef.current = {
@@ -150,6 +155,8 @@ export default function AvisoDeshacer({ insetsBottom = 0 }) {
       if (hecho) {
         anunciar(textoDeshecho);
         mostrarConfirmacion(textoDeshecho);
+        // Spec 108 (B4): la cápsula se va (y puede seguir en la página mientras se funde): siempre al título.
+        enfocarRespaldo({ siempre: true });
       }
     } catch (error) {
       mostrarAlerta('No se pudo deshacer', error?.message || 'No se pudo recuperar el registro.', [

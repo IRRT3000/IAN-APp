@@ -128,15 +128,15 @@ describe('Físico sin perfil completo', () => {
 
   test('CA-6: en nativo está el botón de la cámara', async () => {
     await montar();
-    expect(screen.getByRole('button', { name: 'Tomar foto con la cámara' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Elegir fotos de la galería, hasta 10' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cámara: tomar foto' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Galería: elegir fotos, hasta 10' })).toBeTruthy();
   });
 
   test('CA-6: en la web no hay botón de la cámara y queda la galería', async () => {
     jest.replaceProperty(Platform, 'OS', 'web');
     await montar();
-    expect(screen.queryByRole('button', { name: 'Tomar foto con la cámara' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Elegir fotos de la galería, hasta 10' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cámara: tomar foto' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Galería: elegir fotos, hasta 10' })).toBeTruthy();
   });
 });
 

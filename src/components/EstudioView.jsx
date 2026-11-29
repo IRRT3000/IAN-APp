@@ -168,6 +168,14 @@ export default function EstudioView({
   // Spec 100: «Terminar» abre «Nueva sesión» con los minutos medidos y la fecha de inicio.
   const [desdeCronometro, setDesdeCronometro] = useState(null);
   const crono = useCronometroEstudio();
+  // Spec 108 (I8): solo el arranque que hace el usuario manda el foco a «Pausar» (la barra lo limpia).
+  const [enfocarPausa, setEnfocarPausa] = useState(false);
+  const iniciarCrono = crono.iniciar;
+  const iniciarCronometro = useCallback(() => {
+    setEnfocarPausa(true);
+    iniciarCrono();
+  }, [iniciarCrono]);
+  const limpiarEnfocarPausa = useCallback(() => setEnfocarPausa(false), []);
   // Funciones estables del hook: los manejadores no cambian cuando cambia el estado del cronómetro.
   const {
     terminar: terminarCrono,
@@ -440,6 +448,8 @@ export default function EstudioView({
             onReanudar={crono.reanudar}
             onTerminar={handleTerminarCronometro}
             onDescartar={handleDescartarCronometro}
+            enfocarPausa={enfocarPausa}
+            onPausaEnfocada={limpiarEnfocarPausa}
           />
         ) : (
           <View testID="fila-barra-estudio" style={[styles.filaBarra, apilarBarra && styles.filaBarraApilada]}>
@@ -450,8 +460,8 @@ export default function EstudioView({
               texto="Nueva sesión"
               etiqueta={
                 esHoy
-                  ? 'Registrar nueva sesión de estudio'
-                  : `Registrar sesión de estudio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`
+                  ? 'Nueva sesión de estudio'
+                  : `Nueva sesión de estudio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`
               }
               onPress={handleAbrirNuevaSesion}
               anchoCompleto={apilarBarra}
@@ -463,8 +473,8 @@ export default function EstudioView({
                 tamano="grande"
                 icono="play"
                 texto={cronoSoloIcono ? undefined : 'Cronómetro'}
-                etiqueta="Iniciar cronómetro de estudio"
-                onPress={crono.iniciar}
+                etiqueta="Cronómetro de estudio: iniciar"
+                onPress={iniciarCronometro}
                 anchoCompleto={apilarBarra}
               />
             ) : null}

@@ -49,7 +49,7 @@ const montar = async () => {
   await render(<NutricionView perfilUsuario={PERFIL} />);
   await act(async () => {});
 };
-const botonCopiarAyer = () => screen.queryByRole('button', { name: 'Copiar 2 comidas de ayer a este día' });
+const botonCopiarAyer = () => screen.queryByRole('button', { name: 'Copiar comidas de ayer: 2 comidas a este día' });
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -136,7 +136,8 @@ describe('Copiar comidas del día anterior', () => {
     );
     const legibleOrigen = etiquetaFecha(origen, { conAnio: false });
     expect(screen.getByText(`Copiar comidas del ${legibleOrigen.split(' de ')[0]} (1)`)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: `Copiar 1 comida del ${legibleOrigen} a este día` }));
+    const corto = `del ${legibleOrigen}`.split(' de ')[0];
+    await fireEvent.press(screen.getByRole('button', { name: `Copiar comidas ${corto}: 1 comida del ${legibleOrigen} a este día` }));
     const [, mensaje, botones] = alerta.mock.calls[0];
     expect(mensaje).toBe(
       `¿Copiar 1 comida (300 kcal) del ${legibleOrigen} al ${etiquetaFecha(destino, { conAnio: false })}?`

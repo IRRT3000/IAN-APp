@@ -42,7 +42,7 @@ describe('CA-3: Nutrición, un solo bloque', () => {
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
     expect(await screen.findByText('500 ml de 3 L')).toBeTruthy();
     expect(screen.queryByLabelText('Cambiar meta de agua')).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'Añadir un vaso de agua, 250 mililitros' }));
+    await fireEvent.press(screen.getByRole('button', { name: '+ 250 ml: añadir un vaso de agua' }));
     expect(await screen.findByText('750 ml de 3 L')).toBeTruthy();
     await unmount();
   });

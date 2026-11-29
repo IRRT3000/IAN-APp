@@ -108,7 +108,7 @@ describe('CA-g2: barra de Estudio', () => {
     await fireEvent(screen.getByTestId('barra-nueva-sesion'), 'layout', layout(280, 85));
     expect(direccion()).toBe('row');
     expect(screen.queryByText('Cronómetro')).toBeNull();
-    const crono = screen.getByRole('button', { name: 'Iniciar cronómetro de estudio' });
+    const crono = screen.getByRole('button', { name: 'Cronómetro de estudio: iniciar' });
     const estilo = StyleSheet.flatten(typeof crono.props.style === 'function' ? crono.props.style({ pressed: false }) : crono.props.style);
     expect(estilo.width).toBe(52);
     expect(estilo.minHeight).toBe(52);

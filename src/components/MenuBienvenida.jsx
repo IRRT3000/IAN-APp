@@ -34,6 +34,7 @@ import { estadoMeta } from '../utils/estadoMeta';
 import { textoEntrenoDia } from '../utils/cardio';
 import { textoCifraAnillo } from '../utils/anillosInicio';
 import LeyendaNiveles from './heatmap/LeyendaNiveles';
+import { enfocarRespaldo } from '../utils/focoRespaldo';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -78,6 +79,11 @@ export default function MenuBienvenida({
   const checkinHoy = checkin.checkins[checkin.hoy];
   // Los anillos de ánimo y sueño llevan a la tarjeta: desplazamiento y apertura en edición.
   const scrollRef = useRef(null);
+  // Spec 108 (I7): «Ver año» cambia de pantalla y su botón desaparece; el foco va al título del mapa anual.
+  const irAlAnio = () => {
+    onIrAHeatmap();
+    enfocarRespaldo({ siempre: true });
+  };
   const yCheckinRef = useRef(0);
   const [pedirEdicionCheckin, setPedirEdicionCheckin] = useState(0);
   // Spec 103: con «Quitar animaciones» (o el sistema) el salto es directo.
@@ -351,7 +357,7 @@ export default function MenuBienvenida({
 
       <EncabezadoSeccion
         etiqueta={`${MESES[mesActualIndex]} ${anioActual}`}
-        accion={typeof onIrAHeatmap === 'function' ? { texto: 'Ver año', etiqueta: 'Ver el año completo', onPress: onIrAHeatmap } : undefined}
+        accion={typeof onIrAHeatmap === 'function' ? { texto: 'Ver año', etiqueta: 'Ver año completo', onPress: irAlAnio } : undefined}
         style={styles.encabezadoMes}
       />
       {/* MonthBlock ya dibuja su propia caja: no va dentro de otra tarjeta. */}

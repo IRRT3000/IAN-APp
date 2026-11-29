@@ -205,10 +205,10 @@ describe('CA-3: Nutrición en un día pasado', () => {
   it('sin foto ni galería; el registro manual guarda con la fecha de ayer', async () => {
     await montarEnAyer();
     expect(screen.getByText('Puedes añadir o corregir registros de este día.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Escanear comida con la cámara' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Elegir foto de comida de la galería' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Galería: elegir foto de comida' })).toBeNull();
     expect(screen.getByText('Añadir comida a mano')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: `Añadir comida al ${legibleAyer()}` }));
+    await fireEvent.press(screen.getByRole('button', { name: `Añadir comida a mano al ${legibleAyer()}` }));
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Avena');
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '350');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
@@ -280,7 +280,7 @@ describe('Spec 055, CA-3: vacíos de días pasados sin botón duplicado', () => 
     await act(async () => {});
     await fireEvent.press(radioDia(ayer()));
     expect(screen.getByText('Sin comidas este día. Pulsa «Añadir comida a mano» para registrar una.')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: `Añadir comida al ${legibleAyer()}` })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: `Añadir comida a mano al ${legibleAyer()}` })).toHaveLength(1);
     expect(screen.queryAllByRole('button', { name: 'Añadir comida' })).toHaveLength(0);
   });
 });

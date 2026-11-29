@@ -321,7 +321,7 @@ export default function GraficaPeso({ registros, hoy }) {
         icono="flag"
         texto={pesoObjetivo === null ? 'Fijar meta de peso' : `Meta: ${formatearKg(pesoObjetivo)} kg`}
         etiqueta={
-          pesoObjetivo === null ? 'Fijar meta de peso' : `Meta de peso: ${formatearKg(pesoObjetivo)} kilos. Cambiar`
+          pesoObjetivo === null ? 'Fijar meta de peso' : `Meta: ${formatearKg(pesoObjetivo)} kg, cambiar la meta de peso`
         }
         onPress={() => setModalMeta(true)}
         style={styles.botonMeta}

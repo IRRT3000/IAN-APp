@@ -52,8 +52,8 @@ const botonesDeAlerta = () => espiaAlerta.mock.calls[0][2];
 
 describe('CA-1: Foto y Galería sin clave', () => {
   it.each([
-    ['Foto', 'Escanear comida con la cámara'],
-    ['Galería', 'Elegir foto de comida de la galería'],
+    ['Foto', 'Foto de la comida: escanear con la cámara'],
+    ['Galería', 'Galería: elegir foto de comida'],
   ])('%s: no abre nada y avisa con tres botones en orden', async (_, nombre) => {
     await montar();
     await fireEvent.press(screen.getByRole('button', { name: nombre }));
@@ -70,7 +70,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
 
   it('«Registrar a mano» abre el formulario manual vacío', async () => {
     await montar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Escanear comida con la cámara' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' }));
     await act(async () => {});
     await act(async () => botonesDeAlerta()[1].onPress());
     const nombre = await waitFor(() => screen.getByLabelText('Nombre del plato, obligatorio'));
@@ -82,7 +82,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
   it('«Ir a Configuración» llama a onAbrirConfiguracion una vez', async () => {
     const onAbrirConfiguracion = jest.fn();
     await montar({ onAbrirConfiguracion });
-    await fireEvent.press(screen.getByRole('button', { name: 'Elegir foto de comida de la galería' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir foto de comida' }));
     await act(async () => {});
     await act(async () => botonesDeAlerta()[2].onPress());
     await waitFor(() => expect(onAbrirConfiguracion).toHaveBeenCalledTimes(1));
@@ -92,7 +92,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
     let resolver;
     await montar();
     espiaClave.mockImplementation(() => new Promise((r) => (resolver = r)));
-    const boton = screen.getByRole('button', { name: 'Escanear comida con la cámara' });
+    const boton = screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' });
     await fireEvent.press(boton);
     await fireEvent.press(boton);
     await act(async () => resolver(null));
@@ -102,7 +102,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
   it('si leer la clave falla, se trata como sin clave', async () => {
     await montar();
     espiaClave.mockRejectedValue(new Error('almacén roto'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Elegir foto de comida de la galería' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir foto de comida' }));
     await act(async () => {});
     expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();
     expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO);
@@ -111,8 +111,8 @@ describe('CA-1: Foto y Galería sin clave', () => {
 
 describe('Spec 102: candado durante la acción', () => {
   it.each([
-    ['cámara', 'Escanear comida con la cámara', () => ImagePicker.launchCameraAsync],
-    ['galería', 'Elegir foto de comida de la galería', () => ImagePicker.launchImageLibraryAsync],
+    ['cámara', 'Foto de la comida: escanear con la cámara', () => ImagePicker.launchCameraAsync],
+    ['galería', 'Galería: elegir foto de comida', () => ImagePicker.launchImageLibraryAsync],
   ])('con clave, un segundo toque mientras la %s sigue abierta no lanza otra', async (_, nombre, lanzador) => {
     const abrir = lanzador();
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);
@@ -139,7 +139,7 @@ describe('CA-2: con clave', () => {
   it('«Galería» abre el selector y no sale ninguna alerta', async () => {
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);
     await montar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Elegir foto de comida de la galería' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir foto de comida' }));
     await act(async () => {});
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
     expect(espiaAlerta).not.toHaveBeenCalled();
@@ -150,7 +150,7 @@ describe('CA-2: con clave', () => {
     await montar();
     expect(screen.getByText('Foto de la comida')).toBeTruthy();
     espiaClave.mockResolvedValue(null);
-    await fireEvent.press(screen.getByRole('button', { name: 'Escanear comida con la cámara' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' }));
     await act(async () => {});
     expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
     expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO);

@@ -41,6 +41,7 @@ import {
   restaurarEntrenamiento,
 } from '../services/storage';
 import { ofrecerDeshacer } from '../utils/deshacer';
+import { enfocarPorIdDiferido } from '../utils/focoRespaldo';
 import { formatearPesoSerie } from '../utils/formatoNumero';
 import { vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
@@ -109,7 +110,8 @@ function TarjetaEntrenamientoItem({
   };
 
   return (
-    <View style={styles.tarjetaEntrenamiento}>
+    // Spec 108 (D1, I6): el id deja enfocar la tarjeta en la web justo después de guardarla.
+    <View style={styles.tarjetaEntrenamiento} nativeID={`entreno-${item.id}`}>
       <View style={styles.cabeceraTarjeta}>
         {/* Sin item.id: en esta lista es el id del registro, no el del catálogo */}
         <View style={styles.miniaturaTarjeta}>
@@ -631,6 +633,10 @@ export default function EntrenamientosView({
       guardadoEnRef.current = Date.now();
       // Spec 059: aparte, para que un fallo aquí no muestre «No se pudo guardar».
       comprobarRecord(antes, datosEjercicio, fechaConsolidacion, true);
+      // Spec 108 (D1, I6): en la web, el foco va a la tarjeta nueva cuando el gestor ya lo devolvió a
+      // «Empezar ejercicio»; si la lista no la montó, se queda ahí.
+      const idNuevo = Array.isArray(listaActualizada) ? listaActualizada[0]?.id : null;
+      if (idNuevo) enfocarPorIdDiferido(`entreno-${idNuevo}`);
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
@@ -787,7 +793,7 @@ export default function EntrenamientosView({
               texto={esHoy ? 'Empezar ejercicio' : 'Añadir ejercicio'}
               etiqueta={
                 esHoy
-                  ? 'Iniciar nuevo ejercicio'
+                  ? 'Empezar ejercicio'
                   : `Añadir ejercicio al ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
               }
               onPress={() => abrirCatalogoConModo(false)}
@@ -801,7 +807,7 @@ export default function EntrenamientosView({
                 anchoCompleto
                 icono="list"
                 texto="Rutinas"
-                etiqueta="Abrir rutinas"
+                etiqueta="Rutinas: abrir la lista"
                 onPress={abrirRutinas}
                 style={filaApilada ? null : styles.botonFila}
               />

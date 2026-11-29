@@ -208,7 +208,8 @@ export const estilosParte3 = {
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    gap: 8,
+    // Spec 108: lo pinta `AvisoError`, cuyo icono ya deja 8 a su derecha y que trae su propio margen.
+    marginBottom: 0,
   },
 
   errorBannerText: {

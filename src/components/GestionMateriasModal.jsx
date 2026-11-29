@@ -155,7 +155,7 @@ export default function GestionMateriasModal({
           </TouchableOpacity>
 
           <View style={styles.bloqueTitulo}>
-            <Text style={styles.titulo}>Gestión de Materias</Text>
+            <Text accessibilityRole="header" style={styles.titulo}>Gestión de Materias</Text>
             <Text style={styles.subtitulo}>{materias.length} materia(s) registradas</Text>
           </View>
 

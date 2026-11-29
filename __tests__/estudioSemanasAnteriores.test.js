@@ -50,7 +50,7 @@ describe('CA-7: registrar una sesión de hace 8 días', () => {
 
     // Spec 100 (ajuste de la 098): con el año si hace 8 días cae en el año anterior.
     const conAnio = etiquetaFechaConAnioSiOtro(hace8, hoy);
-    await fireEvent.press(screen.getByRole('button', { name: `Registrar sesión de estudio el ${conAnio}` }));
+    await fireEvent.press(screen.getByRole('button', { name: `Nueva sesión de estudio el ${conAnio}` }));
     expect(screen.getByText(`Fecha: ${conAnio}`)).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: '45 minutos' }));
     await fireEvent.changeText(screen.getByLabelText('Tema estudiado'), 'Revolución francesa');
@@ -68,7 +68,7 @@ describe('CA-7: registrar una sesión de hace 8 días', () => {
   it('hoy, el modal dice «Fecha: Hoy» y el botón conserva su nombre', async () => {
     await render(<Envoltorio />);
     await act(async () => {});
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar nueva sesión de estudio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Nueva sesión de estudio' }));
     expect(screen.getByText('Fecha: Hoy')).toBeTruthy();
   });
 });

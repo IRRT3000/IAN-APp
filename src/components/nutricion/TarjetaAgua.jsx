@@ -129,7 +129,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         <Boton
           variante="fantasma"
           texto={`− ${VASO_ML} ml`}
-          etiqueta="Quitar un vaso de agua"
+          etiqueta={`− ${VASO_ML} ml: quitar un vaso de agua`}
           onPress={() => {
             cambiar(-VASO_ML);
           }}
@@ -138,7 +138,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         <Boton
           variante="secundario"
           texto={`+ ${VASO_ML} ml`}
-          etiqueta={`Añadir un vaso de agua, ${VASO_ML} mililitros`}
+          etiqueta={`+ ${VASO_ML} ml: añadir un vaso de agua`}
           onPress={() => {
             cambiar(VASO_ML);
           }}

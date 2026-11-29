@@ -43,7 +43,7 @@ describe('CA-1: Físico v2', () => {
     expect(screen.getByRole('radio', { name: 'Objetivo Recomposición' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Objetivo Volumen' })).not.toBeChecked();
     expect(screen.getByText('Nuevo chequeo')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Tomar foto con la cámara' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cámara: tomar foto' })).toBeTruthy();
     expect(screen.getByText('Hoy · 0 chequeos')).toBeTruthy();
     // Spec 054: el vacío dice qué hacer y trae «Anotar peso».
     expect(screen.getByText('Sin chequeos hoy. Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();

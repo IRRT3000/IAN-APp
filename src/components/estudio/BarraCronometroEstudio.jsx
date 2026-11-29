@@ -5,8 +5,8 @@
  * de 1 s solo re-renderiza esta barra y no toda la vista de Estudio.
  * En anchos estrechos (< 360 dp) «Terminar» queda solo con icono; el nombre accesible no cambia.
  */
-import React, { useEffect, useState } from 'react';
-import { AppState, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import Pulsable from '../base/Pulsable';
@@ -24,9 +24,11 @@ export const ANCHO_TERMINAR_SOLO_ICONO = 360;
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 
-function BotonIcono({ icono, etiqueta, onPress, deshabilitado = false, pista, testID }) {
+// React 19: `ref` llega como prop y Pulsable la reenvía al Pressable (Spec 108, I8).
+function BotonIcono({ icono, etiqueta, onPress, deshabilitado = false, pista, testID, ref }) {
   return (
     <Pulsable
+      ref={ref}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
@@ -54,8 +56,11 @@ function BarraCronometroEstudio({
   onReanudar,
   onTerminar,
   onDescartar,
+  enfocarPausa = false,
+  onPausaEnfocada,
 }) {
   const { width } = useWindowDimensions();
+  const pausarRef = useRef(null);
   const estrecho = width < ANCHO_TERMINAR_SOLO_ICONO;
   const enPausa = estaEnPausa(estado);
   const [ahoraLocal, setAhoraLocal] = useState(() => Date.now());
@@ -75,6 +80,21 @@ function BarraCronometroEstudio({
     });
     return () => sub?.remove?.();
   }, []);
+
+  // Spec 108 (I8): en la web, cuando el usuario acaba de iniciar el cronómetro, el foco va a «Pausar»
+  // (el botón «Cronómetro» que tenía el foco ya no existe). Al montar con uno que ya corría, no.
+  useEffect(() => {
+    if (!enfocarPausa || enPausa) return undefined;
+    if (Platform.OS !== 'web') {
+      if (typeof onPausaEnfocada === 'function') onPausaEnfocada();
+      return undefined;
+    }
+    const id = setTimeout(() => {
+      pausarRef.current?.focus?.();
+      if (typeof onPausaEnfocada === 'function') onPausaEnfocada();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [enfocarPausa, enPausa, onPausaEnfocada]);
 
   // El reloj de la barra nunca va por detrás del último cambio de estado (p. ej. justo tras reanudar).
   const transcurrido = transcurridoMs(estado, Math.max(ahoraLocal, marcaMs));
@@ -116,7 +136,7 @@ function BarraCronometroEstudio({
           onPress={onReanudar}
         />
       ) : (
-        <BotonIcono testID="cronometro-pausar" icono="pause" etiqueta="Pausar cronómetro" onPress={onPausar} />
+        <BotonIcono ref={pausarRef} testID="cronometro-pausar" icono="pause" etiqueta="Pausar cronómetro" onPress={onPausar} />
       )}
 
       {enPausa ? (

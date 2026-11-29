@@ -50,7 +50,7 @@ describe('CA-1: Estudio v2', () => {
     // Spec 100: el vacío también menciona el cronómetro.
     expect(screen.getByText('Aún no hay sesiones hoy. Registra la primera o mide la sesión con el cronómetro.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Registrar sesión' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Registrar nueva sesión de estudio' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Nueva sesión de estudio' })).toBeTruthy();
     expect(screen.queryByText('Resumen de estudio de hoy')).toBeNull();
   });
 

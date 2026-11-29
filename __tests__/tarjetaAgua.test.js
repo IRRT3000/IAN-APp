@@ -36,8 +36,8 @@ jest.mock('../src/utils/alertUtils', () => ({
 
 const HOY = '2026-11-28';
 const AYER = '2026-11-27';
-const MAS = 'Añadir un vaso de agua, 250 mililitros';
-const MENOS = 'Quitar un vaso de agua';
+const MAS = '+ 250 ml: añadir un vaso de agua';
+const MENOS = '− 250 ml: quitar un vaso de agua';
 
 const sembrar = (mapa) => AsyncStorage.setItem(storage.STORAGE_KEY_AGUA, JSON.stringify(mapa));
 const leer = async () => JSON.parse((await AsyncStorage.getItem(storage.STORAGE_KEY_AGUA)) ?? '{}');

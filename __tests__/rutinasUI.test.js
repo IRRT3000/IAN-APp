@@ -106,7 +106,7 @@ describe('CA-7 pantalla', () => {
   test('«Abrir rutinas» en Entrenos mide 44 pt o más y abre la pantalla', async () => {
     await render(<EntrenamientosView entrenamientos={[]} />);
     await vaciar();
-    const abrir = boton('Abrir rutinas');
+    const abrir = boton('Rutinas: abrir la lista');
     const estilo = StyleSheet.flatten(typeof abrir.props.style === 'function' ? abrir.props.style({ pressed: false }) : abrir.props.style);
     expect(estilo.minHeight).toBeGreaterThanOrEqual(44);
     expect(boton('Registrar cardio')).toBeTruthy();
@@ -265,7 +265,8 @@ describe('CA-10 editar', () => {
     expect(boton('Quitar una serie de E0')).toBeDisabled();
     expect(boton('Añadir una serie a E0')).not.toBeDisabled();
     expect(boton('Añadir una serie a E1')).toBeDisabled();
-    expect(boton('Añadir ejercicio')).toBeDisabled();
+    // Spec 108 (RF-6): lleno, el nombre empieza por el texto visible.
+    expect(boton('Máximo 12 ejercicios: no se pueden añadir más')).toBeDisabled();
     expect(screen.getByText('Máximo 12 ejercicios')).toBeTruthy();
     await fireEvent.press(boton('Quitar E11'));
     expect(boton('Añadir ejercicio')).not.toBeDisabled();

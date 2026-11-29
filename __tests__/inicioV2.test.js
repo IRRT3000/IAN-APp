@@ -107,7 +107,7 @@ describe('Spec 049: perfil por defecto', () => {
 describe('CA-3: enlaces', () => {
   it('«Ver año» y configuración', async () => {
     const h = await montar({ perfilUsuario: PERFIL });
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver el año completo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver año completo' }));
     expect(h.onIrAHeatmap).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir configuración' }));
     expect(h.onAbrirConfiguracion).toHaveBeenCalled();

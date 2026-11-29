@@ -8,6 +8,7 @@ import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Touch
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import { Text, TextInput } from '../base/Texto';
+import TextoErrorCampo from '../base/TextoErrorCampo';
 import Chip from '../base/Chip';
 import Boton from '../base/Boton';
 import { TOKENS } from '../../theme/tokens';
@@ -32,6 +33,20 @@ import {
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 
+/** Spec 108 (RF-3): orden de los campos en pantalla, para enfocar el primero que falla. */
+export const ORDEN_CAMPOS_CARDIO = ['actividad', 'nombre', 'minutos', 'distancia'];
+
+/** Primer campo con error en el orden de la pantalla, o null. */
+export const primerCampoConError = (errores) => ORDEN_CAMPOS_CARDIO.find((c) => Boolean(errores?.[c])) ?? null;
+
+/** Enfoca el nodo: si es el grupo de radios (en la web, un div), su primer radio. */
+const enfocarNodo = (nodo) => {
+  if (!nodo) return;
+  const radio = typeof nodo.querySelector === 'function' ? nodo.querySelector('[role="radio"]') : null;
+  const destino = radio || nodo;
+  if (typeof destino.focus === 'function') destino.focus();
+};
+
 /** «Hoy» o «viernes 27 de noviembre». */
 const textoDia = (fecha) => (fecha === obtenerFechaLocal() ? 'Hoy' : etiquetaFecha(fecha, { conAnio: false }) || String(fecha || ''));
 
@@ -46,6 +61,13 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
   const [tecladoVisible, setTecladoVisible] = useState(false);
+  // Spec 108 (B2): sube con cada intento fallido para que el mismo error se vuelva a anunciar.
+  const [intentoGuardado, setIntentoGuardado] = useState(0);
+  // Spec 108 (RF-3): refs de los campos, en el orden de ORDEN_CAMPOS_CARDIO.
+  const refActividad = useRef(null);
+  const refNombre = useRef(null);
+  const refMinutos = useRef(null);
+  const refDistancia = useRef(null);
 
   useEffect(() => {
     // Spec 035: en iOS los eventos «Will», para ir a la par del KeyboardAvoidingView.
@@ -88,6 +110,11 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
       // Una sola vez y sin región viva (si no, TalkBack lo lee dos veces).
       anunciarError(Object.values(resultado.errores).filter(Boolean).join(' '));
       vibrarError();
+      setIntentoGuardado((n) => n + 1);
+      // Spec 108 (RF-3): el foco va al primer campo con error, cuando ya se pintó.
+      const refs = { actividad: refActividad, nombre: refNombre, minutos: refMinutos, distancia: refDistancia };
+      const campo = primerCampoConError(resultado.errores);
+      if (campo) setTimeout(() => enfocarNodo(refs[campo].current), 0);
       return;
     }
     guardandoRef.current = true;
@@ -139,7 +166,7 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.etiqueta}>ACTIVIDAD</Text>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Actividad" style={styles.filaChips}>
+          <View ref={refActividad} accessibilityRole="radiogroup" accessibilityLabel="Actividad" style={styles.filaChips}>
             {ACTIVIDADES_CARDIO.map((a) => (
               <Chip
                 key={a.id}
@@ -149,11 +176,17 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
               />
             ))}
           </View>
+          {errores.actividad ? (
+            <TextoErrorCampo key={`actividad-${intentoGuardado}`} style={[styles.error, styles.errorActividad]}>
+              {errores.actividad}
+            </TextoErrorCampo>
+          ) : null}
 
           {form.actividad === 'otra' ? (
             <View style={styles.campo}>
               <Text style={styles.etiqueta}>NOMBRE DE LA ACTIVIDAD</Text>
               <TextInput
+                ref={refNombre}
                 accessibilityLabel="Nombre de la actividad, obligatorio"
                 aria-invalid={Boolean(errores.nombre) || undefined}
                 style={[styles.input, errores.nombre && styles.inputError]}
@@ -164,13 +197,18 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
                 placeholder="Ej. Remo, elíptica, baile"
                 placeholderTextColor={C.textMuted}
               />
-              {errores.nombre ? <Text style={styles.error}>{errores.nombre}</Text> : null}
+              {errores.nombre ? (
+                <TextoErrorCampo key={`nombre-${intentoGuardado}`} style={styles.error}>
+                  {errores.nombre}
+                </TextoErrorCampo>
+              ) : null}
             </View>
           ) : null}
 
           <View style={styles.campo}>
             <Text style={styles.etiqueta}>MINUTOS</Text>
             <TextInput
+              ref={refMinutos}
               accessibilityLabel="Minutos, obligatorio"
               aria-invalid={Boolean(errores.minutos) || undefined}
               style={[styles.input, errores.minutos && styles.inputError]}
@@ -180,12 +218,17 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
               placeholder="Ej. 30"
               placeholderTextColor={C.textMuted}
             />
-            {errores.minutos ? <Text style={styles.error}>{errores.minutos}</Text> : null}
+            {errores.minutos ? (
+              <TextoErrorCampo key={`minutos-${intentoGuardado}`} style={styles.error}>
+                {errores.minutos}
+              </TextoErrorCampo>
+            ) : null}
           </View>
 
           <View style={styles.campo}>
             <Text style={styles.etiqueta}>DISTANCIA (KM, OPCIONAL)</Text>
             <TextInput
+              ref={refDistancia}
               accessibilityLabel="Distancia en kilómetros, opcional"
               aria-invalid={Boolean(errores.distancia) || undefined}
               style={[styles.input, errores.distancia && styles.inputError]}
@@ -195,7 +238,11 @@ export default function ModalCardio({ visible, fecha, registroEditando = null, a
               placeholder="2,5"
               placeholderTextColor={C.textMuted}
             />
-            {errores.distancia ? <Text style={styles.error}>{errores.distancia}</Text> : null}
+            {errores.distancia ? (
+              <TextoErrorCampo key={`distancia-${intentoGuardado}`} style={styles.error}>
+                {errores.distancia}
+              </TextoErrorCampo>
+            ) : null}
           </View>
 
           <View style={styles.filaDia} accessible accessibilityLabel={`Día: ${textoDia(fechaDelRegistro)}`}>
@@ -259,6 +306,7 @@ const styles = StyleSheet.create({
   },
   inputError: { borderColor: C.danger },
   error: { ...T.caption, color: C.danger, marginTop: TOKENS.spacing.xs },
+  errorActividad: { marginTop: -TOKENS.spacing.md, marginBottom: TOKENS.spacing.lg },
   filaDia: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm, minHeight: TOKENS.touchTarget.minSize },
   textoDia: { ...T.callout, color: C.textSecondary },
   pie: {

@@ -143,7 +143,7 @@ describe('CA-3: Nutrición muestra la confirmación al guardar a mano', () => {
         <ConfirmacionGuardado insetsBottom={0} />
       </>
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida a mano, sin foto' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Avena');
     // Spec 102: con calorías (sin ellas la confirmación es «Comida guardada, sin calorías»).
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '350');

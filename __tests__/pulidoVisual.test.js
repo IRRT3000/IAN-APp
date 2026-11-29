@@ -63,17 +63,17 @@ describe('CA-2: Nutrición con la clave aún sin conocer', () => {
     await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
     await act(async () => {});
 
-    expect(screen.queryByRole('button', { name: 'Escanear comida con la cámara' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Elegir foto de comida de la galería' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Registrar comida a mano, sin foto' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Galería: elegir foto de comida' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' })).toBeTruthy();
     expect(screen.getByText('Añadir comida a mano')).toBeTruthy();
     expect(screen.getByTestId('reserva-acciones-nutricion', { includeHiddenElements: true })).toBeTruthy();
 
     await act(async () => {
       resolverClave('clave-ficticia-de-prueba');
     });
-    expect(screen.getByRole('button', { name: 'Escanear comida con la cámara' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Elegir foto de comida de la galería' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Galería: elegir foto de comida' })).toBeTruthy();
     expect(screen.queryByTestId('reserva-acciones-nutricion', { includeHiddenElements: true })).toBeNull();
   });
 });
