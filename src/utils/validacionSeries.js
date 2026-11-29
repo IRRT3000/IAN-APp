@@ -6,6 +6,7 @@
  */
 import { MAX_SERIES, PESO_SERIE_MAX, REPS_MAX, numeroEstricto } from './entradaNumerica';
 import { formatearPesoSerie } from './formatoNumero';
+import { cuentaParaRecords, opcionalesValidos, pesoEfectivo } from './tipoSerie';
 
 export const PESO_RARO_KG = 500;
 export const REPS_RARAS = 100;
@@ -59,7 +60,8 @@ export function primerMotivoSerie(s, opciones) {
 
 /**
  * Series listas para guardar o los errores de todas a la vez.
- * Éxito: `{ ok: true, series: [{ serie, peso, repeticiones }] }` sin filas vacías y renumeradas 1…n.
+ * Éxito: `{ ok: true, series: [{ serie, peso, repeticiones }] }` sin filas vacías y renumeradas 1…n. Spec 121: con
+ * los opcionales válidos (`tipo`, `rpe` y, en peso corporal, `asistida`); `hecha` nunca se guarda.
  * Error: `{ ok: false, mensaje, invalidas: { [indiceFila]: { peso?, repeticiones? } } }`.
  */
 export function prepararSeriesParaGuardar(series, { corporal = false } = {}) {
@@ -101,7 +103,7 @@ export function prepararSeriesParaGuardar(series, { corporal = false } = {}) {
       const pesoTexto = texto(s.peso);
       // Spec 106 (D3): el peso de una serie se guarda con 2 decimales (101,25 → 101.25).
       const peso = pesoTexto ? Math.round(numeroEstricto(pesoTexto) * 100) / 100 : 0;
-      return { serie: i + 1, peso, repeticiones: Number(texto(s.repeticiones)) };
+      return { serie: i + 1, peso, repeticiones: Number(texto(s.repeticiones)), ...opcionalesValidos(s, { corporal }) };
     }),
   };
 }
@@ -109,6 +111,7 @@ export function prepararSeriesParaGuardar(series, { corporal = false } = {}) {
 /**
  * Decisión D3: ¿hay una serie con un valor raro que conviene confirmar?
  * Más de 500 kg, más de 100 reps o más del doble del mejor peso anterior (solo si ese mejor es de 20 kg o más).
+ * Spec 121: el calentamiento no se mira, y una serie asistida no se compara con el máximo (cuenta 0 kg).
  * Devuelve `null` o `{ titulo, mensaje }`.
  */
 export function motivoValorRaro(series, { pesoMaximoPrevio = null, nombre = '' } = {}) {
@@ -117,9 +120,10 @@ export function motivoValorRaro(series, { pesoMaximoPrevio = null, nombre = '' }
   const comparar = Number.isFinite(previo) && previo >= PESO_PREVIO_MIN_COMPARAR;
   const titulo = '¿Seguro que es correcto?';
   for (const s of lista) {
+    if (!cuentaParaRecords(s)) continue;
     const peso = Number(s?.peso);
     const reps = Number(s?.repeticiones);
-    if (comparar && peso > FACTOR_PESO_RARO * previo) {
+    if (comparar && pesoEfectivo(s) > FACTOR_PESO_RARO * previo) {
       const enEjercicio = nombre ? ` en ${nombre}` : '';
       return {
         titulo,

@@ -180,8 +180,14 @@ describe('ultimaSesionEjercicio (Spec 036, CA-1)', () => {
       reg('b', 'press banca ', '2026-11-25', [[60, 10], [60, 8]]),
       reg('c', 'Sentadilla', '2026-11-26', [[100, 5]]),
     ];
+    // Spec 121 (B2): `series` (las que cuentan) y `seriesTodas` (con su tipo) coinciden sin calentamientos.
     expect(ultimaSesionEjercicio(lista, 'Préss  banca')).toEqual({
       fecha: '2026-11-25',
+      implemento: '',
+      seriesTodas: [
+        { peso: 60, repeticiones: 10 },
+        { peso: 60, repeticiones: 8 },
+      ],
       series: [
         { peso: 60, repeticiones: 10 },
         { peso: 60, repeticiones: 8 },
@@ -213,7 +219,7 @@ describe('ultimaSesionEjercicio (Spec 036, CA-1)', () => {
       reg('y', 'Dominadas', 'ayer', [[10, 10]]),
       reg('z', 'Dominadas', '2026-11-22', [[0, 0], [0, 8]]),
     ];
-    expect(ultimaSesionEjercicio(lista, 'Dominadas')).toEqual({
+    expect(ultimaSesionEjercicio(lista, 'Dominadas')).toMatchObject({
       fecha: '2026-11-22',
       series: [{ peso: 0, repeticiones: 8 }],
     });

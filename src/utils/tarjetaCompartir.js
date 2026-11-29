@@ -2,7 +2,8 @@
  * Resumen del entreno de un día para la imagen que se comparte (Spec 085). Lógica pura.
  */
 import { fechaEncabezado } from './etiquetasFecha';
-import { resumirSeries, seriesDeRegistro } from './progresoEjercicio';
+import { normalizarNombre, resumirSeries, seriesCompletasDeRegistro, seriesDeRegistro } from './progresoEjercicio';
+import { cuentaParaRecords, pesoEfectivo, textoPesoSerie } from './tipoSerie';
 import { formatearPesoSerie } from './formatoNumero';
 import { soloFuerza } from './cardio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
@@ -10,14 +11,27 @@ import { nombreCanonicoEjercicio } from './nombresEjercicio';
 export const NOMBRE_APP = 'IXN';
 export const MAX_FILAS_COMPARTIR = 6;
 
-/** «100 kg × 8», «× 15» sin peso o «3 series» si no hay ninguna serie válida. */
-function detalleMejorSerie(registro) {
-  const { mejorSerie } = resumirSeries(seriesDeRegistro(registro));
+/**
+ * «100 kg × 8», «× 15» sin peso o «3 series» si no hay ninguna serie válida. Spec 121: la mejor serie sale de las que
+ * cuentan para los récords; en peso corporal se escribe «PC × 12», «PC + 10 kg × 8» o «PC − 20 kg × 8». Recibe los
+ * registros de un mismo ejercicio del día (una superserie guarda uno por ronda).
+ */
+function detalleMejorSerie(registros) {
+  const registro = registros[0];
+  const corporal = registro?.implemento === 'Corporal';
+  const candidatas = registros
+    .flatMap((r) => seriesCompletasDeRegistro(r))
+    .filter(cuentaParaRecords)
+    .map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones, original: s }));
+  const { mejorSerie } = resumirSeries(candidatas);
+  if (corporal && mejorSerie && mejorSerie.repeticiones > 0) {
+    return `${textoPesoSerie(mejorSerie.original, { corporal })} × ${mejorSerie.repeticiones}`;
+  }
   if (mejorSerie && mejorSerie.peso > 0 && mejorSerie.repeticiones > 0) {
     return `${formatearPesoSerie(mejorSerie.peso)} kg × ${mejorSerie.repeticiones}`;
   }
   if (mejorSerie && mejorSerie.repeticiones > 0) return `× ${mejorSerie.repeticiones}`;
-  const n = Number(registro?.series) || 0;
+  const n = registros.reduce((acc, r) => acc + (Number(r?.series) || 0), 0);
   return n === 1 ? '1 serie' : `${n} series`;
 }
 
@@ -35,18 +49,30 @@ export function resumenParaCompartir({ registros, idsRecord } = {}) {
     (acc, r) => acc + seriesDeRegistro(r).reduce((v, s) => v + s.peso * s.repeticiones, 0),
     0
   );
-  const filas = lista.slice(0, MAX_FILAS_COMPARTIR).map((r) => ({
-    id: r?.id,
-    nombre: String(nombreCanonicoEjercicio(r?.ejercicio) ?? '').trim() || 'Ejercicio',
-    detalle: detalleMejorSerie(r),
-    record: records.has(r?.id),
+  // Spec 121: un ejercicio cuenta una vez por nombre canónico (una superserie guarda un registro por ronda).
+  const grupos = [];
+  const porClave = new Map();
+  lista.forEach((r, i) => {
+    const clave = normalizarNombre(r?.ejercicio) || `sin-nombre-${i}`;
+    if (!porClave.has(clave)) {
+      const grupo = [];
+      porClave.set(clave, grupo);
+      grupos.push(grupo);
+    }
+    porClave.get(clave).push(r);
+  });
+  const filas = grupos.slice(0, MAX_FILAS_COMPARTIR).map((regs) => ({
+    id: regs[0]?.id,
+    nombre: String(nombreCanonicoEjercicio(regs[0]?.ejercicio) ?? '').trim() || 'Ejercicio',
+    detalle: detalleMejorSerie(regs),
+    record: regs.some((r) => records.has(r?.id)),
   }));
   return {
-    ejercicios: lista.length,
+    ejercicios: grupos.length,
     series,
     volumen,
     filas,
-    restantes: Math.max(0, lista.length - MAX_FILAS_COMPARTIR),
+    restantes: Math.max(0, grupos.length - MAX_FILAS_COMPARTIR),
   };
 }
 

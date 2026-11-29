@@ -5,6 +5,7 @@
 import { esCardio } from './cardio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
 import { esDelMes, nombreMateria } from './informeMes';
+import { sufijoDetalleSerie } from './tipoSerie';
 
 export const BOM = '﻿';
 export const CABECERA_CSV = ['fecha', 'area', 'detalle', 'valor', 'unidad'];
@@ -46,11 +47,15 @@ function filasEntrenos(entrenamientos, mes) {
       }
       const series = lista(r.seriesDetalle);
       if (series.length > 0) {
+        // Spec 121: el detalle dice el tipo y la asistida («Dominadas serie 1 (asistida)»); el valor sigue siendo
+        // el peso escrito.
+        const corporal = r?.implemento === 'Corporal';
         series.forEach((s, i) => {
           const n = numero(s?.serie) ?? i + 1;
           const peso = numero(s?.peso) ?? 0;
           const reps = numero(s?.repeticiones) ?? 0;
-          filas.push([r.fecha, 'fuerza', `${nombre} serie ${n}`, `${peso} x ${reps}`, 'kg x reps']);
+          const detalle = `${nombre} serie ${n}${sufijoDetalleSerie(s, { corporal })}`;
+          filas.push([r.fecha, 'fuerza', detalle, `${peso} x ${reps}`, 'kg x reps']);
         });
         return;
       }

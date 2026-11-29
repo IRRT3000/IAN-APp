@@ -36,7 +36,21 @@ import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { reproducirSonido } from '../services/sonidos';
 import { etiquetaCampoSerie, etiquetaFechaConAnioSiOtro } from '../utils/etiquetasFecha';
 import { esFechaValida, obtenerFechaLocal } from '../utils/dateUtilsLocal';
-import { seriesDeRegistro } from '../utils/progresoEjercicio';
+import { seriesCompletasDeRegistro } from '../utils/progresoEjercicio';
+import {
+  LETRA_TIPO,
+  SIGNO_MENOS,
+  cuentaParaRecords,
+  pesoEfectivo,
+  esTipoValido,
+  etiquetaCirculoSerie,
+  nombreTipo,
+  opcionalesValidos,
+  textoRpe,
+} from '../utils/tipoSerie';
+import { cargarAnotarRPE } from '../services/preferenciaRPE';
+import { posicionOriginalRutina, superserieDelPaso } from '../utils/rutinas';
+import HojaOpcionesSerie from './entrenamientos/HojaOpcionesSerie';
 import { objetivoDeHoy } from '../utils/objetivoSerie';
 import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
@@ -140,6 +154,9 @@ export default function LiveModeModal({
   const { width: anchoVentana } = useWindowDimensions();
   const [tecladoVisible, setTecladoVisible] = useState(false);
   const [calculadoraVisible, setCalculadoraVisible] = useState(false);
+  // Spec 121 (RF-2): fila con la hoja «Más opciones» abierta (null si está cerrada) y la preferencia del RPE.
+  const [opcionesIdx, setOpcionesIdx] = useState(null);
+  const [anotarRPE, setAnotarRPE] = useState(false);
   // Spec 105b: alto real del pie para que la última fila nunca quede detrás (solo cambia si cambia el alto).
   const [altoPie, setAltoPie] = useState(0);
   const altoPieRef = useRef(0);
@@ -198,8 +215,31 @@ export default function LiveModeModal({
     () => (esEdicion || !rutinaEnCurso ? null : rutinaEnCurso.ejercicios?.[rutinaEnCurso.indice] ?? null),
     [rutinaEnCurso, esEdicion]
   );
-  const totalRutina = itemRutina ? rutinaEnCurso.ejercicios.length : 0;
   const siguienteRutina = itemRutina ? rutinaEnCurso.ejercicios[rutinaEnCurso.indice + 1] ?? null : null;
+  // Spec 121 (B3): en una superserie, el descanso solo arranca tras el último ejercicio de cada ronda.
+  const descansoEnSuperserie = itemRutina?.grupo !== undefined && !itemRutina?.descansoTras;
+  const superserie = itemRutina ? superserieDelPaso(rutinaEnCurso) : null;
+  const posicionRutina = itemRutina ? posicionOriginalRutina(rutinaEnCurso) : null;
+
+  /**
+   * Spec 121 (B2/B4): «La última vez» que ve esta pantalla. En un paso de ronda `r` de una superserie, la serie
+   * `r` de aquella vez (la `ultimaSesion` ya viene sin los registros de hoy). Sin `seriesTodas` (llamadas antiguas),
+   * `series`.
+   */
+  const ultimaVista = useMemo(() => {
+    if (!ultimaSesion) return null;
+    const todas = Array.isArray(ultimaSesion.seriesTodas) ? ultimaSesion.seriesTodas : ultimaSesion.series ?? [];
+    const cuentan = Array.isArray(ultimaSesion.series) ? ultimaSesion.series : [];
+    if (itemRutina?.grupo === undefined || !Number.isInteger(itemRutina?.ronda)) {
+      return { ...ultimaSesion, seriesTodas: todas, series: cuentan };
+    }
+    // `series` sale de la serie de esa ronda (no del índice de las que cuentan, que se desfasa con un calentamiento).
+    const desde = itemRutina.ronda - 1;
+    const unaTodas = todas.slice(desde, desde + 1);
+    if (unaTodas.length === 0) return null;
+    const series = unaTodas.filter(cuentaParaRecords).map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones }));
+    return { ...ultimaSesion, seriesTodas: unaTodas, series };
+  }, [ultimaSesion, itemRutina]);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -226,11 +266,13 @@ export default function LiveModeModal({
       // Spec 031: en edición se cargan las series guardadas y nunca el borrador.
       // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
       setSeries(
-        seriesDeRegistro(registroEditando).map((s, idx) => ({
+        // Spec 121 (B1): todas las series con su tipo, RPE y asistida, para que guardar no los pierda.
+        seriesCompletasDeRegistro(registroEditando).map((s, idx) => ({
           serie: idx + 1,
           // Spec 106: en edición el peso guardado se muestra con coma.
           peso: String(s.peso).replace('.', ','),
           repeticiones: String(s.repeticiones),
+          ...opcionalesValidos(s, { corporal: registroEditando?.implemento === 'Corporal' }),
         }))
       );
     } else if (
@@ -260,6 +302,7 @@ export default function LiveModeModal({
     setErrorValidacion('');
     setSeriesInvalidas({});
     setCampoActivo(null);
+    setOpcionesIdx(null);
     // Spec 105b: cada apertura vuelve a comprobar una vez si la primera fila se ve.
     desplazadoRef.current = false;
     // Medidas del ejercicio nuevo; el alto del scroll no cambia entre ejercicios.
@@ -301,6 +344,18 @@ export default function LiveModeModal({
   useEffect(() => {
     if (!visible) saltarDescanso();
   }, [visible, saltarDescanso]);
+
+  // Spec 121 (RF-5): «Anotar esfuerzo (RPE)» se lee al abrir (apagado por defecto).
+  useEffect(() => {
+    if (!visible) return undefined;
+    let vigente = true;
+    cargarAnotarRPE().then((activo) => {
+      if (vigente) setAnotarRPE(activo);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [visible]);
 
   const elegirDuracion = async (segundos) => {
     eligioDuracionRef.current = true;
@@ -374,7 +429,8 @@ export default function LiveModeModal({
     // Spec 120: si la última fila se marcó «hecha», su descanso ya corre y «Agregar serie» no lo reinicia.
     const descansoYaCorre =
       descansoActivoRef.current && (Boolean(itemRutina) || series[series.length - 1]?.hecha === true);
-    if (!sinDescanso && duracionDescanso > 0 && !descansoYaCorre) {
+    // Spec 121 (B3): dentro de una ronda de superserie (sin ser el último) no se descansa.
+    if (!sinDescanso && duracionDescanso > 0 && !descansoYaCorre && !descansoEnSuperserie) {
       iniciarDescanso(duracionDescanso);
       anunciar(`Descanso de ${duracionDescanso} segundos`);
     }
@@ -384,6 +440,7 @@ export default function LiveModeModal({
     }
     setSeries((prev) => {
       const ultimaSerie = prev.length > 0 ? prev[prev.length - 1] : null;
+      // Spec 121: la fila nueva no hereda el tipo, el RPE ni la asistida de la anterior.
       const nuevaSerie = {
         serie: prev.length + 1,
         peso: ultimaSerie ? String(ultimaSerie.peso ?? '') : '',
@@ -439,7 +496,14 @@ export default function LiveModeModal({
     // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso,
     // cuando la fila lleva un momento completa (no con la primera cifra de «12»).
     const fila = series[indice];
-    if (itemRutina && fila && !sinDescanso && duracionDescanso > 0 && !filasCompletadasRef.current.has(indice)) {
+    if (
+      itemRutina &&
+      fila &&
+      !sinDescanso &&
+      !descansoEnSuperserie &&
+      duracionDescanso > 0 &&
+      !filasCompletadasRef.current.has(indice)
+    ) {
       if (esperaFilaRef.current) {
         clearTimeout(esperaFilaRef.current);
         esperaFilaRef.current = null;
@@ -484,15 +548,21 @@ export default function LiveModeModal({
   const tablaSinTocar = itemRutina
     ? tablaVacia && series.length >= 1 && series.length <= itemRutina.series
     : series.length === 1 && tablaVacia;
-  const mostrarUltima = !esEdicion && Boolean(ultimaSesion?.series?.length) && tablaSinTocar;
+  const mostrarUltima = !esEdicion && Boolean(ultimaVista?.seriesTodas?.length) && tablaSinTocar;
 
   const repetirUltimaSesion = () => {
-    if (!ultimaSesion?.series?.length) return;
-    const nuevas = ultimaSesion.series.map((s, i) => ({
-      serie: i + 1,
-      peso: pesoATexto(s.peso),
-      repeticiones: String(s.repeticiones),
-    }));
+    if (!ultimaVista?.seriesTodas?.length) return;
+    // Spec 121 (B2): copia el tipo y la asistida (y el RPE solo si se anota), nunca `hecha`.
+    const nuevas = ultimaVista.seriesTodas.map((s, i) => {
+      const { rpe, ...opcionales } = opcionalesValidos(s, { corporal });
+      return {
+        serie: i + 1,
+        peso: pesoATexto(s.peso),
+        repeticiones: String(s.repeticiones),
+        ...opcionales,
+        ...(anotarRPE && rpe !== undefined ? { rpe } : {}),
+      };
+    });
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;
@@ -506,7 +576,7 @@ export default function LiveModeModal({
   };
 
   // Spec 083: objetivo de hoy por doble progresión; «Usar objetivo» lo carga como «Repetir».
-  const objetivo = useMemo(() => (esEdicion ? null : objetivoDeHoy(ultimaSesion)), [esEdicion, ultimaSesion]);
+  const objetivo = useMemo(() => (esEdicion ? null : objetivoDeHoy(ultimaVista)), [esEdicion, ultimaVista]);
   const usarObjetivo = () => {
     if (!objetivo?.series?.length) return;
     const nuevas = objetivo.series.map((s, i) => ({
@@ -530,9 +600,21 @@ export default function LiveModeModal({
    * Spec 120 (M5): valor de la vez anterior de la fila como número, o `null`. Sin valor de la última vez, las reps
    * de la rutina (Spec 101). En edición, `null`.
    */
+  /**
+   * Spec 121 (B2): la serie de la última vez para la fila `idx` (de `seriesTodas`). Si una es asistida y la otra no,
+   * su peso no sirve (la ayuda no es lastre): se devuelve sin peso.
+   */
+  const anteriorDeFila = (idx, filas = series) => {
+    const previa = ultimaVista?.seriesTodas?.[idx];
+    if (!previa) return null;
+    const asistidaFila = corporal && filas[idx]?.asistida === true;
+    if (Boolean(previa.asistida) === asistidaFila) return previa;
+    const { peso: _peso, ...sinPeso } = previa;
+    return sinPeso;
+  };
   const valorAnterior = (idx, campo) => {
     if (esEdicion) return null;
-    const v = ultimaSesion?.series?.[idx]?.[campo];
+    const v = anteriorDeFila(idx)?.[campo];
     if (v === undefined || v === null) {
       if (campo === 'repeticiones' && Number.isInteger(itemRutina?.repeticiones) && itemRutina.repeticiones > 0) {
         return itemRutina.repeticiones;
@@ -574,8 +656,18 @@ export default function LiveModeModal({
       anunciar(`Serie ${numero} sin marcar`);
       return;
     }
-    const resultado = marcarHecha(actuales, idx, {
-      anterior: ultimaSesion?.series?.[idx] ?? null,
+    // Spec 121 (revisión): una fila vacía y sin opciones toma el tipo y la asistida de la última vez, como «Repetir»
+    // (el RPE no: es de aquel día).
+    const previa = ultimaVista?.seriesTodas?.[idx];
+    const filaVacia = !String(fila.peso ?? '').trim() && !String(fila.repeticiones ?? '').trim();
+    const sinOpciones = !('tipo' in fila) && !('asistida' in fila) && !('rpe' in fila);
+    let base = actuales;
+    if (previa && filaVacia && sinOpciones) {
+      const { rpe: _rpe, ...heredadas } = opcionalesValidos(previa, { corporal });
+      base = actuales.map((s, i) => (i === idx ? { ...s, ...heredadas } : s));
+    }
+    const resultado = marcarHecha(base, idx, {
+      anterior: anteriorDeFila(idx, base),
       repsRutina: itemRutina?.repeticiones ?? null,
       corporal,
     });
@@ -606,7 +698,7 @@ export default function LiveModeModal({
     reproducirSonido('serie');
     // Spec 101: la fila ya arrancó su descanso; completarla después no lo vuelve a arrancar.
     filasCompletadasRef.current = new Set([...filasCompletadasRef.current, idx]);
-    if (!sinDescanso && duracionDescanso > 0 && !descansoActivoRef.current) {
+    if (!sinDescanso && !descansoEnSuperserie && duracionDescanso > 0 && !descansoActivoRef.current) {
       iniciarDescanso(duracionDescanso);
       descansoActivoRef.current = true;
       anunciar(`Serie ${numero} hecha. Descanso de ${duracionDescanso} segundos`);
@@ -630,6 +722,41 @@ export default function LiveModeModal({
     actualizarCampoSerie(idx, campo, nuevo);
     anunciar(`Serie ${idx + 1}: ${nuevo} ${campo === 'peso' ? 'kg' : 'repeticiones'}`);
   };
+  /**
+   * Spec 121 (RF-2): cambio de la hoja «Más opciones»: merge inmutable en la fila (`null` quita el campo) y
+   * borrador al momento. En edición no hay borrador: se guarda al pulsar «Guardar cambios».
+   */
+  const cambiarOpcionesSerie = (idx, campos) => {
+    const actuales = seriesRef.current;
+    const fila = actuales[idx];
+    if (!fila || !campos || typeof campos !== 'object') return;
+    const nueva = { ...fila };
+    Object.entries(campos).forEach(([clave, valor]) => {
+      if (valor === null || valor === undefined) delete nueva[clave];
+      else nueva[clave] = valor;
+    });
+    const nuevas = actuales.map((s, i) => (i === idx ? nueva : s));
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    seriesRef.current = nuevas;
+    setSeries(nuevas);
+    persistirDraftInmediato(nuevas);
+    vibrarSeleccionBascula();
+    const numero = idx + 1;
+    if ('tipo' in campos) anunciar(`Serie ${numero}: ${nombreTipo(nueva) || 'normal'}`);
+    else if ('rpe' in campos) anunciar(nueva.rpe ? `Serie ${numero}: esfuerzo ${textoRpe(nueva).replace('@ ', '')}` : `Serie ${numero}: sin RPE`);
+    else if ('asistida' in campos) anunciar(nueva.asistida ? `Serie ${numero}: asistida` : `Serie ${numero}: sin ayuda`);
+  };
+  const eliminarDesdeOpciones = () => {
+    const idx = opcionesIdx;
+    setOpcionesIdx(null);
+    if (idx === null || series.length <= 1) return;
+    eliminarSerie(idx);
+    anunciar(`Serie ${idx + 1} eliminada`);
+  };
+
   const ajustarCampoActivo = (signo) => {
     if (!campoActivo) return;
     ajustarCampo(campoActivo.idx, campoActivo.campo, signo);
@@ -819,7 +946,10 @@ export default function LiveModeModal({
       guardandoRef.current = false;
     }
     if (guardado) {
-      saltarDescanso();
+      // Spec 121 (revisión): al cerrar una ronda de superserie, el descanso que arrancó sigue en la ronda siguiente.
+      const descansoSigue =
+        itemRutina?.grupo !== undefined && itemRutina?.descansoTras === true && siguienteAlGuardar?.grupo === itemRutina.grupo;
+      if (!descansoSigue) saltarDescanso();
       vibrarEjercicioCompletado();
       anunciar(
         esEdicion
@@ -963,9 +1093,11 @@ export default function LiveModeModal({
               <View style={styles.bloqueRutina}>
                 {/* Spec 105b: una sola línea que puede pasar de línea. */}
                 <Text style={styles.textoRutina}>
-                  {`${rutinaEnCurso.nombre} · Ejercicio ${rutinaEnCurso.indice + 1} de ${totalRutina}${
-                    siguienteRutina ? ` · Después: ${nombreCanonicoEjercicio(siguienteRutina.ejercicio)}` : ''
-                  }`}
+                  {`${rutinaEnCurso.nombre} · ${
+                    superserie
+                      ? `Superserie · ronda ${superserie.ronda} de ${superserie.rondas}: ${superserie.nombres.join(' → ')}`
+                      : `Ejercicio ${posicionRutina.numero} de ${posicionRutina.total}`
+                  }${siguienteRutina ? ` · Después: ${nombreCanonicoEjercicio(siguienteRutina.ejercicio)}` : ''}`}
                 </Text>
               </View>
             ) : null}
@@ -993,6 +1125,10 @@ export default function LiveModeModal({
               const erroresFila = seriesInvalidas[idx];
               const esInvalida = Boolean(erroresFila?.peso || erroresFila?.repeticiones);
               const hecha = !esEdicion && item.hecha === true;
+              // Spec 121 (RF-3): «C», «D» o «F» en lugar del número según el tipo; ✓ si está hecha.
+              const letraTipo = esTipoValido(item.tipo) ? LETRA_TIPO[item.tipo] : null;
+              const asistidaFila = corporal && item.asistida === true;
+              const rpeFila = textoRpe(item);
               const circulo = (
                 <View
                   style={[
@@ -1010,7 +1146,7 @@ export default function LiveModeModal({
                         esInvalida ? styles.numeroSerieInvalido : null,
                       ]}
                     >
-                      {item.serie}
+                      {letraTipo ?? item.serie}
                     </Text>
                   )}
                 </View>
@@ -1025,12 +1161,18 @@ export default function LiveModeModal({
                   {/* Spec 120 (RF-1, M8): fuera de edición el círculo es la casilla «hecha»; ocupa toda la columna
                       (≥ 44 × 44, sin hitSlop para no pisar la fila vecina). */}
                   {esEdicion ? (
-                    <View style={styles.colSerie}>{circulo}</View>
+                    <View
+                      style={styles.colSerie}
+                      accessible
+                      accessibilityLabel={etiquetaCirculoSerie(item, { numero: item.serie, edicion: true })}
+                    >
+                      {circulo}
+                    </View>
                   ) : (
                     <Pulsable
                       accessibilityRole="checkbox"
                       aria-checked={hecha}
-                      accessibilityLabel={`Serie ${item.serie} hecha`}
+                      accessibilityLabel={etiquetaCirculoSerie(item, { numero: item.serie })}
                       onPress={() => alternarHecha(idx)}
                       style={[styles.colSerie, styles.casillaSerie]}
                       testID={`casilla-serie-${idx}`}
@@ -1040,8 +1182,16 @@ export default function LiveModeModal({
                   )}
 
                   <View style={styles.colInput}>
+                    {/* Spec 121 (RF-3): con la asistida, un «−» visible delante del peso (la ayuda se resta). */}
+                    {asistidaFila ? (
+                      <Text style={styles.signoAsistida} pointerEvents="none" aria-hidden>
+                        {SIGNO_MENOS}
+                      </Text>
+                    ) : null}
                     <TextInput
-                      accessibilityLabel={etiquetaCampoSerie({ campo: 'peso', serie: item.serie })}
+                      accessibilityLabel={`${etiquetaCampoSerie({ campo: 'peso', serie: item.serie })}${
+                        asistidaFila ? ', ayuda que se resta' : ''
+                      }`}
                       style={[
                         styles.inputSerie,
                         erroresFila?.peso ? styles.inputSerieInvalido : null,
@@ -1087,22 +1237,23 @@ export default function LiveModeModal({
                       accessibilityActions={esEdicion ? undefined : accionesCampo('repeticiones')}
                       onAccessibilityAction={esEdicion ? undefined : alAccionCampo(idx, 'repeticiones')}
                     />
+                    {rpeFila ? <Text style={styles.rpeFila}>{rpeFila}</Text> : null}
                   </View>
 
+                  {/* Spec 121 (RF-2): el ⋯ sustituye a la papelera (siempre visible); «Eliminar» está en la hoja. */}
                   <View style={styles.colAccion}>
-                    {series.length > 1 ? (
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        style={styles.botonEliminarFila}
-                        onPress={() => eliminarSerie(idx)}
-                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                        accessibilityLabel={`Eliminar serie ${item.serie}`}
-                      >
-                        <Feather name="trash-2" size={16} color={TOKENS.colors.textMuted} />
-                      </TouchableOpacity>
-                    ) : (
-                      <View style={styles.botonEliminarFila} />
-                    )}
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      style={styles.botonEliminarFila}
+                      onPress={() => {
+                        vibrarSeleccionBascula();
+                        setOpcionesIdx(idx);
+                      }}
+                      accessibilityLabel={`Más opciones de la serie ${item.serie}`}
+                      testID={`opciones-serie-${idx}`}
+                    >
+                      <Feather name="more-horizontal" size={18} color={TOKENS.colors.textSecondary} />
+                    </TouchableOpacity>
                   </View>
                 </View>
               );
@@ -1126,7 +1277,8 @@ export default function LiveModeModal({
           {/* Spec 105b (D5): debajo de la tabla; los valores anteriores ya salen en gris en cada fila. */}
           {mostrarUltima ? (
             <TarjetaUltimaSesion
-              ultimaSesion={ultimaSesion}
+              ultimaSesion={ultimaVista}
+              corporal={corporal}
               onRepetir={repetirUltimaSesion}
               objetivo={objetivo}
               onUsarObjetivo={usarObjetivo}
@@ -1259,6 +1411,17 @@ export default function LiveModeModal({
         <CalculadoraPesoModal
           visible={calculadoraVisible}
           onCerrar={() => setCalculadoraVisible(false)}
+        />
+        <HojaOpcionesSerie
+          visible={opcionesIdx !== null && Boolean(series[opcionesIdx])}
+          numero={(opcionesIdx ?? 0) + 1}
+          serie={opcionesIdx !== null ? series[opcionesIdx] : null}
+          corporal={corporal}
+          anotarRPE={anotarRPE}
+          puedeEliminar={series.length > 1}
+          onCambiar={(campos) => cambiarOpcionesSerie(opcionesIdx, campos)}
+          onEliminar={eliminarDesdeOpciones}
+          onCerrar={() => setOpcionesIdx(null)}
         />
       </KeyboardAvoidingView>
     </ModalAccesible>
@@ -1442,6 +1605,22 @@ const styles = StyleSheet.create({
   colInput: {
     flex: 1,
     paddingHorizontal: 6,
+    justifyContent: 'center',
+  },
+  // Spec 121: «−» de la asistida, sobre el borde izquierdo del campo (no cambia el ancho de la columna).
+  signoAsistida: {
+    position: 'absolute',
+    left: 14,
+    zIndex: 1,
+    ...TOKENS.typography.headline,
+    color: TOKENS.colors.textPrimary,
+  },
+  rpeFila: {
+    ...TOKENS.typography.caption,
+    color: TOKENS.colors.textSecondary,
+    textAlign: 'center',
+    marginTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   // Spec 040: números grandes y tabulares (metricM; metricL no cabe en tres columnas al 130 %).
   inputSerie: {

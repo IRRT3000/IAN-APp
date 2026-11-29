@@ -37,6 +37,39 @@ export const GLOSARIO = Object.freeze([
     explicacion:
       'El peso que podrías levantar una sola vez. La app lo calcula con tus series; no hace falta probarlo.',
   },
+  // Spec 121 (RF-7): tipos de serie, esfuerzo, peso corporal y superseries.
+  {
+    clave: 'calentamiento',
+    termino: 'Calentamiento',
+    explicacion: 'Series suaves para preparar el cuerpo antes de las de verdad. No cuentan para tus récords ni tu volumen.',
+  },
+  {
+    clave: 'dropset',
+    termino: 'Dropset',
+    explicacion: 'Terminas una serie, bajas el peso y sigues enseguida, sin descansar.',
+  },
+  {
+    clave: 'fallo',
+    termino: 'Al fallo',
+    explicacion: 'Una serie en la que haces repeticiones hasta que no puedes hacer ni una más con buena técnica.',
+  },
+  {
+    clave: 'rpe',
+    termino: 'RPE (esfuerzo)',
+    explicacion:
+      'Cuánto te costó la serie, del 6 al 10. Un 10 es que no podías hacer ni una más; un 8, que te quedaban unas 2.',
+  },
+  {
+    clave: 'pc',
+    termino: 'PC (peso corporal)',
+    explicacion:
+      'Ejercicios con tu propio cuerpo, como flexiones. «PC + 10 kg» es con 10 kg de más; «PC − 20 kg», con una máquina que te quita 20 kg.',
+  },
+  {
+    clave: 'superserie',
+    termino: 'Superserie',
+    explicacion: 'Dos o tres ejercicios seguidos sin descansar entre ellos. Descansas al terminar la ronda.',
+  },
   {
     clave: 'kcal',
     termino: 'kcal',

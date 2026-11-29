@@ -141,6 +141,8 @@ describe('CA-3: Live Mode en modo edición', () => {
 
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '55');
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
+    // Spec 121 (RF-2): la papelera pasa a «Más opciones de la serie N» › «Eliminar serie».
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de la serie 4' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Eliminar serie 4' }));
     await act(() => jest.advanceTimersByTime(2000));
     expect(screen.queryByText(/^Descanso /, { includeHiddenElements: true })).toBeNull();

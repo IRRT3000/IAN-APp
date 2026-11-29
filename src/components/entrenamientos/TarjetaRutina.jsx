@@ -9,7 +9,8 @@ import { Text } from '../base/Texto';
 import Boton from '../base/Boton';
 import BotonBorrar from '../base/BotonBorrar';
 import { TOKENS } from '../../theme/tokens';
-import { resumenNombresRutina, textoEjerciciosRutina } from '../../utils/rutinas';
+import { gruposSuperserie, resumenNombresRutina, textoEjerciciosRutina } from '../../utils/rutinas';
+import { nombreCanonicoEjercicio } from '../../utils/nombresEjercicio';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -27,12 +28,22 @@ export default function TarjetaRutina({
   const tipo = esPlantilla ? 'plantilla' : 'rutina';
   const total = Array.isArray(rutina?.ejercicios) ? rutina.ejercicios.length : 0;
   const nombres = resumenNombresRutina(rutina);
+  // Spec 121 (RF-6): cada superserie, con barra lateral y la etiqueta «Superserie».
+  const grupos = gruposSuperserie(rutina?.ejercicios).map((g) =>
+    rutina.ejercicios.slice(g.inicio, g.fin + 1).map((e) => nombreCanonicoEjercicio(e.ejercicio))
+  );
   return (
     <View style={styles.tarjeta}>
       <Text style={styles.nombre}>{nombre}</Text>
       <Text style={styles.detalle} numberOfLines={1}>
         {nombres ? `${textoEjerciciosRutina(total)} · ${nombres}` : textoEjerciciosRutina(total)}
       </Text>
+      {grupos.map((miembros, i) => (
+        <View key={`superserie-${i}`} style={styles.superserie}>
+          <Text style={styles.etiquetaSuperserie}>Superserie</Text>
+          <Text style={styles.detalle}>{miembros.join(' + ')}</Text>
+        </View>
+      ))}
       <View style={styles.filaAcciones}>
         <Boton
           variante="secundario"
@@ -85,4 +96,11 @@ const styles = StyleSheet.create({
     marginTop: TOKENS.spacing.ms,
   },
   espaciador: { flexGrow: 1 },
+  superserie: {
+    borderLeftWidth: 4,
+    borderLeftColor: C.accentWhite,
+    paddingLeft: TOKENS.spacing.sm,
+    marginTop: TOKENS.spacing.sm,
+  },
+  etiquetaSuperserie: { ...T.labelCategory },
 });

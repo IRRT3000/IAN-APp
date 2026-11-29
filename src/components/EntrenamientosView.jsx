@@ -20,7 +20,8 @@ import { RETARDO_TRAS_ALERTA_MS } from './nutricion/useExigirClave';
 import TarjetaCardio from './entrenamientos/TarjetaCardio';
 import ModalRutinas from './entrenamientos/ModalRutinas';
 import TarjetaAnalisisSesion from './entrenamientos/TarjetaAnalisisSesion';
-import { ejercicioActivoDeRutina, sanearRutinaEnCurso } from '../utils/rutinas';
+import { ejercicioActivoDeRutina, expandirSuperseries, sanearRutinaEnCurso } from '../utils/rutinas';
+import { nombreTipo, textoPesoSerie, textoRpe } from '../utils/tipoSerie';
 import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
@@ -196,12 +197,22 @@ function TarjetaEntrenamientoItem({
 
           {expandido ? (
             <View style={styles.filaChipsSeries}>
-              {item.seriesDetalle.map((serieItem, sIdx) => (
-                <View key={String(sIdx)} style={styles.chipSerieDetalle}>
-                  <Text style={styles.numeroSerieChip}>{`S${serieItem.serie}`}</Text>
-                  <Text style={styles.textoSerieChip}>{`${formatearPesoSerie(serieItem.peso)} kg × ${serieItem.repeticiones}`}</Text>
-                </View>
-              ))}
+              {/* Spec 121 (RF-3): «PC + 10 kg × 8 @ 8 · calentamiento» con peso corporal, RPE y tipo. */}
+              {item.seriesDetalle.map((serieItem, sIdx) => {
+                const corporal = item.implemento === 'Corporal';
+                const rpe = textoRpe(serieItem);
+                const tipo = nombreTipo(serieItem);
+                return (
+                  <View key={String(sIdx)} style={styles.chipSerieDetalle}>
+                    <Text style={styles.numeroSerieChip}>{`S${serieItem.serie}`}</Text>
+                    <Text style={styles.textoSerieChip}>
+                      {`${textoPesoSerie(serieItem, { corporal })} × ${serieItem.repeticiones}${rpe ? ` ${rpe}` : ''}${
+                        tipo ? ` · ${tipo}` : ''
+                      }`}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
           ) : null}
         </View>
@@ -397,15 +408,20 @@ export default function EntrenamientosView({
   const nombreActivo = ejercicioActivo?.nombre;
   // Spec 055, RF-4: al registrar un día pasado, solo cuentan las sesiones anteriores a ese día.
   // Sesiones que ve Live Mode: en un día pasado, solo las anteriores a ese día (Specs 040 y 059).
+  // Spec 121 (B4): en un paso de superserie, sin los registros de ese día (A2 no toma A1 como «la última vez»);
+  // lo usan también el objetivo y el estancamiento.
+  const enPasoSuperserie = rutinaEnCurso?.ejercicios?.[rutinaEnCurso?.indice]?.grupo !== undefined;
   const fuenteLiveMode = useMemo(() => {
     if (registroEditando || !nombreActivo) return null;
     const esPasado = esFechaValida(fechaRegistro) && fechaRegistro !== hoyDinamico;
-    return esPasado
-      ? (Array.isArray(entrenamientos) ? entrenamientos : []).filter(
-          (r) => esFechaValida(r?.fecha) && r.fecha < fechaRegistro
-        )
-      : entrenamientos;
-  }, [entrenamientos, nombreActivo, registroEditando, fechaRegistro, hoyDinamico]);
+    const dia = esFechaValida(fechaRegistro) ? fechaRegistro : hoyDinamico;
+    if (esPasado || (Boolean(rutinaEnCurso) && enPasoSuperserie)) {
+      return (Array.isArray(entrenamientos) ? entrenamientos : []).filter(
+        (r) => esFechaValida(r?.fecha) && r.fecha < dia
+      );
+    }
+    return entrenamientos;
+  }, [entrenamientos, nombreActivo, registroEditando, fechaRegistro, hoyDinamico, rutinaEnCurso, enPasoSuperserie]);
   const ultimaSesion = useMemo(
     () => (fuenteLiveMode ? ultimaSesionEjercicio(fuenteLiveMode, nombreActivo) : null),
     [fuenteLiveMode, nombreActivo]
@@ -504,7 +520,13 @@ export default function EntrenamientosView({
   };
 
   const empezarRutina = async (rutina) => {
-    const rc = sanearRutinaEnCurso({ id: rutina?.id, nombre: rutina?.nombre, ejercicios: rutina?.ejercicios, indice: 0 });
+    // Spec 121 (B3): las superseries se expanden en rondas antes de sanear la rutina en curso.
+    const rc = sanearRutinaEnCurso({
+      id: rutina?.id,
+      nombre: rutina?.nombre,
+      ejercicios: expandirSuperseries(rutina?.ejercicios),
+      indice: 0,
+    });
     if (!rc) return;
     setRutinasVisible(false);
     const fecha = esFechaValida(fechaSeleccionada) ? fechaSeleccionada : obtenerFechaLocal();

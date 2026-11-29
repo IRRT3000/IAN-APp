@@ -139,6 +139,8 @@ const sanearPreferencias = (v) => {
   if ('iaAvisoVisto' in copia) copia.iaAvisoVisto = sanearAvisoIA(copia.iaAvisoVisto);
   // Spec 120 (CA-4): el aviso de fin de descanso, solo booleano.
   if ('avisoDescansoFondo' in copia && typeof copia.avisoDescansoFondo !== 'boolean') delete copia.avisoDescansoFondo;
+  // Spec 121 (CA-8): «Anotar esfuerzo (RPE)», solo booleano.
+  if ('anotarRPE' in copia && typeof copia.anotarRPE !== 'boolean') delete copia.anotarRPE;
   return copia;
 };
 

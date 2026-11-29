@@ -9,6 +9,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text, TextInput } from '../base/Texto';
 import Boton from '../base/Boton';
+import InterruptorFila from '../base/InterruptorFila';
 import CatalogoEjerciciosModal from '../CatalogoEjerciciosModal';
 import { TOKENS } from '../../theme/tokens';
 import { anunciar, anunciarError } from '../../utils/accesibilidad';
@@ -24,6 +25,9 @@ import {
   NOMBRE_RUTINA_MAX,
   SERIES_POR_DEFECTO,
   copiarEjercicioRutina,
+  gruposSuperserie,
+  limpiarSuperseries,
+  superserieExcedeMaximo,
   textoSeriesRutina,
   validarNombreRutina,
 } from '../../utils/rutinas';
@@ -94,6 +98,10 @@ export default function EditorRutina({
   }, [cierreRef, pedirCierre]);
 
   const lleno = ejercicios.length >= MAX_EJERCICIOS_RUTINA;
+  // Spec 121: índices que están en una superserie de verdad (con el corte en 3 y sin la marca del último).
+  const enSuperserie = new Set(
+    gruposSuperserie(ejercicios).flatMap((g) => Array.from({ length: g.fin - g.inicio + 1 }, (_, k) => g.inicio + k))
+  );
 
   const cambiarNombre = (texto) => {
     setNombre(texto);
@@ -115,7 +123,8 @@ export default function EditorRutina({
     vibrarSeleccionBascula();
     setEjercicios((prev) => {
       const resto = prev.filter((_, i) => i !== indice);
-      return [...resto.slice(0, destino), prev[indice], ...resto.slice(destino)];
+      // Spec 121: la marca de superserie del último ejercicio no une con nadie y se quita.
+      return limpiarSuperseries([...resto.slice(0, destino), prev[indice], ...resto.slice(destino)]);
     });
     anunciar(`${nombreCanonicoEjercicio(ejercicios[indice].ejercicio)}, posición ${destino + 1} de ${ejercicios.length}`);
   };
@@ -123,8 +132,24 @@ export default function EditorRutina({
   const quitar = (indice) => {
     vibrarSeleccionBascula();
     const quitado = ejercicios[indice];
-    setEjercicios((prev) => prev.filter((_, i) => i !== indice));
+    setEjercicios((prev) => limpiarSuperseries(prev.filter((_, i) => i !== indice)));
     if (quitado) anunciar(`${nombreCanonicoEjercicio(quitado.ejercicio)} quitado`);
+  };
+
+  /** Spec 121 (RF-6): une (o separa) el ejercicio `indice` con el siguiente en una superserie. */
+  const cambiarSuperserie = (indice, activa) => {
+    vibrarSeleccionBascula();
+    setEjercicios((prev) =>
+      prev.map((e, i) => {
+        if (i !== indice) return e;
+        if (activa) return { ...e, superserie: true };
+        const { superserie: _quitada, ...resto } = e;
+        return resto;
+      })
+    );
+    const a = nombreCanonicoEjercicio(ejercicios[indice]?.ejercicio);
+    const b = nombreCanonicoEjercicio(ejercicios[indice + 1]?.ejercicio);
+    anunciar(activa ? `${a} y ${b} en superserie` : `${a} y ${b} por separado`);
   };
 
   const anadirEjercicio = (ejercicio) => {
@@ -198,7 +223,14 @@ export default function EditorRutina({
 
       <Text style={[styles.etiqueta, styles.etiquetaEjercicios]}>EJERCICIOS</Text>
       {ejercicios.map((e, i) => (
-        <View key={`${e.ejercicio}-${i}`} style={styles.fila}>
+        <React.Fragment key={`${e.ejercicio}-${i}`}>
+        <View
+          style={[
+            styles.fila,
+            // Spec 121: el ejercicio unido al anterior o al siguiente lleva la barra lateral de la superserie.
+            enSuperserie.has(i) ? styles.filaSuperserie : null,
+          ]}
+        >
           <Text style={styles.nombreEjercicio}>{nombreCanonicoEjercicio(e.ejercicio)}</Text>
           <Text style={styles.series}>{textoSeriesRutina(e)}</Text>
           <View style={styles.controles}>
@@ -230,6 +262,26 @@ export default function EditorRutina({
             <BotonIcono icono="x" etiqueta={`Quitar ${nombreCanonicoEjercicio(e.ejercicio)}`} peligro onPress={() => quitar(i)} />
           </View>
         </View>
+        {i < ejercicios.length - 1 ? (
+          (() => {
+            const activa = e.superserie === true;
+            // Spec 121 (B6): solo se desactiva el que formaría un grupo de 4; uno activo siempre se puede apagar.
+            const bloqueada = !activa && superserieExcedeMaximo(ejercicios, i);
+            return (
+              <InterruptorFila
+                icono="link"
+                titulo="Hacer como superserie con el siguiente"
+                valor={activa}
+                deshabilitado={bloqueada}
+                nota={bloqueada ? 'Máximo 3 por superserie' : undefined}
+                onCambiar={(v) => cambiarSuperserie(i, v)}
+                style={styles.filaInterruptor}
+                testID={`superserie-${i}`}
+              />
+            );
+          })()
+        ) : null}
+        </React.Fragment>
       ))}
       {errores.ejercicios ? <Text style={styles.error}>{errores.ejercicios}</Text> : null}
 
@@ -307,6 +359,8 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.ms,
     marginBottom: TOKENS.spacing.sm,
   },
+  filaSuperserie: { borderLeftWidth: 4, borderLeftColor: C.accentWhite },
+  filaInterruptor: { marginBottom: TOKENS.spacing.sm, paddingHorizontal: TOKENS.spacing.xs },
   nombreEjercicio: { ...T.headline, color: C.textPrimary },
   series: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs, fontVariant: ['tabular-nums'] },
   controles: {

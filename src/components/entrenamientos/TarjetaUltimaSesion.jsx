@@ -9,21 +9,30 @@ import { TOKENS } from '../../theme/tokens';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
+import { textoPesoSerie, textoRpe } from '../../utils/tipoSerie';
 
 export const MAX_SERIES_RESUMEN = 5;
 
 /**
  * «60 × 10 · 60 × 8 kg», con «+N» si hay más de cinco series. Spec 083: « kg» solo va si hay alguna serie
  * con peso. Spec 105a: una serie sin peso (peso corporal) se escribe «PC × 9».
+ * Spec 121 (RF-3): con `corporal`, cada serie con su peso («PC + 10 kg × 8», «PC − 20 kg × 8»); el RPE va detrás
+ * de las reps («60 × 8 @ 8»).
  */
-export function resumenSeriesCorto(series) {
+export function resumenSeriesCorto(series, { corporal = false } = {}) {
   const lista = Array.isArray(series) ? series : [];
   if (lista.length === 0) return '';
+  const conRpe = (s) => (textoRpe(s) ? ` ${textoRpe(s)}` : '');
   const visibles = lista
     .slice(0, MAX_SERIES_RESUMEN)
-    .map((s) => (Number(s.peso) > 0 ? `${formatearPesoSerie(s.peso)} × ${s.repeticiones}` : `PC × ${s.repeticiones}`))
+    .map((s) => {
+      if (corporal) return `${textoPesoSerie(s, { corporal })} × ${s.repeticiones}${conRpe(s)}`;
+      return Number(s.peso) > 0
+        ? `${formatearPesoSerie(s.peso)} × ${s.repeticiones}${conRpe(s)}`
+        : `PC × ${s.repeticiones}${conRpe(s)}`;
+    })
     .join(' · ');
-  const conKg = lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;
+  const conKg = !corporal && lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;
   const resto = lista.length - MAX_SERIES_RESUMEN;
   return resto > 0 ? `${conKg} · +${resto}` : conKg;
 }
@@ -35,14 +44,26 @@ export const explicacionObjetivo = (objetivo) =>
 export const TEXTO_ESTANCAMIENTO =
   'Llevas 3 sesiones sin mejorar en este ejercicio. Prueba bajar un poco el peso y sumar repeticiones.';
 
+/** Spec 121 (B2): las series que se pintan y se repiten son todas (`seriesTodas`, con su tipo). */
+const seriesVisibles = (ultimaSesion) =>
+  Array.isArray(ultimaSesion?.seriesTodas) ? ultimaSesion.seriesTodas : ultimaSesion?.series ?? [];
+
 export function etiquetaRepetir(ultimaSesion) {
-  const n = ultimaSesion?.series?.length ?? 0;
+  const n = seriesVisibles(ultimaSesion).length;
   const fecha = etiquetaFechaConAnioSiOtro(ultimaSesion?.fecha, obtenerFechaLocal());
   return n === 1 ? `Repetir la serie del ${fecha}` : `Repetir las ${n} series del ${fecha}`;
 }
 
-export default function TarjetaUltimaSesion({ ultimaSesion, onRepetir, objetivo = null, onUsarObjetivo, estancado = null }) {
-  if (!ultimaSesion?.series?.length) return null;
+export default function TarjetaUltimaSesion({
+  ultimaSesion,
+  onRepetir,
+  objetivo = null,
+  onUsarObjetivo,
+  estancado = null,
+  corporal = ultimaSesion?.implemento === 'Corporal',
+}) {
+  const todas = seriesVisibles(ultimaSesion);
+  if (!todas.length) return null;
   const fecha = etiquetaFechaConAnioSiOtro(ultimaSesion.fecha, obtenerFechaLocal());
   return (
     <View style={styles.tarjeta}>
@@ -53,7 +74,7 @@ export default function TarjetaUltimaSesion({ ultimaSesion, onRepetir, objetivo 
             {`La última vez · ${fecha}`}
           </Text>
         </View>
-        <Text style={styles.resumen}>{resumenSeriesCorto(ultimaSesion.series)}</Text>
+        <Text style={styles.resumen}>{resumenSeriesCorto(todas, { corporal })}</Text>
         {objetivo ? (
           <View style={styles.bloqueObjetivo}>
             <Text style={styles.objetivo}>{`Objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}</Text>

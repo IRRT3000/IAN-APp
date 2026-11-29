@@ -11,7 +11,7 @@ import {
   normalizarNombre,
   recordsEjercicio,
   registroEsRecord,
-  seriesDeRegistro,
+  seriesCompletasDeRegistro,
   ultimaSesionEjercicio,
 } from './progresoEjercicio';
 
@@ -66,11 +66,25 @@ export function esFechaAnalisisValida(fecha) {
   return d <= dias;
 }
 
+/**
+ * Spec 121: todas las series (con las de calentamiento, que cuentan en el número de series del día). Una de
+ * calentamiento lleva `calentamiento: true` y una asistida `asistida: true` con la ayuda en `peso`, para que el
+ * texto diga «peso corporal − 20 kg» y no «0 kg».
+ */
 const seriesUtiles = (series) =>
   (Array.isArray(series) ? series : [])
     .filter((s) => s.peso > 0 || s.repeticiones > 0)
     .slice(0, MAX_SERIES_POR_EJERCICIO)
-    .map((s) => ({ peso: s.peso, reps: s.repeticiones }));
+    .map((s) => ({
+      peso: s.peso,
+      reps: s.repeticiones,
+      ...(s.tipo === 'calentamiento' ? { calentamiento: true } : {}),
+      ...(s.asistida === true ? { asistida: true } : {}),
+    }));
+
+/** Spec 121: el volumen no cuenta el calentamiento y una asistida pesa 0 kg. */
+const volumenSeries = (series) =>
+  series.reduce((a, s) => (s.calentamiento ? a : a + (s.asistida ? 0 : s.peso) * s.reps), 0);
 
 /** Firma de los registros de fuerza del día: cambia si se añade o se borra un ejercicio. */
 export const firmaSesion = (registros) =>
@@ -109,13 +123,13 @@ export function construirContextoSesion(registrosDelDia, historial, fecha) {
   });
 
   const ejercicios = grupos.slice(0, MAX_EJERCICIOS_SESION).map((grupo) => {
-    const series = seriesUtiles(grupo.registros.flatMap((r) => seriesDeRegistro(r)));
+    const series = seriesUtiles(grupo.registros.flatMap((r) => seriesCompletasDeRegistro(r)));
     const ultima = ultimaSesionEjercicio(anteriores, grupo.original);
     const records = recordsEjercicio(historialEjercicio(anteriores, grupo.original));
     return {
       nombre: grupo.nombre,
       series,
-      ultimaVez: ultima ? { fecha: ultima.fecha, series: seriesUtiles(ultima.series) } : null,
+      ultimaVez: ultima ? { fecha: ultima.fecha, series: seriesUtiles(ultima.seriesTodas) } : null,
       recordPrevio: records
         ? { pesoMaximo: records.pesoMaximo?.valor ?? 0, mejor1RM: records.mejor1RM?.valor ?? 0 }
         : null,
@@ -124,7 +138,7 @@ export function construirContextoSesion(registrosDelDia, historial, fecha) {
   });
 
   const totalSeries = ejercicios.reduce((n, e) => n + e.series.length, 0);
-  const volumen = ejercicios.reduce((v, e) => v + e.series.reduce((a, s) => a + s.peso * s.reps, 0), 0);
+  const volumen = ejercicios.reduce((v, e) => v + volumenSeries(e.series), 0);
   return {
     fecha,
     ejercicios,
@@ -135,7 +149,14 @@ export function construirContextoSesion(registrosDelDia, historial, fecha) {
   };
 }
 
-const textoSerie = (s) => (s.peso > 0 ? `${formatearPesoSerie(s.peso)} kg × ${s.reps}` : `peso corporal × ${s.reps}`);
+const textoSerie = (s) => {
+  const base = s.asistida
+    ? `peso corporal − ${formatearPesoSerie(s.peso)} kg × ${s.reps}`
+    : s.peso > 0
+      ? `${formatearPesoSerie(s.peso)} kg × ${s.reps}`
+      : `peso corporal × ${s.reps}`;
+  return s.calentamiento ? `${base} (calentamiento)` : base;
+};
 const textoSeries = (series) => (series.length ? series.map(textoSerie).join(', ') : 'sin series');
 
 /** Prompt del análisis (RF-4). Sin notas, perfil ni clave. */

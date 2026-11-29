@@ -25,11 +25,14 @@ export const incrementoPeso = (peso) => (peso >= 20 ? 2.5 : 1);
 /**
  * RF-1: si todas las series con peso llegaron a 12 reps (y hay alguna), sube el peso y vuelve a 8 reps;
  * si no, una repetición más sin bajar nunca de lo hecho. Las series sin peso siempre suman 1 rep.
+ * Spec 121: `series` ya viene sin calentamientos; si la última vez hubo alguna asistida, no se propone objetivo.
  * @returns {{ tipo: 'peso'|'reps', series: Array<{ peso: number, repeticiones: number }> } | null}
  */
 export function objetivoDeHoy(ultimaSesion) {
   const series = Array.isArray(ultimaSesion?.series) ? ultimaSesion.series : [];
   if (series.length === 0) return null;
+  // Spec 121: con series asistidas la última vez no hay objetivo (la ayuda no es peso que subir ni lastre).
+  if (Array.isArray(ultimaSesion?.seriesTodas) && ultimaSesion.seriesTodas.some((s) => s?.asistida === true)) return null;
   const limpias = series.map((s) => ({ peso: num(s?.peso), repeticiones: Math.floor(num(s?.repeticiones)) }));
   const conPeso = limpias.filter((s) => s.peso > 0);
   const subirPeso = conPeso.length > 0 && conPeso.every((s) => s.repeticiones >= REPS_TOPE);

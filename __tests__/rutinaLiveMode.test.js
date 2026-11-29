@@ -183,6 +183,8 @@ describe('CA-13 empezar', () => {
     await pulsar('Saltar descanso');
     anunciar.mockClear();
     // Se quita la fila 1 (vacía): la completada pasa a ser la 1 y la vacía de la antigua 3, la 2.
+    // Spec 121 (RF-2): la papelera pasa a «Más opciones de la serie N» › «Eliminar serie».
+    await pulsar('Más opciones de la serie 1');
     await pulsar('Eliminar serie 1');
     expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('60');
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 2'), '60');
@@ -204,6 +206,8 @@ describe('CA-13 empezar', () => {
     };
     await montar({ lista: [previo] });
     await empezar('Empuje');
+    // Spec 121 (RF-2): la papelera pasa a «Más opciones de la serie N» › «Eliminar serie».
+    await pulsar('Más opciones de la serie 3');
     await pulsar('Eliminar serie 3');
     expect(filas()).toHaveLength(2);
     expect(screen.getByRole('header', { name: /La última vez/ })).toBeTruthy();

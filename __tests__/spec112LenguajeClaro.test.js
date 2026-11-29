@@ -146,7 +146,7 @@ describe('B1: un registro viejo cuenta como el ejercicio nuevo', () => {
     expect(historialEjercicio(LISTA, VIEJO)).toEqual(historial);
     expect(indexarHistoriales(LISTA).size).toBe(1);
     expect(recordsEjercicio(historial).mejorVolumen).toEqual({ valor: 0, fecha: '2026-10-01' });
-    expect(ultimaSesionEjercicio(LISTA, NUEVO)).toEqual({ fecha: '2026-10-15', series: [{ peso: 0, repeticiones: 18 }] });
+    expect(ultimaSesionEjercicio(LISTA, NUEVO)).toMatchObject({ fecha: '2026-10-15', series: [{ peso: 0, repeticiones: 18 }] });
     expect(ultimaSesionEjercicio([LISTA[0]], NUEVO)?.fecha).toBe('2026-10-01');
   });
 

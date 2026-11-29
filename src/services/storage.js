@@ -13,6 +13,13 @@ import { normalizarNombre } from '../utils/progresoEjercicio';
 import { clavesAnterioresEjercicio } from '../utils/nombresEjercicio';
 import { esCardio, sanearDatosCardio } from '../utils/cardio';
 import { sanearRutinaEnCurso } from '../utils/rutinas';
+import {
+  cuentaParaRecords,
+  opcionalesValidos,
+  pesoEfectivo,
+  quitarOpcionalesInvalidos,
+  sanearCamposSerie,
+} from '../utils/tipoSerie';
 import { avisarCambioHabitos } from '../utils/avisoHabitos';
 import { META_AGUA_POR_DEFECTO } from '../utils/metaAgua';
 import { esMetaEstudioValida, resolverMetaEstudio } from '../utils/metaEstudio';
@@ -610,12 +617,16 @@ export const cargarEntrenamientos = async () => {
       return [];
     }
 
-    return parsed.map((registro) => ({
-      ...registro,
-      seriesDetalle: Array.isArray(registro.seriesDetalle)
-        ? registro.seriesDetalle.map((s) => ({ ...s }))
-        : [],
-    }));
+    // Spec 121: cada serie se copia tal cual y solo se quitan los opcionales no válidos (`tipo`, `rpe`, `asistida`).
+    return parsed.map((registro) => {
+      const corporal = registro?.implemento === 'Corporal';
+      return {
+        ...registro,
+        seriesDetalle: Array.isArray(registro.seriesDetalle)
+          ? registro.seriesDetalle.map((s) => quitarOpcionalesInvalidos(s, { corporal }))
+          : [],
+      };
+    });
   } catch (error) {
     console.error('Error al cargar entrenamientos desde AsyncStorage:', error);
     return [];
@@ -626,20 +637,19 @@ export const cargarEntrenamientos = async () => {
  * Sanea las series y calcula los agregados de un registro con detalle (Spec 031).
  * No captura errores: lo comparten guardarEntrenamiento y actualizarEntrenamiento.
  */
-const normalizarSeriesYAgregados = (seriesDetalle) => {
-  const sanitizadas = seriesDetalle.map((s, idx) => ({
-    serie: Number(s.serie) || idx + 1,
-    peso: Math.max(0, parseFloat(s.peso) || 0),
-    repeticiones: Math.max(0, parseInt(s.repeticiones, 10) || 0),
-  }));
-  const pesoMaximo = sanitizadas.reduce((max, cur) => Math.max(max, cur.peso), 0);
+const normalizarSeriesYAgregados = (seriesDetalle, { corporal = false } = {}) => {
+  // Spec 121: se conservan `tipo`, `rpe` y `asistida` válidos. Los agregados solo cuentan las series que no son
+  // de calentamiento, y una asistida pesa 0 kg; `series` cuenta todas.
+  const sanitizadas = seriesDetalle.map((s, idx) => sanearCamposSerie(s, idx, { corporal }));
+  const cuentan = sanitizadas.filter(cuentaParaRecords);
+  const pesoMaximo = cuentan.reduce((max, cur) => Math.max(max, pesoEfectivo(cur)), 0);
   return {
     seriesDetalle: sanitizadas,
     series: sanitizadas.length,
-    repeticiones: sanitizadas.reduce((acc, cur) => acc + cur.repeticiones, 0),
+    repeticiones: cuentan.reduce((acc, cur) => acc + cur.repeticiones, 0),
     peso: pesoMaximo,
     pesoMaximo,
-    volumenTotal: sanitizadas.reduce((acc, cur) => acc + cur.peso * cur.repeticiones, 0),
+    volumenTotal: cuentan.reduce((acc, cur) => acc + pesoEfectivo(cur) * cur.repeticiones, 0),
   };
 };
 
@@ -661,7 +671,9 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
     let registroNormalizado;
 
     if (tieneSeriesDetalle) {
-      const agregados = normalizarSeriesYAgregados(nuevoRegistro.seriesDetalle);
+      const agregados = normalizarSeriesYAgregados(nuevoRegistro.seriesDetalle, {
+        corporal: String(nuevoRegistro?.implemento ?? '').trim() === 'Corporal',
+      });
       const seriesDetalleSanitizadas = agregados.seriesDetalle;
       const totalSeries = agregados.series;
       const repsTotales = agregados.repeticiones;
@@ -754,7 +766,9 @@ export const actualizarEntrenamiento = async (id, seriesDetalle) => {
   if (esCardio(actuales[indice])) {
     throw new Error('Este registro es de cardio.');
   }
-  const agregados = normalizarSeriesYAgregados(seriesDetalle);
+  const agregados = normalizarSeriesYAgregados(seriesDetalle, {
+    corporal: actuales[indice]?.implemento === 'Corporal',
+  });
   const nuevaLista = actuales.map((registro, idx) =>
     idx === indice ? { ...registro, ...agregados } : registro
   );
@@ -1027,10 +1041,12 @@ export const cargarSesionActivaDraft = async () => {
     // Spec 101: la rutina en curso solo se conserva si sigue siendo coherente.
     const { rutina, ...resto } = parsed;
     const rc = sanearRutinaEnCurso(rutina);
+    // Spec 121: los opcionales no válidos de cada serie se quitan.
+    const corporal = parsed.implemento === 'Corporal';
     return {
       ...resto,
       seriesDetalle: Array.isArray(parsed.seriesDetalle)
-        ? parsed.seriesDetalle.map((s) => ({ ...s }))
+        ? parsed.seriesDetalle.map((s) => quitarOpcionalesInvalidos(s, { corporal }))
         : [],
       ...(rc ? { rutina: rc } : {}),
     };
@@ -1066,6 +1082,8 @@ export const guardarSesionActivaDraft = async (draft) => {
               s.repeticiones !== undefined && s.repeticiones !== null
                 ? String(s.repeticiones)
                 : '',
+            // Spec 121: el tipo, el RPE y la asistida vuelven al reanudar (`hecha` sigue fuera).
+            ...opcionalesValidos(s, { corporal: String(draft.implemento ?? '').trim() === 'Corporal' }),
           }))
         : [],
       iniciadoEn: Number(draft.iniciadoEn) || Date.now(),

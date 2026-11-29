@@ -7,6 +7,9 @@
  *   anuncia aparte.
  * En las dos plataformas el Switch está dentro de un `View pointerEvents="none"`: un toque sobre él lo recibe la fila,
  * así que `onCambiar` se llama una sola vez (nunca a la vez por la fila y por el control).
+ * Spec 121 (B6): con `deshabilitado` la fila y el Switch no cambian el valor y se pintan atenuados; en nativo la fila
+ * lleva `aria-disabled`, y en la web el `disabled` va al `input` del Switch (nunca a un `role="button"`, INC-035).
+ * `nota` es un texto visible bajo la descripción que también va en `accessibilityHint`.
  */
 import React from 'react';
 import { Platform, StyleSheet, Switch, View } from 'react-native';
@@ -17,9 +20,27 @@ import { TOKENS } from '../../theme/tokens';
 
 const C = TOKENS.colors;
 
-export default function InterruptorFila({ icono, titulo, descripcion, valor, onCambiar, style, testID }) {
+export default function InterruptorFila({
+  icono,
+  titulo,
+  descripcion,
+  valor,
+  onCambiar,
+  style,
+  testID,
+  deshabilitado = false,
+  nota,
+}) {
   const activo = Boolean(valor);
-  const cambiar = () => onCambiar?.(!activo);
+  const cambiar = () => {
+    if (deshabilitado) return;
+    onCambiar?.(!activo);
+  };
+  const alCambiarControl = (v) => {
+    if (deshabilitado) return;
+    onCambiar?.(Boolean(v));
+  };
+  const pista = [typeof descripcion === 'string' ? descripcion : null, nota || null].filter(Boolean).join('. ') || undefined;
   const esWeb = Platform.OS === 'web';
 
   // En la web, el Pressable de RNW pone tabIndex 0 si no se le da otro: -1 lo saca del orden de Tab.
@@ -28,13 +49,15 @@ export default function InterruptorFila({ icono, titulo, descripcion, valor, onC
     : {
         accessibilityRole: 'switch',
         'aria-checked': activo,
+        ...(deshabilitado ? { 'aria-disabled': true } : {}),
         accessibilityLabel: titulo,
-        accessibilityHint: typeof descripcion === 'string' ? descripcion : undefined,
+        accessibilityHint: pista,
       };
   const propsControl = esWeb
     ? {
         accessibilityLabel: titulo,
-        onValueChange: (v) => onCambiar?.(Boolean(v)),
+        ...(deshabilitado ? { disabled: true } : {}),
+        onValueChange: alCambiarControl,
         onKeyDown: (e) => {
           if (e?.key === 'Enter') {
             e.preventDefault?.();
@@ -43,14 +66,20 @@ export default function InterruptorFila({ icono, titulo, descripcion, valor, onC
         },
         style: styles.controlWeb,
       }
-    : { accessible: false, importantForAccessibility: 'no-hide-descendants', onValueChange: (v) => onCambiar?.(Boolean(v)) };
+    : {
+        accessible: false,
+        importantForAccessibility: 'no-hide-descendants',
+        ...(deshabilitado ? { disabled: true } : {}),
+        onValueChange: alCambiarControl,
+      };
 
   return (
     <Pulsable {...propsFila} testID={testID} onPress={cambiar} style={[styles.fila, style]}>
-      {icono ? <Feather name={icono} size={16} color={C.textSecondary} /> : null}
+      {icono ? <Feather name={icono} size={16} color={deshabilitado ? C.textMuted : C.textSecondary} /> : null}
       <View style={styles.textos}>
-        <Text style={styles.titulo}>{titulo}</Text>
+        <Text style={[styles.titulo, deshabilitado ? styles.tituloApagado : null]}>{titulo}</Text>
         {descripcion ? <Text style={styles.descripcion}>{descripcion}</Text> : null}
+        {nota ? <Text style={styles.descripcion}>{nota}</Text> : null}
       </View>
       <View pointerEvents="none">
         <Switch
@@ -74,6 +103,7 @@ const styles = StyleSheet.create({
   },
   textos: { flex: 1 },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: C.textPrimary },
+  tituloApagado: { color: C.textMuted },
   descripcion: { ...TOKENS.typography.caption, fontWeight: '400', color: C.textMuted, marginTop: TOKENS.spacing.xs },
   controlWeb: { height: 24, width: 48 },
 });

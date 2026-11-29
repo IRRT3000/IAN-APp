@@ -80,10 +80,15 @@ function entrenosDelMes(entrenamientos, mes) {
   const dias = new Set(delMes.map((r) => r.fecha));
   const fuerza = delMes.filter((r) => !esCardio(r));
   const cardio = delMes.filter(esCardio);
+  // Spec 121: una vez por nombre y día (una superserie guarda un registro por ronda).
   const veces = new Map();
+  const vistos = new Set();
   fuerza.forEach((r) => {
     const nombre = String(nombreCanonicoEjercicio(String(r?.ejercicio ?? '').trim()) ?? '').trim();
     if (!nombre) return;
+    const clave = `${nombre}|${r.fecha}`;
+    if (vistos.has(clave)) return;
+    vistos.add(clave);
     veces.set(nombre, (veces.get(nombre) || 0) + 1);
   });
   return {

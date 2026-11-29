@@ -84,14 +84,14 @@ export default function HojaGlosario({ visible, onCerrar, enfoque = null }) {
 }
 
 /** Botón «¿Qué significa?» que abre la hoja (lo ponen la leyenda del mapa, Progreso y Configuración). */
-export function BotonGlosario({ onPress, style }) {
+export function BotonGlosario({ onPress, style, etiqueta = TITULO_GLOSARIO }) {
   return (
     <Boton
       variante="fantasma"
       tamano="mediano"
       icono="help-circle"
       texto={TITULO_GLOSARIO}
-      etiqueta={TITULO_GLOSARIO}
+      etiqueta={etiqueta}
       onPress={onPress}
       style={style}
     />

@@ -253,7 +253,8 @@ describe('CA-4: la fuerza queda intacta', () => {
     expect(historial.map((d) => d.fecha)).toEqual(['2026-11-20', FECHA]);
     expect(historial[1].series).toBe(1);
     expect(indexarHistoriales([otraRemo]).size).toBe(0);
-    expect(ultimaSesionEjercicio(lista, 'Remo')).toEqual({ fecha: FECHA, series: [{ peso: 60, repeticiones: 8 }] });
+    // Spec 121 (B2): la última vez lleva además `seriesTodas` e `implemento`.
+    expect(ultimaSesionEjercicio(lista, 'Remo')).toMatchObject({ fecha: FECHA, series: [{ peso: 60, repeticiones: 8 }] });
     expect(ultimaSesionEjercicio([otraRemo], 'Remo')).toBeNull();
   });
 

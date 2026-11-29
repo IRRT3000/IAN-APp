@@ -4,7 +4,8 @@
  * La rutina en curso viaja en el borrador de Live Mode como `{ id, nombre, ejercicios, indice }`.
  * Las rutinas son solo de fuerza: el cardio se filtra con `soloFuerza` (Spec 097).
  */
-import { aNumero, normalizarNombre, seriesDeRegistro } from './progresoEjercicio';
+import { aNumero, normalizarNombre, seriesCompletasDeRegistro } from './progresoEjercicio';
+import { cuentaParaRecords } from './tipoSerie';
 import { MAX_SERIES, REPS_MAX } from './entradaNumerica';
 import { soloFuerza } from './cardio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
@@ -16,6 +17,10 @@ export const NOMBRE_EJERCICIO_MAX = 120;
 export const ETIQUETA_EJERCICIO_MAX = 40;
 export const SERIES_POR_DEFECTO = 3;
 export const PREFIJO_PLANTILLA = 'plantilla-';
+// Spec 121 (RF-6): una superserie junta como mucho 3 ejercicios seguidos.
+export const MAX_SUPERSERIE = 3;
+// Spec 121 (B3): la rutina en curso expandida en rondas tiene como mucho 12 ejercicios × 20 series pasos.
+export const MAX_PASOS_RUTINA = MAX_EJERCICIOS_RUTINA * MAX_SERIES;
 
 export const MENSAJES_RUTINA = {
   nombreVacio: 'Escribe un nombre para la rutina.',
@@ -76,7 +81,17 @@ export const esListaRutinasValida = (v) => {
   return new Set(v.map((r) => r.id)).size === v.length;
 };
 
-/** Filtra las válidas, quita los `id` repetidos (se queda la primera) y corta en 20. */
+/** Spec 121: un `superserie` que no sea `true` se quita (el resto del ejercicio queda igual). */
+const sinSuperserieInvalida = (e) => {
+  if (!esObjeto(e) || !('superserie' in e) || e.superserie === true) return e;
+  const { superserie: _quitada, ...resto } = e;
+  return resto;
+};
+
+/**
+ * Filtra las válidas, quita los `id` repetidos (se queda la primera) y corta en 20. Spec 121: un `superserie` no
+ * booleano se quita sin rechazar la rutina; una rutina sin esa clave sale igual (el mismo objeto).
+ */
 export const sanearListaRutinas = (v) => {
   if (!Array.isArray(v)) return [];
   const vistos = new Set();
@@ -84,18 +99,106 @@ export const sanearListaRutinas = (v) => {
   v.forEach((r) => {
     if (!esRutinaValida(r) || vistos.has(r.id)) return;
     vistos.add(r.id);
-    resultado.push(r);
+    const conMarca = r.ejercicios.some((e) => 'superserie' in e && e.superserie !== true);
+    resultado.push(conMarca ? { ...r, ejercicios: r.ejercicios.map(sinSuperserieInvalida) } : r);
   });
   return resultado.slice(0, MAX_RUTINAS);
 };
 
-/** Copia limpia de un ejercicio (solo los campos conocidos). */
+/** Copia limpia de un ejercicio (solo los campos conocidos). Spec 121: `superserie` solo si es `true`. */
 export const copiarEjercicioRutina = (e) => ({
   ejercicio: String(e?.ejercicio ?? '').trim(),
   grupoMuscular: String(e?.grupoMuscular ?? '').trim(),
   implemento: String(e?.implemento ?? '').trim(),
   series: e?.series,
   repeticiones: e?.repeticiones === undefined ? null : e.repeticiones,
+  ...(e?.superserie === true ? { superserie: true } : {}),
+});
+
+/**
+ * Spec 121 (RF-6): grupos de superserie `{ inicio, fin }` (índices incluidos, de 2 a 3 ejercicios). `superserie: true`
+ * en un ejercicio lo une con el siguiente. Un grupo se corta en 3: la marca que formaría un 4.º se ignora, y la del
+ * último ejercicio también.
+ */
+export function gruposSuperserie(ejercicios) {
+  const lista = Array.isArray(ejercicios) ? ejercicios : [];
+  const grupos = [];
+  let i = 0;
+  while (i < lista.length) {
+    let fin = i;
+    while (lista[fin]?.superserie === true && fin + 1 < lista.length && fin + 1 - i + 1 <= MAX_SUPERSERIE) fin += 1;
+    if (fin > i) grupos.push({ inicio: i, fin });
+    i = fin + 1;
+  }
+  return grupos;
+}
+
+/** Spec 121: ¿activar la superserie entre `indice` y el siguiente formaría un grupo de más de 3? */
+export function superserieExcedeMaximo(ejercicios, indice) {
+  const lista = Array.isArray(ejercicios) ? ejercicios : [];
+  if (indice < 0 || indice + 1 >= lista.length) return true;
+  let atras = 1;
+  for (let k = indice - 1; k >= 0 && lista[k]?.superserie === true; k -= 1) atras += 1;
+  let adelante = 1;
+  for (let k = indice + 1; k + 1 < lista.length && lista[k]?.superserie === true; k += 1) adelante += 1;
+  return atras + adelante > MAX_SUPERSERIE;
+}
+
+/** Spec 121: el último ejercicio no se une con nadie; su marca colgante se quita (al borrar o mover). */
+export function limpiarSuperseries(ejercicios) {
+  const lista = Array.isArray(ejercicios) ? ejercicios : [];
+  if (lista.length === 0) return lista;
+  const ultimo = lista[lista.length - 1];
+  if (ultimo?.superserie !== true) return lista;
+  const { superserie: _quitada, ...resto } = ultimo;
+  return [...lista.slice(0, -1), resto];
+}
+
+/**
+ * Spec 121 (B3): pasos de la rutina en curso. Cada grupo de superserie se convierte en rondas: A (3 series) + B (4)
+ * da A, B, A, B, A, B, B. Cada paso conserva el ejercicio con `series: 1`, `ronda` (1…n), `rondas` (n), `grupo`
+ * (el número del grupo, desde 0) y `descansoTras` (true solo en el último de cada ronda). Los ejercicios fuera de
+ * un grupo no cambian (sin la marca `superserie`).
+ */
+export function expandirSuperseries(ejercicios) {
+  const lista = Array.isArray(ejercicios) ? ejercicios : [];
+  const grupos = gruposSuperserie(lista);
+  const pasos = [];
+  const limpio = (e) => {
+    const { superserie: _marca, ...resto } = e;
+    return resto;
+  };
+  let i = 0;
+  grupos.forEach((g, numeroGrupo) => {
+    for (; i < g.inicio; i += 1) pasos.push(limpio(lista[i]));
+    const miembros = lista.slice(g.inicio, g.fin + 1);
+    const rondas = Math.max(...miembros.map((e) => Math.max(1, Number(e.series) || 1)));
+    for (let ronda = 1; ronda <= rondas; ronda += 1) {
+      const enRonda = miembros.filter((e) => Math.max(1, Number(e.series) || 1) >= ronda);
+      enRonda.forEach((e, k) => {
+        pasos.push({ ...limpio(e), series: 1, ronda, rondas, grupo: numeroGrupo, descansoTras: k === enRonda.length - 1 });
+      });
+    }
+    i = g.fin + 1;
+  });
+  for (; i < lista.length; i += 1) pasos.push(limpio(lista[i]));
+  return pasos;
+}
+
+/** Spec 121: campos de un paso de superserie (si están): enteros en rango y booleano. */
+const sonCamposPasoValidos = (e) =>
+  (e.ronda === undefined || esEntero(e.ronda, 1, MAX_SERIES)) &&
+  (e.rondas === undefined || esEntero(e.rondas, 1, MAX_SERIES)) &&
+  (e.grupo === undefined || esEntero(e.grupo, 0, MAX_EJERCICIOS_RUTINA)) &&
+  (e.descansoTras === undefined || typeof e.descansoTras === 'boolean') &&
+  (e.ronda === undefined || e.rondas === undefined || e.ronda <= e.rondas);
+
+const copiarPaso = (e) => ({
+  ...copiarEjercicioRutina(e),
+  ...(e.ronda !== undefined ? { ronda: e.ronda } : {}),
+  ...(e.rondas !== undefined ? { rondas: e.rondas } : {}),
+  ...(e.grupo !== undefined ? { grupo: e.grupo } : {}),
+  ...(e.descansoTras !== undefined ? { descansoTras: e.descansoTras } : {}),
 });
 
 /**
@@ -153,15 +256,17 @@ export function rutinaDesdeRegistros(registros) {
     const nombre = recortarTexto(String(nombreCanonicoEjercicio(registro?.ejercicio) ?? '').trim(), NOMBRE_EJERCICIO_MAX).trim();
     if (!nombre) return;
     const clave = normalizarNombre(nombre);
-    const series = seriesDeRegistro(registro);
+    // Spec 121: cuenta todas las series (con su tipo); las reps salen de la primera que cuenta para los récords.
+    const series = seriesCompletasDeRegistro(registro);
     const existente = porNombre.get(clave);
     if (existente) {
       porNombre.set(clave, { ...existente, series: Math.min(MAX_SERIES, existente.series + series.length) });
       return;
     }
     // Reps de la primera serie sin truncar: un registro antiguo con «8,6» da 9 (seriesDeRegistro las trunca).
-    const crudo = Array.isArray(registro?.seriesDetalle) && registro.seriesDetalle.length > 0
-      ? registro.seriesDetalle[0]?.repeticiones
+    const detalle = Array.isArray(registro?.seriesDetalle) ? registro.seriesDetalle : [];
+    const crudo = detalle.length > 0
+      ? (detalle.find(cuentaParaRecords) ?? detalle[0])?.repeticiones
       : registro?.repeticiones;
     const reps = Math.min(REPS_MAX, Math.round(aNumero(crudo)));
     porNombre.set(clave, {
@@ -181,19 +286,54 @@ export function rutinaDesdeRegistros(registros) {
   };
 }
 
-/** Rutina en curso del borrador: `{ id, nombre, ejercicios, indice }` válida (copia nueva) o null. */
+/**
+ * Rutina en curso del borrador: `{ id, nombre, ejercicios, indice }` válida (copia nueva) o null.
+ * Spec 121 (B3): `ejercicios` son los pasos ya expandidos (`expandirSuperseries`), hasta 240, con `ronda`,
+ * `rondas`, `grupo` y `descansoTras` validados cuando están.
+ */
 export function sanearRutinaEnCurso(r) {
   if (!esObjeto(r)) return null;
   if (typeof r.id !== 'string' || !r.id.trim()) return null;
   if (!esTextoObligatorio(r.nombre, NOMBRE_RUTINA_MAX)) return null;
-  if (!sonEjerciciosValidos(r.ejercicios)) return null;
-  if (!Number.isInteger(r.indice) || r.indice < 0 || r.indice > r.ejercicios.length - 1) return null;
+  const pasos = r.ejercicios;
+  if (!Array.isArray(pasos) || pasos.length < 1 || pasos.length > MAX_PASOS_RUTINA) return null;
+  if (!pasos.every((e) => esEjercicioRutinaValido(e) && sonCamposPasoValidos(e))) return null;
+  if (!Number.isInteger(r.indice) || r.indice < 0 || r.indice > pasos.length - 1) return null;
   return {
     id: r.id,
     nombre: r.nombre.trim(),
-    ejercicios: r.ejercicios.map(copiarEjercicioRutina),
+    ejercicios: pasos.map(copiarPaso),
     indice: r.indice,
   };
+}
+
+/**
+ * Spec 121 (RF-6): datos de la superserie del paso actual, o null fuera de un grupo.
+ * `{ ronda, rondas, nombres }` con los ejercicios de esa ronda en orden.
+ */
+export function superserieDelPaso(rc) {
+  const paso = rc?.ejercicios?.[rc?.indice];
+  if (!paso || paso.grupo === undefined) return null;
+  const nombres = rc.ejercicios
+    .filter((e) => e.grupo === paso.grupo && e.ronda === paso.ronda)
+    .map((e) => nombreCanonicoEjercicio(e.ejercicio));
+  return { ronda: paso.ronda, rondas: paso.rondas, nombres };
+}
+
+/**
+ * Spec 121 (re-revisión, menor 4): «Ejercicio N de total» cuenta por ejercicio original, no por paso.
+ * @returns {{ numero: number, total: number }}
+ */
+export function posicionOriginalRutina(rc) {
+  const pasos = Array.isArray(rc?.ejercicios) ? rc.ejercicios : [];
+  const claves = [];
+  let actual = null;
+  pasos.forEach((e, i) => {
+    const clave = e.grupo === undefined ? `p${i}` : `g${e.grupo}:${normalizarNombre(e.ejercicio)}`;
+    if (!claves.includes(clave)) claves.push(clave);
+    if (i === rc?.indice) actual = clave;
+  });
+  return { numero: Math.max(1, claves.indexOf(actual) + 1), total: claves.length };
 }
 
 /** El `ejercicioActivo` de Live Mode para el ejercicio actual de la rutina en curso. */

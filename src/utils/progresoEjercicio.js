@@ -7,6 +7,7 @@ import { esFechaValida } from './dateUtilsLocal';
 import { esCardio } from './cardio';
 import { formatearDecimal } from './formatoNumero';
 import { nombreCanonicoEjercicio, normalizarTextoEjercicio } from './nombresEjercicio';
+import { cuentaParaRecords, opcionalesValidos, pesoEfectivo } from './tipoSerie';
 
 export const REPS_MAX_1RM = 12;
 
@@ -37,14 +38,20 @@ export function normalizarNombre(nombre) {
   return normalizarTextoEjercicio(nombreCanonicoEjercicio(nombre));
 }
 
-/** Series de un registro como números. El legado se expande a `series` series idénticas. */
-export function seriesDeRegistro(registro) {
+/**
+ * Spec 121 (B1): todas las series de un registro como números, con sus opcionales válidos (`tipo`, `rpe`,
+ * `asistida`). El legado se expande a `series` series idénticas. La usan la edición, «Repetir», los
+ * placeholders, `rellenarSerie`, `rutinaDesdeRegistros` y los textos.
+ */
+export function seriesCompletasDeRegistro(registro) {
   // Spec 097: el cardio no tiene series (defensa además de los filtros de cada consumidor).
   if (esCardio(registro)) return [];
   if (Array.isArray(registro?.seriesDetalle) && registro.seriesDetalle.length > 0) {
+    const corporal = registro?.implemento === 'Corporal';
     return registro.seriesDetalle.map((s) => ({
       peso: aNumero(s?.peso),
       repeticiones: Math.floor(aNumero(s?.repeticiones)),
+      ...opcionalesValidos(s, { corporal }),
     }));
   }
   const cantidad = Math.max(1, Math.floor(aNumero(registro?.series)));
@@ -53,6 +60,16 @@ export function seriesDeRegistro(registro) {
     repeticiones: Math.floor(aNumero(registro?.repeticiones)),
   };
   return Array.from({ length: cantidad }, () => ({ ...serie }));
+}
+
+/**
+ * Series de un registro para los cálculos (récords, 1RM, volumen, objetivo y estancamiento). Spec 121: sin las de
+ * calentamiento y con la asistida a 0 kg; un registro con solo calentamientos da `[]`.
+ */
+export function seriesDeRegistro(registro) {
+  return seriesCompletasDeRegistro(registro)
+    .filter(cuentaParaRecords)
+    .map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones }));
 }
 
 /** Mejor serie: mayor 1RM; si todas dan 0, mayor peso y luego más reps. */
@@ -93,7 +110,9 @@ export function indexarHistoriales(entrenamientos) {
   });
   const indice = new Map();
   porNombre.forEach((dias, clave) => {
+    // Spec 121: un día con solo calentamientos no entra (no da falsos estancamientos).
     const historial = [...dias.entries()]
+      .filter(([, series]) => series.length > 0)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([fecha, series]) => ({ fecha, ...resumirSeries(series) }));
     indice.set(clave, historial);
@@ -143,7 +162,9 @@ export const MAX_SERIES_REPETIR = 20;
 /**
  * Series de la última fecha en que se hizo el ejercicio (Spec 036, RF-1).
  * Junta los registros de ese día por `creadoEn` ascendente y quita las series vacías (peso y reps en 0).
- * Devuelve `{ fecha, series }` o null.
+ * Spec 121 (B2): devuelve `{ fecha, implemento, seriesTodas, series }` o null. `seriesTodas` lleva cada serie con
+ * su tipo (la leen «Repetir», los placeholders y `rellenarSerie`); `series` solo las que cuentan, con la asistida
+ * a 0 kg (el objetivo de hoy y el estancamiento).
  */
 export function ultimaSesionEjercicio(entrenamientos, nombre) {
   const clave = normalizarNombre(nombre);
@@ -153,14 +174,20 @@ export function ultimaSesionEjercicio(entrenamientos, nombre) {
   );
   if (delEjercicio.length === 0) return null;
   const fecha = delEjercicio.reduce((max, r) => (r.fecha > max ? r.fecha : max), delEjercicio[0].fecha);
-  const series = delEjercicio
+  const delDia = delEjercicio
     .filter((r) => r.fecha === fecha)
     .map((r, idx) => ({ r, idx, t: Number(r.creadoEn) || 0 }))
-    .sort((a, b) => a.t - b.t || a.idx - b.idx)
-    .flatMap(({ r }) => seriesDeRegistro(r))
+    .sort((a, b) => a.t - b.t || a.idx - b.idx);
+  const seriesTodas = delDia
+    .flatMap(({ r }) => seriesCompletasDeRegistro(r))
     .filter((s) => s.peso > 0 || s.repeticiones > 0)
     .slice(0, MAX_SERIES_REPETIR);
-  return series.length > 0 ? { fecha, series } : null;
+  if (seriesTodas.length === 0) return null;
+  const series = seriesTodas
+    .filter(cuentaParaRecords)
+    .map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones }));
+  const implemento = String(delDia[delDia.length - 1]?.r?.implemento ?? '');
+  return { fecha, implemento, seriesTodas, series };
 }
 
 /** «116,5», «100» o «12 345»: coma decimal, sin ceros sobrantes y espacio de miles desde 10 000 (Spec 106: `formatearDecimal`). */

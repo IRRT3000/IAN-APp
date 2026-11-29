@@ -44,6 +44,7 @@ import {
 } from '../services/storage';
 import { validarApiKeyGemini } from '../services/gemini';
 import { recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
+import { cargarAnotarRPE, guardarAnotarRPE } from '../services/preferenciaRPE';
 import { cargarHapticos, guardarHapticos, hapticosActivos } from '../services/preferenciaHapticos';
 import { mostrarAlerta } from '../utils/alertUtils';
 import {
@@ -128,6 +129,29 @@ export default function PanelConfiguracionLateral({
   const [hapticosUI, setHapticosUI] = useState(null);
   // Spec 114 (RF-6): «¿Qué significa?» en la sección Ayuda, con su propia hoja.
   const [glosarioVisible, setGlosarioVisible] = useState(false);
+  // Spec 121 (RF-5): término al que se desplaza la hoja (el «¿Qué significa?» del RPE abre en «RPE»).
+  const [glosarioEnfoque, setGlosarioEnfoque] = useState(null);
+  // Spec 121 (RF-5): «Anotar esfuerzo (RPE)», apagado por defecto; se relee al abrir el panel.
+  const [anotarRPE, setAnotarRPE] = useState(false);
+  useEffect(() => {
+    if (!visible) return undefined;
+    let vigente = true;
+    cargarAnotarRPE().then((activo) => {
+      if (vigente) setAnotarRPE(activo);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [visible]);
+  const alternarAnotarRPE = async (valor) => {
+    setAnotarRPE(valor);
+    try {
+      await guardarAnotarRPE(valor);
+    } catch {
+      setAnotarRPE(!valor);
+      mostrarAlerta('No se pudo guardar', 'Inténtalo de nuevo en un momento.');
+    }
+  };
   // Si el padre se cierra con el glosario abierto, no debe reaparecer al reabrirlo (ajuste durante el render).
   const [visibleAnterior, setVisibleAnterior] = useState(visible);
   if (visible !== visibleAnterior) {
@@ -720,6 +744,27 @@ export default function PanelConfiguracionLateral({
                     />
                   </View>
 
+                  {/* Spec 121 (RF-5): el RPE queda oculto hasta activarlo aquí. */}
+                  <EncabezadoSeccion etiqueta="Entrenos" style={styles.encabezadoSeccionV2} />
+                  <View style={styles.tarjetaSonidos}>
+                    <InterruptorFila
+                      icono="activity"
+                      titulo="Anotar esfuerzo (RPE)"
+                      descripcion="Añade el esfuerzo de cada serie, del 6 al 10, en «Más opciones» de la serie."
+                      valor={anotarRPE}
+                      onCambiar={alternarAnotarRPE}
+                      testID="interruptor-anotar-rpe"
+                    />
+                    <BotonGlosario
+                      onPress={() => {
+                        setGlosarioEnfoque('rpe');
+                        setGlosarioVisible(true);
+                      }}
+                      etiqueta="¿Qué significa? RPE (esfuerzo)"
+                      style={styles.botonGlosarioRpe}
+                    />
+                  </View>
+
                   {/* Spec 087: recordatorio diario local (no existe en la web). Spec 118: los de cada hábito
                       se ven también en la web, con la nota y los controles desactivados. */}
                   <EncabezadoSeccion etiqueta="Recordatorios" style={styles.encabezadoSeccionV2} />
@@ -1089,7 +1134,13 @@ export default function PanelConfiguracionLateral({
 
                   {/* Spec 114 (RF-6): términos de la app en lenguaje llano */}
                   <EncabezadoSeccion etiqueta="Ayuda" style={styles.encabezadoSeccionV2} />
-                  <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
+                  <BotonGlosario
+                    onPress={() => {
+                      setGlosarioEnfoque(null);
+                      setGlosarioVisible(true);
+                    }}
+                    style={styles.botonGlosario}
+                  />
 
                   {/* Spec 103 (RF-6): borrar todos los datos, con doble confirmación */}
                   <EncabezadoSeccion etiqueta="Datos" style={styles.encabezadoSeccionV2} />
@@ -1119,7 +1170,11 @@ export default function PanelConfiguracionLateral({
           </GestureDetector>
         </View>
       </GestureHandlerRootView>
-      <HojaGlosario visible={visible && glosarioVisible} onCerrar={() => setGlosarioVisible(false)} />
+      <HojaGlosario
+        visible={visible && glosarioVisible}
+        enfoque={glosarioEnfoque}
+        onCerrar={() => setGlosarioVisible(false)}
+      />
     </ModalAccesible>
   );
 }
@@ -1190,6 +1245,7 @@ const styles = StyleSheet.create({
   },
   encabezadoSeccionV2: { marginTop: TOKENS.spacing.sm },
   botonGlosario: { alignSelf: 'flex-start', marginBottom: TOKENS.spacing.md },
+  botonGlosarioRpe: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.sm },
   botonCerrar: {
     width: TOKENS.touchTarget.iconButtonSize,
     height: TOKENS.touchTarget.iconButtonSize,
