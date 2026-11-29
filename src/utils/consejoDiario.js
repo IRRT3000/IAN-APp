@@ -158,7 +158,7 @@ METAS:
 REGLAS:
 1. Un solo consejo concreto y accionable para hoy. Si los datos lo permiten, relaciona al menos dos áreas (por ejemplo, agua y entreno, o estudio y descanso).
 2. Usa solo los datos de arriba; no inventes cifras. Si hay pocos datos, da un consejo para empezar a registrar.
-3. Nada médico ni dietas extremas. Sin emojis. Español neutro, en segunda persona.
+3. Nada médico ni dietas extremas. Sin emojis. No menciones rachas ni días seguidos. Español neutro, en segunda persona.
 4. No aludas a la hora ni al momento del día (nada de «buenos días» ni «esta noche»): el consejo se muestra todo el día.
 5. "titulo": máximo ${LARGO_TITULO} caracteres. "consejo": máximo ${LARGO_CONSEJO} caracteres.
 6. "area": el área principal del consejo (${AREAS_CONSEJO.join(', ')}).

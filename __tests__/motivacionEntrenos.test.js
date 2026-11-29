@@ -1,52 +1,10 @@
 /**
- * Semana de entrenos y racha con descansos (Spec 034, CA-1 y CA-3).
+ * Semana de entrenos frente a la meta (Spec 034, CA-3).
  */
 import { fechasEntreno, resumenSemanaEntrenos } from '../src/utils/motivacionEntrenos';
-import { rachaDias } from '../src/utils/rachas';
 
 const HOY = '2026-11-28'; // sábado
 const e = (fecha) => ({ id: `${fecha}-${Math.random()}`, fecha });
-
-describe('rachaDias con puentes (CA-1)', () => {
-  it('un descanso entre dos entrenos une la racha sin sumar', () => {
-    expect(rachaDias(['2026-11-26', HOY], HOY, { puentes: ['2026-11-27'] })).toEqual({
-      actual: 2,
-      mejor: 2,
-      ultimaFecha: HOY,
-    });
-  });
-
-  it('descanso hoy con entreno ayer mantiene la racha', () => {
-    expect(rachaDias(['2026-11-26', '2026-11-27'], HOY, { puentes: [HOY] }).actual).toBe(2);
-  });
-
-  it('dos días sin entreno ni descanso la rompen', () => {
-    expect(rachaDias(['2026-11-25'], HOY, { puentes: [] }).actual).toBe(0);
-    expect(rachaDias(['2026-11-24', '2026-11-27'], HOY, { puentes: ['2026-11-25'] })).toEqual({
-      actual: 1,
-      mejor: 1,
-      ultimaFecha: '2026-11-27',
-    });
-  });
-
-  it('solo puentes dan 0', () => {
-    expect(rachaDias([], HOY, { puentes: ['2026-11-27', HOY] })).toEqual({ actual: 0, mejor: 0, ultimaFecha: null });
-  });
-
-  it('puente que coincide con actividad, futuro, inválido o puentes que no son lista', () => {
-    expect(rachaDias(['2026-11-27', HOY], HOY, { puentes: [HOY, '2026-11-27'] }).actual).toBe(2);
-    expect(rachaDias(['2026-11-26'], HOY, { puentes: ['2026-11-27', '2026-11-29', 'x'] }).actual).toBe(1);
-    expect(rachaDias(['2026-11-26'], HOY, { puentes: ['2026-02-30'] }).actual).toBe(0);
-    expect(rachaDias([HOY], HOY, { puentes: 'no' }).actual).toBe(1);
-  });
-
-  it('mejor racha atraviesa varios descansos', () => {
-    const r = rachaDias(['2026-11-01', '2026-11-03', '2026-11-05', '2026-11-20'], HOY, {
-      puentes: ['2026-11-02', '2026-11-04'],
-    });
-    expect(r).toEqual({ actual: 0, mejor: 3, ultimaFecha: '2026-11-20' });
-  });
-});
 
 describe('resumenSemanaEntrenos (CA-3)', () => {
   it('semana de lunes a domingo con hoy y futuros', () => {

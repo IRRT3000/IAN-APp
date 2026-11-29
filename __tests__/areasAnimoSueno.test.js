@@ -2,7 +2,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import {
   calcularAreasDia,
   calcularContextoHabitos,
@@ -16,7 +16,6 @@ import { diasSinActividad, hayActividad } from '../src/utils/actividadDias';
 import { construirContextoConsejo } from '../src/utils/consejoDiario';
 import DaySummaryModal from '../src/components/heatmap/DaySummaryModal';
 import TarjetaCheckin from '../src/components/inicio/TarjetaCheckin';
-import { rachaDias } from '../src/utils/rachas';
 
 const TODAS = { aguaCuenta: true, estudioCuenta: true, animoCuenta: true, suenoCuenta: true, metaAgua: 2000 };
 
@@ -106,7 +105,7 @@ describe('CA-4: actividad', () => {
   });
 });
 
-describe('CA-6: resumen del día y racha', () => {
+describe('CA-6: resumen del día', () => {
   it('el resumen del día muestra ánimo y sueño', async () => {
     await render(
       <DaySummaryModal
@@ -121,14 +120,20 @@ describe('CA-6: resumen del día y racha', () => {
     expect(screen.getByLabelText('Sueño: 7,5 h, aporta 25 %')).toBeTruthy();
   });
 
-  it('la tarjeta muestra la racha de registro', async () => {
-    const racha = rachaDias(['2026-11-29', '2026-11-30', '2026-12-01'], '2026-12-01', { comodines: true });
-    await render(<TarjetaCheckin checkinHoy={{ animo: 4, suenoHoras: 7 }} onGuardar={jest.fn()} racha={racha} />);
-    expect(screen.getByText('3 días seguidos registrando.')).toBeTruthy();
-  });
+  // Spec 099, CA-5: ni compacta ni abierta habla de días seguidos.
+  const sinDiasSeguidos = () => {
+    expect(screen.queryByText(/registrando|racha|comod/i)).toBeNull();
+    expect(screen.queryByLabelText(/registrando|racha|comod/i)).toBeNull();
+  };
 
-  it('sin racha de 2 no hay línea', async () => {
-    await render(<TarjetaCheckin checkinHoy={{}} onGuardar={jest.fn()} racha={{ actual: 1, comodines: 0 }} />);
-    expect(screen.queryByText(/seguidos registrando/)).toBeNull();
+  it('la tarjeta no muestra días seguidos, compacta y abierta', async () => {
+    await render(<TarjetaCheckin checkinHoy={{ animo: 4, suenoHoras: 7 }} onGuardar={jest.fn()} />);
+    sinDiasSeguidos();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cambiar ánimo y sueño de hoy' }));
+    expect(screen.getByRole('button', { name: 'Listo' })).toBeTruthy();
+    sinDiasSeguidos();
+    screen.unmount();
+    await render(<TarjetaCheckin checkinHoy={{}} onGuardar={jest.fn()} />);
+    sinDiasSeguidos();
   });
 });

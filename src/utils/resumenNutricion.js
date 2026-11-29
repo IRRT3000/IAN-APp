@@ -4,7 +4,7 @@
  */
 import { esFechaValida } from './dateUtilsLocal';
 import { inicioSemana } from './estadisticasEstudio';
-import { sumarDias } from './rachas';
+import { sumarDias } from './tendenciaPeso';
 
 const numero = (valor) => {
   const n = Number(valor);

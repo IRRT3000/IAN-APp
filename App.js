@@ -52,8 +52,6 @@ function AppPrincipal() {
   const insets = useSafeInsets();
   const [entrenamientos, setEntrenamientos] = useState([]);
   const [diasConActividad, setDiasConActividad] = useState([]);
-  // Spec 034: sube cada vez que pueden cambiar los días de descanso (alternar o restaurar), para recargar la racha.
-  const [versionDescansos, setVersionDescansos] = useState(0);
   const [comidas, setComidas] = useState([]);
   const [cambiosFisicos, setCambiosFisicos] = useState([]);
   const [sesionesEstudio, setSesionesEstudio] = useState([]);
@@ -250,7 +248,6 @@ function AppPrincipal() {
       ]);
       setEntrenamientos(listaGuardada);
       setDiasConActividad(diasActivos);
-      setVersionDescansos((v) => v + 1);
       setComidas(comidasGuardadas);
       setCambiosFisicos(cambiosGuardados);
       setPerfilUsuario(perfilCargado);
@@ -325,7 +322,6 @@ function AppPrincipal() {
   const manejarAlternarDescanso = useCallback(
     async (fecha) => {
       await alternarDiaDescanso(fecha);
-      setVersionDescansos((v) => v + 1);
       const [diasActualizados] = await Promise.all([
         obtenerDiasConActividad(),
         refrescarHabitosConcurrentes(),
@@ -516,7 +512,6 @@ function AppPrincipal() {
           cargado={datosEstudioCargados}
           entrenamientos={entrenamientos}
           diasConActividad={diasConActividad}
-          recargaDescansos={versionDescansos}
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}
         />
@@ -539,7 +534,6 @@ function AppPrincipal() {
         contextoHabitos={contextoHabitos}
         perfilUsuario={perfilUsuario}
         entrenamientos={entrenamientos}
-        recargaDescansos={versionDescansos}
         onAlternarDescanso={manejarAlternarDescanso}
         onIrAFitnessTracker={() => navegar('tracker')}
         onIrANutricion={() => navegar('nutricion')}

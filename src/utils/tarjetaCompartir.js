@@ -7,7 +7,6 @@ import { soloFuerza } from './cardio';
 
 export const NOMBRE_APP = 'IXN';
 export const MAX_FILAS_COMPARTIR = 6;
-export const RACHA_MINIMA_COMPARTIR = 2;
 
 /** «100 kg × 8», «× 15» sin peso o «3 series» si no hay ninguna serie válida. */
 function detalleMejorSerie(registro) {
@@ -21,10 +20,10 @@ function detalleMejorSerie(registro) {
 }
 
 /**
- * @param {{ registros: Array, idsRecord?: Set, racha?: number|null }} datos registros del día, en el orden de la lista
- * @returns {{ ejercicios, series, volumen, filas: Array<{ id, nombre, detalle, record }>, restantes, racha }}
+ * @param {{ registros: Array, idsRecord?: Set }} datos registros del día, en el orden de la lista
+ * @returns {{ ejercicios, series, volumen, filas: Array<{ id, nombre, detalle, record }>, restantes }}
  */
-export function resumenParaCompartir({ registros, idsRecord, racha } = {}) {
+export function resumenParaCompartir({ registros, idsRecord } = {}) {
   // Spec 097: compartir es solo de fuerza.
   const lista = soloFuerza(registros);
   const records = idsRecord instanceof Set ? idsRecord : new Set();
@@ -40,14 +39,12 @@ export function resumenParaCompartir({ registros, idsRecord, racha } = {}) {
     detalle: detalleMejorSerie(r),
     record: records.has(r?.id),
   }));
-  const n = Math.floor(Number(racha) || 0);
   return {
     ejercicios: lista.length,
     series,
     volumen,
     filas,
     restantes: Math.max(0, lista.length - MAX_FILAS_COMPARTIR),
-    racha: n >= RACHA_MINIMA_COMPARTIR ? n : null,
   };
 }
 

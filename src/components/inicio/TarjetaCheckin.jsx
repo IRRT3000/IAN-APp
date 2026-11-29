@@ -1,6 +1,6 @@
 /**
  * «¿Cómo estás hoy?»: ánimo (1–5) y horas de sueño en 2 toques (Spec 088, RF-2). Guarda al momento.
- * Spec 090: `pedirEdicion` (contador) la abre desde los anillos de Inicio y `racha` muestra los días seguidos.
+ * Spec 090: `pedirEdicion` (contador) la abre desde los anillos de Inicio.
  */
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,7 +8,6 @@ import { BotonPaso, Pulsable, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { anunciarError } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
-import { leidoComodines } from '../../utils/textosRacha';
 import { ETIQUETAS_ANIMO, textoSueno } from '../../utils/textosCheckin';
 import { SUENO_MAX, SUENO_MIN } from '../../services/checkin';
 
@@ -16,11 +15,7 @@ export { ETIQUETAS_ANIMO, textoSueno };
 export const SUENO_INICIAL = 7;
 const PASO_SUENO = 0.5;
 
-
-/** «3 días seguidos registrando» desde 2 días; '' si no. */
-export const textoRachaCheckin = (n) => (Number(n) >= 2 ? `${n} días seguidos registrando` : '');
-
-export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0, racha = null }) {
+export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0 }) {
   const animo = Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null;
   const sueno = typeof checkinHoy?.suenoHoras === 'number' ? checkinHoy.suenoHoras : null;
   const [abierta, setAbierta] = useState(false);
@@ -31,11 +26,6 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
     if (pedirEdicion > 0) setAbierta(true);
   }
   const compacta = animo !== null && sueno !== null && !abierta;
-  const textoRacha = textoRachaCheckin(racha?.actual);
-  const textoComodines = textoRacha ? leidoComodines(racha?.comodines) : '';
-  const lineaRacha = textoRacha ? (
-    <Text style={styles.racha}>{textoComodines ? `${textoRacha}. ${textoComodines}` : `${textoRacha}.`}</Text>
-  ) : null;
 
   const guardar = async (cambios) => {
     try {
@@ -66,7 +56,6 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
             <Text style={styles.textoEnlace}>Cambiar</Text>
           </Pulsable>
         </View>
-        {lineaRacha}
       </Tarjeta>
     );
   }
@@ -122,7 +111,6 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
           <Text style={styles.textoEnlace}>Listo</Text>
         </Pulsable>
       ) : null}
-      {lineaRacha}
     </Tarjeta>
   );
 }
@@ -156,5 +144,4 @@ const styles = StyleSheet.create({
   resumen: { ...T.callout, color: C.textPrimary, flex: 1 },
   enlace: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingHorizontal: S.sm, alignSelf: 'flex-end' },
   textoEnlace: { ...T.callout, color: C.textSecondary, fontWeight: '600' },
-  racha: { ...T.caption, color: C.textMuted, marginTop: S.sm },
 });

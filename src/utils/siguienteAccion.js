@@ -31,7 +31,7 @@ export function siguienteAccion(d, hora) {
       accion: { id: 'perfil', texto: 'Completar perfil', icono: 'user' },
     };
   }
-  // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin hablar de rachas perdidas.
+  // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin reproches.
   if (!d.hoyHayActividad && Number.isFinite(d.diasSinActividad) && d.diasSinActividad >= DIAS_REGRESO) {
     return {
       id: 'regreso',

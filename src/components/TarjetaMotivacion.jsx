@@ -1,5 +1,5 @@
 /**
- * Tarjeta «Motivación» de Inicio: racha de entrenos y semana frente a la meta (Spec 034, RF-5).
+ * Tarjeta «Esta semana» de Inicio: semana de entrenos frente a la meta (Spec 034, RF-5).
  * Presentacional: los datos llegan de useMotivacionEntrenos.
  */
 import React, { useState } from 'react';
@@ -9,7 +9,6 @@ import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { METAS_VALIDAS } from '../utils/motivacionEntrenos';
-import { leidoComodines, textoComodines } from '../utils/textosRacha';
 
 const textoDias = (n) => (n === 1 ? '1 día' : `${n} días`);
 
@@ -29,7 +28,7 @@ export const textoImagenSemana = (semana) => {
   return entrenados.length === 0 ? `${base}: aún no entrenaste` : `${base}: ${unirNombres(entrenados)}`;
 };
 
-export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambiarMeta }) {
+export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta }) {
   const [eligiendo, setEligiendo] = useState(false);
   // Spec 054: mientras carga se reserva la altura para que la tarjeta no aparezca de golpe.
   if (!cargado) {
@@ -82,29 +81,8 @@ export default function TarjetaMotivacion({ racha, semana, meta, cargado, cambia
             {semana.meta === 1 ? 'día' : 'días'}
           </Text>
         </View>
-        <View
-          style={styles.cifraRacha}
-          accessible
-          accessibilityLabel={`Racha: ${textoDias(racha.actual)} ${racha.actual === 1 ? 'seguido' : 'seguidos'}. Mejor racha: ${textoDias(racha.mejor)}`}
-        >
-          <Text style={styles.cifraTitulo} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            RACHA
-          </Text>
-          <Text style={styles.cifraRachaValor} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            {textoDias(racha.actual)}
-          </Text>
-          <Text style={styles.cifraDetalle} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            {`Mejor: ${racha.mejor}`}
-          </Text>
-        </View>
       </View>
 
-      {racha.comodines > 0 ? (
-        <View style={styles.filaComodin} accessible accessibilityLabel={leidoComodines(racha.comodines)}>
-          <Feather name="shield" size={14} color={TOKENS.colors.textSecondary} style={styles.iconoComodin} />
-          <Text style={styles.textoComodin}>{`${textoComodines(racha.comodines)} guardado${racha.comodines === 1 ? '' : 's'}: si un día no registras, tu racha sigue.`}</Text>
-        </View>
-      ) : null}
       <View style={styles.filaDias} accessible accessibilityRole="image" accessibilityLabel={textoImagenSemana(semana)}>
         {semana.dias.map((d) => (
           <View
@@ -171,9 +149,7 @@ const ALTO_TARJETA_RESERVADA =
   TOKENS.layout.cardPadding * 2 +
   TY.callout.lineHeight +
   TOKENS.spacing.xs +
-  TY.label.lineHeight +
-  TY.headline.lineHeight +
-  TY.caption.lineHeight +
+  TY.metricL.lineHeight +
   TOKENS.spacing.md +
   TAMANO_PUNTO +
   TOKENS.spacing.xs +
@@ -183,9 +159,6 @@ const ALTO_TARJETA_RESERVADA =
 
 // Spec 039: lenguaje v2 (sin cajas internas; verde solo con la meta de la semana cumplida).
 const styles = StyleSheet.create({
-  filaComodin: { flexDirection: 'row', alignItems: 'center', marginBottom: TOKENS.spacing.sm },
-  iconoComodin: { marginRight: TOKENS.spacing.xs },
-  textoComodin: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   tarjeta: {
     backgroundColor: C.surface,
     borderColor: C.borderDefault,
@@ -209,10 +182,6 @@ const styles = StyleSheet.create({
   cifraPrincipal: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 },
   cifraValor: { ...TOKENS.typography.metricL, color: C.textPrimary },
   cifraUnidad: { ...TOKENS.typography.callout, color: C.textSecondary, marginLeft: TOKENS.spacing.xs },
-  cifraRacha: { alignItems: 'flex-end' },
-  cifraTitulo: { ...TOKENS.typography.label, color: C.textMuted },
-  cifraRachaValor: { ...TOKENS.typography.headline, fontVariant: ['tabular-nums'], color: C.textPrimary },
-  cifraDetalle: { ...TOKENS.typography.caption, color: C.textMuted },
   filaDias: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: TOKENS.spacing.ms },
   columnaDia: { flex: 1, alignItems: 'center' },
   punto: {

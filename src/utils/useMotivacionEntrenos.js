@@ -1,20 +1,13 @@
 /**
- * Racha de entrenos y semana frente a la meta, compartido por Inicio y Entrenos (Spec 034, RF-4).
+ * Semana de entrenos frente a la meta, compartido por Inicio y Entrenos (Spec 034, RF-4).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { cargarDiasDescanso } from '../services/storage';
 import { cargarMetaSemanal, guardarMetaSemanal, suscribirMetaSemanal } from '../services/preferenciaMetaSemanal';
 import { mostrarAlerta } from './alertUtils';
-import { fechasEntreno, resumenSemanaEntrenos } from './motivacionEntrenos';
-import { rachaDias } from './rachas';
+import { resumenSemanaEntrenos } from './motivacionEntrenos';
 
-const claveDe = (recarga) => (Array.isArray(recarga) ? recarga.join('|') : String(recarga ?? ''));
-
-export function useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga }) {
+export function useMotivacionEntrenos({ entrenamientos, fechaHoy }) {
   const [meta, setMeta] = useState(null);
-  const [descansos, setDescansos] = useState(null);
-  // Clave de texto: un array nuevo con el mismo contenido no vuelve a cargar (evita bucles).
-  const claveRecarga = claveDe(recarga);
 
   // Meta: suscripción antes de la carga; si llega un aviso primero, la carga (vieja) se descarta.
   useEffect(() => {
@@ -33,21 +26,6 @@ export function useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga }) {
     };
   }, []);
 
-  useEffect(() => {
-    let vigente = true;
-    cargarDiasDescanso().then((dias) => {
-      if (vigente) setDescansos(dias);
-    });
-    return () => {
-      vigente = false;
-    };
-  }, [claveRecarga]);
-
-  const fechas = useMemo(() => fechasEntreno(entrenamientos), [entrenamientos]);
-  const racha = useMemo(
-    () => rachaDias(fechas, fechaHoy, { puentes: descansos ?? [], comodines: true }),
-    [fechas, fechaHoy, descansos]
-  );
   const semana = useMemo(
     () => (meta === null ? null : resumenSemanaEntrenos(entrenamientos, fechaHoy, meta)),
     [entrenamientos, fechaHoy, meta]
@@ -63,5 +41,5 @@ export function useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga }) {
     }
   }, []);
 
-  return { racha, semana, meta, cargado: meta !== null && descansos !== null, cambiarMeta };
+  return { semana, meta, cargado: meta !== null, cambiarMeta };
 }

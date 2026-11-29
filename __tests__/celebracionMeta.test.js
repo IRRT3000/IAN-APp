@@ -188,7 +188,6 @@ describe('CA-2: franja en Entrenos', () => {
 
 describe('RF-3: icono en «Esta semana»', () => {
   const props = (fechas, meta) => ({
-    racha: { actual: 1, mejor: 1 },
     semana: semanaDe(fechas, meta),
     meta,
     cargado: true,
