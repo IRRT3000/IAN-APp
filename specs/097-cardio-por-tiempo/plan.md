@@ -83,3 +83,16 @@
    - `npm run gate`, `tasks.md` y revisión de código.
    - En MEMORY: «cardio en la lista con `tipo: 'cardio'`; la fuerza pasa por `soloFuerza` y `esCardio`».
    - En TROUBLESHOOTING: todo consumidor nuevo de fuerza debe filtrar con `esCardio`.
+
+## Ajustes tras la revisión (PLAN_APROBADO, menores)
+- `seriesDeRegistro` (`progresoEjercicio.js:~46`) devuelve `[]` si `esCardio(registro)`. Es una defensa además de los filtros puntuales.
+- EntrenamientosView:
+  - `resumenDia` (~411-422) usa `soloFuerza(entrenamientosFecha)`;
+  - `fuenteLiveMode` (~428-436) e `indexarHistoriales` (~400) quedan cubiertos por el filtro de `progresoEjercicio` y se confirman con tests;
+  - el botón «Compartir» se muestra según ~710 y ~771.
+- `validarCardio`: si la actividad no es «Otra», `ejercicio` es su etiqueta («Correr»).
+- Anillo de Inicio: la cifra cuenta registros del día, así que un cardio solo da 1. Se acepta y queda documentado. El texto accesible sale de `textoEntrenoDia` sobre los `entrenamientos` del día, sin prop nueva.
+- Antes de empezar, confirmar que la 094 ya dejó `eliminarEntrenamiento(id, { alBorrar })` y `restaurarEntrenamiento`.
+- Tests extra:
+  - CA-4 de `resumenDia`, con series y volumen sin cambios;
+  - `historialEjercicio` con un «Otra» que se llame igual que un ejercicio de fuerza.
