@@ -105,6 +105,46 @@ const factorActividad = (p) => {
 };
 
 /**
+ * Kcal de la meta a partir de un gasto (Specs 069 y 089): ajuste por ritmo (kg/semana) o % de la Spec 028,
+ * topes del 25 % / 15 % (10 % en menores) sobre ese gasto, piso (basal y 1500/1200; menores, 90 % del gasto) que
+ * solo frena un déficit, redondeo a 10 y límites 800–8000.
+ */
+export function caloriasConObjetivo({ objetivo, ritmo, gasto, basal, sexo, menor }) {
+  const ritmos = RITMOS_POR_OBJETIVO[objetivo] || [];
+  const r = Number(ritmo);
+  let ajuste;
+  if (ritmos.length > 0 && ritmos.includes(r)) {
+    const kcalDia = (r * KCAL_POR_KG) / 7;
+    ajuste = objetivo === 'Volumen' ? kcalDia : -kcalDia;
+  } else {
+    ajuste = gasto * (AJUSTE_POR_OBJETIVO[objetivo] ?? 0);
+  }
+  const topeDeficit = gasto * (menor ? 0.1 : 0.25);
+  const topeSuperavit = gasto * (menor ? 0.1 : 0.15);
+  ajuste = acotar(ajuste, -topeDeficit, topeSuperavit);
+  let calorias = gasto + ajuste;
+  calorias = aplicarPisoKcal(calorias, { gasto, basal, sexo, menor });
+  return acotar(Math.round(calorias / 10) * 10, LIMITES_KCAL.min, LIMITES_KCAL.max);
+}
+
+/** El piso solo frena un déficit: nunca convierte la meta en superávit. */
+export function aplicarPisoKcal(calorias, { gasto, basal, sexo, menor }) {
+  const piso = menor ? Math.max(basal, gasto * 0.9) : Math.max(basal, PISO_KCAL_ADULTO[sexo] ?? 1500);
+  return calorias < gasto ? Math.max(calorias, Math.min(piso, gasto)) : calorias;
+}
+
+/** Macros para unas kcal (Specs 069 y 089): proteína por g/kg, grasa ≥ 25 % y ≥ 0,6 g/kg, el resto carbohidratos. */
+export function repartoMacros({ peso, objetivo, preferencia, calorias }) {
+  const gKg =
+    PROTEINA_G_KG[preferencia] ?? (preferencia === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG);
+  const proteinas = Math.round(peso * gKg);
+  const kcalGrasa = Math.max(calorias * 0.25, 0.6 * peso * 9);
+  const grasas = Math.round(kcalGrasa / 9);
+  const carbohidratos = Math.max(0, Math.round((calorias - proteinas * 4 - kcalGrasa) / 4));
+  return { proteinas, carbohidratos, grasas };
+}
+
+/**
  * Meta con el detalle del cálculo (para el resumen del onboarding).
  * @param {Object|null} perfil
  * @param {Date} [fechaReferencia=new Date()]
@@ -130,34 +170,11 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
   const factor = factorActividad(p);
   const gasto = Math.round(basal * factor);
 
-  // 4. Ajuste por objetivo: ritmo en kg/semana o % de la Spec 028.
-  const ritmos = RITMOS_POR_OBJETIVO[objetivo] || [];
-  const ritmo = Number(p.ritmoKgSemana);
-  let ajuste;
-  if (ritmos.length > 0 && ritmos.includes(ritmo)) {
-    const kcalDia = (ritmo * KCAL_POR_KG) / 7;
-    ajuste = objetivo === 'Volumen' ? kcalDia : -kcalDia;
-  } else {
-    ajuste = gasto * (AJUSTE_POR_OBJETIVO[objetivo] ?? 0);
-  }
-
-  // 5. Límites seguros.
-  const topeDeficit = gasto * (menor ? 0.1 : 0.25);
-  const topeSuperavit = gasto * (menor ? 0.1 : 0.15);
-  ajuste = acotar(ajuste, -topeDeficit, topeSuperavit);
-  let calorias = gasto + ajuste;
-  const piso = menor ? Math.max(basal, gasto * 0.9) : Math.max(basal, PISO_KCAL_ADULTO[sexo] ?? 1500);
-  // Los pisos solo frenan un déficit: nunca convierten la meta en superávit.
-  if (calorias < gasto) calorias = Math.max(calorias, Math.min(piso, gasto));
-  calorias = acotar(Math.round(calorias / 10) * 10, LIMITES_KCAL.min, LIMITES_KCAL.max);
+  // 4-5. Ajuste por objetivo y límites seguros (compartido con la Spec 089).
+  const calorias = caloriasConObjetivo({ objetivo, ritmo: p.ritmoKgSemana, gasto, basal, sexo, menor });
 
   // 6-8. Macros.
-  const pref = p.preferenciaProteina;
-  const gKg = PROTEINA_G_KG[pref] ?? (pref === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG);
-  const proteinas = Math.round(peso * gKg);
-  const kcalGrasa = Math.max(calorias * 0.25, 0.6 * peso * 9);
-  const grasas = Math.round(kcalGrasa / 9);
-  const carbohidratos = Math.max(0, Math.round((calorias - proteinas * 4 - kcalGrasa) / 4));
+  const { proteinas, carbohidratos, grasas } = repartoMacros({ peso, objetivo, preferencia: p.preferenciaProteina, calorias });
 
   return {
     calorias,

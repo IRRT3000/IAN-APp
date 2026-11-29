@@ -40,6 +40,7 @@ import HojaAnadirReciente from './nutricion/HojaAnadirReciente';
 import { momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
+import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
@@ -621,6 +622,13 @@ export default function NutricionView({
     }
   };
 
+  /** Spec 089: la revisión semanal ya guardó la meta propia; aquí se refleja y se avisa. */
+  const handleMetaRevision = (guardada) => {
+    setMetaGuardada(guardada);
+    anunciar(`Meta actualizada a ${guardada?.calorias} kcal`);
+    vibrarExito();
+  };
+
   /**
    * Spec 073: el editor guarda el agua y, si se tocaron, las calorías. Primero el agua y después las calorías;
    * si falla la segunda, el editor sigue abierto y el reintento repite las dos (es idempotente).
@@ -773,6 +781,17 @@ export default function NutricionView({
                 resumenSemana.mediaProteinas
               )} g de proteína (${resumenSemana.dias} días registrados)`}
             </Text>
+          ) : null}
+
+          {/* Spec 089: gasto real estimado y meta propuesta, solo viendo hoy. */}
+          {esHoy ? (
+            <TarjetaRevisionSemanal
+              comidas={listaComidas}
+              perfil={perfilUsuario}
+              metaActiva={metaActiva}
+              fechaHoy={fechaHoy}
+              onMetaGuardada={handleMetaRevision}
+            />
           ) : null}
 
           {/* Spec 073: el agua es parte de la meta diaria (mismo bloque y mismo editor). */}
