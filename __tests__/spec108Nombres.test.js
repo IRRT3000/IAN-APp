@@ -12,6 +12,7 @@ import TarjetaSiguienteAccion from '../src/components/inicio/TarjetaSiguienteAcc
 import EntrenamientosView from '../src/components/EntrenamientosView';
 import MenuBienvenida from '../src/components/MenuBienvenida';
 import EstudioConCrono from '../test-utils/EstudioConCrono';
+import BotonesAjusteSerie from '../src/components/entrenamientos/BotonesAjusteSerie';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
 import { obtenerFechaLocal } from '../src/services/storage';
@@ -135,5 +136,12 @@ describe('CA-6: el nombre empieza por el texto visible', () => {
     );
     await act(async () => {});
     comprobarBotones(['Nueva sesión de estudio', 'Cronómetro de estudio: iniciar']);
+  });
+
+  test('Sesión en vivo (Spec 120): ± del peso y de las reps', async () => {
+    const { rerender } = await render(<BotonesAjusteSerie campo="peso" serie={2} onAjustar={jest.fn()} />);
+    comprobarBotones(['+2,5\u00A0kg: sumar a la serie 2', '\u22122,5\u00A0kg: restar a la serie 2']);
+    await rerender(<BotonesAjusteSerie campo="repeticiones" serie={1} onAjustar={jest.fn()} />);
+    comprobarBotones(['+1\u00A0rep: sumar a la serie 1', '\u22121\u00A0rep: restar a la serie 1']);
   });
 });

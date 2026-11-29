@@ -16,7 +16,7 @@ Esta spec cubre la idea 4 de `ideas-nuevas.md`. El gym avanzado la puso como su 
   - Desmarcarla no borra los valores. Cambiar un valor de una serie hecha la deja marcada.
   - Guardar no depende de la casilla: las filas con datos se guardan como hasta ahora. El campo `hecha` vive solo en la pantalla: no llega al registro guardado ni al borrador. Al reanudar una sesión, las casillas salen desmarcadas y los valores se conservan.
 - **RF-2. Botones ±.**
-  - Cuando un campo de serie tiene el foco, la barra de encima del teclado muestra «−2,5 kg» y «+2,5 kg» si es el peso, o «−1 rep» y «+1 rep» si son las reps. Cada botón mide al menos 44 px de alto y su etiqueta nombra la serie: «Sumar 2,5 kg a la serie 2».
+  - Cuando un campo de serie tiene el foco, la barra de encima del teclado muestra «−2,5 kg» y «+2,5 kg» si es el peso, o «−1 rep» y «+1 rep» si son las reps. Cada botón mide al menos 44 px de alto y su nombre accesible empieza por el texto visible (Spec 108) y nombra la serie: «+2,5 kg: sumar a la serie 2» y «−2,5 kg: restar a la serie 2» (con espacio sin corte entre cifra y unidad y el signo menos U+2212).
   - En la web, donde no hay barra de teclado, esos botones salen bajo la tabla y actúan sobre el último campo que tuvo el foco.
   - Se parte del valor escrito o, si está vacío, del gris de la última vez; si tampoco hay, de 0. El peso queda entre 0 y el máximo de una serie, y las reps entre 1 y el máximo.
   - Para el lector de pantalla, cada campo tiene además las acciones «Sumar 2,5 kg» y «Restar 2,5 kg» (o «1 rep»), e `increment`/`decrement`, con el mismo efecto.

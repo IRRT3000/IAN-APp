@@ -64,8 +64,10 @@ jest.mock('expo-notifications', () => ({
   getAllScheduledNotificationsAsync: jest.fn(() => Promise.resolve([])),
   cancelScheduledNotificationAsync: jest.fn(() => Promise.resolve()),
   scheduleNotificationAsync: jest.fn(() => Promise.resolve('id')),
+  // Spec 120 (B1): aviso de fin de descanso.
+  dismissNotificationAsync: jest.fn(() => Promise.resolve()),
   AndroidImportance: { DEFAULT: 3 },
-  SchedulableTriggerInputTypes: { DATE: 'date' },
+  SchedulableTriggerInputTypes: { DATE: 'date', TIME_INTERVAL: 'timeInterval' },
 }));
 
 // Spec 045: EntradaSuave recuerda a nivel de módulo qué claves ya animó; se reinicia antes de cada

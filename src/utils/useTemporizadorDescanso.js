@@ -1,9 +1,12 @@
 /**
  * Cuenta atrás del descanso entre series (Spec 031, RF-4).
  * El restante sale de una marca de fin, así que no se desfasa si la app pasa a segundo plano.
+ * Spec 120 (RF-4): al iniciar se programa un aviso local para el fin (pantalla bloqueada); «+15 s» lo reprograma
+ * y saltar, terminar o desmontar lo cancelan. Solo se cancela si este temporizador programó uno.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import { cancelarAvisoDescanso, programarAvisoDescanso } from '../services/avisoDescanso';
 
 const TICK_MS = 250;
 export const CIERRE_TRAS_TERMINAR_MS = 3000;
@@ -17,6 +20,7 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
   const cierreRef = useRef(null);
   const onTerminarRef = useRef(onTerminar);
   const saltarRef = useRef(null);
+  const avisoRef = useRef(false);
 
   useEffect(() => {
     onTerminarRef.current = onTerminar;
@@ -29,11 +33,18 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
     cierreRef.current = null;
   }, []);
 
+  const cancelarAviso = useCallback(() => {
+    if (!avisoRef.current) return;
+    avisoRef.current = false;
+    cancelarAvisoDescanso();
+  }, []);
+
   const saltar = useCallback(() => {
     limpiar();
+    cancelarAviso();
     finRef.current = null;
     setEstado({ activo: false, terminado: false, restante: 0 });
-  }, [limpiar]);
+  }, [limpiar, cancelarAviso]);
 
   useEffect(() => {
     saltarRef.current = saltar;
@@ -54,6 +65,8 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
       return;
     }
     limpiar();
+    // Con la app abierta la notificación no se ve, pero se cancela igual por si acaso.
+    cancelarAviso();
     finRef.current = null;
     setEstado({ activo: false, terminado: true, restante: 0 });
     onTerminarRef.current?.();
@@ -61,13 +74,14 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
       cierreRef.current = null;
       setEstado({ activo: false, terminado: false, restante: 0 });
     }, CIERRE_TRAS_TERMINAR_MS);
-  }, [limpiar]);
+  }, [limpiar, cancelarAviso]);
 
   const iniciar = useCallback(
     (segundos) => {
       limpiar();
       const s = Math.floor(Number(segundos));
       if (!Number.isFinite(s) || s <= 0) {
+        cancelarAviso();
         finRef.current = null;
         setEstado({ activo: false, terminado: false, restante: 0 });
         return;
@@ -75,8 +89,10 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
       finRef.current = Date.now() + s * 1000;
       setEstado({ activo: true, terminado: false, restante: s });
       intervaloRef.current = setInterval(tick, TICK_MS);
+      avisoRef.current = true;
+      programarAvisoDescanso(s);
     },
-    [limpiar, tick]
+    [limpiar, tick, cancelarAviso]
   );
 
   const sumar = useCallback((segundos) => {
@@ -84,6 +100,8 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
     finRef.current += Math.floor(Number(segundos) || 0) * 1000;
     const restante = restanteDesde(finRef.current);
     setEstado((prev) => ({ ...prev, restante }));
+    avisoRef.current = true;
+    programarAvisoDescanso(restante);
   }, []);
 
   // Al volver del segundo plano: recalcula; si el fin ya pasó, cierra en silencio.
@@ -99,7 +117,13 @@ export function useTemporizadorDescanso({ onTerminar } = {}) {
     return () => sub.remove();
   }, [saltar, tick]);
 
-  useEffect(() => limpiar, [limpiar]);
+  useEffect(
+    () => () => {
+      limpiar();
+      cancelarAviso();
+    },
+    [limpiar, cancelarAviso]
+  );
 
   return { ...estado, iniciar, sumar, saltar };
 }

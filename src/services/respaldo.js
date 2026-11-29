@@ -137,6 +137,8 @@ const sanearPreferencias = (v) => {
   if ('quitarAnimaciones' in copia && typeof copia.quitarAnimaciones !== 'boolean') delete copia.quitarAnimaciones;
   // Spec 115 (RF-5): la marca de la nota de privacidad, solo con los apartados de la lista y booleanos.
   if ('iaAvisoVisto' in copia) copia.iaAvisoVisto = sanearAvisoIA(copia.iaAvisoVisto);
+  // Spec 120 (CA-4): el aviso de fin de descanso, solo booleano.
+  if ('avisoDescansoFondo' in copia && typeof copia.avisoDescansoFondo !== 'boolean') delete copia.avisoDescansoFondo;
   return copia;
 };
 

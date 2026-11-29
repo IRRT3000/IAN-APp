@@ -1,10 +1,12 @@
 /**
  * Recordatorio diario en Configuración (Spec 087, RF-1 y RF-2). Solo en nativo.
+ * Spec 120 (RF-4): debajo, «Avisar al terminar el descanso» (encendido por defecto) y, sin permiso,
+ * «Permitir notificaciones» (`pedirPermisoNotificaciones` de la 118, sin tocar ninguna preferencia).
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { InterruptorFila, Pulsable, Text } from '../base';
+import { Boton, InterruptorFila, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
@@ -13,11 +15,15 @@ import {
   cambiarHoraRecordatorio,
   cargarRecordatorio,
   desactivarRecordatorio,
+  pedirPermisoNotificaciones,
   permisoConcedido,
 } from '../../services/recordatorios';
+import { cargarAvisoDescansoFondo, guardarAvisoDescansoFondo } from '../../services/avisoDescanso';
 import { HORA_MAX, HORA_MIN, horaValida, textoHora } from '../../utils/recordatorios';
 
 export const TEXTO_SIN_PERMISO = 'Sin permiso: actívalo en los ajustes del teléfono.';
+export const TITULO_AVISO_DESCANSO_UI = 'Avisar al terminar el descanso';
+export const NOTA_AVISO_DESCANSO = 'Sirve con la pantalla bloqueada. Necesita permiso de notificaciones.';
 
 function BotonHora({ icono, etiqueta, deshabilitado, onPress }) {
   return (
@@ -38,18 +44,21 @@ function BotonHora({ icono, etiqueta, deshabilitado, onPress }) {
 export default function SeccionRecordatorios({ horaAutomatica, onCambio, version = 0 }) {
   const [pref, setPref] = useState(null);
   const [permiso, setPermiso] = useState(false);
+  const [avisoDescanso, setAvisoDescanso] = useState(true);
   const ocupadoRef = useRef(false);
+  const pidiendoRef = useRef(false);
   const horaRef = useRef(null);
 
   // Se lee al montar, cuando cambia `version` (respaldo restaurado) y al volver de los ajustes del teléfono.
   useEffect(() => {
     let vigente = true;
     const leer = () =>
-      Promise.all([cargarRecordatorio(), permisoConcedido()]).then(([p, ok]) => {
+      Promise.all([cargarRecordatorio(), permisoConcedido(), cargarAvisoDescansoFondo()]).then(([p, ok, aviso]) => {
         if (!vigente) return;
         horaRef.current = null;
         setPref(p);
         setPermiso(ok);
+        setAvisoDescanso(aviso);
       });
     leer();
     const sub = AppState.addEventListener('change', (estado) => {
@@ -102,6 +111,34 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
     onCambio?.();
   };
 
+  const alternarAvisoDescanso = async (valor) => {
+    setAvisoDescanso(valor);
+    try {
+      await guardarAvisoDescansoFondo(valor);
+      anunciar(valor ? 'Aviso de descanso activado' : 'Aviso de descanso desactivado');
+    } catch {
+      setAvisoDescanso(!valor);
+      mostrarAlerta('Error', 'No se pudo guardar el cambio. Inténtalo de nuevo.');
+    }
+  };
+
+  const permitirNotificaciones = async () => {
+    if (pidiendoRef.current) return;
+    pidiendoRef.current = true;
+    try {
+      const ok = await pedirPermisoNotificaciones();
+      setPermiso(ok);
+      if (ok) {
+        anunciar('Notificaciones permitidas');
+        onCambio?.();
+      } else {
+        mostrarAlerta('Sin permiso para avisos', 'Puedes activar las notificaciones de IXN en los ajustes del teléfono.');
+      }
+    } finally {
+      pidiendoRef.current = false;
+    }
+  };
+
   const descripcion = pref.activo && !permiso
     ? TEXTO_SIN_PERMISO
     : `Un aviso al día, solo si aún no registraste nada. A las ${textoHora(hora)}${automatica ? ' (tu hora habitual)' : ''}.`;
@@ -146,6 +183,27 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
           />
         </View>
       ) : null}
+      {/* Spec 120 (RF-4): en la web no hay avisos con la pantalla bloqueada. */}
+      {Platform.OS !== 'web' ? (
+        <View style={styles.bloqueDescanso}>
+          <InterruptorFila
+            icono="clock"
+            titulo={TITULO_AVISO_DESCANSO_UI}
+            descripcion={NOTA_AVISO_DESCANSO}
+            valor={avisoDescanso}
+            onCambiar={alternarAvisoDescanso}
+          />
+          {!permiso ? (
+            <Boton
+              variante="secundario"
+              icono="bell"
+              texto="Permitir notificaciones"
+              onPress={permitirNotificaciones}
+              style={styles.botonPermiso}
+            />
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -170,6 +228,13 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
   },
   textos: { flex: 1 },
+  bloqueDescanso: {
+    marginTop: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.md,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: C.borderSubtle,
+  },
+  botonPermiso: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.sm },
   titulo: { color: C.textPrimary, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
   botonHora: {
     width: TOKENS.touchTarget.minSize,

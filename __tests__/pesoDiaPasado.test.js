@@ -183,20 +183,21 @@ describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
     await fireEvent.press(screen.getByRole('button', { name: `Anotar peso del ${conAnio}` }));
     expect(screen.getByText(`Día: ${conAnio}`)).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'En ayunas' })).toBeChecked();
-    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '74,5');
+    // Spec 120 (RF-3): 77,5 queda a menos de 5 kg del chequeo anterior (81), así que no pregunta «¿Seguro?».
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '77,5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
     await act(async () => {});
 
     const guardados = await cargarCambiosFisicos();
     expect(guardados.map((r) => r.fecha)).toEqual([hoy(), hace10, sumarDias(hoy(), -20)]);
-    expect(guardados[1]).toMatchObject({ pesoKg: 74.5, fecha: hace10, hora12h: '', momentoDia: 'En ayunas' });
+    expect(guardados[1]).toMatchObject({ pesoKg: 77.5, fecha: hace10, hora12h: '', momentoDia: 'En ayunas' });
     // Hay un registro posterior: el peso del perfil no cambia.
     expect((await cargarPerfilUsuario()).pesoKgActual).toBe(pesoPerfilAntes);
 
     // La tarjeta muestra solo el momento y se puede borrar.
     expect(screen.getByText('En ayunas')).toBeTruthy();
     expect(screen.queryByText(/AM · En ayunas/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Borrar peso de 74,5 kg' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Borrar peso de 77,5 kg' })).toBeTruthy();
 
     // CA-5: la serie de la gráfica lo incluye en orden ascendente.
     const serie = seriePeso(guardados, { hoy: hoy() });

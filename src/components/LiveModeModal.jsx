@@ -8,10 +8,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import AvisoError from './base/AvisoError';
+import Pulsable from './base/Pulsable';
 import { Feather } from '@expo/vector-icons';
 import CalculadoraPesoModal from './CalculadoraPesoModal';
 import {
@@ -42,8 +44,17 @@ import FranjaDescanso from './entrenamientos/FranjaDescanso';
 import Boton from './base/Boton';
 import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
 import NotaEjercicio from './entrenamientos/NotaEjercicio';
+import BotonesAjusteSerie from './entrenamientos/BotonesAjusteSerie';
 import { MAX_SERIES, limpiarDecimal } from '../utils/entradaNumerica';
-import { motivoValorRaro, prepararSeriesParaGuardar, primerMotivoSerie } from '../utils/validacionSeries';
+import {
+  motivoValorRaro,
+  prepararSeriesParaGuardar,
+  primerMotivoSerie,
+  textoErroresSerie,
+} from '../utils/validacionSeries';
+import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
+import { pesoATexto } from '../utils/formatoNumero';
+import { anchoTextoEstimado } from '../utils/anchoTexto';
 import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
 import {
   DURACIONES_DESCANSO,
@@ -51,9 +62,8 @@ import {
   guardarDescansoSegundos,
 } from '../services/preferenciaDescanso';
 
-// Spec 106 (B1): el peso de una serie va con hasta 2 decimales y coma («100,25»); `numeroEstricto` lo lee al guardar.
-// Sin separador de miles, para que el campo siempre se pueda volver a leer.
-const pesoATexto = (n) => String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',');
+// Spec 106 (B1): el peso de una serie va con hasta 2 decimales y coma («100,25»), con `pesoATexto` (formatoNumero).
+const TEXTO_LISTO_TECLADO = 'Listo / Ocultar teclado';
 // Spec 101: tiempo que una fila preparada debe seguir completa antes de arrancar el descanso.
 export const ESPERA_DESCANSO_FILA_MS = 800;
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
@@ -122,6 +132,12 @@ export default function LiveModeModal({
   const [intentoError, setIntentoError] = useState(0);
   // Spec 105a: errores por fila y campo `{ [indice]: { peso?, repeticiones? } }`.
   const [seriesInvalidas, setSeriesInvalidas] = useState({});
+  // Spec 120 (RF-2): último campo de serie enfocado `{ idx, campo }`; los botones ± actúan sobre él.
+  const [campoActivo, setCampoActivo] = useState(null);
+  // Revisión: en nativo los ± de la barra del teclado solo salen con el foco en un campo de serie (no en la nota).
+  // Es estado y no ref para que al perder el foco la barra se vuelva a pintar sin los ±.
+  const [focoEnSerie, setFocoEnSerie] = useState(false);
+  const { width: anchoVentana } = useWindowDimensions();
   const [tecladoVisible, setTecladoVisible] = useState(false);
   const [calculadoraVisible, setCalculadoraVisible] = useState(false);
   // Spec 105b: alto real del pie para que la última fila nunca quede detrás (solo cambia si cambia el alto).
@@ -243,6 +259,7 @@ export default function LiveModeModal({
     }
     setErrorValidacion('');
     setSeriesInvalidas({});
+    setCampoActivo(null);
     // Spec 105b: cada apertura vuelve a comprobar una vez si la primera fila se ve.
     desplazadoRef.current = false;
     // Medidas del ejercicio nuevo; el alto del scroll no cambia entre ejercicios.
@@ -354,7 +371,9 @@ export default function LiveModeModal({
     vibrarSerieAgregada();
     reproducirSonido('serie');
     // Spec 101: con rutina, si el descanso ya corre (arrancado al completar una fila) no se reinicia ni se reanuncia.
-    const descansoYaCorre = Boolean(itemRutina) && descansoActivoRef.current;
+    // Spec 120: si la última fila se marcó «hecha», su descanso ya corre y «Agregar serie» no lo reinicia.
+    const descansoYaCorre =
+      descansoActivoRef.current && (Boolean(itemRutina) || series[series.length - 1]?.hecha === true);
     if (!sinDescanso && duracionDescanso > 0 && !descansoYaCorre) {
       iniciarDescanso(duracionDescanso);
       anunciar(`Descanso de ${duracionDescanso} segundos`);
@@ -390,6 +409,12 @@ export default function LiveModeModal({
       clearTimeout(esperaFilaRef.current);
       esperaFilaRef.current = null;
     }
+    // Spec 120: el campo activo sigue a su fila; si era la borrada, se olvida.
+    setCampoActivo((prev) => {
+      if (!prev || series.length <= 1) return prev;
+      if (prev.idx === indice) return null;
+      return prev.idx > indice ? { ...prev, idx: prev.idx - 1 } : prev;
+    });
     setSeries((prev) => {
       if (prev.length <= 1) return prev;
       const filtradas = prev.filter((_, idx) => idx !== indice);
@@ -502,25 +527,128 @@ export default function LiveModeModal({
   };
 
   /**
+   * Spec 120 (M5): valor de la vez anterior de la fila como número, o `null`. Sin valor de la última vez, las reps
+   * de la rutina (Spec 101). En edición, `null`.
+   */
+  const valorAnterior = (idx, campo) => {
+    if (esEdicion) return null;
+    const v = ultimaSesion?.series?.[idx]?.[campo];
+    if (v === undefined || v === null) {
+      if (campo === 'repeticiones' && Number.isInteger(itemRutina?.repeticiones) && itemRutina.repeticiones > 0) {
+        return itemRutina.repeticiones;
+      }
+      return null;
+    }
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  /**
    * Valor de la vez anterior para el placeholder de la fila (Spec 040, RF-10). Sin dato real, la unidad
    * («kg», «reps») en vez de un «0» que parezca un dato (Spec 112, RF-6).
    */
   const sinDato = (campo) => (campo === 'peso' ? 'kg' : 'reps');
   const anterior = (idx, campo) => {
     if (esEdicion) return sinDato(campo);
-    const v = ultimaSesion?.series?.[idx]?.[campo];
-    if (v === undefined || v === null) {
-      // Spec 101: sin valor de la última vez, las reps de la rutina (si las tiene).
-      if (campo === 'repeticiones' && Number.isInteger(itemRutina?.repeticiones) && itemRutina.repeticiones > 0) {
-        return String(itemRutina.repeticiones);
-      }
-      // Spec 105a: peso corporal sin valor anterior.
-      if (campo === 'peso' && corporal) return 'PC';
-      return sinDato(campo);
+    const n = valorAnterior(idx, campo);
+    // Spec 105a: en peso corporal, sin valor anterior o con un 0, se muestra «PC».
+    if (campo === 'peso' && corporal && !(n > 0)) return 'PC';
+    if (n === null) return sinDato(campo);
+    return campo === 'peso' ? pesoATexto(n) : String(n);
+  };
+
+  /**
+   * Spec 120 (RF-1): casilla «hecha». Marcar rellena los vacíos con lo de la última vez (o las reps de la rutina),
+   * marca la fila si queda válida y arranca el descanso si no hay otro en curso. Desmarcar no borra nada.
+   */
+  const alternarHecha = (idx) => {
+    const actuales = seriesRef.current;
+    const fila = actuales[idx];
+    if (!fila || esEdicion) return;
+    const numero = idx + 1;
+    if (fila.hecha) {
+      const nuevas = actuales.map((s, i) => (i === idx ? { ...s, hecha: false } : s));
+      seriesRef.current = nuevas;
+      setSeries(nuevas);
+      vibrarSeleccionBascula();
+      anunciar(`Serie ${numero} sin marcar`);
+      return;
     }
-    // Spec 105a: en peso corporal, un 0 de la última vez se muestra «PC».
-    if (campo === 'peso' && corporal && !(Number(v) > 0)) return 'PC';
-    return campo === 'peso' ? pesoATexto(v) : String(v);
+    const resultado = marcarHecha(actuales, idx, {
+      anterior: ultimaSesion?.series?.[idx] ?? null,
+      repsRutina: itemRutina?.repeticiones ?? null,
+      corporal,
+    });
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    seriesRef.current = resultado.series;
+    setSeries(resultado.series);
+    persistirDraftInmediato(resultado.series);
+    if (!resultado.marcada) {
+      // M7: lo rellenado se conserva; solo falta completar lo que falta.
+      const mensaje = textoErroresSerie(numero, resultado.errores);
+      setSeriesInvalidas((prev) => ({ ...prev, [idx]: resultado.errores }));
+      setErrorValidacion(mensaje);
+      setIntentoError((n) => n + 1);
+      vibrarError();
+      anunciarError(mensaje);
+      return;
+    }
+    setSeriesInvalidas((prev) => {
+      if (!prev[idx]) return prev;
+      const { [idx]: _fila, ...otras } = prev;
+      return otras;
+    });
+    setErrorValidacion('');
+    vibrarSerieAgregada();
+    reproducirSonido('serie');
+    // Spec 101: la fila ya arrancó su descanso; completarla después no lo vuelve a arrancar.
+    filasCompletadasRef.current = new Set([...filasCompletadasRef.current, idx]);
+    if (!sinDescanso && duracionDescanso > 0 && !descansoActivoRef.current) {
+      iniciarDescanso(duracionDescanso);
+      descansoActivoRef.current = true;
+      anunciar(`Serie ${numero} hecha. Descanso de ${duracionDescanso} segundos`);
+    } else {
+      anunciar(`Serie ${numero} hecha`);
+    }
+  };
+
+  /**
+   * Spec 120 (RF-2): ±2,5 kg o ±1 rep sobre un campo. Parte de lo escrito o del gris de la última vez (M5) y pasa
+   * por `actualizarCampoSerie`, así hereda la limpieza, el autoguardado y la regla del descanso de la 101.
+   */
+  const ajustarCampo = (idx, campo, signo) => {
+    const fila = seriesRef.current[idx];
+    if (!fila || (campo !== 'peso' && campo !== 'repeticiones')) return;
+    const delta = signo * (campo === 'peso' ? PASO_PESO_KG : PASO_REPS);
+    const nuevo = ajustarValor(fila[campo], { campo, delta, base: valorAnterior(idx, campo) });
+    // Dos toques antes del siguiente render suman dos veces.
+    seriesRef.current = seriesRef.current.map((s, i) => (i === idx ? { ...s, [campo]: nuevo } : s));
+    vibrarSeleccionBascula();
+    actualizarCampoSerie(idx, campo, nuevo);
+    anunciar(`Serie ${idx + 1}: ${nuevo} ${campo === 'peso' ? 'kg' : 'repeticiones'}`);
+  };
+  const ajustarCampoActivo = (signo) => {
+    if (!campoActivo) return;
+    ajustarCampo(campoActivo.idx, campoActivo.campo, signo);
+  };
+
+  /** M4: acciones del lector de pantalla de cada campo de serie. */
+  const accionesCampo = (campo) => {
+    const unidad = campo === 'peso' ? '2,5 kg' : '1 rep';
+    return [
+      { name: 'sumar', label: `Sumar ${unidad}` },
+      { name: 'restar', label: `Restar ${unidad}` },
+      { name: 'increment', label: `Sumar ${unidad}` },
+      { name: 'decrement', label: `Restar ${unidad}` },
+    ];
+  };
+  const alAccionCampo = (idx, campo) => (e) => {
+    const nombre = e?.nativeEvent?.actionName;
+    if (nombre === 'sumar' || nombre === 'increment') ajustarCampo(idx, campo, 1);
+    else if (nombre === 'restar' || nombre === 'decrement') ajustarCampo(idx, campo, -1);
   };
 
   const confirmarDescarte = () => {
@@ -730,6 +858,15 @@ export default function LiveModeModal({
     </>
   );
 
+  // Spec 120 (RF-2): con los ± en la barra del teclado, «Listo» se queda solo con el icono si no cabe todo.
+  const hayAjusteTeclado =
+    Platform.OS !== 'web' && focoEnSerie && !esEdicion && Boolean(campoActivo) && Boolean(series[campoActivo?.idx]);
+  const anchoAjuste = hayAjusteTeclado
+    ? 2 * (2 * 16 + anchoTextoEstimado('+2,5 kg', { fontSize: 14, escala: escalaTexto })) + TOKENS.spacing.sm
+    : 0;
+  const anchoListo = 2 * 14 + 22 + anchoTextoEstimado(TEXTO_LISTO_TECLADO, { fontSize: 12, letterSpacing: 0.1, escala: escalaTexto });
+  const listoSoloIcono = hayAjusteTeclado && anchoAjuste + TOKENS.spacing.sm + anchoListo > anchoVentana - 2 * 16;
+
   // Spec 031: la barra inferior es absoluta, así que la franja va dentro de ella (o sobre la barra del teclado).
   const mostrarFranja = !sinDescanso && (temporizador.activo || temporizador.terminado);
   const franjaDescanso = mostrarFranja ? (
@@ -855,25 +992,52 @@ export default function LiveModeModal({
             {series.map((item, idx) => {
               const erroresFila = seriesInvalidas[idx];
               const esInvalida = Boolean(erroresFila?.peso || erroresFila?.repeticiones);
-              return (
-                <View key={`serie-${idx}`} style={styles.filaSerie} onLayout={idx === 0 ? medirPrimeraFila : undefined}>
-                  <View style={styles.colSerie}>
-                    <View
+              const hecha = !esEdicion && item.hecha === true;
+              const circulo = (
+                <View
+                  style={[
+                    styles.circuloSerie,
+                    hecha ? styles.circuloSerieHecha : null,
+                    esInvalida ? styles.circuloSerieInvalido : null,
+                  ]}
+                >
+                  {hecha && !esInvalida ? (
+                    <Feather name="check" size={16} color={TOKENS.colors.onAccent} />
+                  ) : (
+                    <Text
                       style={[
-                        styles.circuloSerie,
-                        esInvalida ? styles.circuloSerieInvalido : null,
+                        styles.numeroSerie,
+                        esInvalida ? styles.numeroSerieInvalido : null,
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.numeroSerie,
-                          esInvalida ? styles.numeroSerieInvalido : null,
-                        ]}
-                      >
-                        {item.serie}
-                      </Text>
-                    </View>
-                  </View>
+                      {item.serie}
+                    </Text>
+                  )}
+                </View>
+              );
+              return (
+                <View
+                  key={`serie-${idx}`}
+                  style={[styles.filaSerie, hecha ? styles.filaSerieHecha : null]}
+                  onLayout={idx === 0 ? medirPrimeraFila : undefined}
+                  testID={idx === 0 ? 'primera-fila-series' : undefined}
+                >
+                  {/* Spec 120 (RF-1, M8): fuera de edición el círculo es la casilla «hecha»; ocupa toda la columna
+                      (≥ 44 × 44, sin hitSlop para no pisar la fila vecina). */}
+                  {esEdicion ? (
+                    <View style={styles.colSerie}>{circulo}</View>
+                  ) : (
+                    <Pulsable
+                      accessibilityRole="checkbox"
+                      aria-checked={hecha}
+                      accessibilityLabel={`Serie ${item.serie} hecha`}
+                      onPress={() => alternarHecha(idx)}
+                      style={[styles.colSerie, styles.casillaSerie]}
+                      testID={`casilla-serie-${idx}`}
+                    >
+                      {circulo}
+                    </Pulsable>
+                  )}
 
                   <View style={styles.colInput}>
                     <TextInput
@@ -890,6 +1054,13 @@ export default function LiveModeModal({
                       value={String(item.peso)}
                       onChangeText={(v) => actualizarCampoSerie(idx, 'peso', v)}
                       selectTextOnFocus
+                      onFocus={() => {
+                        setCampoActivo({ idx, campo: 'peso' });
+                        setFocoEnSerie(true);
+                      }}
+                      onBlur={() => setFocoEnSerie(false)}
+                      accessibilityActions={esEdicion ? undefined : accionesCampo('peso')}
+                      onAccessibilityAction={esEdicion ? undefined : alAccionCampo(idx, 'peso')}
                     />
                   </View>
 
@@ -908,6 +1079,13 @@ export default function LiveModeModal({
                       value={String(item.repeticiones)}
                       onChangeText={(v) => actualizarCampoSerie(idx, 'repeticiones', v)}
                       selectTextOnFocus
+                      onFocus={() => {
+                        setCampoActivo({ idx, campo: 'repeticiones' });
+                        setFocoEnSerie(true);
+                      }}
+                      onBlur={() => setFocoEnSerie(false)}
+                      accessibilityActions={esEdicion ? undefined : accionesCampo('repeticiones')}
+                      onAccessibilityAction={esEdicion ? undefined : alAccionCampo(idx, 'repeticiones')}
                     />
                   </View>
 
@@ -929,6 +1107,17 @@ export default function LiveModeModal({
                 </View>
               );
             })}
+            {/* Spec 120 (RF-2): en la web no hay barra de teclado; los ± van bajo la tabla tras enfocar un campo. */}
+            {Platform.OS === 'web' && !esEdicion && campoActivo && series[campoActivo.idx] ? (
+              <BotonesAjusteSerie
+                campo={campoActivo.campo}
+                serie={campoActivo.idx + 1}
+                onAjustar={ajustarCampoActivo}
+                estirar
+                style={styles.ajusteWeb}
+                testID="ajuste-serie-web"
+              />
+            ) : null}
           </View>
 
           {/* Spec 105b: con letra grande, nota y «Saltar ejercicio» van debajo de la tabla. */}
@@ -983,10 +1172,19 @@ export default function LiveModeModal({
 
         {/* Barra Accesoria de Teclado (Cuando el teclado está activo) */}
         {tecladoVisible ? (
-          <View style={styles.barraAccesoriaTeclado}>
+          <View style={[styles.barraAccesoriaTeclado, hayAjusteTeclado ? styles.barraAccesoriaConAjuste : null]}>
+            {/* Spec 120 (RF-2): ± del campo enfocado, a la izquierda de «Listo». */}
+            {hayAjusteTeclado ? (
+              <BotonesAjusteSerie
+                campo={campoActivo.campo}
+                serie={campoActivo.idx + 1}
+                onAjustar={ajustarCampoActivo}
+                testID="ajuste-serie-teclado"
+              />
+            ) : null}
             <TouchableOpacity
               accessibilityRole="button" accessibilityLabel="Ocultar teclado"
-              style={styles.botonOcultarTeclado}
+              style={[styles.botonOcultarTeclado, listoSoloIcono ? styles.botonOcultarSoloIcono : null]}
               onPress={() => Keyboard.dismiss()}
               activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -995,9 +1193,9 @@ export default function LiveModeModal({
                 name="corner-down-left"
                 size={16}
                 color={TOKENS.colors.textPrimary}
-                style={{ marginRight: 6 }}
+                style={listoSoloIcono ? null : { marginRight: 6 }}
               />
-              <Text style={styles.textoOcultarTeclado}>Listo / Ocultar teclado</Text>
+              {listoSoloIcono ? null : <Text style={styles.textoOcultarTeclado}>{TEXTO_LISTO_TECLADO}</Text>}
             </TouchableOpacity>
           </View>
         ) : (
@@ -1226,6 +1424,21 @@ const styles = StyleSheet.create({
   numeroSerieInvalido: {
     color: TOKENS.colors.danger,
   },
+  // Spec 120 (RF-1): casilla «hecha». La columna entera es el área táctil (M8); el ✓ evita depender del color.
+  casillaSerie: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  circuloSerieHecha: {
+    backgroundColor: TOKENS.colors.accent,
+    borderColor: TOKENS.colors.accent,
+  },
+  filaSerieHecha: {
+    backgroundColor: TOKENS.colors.accentSubtle,
+    borderRadius: TOKENS.radii.md,
+  },
+  ajusteWeb: { marginTop: TOKENS.spacing.sm },
   colInput: {
     flex: 1,
     paddingHorizontal: 6,
@@ -1300,6 +1513,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     alignItems: 'flex-end',
+  },
+  barraAccesoriaConAjuste: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.sm,
+  },
+  botonOcultarSoloIcono: {
+    width: 44,
+    height: 44,
+    paddingHorizontal: 0,
+    justifyContent: 'center',
   },
   botonOcultarTeclado: {
     flexDirection: 'row',

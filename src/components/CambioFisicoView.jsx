@@ -14,6 +14,8 @@ import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { formatearDecimal } from '../utils/formatoNumero';
 import { useClaveIA } from '../utils/useClaveIA';
 import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
+import { mostrarAlerta } from '../utils/alertUtils';
+import { saltoPesoCorporal } from '../utils/saltoPeso';
 
 
 export default function CambioFisicoView({
@@ -61,8 +63,20 @@ export default function CambioFisicoView({
     setModalPesoVisible(true);
   };
   const guardarPesoDesdeModal = async (kg, momento) => {
-    const ok = await guardarPesoRapido(kg, momento, fechaPeso);
-    if (ok) setModalPesoVisible(false);
+    const guardar = async () => {
+      const ok = await guardarPesoRapido(kg, momento, fechaPeso);
+      if (ok) setModalPesoVisible(false);
+    };
+    // Spec 120 (RF-3): un salto de más de 5 kg frente al registro anterior se confirma antes de guardar.
+    const salto = saltoPesoCorporal(kg, listaRegistros, fechaPeso);
+    if (!salto) {
+      await guardar();
+      return;
+    }
+    mostrarAlerta(salto.titulo, salto.mensaje, [
+      { text: 'Revisar', style: 'cancel' },
+      { text: 'Guardar igual', onPress: () => guardar() },
+    ]);
   };
 
   // Las funciones de render leen sus variables de este contexto al ejecutarse (Spec 022).

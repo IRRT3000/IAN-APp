@@ -28,3 +28,11 @@ export function formatearDecimal(valor, { decimales = 1 } = {}) {
 export function formatearPesoSerie(valor) {
   return formatearDecimal(valor, { decimales: 2 });
 }
+
+/**
+ * Texto de un peso para un campo de serie (Spec 106, B1; compartido por la Spec 120): hasta 2 decimales, coma y
+ * sin separador de miles, para que el campo siempre se pueda volver a leer con `numeroEstricto`.
+ */
+export function pesoATexto(valor) {
+  return String(Math.round((Number(valor) || 0) * 100) / 100).replace('.', ',');
+}

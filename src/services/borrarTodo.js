@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { confirmarPendiente } from '../utils/deshacer';
 import { cancelarTodosLosRecordatorios } from './recordatorios';
+import { cancelarAvisoDescanso } from './avisoDescanso';
 import { eliminarApiKeyGemini } from './apiKeyStorage';
 import { limpiarRespaldosTemporales } from './respaldo';
 import { cargarPreferenciaSonidos } from './sonidos';
@@ -70,6 +71,8 @@ export const borrarTodosLosDatos = async () => {
 
   // 2. Recordatorios de IXN (general y hábitos, Spec 118) apagados y cancelados (nunca lanza).
   await cancelarTodosLosRecordatorios();
+  // Spec 120 (M6): y el aviso de fin de descanso, si hubiera uno vivo (nunca rompe el borrado).
+  await cancelarAvisoDescanso().catch(() => {});
 
   // 3. Todas las claves de la app, y solo esas.
   const claves = (await AsyncStorage.getAllKeys()).filter(

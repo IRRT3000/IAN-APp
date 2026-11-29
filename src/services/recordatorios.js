@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LogBox, Platform } from 'react-native';
 import { CLAVE_PREFERENCIAS, leerPreferencias } from './sonidos';
 import { NOMBRE_APP } from '../utils/tarjetaCompartir';
+import { AVISOS_EXPO_GO, CANAL_RECORDATORIOS, prepararCanal } from './canalNotificaciones';
 import { PREFIJO_ID, horaValida, planRecordatorios } from '../utils/recordatorios';
 import {
   LIMITE_AVISOS,
@@ -22,15 +23,8 @@ import {
 
 export const CLAVE_RECORDATORIOS_HABITO = '@fitness_tracker_recordatorios_habito_v1';
 
-export const CANAL_RECORDATORIOS = 'recordatorios';
-
-// Avisos de consola que expo-notifications emite al cargarse en Expo Go (los locales sí funcionan).
-const AVISOS_EXPO_GO = [
-  '`expo-notifications` functionality is not fully supported in Expo Go',
-  '[expo-notifications] Push notifications (remote notifications) are unavailable in Expo Go',
-  '[expo-notifications] Error reading persisted server registration info',
-  '[expo-notifications] Error encountered while fetching auto-registration state',
-];
+// Spec 120 (M6): el canal vive en `canalNotificaciones` (lo comparte el aviso de descanso); se reexporta.
+export { CANAL_RECORDATORIOS };
 
 let modulo;
 /** El módulo nativo, cargado solo cuando hace falta; null en la web o si no se puede cargar. */
@@ -76,14 +70,6 @@ const leerHabitos = async () => {
   } catch {
     return configHabitosPorDefecto();
   }
-};
-
-const prepararCanal = async (N) => {
-  if (Platform.OS !== 'android') return;
-  await N.setNotificationChannelAsync(CANAL_RECORDATORIOS, {
-    name: 'Recordatorios',
-    importance: N.AndroidImportance.DEFAULT,
-  });
 };
 
 const tienePermiso = async (N) => (await N.getPermissionsAsync())?.granted === true;
