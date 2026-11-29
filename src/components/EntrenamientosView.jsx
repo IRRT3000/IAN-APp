@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { Text } from './base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -16,6 +17,8 @@ import ModalProgresoEjercicio from './entrenamientos/ModalProgresoEjercicio';
 import ModalCompartirEntreno from './entrenamientos/ModalCompartirEntreno';
 import ModalCardio from './entrenamientos/ModalCardio';
 import TarjetaCardio from './entrenamientos/TarjetaCardio';
+import ModalRutinas from './entrenamientos/ModalRutinas';
+import { ejercicioActivoDeRutina, sanearRutinaEnCurso } from '../utils/rutinas';
 import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
@@ -32,6 +35,7 @@ import {
   eliminarEntrenamiento,
   eliminarSesionActivaDraft,
   guardarEntrenamiento,
+  guardarSesionActivaDraft,
   obtenerFechaLocal,
   restaurarEntrenamiento,
 } from '../services/storage';
@@ -43,6 +47,7 @@ import {
   formatearKg,
   historialEjercicio,
   indexarHistoriales,
+  normalizarNombre,
   registroEsRecord,
   seriesDeRegistro,
   ultimaSesionEjercicio,
@@ -236,6 +241,13 @@ export default function EntrenamientosView({
   const [cardioAbierto, setCardioAbierto] = useState(false);
   const [cardioEditando, setCardioEditando] = useState(null);
   const [aperturaCardio, setAperturaCardio] = useState(0);
+  // Spec 101: pantalla de rutinas y rutina en curso en Live Mode ({ id, nombre, ejercicios, indice } o null).
+  const [rutinasVisible, setRutinasVisible] = useState(false);
+  const [aperturaRutinas, setAperturaRutinas] = useState(0);
+  const [rutinaEnCurso, setRutinaEnCurso] = useState(null);
+  // Spec 101, RF-1: con el texto grande, «Rutinas» y «Registrar cardio» van uno debajo del otro.
+  const { fontScale } = useWindowDimensions();
+  const filaApilada = fontScale > 1.15;
   // Spec 051: día con el que Live Mode guarda el ejercicio nuevo (puede ser un día pasado de la tira).
   const [fechaRegistro, setFechaRegistro] = useState(null);
   // Spec 059: récord del último ejercicio guardado ({ ejercicio, marca }) y hora del último guardado nuevo (RF-3).
@@ -297,6 +309,12 @@ export default function EntrenamientosView({
             grupoMuscular: draftGuardado.grupoMuscular || 'Pecho',
             implemento: draftGuardado.implemento || 'Barra',
           });
+          // Spec 101, RF-12: la rutina vuelve solo si su ejercicio actual es el del borrador.
+          const rc = draftGuardado.rutina;
+          const itemRc = rc?.ejercicios?.[rc?.indice];
+          if (itemRc && normalizarNombre(itemRc.ejercicio) === normalizarNombre(draftGuardado.ejercicio)) {
+            setRutinaEnCurso(rc);
+          }
           cambiarEstadoLiveMode(true);
         }
       } catch (err) {
@@ -368,6 +386,7 @@ export default function EntrenamientosView({
   const manejarSeleccionarEjercicio = (ejercicio) => {
     setCatalogoModalVisible(false);
     setDraftSesion(null);
+    setRutinaEnCurso(null);
     setFechaRegistro(fechaSeleccionada);
     setEjercicioActivo(ejercicio);
     cambiarEstadoLiveMode(true);
@@ -408,6 +427,7 @@ export default function EntrenamientosView({
     }
     setRegistroEditando(registro);
     setDraftSesion(null);
+    setRutinaEnCurso(null);
     setEjercicioActivo({
       id: null,
       nombre: registro.ejercicio,
@@ -415,6 +435,100 @@ export default function EntrenamientosView({
       implemento: registro.implemento,
     });
     cambiarEstadoLiveMode(true);
+  };
+
+  // Spec 101, RF-9: empieza una rutina (propia o plantilla) en el día seleccionado.
+  const abrirRutinas = () => {
+    vibrarSeleccionBascula();
+    setAperturaRutinas((n) => n + 1);
+    setRutinasVisible(true);
+  };
+
+  const borradorDeRutina = (rc, fecha) => {
+    const activo = ejercicioActivoDeRutina(rc);
+    return {
+      activo,
+      borrador: {
+        idEjercicio: activo.id,
+        ejercicio: activo.nombre,
+        grupoMuscular: activo.grupoMuscular,
+        implemento: activo.implemento,
+        seriesDetalle: [],
+        iniciadoEn: Date.now(),
+        fecha,
+        rutina: rc,
+      },
+    };
+  };
+
+  const empezarRutina = async (rutina) => {
+    const rc = sanearRutinaEnCurso({ id: rutina?.id, nombre: rutina?.nombre, ejercicios: rutina?.ejercicios, indice: 0 });
+    if (!rc) return;
+    setRutinasVisible(false);
+    const fecha = esFechaValida(fechaSeleccionada) ? fechaSeleccionada : obtenerFechaLocal();
+    const { activo, borrador } = borradorDeRutina(rc, fecha);
+    setFechaRegistro(fecha);
+    setRegistroEditando(null);
+    setDraftSesion(null);
+    setRutinaEnCurso(rc);
+    setEjercicioActivo(activo);
+    // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
+    await guardarSesionActivaDraft(borrador);
+    cambiarEstadoLiveMode(true);
+  };
+
+  /**
+   * Spec 101, RF-10: pasa al siguiente ejercicio sin cerrar Live Mode y conservando la fecha.
+   * Devuelve false si era el último (quien llama cierra). El borrador nuevo va sin series, para que
+   * las del ejercicio anterior (p. ej. de un borrador reanudado) no se vuelquen en el siguiente.
+   */
+  const avanzarRutina = async (fecha) => {
+    const rc = rutinaEnCurso;
+    if (!rc || rc.indice + 1 >= rc.ejercicios.length) return false;
+    const siguiente = { ...rc, indice: rc.indice + 1 };
+    const { activo, borrador } = borradorDeRutina(siguiente, esFechaValida(fecha) ? fecha : obtenerFechaLocal());
+    setDraftSesion({ ...borrador, seriesDetalle: [] });
+    setRutinaEnCurso(siguiente);
+    setEjercicioActivo(activo);
+    await guardarSesionActivaDraft(borrador);
+    return true;
+  };
+
+  // Spec 101, RF-11: saltar no guarda; en el último, cierra.
+  const manejarSaltarEjercicio = async () => {
+    await eliminarSesionActivaDraft();
+    let avanzo = false;
+    try {
+      avanzo = await avanzarRutina(fechaRegistro);
+    } catch (err) {
+      console.error('Error al pasar al siguiente ejercicio de la rutina:', err);
+    }
+    if (!avanzo) manejarDescartarLiveMode();
+  };
+
+  /** Spec 059: comprueba el récord con la lista de antes de guardar. `anunciarlo` false lo deja a Live Mode (Spec 101). */
+  const comprobarRecord = (antes, datosEjercicio, fecha, anunciarlo) => {
+    try {
+      const esRecord = registroEsRecord(antes, {
+        ejercicio: datosEjercicio.ejercicio,
+        seriesDetalle: datosEjercicio.seriesDetalle,
+        fecha,
+      });
+      if (esRecord) {
+        if (anunciarlo) anunciar(`Nuevo récord en ${datosEjercicio.ejercicio}`);
+        setRecordReciente({
+          ejercicio: datosEjercicio.ejercicio,
+          marca: guardadoEnRef.current,
+          fecha,
+        });
+      } else {
+        setRecordReciente(null);
+      }
+      return esRecord;
+    } catch (errorRecord) {
+      console.error('Error al comprobar el récord:', errorRecord);
+      return false;
+    }
   };
 
   const cerrarEdicion = () => {
@@ -461,6 +575,23 @@ export default function EntrenamientosView({
 
       await eliminarSesionActivaDraft();
 
+      // Spec 101, RF-10: con otro ejercicio detrás, Live Mode sigue abierto y pasa a él.
+      if (rutinaEnCurso && rutinaEnCurso.indice + 1 < rutinaEnCurso.ejercicios.length) {
+        guardadoEnRef.current = Date.now();
+        const record = comprobarRecord(antes, datosEjercicio, fechaConsolidacion, false);
+        if (typeof onEntrenamientosActualizados === 'function') {
+          onEntrenamientosActualizados(listaActualizada);
+        }
+        // Aparte: si avanzar falla, el ejercicio ya está guardado (no se devuelve false, que haría reintentar y duplicar).
+        try {
+          await avanzarRutina(fechaConsolidacion);
+        } catch (errorAvance) {
+          console.error('Error al pasar al siguiente ejercicio de la rutina:', errorAvance);
+        }
+        return { record };
+      }
+
+      setRutinaEnCurso(null);
       cambiarEstadoLiveMode(false);
       setEjercicioActivo(null);
       setDraftSesion(null);
@@ -471,25 +602,7 @@ export default function EntrenamientosView({
       // semanal no repita háptico ni sonido; el récord solo anuncia y muestra su franja.
       guardadoEnRef.current = Date.now();
       // Spec 059: aparte, para que un fallo aquí no muestre «No se pudo guardar».
-      try {
-        const esRecord = registroEsRecord(antes, {
-          ejercicio: datosEjercicio.ejercicio,
-          seriesDetalle: datosEjercicio.seriesDetalle,
-          fecha: fechaConsolidacion,
-        });
-        if (esRecord) {
-          anunciar(`Nuevo récord en ${datosEjercicio.ejercicio}`);
-          setRecordReciente({
-            ejercicio: datosEjercicio.ejercicio,
-            marca: guardadoEnRef.current,
-            fecha: fechaConsolidacion,
-          });
-        } else {
-          setRecordReciente(null);
-        }
-      } catch (errorRecord) {
-        console.error('Error al comprobar el récord:', errorRecord);
-      }
+      comprobarRecord(antes, datosEjercicio, fechaConsolidacion, true);
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
@@ -509,6 +622,7 @@ export default function EntrenamientosView({
     cambiarEstadoLiveMode(false);
     setEjercicioActivo(null);
     setDraftSesion(null);
+    setRutinaEnCurso(null);
     setRegistroEditando(null);
     setFechaRegistro(null);
   };
@@ -649,22 +763,34 @@ export default function EntrenamientosView({
               style={styles.bloque}
             />
 
-            <Boton
-              variante="secundario"
-              anchoCompleto
-              icono="clock"
-              texto="Registrar cardio"
-              etiqueta={
-                esHoy
-                  ? 'Registrar cardio'
-                  : `Registrar cardio el ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
-              }
-              onPress={() => {
-                vibrarSeleccionBascula();
-                abrirCardio(null);
-              }}
-              style={styles.bloque}
-            />
+            {/* Spec 101, RF-1: «Rutinas» y el «Registrar cardio» de la 097 en una fila de dos. */}
+            <View style={[styles.filaSecundarios, filaApilada && styles.filaSecundariosApilada]}>
+              <Boton
+                variante="secundario"
+                anchoCompleto
+                icono="list"
+                texto="Rutinas"
+                etiqueta="Abrir rutinas"
+                onPress={abrirRutinas}
+                style={filaApilada ? null : styles.botonFila}
+              />
+              <Boton
+                variante="secundario"
+                anchoCompleto
+                icono="clock"
+                texto="Registrar cardio"
+                etiqueta={
+                  esHoy
+                    ? 'Registrar cardio'
+                    : `Registrar cardio el ${etiquetaFecha(fechaSeleccionada, { conAnio: false })}`
+                }
+                onPress={() => {
+                  vibrarSeleccionBascula();
+                  abrirCardio(null);
+                }}
+                style={filaApilada ? null : styles.botonFila}
+              />
+            </View>
 
             <EncabezadoSeccion
               etiqueta={`${esHoy ? 'Hoy' : etiquetaFecha(fechaSeleccionada, { conAnio: false })} · ${textoEntrenoDia(entrenamientosFecha)}`}
@@ -709,6 +835,20 @@ export default function EntrenamientosView({
         enfocarBusqueda={abrirConBusqueda}
       />
 
+      {rutinasVisible ? (
+        <ModalRutinas
+          key={`rutinas-${aperturaRutinas}`}
+          visible
+          fecha={fechaSeleccionada}
+          registrosDelDia={fuerzaFecha}
+          entrenamientos={entrenamientos}
+          ejerciciosPersonalizados={ejerciciosPersonalizados}
+          onEjercicioPersonalizadoCreado={setEjerciciosPersonalizados}
+          onEmpezar={empezarRutina}
+          onCerrar={() => setRutinasVisible(false)}
+        />
+      ) : null}
+
       <LiveModeModal
         visible={liveModeVisible}
         ejercicioActivo={ejercicioActivo}
@@ -719,6 +859,8 @@ export default function EntrenamientosView({
         estancado={estancado}
         onTerminarEjercicio={manejarTerminarLiveMode}
         onDescartarEjercicio={manejarDescartarLiveMode}
+        rutinaEnCurso={registroEditando ? null : rutinaEnCurso}
+        onSaltarEjercicio={manejarSaltarEjercicio}
       />
 
       {progresoDe ? (
@@ -767,6 +909,9 @@ const styles = StyleSheet.create({
     backgroundColor: C.canvas,
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
+  filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.ms, marginBottom: TOKENS.layout.cardGap },
+  filaSecundariosApilada: { flexDirection: 'column', gap: TOKENS.spacing.sm },
+  botonFila: { flex: 1 },
   filaMotivacion: {
     flexDirection: 'row',
     alignItems: 'center',

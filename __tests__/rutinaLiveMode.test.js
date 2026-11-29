@@ -1,0 +1,313 @@
+/**
+ * Spec 101: empezar, avanzar, saltar, salir y reanudar una rutina en Live Mode (CA-13 a CA-16).
+ * Entrenos completo con AsyncStorage simulado; solo el catálogo y las miniaturas se sustituyen.
+ */
+import '../test-utils/setupComponentes';
+import React, { useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import EntrenamientosView from '../src/components/EntrenamientosView';
+import * as storage from '../src/services/storage';
+import * as alertUtils from '../src/utils/alertUtils';
+import * as sonidos from '../src/services/sonidos';
+import { anunciar } from '../src/utils/accesibilidad';
+import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { STORAGE_KEY_RUTINAS } from '../src/services/rutinas';
+import { textoGuardadoRutina } from '../src/components/LiveModeModal';
+
+jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
+jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
+jest.mock('../src/components/MiniaturaEjercicio', () => () => null);
+jest.mock('../src/utils/accesibilidad', () => ({
+  ...jest.requireActual('../src/utils/accesibilidad'),
+  anunciar: jest.fn(),
+  anunciarError: jest.fn(),
+}));
+
+const HOY = storage.obtenerFechaLocal();
+const haceDias = (n) => {
+  const d = new Date();
+  return storage.obtenerFechaLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate() - n));
+};
+const BANCA = 'Press de banca plano con barra';
+const INCLINADO = 'Press inclinado con mancuernas';
+
+const ej = (ejercicio, series = 2, repeticiones = null) => ({ ejercicio, grupoMuscular: 'Pecho', implemento: 'Barra', series, repeticiones });
+const MIA = { id: 'r1', nombre: 'Mía', ejercicios: [ej('Remo'), ej('Curl')], creadoEn: 1, actualizadoEn: 1 };
+
+const vaciar = () =>
+  act(async () => {
+    for (let i = 0; i < 25; i += 1) await Promise.resolve();
+  });
+
+function Entrenos({ inicial }) {
+  const [lista, setLista] = useState(inicial);
+  return <EntrenamientosView entrenamientos={lista} onEntrenamientosActualizados={setLista} />;
+}
+
+const montar = async ({ lista = [], rutinas = [], borrador = null } = {}) => {
+  await AsyncStorage.setItem(storage.STORAGE_KEY, JSON.stringify(lista));
+  if (rutinas.length) await AsyncStorage.setItem(STORAGE_KEY_RUTINAS, JSON.stringify(rutinas));
+  if (borrador) await AsyncStorage.setItem(storage.STORAGE_KEY_SESION_ACTIVA_DRAFT, JSON.stringify(borrador));
+  await render(<Entrenos inicial={lista} />);
+  await vaciar();
+};
+
+const pulsar = async (name) => {
+  await fireEvent.press(screen.getByRole('button', { name }));
+  await vaciar();
+};
+const empezar = async (nombre, esPlantilla = true) => {
+  await pulsar('Abrir rutinas');
+  await pulsar(`Empezar ${esPlantilla ? 'plantilla' : 'rutina'} ${nombre}`);
+};
+const filas = () => screen.queryAllByLabelText(/^Peso en kilogramos, serie \d+$/);
+const rellenar = async (n, peso = '60', reps = '8') => {
+  for (let i = 1; i <= n; i += 1) {
+    await fireEvent.changeText(screen.getByLabelText(`Peso en kilogramos, serie ${i}`), peso);
+    await fireEvent.changeText(screen.getByLabelText(`Repeticiones, serie ${i}`), reps);
+  }
+};
+const borradorGuardado = async () => JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY_SESION_ACTIVA_DRAFT));
+
+let espiaAlerta;
+beforeEach(async () => {
+  jest.clearAllMocks();
+  await AsyncStorage.clear();
+  espiaAlerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
+  jest.spyOn(sonidos, 'reproducirSonido').mockImplementation(() => {});
+  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(false);
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('CA-13 empezar', () => {
+  test('«Empezar plantilla Empuje» sin historial: línea de rutina, 3 filas vacías, reps en gris y borrador', async () => {
+    await montar();
+    await empezar('Empuje');
+    expect(screen.getByText(BANCA)).toBeTruthy();
+    expect(screen.getByText('Empuje · Ejercicio 1 de 5')).toBeTruthy();
+    expect(screen.getByText(`Después: ${INCLINADO}`)).toBeTruthy();
+    expect(filas()).toHaveLength(3);
+    filas().forEach((f) => expect(f.props.value).toBe(''));
+    expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('8');
+    expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
+    expect(screen.getByRole('button', { name: `Saltar ${BANCA}` })).toBeTruthy();
+    expect(screen.getByRole('button', { name: `Guardar y seguir: pasar a ${INCLINADO}` })).toBeTruthy();
+    expect(screen.getByText('Guardar y seguir')).toBeTruthy();
+    const b = await borradorGuardado();
+    expect(b.rutina.indice).toBe(0);
+    expect(b.rutina.id).toBe('plantilla-empuje');
+    expect(b.ejercicio).toBe(BANCA);
+    expect(b.seriesDetalle).toEqual([]);
+  });
+
+  test('con historial sale «La última vez» y el gris de la serie 1 son los valores de entonces', async () => {
+    const previo = {
+      id: 'p1',
+      ejercicio: BANCA,
+      grupoMuscular: 'Pecho',
+      implemento: 'Barra',
+      fecha: haceDias(3),
+      creadoEn: 1,
+      series: 1,
+      seriesDetalle: [{ serie: 1, peso: 70, repeticiones: 5 }],
+    };
+    await montar({ lista: [previo] });
+    await empezar('Empuje');
+    expect(screen.getByRole('header', { name: /La última vez/ })).toBeTruthy();
+    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.placeholder).toBe('70');
+    expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('5');
+    // Serie 2: sin valor de la última vez, cae a las reps de la rutina.
+    expect(screen.getByLabelText('Repeticiones, serie 2').props.placeholder).toBe('8');
+    // «Repetir» carga las series como siempre.
+    await fireEvent.press(screen.getByRole('button', { name: /^Repetir/ }));
+    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('70');
+    expect(filas()).toHaveLength(1);
+  });
+
+  test('completar una fila preparada por primera vez arranca el descanso', async () => {
+    await montar();
+    await empezar('Empuje');
+    anunciar.mockClear();
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
+    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/^Descanso de/));
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '8');
+    expect(anunciar).toHaveBeenCalledWith('Descanso de 90 segundos');
+    anunciar.mockClear();
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '9');
+    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/^Descanso de/));
+  });
+});
+
+describe('CA-14 avanzar', () => {
+  test('«Guardar y seguir» guarda con la fecha, pasa al 2 con 3 filas y deja el borrador en el índice 1', async () => {
+    const espiaGuardar = jest.spyOn(storage, 'guardarEntrenamiento');
+    await montar();
+    await empezar('Empuje');
+    await rellenar(3);
+    await pulsar(`Guardar y seguir: pasar a ${INCLINADO}`);
+    await waitFor(() => expect(espiaGuardar).toHaveBeenCalledTimes(1));
+    expect(espiaGuardar).toHaveBeenCalledWith(expect.objectContaining({ ejercicio: BANCA, fecha: HOY }));
+    expect(screen.getByText('Empuje · Ejercicio 2 de 5')).toBeTruthy();
+    expect(screen.getByText(INCLINADO)).toBeTruthy();
+    expect(filas()).toHaveLength(3);
+    filas().forEach((f) => expect(f.props.value).toBe(''));
+    const b = await borradorGuardado();
+    expect(b.rutina.indice).toBe(1);
+    expect(b.seriesDetalle).toEqual([]);
+    expect(b.ejercicio).toBe(INCLINADO);
+    expect(anunciar).toHaveBeenCalledWith(`Ejercicio guardado. Sigue ${INCLINADO}`);
+  });
+
+  test('el último cierra Live Mode, borra el borrador y deja los dos registros', async () => {
+    await montar({ rutinas: [MIA] });
+    await empezar('Mía', false);
+    await rellenar(2);
+    await pulsar('Guardar y seguir: pasar a Curl');
+    expect(screen.getByText('Mía · Ejercicio 2 de 2')).toBeTruthy();
+    expect(screen.queryByText(/^Después:/)).toBeNull();
+    await rellenar(2, '20', '12');
+    await pulsar('Terminar y guardar ejercicio');
+    await waitFor(() => expect(screen.queryByText('Mía · Ejercicio 2 de 2')).toBeNull());
+    expect(await borradorGuardado()).toBeNull();
+    const guardados = await storage.cargarEntrenamientos();
+    expect(guardados.map((r) => r.ejercicio)).toEqual(['Curl', 'Remo']);
+    expect(anunciar).toHaveBeenCalledWith('Ejercicio guardado. Rutina terminada');
+  });
+
+  test('en un día pasado todos los registros llevan esa fecha', async () => {
+    const pasado = haceDias(2);
+    await montar({ rutinas: [MIA] });
+    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(pasado, { conAnio: false })}`) }));
+    await empezar('Mía', false);
+    await rellenar(2);
+    await pulsar('Guardar y seguir: pasar a Curl');
+    await rellenar(2);
+    await pulsar('Terminar y guardar ejercicio');
+    await waitFor(async () => expect(await storage.cargarEntrenamientos()).toHaveLength(2));
+    (await storage.cargarEntrenamientos()).forEach((r) => expect(r.fecha).toBe(pasado));
+  });
+
+  test('bloqueante: tras reanudar con filas escritas, el siguiente empieza con sus filas vacías', async () => {
+    const rc = { id: 'r1', nombre: 'Mía', ejercicios: [ej('Remo', 2), ej('Curl', 3)], indice: 0 };
+    const borrador = {
+      idEjercicio: 'r1-0',
+      ejercicio: 'Remo',
+      grupoMuscular: 'Pecho',
+      implemento: 'Barra',
+      seriesDetalle: [
+        { serie: 1, peso: '50', repeticiones: '10' },
+        { serie: 2, peso: '50', repeticiones: '10' },
+      ],
+      iniciadoEn: 1,
+      fecha: HOY,
+      rutina: rc,
+    };
+    await montar({ borrador });
+    expect(screen.getByText('Mía · Ejercicio 1 de 2')).toBeTruthy();
+    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('50');
+    await pulsar('Guardar y seguir: pasar a Curl');
+    expect(screen.getByText('Mía · Ejercicio 2 de 2')).toBeTruthy();
+    expect(filas()).toHaveLength(3);
+    filas().forEach((f) => expect(f.props.value).toBe(''));
+  });
+});
+
+describe('CA-15 saltar y salir', () => {
+  test('saltar con la tabla vacía avanza sin alerta ni guardado; con algo escrito pregunta; en el último cierra', async () => {
+    const espiaGuardar = jest.spyOn(storage, 'guardarEntrenamiento');
+    await montar({ rutinas: [MIA] });
+    await empezar('Mía', false);
+    await pulsar('Saltar Remo');
+    expect(espiaAlerta).not.toHaveBeenCalled();
+    expect(espiaGuardar).not.toHaveBeenCalled();
+    expect(screen.getByText('Mía · Ejercicio 2 de 2')).toBeTruthy();
+    expect((await borradorGuardado()).rutina.indice).toBe(1);
+
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '20');
+    await pulsar('Saltar Curl');
+    expect(espiaAlerta).toHaveBeenCalledWith(
+      'Saltar ejercicio',
+      'Lo que escribiste en este ejercicio no se guardará.',
+      [expect.objectContaining({ text: 'Seguir aquí', style: 'cancel' }), expect.objectContaining({ text: 'Saltar', style: 'destructive' })]
+    );
+    const saltar = espiaAlerta.mock.calls[0][2][1];
+    await act(async () => {
+      await saltar.onPress();
+    });
+    await vaciar();
+    expect(screen.queryByText(/Ejercicio \d de 2/)).toBeNull();
+    expect(espiaGuardar).not.toHaveBeenCalled();
+    expect(await borradorGuardado()).toBeNull();
+  });
+
+  test('la X pregunta «Salir de la rutina» y «Salir» cierra, borra el borrador y deja lo guardado', async () => {
+    await montar({ rutinas: [MIA] });
+    await empezar('Mía', false);
+    await rellenar(2);
+    await pulsar('Guardar y seguir: pasar a Curl');
+    await pulsar('Salir de la rutina');
+    expect(espiaAlerta).toHaveBeenCalledWith(
+      'Salir de la rutina',
+      'Este ejercicio no se guardará. Los que ya guardaste se quedan en tu historial.',
+      [expect.objectContaining({ text: 'Continuar rutina', style: 'cancel' }), expect.objectContaining({ text: 'Salir', style: 'destructive' })]
+    );
+    const salir = espiaAlerta.mock.calls[0][2][1];
+    await act(async () => {
+      await salir.onPress();
+    });
+    await vaciar();
+    expect(screen.queryByText(/Ejercicio \d de 2/)).toBeNull();
+    expect(await borradorGuardado()).toBeNull();
+    expect((await storage.cargarEntrenamientos()).map((r) => r.ejercicio)).toEqual(['Remo']);
+    expect(screen.getByText('Remo')).toBeTruthy();
+  });
+});
+
+describe('CA-16 reanudar', () => {
+  const rc = (indice) => ({ id: 'plantilla-empuje', nombre: 'Empuje', ejercicios: [ej(BANCA, 3, 8), ej(INCLINADO, 3, 10), ej('C', 3), ej('D', 3), ej('E', 3)], indice });
+  const borrador = (indice, ejercicio = INCLINADO) => ({
+    idEjercicio: 'x',
+    ejercicio,
+    grupoMuscular: 'Pecho',
+    implemento: 'Barra',
+    seriesDetalle: [],
+    iniciadoEn: 1,
+    fecha: HOY,
+    rutina: rc(indice),
+  });
+
+  test('un borrador coherente vuelve a «Ejercicio 2 de 5»', async () => {
+    await montar({ borrador: borrador(1) });
+    expect(screen.getByText('Empuje · Ejercicio 2 de 5')).toBeTruthy();
+    expect(filas()).toHaveLength(3);
+  });
+
+  test('con el índice fuera de rango o un nombre distinto se abre como ejercicio suelto', async () => {
+    await montar({ borrador: borrador(7) });
+    expect(screen.getByText(INCLINADO)).toBeTruthy();
+    expect(screen.queryByText(/Ejercicio \d de 5/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Terminar y guardar ejercicio' })).toBeTruthy();
+    expect(filas()).toHaveLength(1);
+  });
+
+  test('con el nombre del ejercicio cambiado tampoco hay línea de rutina', async () => {
+    await montar({ borrador: borrador(1, 'Otro ejercicio') });
+    expect(screen.getByText('Otro ejercicio')).toBeTruthy();
+    expect(screen.queryByText(/Ejercicio \d de 5/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Saltar / })).toBeNull();
+  });
+});
+
+describe('textoGuardadoRutina', () => {
+  test('anuncio de récord y siguiente en uno solo', () => {
+    expect(textoGuardadoRutina({ enRutina: false })).toBe('Ejercicio guardado');
+    expect(textoGuardadoRutina({ enRutina: true, siguiente: null })).toBe('Ejercicio guardado. Rutina terminada');
+    expect(textoGuardadoRutina({ enRutina: true, siguiente: { ejercicio: 'B' }, resultado: { record: true }, nombre: 'A' })).toBe(
+      'Nuevo récord en A. Sigue B'
+    );
+  });
+});

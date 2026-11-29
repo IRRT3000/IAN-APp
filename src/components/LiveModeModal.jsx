@@ -37,6 +37,7 @@ import { seriesDeRegistro } from '../utils/progresoEjercicio';
 import { objetivoDeHoy } from '../utils/objetivoSerie';
 import { useTemporizadorDescanso } from '../utils/useTemporizadorDescanso';
 import FranjaDescanso from './entrenamientos/FranjaDescanso';
+import Boton from './base/Boton';
 import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
 import NotaEjercicio from './entrenamientos/NotaEjercicio';
 import { MAX_SERIES, PESO_SERIE_MAX, REPS_MAX, limpiarDecimal } from '../utils/entradaNumerica';
@@ -50,6 +51,19 @@ import {
 const unDecimal = (n) => String(Math.round((Number(n) || 0) * 10) / 10);
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
 const nombreDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} segundos`);
+
+/**
+ * Spec 101, RF-10: anuncio tras guardar. Sin rutina, «Ejercicio guardado»; con siguiente,
+ * «Ejercicio guardado. Sigue X» (o «Nuevo récord en Y. Sigue X» en un solo anuncio); en el último, «… Rutina terminada».
+ */
+export function textoGuardadoRutina({ enRutina, siguiente, resultado, nombre }) {
+  if (!enRutina) return 'Ejercicio guardado';
+  if (!siguiente) return 'Ejercicio guardado. Rutina terminada';
+  if (resultado && typeof resultado === 'object' && resultado.record) {
+    return `Nuevo récord en ${nombre}. Sigue ${siguiente.ejercicio}`;
+  }
+  return `Ejercicio guardado. Sigue ${siguiente.ejercicio}`;
+}
 
 /** Spec 092: motivo por el que una serie no se puede guardar, o '' si está bien. */
 export function motivoSerieInvalida(s) {
@@ -74,6 +88,9 @@ export default function LiveModeModal({
   estancado = null,
   onTerminarEjercicio,
   onDescartarEjercicio,
+  // Spec 101: rutina en curso `{ id, nombre, ejercicios, indice }` (null sin rutina) y «Saltar ejercicio».
+  rutinaEnCurso = null,
+  onSaltarEjercicio,
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
@@ -99,6 +116,17 @@ export default function LiveModeModal({
   const [tecladoVisible, setTecladoVisible] = useState(false);
   const [calculadoraVisible, setCalculadoraVisible] = useState(false);
   const autoSaveTimerRef = useRef(null);
+  const scrollRef = useRef(null);
+  // Spec 101: filas que ya arrancaron el descanso al completarse (cada fila preparada, una vez).
+  const filasCompletadasRef = useRef(new Set());
+
+  // Spec 101: ejercicio actual de la rutina (null sin rutina o en edición) y el que viene detrás.
+  const itemRutina = useMemo(
+    () => (esEdicion || !rutinaEnCurso ? null : rutinaEnCurso.ejercicios?.[rutinaEnCurso.indice] ?? null),
+    [rutinaEnCurso, esEdicion]
+  );
+  const totalRutina = itemRutina ? rutinaEnCurso.ejercicios.length : 0;
+  const siguienteRutina = itemRutina ? rutinaEnCurso.ejercicios[rutinaEnCurso.indice + 1] ?? null : null;
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -137,6 +165,15 @@ export default function LiveModeModal({
       draftInicial.seriesDetalle.length > 0
     ) {
       setSeries(draftInicial.seriesDetalle.map((s) => ({ ...s })));
+    } else if (itemRutina) {
+      // Spec 101, RF-9: tantas filas vacías como series tenga el ejercicio en la rutina.
+      setSeries(
+        Array.from({ length: Math.max(1, Number(itemRutina.series) || 1) }, (_, idx) => ({
+          serie: idx + 1,
+          peso: '',
+          repeticiones: '',
+        }))
+      );
     } else {
       setSeries([
         {
@@ -148,7 +185,13 @@ export default function LiveModeModal({
     }
     setErrorValidacion('');
     setSeriesInvalidas([]);
-  }, [visible, ejercicioActivo, draftInicial, registroEditando]);
+    filasCompletadasRef.current = new Set();
+  }, [visible, ejercicioActivo, draftInicial, registroEditando, itemRutina]);
+
+  // Spec 101, RF-10: al pasar al siguiente ejercicio de la rutina, la pantalla empieza arriba.
+  useEffect(() => {
+    scrollRef.current?.scrollTo?.({ y: 0, animated: false });
+  }, [ejercicioActivo]);
 
   // Spec 031: la duración del descanso se carga al abrir; hasta entonces no arranca la cuenta.
   useEffect(() => {
@@ -192,6 +235,13 @@ export default function LiveModeModal({
   const persistirDraftInmediato = useCallback(
     async (nuevasSeries) => {
       if (!ejercicioActivo || esEdicion) return;
+      // Spec 101: sin ninguna serie escrita no se pisa el borrador de la rutina (lo escribe avanzarRutina).
+      if (
+        rutinaEnCurso &&
+        (nuevasSeries || []).every((s) => !String(s?.peso ?? '').trim() && !String(s?.repeticiones ?? '').trim())
+      ) {
+        return;
+      }
       try {
         await guardarSesionActivaDraft({
           idEjercicio: ejercicioActivo.id,
@@ -202,12 +252,14 @@ export default function LiveModeModal({
           iniciadoEn: draftInicial?.iniciadoEn || Date.now(),
           // Spec 051: si la app se cierra a mitad, el ejercicio se guarda con este día.
           fecha: fechaRegistroValida || obtenerFechaLocal(),
+          // Spec 101, RF-12: la rutina en curso viaja en el borrador para reanudar en el mismo ejercicio.
+          ...(rutinaEnCurso ? { rutina: rutinaEnCurso } : {}),
         });
       } catch (err) {
         console.error('Error al persistir borrador inmediato:', err);
       }
     },
-    [ejercicioActivo, draftInicial, esEdicion, fechaRegistroValida]
+    [ejercicioActivo, draftInicial, esEdicion, fechaRegistroValida, rutinaEnCurso]
   );
 
   const programarAutoSaveDebounce = useCallback(
@@ -266,13 +318,25 @@ export default function LiveModeModal({
   };
 
   const actualizarCampoSerie = (indice, campo, valor) => {
+    // Reps enteras: lo que va tras un separador se descarta («8.5» → «8», no 85).
+    const limpio = campo === 'peso' ? limpiarDecimal(valor, { decimales: 1 }) : limpiarDecimal(valor).split('.')[0];
+    // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso.
+    const fila = series[indice];
+    if (itemRutina && fila && !sinDescanso && duracionDescanso > 0 && !filasCompletadasRef.current.has(indice)) {
+      const antes = motivoSerieInvalida(fila) === '';
+      const despues = motivoSerieInvalida({ ...fila, [campo]: limpio }) === '';
+      if (!antes && despues) {
+        filasCompletadasRef.current = new Set([...filasCompletadasRef.current, indice]);
+        iniciarDescanso(duracionDescanso);
+        anunciar(`Descanso de ${duracionDescanso} segundos`);
+      }
+    }
     setSeries((prev) => {
       const actualizadas = prev.map((item, idx) => {
         if (idx !== indice) return item;
         return {
           ...item,
-          // Reps enteras: lo que va tras un separador se descarta («8.5» → «8», no 85).
-          [campo]: campo === 'peso' ? limpiarDecimal(valor, { decimales: 1 }) : limpiarDecimal(valor).split('.')[0],
+          [campo]: limpio,
         };
       });
       programarAutoSaveDebounce(actualizadas);
@@ -282,11 +346,11 @@ export default function LiveModeModal({
     setSeriesInvalidas((prev) => prev.filter((idx) => idx !== indice));
   };
 
-  // Spec 036/040: «La última vez» solo con la tabla sin tocar (una serie vacía) y fuera de edición.
+  // Spec 036/040: «La última vez» solo con la tabla sin tocar y fuera de edición.
+  // Spec 101: con una rutina, la tabla sin tocar trae tantas filas vacías como series tenga el ejercicio.
   const tablaSinTocar =
-    series.length === 1 &&
-    !String(series[0]?.peso ?? '').trim() &&
-    !String(series[0]?.repeticiones ?? '').trim();
+    series.length === (itemRutina?.series || 1) &&
+    series.every((s) => !String(s?.peso ?? '').trim() && !String(s?.repeticiones ?? '').trim());
   const mostrarUltima = !esEdicion && Boolean(ultimaSesion?.series?.length) && tablaSinTocar;
 
   const repetirUltimaSesion = () => {
@@ -333,7 +397,13 @@ export default function LiveModeModal({
   const anterior = (idx, campo) => {
     if (esEdicion) return '0';
     const v = ultimaSesion?.series?.[idx]?.[campo];
-    if (v === undefined || v === null) return '0';
+    if (v === undefined || v === null) {
+      // Spec 101: sin valor de la última vez, las reps de la rutina (si las tiene).
+      if (campo === 'repeticiones' && Number.isInteger(itemRutina?.repeticiones) && itemRutina.repeticiones > 0) {
+        return String(itemRutina.repeticiones);
+      }
+      return '0';
+    }
     return campo === 'peso' ? unDecimal(v) : String(v);
   };
 
@@ -351,16 +421,20 @@ export default function LiveModeModal({
       ]);
       return;
     }
+    // Spec 101, RF-11: con rutina, salir pregunta por la rutina; lo ya guardado se queda.
     mostrarAlerta(
-      'Descartar sesión activa',
-      '¿Deseas descartar este ejercicio? Los datos de la sesión actual no se guardarán en tu historial.',
+      itemRutina ? 'Salir de la rutina' : 'Descartar sesión activa',
+      itemRutina
+        ? 'Este ejercicio no se guardará. Los que ya guardaste se quedan en tu historial.'
+        : '¿Deseas descartar este ejercicio? Los datos de la sesión actual no se guardarán en tu historial.',
       [
-        { text: 'Continuar sesión', style: 'cancel' },
+        { text: itemRutina ? 'Continuar rutina' : 'Continuar sesión', style: 'cancel' },
         {
-          text: 'Descartar',
+          text: itemRutina ? 'Salir' : 'Descartar',
           style: 'destructive',
           onPress: async () => {
             try {
+              if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
               saltarDescanso();
               await eliminarSesionActivaDraft();
               if (typeof onDescartarEjercicio === 'function') {
@@ -373,6 +447,29 @@ export default function LiveModeModal({
         },
       ]
     );
+  };
+
+  // Spec 101, RF-11: pasa al siguiente sin guardar; con algo escrito, antes pregunta.
+  const saltarEjercicio = () => {
+    if (!itemRutina || guardandoRef.current) return;
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    const saltar = () => {
+      saltarDescanso();
+      if (typeof onSaltarEjercicio === 'function') onSaltarEjercicio();
+    };
+    const hayAlgo = series.some((s) => String(s?.peso ?? '').trim() || String(s?.repeticiones ?? '').trim());
+    if (!hayAlgo) {
+      saltar();
+      return;
+    }
+    mostrarAlerta('Saltar ejercicio', 'Lo que escribiste en este ejercicio no se guardará.', [
+      // Se canceló el autoguardado pendiente: si sigue aquí, lo escrito vuelve al borrador.
+      { text: 'Seguir aquí', style: 'cancel', onPress: () => persistirDraftInmediato(series) },
+      { text: 'Saltar', style: 'destructive', onPress: saltar },
+    ]);
   };
 
   // Ref con la versión más reciente: el BackHandler no se vuelve a suscribir en cada render.
@@ -446,9 +543,13 @@ export default function LiveModeModal({
     if (typeof onTerminarEjercicio !== 'function') return;
     guardandoRef.current = true;
     let guardado = false;
+    let resultado = null;
+    // Spec 101: la rutina y el siguiente de este momento (al volver del guardado ya habrán avanzado).
+    const enRutina = Boolean(itemRutina);
+    const siguienteAlGuardar = siguienteRutina;
     try {
       // Spec 031: el feedback de éxito solo sale si el guardado se confirma.
-      const resultado = await onTerminarEjercicio({
+      resultado = await onTerminarEjercicio({
         ejercicio: ejercicioActivo.nombre,
         grupoMuscular: ejercicioActivo.grupoMuscular,
         implemento: ejercicioActivo.implemento,
@@ -465,7 +566,11 @@ export default function LiveModeModal({
     if (guardado) {
       saltarDescanso();
       vibrarEjercicioCompletado();
-      anunciar(esEdicion ? 'Cambios guardados' : 'Ejercicio guardado');
+      anunciar(
+        esEdicion
+          ? 'Cambios guardados'
+          : textoGuardadoRutina({ enRutina, siguiente: siguienteAlGuardar, resultado, nombre: ejercicioActivo.nombre })
+      );
       reproducirSonido('exito');
     } else {
       // El autoguardado se canceló al pulsar: si falla, el último cambio va al borrador.
@@ -515,7 +620,7 @@ export default function LiveModeModal({
             style={styles.botonDescartar}
             onPress={confirmarDescarte}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            accessibilityLabel={esEdicion ? 'Descartar cambios' : 'Descartar sesión activa'}
+            accessibilityLabel={esEdicion ? 'Descartar cambios' : itemRutina ? 'Salir de la rutina' : 'Descartar sesión activa'}
           >
             <Feather name="x" size={22} color={TOKENS.colors.textSecondary} />
           </TouchableOpacity>
@@ -542,6 +647,7 @@ export default function LiveModeModal({
 
         {/* Contenido scrolleable */}
         <ScrollView
+          ref={scrollRef}
           style={styles.scrollContenido}
           contentContainerStyle={[
             styles.scrollInterior,
@@ -565,12 +671,33 @@ export default function LiveModeModal({
               </View>
             </View>
             <Text style={styles.nombreEjercicio}>{ejercicioActivo.nombre}</Text>
+            {itemRutina ? (
+              <View style={styles.bloqueRutina}>
+                <Text style={styles.textoRutina}>
+                  {`${rutinaEnCurso.nombre} · Ejercicio ${rutinaEnCurso.indice + 1} de ${totalRutina}`}
+                </Text>
+                {siguienteRutina ? (
+                  <Text style={styles.textoSiguienteRutina}>{`Después: ${siguienteRutina.ejercicio}`}</Text>
+                ) : null}
+              </View>
+            ) : null}
             {registroPasado ? (
               <Text style={styles.textoFechaRegistro}>
                 {`Registrando el ${etiquetaFecha(fechaRegistroValida, { conAnio: false })}`}
               </Text>
             ) : null}
             <NotaEjercicio nombre={ejercicioActivo.nombre} />
+            {/* Spec 101: dentro del scroll, nunca entre el scroll y la barra absoluta (INC-017). */}
+            {itemRutina ? (
+              <Boton
+                variante="fantasma"
+                icono="skip-forward"
+                texto="Saltar ejercicio"
+                etiqueta={`Saltar ${ejercicioActivo.nombre}`}
+                onPress={saltarEjercicio}
+                style={styles.botonSaltar}
+              />
+            ) : null}
           </View>
 
           {mostrarUltima ? (
@@ -768,7 +895,14 @@ export default function LiveModeModal({
             </TouchableOpacity>
 
             <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel={esEdicion ? 'Guardar cambios' : 'Terminar y guardar ejercicio'}
+              accessibilityRole="button"
+              accessibilityLabel={
+                esEdicion
+                  ? 'Guardar cambios'
+                  : siguienteRutina
+                    ? `Guardar y seguir: pasar a ${siguienteRutina.ejercicio}`
+                    : 'Terminar y guardar ejercicio'
+              }
               style={styles.botonPrimarioTerminar}
               activeOpacity={0.85}
               onPress={terminarSesion}
@@ -780,7 +914,7 @@ export default function LiveModeModal({
                 style={{ marginRight: 8 }}
               />
               <Text style={styles.textoBotonPrimario}>
-                {esEdicion ? 'Guardar cambios' : 'Terminar y Guardar Ejercicio'}
+                {esEdicion ? 'Guardar cambios' : siguienteRutina ? 'Guardar y seguir' : 'Terminar y Guardar Ejercicio'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -796,6 +930,11 @@ export default function LiveModeModal({
 }
 
 const styles = StyleSheet.create({
+  // Spec 101: línea de rutina y «Saltar ejercicio» en la tarjeta del ejercicio.
+  bloqueRutina: { marginTop: TOKENS.spacing.xs },
+  textoRutina: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
+  textoSiguienteRutina: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
+  botonSaltar: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.sm },
   contenedorModal: {
     flex: 1,
     backgroundColor: TOKENS.colors.canvas,

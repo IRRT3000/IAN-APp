@@ -10,6 +10,7 @@ import {
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { normalizarNombre } from '../utils/progresoEjercicio';
 import { esCardio, sanearDatosCardio } from '../utils/cardio';
+import { sanearRutinaEnCurso } from '../utils/rutinas';
 import { avisarCambioHabitos } from '../utils/avisoHabitos';
 import { META_AGUA_POR_DEFECTO } from '../utils/metaAgua';
 import { cargarSesionesEstudio } from './estudioStorage';
@@ -1013,11 +1014,15 @@ export const cargarSesionActivaDraft = async () => {
       return null;
     }
 
+    // Spec 101: la rutina en curso solo se conserva si sigue siendo coherente.
+    const { rutina, ...resto } = parsed;
+    const rc = sanearRutinaEnCurso(rutina);
     return {
-      ...parsed,
+      ...resto,
       seriesDetalle: Array.isArray(parsed.seriesDetalle)
         ? parsed.seriesDetalle.map((s) => ({ ...s }))
         : [],
+      ...(rc ? { rutina: rc } : {}),
     };
   } catch (error) {
     console.error('Error al cargar borrador de sesión activa:', error);
@@ -1036,6 +1041,7 @@ export const guardarSesionActivaDraft = async (draft) => {
       return null;
     }
 
+    const rutinaEnCurso = sanearRutinaEnCurso(draft.rutina);
     const draftNormalizado = {
       idEjercicio: String(draft.idEjercicio ?? ''),
       ejercicio: String(draft.ejercicio ?? '').trim(),
@@ -1056,6 +1062,8 @@ export const guardarSesionActivaDraft = async (draft) => {
       actualizadoEn: Date.now(),
       // Spec 051: día al que pertenece el registro (solo si es una fecha local válida).
       ...(esFechaValida(draft.fecha) ? { fecha: draft.fecha } : {}),
+      // Spec 101: copia de la rutina en curso (sin rutina, el borrador queda igual que antes).
+      ...(rutinaEnCurso ? { rutina: rutinaEnCurso } : {}),
     };
 
     await AsyncStorage.setItem(
