@@ -20,6 +20,10 @@ import { useConsejoDelDia } from '../utils/useConsejoDelDia';
 import { siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
+import TarjetaCheckin from './inicio/TarjetaCheckin';
+import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
+import { useCheckins } from '../utils/useCheckins';
+import { calcularDescubrimientos } from '../utils/descubrimientos';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -58,6 +62,15 @@ export default function MenuBienvenida({
 }) {
   // Spec 034: racha de entrenos y semana frente a la meta.
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy, recarga: recargaDescansos });
+  // Spec 088: ánimo y sueño (registro aparte, no cuenta como área) y descubrimientos.
+  const checkin = useCheckins(fechaHoy);
+  const descubrimientos = useMemo(
+    () =>
+      datosCargados && checkin.cargado
+        ? calcularDescubrimientos({ checkins: checkin.checkins, resumenPorFecha: resumenAnual, hoy: fechaHoy })
+        : null,
+    [datosCargados, checkin.cargado, checkin.checkins, resumenAnual, fechaHoy]
+  );
   const meta = useMetaNutricionActiva(perfilUsuario);
   // Spec 073: el agua de hoy y su meta (automática según el perfil o propia).
   const agua = useAguaHoy(perfilUsuario, fechaHoy);
@@ -218,6 +231,12 @@ export default function MenuBienvenida({
         ) : null}
       </EntradaSuave>
 
+      {checkin.cargado ? (
+        <EntradaSuave clave="inicio-checkin" indice={2} style={styles.bloque}>
+          <TarjetaCheckin checkinHoy={checkin.checkins[checkin.hoy]} onGuardar={checkin.guardar} />
+        </EntradaSuave>
+      ) : null}
+
       {consejo ? (
         <EntradaSuave clave="inicio-consejo" indice={2} style={styles.bloque}>
           <TarjetaConsejoDelDia
@@ -237,6 +256,12 @@ export default function MenuBienvenida({
       <EntradaSuave clave="inicio-semana" indice={3}>
         <TarjetaMotivacion {...motivacion} />
       </EntradaSuave>
+
+      {descubrimientos?.lista.length ? (
+        <EntradaSuave clave="inicio-descubrimientos" indice={4} style={styles.bloqueSuperior}>
+          <TarjetaDescubrimientos descubrimientos={descubrimientos} />
+        </EntradaSuave>
+      ) : null}
 
       <EncabezadoSeccion
         etiqueta={`${MESES[mesActualIndex]} ${anioActual}`}
@@ -304,5 +329,6 @@ const styles = StyleSheet.create({
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
+  bloqueSuperior: { marginTop: TOKENS.layout.cardGap },
   encabezadoMes: { marginTop: TOKENS.spacing.sm },
 });

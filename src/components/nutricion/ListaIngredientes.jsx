@@ -3,26 +3,9 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
-import { Pulsable, Text } from '../base';
+import { BotonPaso, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { GRAMOS_MAX, GRAMOS_MIN, PASO_GRAMOS, cifrasDe, escalarIngrediente } from '../../utils/ingredientes';
-
-function BotonPaso({ icono, etiqueta, deshabilitado, onPress }) {
-  return (
-    <Pulsable
-      accessibilityRole="button"
-      accessibilityLabel={etiqueta}
-      aria-disabled={deshabilitado || undefined}
-      disabled={deshabilitado}
-      haptico="ligero"
-      onPress={onPress}
-      style={[styles.paso, deshabilitado && styles.pasoDeshabilitado]}
-    >
-      <Feather name={icono} size={16} color={deshabilitado ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary} />
-    </Pulsable>
-  );
-}
 
 export default function ListaIngredientes({ ingredientes, onCambiar, style }) {
   if (!Array.isArray(ingredientes) || ingredientes.length === 0) return null;
@@ -82,15 +65,4 @@ const styles = StyleSheet.create({
   textos: { flex: 1 },
   nombre: { ...T.callout, color: C.textPrimary },
   detalle: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
-  paso: {
-    width: TOKENS.touchTarget.minSize,
-    height: TOKENS.touchTarget.minSize,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
-    backgroundColor: C.surfaceElevated,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pasoDeshabilitado: { opacity: 0.5 },
 });

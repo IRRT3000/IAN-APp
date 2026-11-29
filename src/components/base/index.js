@@ -13,3 +13,4 @@ export { default as EstadoVacio } from './EstadoVacio';
 export { default as BannerHistorial } from './BannerHistorial';
 export { default as EntradaSuave } from './EntradaSuave';
 export { default as AnilloProgreso } from './AnilloProgreso';
+export { default as BotonPaso } from './BotonPaso';
