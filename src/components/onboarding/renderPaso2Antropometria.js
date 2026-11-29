@@ -1,25 +1,34 @@
 /**
  * Render de "renderPaso2Antropometria". ctx se rellena en el componente antes de renderizar.
- * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Extraído de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Spec 095: estatura y peso se teclean (los +/− quedan como apoyo) y, en el alta completa,
+ * hay un peso objetivo opcional. Sin dato se muestra «—».
  */
 import Animated from 'react-native-reanimated';
 import { BotonInteractivo } from './base';
 import { View } from 'react-native';
 import { Text } from '../base/Texto';
 import { styles } from './estilos';
+import CampoNumeroAlta from './CampoNumeroAlta';
+
+const conUnDecimal = (kg) => (typeof kg === 'number' && Number.isFinite(kg) ? kg.toFixed(1) : '—');
+const conDato = (n) => (typeof n === 'number' && Number.isFinite(n) ? String(n) : '—');
 
 export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
-  const { ajustarEstatura, ajustarPesoInicial, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, clasificacionImc, estaturaCm, imcCalculado, imcFillAnimStyle, metricaCardAnimStyle, pesoInicialKg } = ctx;
+  const { ajustarEstatura, ajustarPesoInicial, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, cambiarCampo, clasificacionImc, erroresCampos, estaturaCm, imcCalculado, imcFillAnimStyle, metricaCardAnimStyle, mostrarPesoObjetivo, pesoInicialKg, pesoObjetivoKg, ponerTituloPaso, registrarCampo } = ctx;
+  const guardarRef = (clave) => (nodo) => {
+    registrarCampo?.(clave, nodo);
+  };
   const renderPaso2Antropometria = () => (
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Estatura */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>ESTATURA Y PESO</Text>
-          <Text style={styles.stepTitle}>Tu estatura y peso</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>Tu estatura y peso</Text>
           <Text style={styles.stepSubtitle}>
             Establece el punto cero de tu historial corporal para medir tu progreso real.
           </Text>
-  
+
           <View style={styles.instrumentCard}>
             <View style={styles.instrumentTopRow}>
               <View>
@@ -27,11 +36,19 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                 <Text style={styles.instrumentRangeHint}>Rango: 120 – 230 cm</Text>
               </View>
               <View style={styles.instrumentReadoutRow}>
-                <Text style={styles.instrumentBigValue}>{estaturaCm}</Text>
+                <CampoNumeroAlta
+                  grande
+                  accessibilityLabel="Estatura en centímetros"
+                  valor={estaturaCm}
+                  onCambiar={(v) => cambiarCampo('estaturaCm', v)}
+                  maxLength={3}
+                  invalido={Boolean(erroresCampos?.estaturaCm)}
+                  refEntrada={guardarRef('estaturaCm')}
+                />
                 <Text style={styles.instrumentUnitText}>CM</Text>
               </View>
             </View>
-  
+
             <View style={styles.steppersRow}>
               {[
                 { label: '-5', delta: -5 },
@@ -53,7 +70,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
             </View>
           </View>
         </Animated.View>
-  
+
         {/* Bloque 2: Peso Inicial */}
         <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
           <View style={styles.instrumentCard}>
@@ -63,13 +80,20 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                 <Text style={styles.instrumentRangeHint}>Rango: 30.0 – 250.0 kg</Text>
               </View>
               <View style={styles.instrumentReadoutRow}>
-                <Text style={styles.instrumentBigValue}>
-                  {pesoInicialKg.toFixed(1)}
-                </Text>
+                <CampoNumeroAlta
+                  grande
+                  decimales={1}
+                  accessibilityLabel="Peso en kilos"
+                  valor={pesoInicialKg}
+                  onCambiar={(v) => cambiarCampo('pesoInicialKg', v)}
+                  maxLength={5}
+                  invalido={Boolean(erroresCampos?.pesoInicialKg)}
+                  refEntrada={guardarRef('pesoInicialKg')}
+                />
                 <Text style={styles.instrumentUnitText}>KG</Text>
               </View>
             </View>
-  
+
             <View style={styles.steppersRow}>
               {[
                 { label: '-1.0', delta: -1.0 },
@@ -92,8 +116,36 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
               ))}
             </View>
           </View>
+
+          {/* Spec 095 (RF-6): peso objetivo opcional, solo en el alta completa */}
+          {mostrarPesoObjetivo ? (
+            <View style={styles.instrumentCard}>
+              <View style={styles.instrumentTopRow}>
+                <View>
+                  <Text style={styles.fieldLabel}>PESO OBJETIVO (OPCIONAL)</Text>
+                  <Text style={styles.instrumentRangeHint}>Rango: 20.0 – 400.0 kg</Text>
+                </View>
+                <View style={styles.instrumentReadoutRow}>
+                  <CampoNumeroAlta
+                    grande
+                    decimales={1}
+                    accessibilityLabel="Peso objetivo en kilos, opcional"
+                    valor={pesoObjetivoKg}
+                    onCambiar={(v) => cambiarCampo('pesoObjetivoKg', v)}
+                    maxLength={5}
+                    invalido={Boolean(erroresCampos?.pesoObjetivoKg)}
+                    refEntrada={guardarRef('pesoObjetivoKg')}
+                  />
+                  <Text style={styles.instrumentUnitText}>KG</Text>
+                </View>
+              </View>
+              <Text style={styles.campoPesoObjetivoNota}>
+                Puedes dejarlo vacío y ponerlo después en Físico.
+              </Text>
+            </View>
+          ) : null}
         </Animated.View>
-  
+
         {/* Bloque 3: Panel Antropométrico Vivo */}
         <Animated.View
           style={[styles.stepBlock, bloque3AnimStyle, metricaCardAnimStyle]}
@@ -102,26 +154,26 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
             <View style={styles.anthroMetricsRow}>
               <View style={styles.anthroMetricCol}>
                 <Text style={styles.anthroMetricLabel}>ESTATURA</Text>
-                <Text style={styles.anthroMetricVal}>{`${estaturaCm} cm`}</Text>
+                <Text style={styles.anthroMetricVal}>{`${conDato(estaturaCm)} cm`}</Text>
               </View>
               <View style={styles.anthroDivider} />
               <View style={styles.anthroMetricCol}>
                 <Text style={styles.anthroMetricLabel}>PESO BASE</Text>
                 <Text style={styles.anthroMetricVal}>
-                  {`${pesoInicialKg.toFixed(1)} kg`}
+                  {`${conUnDecimal(pesoInicialKg)} kg`}
                 </Text>
               </View>
               <View style={styles.anthroDivider} />
               <View style={styles.anthroMetricCol}>
                 <Text style={styles.anthroMetricLabel}>IMC REF.</Text>
-                <Text style={styles.anthroMetricVal}>{imcCalculado.toFixed(1)}</Text>
+                <Text style={styles.anthroMetricVal}>{conUnDecimal(imcCalculado)}</Text>
               </View>
             </View>
-  
+
             <View style={styles.imcBarTrack}>
               <Animated.View style={[styles.imcBarFill, imcFillAnimStyle]} />
             </View>
-  
+
             <View style={styles.imcFooterRow}>
               <Text style={styles.imcClassificationText}>{clasificacionImc}</Text>
               <Text style={styles.imcNoteText}>IMC</Text>

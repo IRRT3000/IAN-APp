@@ -208,6 +208,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           >
             <Text
+              accessibilityRole="header"
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -234,7 +235,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Seis preguntas rápidas. Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.
+              Son 11 preguntas, 12 si quieres ganar músculo o perder grasa. Unos 2 minutos, y las de metas puedes saltarlas. Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.
             </Text>
           </View>
           <View
@@ -523,6 +524,100 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 >
                   Peso, fotos y evolución de tu cuerpo.
+                </Text>
+              </View>
+            </View>
+            <View
+              style={
+                [
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "#121211",
+                    "borderColor": "#2B2A27",
+                    "borderRadius": 12,
+                    "borderWidth": 1,
+                    "flexDirection": "row",
+                    "gap": 16,
+                    "padding": 16,
+                  },
+                  {
+                    "opacity": 0,
+                    "transform": [
+                      {
+                        "translateY": undefined,
+                      },
+                    ],
+                  },
+                ]
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "#1C1B19",
+                    "borderColor": "#3D3B37",
+                    "borderRadius": 12,
+                    "borderWidth": 1,
+                    "height": 42,
+                    "justifyContent": "center",
+                    "width": 42,
+                  }
+                }
+              >
+                <Text
+                  allowFontScaling={false}
+                  selectable={false}
+                  style={
+                    [
+                      {
+                        "color": "#EDEBE6",
+                        "fontSize": 18,
+                      },
+                      undefined,
+                      {
+                        "fontFamily": "feather",
+                        "fontStyle": "normal",
+                        "fontWeight": "normal",
+                      },
+                      {},
+                    ]
+                  }
+                >
+                  
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  style={
+                    {
+                      "color": "#EDEBE6",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "marginBottom": 4,
+                    }
+                  }
+                >
+                  Estudio, sueño y ánimo
+                </Text>
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  style={
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 12.5,
+                      "lineHeight": 18,
+                    }
+                  }
+                >
+                  Apunta tus hábitos del día y míralos en tu mapa de calor.
                 </Text>
               </View>
             </View>
@@ -1243,6 +1338,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   NOMBRE
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -2031,6 +2127,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   SEXO
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -2077,7 +2174,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       accessibilityState={
                         {
                           "busy": undefined,
-                          "checked": true,
+                          "checked": false,
                           "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
@@ -2117,10 +2214,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "minHeight": 108,
                                 "padding": 16,
                               },
-                              {
-                                "backgroundColor": "#EDEBE6",
-                                "borderColor": "#EDEBE6",
-                              },
+                              false,
                             ],
                             {
                               "transform": [
@@ -2155,10 +2249,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                   "justifyContent": "center",
                                   "width": 34,
                                 },
-                                {
-                                  "backgroundColor": "#000000",
-                                  "borderColor": "#000000",
-                                },
+                                false,
                               ]
                             }
                           >
@@ -2168,7 +2259,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               style={
                                 [
                                   {
-                                    "color": "#EDEBE6",
+                                    "color": "#A9A6A0",
                                     "fontSize": 16,
                                   },
                                   undefined,
@@ -2184,27 +2275,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               
                             </Text>
                           </View>
-                          <Text
-                            allowFontScaling={false}
-                            selectable={false}
-                            style={
-                              [
-                                {
-                                  "color": "#000000",
-                                  "fontSize": 16,
-                                },
-                                undefined,
-                                {
-                                  "fontFamily": "feather",
-                                  "fontStyle": "normal",
-                                  "fontWeight": "normal",
-                                },
-                                {},
-                              ]
-                            }
-                          >
-                            
-                          </Text>
                         </View>
                         <Text
                           maxFontSizeMultiplier={1.4}
@@ -2216,9 +2286,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontWeight": "800",
                                 "marginBottom": 2,
                               },
-                              {
-                                "color": "#000000",
-                              },
+                              false,
                             ]
                           }
                         >
@@ -2233,10 +2301,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontSize": 11.5,
                                 "fontWeight": "500",
                               },
-                              {
-                                "color": "#000000",
-                                "fontWeight": "600",
-                              },
+                              false,
                             ]
                           }
                         >
@@ -3142,6 +3207,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   FECHA DE NACIMIENTO
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -3203,7 +3269,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    26/11/2010
+                    --/--/----
                   </Text>
                 </View>
                 <View
@@ -3332,21 +3398,42 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Día de nacimiento"
+                        keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={2}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 20,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "800",
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            false,
+                            false,
+                          ]
                         }
-                      >
-                        26
-                      </Text>
+                        value=""
+                      />
                     </View>
                     <View
                       accessibilityLabel="Disminuir día"
@@ -3548,21 +3635,42 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Mes de nacimiento"
+                        keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={2}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 20,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "800",
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            false,
+                            false,
+                          ]
                         }
-                      >
-                        NOV
-                      </Text>
+                        value=""
+                      />
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
@@ -3576,7 +3684,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        11
+                        —
                       </Text>
                     </View>
                     <View
@@ -3779,21 +3887,42 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Año de nacimiento"
+                        keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={4}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 20,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "800",
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            false,
+                            false,
+                          ]
                         }
-                      >
-                        2010
-                      </Text>
+                        value=""
+                      />
                     </View>
                     <View
                       accessibilityLabel="Disminuir año"
@@ -3977,7 +4106,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      15 AÑOS
+                      -- AÑOS
                     </Text>
                   </View>
                 </View>
@@ -4630,6 +4759,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   ESTATURA Y PESO
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -4713,22 +4843,49 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Estatura en centímetros"
+                        keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={3}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 32,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "900",
-                            "letterSpacing": -0.8,
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            {
+                              "alignSelf": "auto",
+                              "fontSize": 28,
+                              "fontWeight": "900",
+                              "minWidth": 96,
+                              "paddingHorizontal": 8,
+                              "textAlign": "right",
+                            },
+                            false,
+                          ]
                         }
-                      >
-                        182
-                      </Text>
+                        value=""
+                      />
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
@@ -5150,22 +5307,49 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Peso en kilos"
+                        keyboardType="decimal-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={5}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 32,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "900",
-                            "letterSpacing": -0.8,
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            {
+                              "alignSelf": "auto",
+                              "fontSize": 28,
+                              "fontWeight": "900",
+                              "minWidth": 96,
+                              "paddingHorizontal": 8,
+                              "textAlign": "right",
+                            },
+                            false,
+                          ]
                         }
-                      >
-                        74.0
-                      </Text>
+                        value=""
+                      />
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
@@ -5671,6 +5855,135 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     </View>
                   </View>
                 </View>
+                <View
+                  style={
+                    {
+                      "backgroundColor": "#121211",
+                      "borderColor": "#2B2A27",
+                      "borderRadius": 12,
+                      "borderWidth": 1,
+                      "gap": 16,
+                      "padding": 16,
+                    }
+                  }
+                >
+                  <View
+                    style={
+                      {
+                        "alignItems": "center",
+                        "flexDirection": "row",
+                        "justifyContent": "space-between",
+                      }
+                    }
+                  >
+                    <View>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 11,
+                            "fontWeight": "700",
+                            "letterSpacing": 1.1,
+                            "textTransform": "uppercase",
+                          }
+                        }
+                      >
+                        PESO OBJETIVO (OPCIONAL)
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#8A8780",
+                            "fontSize": 11.5,
+                            "marginTop": 2,
+                          }
+                        }
+                      >
+                        Rango: 20.0 – 400.0 kg
+                      </Text>
+                    </View>
+                    <View
+                      style={
+                        {
+                          "alignItems": "baseline",
+                          "flexDirection": "row",
+                          "gap": 4,
+                        }
+                      }
+                    >
+                      <TextInput
+                        accessibilityLabel="Peso objetivo en kilos, opcional"
+                        keyboardType="decimal-pad"
+                        maxFontSizeMultiplier={1.4}
+                        maxLength={5}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
+                        style={
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            {
+                              "alignSelf": "auto",
+                              "fontSize": 28,
+                              "fontWeight": "900",
+                              "minWidth": 96,
+                              "paddingHorizontal": 8,
+                              "textAlign": "right",
+                            },
+                            false,
+                          ]
+                        }
+                        value=""
+                      />
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "800",
+                            "letterSpacing": 1,
+                          }
+                        }
+                      >
+                        KG
+                      </Text>
+                    </View>
+                  </View>
+                  <Text
+                    maxFontSizeMultiplier={1.4}
+                    style={
+                      {
+                        "color": "#8A8780",
+                        "fontSize": 12,
+                        "lineHeight": 16,
+                      }
+                    }
+                  >
+                    Puedes dejarlo vacío y ponerlo después en Físico.
+                  </Text>
+                </View>
               </View>
               <View
                 style={
@@ -5752,7 +6065,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        182 cm
+                        — cm
                       </Text>
                     </View>
                     <View
@@ -5799,7 +6112,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        74.0 kg
+                        — kg
                       </Text>
                     </View>
                     <View
@@ -5846,7 +6159,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        22.3
+                        —
                       </Text>
                     </View>
                   </View>
@@ -5897,7 +6210,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      NORMAL
+                      —
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -6563,6 +6876,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   EXPERIENCIA
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -6742,7 +7056,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    01/11/2025
+                    --/--/----
                   </Text>
                 </View>
                 <View
@@ -6871,21 +7185,42 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Día de inicio"
+                        keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={2}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 20,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "800",
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            false,
+                            false,
+                          ]
                         }
-                      >
-                        01
-                      </Text>
+                        value=""
+                      />
                     </View>
                     <View
                       accessibilityLabel="Disminuir día de inicio"
@@ -7087,21 +7422,42 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Mes de inicio"
+                        keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={2}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 20,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "800",
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            false,
+                            false,
+                          ]
                         }
-                      >
-                        NOV
-                      </Text>
+                        value=""
+                      />
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
@@ -7115,7 +7471,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        11
+                        —
                       </Text>
                     </View>
                     <View
@@ -7318,21 +7674,42 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      <Text
+                      <TextInput
+                        accessibilityLabel="Año de inicio"
+                        keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
+                        maxLength={4}
+                        onChangeText={[Function]}
+                        placeholder="—"
+                        placeholderTextColor="#8A8780"
+                        returnKeyType="done"
+                        selectTextOnFocus={true}
                         style={
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 20,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "800",
-                          }
+                          [
+                            {
+                              "alignSelf": "stretch",
+                              "backgroundColor": "#000000",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 8,
+                              "borderWidth": 1,
+                              "color": "#EDEBE6",
+                              "fontSize": 20,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "800",
+                              "minHeight": 44,
+                              "minWidth": 0,
+                              "paddingHorizontal": 4,
+                              "paddingVertical": 0,
+                              "textAlign": "center",
+                            },
+                            false,
+                            false,
+                          ]
                         }
-                      >
-                        2025
-                      </Text>
+                        value=""
+                      />
                     </View>
                     <View
                       accessibilityLabel="Disminuir año de inicio"
@@ -7526,7 +7903,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        INICIO: 01/11/2025
+                        INICIO: --/--/----
                       </Text>
                     </View>
                   </View>
@@ -7545,7 +7922,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    1 año y 22 días
+                    —
                   </Text>
                   <View
                     style={
@@ -7567,19 +7944,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    INTERMEDIO
-                  </Text>
-                  <Text
-                    maxFontSizeMultiplier={1.4}
-                    style={
-                      {
-                        "color": "#A9A6A0",
-                        "fontSize": 12.5,
-                        "lineHeight": 18,
-                      }
-                    }
-                  >
-                    Ya tienes base: el volumen semanal y la proteína marcan la diferencia.
+                    —
                   </Text>
                 </View>
               </View>
@@ -8231,6 +8596,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   OBJETIVO
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -8651,7 +9017,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     accessibilityState={
                       {
                         "busy": undefined,
-                        "checked": true,
+                        "checked": false,
                         "disabled": false,
                         "expanded": undefined,
                         "selected": undefined,
@@ -8690,10 +9056,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "gap": 8,
                               "padding": 16,
                             },
-                            {
-                              "backgroundColor": "#EDEBE6",
-                              "borderColor": "#EDEBE6",
-                            },
+                            false,
                           ],
                           {
                             "transform": [
@@ -8736,10 +9099,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                   "justifyContent": "center",
                                   "width": 38,
                                 },
-                                {
-                                  "backgroundColor": "#000000",
-                                  "borderColor": "#000000",
-                                },
+                                false,
                               ]
                             }
                           >
@@ -8749,7 +9109,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               style={
                                 [
                                   {
-                                    "color": "#EDEBE6",
+                                    "color": "#A9A6A0",
                                     "fontSize": 16,
                                   },
                                   undefined,
@@ -8776,9 +9136,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                     "fontWeight": "800",
                                     "letterSpacing": 1,
                                   },
-                                  {
-                                    "color": "#000000",
-                                  },
+                                  false,
                                 ]
                               }
                             >
@@ -8793,9 +9151,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                     "fontSize": 17,
                                     "fontWeight": "800",
                                   },
-                                  {
-                                    "color": "#000000",
-                                  },
+                                  false,
                                 ]
                               }
                             >
@@ -8815,35 +9171,10 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "justifyContent": "center",
                                 "width": 24,
                               },
-                              {
-                                "backgroundColor": "#000000",
-                                "borderColor": "#000000",
-                              },
+                              false,
                             ]
                           }
-                        >
-                          <Text
-                            allowFontScaling={false}
-                            selectable={false}
-                            style={
-                              [
-                                {
-                                  "color": "#EDEBE6",
-                                  "fontSize": 13,
-                                },
-                                undefined,
-                                {
-                                  "fontFamily": "feather",
-                                  "fontStyle": "normal",
-                                  "fontWeight": "normal",
-                                },
-                                {},
-                              ]
-                            }
-                          >
-                            
-                          </Text>
-                        </View>
+                        />
                       </View>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -8854,10 +9185,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "fontSize": 12.5,
                               "lineHeight": 18,
                             },
-                            {
-                              "color": "#000000",
-                              "fontWeight": "500",
-                            },
+                            false,
                           ]
                         }
                       >
@@ -9047,101 +9375,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       </Text>
                     </View>
                   </View>
-                </View>
-              </View>
-              <View
-                style={
-                  [
-                    {
-                      "gap": 12,
-                    },
-                    {
-                      "opacity": 1,
-                      "transform": [
-                        {
-                          "translateY": undefined,
-                        },
-                      ],
-                    },
-                    {
-                      "opacity": 1,
-                      "transform": [
-                        {
-                          "scale": undefined,
-                        },
-                      ],
-                    },
-                  ]
-                }
-              >
-                <View
-                  style={
-                    {
-                      "backgroundColor": "#1C1B19",
-                      "borderColor": "#3D3B37",
-                      "borderRadius": 12,
-                      "borderWidth": 1,
-                      "gap": 8,
-                      "padding": 16,
-                    }
-                  }
-                >
-                  <View
-                    style={
-                      {
-                        "alignItems": "center",
-                        "flexDirection": "row",
-                        "gap": 8,
-                      }
-                    }
-                  >
-                    <Text
-                      allowFontScaling={false}
-                      selectable={false}
-                      style={
-                        [
-                          {
-                            "color": "#EDEBE6",
-                            "fontSize": 14,
-                          },
-                          undefined,
-                          {
-                            "fontFamily": "feather",
-                            "fontStyle": "normal",
-                            "fontWeight": "normal",
-                          },
-                          {},
-                        ]
-                      }
-                    >
-                      
-                    </Text>
-                    <Text
-                      maxFontSizeMultiplier={1.4}
-                      style={
-                        {
-                          "color": "#EDEBE6",
-                          "fontSize": 11,
-                          "fontWeight": "800",
-                          "letterSpacing": 0.9,
-                        }
-                      }
-                    >
-                      OBJETIVO · MANTENIMIENTO
-                    </Text>
-                  </View>
-                  <Text
-                    maxFontSizeMultiplier={1.4}
-                    style={
-                      {
-                        "color": "#A9A6A0",
-                        "fontSize": 12.5,
-                        "lineHeight": 18,
-                      }
-                    }
-                  >
-                    Meta de calorías para mantener tu peso; los análisis siguen tu estabilidad.
-                  </Text>
                 </View>
               </View>
             </View>
@@ -9792,6 +10025,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   ACTIVIDAD DIARIA
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -10985,6 +11219,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   ENTRENOS
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -12390,6 +12625,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   PROTEÍNA
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -13583,6 +13819,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   GRASA CORPORAL · OPCIONAL
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -14513,6 +14750,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   TU META DIARIA
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {
@@ -15531,6 +15769,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               </Text>
             </View>
             <Text
+              accessibilityRole="header"
               maxFontSizeMultiplier={1.4}
               style={
                 {
@@ -15793,7 +16032,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  26/11/2010
+                  --/--/----
                 </Text>
               </View>
               <View
@@ -15966,7 +16205,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Desde 26/11/2010
+                  Desde --/--/----
                 </Text>
               </View>
               <View
@@ -16512,6 +16751,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                   NOMBRE
                 </Text>
                 <Text
+                  accessibilityRole="header"
                   maxFontSizeMultiplier={1.4}
                   style={
                     {

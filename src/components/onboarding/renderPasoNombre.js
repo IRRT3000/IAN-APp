@@ -11,12 +11,12 @@ import { styles } from './estilos';
 import { vibrarSeleccionBascula } from '../../services/haptics';
 
 export const crearRenderPasoNombre = (ctx) => (...args) => {
-  const { bloque1AnimStyle, errorValidacion, focoNombre, nombre, setErrorValidacion, setFocoNombre, setNombre } = ctx;
+  const { bloque1AnimStyle, errorValidacion, focoNombre, nombre, ponerTituloPaso, setErrorValidacion, setFocoNombre, setNombre } = ctx;
   const renderPasoNombre = () => (
       <View style={styles.stepBlocksContainer}>
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>NOMBRE</Text>
-          <Text style={styles.stepTitle}>¿Cómo te llamas?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Cómo te llamas?</Text>
           <Text style={styles.stepSubtitle}>
             Así te saludará la app. Puedes dejarlo en blanco.
           </Text>

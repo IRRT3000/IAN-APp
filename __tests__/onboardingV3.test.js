@@ -7,6 +7,7 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as storage from '../src/services/storage';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
+import { escribir, rellenarPasoActual } from '../test-utils/altaOnboarding';
 
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
 
@@ -58,6 +59,8 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     expect(screen.getByText('¿Cuál es tu sexo?')).toBeTruthy();
     expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
 
+    // Spec 095: el sexo ya no viene elegido.
+    await rellenarPasoActual();
     await presionarTexto('Continuar');
     expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
     expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
@@ -70,8 +73,7 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     await presionarTexto('Continuar');
     expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
 
-    // El estado siempre parte de un sexo válido; se fuerza que la validación lo rechace.
-    jest.spyOn(storage.SEXOS_PERFIL_VALIDOS, 'includes').mockReturnValue(false);
+    // Spec 095: el sexo empieza sin elegir.
     await presionarTexto('Continuar');
 
     expect(screen.getByText(/Elige tu sexo/)).toBeTruthy();
@@ -83,16 +85,17 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     await montar();
     await presionarTexto('Empezar');
     await presionarTexto('Continuar');
+    await rellenarPasoActual();
     await presionarTexto('Continuar');
     expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
 
-    // 2010-11-26 → 2016-11-26: 9 años al 2026-11-23.
-    for (let i = 0; i < 6; i += 1) {
-      await presionarEtiqueta('Aumentar año');
-    }
+    // Spec 095: 26/11/2016 → 9 años al 2026-11-23 (el año 2016 está en rango; la edad, no).
+    await escribir('Día de nacimiento', '26');
+    await escribir('Mes de nacimiento', '11');
+    await escribir('Año de nacimiento', '2016');
     await presionarTexto('Continuar');
 
-    expect(screen.getByText(/Revisa tu fecha de nacimiento/)).toBeTruthy();
+    expect(screen.getByText('Debes tener entre 10 y 100 años.')).toBeTruthy();
     expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
     expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
     expect(guardado).not.toHaveBeenCalled();

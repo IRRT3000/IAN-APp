@@ -6,6 +6,7 @@ import Animated, { Easing, interpolate, interpolateColor, useAnimatedStyle, useS
 import { Pressable } from 'react-native';
 import { TOKENS } from '../../theme/tokens';
 import { parsearFechaLocalYYYYMMDD } from '../../services/storage';
+import { partesFechaISO } from '../../utils/validacionAlta';
 
 // ============================================================================
 // CONSTANTES DE RESORTE Y TIMING (UI THREAD - REACT NATIVE REANIMATED)
@@ -21,7 +22,7 @@ export const SPRING_PRESS = { damping: 16, stiffness: 380, mass: 0.6 };
 export const EASE_OUT_STRONG = Easing.bezier(0.22, 1, 0.36, 1);
 
 // ============================================================================
-// ESCENAS DEL ASISTENTE (Spec 050): bienvenida, 6 preguntas y celebración
+// ESCENAS DEL ASISTENTE (Spec 050): bienvenida, preguntas del perfil y celebración
 // ============================================================================
 export const ESCENA_BIENVENIDA = 0;
 export const PRIMER_PASO = 1;
@@ -58,6 +59,16 @@ export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo
   if (OBJETIVOS_CON_RITMO.includes(objetivo)) metas.push(PASO_RITMO);
   metas.push(PASO_PROTEINA, PASO_GRASA, PASO_RESUMEN);
   return modo === 'metas' ? metas : [...PASOS_PERFIL, ...metas];
+}
+
+/**
+ * Duración real del alta para la bienvenida (Spec 095, RF-1): los números salen de `pasosDelFlujo`,
+ * sin objetivo con ritmo (Recomposición) y con uno que lo tiene (Volumen).
+ */
+export function textoDuracionAlta() {
+  const sinRitmo = pasosDelFlujo({ objetivo: 'Recomposición' }).length;
+  const conRitmo = pasosDelFlujo({ objetivo: 'Volumen' }).length;
+  return `Son ${sinRitmo} preguntas, ${conRitmo} si quieres ganar músculo o perder grasa. Unos 2 minutos, y las de metas puedes saltarlas.`;
 }
 
 /** Preguntas de metas que se pueden saltar (el resumen no). */
@@ -113,6 +124,13 @@ export const PILARES_HERO = [
     titulo: 'Análisis Físico IA',
     subtitulo: 'Peso, fotos y evolución de tu cuerpo.',
   },
+  // Spec 095 (RF-2): cuarto pilar.
+  {
+    id: 'habitos',
+    icono: 'moon',
+    titulo: 'Estudio, sueño y ánimo',
+    subtitulo: 'Apunta tus hábitos del día y míralos en tu mapa de calor.',
+  },
 ];
 
 export const CATALOGO_OBJETIVOS = [
@@ -162,6 +180,8 @@ export function obtenerMaxDiasMes(anio, mes1a12) {
  * Formatea una cadena YYYY-MM-DD a DD/MM/AAAA para lectura editorial.
  */
 export function formatearFechaLegible(fechaYYYYMMDD) {
+  // Spec 095: sin fecha válida, «--/--/----» (antes caía en la fecha por defecto 26/11/2010).
+  if (!partesFechaISO(fechaYYYYMMDD)) return '--/--/----';
   const f = parsearFechaLocalYYYYMMDD(fechaYYYYMMDD);
   return f?.legible || '--/--/----';
 }

@@ -46,20 +46,21 @@ function EnlaceSaltar({ visible, onPress }) {
   );
 }
 
-const Encabezado = ({ estilo, kicker, titulo, subtitulo }) => (
+const Encabezado = ({ estilo, kicker, titulo, subtitulo, refTitulo }) => (
   <Animated.View style={[styles.stepBlock, estilo]}>
     <Text style={styles.stepKicker}>{kicker}</Text>
-    <Text style={styles.stepTitle}>{titulo}</Text>
+    <Text ref={refTitulo} accessibilityRole="header" style={styles.stepTitle}>{titulo}</Text>
     {subtitulo ? <Text style={styles.stepSubtitle}>{subtitulo}</Text> : null}
   </Animated.View>
 );
 
 export const crearRenderPasoActividad = (ctx) =>
   function renderPasoActividad() {
-  const { bloque1AnimStyle, bloque2AnimStyle, enlaceSaltarVisible, nivelActividad, saltarPregunta, seleccionarActividad } = ctx;
+  const { bloque1AnimStyle, bloque2AnimStyle, enlaceSaltarVisible, nivelActividad, saltarPregunta, seleccionarActividad, ponerTituloPaso } = ctx;
   return (
     <View style={styles.stepBlocksContainer}>
       <Encabezado
+        refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
         kicker="ACTIVIDAD DIARIA"
         titulo="¿Cuánto te mueves fuera del gimnasio?"
@@ -86,10 +87,11 @@ export const crearRenderPasoActividad = (ctx) =>
 
 export const crearRenderPasoDias = (ctx) =>
   function renderPasoDias() {
-  const { bloque1AnimStyle, bloque2AnimStyle, diasEntrenoSemana, enlaceSaltarVisible, saltarPregunta, seleccionarDias } = ctx;
+  const { bloque1AnimStyle, bloque2AnimStyle, diasEntrenoSemana, enlaceSaltarVisible, saltarPregunta, seleccionarDias, ponerTituloPaso } = ctx;
   return (
     <View style={styles.stepBlocksContainer}>
       <Encabezado
+        refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
         kicker="ENTRENOS"
         titulo="¿Cuántos días entrenas a la semana?"
@@ -123,11 +125,12 @@ export const crearRenderPasoDias = (ctx) =>
 
 export const crearRenderPasoRitmo = (ctx) =>
   function renderPasoRitmo() {
-  const { bloque1AnimStyle, bloque2AnimStyle, enlaceSaltarVisible, menor, objetivo, ritmoKgSemana, ritmosOfrecidos, saltarPregunta, seleccionarRitmo } = ctx;
+  const { bloque1AnimStyle, bloque2AnimStyle, enlaceSaltarVisible, menor, objetivo, ritmoKgSemana, ritmosOfrecidos, saltarPregunta, seleccionarRitmo, ponerTituloPaso } = ctx;
   const verbo = objetivo === 'Volumen' ? 'Ganar' : 'Perder';
   return (
     <View style={styles.stepBlocksContainer}>
       <Encabezado
+        refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
         kicker="RITMO"
         titulo={objetivo === 'Volumen' ? '¿A qué ritmo quieres subir?' : '¿A qué ritmo quieres bajar?'}
@@ -156,10 +159,11 @@ export const crearRenderPasoRitmo = (ctx) =>
 
 export const crearRenderPasoProteina = (ctx) =>
   function renderPasoProteina() {
-  const { bloque1AnimStyle, bloque2AnimStyle, enlaceSaltarVisible, preferenciaProteina, saltarPregunta, seleccionarProteina } = ctx;
+  const { bloque1AnimStyle, bloque2AnimStyle, enlaceSaltarVisible, preferenciaProteina, saltarPregunta, seleccionarProteina, ponerTituloPaso } = ctx;
   return (
     <View style={styles.stepBlocksContainer}>
       <Encabezado
+        refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
         kicker="PROTEÍNA"
         titulo="¿Cuánta proteína quieres comer?"
@@ -186,11 +190,12 @@ export const crearRenderPasoProteina = (ctx) =>
 
 export const crearRenderPasoGrasa = (ctx) =>
   function renderPasoGrasa() {
-  const { ajustarGrasa, bloque1AnimStyle, bloque2AnimStyle, elegirGrasaConocida, enlaceSaltarVisible, porcentajeGrasa, saltarPregunta } = ctx;
+  const { ajustarGrasa, bloque1AnimStyle, bloque2AnimStyle, elegirGrasaConocida, enlaceSaltarVisible, porcentajeGrasa, saltarPregunta, ponerTituloPaso } = ctx;
   const conocida = porcentajeGrasa !== null;
   return (
     <View style={styles.stepBlocksContainer}>
       <Encabezado
+        refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
         kicker="GRASA CORPORAL · OPCIONAL"
         titulo="¿Sabes tu porcentaje de grasa?"
@@ -272,7 +277,7 @@ function FilaAjuste({ etiqueta, leido, valor, unidad, onMenos, onMas, etiquetaMe
 
 export const crearRenderPasoResumen = (ctx) =>
   function renderPasoResumen() {
-  const { ajustarAguaResumen, ajustarKcalResumen, bloque1AnimStyle, bloque2AnimStyle, menor, metaPropiaPrevia, resumen } = ctx;
+  const { ajustarAguaResumen, ajustarKcalResumen, bloque1AnimStyle, bloque2AnimStyle, menor, metaPropiaPrevia, resumen, ponerTituloPaso } = ctx;
   const textoObjetivo =
     resumen.ajusteObjetivo === 0
       ? 'para mantener tu peso'
@@ -280,6 +285,7 @@ export const crearRenderPasoResumen = (ctx) =>
   return (
     <View style={styles.stepBlocksContainer}>
       <Encabezado
+        refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
         kicker="TU META DIARIA"
         titulo="Esto es lo que te recomendamos"

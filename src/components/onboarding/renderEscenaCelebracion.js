@@ -12,14 +12,15 @@ import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/sto
 import { styles } from './estilos';
 
 export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
-  const { celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
+  const { celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, ponerTituloPaso, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
   const renderEscenaCelebracion = () => {
       const nombreSanitizado = String(nombre || '')
         .replace(/[\r\n]+/g, ' ')
         .trim()
         .slice(0, 40);
-      const alturaRedondeada = Math.round(estaturaCm);
-      const pesoRedondeado = Number(pesoInicialKg.toFixed(1));
+      // Spec 095 (M2): sin dato, `null` (se muestra «—»).
+      const alturaRedondeada = typeof estaturaCm === 'number' ? Math.round(estaturaCm) : null;
+      const pesoRedondeado = typeof pesoInicialKg === 'number' ? Number(pesoInicialKg.toFixed(1)) : null;
   
       const perfilFinal = perfilConsolidado || {
         nombre: nombreSanitizado,
@@ -40,10 +41,11 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
         perfilFinal.fechaInicioEntreno
       );
       const estaturaMostrada =
-        perfilFinal.alturaCm ?? perfilFinal.estaturaCm ?? estaturaCm;
-      const pesoBaseMostrado = Number(
+        perfilFinal.alturaCm ?? perfilFinal.estaturaCm ?? estaturaCm ?? '—';
+      const pesoBaseNumero = Number(
         perfilFinal.pesoKgBase ?? perfilFinal.pesoInicialKg ?? pesoInicialKg
-      ).toFixed(1);
+      );
+      const pesoBaseMostrado = pesoBaseNumero > 0 ? pesoBaseNumero.toFixed(1) : '—';
   
       return (
         <View style={styles.fullSceneContainer}>
@@ -68,7 +70,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                   TU PERFIL
                 </Text>
               </View>
-              <Text style={styles.celebMainTitle}>PERFIL LISTO</Text>
+              <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.celebMainTitle}>PERFIL LISTO</Text>
               <Text style={styles.celebSubtitle}>
                 Ya puedes registrar entrenos, comidas y tu peso. Tu meta de calorías está
                 calculada.

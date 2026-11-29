@@ -8,6 +8,7 @@ import * as storage from '../src/services/storage';
 import * as preferenciaMetaAgua from '../src/services/preferenciaMetaAgua';
 import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
+import { DATOS_ALTA, rellenarYContinuar } from '../test-utils/altaOnboarding';
 
 const AHORA = new Date(2026, 10, 28, 10, 0, 0);
 
@@ -195,7 +196,8 @@ describe('CA-4: primer onboarding', () => {
     await render(<OnboardingBienvenidaModal visible onCerrar={onCerrar} />);
     await avanzarTiempo();
     await presionarTexto('Empezar');
-    for (let i = 0; i < 5; i += 1) await presionarTexto('Continuar');
+    // Spec 095: cada paso del perfil se rellena (nada viene elegido).
+    await rellenarYContinuar(5, { ...DATOS_ALTA, objetivo: 'Definición' });
     await presionarEtiqueta('Objetivo Definición');
     expect(screen.getByText('PASO 6 / 12')).toBeTruthy();
     await presionarTexto('Continuar');

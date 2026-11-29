@@ -12,12 +12,12 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 
 export const crearRenderPasoSexo = (ctx) => (...args) => {
-  const { bioBannerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, seleccionarSexo, sexo } = ctx;
+  const { bioBannerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, ponerTituloPaso, seleccionarSexo, sexo } = ctx;
   const renderPasoSexo = () => (
       <View style={styles.stepBlocksContainer}>
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>SEXO</Text>
-          <Text style={styles.stepTitle}>¿Cuál es tu sexo?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Cuál es tu sexo?</Text>
           <Text style={styles.stepSubtitle}>
             Lo necesitamos para estimar cuántas calorías gastas.
           </Text>

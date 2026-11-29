@@ -1,6 +1,7 @@
 /**
  * Render de "renderPaso3Antiguedad". ctx se rellena en el componente antes de renderizar.
- * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Extraído de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
+ * Spec 095: día, mes y año de inicio se teclean (los +/− quedan como apoyo); sin fecha, «—».
  */
 import Animated from 'react-native-reanimated';
 import { BotonInteractivo, MESES_CORTOS, formatearFechaLegible } from './base';
@@ -9,15 +10,28 @@ import { TOKENS } from '../../theme/tokens';
 import { View } from 'react-native';
 import { Text } from '../base/Texto';
 import { styles } from './estilos';
+import CampoNumeroAlta from './CampoNumeroAlta';
 
 export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
-  const { ajustarAnioInicio, ajustarDiaInicio, ajustarMesInicio, anioInicioSeguro, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, diaInicioSeguro, esFechaInicioHoy, fechaInicioEntrenoEfectiva, mesInicioSeguro, nivelExperienciaIA, resumenTiempoEntreno, seleccionarEmpeceHoy, timelineAnimStyle } = ctx;
+  const { ajustarAnioInicio, ajustarDiaInicio, ajustarMesInicio, anioInicio, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, cambiarCampo, diaInicio, erroresCampos, esFechaInicioHoy, fechaInicioEntrenoEfectiva, mesInicio, nivelExperienciaIA, ponerTituloPaso, registrarCampo, resumenTiempoEntreno, seleccionarEmpeceHoy, timelineAnimStyle } = ctx;
+  const campo = (clave, etiqueta, valor, maxLength) => (
+    <CampoNumeroAlta
+      accessibilityLabel={etiqueta}
+      valor={valor}
+      onCambiar={(v) => cambiarCampo(clave, v)}
+      maxLength={maxLength}
+      invalido={Boolean(erroresCampos?.[clave])}
+      refEntrada={(nodo) => {
+        registrarCampo?.(clave, nodo);
+      }}
+    />
+  );
   const renderPaso3Antiguedad = () => (
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Encabezado + Botón Rápido "Empecé hoy (Usar fecha actual)" */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
           <Text style={styles.stepKicker}>EXPERIENCIA</Text>
-          <Text style={styles.stepTitle}>¿Desde cuándo entrenas?</Text>
+          <Text ref={ponerTituloPaso} accessibilityRole="header" style={styles.stepTitle}>¿Desde cuándo entrenas?</Text>
           <Text style={styles.stepSubtitle}>
             Selecciona el día, mes y año en que comenzaste a entrenar para que tu
             antigüedad avance día a día con exactitud.
@@ -73,9 +87,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
                 <Feather name="plus" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
-                <Text style={styles.spinnerValueText}>
-                  {String(diaInicioSeguro).padStart(2, '0')}
-                </Text>
+                {campo('diaInicio', 'Día de inicio', diaInicio, 2)}
               </View>
               <BotonInteractivo
                 accessibilityLabel="Disminuir día de inicio"
@@ -99,11 +111,9 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
                 <Feather name="plus" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
-                <Text style={styles.spinnerValueText}>
-                  {MESES_CORTOS[mesInicioSeguro - 1] || 'ENE'}
-                </Text>
+                {campo('mesInicio', 'Mes de inicio', mesInicio, 2)}
                 <Text style={styles.spinnerSubNumber}>
-                  {String(mesInicioSeguro).padStart(2, '0')}
+                  {MESES_CORTOS[mesInicio - 1] || '—'}
                 </Text>
               </View>
               <BotonInteractivo
@@ -128,7 +138,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
                 <Feather name="plus" size={18} color={TOKENS.colors.textPrimary} />
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
-                <Text style={styles.spinnerValueText}>{String(anioInicioSeguro)}</Text>
+                {campo('anioInicio', 'Año de inicio', anioInicio, 4)}
               </View>
               <BotonInteractivo
                 accessibilityLabel="Disminuir año de inicio"
@@ -164,7 +174,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
             <View style={styles.timelineCalibrationDivider} />
   
             <Text style={styles.timelineLevelTitle}>{nivelExperienciaIA.nivel}</Text>
-            <Text style={styles.timelineLevelDesc}>{nivelExperienciaIA.detalle}</Text>
+            {nivelExperienciaIA.detalle ? <Text style={styles.timelineLevelDesc}>{nivelExperienciaIA.detalle}</Text> : null}
           </View>
         </Animated.View>
       </View>

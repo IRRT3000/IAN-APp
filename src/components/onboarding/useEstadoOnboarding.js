@@ -8,18 +8,21 @@ import { cargarMetaAgua } from '../../services/preferenciaMetaAgua';
 import { DIAS_ENTRENO_POR_DEFECTO, NIVEL_ACTIVIDAD_POR_DEFECTO } from '../../utils/metaNutricional';
 import { anunciar } from '../../utils/accesibilidad';
 import { Keyboard } from 'react-native';
-import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE, SEXOS_PERFIL_VALIDOS, cargarMetaNutricion, parsearFechaLocalYYYYMMDD } from '../../services/storage';
+import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE, SEXOS_PERFIL_VALIDOS, cargarMetaNutricion } from '../../services/storage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { cancelAnimation, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
+import { partesFechaISO } from '../../utils/validacionAlta';
+import { useFocoTituloPaso } from './useFocoTituloPaso';
 
 export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInicial, visible }) {
   const insets = useSafeInsets();
 
   const anioActual = useMemo(() => new Date().getFullYear(), []);
 
-  const minAnioPermitido = anioActual - 90;
+  // Spec 095 (M4): el año de nacimiento va del actual − 100 al actual − 10.
+  const minAnioPermitido = anioActual - 100;
 
   const maxAnioPermitido = anioActual - 10;
 
@@ -36,25 +39,47 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
 
   const [focoNombre, setFocoNombre] = useState(false);
 
-  const [sexo, setSexo] = useState('Hombre');
+  // Spec 095 (RF-5): nada elegido por defecto; `null` = sin responder.
+  const [sexo, setSexo] = useState(null);
 
-  const [anioNac, setAnioNac] = useState(2000);
+  const [anioNac, setAnioNac] = useState(null);
 
-  const [mesNac, setMesNac] = useState(1);
+  const [mesNac, setMesNac] = useState(null);
 
-  const [diaNac, setDiaNac] = useState(1);
+  const [diaNac, setDiaNac] = useState(null);
 
-  const [estaturaCm, setEstaturaCm] = useState(175);
+  const [estaturaCm, setEstaturaCm] = useState(null);
 
-  const [pesoInicialKg, setPesoInicialKg] = useState(75.0);
+  const [pesoInicialKg, setPesoInicialKg] = useState(null);
 
-  const [anioInicio, setAnioInicio] = useState(2025);
+  const [anioInicio, setAnioInicio] = useState(null);
 
-  const [mesInicio, setMesInicio] = useState(11);
+  const [mesInicio, setMesInicio] = useState(null);
 
-  const [diaInicio, setDiaInicio] = useState(1);
+  const [diaInicio, setDiaInicio] = useState(null);
 
-  const [objetivo, setObjetivo] = useState('Recomposición');
+  const [objetivo, setObjetivo] = useState(null);
+
+  // Spec 095 (RF-6): peso objetivo opcional del alta completa.
+  const [pesoObjetivoKg, setPesoObjetivoKg] = useState(null);
+
+  // Spec 095 (RF-4): campos con `aria-invalid` tras pulsar «Continuar» ({ anioNac: true, … }).
+  const [erroresCampos, setErroresCampos] = useState({});
+
+  // Spec 095 (M6): entradas por clave para enfocar en la web el primer campo inválido.
+  const refsCampos = useRef({});
+
+  const registrarCampo = useCallback((clave, nodo) => {
+    refsCampos.current[clave] = nodo;
+  }, []);
+
+  // Spec 095 (RF-7): en la web, el foco va al título del paso nuevo. Los renders reciben la
+  // función de ref, no el objeto ref.
+  const refTituloPaso = useRef(null);
+  const ponerTituloPaso = useCallback((nodo) => {
+    refTituloPaso.current = nodo;
+  }, []);
+  useFocoTituloPaso({ escena, visible, refTitulo: refTituloPaso });
 
   // Spec 069: datos para las metas y ajustes del resumen.
   const [nivelActividad, setNivelActividad] = useState(NIVEL_ACTIVIDAD_POR_DEFECTO);
@@ -175,69 +200,87 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     setErrorValidacion('');
     setPerfilConsolidado(null);
 
+    setErroresCampos({});
+    setPesoObjetivoKg(null);
+
     const base = perfilInicial || PERFIL_USUARIO_BASE;
+    // Spec 095 (RF-5): sin un perfil completo (alta nueva o «Completar perfil» tras saltar) no se
+    // carga ningún dato: el perfil por defecto no es del usuario.
+    const perfilCompleto = perfilInicial?.onboardingCompletado === true;
 
-    setNombre(typeof base.nombre === 'string' ? base.nombre : '');
-    setSexo(SEXOS_PERFIL_VALIDOS.includes(base.sexo) ? base.sexo : 'Hombre');
-
-    const fechaNacParsed = parsearFechaLocalYYYYMMDD(base.fechaNacimiento);
-    let yNacResuelto = Math.max(minAnioPermitido, Math.min(maxAnioPermitido, 2000));
-    if (fechaNacParsed) {
-      const y = Math.max(
-        minAnioPermitido,
-        Math.min(maxAnioPermitido, fechaNacParsed.anio)
-      );
-      const m = fechaNacParsed.mes;
-      const maxD = obtenerMaxDiasMes(y, m);
-      const d = Math.min(fechaNacParsed.dia, maxD);
-      yNacResuelto = y;
-      setAnioNac(y);
-      setMesNac(m);
-      setDiaNac(d);
+    if (!perfilCompleto) {
+      setNombre('');
+      setSexo(null);
+      setAnioNac(null);
+      setMesNac(null);
+      setDiaNac(null);
+      setEstaturaCm(null);
+      setPesoInicialKg(null);
+      setAnioInicio(null);
+      setMesInicio(null);
+      setDiaInicio(null);
+      setObjetivo(null);
     } else {
-      setAnioNac(yNacResuelto);
-      setMesNac(1);
-      setDiaNac(1);
+      setNombre(typeof base.nombre === 'string' ? base.nombre : '');
+      setSexo(SEXOS_PERFIL_VALIDOS.includes(base.sexo) ? base.sexo : null);
+
+      const fechaNacParsed = partesFechaISO(base.fechaNacimiento);
+      let yNacResuelto = null;
+      if (fechaNacParsed) {
+        const y = Math.max(
+          minAnioPermitido,
+          Math.min(maxAnioPermitido, fechaNacParsed.anio)
+        );
+        const m = fechaNacParsed.mes;
+        const maxD = obtenerMaxDiasMes(y, m);
+        const d = Math.min(fechaNacParsed.dia, maxD);
+        yNacResuelto = y;
+        setAnioNac(y);
+        setMesNac(m);
+        setDiaNac(d);
+      } else {
+        setAnioNac(null);
+        setMesNac(null);
+        setDiaNac(null);
+      }
+
+      const est = Number(base.alturaCm ?? base.estaturaCm);
+      setEstaturaCm(Number.isFinite(est) && est >= 120 && est <= 230 ? Math.round(est) : null);
+
+      const peso = Number(base.pesoKgBase ?? base.pesoKgActual ?? base.pesoInicialKg);
+      setPesoInicialKg(
+        Number.isFinite(peso) && peso >= 30 && peso <= 250 ? Number(peso.toFixed(1)) : null
+      );
+
+      const hoyLocal = new Date();
+      const anioHoy = hoyLocal.getFullYear();
+      const mesHoy = hoyLocal.getMonth() + 1;
+      const diaHoy = hoyLocal.getDate();
+
+      // Regla única del inicio de entreno (Spec 095, B1): ni futuro, ni antes de 1950, ni antes de nacer + 5.
+      const minAnioIni = Math.max(1950, (yNacResuelto ?? anioHoy - 90) + 5);
+      const fechaIniParsed = partesFechaISO(base.fechaInicioEntreno);
+      if (fechaIniParsed) {
+        const yIni = Math.max(minAnioIni, Math.min(anioHoy, fechaIniParsed.anio));
+        const maxMIni = yIni >= anioHoy ? mesHoy : 12;
+        const mIni = Math.max(1, Math.min(maxMIni, fechaIniParsed.mes));
+        const maxCalendarioIni = obtenerMaxDiasMes(yIni, mIni);
+        const maxDIni =
+          yIni >= anioHoy && mIni >= mesHoy
+            ? Math.min(diaHoy, maxCalendarioIni)
+            : maxCalendarioIni;
+        const dIni = Math.max(1, Math.min(maxDIni, fechaIniParsed.dia));
+        setAnioInicio(yIni);
+        setMesInicio(mIni);
+        setDiaInicio(dIni);
+      } else {
+        setAnioInicio(null);
+        setMesInicio(null);
+        setDiaInicio(null);
+      }
+
+      setObjetivo(OBJETIVOS_PERFIL_VALIDOS.includes(base.objetivo) ? base.objetivo : null);
     }
-
-    const est = Number(base.alturaCm ?? base.estaturaCm);
-    setEstaturaCm(Number.isFinite(est) && est >= 120 && est <= 230 ? Math.round(est) : 175);
-
-    const peso = Number(base.pesoKgBase ?? base.pesoKgActual ?? base.pesoInicialKg);
-    setPesoInicialKg(
-      Number.isFinite(peso) && peso >= 30 && peso <= 250 ? Number(peso.toFixed(1)) : 75.0
-    );
-
-    const hoyLocal = new Date();
-    const anioHoy = hoyLocal.getFullYear();
-    const mesHoy = hoyLocal.getMonth() + 1;
-    const diaHoy = hoyLocal.getDate();
-
-    const minAnioIni = Math.max(1950, yNacResuelto + 5, anioHoy - 60);
-    const fechaIniParsed = parsearFechaLocalYYYYMMDD(
-      base.fechaInicioEntreno,
-      PERFIL_USUARIO_BASE.fechaInicioEntreno
-    );
-    const yIni = Math.max(
-      minAnioIni,
-      Math.min(anioHoy, fechaIniParsed?.anio || anioHoy)
-    );
-    const maxMIni = yIni >= anioHoy ? mesHoy : 12;
-    const mIni = Math.max(1, Math.min(maxMIni, fechaIniParsed?.mes || 1));
-    const maxCalendarioIni = obtenerMaxDiasMes(yIni, mIni);
-    const maxDIni =
-      yIni >= anioHoy && mIni >= mesHoy
-        ? Math.min(diaHoy, maxCalendarioIni)
-        : maxCalendarioIni;
-    const dIni = Math.max(1, Math.min(maxDIni, fechaIniParsed?.dia || 1));
-
-    setAnioInicio(yIni);
-    setMesInicio(mIni);
-    setDiaInicio(dIni);
-
-    setObjetivo(
-      OBJETIVOS_PERFIL_VALIDOS.includes(base.objetivo) ? base.objetivo : 'Recomposición'
-    );
 
     setNivelActividad(base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO);
     setDiasEntrenoSemana(Number.isInteger(base.diasEntrenoSemana) ? base.diasEntrenoSemana : DIAS_ENTRENO_POR_DEFECTO);
@@ -404,6 +447,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       // Defensa 10: Ocultar teclado inmediatamente al cambiar de paso
       Keyboard.dismiss();
       setErrorValidacion('');
+      setErroresCampos({});
       // Spec 050: el lector de pantalla oye en qué paso está (el foco no se mueve solo al cambiar).
       // Spec 069: el texto («Paso 3 de 11») lo calcula quien conoce el flujo.
       if (anuncio && nuevaEscena >= PRIMER_PASO && nuevaEscena <= ULTIMO_PASO) {
@@ -426,5 +470,5 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     [sceneTranslateX, sceneScale, sceneOpacity]
   );
 
-  return { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
+  return { insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
 }
