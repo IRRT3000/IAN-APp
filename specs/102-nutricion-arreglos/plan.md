@@ -57,3 +57,20 @@
    - `npm run gate`, `tasks.md` con CA-10 y snapshots justificados, y revisión de código.
    - En MEMORY (línea de la Spec 089 o una nueva): «Spec 102: Foto/Galería leen la clave al tocar (`exigirClave`) y ofrecen Configuración o a mano; Nutrición relee la clave con `versionConfiguracion`; `estimarGasto` devuelve cuánto falta; aceptar la revisión semanal tiene Deshacer; comida de 0 kcal = «Sin calorías»».
    - En TROUBLESHOOTING, valorar una entrada corta: «`TextInput` con `flex: 1` en una fila no se encoge en la web sin `minWidth: 0` y empuja el botón fuera (Spec 102)».
+
+## Ajustes tras la revisión (CAMBIOS_REQUERIDOS: 2 bloqueantes y menores)
+Todas las rutas son bajo `src/`.
+
+**Bloqueantes**
+1. `src/components/nutricion/EscanerCodigo.jsx:32`: `ES_WEB` deja de evaluarse al importar; `Platform.OS === 'web'` se lee dentro del render (`bloqueCamara`). El test web de CA-9 cambia `Platform.OS` con `jest.replaceProperty` (o `jest.isolateModules`) y lo restaura.
+2. `src/components/ModalComidaManual.jsx`: importar `numeroEstricto` de `src/utils/entradaNumerica.js`.
+
+**Menores**
+- `versionConfiguracion` sube con un `useEffect` cuando `panelConfiguracionVisible` pasa de true a false (cubre `cerrarConfiguracion`, `abrirEdicionPerfil` y `abrirRecalculoMetas`).
+- `exigirClave` lleva un ref contra doble toque. En `cambiarFoto` (con `ModalAnalisisComida` abierto) no se exige clave: el análisis ya pasó por la comprobación. «Ir a Configuración» y «Registrar a mano» abren su modal tras un retardo corto (patrón «Defensa 9», `App.js:92`). En web, CA-10 comprueba que el selector de archivos se sigue abriendo con clave.
+- Deshacer de la revisión semanal: se quita el `anunciar` de `handleMetaRevision` (el aviso ya anuncia «Meta cambiada… Deshacer disponible»). `ofrecerDeshacer` acepta `textoDeshecho` y la meta usa «Meta anterior recuperada»; por defecto sigue «Recuperado». Se acepta (y se anota) que «Deshacer» pise una edición manual hecha en esos 5 s.
+- `textoMotivoPropuesta` con `metaActual` 0 o ausente devuelve solo la frase del gasto estimado, sin «sube/baja».
+- CA-7 usa un caso realista: meta 1760 → propuesta 2060 (tope de 300), con su frase.
+- El aviso de 0 kcal va justo tras `ListaIngredientes`, junto a `textoAyuda`, y desaparece en cuanto las kcal pasan de 0 (también si las rellenan los ingredientes).
+- `tasks.md` lista cada snapshot que cambie con su diff y su CA, y los tests de `Platform`.
+- Se implementa después de 096 y 099: la etiqueta «Cerrar el escáner» y los cambios en `App.js` se hacen sobre lo ya integrado, localizando por grep.
