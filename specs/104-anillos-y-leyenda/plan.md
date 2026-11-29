@@ -82,3 +82,4 @@ Las líneas citadas son de hoy (con la 097 sin commit): localizarlas por nombre 
 - `MapaCalorAnual.jsx` importa `anunciar` de `utils/accesibilidad`.
 - CA-7 usa consultas por rol/testID en lugar de `UNSAFE_getAllByType`.
 - Tras re-revisión (aprobado): lo que dicen las líneas 32-33 del paso 5 sobre el ancho estimado queda sustituido por este bloque; con ancho 0 el componente usa 2 columnas.
+- **Coordinación con la 103:** `columnasAnillos` recibe la escala efectiva (`useEscalaEfectiva` de la 103 cuando exista; antes, `PixelRatio.getFontScale()` acotado a 1,4). CA: (358, fs 1, factor 1,3) → 2 columnas.
