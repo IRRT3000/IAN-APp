@@ -71,7 +71,8 @@ describe('Contraste WCAG AA de los tokens (Spec 023)', () => {
   });
 
   // Los números del mapa de calor son texto grande/corto: WCAG exige 3:1 para texto grande.
-  test.each(Object.entries(c.heatmap))('heatmap %s: texto sobre fondo ≥ 3', (_nivel, { bg, text }) => {
+  // Spec 110: `heatmap.bordeActividad` es un color suelto, no un nivel.
+  test.each(Object.entries(c.heatmap).filter(([nivel]) => nivel.startsWith('level')))('heatmap %s: texto sobre fondo ≥ 3', (_nivel, { bg, text }) => {
     expect(contraste(text, bg)).toBeGreaterThanOrEqual(3);
   });
 

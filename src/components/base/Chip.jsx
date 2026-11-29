@@ -1,5 +1,7 @@
 /**
  * Chip seleccionable (Spec 038, diseno.md §3). El grupo que lo contiene lleva rol radiogroup.
+ * Spec 110: la etiqueta no se corta; `lineas` (opcional, sin valor por defecto) limita cuántas líneas
+ * ocupa, para chips con texto libre largo (p. ej. «Recientes» de Nutrición).
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -10,7 +12,7 @@ import { TOKENS } from '../../theme/tokens';
 
 const C = TOKENS.colors;
 
-export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false, onPress, icono, rol = 'radio', style }) {
+export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false, onPress, icono, rol = 'radio', style, lineas }) {
   const colorTexto = seleccionado ? C.textInverse : C.textSecondary;
   return (
     <Pulsable
@@ -28,7 +30,8 @@ export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false
     >
       <View style={styles.fila}>
         {icono ? <Feather name={icono} size={14} color={colorTexto} /> : null}
-        <Text numberOfLines={1} style={[styles.texto, { color: colorTexto }]}>
+        {/* Spec 110 (RF-3): sin numberOfLines salvo `lineas`; con letra grande la etiqueta baja de línea. */}
+        <Text numberOfLines={lineas} style={[styles.texto, { color: colorTexto }]}>
           {etiqueta}
         </Text>
       </View>
@@ -48,6 +51,6 @@ const styles = StyleSheet.create({
   inactivo: { backgroundColor: C.surfaceElevated, borderColor: C.borderStrong },
   activo: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
   pulsado: { backgroundColor: C.surfaceInteractive },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
-  texto: { ...TOKENS.typography.callout, fontWeight: '600' },
+  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: TOKENS.spacing.sm, flexShrink: 1 },
+  texto: { ...TOKENS.typography.callout, fontWeight: '600', textAlign: 'center', flexShrink: 1 },
 });

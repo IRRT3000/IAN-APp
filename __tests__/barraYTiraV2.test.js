@@ -59,3 +59,47 @@ describe('Tira semanal v2', () => {
     expect(onSeleccionar.mock.calls[0][0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
+
+describe('Spec 110 (RF-2): tira de días que se desplaza', () => {
+  it('días de 40 px como mínimo dentro de un ScrollView horizontal, rango sin numberOfLines y el elegido centrado', async () => {
+    const { ScrollView, StyleSheet } = require('react-native');
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+    const hoy = obtenerFechaLocal();
+    await render(<SelectorSemanal fechaSeleccionada={hoy} onSeleccionarFecha={jest.fn()} navegable />);
+    const grupo = screen.getByLabelText('Día de la semana');
+    expect(grupo.props.accessibilityRole).toBe('radiogroup');
+    const scroll = screen.getByTestId('tira-dias');
+    expect(scroll.props.horizontal).toBe(true);
+    expect(StyleSheet.flatten(scroll.props.contentContainerStyle).flexGrow).toBe(1);
+    const envoltorios = grupo.children.filter((n) => typeof n === 'object');
+    expect(envoltorios).toHaveLength(7);
+    envoltorios.forEach((n) => expect(StyleSheet.flatten(n.props.style).minWidth).toBe(40));
+    const rango = screen.getByText(/ – /);
+    expect(rango.props.numberOfLines).toBeUndefined();
+    // El ScrollView mide 200 y cada día 40 + 4 de hueco: hoy (el último) se centra.
+    await fireEvent(scroll, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 200, height: 60 } } });
+    for (const [i, n] of envoltorios.entries()) {
+      await fireEvent(n, 'layout', { nativeEvent: { layout: { x: i * 44, y: 0, width: 40, height: 56 } } });
+    }
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 6 * 44 + 20 - 100, y: 0, animated: false });
+  });
+});
+
+describe('Spec 110 (RF-3, CA-3): Chip', () => {
+  it('la etiqueta no lleva numberOfLines y puede encogerse y bajar de línea', async () => {
+    const { StyleSheet } = require('react-native');
+    const Chip = require('../src/components/base/Chip').default;
+    await render(<Chip etiqueta="Una etiqueta larguísima de chip" onPress={jest.fn()} />);
+    const texto = screen.getByText('Una etiqueta larguísima de chip');
+    expect(texto.props.numberOfLines).toBeUndefined();
+    expect(StyleSheet.flatten(texto.props.style)).toMatchObject({ flexShrink: 1, textAlign: 'center' });
+  });
+});
+
+describe('Spec 110: Chip con `lineas`', () => {
+  it('sin `lineas` no limita; con `lineas={2}` lleva numberOfLines 2', async () => {
+    const Chip = require('../src/components/base/Chip').default;
+    await render(<Chip etiqueta="Plato con un nombre muy largo" lineas={2} rol="button" onPress={jest.fn()} />);
+    expect(screen.getByText('Plato con un nombre muy largo').props.numberOfLines).toBe(2);
+  });
+});

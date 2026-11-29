@@ -74,10 +74,11 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta }
           accessible
           accessibilityLabel={`Esta semana: ${semana.diasEntrenados} de ${textoDias(semana.meta)}`}
         >
-          <Text style={styles.cifraValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          {/* Spec 110: sin numberOfLines (adjustsFontSizeToFit no hace nada en la web); con zoom, «días» baja. */}
+          <Text style={styles.cifraValor} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
             {`${semana.diasEntrenados} de ${semana.meta}`}
           </Text>
-          <Text style={styles.cifraUnidad} numberOfLines={1}>
+          <Text style={styles.cifraUnidad}>
             {semana.meta === 1 ? 'día' : 'días'}
           </Text>
         </View>
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.md,
     marginBottom: TOKENS.spacing.md,
   },
-  cifraPrincipal: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 },
+  cifraPrincipal: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', flexShrink: 1 },
   cifraValor: { ...TOKENS.typography.metricL, color: C.textPrimary },
   cifraUnidad: { ...TOKENS.typography.callout, color: C.textSecondary, marginLeft: TOKENS.spacing.xs },
   filaDias: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: TOKENS.spacing.ms },

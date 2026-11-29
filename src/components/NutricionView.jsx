@@ -930,6 +930,7 @@ export default function NutricionView({
                   etiqueta={`${plato.nombre} · ${plato.calorias} kcal`}
                   etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
                   onPress={() => anadirReciente(plato)}
+                  lineas={2}
                   style={styles.chipReciente}
                 />
               ))}
@@ -1133,7 +1134,8 @@ const styles = StyleSheet.create({
   scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
   bloqueCopiar: { marginBottom: TOKENS.layout.cardGap },
   chipReciente: { maxWidth: 240 },
-  filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md },
+  // Spec 110: los chips pueden ocupar dos líneas; cada uno con su alto, sin estirar al resto.
+  filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md, alignItems: 'flex-start' },
   listaContenido: {
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },

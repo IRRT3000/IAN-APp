@@ -2,10 +2,20 @@
 
 Estado: plan APROBADO el 2026-11-29 (re-revisión: el bloqueante resuelto y el punto importante anotado). La revisión pidió CAMBIOS_REQUERIDOS (1 bloqueante), que están en «Ajustes tras la revisión» de `plan.md` y mandan sobre el resto. Sin modo horizontal (D0). Se implementa después de la Spec 107.
 
-- [ ] 1. RF-1: pestañas solo con icono (`pestanasSoloIcono` con su test) e indicador ajustado. Partir de la versión de la 107.
-- [ ] 2. RF-2: `SelectorSemanal` dentro de un `ScrollView` horizontal con `minWidth` 40, que centre el día elegido y muestre el rango completo.
-- [ ] 3. RF-3: `Chip` sin `numberOfLines` y con `flexShrink`.
-- [ ] 4. RF-4: gráfica de peso con fechas absolutas, `cadaCuantasFechas` y cifras en 2×2.
-- [ ] 5. RF-5: borde de actividad de 3:1 o más, también en la leyenda.
-- [ ] 6. RF-6: reproducir «reducir movimiento» en la web y corregirlo solo si falla.
-- [ ] 7. Tests, gate, capturas en 3 configuraciones y video.
+- [x] 1. RF-1: pestañas solo con icono (`pestanasSoloIcono` con su test) e indicador ajustado. Partir de la versión de la 107.
+- [x] 2. RF-2: `SelectorSemanal` dentro de un `ScrollView` horizontal con `minWidth` 40, que centre el día elegido y muestre el rango completo.
+- [x] 3. RF-3: `Chip` sin `numberOfLines` y con `flexShrink`.
+- [x] 4. RF-4: gráfica de peso con fechas absolutas, `cadaCuantasFechas` y cifras en 2×2.
+- [x] 5. RF-5: borde de actividad de 3:1 o más, también en la leyenda.
+- [x] 6. RF-6: reproducir «reducir movimiento» en la web y corregirlo solo si falla.
+- [x] 7. Tests, gate, capturas en 3 configuraciones y video.
+
+## Implementación (2026-11-29)
+- **Tests nuevos:** `barraPestanas.test.js`, `graficaPesoEtiquetas.test.js`, `contraste.test.js`, `heatmapBordeActividad.test.js`, `reducirMovimientoWeb.test.js` (CA-6 con AccessibilityInfo simulado) y dos bloques en `barraYTiraV2.test.js` (tira y Chip). `contrasteTokens` y `waterGlassEngine` filtran/esperan `bordeActividad`.
+- **Snapshots:** solo cambian los 4 de `caracterizacionCambioFisico`: la tira de días va dentro de un `ScrollView` (reindenta todo), el rango pierde `numberOfLines`, y la gráfica de peso tiene rangos y cifras con `flexGrow/flexShrink/flexBasis` en lugar de `flex: 1`, sin `adjustsFontSizeToFit` y con las fechas en una fila con posición absoluta.
+- **RF-5:** hoy con actividad = borde de foco por fuera + anillo interior de 1 px con `bordeActividad` (`anillo-actividad-hoy`); hoy sin actividad, solo el borde de foco. **Hay que avisar a ian:** D2 pedía subir el fondo del nivel 1; se dejó el fondo y se puso el borde (8:1), para no romper el orden de la paleta. En el nivel 4 el borde casi no se ve (lo distingue el fondo).
+- **RF-6:** reproducido en Chromium con `reducedMotion: 'reduce'`: la nota de Configuración sale ya en la versión de la 109 (RNW lee `prefers-reduced-motion`); sin `reduce`, no sale. No se cambió código.
+- **Fuera del plan, necesario para CA-3 y el objetivo:** «Otro» de Estudio no es un `Chip`, es el `TextInput` de `SesionEstudioModal`: en la web el `<input>` medía ~215 px y sacaba la fila por la derecha. Ahora `minWidth: 0` en el campo y la fila se coloca con `utils/filaMinutos` (`disposicionMinutos` con el ancho medido y `useEscalaEfectiva`): `fila` como antes, `otroAbajo` («Otro» a todo el ancho en la fila siguiente) o `chipsEnVariasFilas` (chips con base en px que bajan de línea). Los `flex: N` pasan a `flexGrow/flexShrink/flexBasis`. «1 de 3 días» de `TarjetaMotivacion` se cortaba a 195 px: sin `numberOfLines` y con `flexWrap`.
+- **Chromium** (`/tmp/claude-0/impl110/`, capturas `A390-*`, `B195zoom200-*`, `C320grande-*`, `D360-*`, `E412-*`, `F320-*`): sin desborde horizontal en Inicio, Entrenos, Nutrición, Físico y Estudio a 195/320/360/390/412; ningún texto recortado; pestañas solo icono a 195 y a 320 con «Más grande», con etiquetas a 320/360/390/412 normal; días ≥ 40 px y rango entero; flechas del teclado en la tira siguen funcionando y la desplazan. Video: `/tmp/claude-0/impl110/video/spec110-pantallas.webm` (27 s).
+- **Tras la revisión de código (CODIGO_RECHAZADO):** (1) el primer arreglo de «Otro» (`minWidth: 88` + `flexWrap`) aplastaba los chips de minutos (7 px a 195, 32 px a 320 «Más grande»): sustituido por `disposicionMinutos`. Medidas (chip/texto en px): 195 → 35/26–30, chips en 2 filas y «Otro» abajo; 320 «Más grande» → 51/34–38 y «Otro» abajo (caja 288); 320 normal → 34/26–30 en fila («Otro» 78); 360 → 40; 390 → 45 («Otro» 95); 412 → 48; 390 «Más grande» → 45/34–38 en fila; sin nada fuera de la fila ni desborde de página. (2) `Chip` acepta `lineas` (sin valor por defecto) y «Recientes» de Nutrición usa `lineas={2}` con `alignItems: 'flex-start'` (un nombre largo: 240×44 a 390 y 240×54 a 320 «Más grande», 2 líneas). (3) `pestanasSoloIcono` y la barra usan `min(ancho, 540)` (`ANCHO_MAX_APP`); `escalaCompacta` vive en `utils/anchoTexto`. Tests nuevos: `filaMinutos.test.js`, el de 540 en `barraPestanas.test.js` y el de `lineas` en `barraYTiraV2.test.js`. Video regrabado.
+- **Gate:** `npm run gate` en verde (191 suites, 2992 tests).

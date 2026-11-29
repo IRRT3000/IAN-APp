@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import Animated, {
@@ -51,6 +51,7 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
   estaSeleccionado,
   tieneActividad,
   onPress,
+  onMedir,
 }) {
   const scale = useSharedValue(1);
 
@@ -72,7 +73,7 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
   };
 
   return (
-    <Animated.View style={[styles.envoltorioCelda, estiloAnimado]}>
+    <Animated.View style={[styles.envoltorioCelda, estiloAnimado]} onLayout={(e) => onMedir?.(item.fecha, e)}>
       <TouchableOpacity
         accessibilityRole="radio" accessibilityLabel={etiquetaDiaSelector({ fecha: item.fecha, esHoy: item.esHoy, tieneActividad })} aria-checked={estaSeleccionado}
         style={[
@@ -134,7 +135,6 @@ function FilaSemanas({ hoy, k, fechas, onSeleccionarFecha }) {
       <Text
         accessibilityLabel={textoRangoLeido(fechas, hoy)}
         maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-        numberOfLines={1}
         style={styles.textoRango}
       >
         {textoRango(fechas, hoy)}
@@ -173,6 +173,39 @@ export default function SelectorSemanal({
     [diasConActividad]
   );
 
+  // Spec 110 (RF-2, I4): con letra grande o zoom los días no se estrechan por debajo de 40 px; la tira se
+  // desplaza y, al cambiar de día o de semana, centra el día elegido (si todo cabe, no se mueve).
+  const scrollRef = useRef(null);
+  const anchoVistaRef = useRef(0);
+  const celdasRef = useRef({});
+  const centrar = useCallback((fecha, animado) => {
+    const celda = celdasRef.current[fecha];
+    const vista = scrollRef.current;
+    if (!celda || !vista?.scrollTo || anchoVistaRef.current <= 0) return;
+    const x = Math.max(0, celda.x + celda.width / 2 - anchoVistaRef.current / 2);
+    vista.scrollTo({ x, y: 0, animated: animado });
+  }, []);
+  useEffect(() => {
+    centrar(fechaSeleccionada, true);
+  }, [fechaSeleccionada, k, centrar]);
+  const seleccionadaRef = useRef(fechaSeleccionada);
+  useEffect(() => {
+    seleccionadaRef.current = fechaSeleccionada;
+  }, [fechaSeleccionada]);
+  const alMedirCelda = useCallback(
+    (fecha, e) => {
+      const { x, width } = e?.nativeEvent?.layout ?? {};
+      if (!Number.isFinite(x) || !Number.isFinite(width)) return;
+      celdasRef.current = { ...celdasRef.current, [fecha]: { x, width } };
+      if (fecha === seleccionadaRef.current) centrar(fecha, false);
+    },
+    [centrar]
+  );
+  const alMedirVista = (e) => {
+    anchoVistaRef.current = e?.nativeEvent?.layout?.width ?? 0;
+    centrar(seleccionadaRef.current, false);
+  };
+
   return (
     <View style={styles.contenedor}>
       {navegable ? (
@@ -183,22 +216,27 @@ export default function SelectorSemanal({
           onSeleccionarFecha={onSeleccionarFecha}
         />
       ) : null}
-      <View style={styles.filaDias} accessibilityRole="radiogroup" accessibilityLabel="Día de la semana">
-        {dias.map((item) => {
-          const estaSeleccionado = item.fecha === fechaSeleccionada;
-          const tieneActividad = conjuntoActividad.has(item.fecha);
-
-          return (
+      <ScrollView
+        ref={scrollRef}
+        testID="tira-dias"
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        onLayout={alMedirVista}
+        contentContainerStyle={styles.contenidoTira}
+      >
+        <View style={styles.filaDias} accessibilityRole="radiogroup" accessibilityLabel="Día de la semana">
+          {dias.map((item) => (
             <CeldaDiaSemanal
               key={item.fecha}
               item={item}
-              estaSeleccionado={estaSeleccionado}
-              tieneActividad={tieneActividad}
+              estaSeleccionado={item.fecha === fechaSeleccionada}
+              tieneActividad={conjuntoActividad.has(item.fecha)}
               onPress={onSeleccionarFecha}
+              onMedir={alMedirCelda}
             />
-          );
-        })}
-      </View>
+          ))}
+        </View>
+      </ScrollView>
     </View>
   );
 }
@@ -230,12 +268,16 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     color: TOKENS.colors.textSecondary,
   },
+  contenidoTira: { flexGrow: 1 },
   filaDias: {
+    flexGrow: 1,
     flexDirection: 'row',
     gap: TOKENS.spacing.xs,
   },
+  // Spec 110 (I4): reparto igual que antes cuando cabe; nunca menos de 40 px por día.
   envoltorioCelda: {
     flex: 1,
+    minWidth: 40,
   },
   celda: {
     minHeight: 56,

@@ -88,6 +88,11 @@ export const TOKENS = {
       level2: { bg: '#4F4D48', border: '#706D67', text: '#EDEBE6' },
       level3: { bg: '#9C9890', border: '#B5B2AB', text: '#0B0B0A' },
       level4: { bg: '#EDEBE6', border: '#EDEBE6', text: '#0B0B0A' },
+      // Spec 110 (RF-5): borde de los días con actividad (niveles 1 a 4), neutro y claro: ~8:1 sobre el
+      // fondo del nivel 0 y de la tarjeta. Así el nivel 1 se distingue del día vacío sin tocar los fondos.
+      // En el nivel 4 (#EDEBE6) casi no se ve, pero ahí ya lo distingue el fondo. `levelN.border` queda para
+      // el nivel 0 (borderControl).
+      bordeActividad: '#B5B2AB',
     },
   },
 

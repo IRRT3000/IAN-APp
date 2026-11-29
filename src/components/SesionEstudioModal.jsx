@@ -34,6 +34,10 @@ import { useAlturaTecladoAndroid } from '../utils/useAlturaTecladoAndroid';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import ContadorCaracteres from './base/ContadorCaracteres';
 import { etiquetaFechaConAnioSiOtro } from '../utils/etiquetasFecha';
+import { useEscalaEfectiva } from '../utils/escalaTexto';
+import { anchoMinChipMinutos, disposicionMinutos } from '../utils/filaMinutos';
+
+const ETIQUETAS_MINUTOS = MINUTOS_RAPIDOS.map((val) => `${val}m`);
 
 export default function SesionEstudioModal({
   visible = false,
@@ -49,6 +53,14 @@ export default function SesionEstudioModal({
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
+  // Spec 110 (RF-3): con zoom o letra grande, «Otro» baja de línea y, si hace falta, también los chips.
+  const escalaTexto = useEscalaEfectiva();
+  const [anchoFilaMinutos, setAnchoFilaMinutos] = useState(0);
+  const disposicion = disposicionMinutos({ ancho: anchoFilaMinutos, escala: escalaTexto, etiquetas: ETIQUETAS_MINUTOS });
+  const enFila = disposicion === 'fila';
+  const estiloChipApilado = enFila
+    ? null
+    : { flexGrow: 1, flexShrink: 0, flexBasis: anchoMinChipMinutos(ETIQUETAS_MINUTOS, escalaTexto) };
 
   // Estados del formulario inicializados de forma pura
   const [materiaId, setMateriaId] = useState(
@@ -543,9 +555,19 @@ export default function SesionEstudioModal({
               ) : null}
             </View>
 
-            <View style={styles.filaChipsMinutos}>
+            <View
+              style={styles.filaChipsMinutos}
+              onLayout={(e) => {
+                const ancho = e?.nativeEvent?.layout?.width;
+                if (Number.isFinite(ancho) && ancho > 0) setAnchoFilaMinutos((previo) => (Math.abs(previo - ancho) < 0.5 ? previo : ancho));
+              }}
+            >
               {/* Spec 109 (RF-2): los minutos rápidos forman un grupo; «Otro» es un campo aparte. */}
-              <View accessibilityRole="radiogroup" accessibilityLabel="Tiempo dedicado" style={styles.grupoChipsMinutos}>
+              <View
+                accessibilityRole="radiogroup"
+                accessibilityLabel="Tiempo dedicado"
+                style={[styles.grupoChipsMinutos, !enFila && styles.grupoChipsMinutosApilado]}
+              >
               {MINUTOS_RAPIDOS.map((val) => {
                 const activo = Number(minutos) === val && !minutosManual;
                 return (
@@ -554,6 +576,7 @@ export default function SesionEstudioModal({
                     key={val}
                     style={[
                       styles.chipMinutos,
+                      estiloChipApilado,
                       activo && styles.chipMinutosActivo,
                     ]}
                     onPress={() => handleSeleccionarChipMinutos(val)}
@@ -571,7 +594,13 @@ export default function SesionEstudioModal({
               })}
               </View>
 
-              <View style={[styles.contenedorInputMinutosManual, errores.minutos && styles.inputConError]}>
+              <View
+                style={[
+                  styles.contenedorInputMinutosManual,
+                  !enFila && styles.contenedorInputMinutosManualAbajo,
+                  errores.minutos && styles.inputConError,
+                ]}
+              >
                 <Feather
                   name="clock"
                   size={12}
@@ -921,18 +950,32 @@ const styles = StyleSheet.create({
   },
   filaChipsMinutos: {
     flexDirection: 'row',
+    // Spec 110 (RF-3): `flexWrap` solo surte efecto con las bases en px de `disposicionMinutos`; con
+    // `flex: N` (base 0 % en la web) nada baja de línea.
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
-  // Spec 109: 4 chips de flex 1 (y sus 3 huecos) frente al flex 1,2 de «Otro», como antes de agruparlos.
+  // Spec 109: el grupo de chips (5 de flex 1 y sus huecos) es flex 4 frente al flex 1,2 de «Otro».
   grupoChipsMinutos: {
-    flex: 4,
+    flexGrow: 4,
+    flexShrink: 1,
+    flexBasis: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
+  // Spec 110: sin sitio, el grupo ocupa toda la fila y sus chips bajan de línea con su ancho mínimo.
+  grupoChipsMinutosApilado: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: '100%',
+    flexWrap: 'wrap',
+  },
   chipMinutos: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
     height: 44,
     borderRadius: TOKENS.radii.sm,
     backgroundColor: TOKENS.colors.surface,
@@ -955,7 +998,9 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   contenedorInputMinutosManual: {
-    flex: 1.2,
+    flexGrow: 1.2,
+    flexShrink: 1,
+    flexBasis: 0,
     // Spec 109 (RF-5): toda la caja de «Otro» es zona táctil de 44 (el campo la llena con `stretch`).
     minHeight: TOKENS.touchTarget.minSize,
     flexDirection: 'row',
@@ -966,8 +1011,16 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 8,
   },
+  // Spec 110 (RF-3): «Otro» en su propia fila, a todo el ancho.
+  contenedorInputMinutosManualAbajo: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: '100%',
+  },
   inputMinutosManual: {
     flex: 1,
+    // Spec 110 (RF-3): sin minWidth 0, el <input> de la web mide ~215 px y empuja la fila fuera (INC-018).
+    minWidth: 0,
     // Spec 109 (RF-5): llena el alto de la caja, también el píxel de borde de arriba y de abajo (44).
     alignSelf: 'stretch',
     marginVertical: -TOKENS.borders.width,

@@ -23,6 +23,8 @@ import {
 import { cargarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
 import ModalPesoObjetivo from './ModalPesoObjetivo';
 import { Boton } from '../base';
+import { anchoTextoEstimado, escalaCompacta } from '../../utils/anchoTexto';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
 
 export const RANGOS_PESO = [
   { dias: 30, titulo: '30 d', nombre: 'Últimos 30 días', frase: 'en los últimos 30 días' },
@@ -46,6 +48,75 @@ const fechaCorta = (fecha, conAnio) => {
 
 /** Cada cuántas barras va una fecha: con muchas barras, solo en algunas para que no se pisen. */
 export const pasoEtiquetas = (total, cruzaAnio) => (total > 6 ? Math.ceil(total / (cruzaAnio ? 3 : 5)) : 1);
+
+const HUECO_BARRAS = 3;
+const ALTO_LINEA_FECHA = 14;
+/** Spec 110 (I5): ancho de la gráfica hasta el primer `onLayout`. */
+export const ANCHO_GRAFICA_INICIAL = 300;
+/** Spec 110 (I5): ancho de cada fecha del eje a escala 1 («28/11/26» o «28/11»). */
+export const ANCHO_FECHA_EJE = { conAnio: 48, sinAnio: 40 };
+const MARGEN_ENTRE_FECHAS = 4;
+
+export const anchoFechaEje = (cruzaAnio, escala = 1) =>
+  (cruzaAnio ? ANCHO_FECHA_EJE.conAnio : ANCHO_FECHA_EJE.sinAnio) * escalaCompacta(escala);
+
+/**
+ * Spec 110 (RF-4, I5): cada cuántas barras va una fecha para que ninguna se corte ni pise a otra, según el
+ * ancho medido de la gráfica y la escala del texto (con tope en `compacta`). Nunca da más fechas que
+ * `pasoEtiquetas`. Las fechas de los extremos crecen hacia dentro, así que entre una del extremo y la
+ * siguiente hace falta 1,5 fechas menos media columna. Si ni la primera y la última caben juntas, devuelve
+ * `total` (solo la primera).
+ * @param {{ puntos: Array|number, anchoGrafica: number, escala?: number, cruzaAnio?: boolean }} args
+ */
+export function cadaCuantasFechas({ puntos, anchoGrafica, escala = 1, cruzaAnio = false } = {}) {
+  const total = Array.isArray(puntos) ? puntos.length : Math.max(0, Math.floor(Number(puntos) || 0));
+  if (total <= 1) return 1;
+  const base = pasoEtiquetas(total, cruzaAnio);
+  const ancho = Number(anchoGrafica);
+  if (!Number.isFinite(ancho) || ancho <= 0) return base;
+  const etiqueta = anchoFechaEje(cruzaAnio, escala);
+  const columna = (ancho - HUECO_BARRAS * (total - 1)) / total;
+  const entreCentros = columna + HUECO_BARRAS;
+  if (etiqueta + MARGEN_ENTRE_FECHAS <= entreCentros) return base;
+  if (etiqueta * 2 + MARGEN_ENTRE_FECHAS > ancho) return total;
+  const necesario = Math.max(etiqueta, 1.5 * etiqueta - columna / 2) + MARGEN_ENTRE_FECHAS;
+  return Math.min(total, Math.max(base, Math.ceil(necesario / entreCentros)));
+}
+
+/**
+ * Spec 110: cuántas cajas de una fila de `n` caben (n, 2 o 1) si cada una necesita `minimo` px.
+ * Antes de medir (ancho 0) se queda en `n`.
+ */
+export function columnasQueCaben({ ancho, n = 4, minimo, hueco = TOKENS.spacing.sm } = {}) {
+  const a = Number(ancho);
+  if (!Number.isFinite(a) || a <= 0) return n;
+  return [n, 2, 1].find((c) => (a - hueco * (c - 1)) / c >= minimo) ?? 1;
+}
+
+const PADDING_CIFRA = TOKENS.spacing.sm;
+const ANCHO_ICONO_CAMBIO = 12 + 4;
+/**
+ * Spec 110 (RF-4, I5): columnas de las cifras (ACTUAL, CAMBIO, MÍN, MÁX): 4 si cabe el título más largo
+ * («CAMBIO» con su icono) y la cifra más larga; si no, 2×2 (o una por fila en pantallas muy estrechas).
+ */
+export function columnasCifras({ ancho, escala = 1, valores = [] } = {}) {
+  const e = escalaCompacta(escala);
+  const titulo =
+    anchoTextoEstimado('CAMBIO', { fontSize: TOKENS.typography.label.fontSize, letterSpacing: TOKENS.typography.label.letterSpacing, escala: e, em: 0.7 }) +
+    ANCHO_ICONO_CAMBIO;
+  const valor = Math.max(0, ...valores.map((v) => anchoTextoEstimado(v, { fontSize: 16, letterSpacing: -0.3, escala: e, em: 0.58 })));
+  return columnasQueCaben({ ancho, n: 4, minimo: Math.max(titulo, valor) + PADDING_CIFRA * 2 });
+}
+
+/** Spec 110 (RF-4): columnas de la fila de rangos (30 d, 90 d, 1 año, Todo). */
+export function columnasRangos({ ancho, escala = 1 } = {}) {
+  const e = escalaCompacta(escala);
+  const texto = Math.max(...RANGOS_PESO.map((r) => anchoTextoEstimado(r.titulo, { fontSize: TOKENS.typography.callout.fontSize, escala: e })));
+  return columnasQueCaben({ ancho, n: RANGOS_PESO.length, minimo: texto + TOKENS.spacing.xs * 2 + TOKENS.borders.width * 2 });
+}
+
+const estiloColumnas = (columnas) =>
+  columnas >= 4 ? null : { flexBasis: columnas === 2 ? '45%' : '100%' };
 
 /** La primera siempre lleva fecha; las demás cuentan desde la última y nunca a menos de un paso de la primera. */
 export const barraLlevaFecha = (indice, total, paso) =>
@@ -94,19 +165,14 @@ export function textoFechaMeta(estimacion, metaKg) {
   }
 }
 
-function Cifra({ titulo, nombre, valor }) {
+// Spec 110 (I5): sin `adjustsFontSizeToFit` (en la web no hace nada); si no caben 4, la fila pasa a 2×2.
+function Cifra({ titulo, nombre, valor, estiloColumna }) {
   return (
-    <View style={styles.cifra} accessible accessibilityLabel={`${nombre}: ${valor.replace(' kg', ' kilos')}`}>
-      <Text style={styles.cifraTitulo} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+    <View style={[styles.cifra, estiloColumna]} accessible accessibilityLabel={`${nombre}: ${valor.replace(' kg', ' kilos')}`}>
+      <Text style={styles.cifraTitulo} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
         {titulo}
       </Text>
-      <Text
-        style={styles.cifraValor}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.75}
-        maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-      >
+      <Text style={styles.cifraValor} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
         {valor}
       </Text>
     </View>
@@ -117,6 +183,9 @@ export default function GraficaPeso({ registros, hoy }) {
   const [dias, setDias] = useState(90);
   const [pesoObjetivo, setPesoObjetivo] = useState(null);
   const [modalMeta, setModalMeta] = useState(false);
+  // Spec 110 (I5): ancho útil de la tarjeta (el mismo para rangos, cifras y barras).
+  const [anchoGrafica, setAnchoGrafica] = useState(ANCHO_GRAFICA_INICIAL);
+  const escalaTexto = Math.min(useEscalaEfectiva(), TOKENS.escalaTexto.compacta);
   const fechaHoy = hoy || obtenerFechaLocal();
   const puntos = useMemo(() => seriePeso(registros, { dias, hoy: fechaHoy }), [registros, dias, fechaHoy]);
   const resumen = useMemo(() => resumenPeso(puntos), [puntos]);
@@ -173,16 +242,37 @@ export default function GraficaPeso({ registros, hoy }) {
   }, []);
   const cruzaAnio = barras.length > 0 && barras[0].fecha.slice(0, 4) !== barras[barras.length - 1].fecha.slice(0, 4);
   // Con muchas barras, la fecha solo va en algunas (siempre la primera y la última).
-  const pasoEtiqueta = pasoEtiquetas(barras.length, cruzaAnio);
+  // Spec 110 (RF-4): el paso depende del ancho medido y de la escala, para que cada fecha tenga sitio.
+  const pasoEtiqueta = cadaCuantasFechas({ puntos: barras, anchoGrafica, escala: escalaTexto, cruzaAnio });
   const ultima = barras.length - 1;
   const lleveFecha = (indice) => barraLlevaFecha(indice, barras.length, pasoEtiqueta);
+  const anchoFecha = anchoFechaEje(cruzaAnio, escalaTexto);
+  const anchoColumna = barras.length > 0 ? (anchoGrafica - HUECO_BARRAS * (barras.length - 1)) / barras.length : 0;
+  const altoFilaFecha = Math.ceil(ALTO_LINEA_FECHA * escalaTexto) + 2;
+  const posicionFecha = (indice) =>
+    indice === 0
+      ? styles.fechaInicial
+      : indice === ultima
+        ? styles.fechaFinal
+        : { left: (anchoColumna - anchoFecha) / 2 };
 
   const cambio = resumen?.cambio ?? 0;
   const iconoCambio = cambio < 0 ? 'trending-down' : cambio > 0 ? 'trending-up' : 'minus';
   const textoCambio = `${cambio > 0 ? '+' : cambio < 0 ? '−' : ''}${formatearKg(Math.abs(cambio))} kg`;
+  const valoresCifras = resumen
+    ? [`${formatearKg(resumen.final)} kg`, textoCambio, `${formatearKg(resumen.minimo)} kg`, `${formatearKg(resumen.maximo)} kg`]
+    : [];
+  const columnaCifra = estiloColumnas(columnasCifras({ ancho: anchoGrafica, escala: escalaTexto, valores: valoresCifras }));
+  const columnaRango = estiloColumnas(columnasRangos({ ancho: anchoGrafica, escala: escalaTexto }));
+  const alMedirTarjeta = (e) => {
+    const ancho = e?.nativeEvent?.layout?.width;
+    if (!Number.isFinite(ancho) || ancho <= 0) return;
+    const util = Math.max(0, ancho - (TOKENS.spacing.md + TOKENS.borders.width) * 2);
+    setAnchoGrafica((previo) => (Math.abs(previo - util) < 0.5 ? previo : util));
+  };
 
   return (
-    <View style={styles.tarjeta}>
+    <View testID="tarjeta-grafica-peso" style={styles.tarjeta} onLayout={alMedirTarjeta}>
       <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
         EVOLUCIÓN DEL PESO
       </Text>
@@ -196,10 +286,10 @@ export default function GraficaPeso({ registros, hoy }) {
               accessibilityRole="radio"
               accessibilityLabel={r.nombre}
               aria-checked={activa}
-              style={[styles.opcion, activa && styles.opcionActiva]}
+              style={[styles.opcion, columnaRango, activa && styles.opcionActiva]}
               onPress={() => setDias(r.dias)}
             >
-              <Text style={[styles.textoOpcion, activa && styles.textoOpcionActiva]} numberOfLines={1}>
+              <Text style={[styles.textoOpcion, activa && styles.textoOpcionActiva]} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                 {r.titulo}
               </Text>
             </TouchableOpacity>
@@ -216,9 +306,9 @@ export default function GraficaPeso({ registros, hoy }) {
       ) : (
         <>
           <View style={styles.filaCifras}>
-            <Cifra titulo="ACTUAL" nombre="Peso actual" valor={`${formatearKg(resumen.final)} kg`} />
+            <Cifra titulo="ACTUAL" nombre="Peso actual" valor={valoresCifras[0]} estiloColumna={columnaCifra} />
             <View
-              style={styles.cifra}
+              style={[styles.cifra, columnaCifra]}
               accessible
               accessibilityLabel={
                 cambio === 0
@@ -232,18 +322,12 @@ export default function GraficaPeso({ registros, hoy }) {
                 </Text>
                 <Feather name={iconoCambio} size={12} color={TOKENS.colors.textSecondary} style={{ marginLeft: 4 }} />
               </View>
-              <Text
-                style={styles.cifraValor}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-                maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-              >
+              <Text style={styles.cifraValor} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                 {textoCambio}
               </Text>
             </View>
-            <Cifra titulo="MÍN" nombre="Mínimo" valor={`${formatearKg(resumen.minimo)} kg`} />
-            <Cifra titulo="MÁX" nombre="Máximo" valor={`${formatearKg(resumen.maximo)} kg`} />
+            <Cifra titulo="MÍN" nombre="Mínimo" valor={valoresCifras[2]} estiloColumna={columnaCifra} />
+            <Cifra titulo="MÁX" nombre="Máximo" valor={valoresCifras[3]} estiloColumna={columnaCifra} />
           </View>
 
           <View
@@ -285,17 +369,19 @@ export default function GraficaPeso({ registros, hoy }) {
                     />
                   ) : null}
                 </View>
-                <Text
-                  style={[
-                    styles.fecha,
-                    indice === 0 && styles.fechaInicial,
-                    indice === ultima && styles.fechaFinal,
-                  ]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-                >
-                  {lleveFecha(indice) ? fechaCorta(p.fecha, cruzaAnio) : ' '}
-                </Text>
+                {/* Spec 110 (I5): la fecha va en posición absoluta, centrada bajo su barra y con ancho fijo
+                    (también `maxWidth`: en la web `numberOfLines` pone `max-width: 100%` de la columna). */}
+                <View style={[styles.filaFecha, { height: altoFilaFecha }]}>
+                  {lleveFecha(indice) ? (
+                    <Text
+                      style={[styles.fecha, { width: anchoFecha, maxWidth: anchoFecha }, posicionFecha(indice)]}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+                    >
+                      {fechaCorta(p.fecha, cruzaAnio)}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
             ))}
           </View>
@@ -352,10 +438,12 @@ const styles = StyleSheet.create({
     marginBottom: TOKENS.layout.cardGap, // Spec 054: mismo hueco que el resto de tarjetas
   },
   etiqueta: { ...TOKENS.typography.labelCategory, marginBottom: TOKENS.spacing.sm },
-  selector: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  selector: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   // Spec 054: los rangos con el aspecto de base/Chip (solo estilos; se mantienen los roles).
   opcion: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
     minHeight: TOKENS.touchTarget.minSize,
     borderRadius: TOKENS.radii.md,
     borderWidth: TOKENS.borders.width,
@@ -366,12 +454,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: TOKENS.spacing.xs,
   },
   opcionActiva: { backgroundColor: TOKENS.colors.accentWhite, borderColor: TOKENS.colors.accentWhite },
-  textoOpcion: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textSecondary },
+  textoOpcion: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textSecondary, textAlign: 'center' },
   textoOpcionActiva: { color: TOKENS.colors.textInverse },
   ayuda: { fontSize: 13, color: TOKENS.colors.textSecondary },
-  filaCifras: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  filaCifras: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   cifra: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.sm,
@@ -379,7 +469,7 @@ const styles = StyleSheet.create({
   cifraTitulo: { ...TOKENS.typography.metricLabel },
   cifraValor: { ...TOKENS.typography.metricValue, fontSize: 16, marginTop: TOKENS.spacing.xs },
   filaCambio: { flexDirection: 'row', alignItems: 'center' },
-  grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: HUECO_BARRAS },
   columna: { flex: 1, alignItems: 'center' },
   zonaBarra: { height: ALTURA_MAXIMA, justifyContent: 'flex-end', width: '100%' },
   barra: { width: '100%', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
@@ -395,14 +485,17 @@ const styles = StyleSheet.create({
   lineaTendencia: { ...TOKENS.typography.callout, color: TOKENS.colors.textPrimary, marginTop: TOKENS.spacing.md },
   lineaMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
   botonMeta: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.md },
+  filaFecha: { width: '100%', marginTop: TOKENS.spacing.xs },
   fecha: {
+    position: 'absolute',
+    top: 0,
     fontSize: 11,
+    lineHeight: ALTO_LINEA_FECHA,
+    fontVariant: ['tabular-nums'],
     color: TOKENS.colors.textMuted,
-    marginTop: TOKENS.spacing.xs,
-    width: 72,
     textAlign: 'center',
   },
   // Las fechas de los extremos crecen hacia dentro para que no se recorten.
-  fechaInicial: { alignSelf: 'flex-start', textAlign: 'left' },
-  fechaFinal: { alignSelf: 'flex-end', textAlign: 'right' },
+  fechaInicial: { left: 0, textAlign: 'left' },
+  fechaFinal: { right: 0, textAlign: 'right' },
 });

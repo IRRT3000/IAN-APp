@@ -96,7 +96,9 @@ describe('Spec 077: paleta desde los tokens (CA-5)', () => {
     const { TOKENS } = require('../src/theme/tokens');
     for (const n of [0, 1, 2, 3, 4]) {
       const t = TOKENS.colors.heatmap[`level${n}`];
-      expect(PALETA_NIVELES_VASO[n]).toMatchObject({ fondo: t.bg, borde: t.border, texto: t.text });
+      // Spec 110 (RF-5): con actividad (nivel ≥ 1) el borde es `bordeActividad`.
+      const borde = n >= 1 ? TOKENS.colors.heatmap.bordeActividad : t.border;
+      expect(PALETA_NIVELES_VASO[n]).toMatchObject({ fondo: t.bg, borde, texto: t.text });
     }
   });
 });

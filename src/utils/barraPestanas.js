@@ -4,6 +4,7 @@
  */
 import { Platform } from 'react-native';
 import { TOKENS } from '../theme/tokens';
+import { anchoTextoEstimado, escalaCompacta } from './anchoTexto';
 
 export const altoBarraPestanas = (insetsBottom = 0) =>
   TOKENS.touchTarget.barHeight + Math.max(Number(insetsBottom) || 0, 8);
@@ -21,3 +22,36 @@ export const ALTO_BARRA_ACCION_FIJA = TOKENS.touchTarget.ctaHeight + TOKENS.spac
  */
 export const estiloScrollFocoWeb = (altoFijoAbajo) =>
   Platform.OS === 'web' ? { scrollPaddingBottom: Math.max(0, Number(altoFijoAbajo) || 0) } : null;
+
+/**
+ * Spec 110 (RF-1): tamaño real de la etiqueta de una pestaña y padding horizontal de cada pestaña.
+ * `BarraNavegacionInferior` usa estos mismos valores en sus estilos.
+ */
+export const ESTILO_ETIQUETA_TAB = { fontSize: 11, lineHeight: 16, fontWeight: '600', letterSpacing: 0.2 };
+export const PADDING_TAB_H = 2;
+/** Spec 110: ancho máximo de la app (`contenedorPrincipal` de App.js); en una ventana más ancha, la barra no pasa de aquí. */
+export const ANCHO_MAX_APP = 540;
+
+/**
+ * Spec 110 (RF-1, I2): `true` si alguna etiqueta no cabe en una línea dentro de su pestaña; entonces todas
+ * las pestañas van solo con icono. La escala tiene el tope de la etiqueta (`compacta`). Sin ancho, `false`.
+ * @param {{ anchoVentana: number, escala?: number, etiquetas: string[] }} args
+ */
+export function pestanasSoloIcono({ anchoVentana, escala = 1, etiquetas } = {}) {
+  const lista = Array.isArray(etiquetas) ? etiquetas : [];
+  const ancho = Math.min(Number(anchoVentana), ANCHO_MAX_APP);
+  if (lista.length === 0 || !Number.isFinite(ancho) || ancho <= 0) return false;
+  const disponible = ancho / lista.length - PADDING_TAB_H * 2;
+  const e = escalaCompacta(escala);
+  return lista.some(
+    (t) =>
+      anchoTextoEstimado(t, { fontSize: ESTILO_ETIQUETA_TAB.fontSize, letterSpacing: ESTILO_ETIQUETA_TAB.letterSpacing, escala: e }) >
+      disponible
+  );
+}
+
+/** Spec 110 (I3): ancho del indicador de la pestaña activa (56 como mucho, y nunca más que la pestaña − 4). */
+export const anchoIndicadorPestana = (anchoPestana) => {
+  const a = Number(anchoPestana);
+  return Number.isFinite(a) && a > 0 ? Math.max(0, Math.min(56, a - 4)) : 56;
+};

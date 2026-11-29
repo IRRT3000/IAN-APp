@@ -81,6 +81,16 @@ function HeatmapDayCell({
         isFuture && styles.celdaFutura,
       ]}
     >
+      {/* Spec 110 (RF-5): hoy lleva el borde de foco por fuera; si además tiene actividad, un anillo
+          interior con el borde de actividad, para que se vea distinto de hoy sin registros. */}
+      {isToday && nivelSeguro >= 1 && !isFuture ? (
+        <View
+          testID="anillo-actividad-hoy"
+          pointerEvents="none"
+          style={[styles.anilloActividadHoy, tamanoGrande && styles.anilloActividadHoyGrande]}
+        />
+      ) : null}
+
       {/* En modo grande mostramos el número del día con inversión de contraste automática */}
       {tamanoGrande ? (
         <Text
@@ -146,6 +156,19 @@ const styles = StyleSheet.create({
     height: 40,
     margin: 3,
     backgroundColor: 'transparent',
+  },
+  anilloActividadHoy: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 1.5,
+    borderWidth: 1,
+    borderColor: TOKENS.colors.heatmap.bordeActividad,
+  },
+  anilloActividadHoyGrande: {
+    top: 1,
+    left: 1,
+    right: 1,
+    bottom: 1,
+    borderRadius: 4,
   },
   celdaFutura: {
     opacity: 0.25,

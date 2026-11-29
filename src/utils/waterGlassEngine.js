@@ -161,7 +161,9 @@ const TINTA_NIVEL = [TOKENS.colors.textMuted, TOKENS.colors.textSecondary, H.lev
 
 const nivelDeTokens = (n, etiqueta, descripcion, leyenda) => {
   const t = H[`level${n}`];
-  return { fondo: t.bg, borde: t.border, texto: t.text, tinta: TINTA_NIVEL[n], etiqueta, descripcion, leyenda };
+  // Spec 110 (RF-5): con actividad (nivel 1 a 4) el borde es `bordeActividad` (≥ 3:1 frente al nivel 0).
+  const borde = n >= 1 ? H.bordeActividad : t.border;
+  return { fondo: t.bg, borde, texto: t.text, tinta: TINTA_NIVEL[n], etiqueta, descripcion, leyenda };
 };
 
 /**
