@@ -1,62 +1,63 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { eliminarFotos } from "./fotosStorage";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { eliminarFotos } from './fotosStorage';
 import {
   calcularAreasDia,
   calcularContextoHabitos,
   calcularScoreVaso,
   contextoDeFecha,
   obtenerNivelColor,
-} from "../utils/waterGlassEngine";
-import { esFechaValida } from "../utils/dateUtilsLocal";
-import { normalizarNombre } from "../utils/progresoEjercicio";
-import { esCardio, sanearDatosCardio } from "../utils/cardio";
-import { avisarCambioHabitos } from "../utils/avisoHabitos";
-import { META_AGUA_POR_DEFECTO } from "../utils/metaAgua";
-import { cargarSesionesEstudio } from "./estudioStorage";
-import { cargarCheckins } from "./checkin";
+} from '../utils/waterGlassEngine';
+import { esFechaValida } from '../utils/dateUtilsLocal';
+import { normalizarNombre } from '../utils/progresoEjercicio';
+import { esCardio, sanearDatosCardio } from '../utils/cardio';
+import { avisarCambioHabitos } from '../utils/avisoHabitos';
+import { META_AGUA_POR_DEFECTO } from '../utils/metaAgua';
+import { cargarSesionesEstudio } from './estudioStorage';
+import { cargarCheckins } from './checkin';
 
-export const STORAGE_KEY = "@fitness_tracker_entrenamientos_v1";
-export const STORAGE_KEY_COMIDAS = "@fitness_tracker_comidas_v1";
-export const STORAGE_KEY_PERFIL = "@fitness_tracker_perfil_v1";
-export const STORAGE_KEY_CAMBIOS_FISICOS =
-  "@fitness_tracker_cambios_fisicos_v1";
+export const STORAGE_KEY = '@fitness_tracker_entrenamientos_v1';
+export const STORAGE_KEY_COMIDAS = '@fitness_tracker_comidas_v1';
+export const STORAGE_KEY_PERFIL = '@fitness_tracker_perfil_v1';
+export const STORAGE_KEY_CAMBIOS_FISICOS = '@fitness_tracker_cambios_fisicos_v1';
 export const STORAGE_KEY_CATALOGO_PERSONALIZADO =
-  "@fitness_tracker_catalogo_personalizado_v1";
+  '@fitness_tracker_catalogo_personalizado_v1';
 export const STORAGE_KEY_SESION_ACTIVA_DRAFT =
-  "@fitness_tracker_sesion_activa_draft_v1";
-export const STORAGE_KEY_DIAS_DESCANSO = "@fitness_tracker_dias_descanso_v1";
-export const STORAGE_KEY_META_NUTRICION = "@fitness_tracker_meta_nutricion_v1";
+  '@fitness_tracker_sesion_activa_draft_v1';
+export const STORAGE_KEY_DIAS_DESCANSO =
+  '@fitness_tracker_dias_descanso_v1';
+export const STORAGE_KEY_META_NUTRICION =
+  '@fitness_tracker_meta_nutricion_v1';
 export const STORAGE_KEY_NOTAS_EJERCICIO =
-  "@fitness_tracker_notas_ejercicio_v1";
+  '@fitness_tracker_notas_ejercicio_v1';
 /** Largo máximo de una nota por ejercicio (Spec 062). */
 export const MAX_LARGO_NOTA_EJERCICIO = 200;
-export const STORAGE_KEY_AGUA = "@fitness_tracker_agua_v1";
+export const STORAGE_KEY_AGUA = '@fitness_tracker_agua_v1';
 /** Tope diario de agua en mililitros (Spec 063). */
 export const MAX_AGUA_ML = 10000;
 
 export const OBJETIVOS_PERFIL_VALIDOS = [
-  "Mantenimiento",
-  "Volumen",
-  "Definición",
-  "Recomposición",
+  'Mantenimiento',
+  'Volumen',
+  'Definición',
+  'Recomposición',
 ];
 
-export const SEXOS_PERFIL_VALIDOS = ["Hombre", "Mujer"];
+export const SEXOS_PERFIL_VALIDOS = ['Hombre', 'Mujer'];
 
 /**
  * Propiedades base por defecto del perfil del usuario (RF-2, RF-3, RF-4, Spec 010).
  * Se emplean como fallback seguro antes de completar el Onboarding Biométrico.
  */
 export const PERFIL_USUARIO_BASE = {
-  nombre: "",
+  nombre: '',
   alturaCm: 182,
   alturaMetros: 1.82,
   pesoKgBase: 74,
   pesoKgActual: 74,
-  sexo: "Hombre",
-  fechaNacimiento: "2010-11-26",
-  fechaInicioEntreno: "2025-11-01",
-  objetivo: "Mantenimiento",
+  sexo: 'Hombre',
+  fechaNacimiento: '2010-11-26',
+  fechaInicioEntreno: '2025-11-01',
+  objetivo: 'Mantenimiento',
   // Spec 069: datos para las metas; null = no respondido (se usan las fórmulas de la Spec 028).
   nivelActividad: null,
   diasEntrenoSemana: null,
@@ -70,19 +71,9 @@ export const PERFIL_USUARIO_BASE = {
 };
 
 /** Spec 069 (RF-6): valores admitidos de los datos de metas. */
-export const NIVELES_ACTIVIDAD_VALIDOS = [
-  "sedentaria",
-  "ligera",
-  "activa",
-  "muy_activa",
-];
+export const NIVELES_ACTIVIDAD_VALIDOS = ['sedentaria', 'ligera', 'activa', 'muy_activa'];
 export const RITMOS_VALIDOS = [0.25, 0.5, 0.75];
-export const PREFERENCIAS_PROTEINA_VALIDAS = [
-  "auto",
-  "normal",
-  "alta",
-  "muy_alta",
-];
+export const PREFERENCIAS_PROTEINA_VALIDAS = ['auto', 'normal', 'alta', 'muy_alta'];
 
 /** Sanea los 5 datos de metas; un valor inválido queda en null. */
 export const sanearCamposMeta = (datos = {}) => {
@@ -90,42 +81,30 @@ export const sanearCamposMeta = (datos = {}) => {
   const ritmo = Number(datos.ritmoKgSemana);
   const grasa = Number(datos.porcentajeGrasa);
   return {
-    nivelActividad: NIVELES_ACTIVIDAD_VALIDOS.includes(datos.nivelActividad)
-      ? datos.nivelActividad
-      : null,
+    nivelActividad: NIVELES_ACTIVIDAD_VALIDOS.includes(datos.nivelActividad) ? datos.nivelActividad : null,
     diasEntrenoSemana:
-      datos.diasEntrenoSemana !== null &&
-      datos.diasEntrenoSemana !== "" &&
-      Number.isInteger(dias) &&
-      dias >= 0 &&
-      dias <= 7
+      datos.diasEntrenoSemana !== null && datos.diasEntrenoSemana !== '' && Number.isInteger(dias) && dias >= 0 && dias <= 7
         ? dias
         : null,
     ritmoKgSemana: RITMOS_VALIDOS.includes(ritmo) ? ritmo : null,
-    preferenciaProteina: PREFERENCIAS_PROTEINA_VALIDAS.includes(
-      datos.preferenciaProteina,
-    )
+    preferenciaProteina: PREFERENCIAS_PROTEINA_VALIDAS.includes(datos.preferenciaProteina)
       ? datos.preferenciaProteina
       : null,
     porcentajeGrasa:
-      datos.porcentajeGrasa !== null &&
-      datos.porcentajeGrasa !== "" &&
-      Number.isFinite(grasa) &&
-      grasa >= 5 &&
-      grasa <= 60
+      datos.porcentajeGrasa !== null && datos.porcentajeGrasa !== '' && Number.isFinite(grasa) && grasa >= 5 && grasa <= 60
         ? Math.round(grasa * 10) / 10
         : null,
   };
 };
 
 const sanitizarNombrePerfil = (nombre) =>
-  String(nombre ?? "")
-    .replace(/[\r\n]+/g, " ")
+  String(nombre ?? '')
+    .replace(/[\r\n]+/g, ' ')
     .trim()
     .slice(0, 40);
 
 const sanitizarAlturaCm = (valor, fallback = PERFIL_USUARIO_BASE.alturaCm) => {
-  if (valor === undefined || valor === null || valor === "") {
+  if (valor === undefined || valor === null || valor === '') {
     return fallback;
   }
   const num = Number(valor);
@@ -137,7 +116,7 @@ const sanitizarAlturaCm = (valor, fallback = PERFIL_USUARIO_BASE.alturaCm) => {
 };
 
 const sanitizarPesoKg = (valor, fallback = PERFIL_USUARIO_BASE.pesoKgBase) => {
-  if (valor === undefined || valor === null || valor === "") {
+  if (valor === undefined || valor === null || valor === '') {
     return fallback;
   }
   const num = Number(valor);
@@ -155,8 +134,8 @@ const sanitizarPesoKg = (valor, fallback = PERFIL_USUARIO_BASE.pesoKgBase) => {
  */
 export const obtenerFechaLocal = (fecha = new Date()) => {
   const anio = fecha.getFullYear();
-  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-  const dia = String(fecha.getDate()).padStart(2, "0");
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
   return `${anio}-${mes}-${dia}`;
 };
 
@@ -170,10 +149,10 @@ export const obtenerFechaLocal = (fecha = new Date()) => {
  */
 export const parsearFechaLocalYYYYMMDD = (
   fechaISO,
-  fallbackISO = "2010-11-26",
+  fallbackISO = '2010-11-26'
 ) => {
   const intentarParsear = (cadena) => {
-    const limpio = String(cadena || "").trim();
+    const limpio = String(cadena || '').trim();
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(limpio);
     if (!match) return null;
 
@@ -187,8 +166,8 @@ export const parsearFechaLocalYYYYMMDD = (
     const maxDiasMes = new Date(anio, mes, 0).getDate();
     if (dia < 1 || dia > maxDiasMes) return null;
 
-    const mm = String(mes).padStart(2, "0");
-    const dd = String(dia).padStart(2, "0");
+    const mm = String(mes).padStart(2, '0');
+    const dd = String(dia).padStart(2, '0');
 
     return {
       anio,
@@ -205,8 +184,8 @@ export const parsearFechaLocalYYYYMMDD = (
       anio: 2010,
       mes: 11,
       dia: 26,
-      iso: "2010-11-26",
-      legible: "26/11/2010",
+      iso: '2010-11-26',
+      legible: '26/11/2010',
     }
   );
 };
@@ -220,9 +199,9 @@ export const parsearFechaLocalYYYYMMDD = (
  */
 export const calcularEdadExacta = (
   fechaReferencia = new Date(),
-  fechaNacimientoISO = PERFIL_USUARIO_BASE.fechaNacimiento,
+  fechaNacimientoISO = PERFIL_USUARIO_BASE.fechaNacimiento
 ) => {
-  if (typeof fechaReferencia === "string") {
+  if (typeof fechaReferencia === 'string') {
     fechaNacimientoISO = fechaReferencia;
     fechaReferencia = new Date();
   } else if (!(fechaReferencia instanceof Date)) {
@@ -231,7 +210,7 @@ export const calcularEdadExacta = (
 
   const parsed = parsearFechaLocalYYYYMMDD(
     fechaNacimientoISO,
-    PERFIL_USUARIO_BASE.fechaNacimiento,
+    PERFIL_USUARIO_BASE.fechaNacimiento
   );
   const anioActual = fechaReferencia.getFullYear();
   const mesActual = fechaReferencia.getMonth() + 1;
@@ -263,9 +242,9 @@ export const calcularEdadExacta = (
  */
 export const calcularTiempoEntrenando = (
   fechaReferencia = new Date(),
-  fechaInicioISO = PERFIL_USUARIO_BASE.fechaInicioEntreno,
+  fechaInicioISO = PERFIL_USUARIO_BASE.fechaInicioEntreno
 ) => {
-  if (typeof fechaReferencia === "string") {
+  if (typeof fechaReferencia === 'string') {
     fechaInicioISO = fechaReferencia;
     fechaReferencia = new Date();
   } else if (!(fechaReferencia instanceof Date)) {
@@ -274,13 +253,14 @@ export const calcularTiempoEntrenando = (
 
   const parsed = parsearFechaLocalYYYYMMDD(
     fechaInicioISO,
-    PERFIL_USUARIO_BASE.fechaInicioEntreno,
+    PERFIL_USUARIO_BASE.fechaInicioEntreno
   );
   const anioActual = fechaReferencia.getFullYear();
   const mesActual = fechaReferencia.getMonth() + 1;
   const diaActual = fechaReferencia.getDate();
 
-  let mesesTotales = (anioActual - parsed.anio) * 12 + (mesActual - parsed.mes);
+  let mesesTotales =
+    (anioActual - parsed.anio) * 12 + (mesActual - parsed.mes);
   let dias = diaActual - parsed.dia;
 
   if (dias < 0) {
@@ -297,7 +277,7 @@ export const calcularTiempoEntrenando = (
       mesesTotales: 0,
       fechaInicio: parsed.legible,
       fechaInicioISO: parsed.iso,
-      texto: "Recién iniciado",
+      texto: 'Recién iniciado',
     };
   }
 
@@ -306,13 +286,13 @@ export const calcularTiempoEntrenando = (
 
   const partes = [];
   if (anios > 0) {
-    partes.push(`${anios} ${anios === 1 ? "año" : "años"}`);
+    partes.push(`${anios} ${anios === 1 ? 'año' : 'años'}`);
   }
   if (meses > 0) {
-    partes.push(`${meses} ${meses === 1 ? "mes" : "meses"}`);
+    partes.push(`${meses} ${meses === 1 ? 'mes' : 'meses'}`);
   }
   if (dias > 0 || partes.length === 0) {
-    partes.push(`${dias} ${dias === 1 ? "día" : "días"}`);
+    partes.push(`${dias} ${dias === 1 ? 'día' : 'días'}`);
   }
 
   return {
@@ -322,7 +302,7 @@ export const calcularTiempoEntrenando = (
     mesesTotales,
     fechaInicio: parsed.legible,
     fechaInicioISO: parsed.iso,
-    texto: partes.join(" y "),
+    texto: partes.join(' y '),
   };
 };
 
@@ -335,7 +315,7 @@ export const calcularTiempoEntrenando = (
  */
 export const calcularFechaInicioDesdeAntiguedad = (
   { anios = 0, meses = 0 } = {},
-  fechaReferencia = new Date(),
+  fechaReferencia = new Date()
 ) => {
   const aniosLimpios = Math.max(0, Math.min(80, parseInt(anios, 10) || 0));
   const mesesLimpios = Math.max(0, Math.min(11, parseInt(meses, 10) || 0));
@@ -351,8 +331,8 @@ export const calcularFechaInicioDesdeAntiguedad = (
   const maxDiasMesDestino = new Date(anioInicio, mesInicio, 0).getDate();
   const diaInicio = Math.min(diaRef, maxDiasMesDestino);
 
-  const mm = String(mesInicio).padStart(2, "0");
-  const dd = String(diaInicio).padStart(2, "0");
+  const mm = String(mesInicio).padStart(2, '0');
+  const dd = String(diaInicio).padStart(2, '0');
   return `${anioInicio}-${mm}-${dd}`;
 };
 
@@ -369,7 +349,7 @@ export const cargarPerfilUsuario = async () => {
     }
 
     const parsed = JSON.parse(jsonValue);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { ...PERFIL_USUARIO_BASE };
     }
 
@@ -379,24 +359,24 @@ export const cargarPerfilUsuario = async () => {
       : PERFIL_USUARIO_BASE.sexo;
     const fechaNacimientoResuelta = parsearFechaLocalYYYYMMDD(
       parsed.fechaNacimiento,
-      PERFIL_USUARIO_BASE.fechaNacimiento,
+      PERFIL_USUARIO_BASE.fechaNacimiento
     ).iso;
     const fechaInicioEntrenoResuelta = parsearFechaLocalYYYYMMDD(
       parsed.fechaInicioEntreno,
-      PERFIL_USUARIO_BASE.fechaInicioEntreno,
+      PERFIL_USUARIO_BASE.fechaInicioEntreno
     ).iso;
     const alturaCmResuelta = sanitizarAlturaCm(
       parsed.alturaCm,
-      PERFIL_USUARIO_BASE.alturaCm,
+      PERFIL_USUARIO_BASE.alturaCm
     );
     const alturaMetrosResuelta = Math.round(alturaCmResuelta) / 100;
     const pesoKgBaseResuelto = sanitizarPesoKg(
       parsed.pesoKgBase,
-      PERFIL_USUARIO_BASE.pesoKgBase,
+      PERFIL_USUARIO_BASE.pesoKgBase
     );
     const pesoKgActualResuelto = sanitizarPesoKg(
       parsed.pesoKgActual,
-      pesoKgBaseResuelto,
+      pesoKgBaseResuelto
     );
     const objetivoGuardado = OBJETIVOS_PERFIL_VALIDOS.includes(parsed.objetivo)
       ? parsed.objetivo
@@ -419,7 +399,7 @@ export const cargarPerfilUsuario = async () => {
       actualizadoEn: Number(parsed.actualizadoEn) || null,
     };
   } catch (error) {
-    console.error("Error al cargar perfil del usuario:", error);
+    console.error('Error al cargar perfil del usuario:', error);
     return { ...PERFIL_USUARIO_BASE };
   }
 };
@@ -446,7 +426,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
 
     let fechaNacimientoResuelta = parsearFechaLocalYYYYMMDD(
       datosPerfil.fechaNacimiento ?? perfilActual.fechaNacimiento,
-      perfilActual.fechaNacimiento,
+      perfilActual.fechaNacimiento
     ).iso;
     if (fechaNacimientoResuelta > hoyISO) {
       fechaNacimientoResuelta = perfilActual.fechaNacimiento;
@@ -466,7 +446,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
 
     let fechaInicioEntrenoResuelta = parsearFechaLocalYYYYMMDD(
       fechaInicioCandidata ?? perfilActual.fechaInicioEntreno,
-      perfilActual.fechaInicioEntreno,
+      perfilActual.fechaInicioEntreno
     ).iso;
     if (fechaInicioEntrenoResuelta > hoyISO) {
       fechaInicioEntrenoResuelta = hoyISO;
@@ -476,7 +456,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
       datosPerfil.alturaCm ?? datosPerfil.estaturaCm ?? perfilActual.alturaCm;
     const alturaCmResuelta = sanitizarAlturaCm(
       alturaCandidata,
-      perfilActual.alturaCm,
+      perfilActual.alturaCm
     );
     const alturaMetrosResuelta = Math.round(alturaCmResuelta) / 100;
 
@@ -487,7 +467,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
       perfilActual.pesoKgBase;
     const pesoKgBaseResuelto = sanitizarPesoKg(
       pesoBaseCandidato,
-      perfilActual.pesoKgBase,
+      perfilActual.pesoKgBase
     );
 
     let pesoKgActualResuelto = perfilActual.pesoKgActual;
@@ -499,7 +479,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
     ) {
       pesoKgActualResuelto = sanitizarPesoKg(
         datosPerfil.pesoKgActual,
-        pesoKgBaseResuelto,
+        pesoKgBaseResuelto
       );
     } else if (
       datosPerfil.actualizarPesoActual !== false ||
@@ -509,7 +489,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
     }
 
     const objetivoResuelto = OBJETIVOS_PERFIL_VALIDOS.includes(
-      datosPerfil.objetivo,
+      datosPerfil.objetivo
     )
       ? datosPerfil.objetivo
       : perfilActual.objetivo;
@@ -528,17 +508,11 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
       // Spec 069: cada dato de metas se sanea si viene; si no, se conserva el guardado.
       ...sanearCamposMeta(
         Object.fromEntries(
-          [
-            "nivelActividad",
-            "diasEntrenoSemana",
-            "ritmoKgSemana",
-            "preferenciaProteina",
-            "porcentajeGrasa",
-          ].map((k) => [
+          ['nivelActividad', 'diasEntrenoSemana', 'ritmoKgSemana', 'preferenciaProteina', 'porcentajeGrasa'].map((k) => [
             k,
             datosPerfil[k] !== undefined ? datosPerfil[k] : perfilActual[k],
-          ]),
-        ),
+          ])
+        )
       ),
       onboardingCompletado: true,
       // Spec 093: completar el alta deja de contar como «saltado».
@@ -550,7 +524,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
     avisarCambioHabitos();
     return { ...nuevoPerfil };
   } catch (error) {
-    console.error("Error al guardar el perfil completo del usuario:", error);
+    console.error('Error al guardar el perfil completo del usuario:', error);
     return { ...PERFIL_USUARIO_BASE };
   }
 };
@@ -564,11 +538,8 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
 export const marcarOnboardingSaltado = async () => {
   let guardado = {};
   try {
-    const parsed = JSON.parse(
-      (await AsyncStorage.getItem(STORAGE_KEY_PERFIL)) || "null",
-    );
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
-      guardado = parsed;
+    const parsed = JSON.parse((await AsyncStorage.getItem(STORAGE_KEY_PERFIL)) || 'null');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) guardado = parsed;
   } catch (_error) {
     guardado = {};
   }
@@ -606,7 +577,7 @@ export const actualizarObjetivoPerfil = async (nuevoObjetivo) => {
     avisarCambioHabitos();
     return { ...nuevoPerfil };
   } catch (error) {
-    console.error("Error al actualizar el objetivo del perfil:", error);
+    console.error('Error al actualizar el objetivo del perfil:', error);
     return { ...PERFIL_USUARIO_BASE };
   }
 };
@@ -635,7 +606,7 @@ export const cargarEntrenamientos = async () => {
         : [],
     }));
   } catch (error) {
-    console.error("Error al cargar entrenamientos desde AsyncStorage:", error);
+    console.error('Error al cargar entrenamientos desde AsyncStorage:', error);
     return [];
   }
 };
@@ -650,20 +621,14 @@ const normalizarSeriesYAgregados = (seriesDetalle) => {
     peso: Math.max(0, parseFloat(s.peso) || 0),
     repeticiones: Math.max(0, parseInt(s.repeticiones, 10) || 0),
   }));
-  const pesoMaximo = sanitizadas.reduce(
-    (max, cur) => Math.max(max, cur.peso),
-    0,
-  );
+  const pesoMaximo = sanitizadas.reduce((max, cur) => Math.max(max, cur.peso), 0);
   return {
     seriesDetalle: sanitizadas,
     series: sanitizadas.length,
     repeticiones: sanitizadas.reduce((acc, cur) => acc + cur.repeticiones, 0),
     peso: pesoMaximo,
     pesoMaximo,
-    volumenTotal: sanitizadas.reduce(
-      (acc, cur) => acc + cur.peso * cur.repeticiones,
-      0,
-    ),
+    volumenTotal: sanitizadas.reduce((acc, cur) => acc + cur.peso * cur.repeticiones, 0),
   };
 };
 
@@ -696,10 +661,10 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
         id:
           nuevoRegistro?.id ||
           `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-        ejercicio: String(nuevoRegistro?.ejercicio ?? "").trim(),
+        ejercicio: String(nuevoRegistro?.ejercicio ?? '').trim(),
         grupoMuscular:
-          String(nuevoRegistro?.grupoMuscular ?? "").trim() || "General",
-        implemento: String(nuevoRegistro?.implemento ?? "").trim() || "Otro",
+          String(nuevoRegistro?.grupoMuscular ?? '').trim() || 'General',
+        implemento: String(nuevoRegistro?.implemento ?? '').trim() || 'Otro',
         series: totalSeries,
         repeticiones: repsTotales,
         peso: maxPeso,
@@ -718,10 +683,10 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
         id:
           nuevoRegistro?.id ||
           `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-        ejercicio: String(nuevoRegistro?.ejercicio ?? "").trim(),
+        ejercicio: String(nuevoRegistro?.ejercicio ?? '').trim(),
         grupoMuscular:
-          String(nuevoRegistro?.grupoMuscular ?? "").trim() || "General",
-        implemento: String(nuevoRegistro?.implemento ?? "").trim() || "Otro",
+          String(nuevoRegistro?.grupoMuscular ?? '').trim() || 'General',
+        implemento: String(nuevoRegistro?.implemento ?? '').trim() || 'Otro',
         series: numSeries,
         repeticiones: numRepeticiones,
         peso: numPeso,
@@ -745,7 +710,7 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
 
     await AsyncStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     return nuevaListaInmutable.map((item) => ({
@@ -755,7 +720,7 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
         : [],
     }));
   } catch (error) {
-    console.error("Error al guardar entrenamiento en AsyncStorage:", error);
+    console.error('Error al guardar entrenamiento en AsyncStorage:', error);
     return [];
   }
 };
@@ -767,20 +732,20 @@ export const guardarEntrenamiento = async (nuevoRegistro) => {
  */
 export const actualizarEntrenamiento = async (id, seriesDetalle) => {
   if (!Array.isArray(seriesDetalle) || seriesDetalle.length === 0) {
-    throw new Error("Debes registrar al menos 1 serie.");
+    throw new Error('Debes registrar al menos 1 serie.');
   }
   const actuales = await cargarEntrenamientos();
   const indice = actuales.findIndex((r) => String(r.id) === String(id));
   if (indice === -1) {
-    throw new Error("No se encontró el ejercicio que quieres editar.");
+    throw new Error('No se encontró el ejercicio que quieres editar.');
   }
   // Spec 097: un cardio se edita con actualizarCardio, nunca con series.
   if (esCardio(actuales[indice])) {
-    throw new Error("Este registro es de cardio.");
+    throw new Error('Este registro es de cardio.');
   }
   const agregados = normalizarSeriesYAgregados(seriesDetalle);
   const nuevaLista = actuales.map((registro, idx) =>
-    idx === indice ? { ...registro, ...agregados } : registro,
+    idx === indice ? { ...registro, ...agregados } : registro
   );
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
   return nuevaLista.map((item) => ({
@@ -806,10 +771,7 @@ const colasPorClave = new Map();
 const encolarClave = (clave, tarea) => {
   const anterior = colasPorClave.get(clave) || Promise.resolve();
   const siguiente = anterior.then(tarea, tarea);
-  colasPorClave.set(
-    clave,
-    siguiente.catch(() => {}),
-  );
+  colasPorClave.set(clave, siguiente.catch(() => {}));
   return siguiente;
 };
 
@@ -831,7 +793,7 @@ const eliminarEntrenamientoSinCola = async (id, opciones = {}) => {
   try {
     const entrenamientosActuales = await cargarEntrenamientos();
     const indiceBorrado = entrenamientosActuales.findIndex(
-      (registro) => String(registro.id) === String(id),
+      (registro) => String(registro.id) === String(id)
     );
     const nuevaListaInmutable = entrenamientosActuales
       .filter((registro) => String(registro.id) !== String(id))
@@ -844,10 +806,10 @@ const eliminarEntrenamientoSinCola = async (id, opciones = {}) => {
 
     await AsyncStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
-    if (indiceBorrado >= 0 && typeof opciones.alBorrar === "function") {
+    if (indiceBorrado >= 0 && typeof opciones.alBorrar === 'function') {
       opciones.alBorrar({
         item: entrenamientosActuales[indiceBorrado],
         indice: indiceBorrado,
@@ -861,10 +823,8 @@ const eliminarEntrenamientoSinCola = async (id, opciones = {}) => {
         : [],
     }));
   } catch (error) {
-    console.error("Error al eliminar entrenamiento en AsyncStorage:", error);
-    throw new Error(
-      "No se pudo eliminar el entrenamiento del almacenamiento local.",
-    );
+    console.error('Error al eliminar entrenamiento en AsyncStorage:', error);
+    throw new Error('No se pudo eliminar el entrenamiento del almacenamiento local.');
   }
 };
 
@@ -878,12 +838,8 @@ const eliminarEntrenamientoSinCola = async (id, opciones = {}) => {
 const restaurarEntrenamientoSinCola = async (item, indice) => {
   try {
     const actuales = await cargarEntrenamientos();
-    const yaEsta = actuales.some(
-      (registro) => String(registro.id) === String(item?.id),
-    );
-    const nuevaLista = yaEsta
-      ? actuales
-      : insertarEnIndice(actuales, item, indice);
+    const yaEsta = actuales.some((registro) => String(registro.id) === String(item?.id));
+    const nuevaLista = yaEsta ? actuales : insertarEnIndice(actuales, item, indice);
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
     return nuevaLista.map((registro) => ({
       ...registro,
@@ -892,8 +848,8 @@ const restaurarEntrenamientoSinCola = async (item, indice) => {
         : [],
     }));
   } catch (error) {
-    console.error("Error al restaurar entrenamiento en AsyncStorage:", error);
-    throw new Error("No se pudo recuperar el entrenamiento.");
+    console.error('Error al restaurar entrenamiento en AsyncStorage:', error);
+    throw new Error('No se pudo recuperar el entrenamiento.');
   }
 };
 
@@ -905,9 +861,7 @@ export const restaurarEntrenamiento = (item, indice) =>
 const clonarLista = (lista) =>
   lista.map((item) => ({
     ...item,
-    seriesDetalle: Array.isArray(item.seriesDetalle)
-      ? item.seriesDetalle.map((s) => ({ ...s }))
-      : [],
+    seriesDetalle: Array.isArray(item.seriesDetalle) ? item.seriesDetalle.map((s) => ({ ...s })) : [],
   }));
 
 /**
@@ -920,16 +874,15 @@ const clonarLista = (lista) =>
 export const guardarCardio = (datos, fecha) =>
   encolarClave(STORAGE_KEY, async () => {
     const limpios = sanearDatosCardio(datos);
-    if (!limpios) throw new Error("Revisa los datos del cardio.");
-    if (!esFechaValida(fecha))
-      throw new Error("La fecha del cardio no es válida.");
+    if (!limpios) throw new Error('Revisa los datos del cardio.');
+    if (!esFechaValida(fecha)) throw new Error('La fecha del cardio no es válida.');
     const actuales = await cargarEntrenamientos();
     const nuevo = {
       id: `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-      tipo: "cardio",
+      tipo: 'cardio',
       ...limpios,
-      grupoMuscular: "Cardio",
-      implemento: "Ninguno",
+      grupoMuscular: 'Cardio',
+      implemento: 'Ninguno',
       series: 0,
       repeticiones: 0,
       peso: 0,
@@ -951,23 +904,15 @@ export const guardarCardio = (datos, fecha) =>
 export const actualizarCardio = (id, datos) =>
   encolarClave(STORAGE_KEY, async () => {
     const limpios = sanearDatosCardio(datos);
-    if (!limpios) throw new Error("Revisa los datos del cardio.");
+    if (!limpios) throw new Error('Revisa los datos del cardio.');
     const actuales = await cargarEntrenamientos();
     const indice = actuales.findIndex((r) => String(r.id) === String(id));
-    if (indice === -1)
-      throw new Error("No se encontró el cardio que quieres editar.");
-    if (!esCardio(actuales[indice]))
-      throw new Error("Este registro no es de cardio.");
+    if (indice === -1) throw new Error('No se encontró el cardio que quieres editar.');
+    if (!esCardio(actuales[indice])) throw new Error('Este registro no es de cardio.');
     const nuevaLista = actuales.map((registro, idx) =>
       idx === indice
-        ? {
-            ...registro,
-            ...limpios,
-            id: registro.id,
-            fecha: registro.fecha,
-            creadoEn: registro.creadoEn,
-          }
-        : registro,
+        ? { ...registro, ...limpios, id: registro.id, fecha: registro.fecha, creadoEn: registro.creadoEn }
+        : registro
     );
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
     return clonarLista(nuevaLista);
@@ -980,7 +925,7 @@ export const actualizarCardio = (id, datos) =>
 export const cargarCatalogoPersonalizado = async () => {
   try {
     const jsonValue = await AsyncStorage.getItem(
-      STORAGE_KEY_CATALOGO_PERSONALIZADO,
+      STORAGE_KEY_CATALOGO_PERSONALIZADO
     );
     if (!jsonValue) {
       return [];
@@ -991,7 +936,7 @@ export const cargarCatalogoPersonalizado = async () => {
     }
     return parsed.map((item) => ({ ...item }));
   } catch (error) {
-    console.error("Error al cargar catálogo personalizado:", error);
+    console.error('Error al cargar catálogo personalizado:', error);
     return [];
   }
 };
@@ -1004,25 +949,25 @@ export const cargarCatalogoPersonalizado = async () => {
  */
 export const guardarEjercicioPersonalizado = async (ejercicio) => {
   try {
-    const nombreLimpio = String(ejercicio?.nombre ?? "").trim();
+    const nombreLimpio = String(ejercicio?.nombre ?? '').trim();
     if (nombreLimpio.length < 2) {
       throw new Error(
-        "El nombre del ejercicio debe contener al menos 2 caracteres.",
+        'El nombre del ejercicio debe contener al menos 2 caracteres.'
       );
     }
 
-    const grupoLimpio = String(ejercicio?.grupoMuscular ?? "Pecho").trim();
-    const implementoLimpio = String(ejercicio?.implemento ?? "Barra").trim();
+    const grupoLimpio = String(ejercicio?.grupoMuscular ?? 'Pecho').trim();
+    const implementoLimpio = String(ejercicio?.implemento ?? 'Barra').trim();
 
     const catalogoActual = await cargarCatalogoPersonalizado();
 
     const nombreNormalizado = nombreLimpio.toLowerCase();
     const yaExiste = catalogoActual.some(
-      (item) => item.nombre.trim().toLowerCase() === nombreNormalizado,
+      (item) => item.nombre.trim().toLowerCase() === nombreNormalizado
     );
 
     if (yaExiste) {
-      throw new Error("Ya existe un ejercicio personalizado con este nombre.");
+      throw new Error('Ya existe un ejercicio personalizado con este nombre.');
     }
 
     const nuevoItem = {
@@ -1041,12 +986,12 @@ export const guardarEjercicioPersonalizado = async (ejercicio) => {
 
     await AsyncStorage.setItem(
       STORAGE_KEY_CATALOGO_PERSONALIZADO,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     return nuevaListaInmutable.map((item) => ({ ...item }));
   } catch (error) {
-    console.error("Error al guardar ejercicio personalizado:", error);
+    console.error('Error al guardar ejercicio personalizado:', error);
     throw error;
   }
 };
@@ -1058,13 +1003,13 @@ export const guardarEjercicioPersonalizado = async (ejercicio) => {
 export const cargarSesionActivaDraft = async () => {
   try {
     const jsonValue = await AsyncStorage.getItem(
-      STORAGE_KEY_SESION_ACTIVA_DRAFT,
+      STORAGE_KEY_SESION_ACTIVA_DRAFT
     );
     if (!jsonValue) {
       return null;
     }
     const parsed = JSON.parse(jsonValue);
-    if (!parsed || typeof parsed !== "object") {
+    if (!parsed || typeof parsed !== 'object') {
       return null;
     }
 
@@ -1075,7 +1020,7 @@ export const cargarSesionActivaDraft = async () => {
         : [],
     };
   } catch (error) {
-    console.error("Error al cargar borrador de sesión activa:", error);
+    console.error('Error al cargar borrador de sesión activa:', error);
     return null;
   }
 };
@@ -1092,18 +1037,19 @@ export const guardarSesionActivaDraft = async (draft) => {
     }
 
     const draftNormalizado = {
-      idEjercicio: String(draft.idEjercicio ?? ""),
-      ejercicio: String(draft.ejercicio ?? "").trim(),
-      grupoMuscular: String(draft.grupoMuscular ?? "Pecho").trim(),
-      implemento: String(draft.implemento ?? "Barra").trim(),
+      idEjercicio: String(draft.idEjercicio ?? ''),
+      ejercicio: String(draft.ejercicio ?? '').trim(),
+      grupoMuscular: String(draft.grupoMuscular ?? 'Pecho').trim(),
+      implemento: String(draft.implemento ?? 'Barra').trim(),
       seriesDetalle: Array.isArray(draft.seriesDetalle)
         ? draft.seriesDetalle.map((s, idx) => ({
             serie: Number(s.serie) || idx + 1,
-            peso: s.peso !== undefined && s.peso !== null ? String(s.peso) : "",
+            peso:
+              s.peso !== undefined && s.peso !== null ? String(s.peso) : '',
             repeticiones:
               s.repeticiones !== undefined && s.repeticiones !== null
                 ? String(s.repeticiones)
-                : "",
+                : '',
           }))
         : [],
       iniciadoEn: Number(draft.iniciadoEn) || Date.now(),
@@ -1114,7 +1060,7 @@ export const guardarSesionActivaDraft = async (draft) => {
 
     await AsyncStorage.setItem(
       STORAGE_KEY_SESION_ACTIVA_DRAFT,
-      JSON.stringify(draftNormalizado),
+      JSON.stringify(draftNormalizado)
     );
 
     return {
@@ -1122,7 +1068,7 @@ export const guardarSesionActivaDraft = async (draft) => {
       seriesDetalle: draftNormalizado.seriesDetalle.map((s) => ({ ...s })),
     };
   } catch (error) {
-    console.error("Error al guardar borrador de sesión activa:", error);
+    console.error('Error al guardar borrador de sesión activa:', error);
     return null;
   }
 };
@@ -1136,7 +1082,7 @@ export const eliminarSesionActivaDraft = async () => {
     await AsyncStorage.removeItem(STORAGE_KEY_SESION_ACTIVA_DRAFT);
     return true;
   } catch (error) {
-    console.error("Error al eliminar borrador de sesión activa:", error);
+    console.error('Error al eliminar borrador de sesión activa:', error);
     return false;
   }
 };
@@ -1160,7 +1106,7 @@ export const cargarComidas = async () => {
 
     return parsed.map((comida) => ({ ...comida }));
   } catch (error) {
-    console.error("Error al cargar comidas desde AsyncStorage:", error);
+    console.error('Error al cargar comidas desde AsyncStorage:', error);
     return [];
   }
 };
@@ -1175,26 +1121,25 @@ export const normalizarComidaNueva = (nuevaComida) => {
   const fechaLocal = nuevaComida?.fecha || obtenerFechaLocal(new Date());
 
   const nombreFinal = String(
-    nuevaComida?.nombre || nuevaComida?.descripcion || "Platillo registrado",
+    nuevaComida?.nombre || nuevaComida?.descripcion || 'Platillo registrado'
   ).trim();
   const uriFotoFinal = String(
-    nuevaComida?.uriFoto || nuevaComida?.fotoUri || "",
+    nuevaComida?.uriFoto || nuevaComida?.fotoUri || ''
   );
   const caloriasFinal = Math.round(Number(nuevaComida?.calorias) || 0);
   const proteinasFinal =
     Math.round(
-      (Number(nuevaComida?.proteinas ?? nuevaComida?.macros?.proteinas) || 0) *
-        10,
+      (Number(nuevaComida?.proteinas ?? nuevaComida?.macros?.proteinas) || 0) * 10
     ) / 10;
   const carbohidratosFinal =
     Math.round(
       (Number(
-        nuevaComida?.carbohidratos ?? nuevaComida?.macros?.carbohidratos,
-      ) || 0) * 10,
+        nuevaComida?.carbohidratos ?? nuevaComida?.macros?.carbohidratos
+      ) || 0) * 10
     ) / 10;
   const grasasFinal =
     Math.round(
-      (Number(nuevaComida?.grasas ?? nuevaComida?.macros?.grasas) || 0) * 10,
+      (Number(nuevaComida?.grasas ?? nuevaComida?.macros?.grasas) || 0) * 10
     ) / 10;
 
   return {
@@ -1202,7 +1147,7 @@ export const normalizarComidaNueva = (nuevaComida) => {
       nuevaComida?.id ||
       `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
     fecha: fechaLocal,
-    tipo: String(nuevaComida?.tipo ?? "Comida").trim(),
+    tipo: String(nuevaComida?.tipo ?? 'Comida').trim(),
     nombre: nombreFinal,
     descripcion: nombreFinal,
     calorias: caloriasFinal,
@@ -1214,14 +1159,14 @@ export const normalizarComidaNueva = (nuevaComida) => {
       carbohidratos: carbohidratosFinal,
       grasas: grasasFinal,
     },
-    detalles: String(nuevaComida?.detalles || "").trim(),
+    detalles: String(nuevaComida?.detalles || '').trim(),
     uriFoto: uriFotoFinal,
     fotoUri: uriFotoFinal,
   };
 };
 
 const ERROR_GUARDAR_COMIDA =
-  "No se pudo guardar la comida. Es posible que el almacenamiento del dispositivo esté lleno.";
+  'No se pudo guardar la comida. Es posible que el almacenamiento del dispositivo esté lleno.';
 
 /**
  * Guarda un nuevo registro de comida de manera inmutable en AsyncStorage.
@@ -1240,13 +1185,13 @@ export const guardarComida = async (nuevaComida) => {
 
     await AsyncStorage.setItem(
       STORAGE_KEY_COMIDAS,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     return nuevaListaInmutable.map((item) => ({ ...item }));
   } catch (error) {
     // Antes devolvía [] y la vista lo tomaba como éxito: la lista desaparecía y el registro se perdía.
-    console.error("Error al guardar comida en AsyncStorage:", error);
+    console.error('Error al guardar comida en AsyncStorage:', error);
     throw new Error(ERROR_GUARDAR_COMIDA);
   }
 };
@@ -1287,12 +1232,12 @@ export const guardarVariasComidas = async (lista) => {
 
     await AsyncStorage.setItem(
       STORAGE_KEY_COMIDAS,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     return nuevaListaInmutable.map((item) => ({ ...item }));
   } catch (error) {
-    console.error("Error al guardar varias comidas en AsyncStorage:", error);
+    console.error('Error al guardar varias comidas en AsyncStorage:', error);
     throw new Error(ERROR_GUARDAR_COMIDA);
   }
 };
@@ -1308,7 +1253,7 @@ export const actualizarComida = async (id, cambios = {}) => {
   const comidasActuales = await cargarComidas();
   const original = comidasActuales.find((c) => String(c.id) === String(id));
   if (!original) {
-    throw new Error("No se encontró la comida.");
+    throw new Error('No se encontró la comida.');
   }
 
   // Un campo ausente en `cambios` conserva el valor original.
@@ -1316,18 +1261,16 @@ export const actualizarComida = async (id, cambios = {}) => {
     cambios?.[clave] ?? original[clave] ?? original.macros?.[clave] ?? 0;
   const redondear1 = (v) => Math.max(0, Math.round((Number(v) || 0) * 10) / 10);
   const nombre =
-    String(cambios?.nombre ?? "").trim() ||
-    original.nombre ||
-    "Platillo registrado";
-  const proteinas = redondear1(valorDe("proteinas"));
-  const carbohidratos = redondear1(valorDe("carbohidratos"));
-  const grasas = redondear1(valorDe("grasas"));
+    String(cambios?.nombre ?? '').trim() || original.nombre || 'Platillo registrado';
+  const proteinas = redondear1(valorDe('proteinas'));
+  const carbohidratos = redondear1(valorDe('carbohidratos'));
+  const grasas = redondear1(valorDe('grasas'));
   const actualizada = {
     ...original,
     nombre,
     descripcion: nombre,
-    tipo: String(cambios?.tipo || original.tipo || "Comida").trim(),
-    calorias: Math.max(0, Math.round(Number(valorDe("calorias")) || 0)),
+    tipo: String(cambios?.tipo || original.tipo || 'Comida').trim(),
+    calorias: Math.max(0, Math.round(Number(valorDe('calorias')) || 0)),
     proteinas,
     carbohidratos,
     grasas,
@@ -1335,18 +1278,15 @@ export const actualizarComida = async (id, cambios = {}) => {
   };
 
   const nuevaListaInmutable = comidasActuales.map((item) =>
-    String(item.id) === String(id) ? actualizada : { ...item },
+    String(item.id) === String(id) ? actualizada : { ...item }
   );
 
   try {
-    await AsyncStorage.setItem(
-      STORAGE_KEY_COMIDAS,
-      JSON.stringify(nuevaListaInmutable),
-    );
+    await AsyncStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(nuevaListaInmutable));
   } catch (error) {
-    console.error("Error al actualizar comida en AsyncStorage:", error);
+    console.error('Error al actualizar comida en AsyncStorage:', error);
     throw new Error(
-      "No se pudo guardar el cambio. Es posible que el almacenamiento del dispositivo esté lleno.",
+      'No se pudo guardar el cambio. Es posible que el almacenamiento del dispositivo esté lleno.'
     );
   }
   return nuevaListaInmutable.map((item) => ({ ...item }));
@@ -1358,8 +1298,7 @@ export const LIMITES_META_NUTRICION = {
   macro: { min: 0, max: 1000 },
 };
 
-const dentroDe = (v, { min, max }) =>
-  Number.isFinite(v) && v >= min && v <= max;
+const dentroDe = (v, { min, max }) => Number.isFinite(v) && v >= min && v <= max;
 
 /**
  * Devuelve la meta guardada si es válida; si no hay, está corrupta o fuera de rango, `{ modo: 'auto' }`.
@@ -1369,10 +1308,9 @@ const dentroDe = (v, { min, max }) =>
 export const cargarMetaNutricion = async () => {
   try {
     const json = await AsyncStorage.getItem(STORAGE_KEY_META_NUTRICION);
-    if (!json) return { modo: "auto" };
+    if (!json) return { modo: 'auto' };
     const meta = JSON.parse(json);
-    if (!meta || typeof meta !== "object" || meta.modo !== "manual")
-      return { modo: "auto" };
+    if (!meta || typeof meta !== 'object' || meta.modo !== 'manual') return { modo: 'auto' };
     const valores = {
       calorias: Math.round(Number(meta.calorias)),
       proteinas: Math.round(Number(meta.proteinas)),
@@ -1381,13 +1319,13 @@ export const cargarMetaNutricion = async () => {
     };
     const valida =
       dentroDe(valores.calorias, LIMITES_META_NUTRICION.calorias) &&
-      ["proteinas", "carbohidratos", "grasas"].every((k) =>
-        dentroDe(valores[k], LIMITES_META_NUTRICION.macro),
+      ['proteinas', 'carbohidratos', 'grasas'].every((k) =>
+        dentroDe(valores[k], LIMITES_META_NUTRICION.macro)
       );
-    return valida ? { modo: "manual", ...valores } : { modo: "auto" };
+    return valida ? { modo: 'manual', ...valores } : { modo: 'auto' };
   } catch (error) {
-    console.error("Error al cargar la meta nutricional:", error);
-    return { modo: "auto" };
+    console.error('Error al cargar la meta nutricional:', error);
+    return { modo: 'auto' };
   }
 };
 
@@ -1398,10 +1336,10 @@ export const cargarMetaNutricion = async () => {
  * @returns {Promise<Object>} La meta guardada
  */
 export const guardarMetaNutricion = async (meta = {}) => {
-  let aGuardar = { modo: "auto" };
-  if (meta?.modo === "manual") {
+  let aGuardar = { modo: 'auto' };
+  if (meta?.modo === 'manual') {
     aGuardar = {
-      modo: "manual",
+      modo: 'manual',
       calorias: Math.round(Number(meta.calorias)),
       proteinas: Math.round(Number(meta.proteinas)),
       carbohidratos: Math.round(Number(meta.carbohidratos)),
@@ -1409,23 +1347,18 @@ export const guardarMetaNutricion = async (meta = {}) => {
     };
     const valida =
       dentroDe(aGuardar.calorias, LIMITES_META_NUTRICION.calorias) &&
-      ["proteinas", "carbohidratos", "grasas"].every((k) =>
-        dentroDe(aGuardar[k], LIMITES_META_NUTRICION.macro),
+      ['proteinas', 'carbohidratos', 'grasas'].every((k) =>
+        dentroDe(aGuardar[k], LIMITES_META_NUTRICION.macro)
       );
     if (!valida) {
-      throw new Error(
-        "La meta está fuera de rango: 800 a 8000 kcal y 0 a 1000 g por macro.",
-      );
+      throw new Error('La meta está fuera de rango: 800 a 8000 kcal y 0 a 1000 g por macro.');
     }
   }
   try {
-    await AsyncStorage.setItem(
-      STORAGE_KEY_META_NUTRICION,
-      JSON.stringify(aGuardar),
-    );
+    await AsyncStorage.setItem(STORAGE_KEY_META_NUTRICION, JSON.stringify(aGuardar));
   } catch (error) {
-    console.error("Error al guardar la meta nutricional:", error);
-    throw new Error("No se pudo guardar la meta. Inténtalo de nuevo.");
+    console.error('Error al guardar la meta nutricional:', error);
+    throw new Error('No se pudo guardar la meta. Inténtalo de nuevo.');
   }
   avisarCambioHabitos();
   return { ...aGuardar };
@@ -1443,31 +1376,30 @@ const eliminarComidaSinCola = async (id, opciones = {}) => {
   try {
     const comidasActuales = await cargarComidas();
     const indiceBorrado = comidasActuales.findIndex(
-      (comida) => String(comida.id) === String(id),
+      (comida) => String(comida.id) === String(id)
     );
-    const comidaBorrada =
-      indiceBorrado >= 0 ? comidasActuales[indiceBorrado] : undefined;
+    const comidaBorrada = indiceBorrado >= 0 ? comidasActuales[indiceBorrado] : undefined;
     const nuevaListaInmutable = comidasActuales
       .filter((comida) => String(comida.id) !== String(id))
       .map((comida) => ({ ...comida }));
 
     await AsyncStorage.setItem(
       STORAGE_KEY_COMIDAS,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     // Solo tras escribir la lista se borra la foto; eliminarFotos nunca lanza (Spec 020, plan §6).
     if (comidaBorrada && !opciones.conservarFotos) {
       await eliminarFotos([comidaBorrada.uriFoto, comidaBorrada.fotoUri]);
     }
-    if (comidaBorrada && typeof opciones.alBorrar === "function") {
+    if (comidaBorrada && typeof opciones.alBorrar === 'function') {
       opciones.alBorrar({ item: comidaBorrada, indice: indiceBorrado });
     }
 
     return nuevaListaInmutable.map((item) => ({ ...item }));
   } catch (error) {
-    console.error("Error al eliminar comida en AsyncStorage:", error);
-    throw new Error("No se pudo eliminar la comida del almacenamiento local.");
+    console.error('Error al eliminar comida en AsyncStorage:', error);
+    throw new Error('No se pudo eliminar la comida del almacenamiento local.');
   }
 };
 
@@ -1481,17 +1413,13 @@ const eliminarComidaSinCola = async (id, opciones = {}) => {
 const restaurarComidaSinCola = async (item, indice) => {
   try {
     const actuales = await cargarComidas();
-    const yaEsta = actuales.some(
-      (comida) => String(comida.id) === String(item?.id),
-    );
-    const nuevaLista = yaEsta
-      ? actuales
-      : insertarEnIndice(actuales, item, indice);
+    const yaEsta = actuales.some((comida) => String(comida.id) === String(item?.id));
+    const nuevaLista = yaEsta ? actuales : insertarEnIndice(actuales, item, indice);
     await AsyncStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(nuevaLista));
     return nuevaLista.map((comida) => ({ ...comida }));
   } catch (error) {
-    console.error("Error al restaurar comida en AsyncStorage:", error);
-    throw new Error("No se pudo recuperar la comida.");
+    console.error('Error al restaurar comida en AsyncStorage:', error);
+    throw new Error('No se pudo recuperar la comida.');
   }
 };
 
@@ -1507,15 +1435,14 @@ export const restaurarComida = (item, indice) =>
  * @returns {Object}
  */
 const clonarCambioFisico = (registro) => ({
-  id: String(registro?.id ?? ""),
-  fecha: String(registro?.fecha ?? ""),
+  id: String(registro?.id ?? ''),
+  fecha: String(registro?.fecha ?? ''),
   creadoEn: Number(registro?.creadoEn) || Date.now(),
-  hora12h: String(registro?.hora12h ?? "12:00 PM"),
-  momentoDia: String(registro?.momentoDia ?? "Mediodía"),
+  hora12h: String(registro?.hora12h ?? '12:00 PM'),
+  momentoDia: String(registro?.momentoDia ?? 'Mediodía'),
   pesoKg:
-    Math.round(
-      (Number(registro?.pesoKg) || PERFIL_USUARIO_BASE.pesoKgBase) * 10,
-    ) / 10,
+    Math.round((Number(registro?.pesoKg) || PERFIL_USUARIO_BASE.pesoKgBase) * 10) /
+    10,
   // Spec 093: null explícito = registro hecho sin perfil completo; no se rellena con el perfil por defecto.
   alturaCm:
     registro?.alturaCm === null
@@ -1531,46 +1458,47 @@ const clonarCambioFisico = (registro) => ({
       ? null
       : String(
           registro?.tiempoEntrenandoTexto ??
-            calcularTiempoEntrenando(new Date(), registro?.fechaInicioEntreno)
-              .texto,
+            calcularTiempoEntrenando(new Date(), registro?.fechaInicioEntreno).texto
         ),
   objetivo: String(registro?.objetivo ?? PERFIL_USUARIO_BASE.objetivo),
   urisFotos: Array.isArray(registro?.urisFotos)
-    ? [...registro.urisFotos].slice(0, 10).map((u) => String(u || ""))
+    ? [...registro.urisFotos].slice(0, 10).map((u) => String(u || ''))
     : [],
   cantidadFotos:
     Number(registro?.cantidadFotos) ||
     (Array.isArray(registro?.urisFotos) ? registro.urisFotos.length : 1),
-  resumenSimple: String(registro?.resumenSimple ?? ""),
-  resumenDetallado: String(registro?.resumenDetallado ?? ""),
-  balanceDelDia: String(registro?.balanceDelDia ?? ""),
+  resumenSimple: String(registro?.resumenSimple ?? ''),
+  resumenDetallado: String(registro?.resumenDetallado ?? ''),
+  balanceDelDia: String(registro?.balanceDelDia ?? ''),
   veredicto:
     Math.round(
-      Math.min(10, Math.max(0, Number(registro?.veredicto) || 0)) * 10,
+      Math.min(10, Math.max(0, Number(registro?.veredicto) || 0)) * 10
     ) / 10,
   puntosClave: Array.isArray(registro?.puntosClave)
-    ? [...registro.puntosClave].map((p) => String(p || ""))
+    ? [...registro.puntosClave].map((p) => String(p || ''))
     : [],
-  modeloUsado: String(registro?.modeloUsado ?? ""),
+  modeloUsado: String(registro?.modeloUsado ?? ''),
   // Spec 047: peso anotado sin fotos ni análisis.
   soloPeso: registro?.soloPeso === true,
   comparacionAnterior: registro?.comparacionAnterior
     ? {
         idRegistroAnterior: String(
-          registro.comparacionAnterior.idRegistroAnterior ?? "",
+          registro.comparacionAnterior.idRegistroAnterior ?? ''
         ),
-        fechaAnterior: String(registro.comparacionAnterior.fechaAnterior ?? ""),
+        fechaAnterior: String(
+          registro.comparacionAnterior.fechaAnterior ?? ''
+        ),
         pesoAnteriorKg:
           Number(registro.comparacionAnterior.pesoAnteriorKg) || 74,
-        evolucion: String(registro.comparacionAnterior.evolucion ?? ""),
+        evolucion: String(registro.comparacionAnterior.evolucion ?? ''),
         recomendacionesOptimizacion: Array.isArray(
-          registro.comparacionAnterior.recomendacionesOptimizacion,
+          registro.comparacionAnterior.recomendacionesOptimizacion
         )
           ? [...registro.comparacionAnterior.recomendacionesOptimizacion].map(
-              (r) => String(r || ""),
+              (r) => String(r || '')
             )
           : [],
-        modeloUsado: String(registro.comparacionAnterior.modeloUsado ?? ""),
+        modeloUsado: String(registro.comparacionAnterior.modeloUsado ?? ''),
         comparadoEn:
           Number(registro.comparacionAnterior.comparadoEn) || Date.now(),
       }
@@ -1595,7 +1523,10 @@ export const cargarCambiosFisicos = async () => {
 
     return parsed.map(clonarCambioFisico);
   } catch (error) {
-    console.error("Error al cargar cambios físicos desde AsyncStorage:", error);
+    console.error(
+      'Error al cargar cambios físicos desde AsyncStorage:',
+      error
+    );
     return [];
   }
 };
@@ -1613,11 +1544,11 @@ export const cargarCambiosFisicos = async () => {
  * el sitio, acotada a ese bloque, para que «Deshacer» nunca rompa el orden por fecha.
  */
 const indiceOrdenadoPorFecha = (lista, fecha, pista) => {
-  const inicio = lista.findIndex((r) => String(r?.fecha ?? "") <= fecha);
+  const inicio = lista.findIndex((r) => String(r?.fecha ?? '') <= fecha);
   if (inicio < 0) return lista.length;
   const finRelativo = lista
     .slice(inicio)
-    .findIndex((r) => String(r?.fecha ?? "") < fecha);
+    .findIndex((r) => String(r?.fecha ?? '') < fecha);
   const fin = finRelativo < 0 ? lista.length : inicio + finRelativo;
   if (!Number.isInteger(pista)) return inicio;
   return Math.min(Math.max(pista, inicio), fin);
@@ -1630,7 +1561,7 @@ export const guardarCambioFisico = async (nuevoRegistro) => {
     (!esFechaValida(nuevoRegistro.fecha) ||
       nuevoRegistro.fecha > obtenerFechaLocal(new Date()))
   ) {
-    throw new Error("La fecha no es válida.");
+    throw new Error('La fecha no es válida.');
   }
   // Revisión 098: en la cola de la clave, como eliminar/restaurar, para no pisar escrituras simultáneas.
   return encolarClave(STORAGE_KEY_CAMBIOS_FISICOS, async () => {
@@ -1682,9 +1613,9 @@ export const guardarCambioFisico = async (nuevoRegistro) => {
       return nuevaListaInmutable.map(clonarCambioFisico);
     } catch (error) {
       // Antes devolvía [] y la vista lo tomaba como éxito: la lista desaparecía y el registro se perdía.
-      console.error("Error al guardar cambio físico en AsyncStorage:", error);
+      console.error('Error al guardar cambio físico en AsyncStorage:', error);
       throw new Error(
-        "No se pudo guardar el registro físico. Es posible que el almacenamiento del dispositivo esté lleno.",
+        'No se pudo guardar el registro físico. Es posible que el almacenamiento del dispositivo esté lleno.',
       );
     }
   });
@@ -1699,7 +1630,7 @@ export const guardarCambioFisico = async (nuevoRegistro) => {
  */
 export const actualizarComparacionCambioFisico = async (
   idRegistro,
-  datosComparacion,
+  datosComparacion
 ) => {
   try {
     const registrosActuales = await cargarCambiosFisicos();
@@ -1718,17 +1649,17 @@ export const actualizarComparacionCambioFisico = async (
 
     await AsyncStorage.setItem(
       STORAGE_KEY_CAMBIOS_FISICOS,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     return nuevaListaInmutable.map(clonarCambioFisico);
   } catch (error) {
     console.error(
-      "Error al actualizar comparación de cambio físico en AsyncStorage:",
-      error,
+      'Error al actualizar comparación de cambio físico en AsyncStorage:',
+      error
     );
     throw new Error(
-      "No se pudo guardar la comparación en el almacenamiento local.",
+      'No se pudo guardar la comparación en el almacenamiento local.'
     );
   }
 };
@@ -1743,35 +1674,31 @@ const eliminarCambioFisicoSinCola = async (id, opciones = {}) => {
   try {
     const registrosActuales = await cargarCambiosFisicos();
     const indiceBorrado = registrosActuales.findIndex(
-      (registro) => String(registro.id) === String(id),
+      (registro) => String(registro.id) === String(id)
     );
-    const registroBorrado =
-      indiceBorrado >= 0 ? registrosActuales[indiceBorrado] : undefined;
+    const registroBorrado = indiceBorrado >= 0 ? registrosActuales[indiceBorrado] : undefined;
     const nuevaListaInmutable = registrosActuales
       .filter((registro) => String(registro.id) !== String(id))
       .map(clonarCambioFisico);
 
     await AsyncStorage.setItem(
       STORAGE_KEY_CAMBIOS_FISICOS,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     // Solo tras escribir la lista se borran sus fotos; eliminarFotos nunca lanza (Spec 020, plan §6).
     if (registroBorrado && !opciones.conservarFotos) {
       await eliminarFotos(registroBorrado.urisFotos || []);
     }
-    if (registroBorrado && typeof opciones.alBorrar === "function") {
-      opciones.alBorrar({
-        item: clonarCambioFisico(registroBorrado),
-        indice: indiceBorrado,
-      });
+    if (registroBorrado && typeof opciones.alBorrar === 'function') {
+      opciones.alBorrar({ item: clonarCambioFisico(registroBorrado), indice: indiceBorrado });
     }
 
     return nuevaListaInmutable.map(clonarCambioFisico);
   } catch (error) {
-    console.error("Error al eliminar cambio físico en AsyncStorage:", error);
+    console.error('Error al eliminar cambio físico en AsyncStorage:', error);
     throw new Error(
-      "No se pudo eliminar el registro físico del almacenamiento local.",
+      'No se pudo eliminar el registro físico del almacenamiento local.'
     );
   }
 };
@@ -1786,36 +1713,27 @@ const eliminarCambioFisicoSinCola = async (id, opciones = {}) => {
 const restaurarCambioFisicoSinCola = async (item, indice) => {
   try {
     const actuales = await cargarCambiosFisicos();
-    const yaEsta = actuales.some(
-      (registro) => String(registro.id) === String(item?.id),
-    );
+    const yaEsta = actuales.some((registro) => String(registro.id) === String(item?.id));
     const nuevaLista = yaEsta
       ? actuales
       : insertarEnIndice(
           actuales,
           clonarCambioFisico(item),
           // Spec 098: por fecha; el índice guardado solo desempata dentro de la misma fecha.
-          indiceOrdenadoPorFecha(actuales, String(item?.fecha ?? ""), indice),
+          indiceOrdenadoPorFecha(actuales, String(item?.fecha ?? ''), indice)
         ).map(clonarCambioFisico);
-    await AsyncStorage.setItem(
-      STORAGE_KEY_CAMBIOS_FISICOS,
-      JSON.stringify(nuevaLista),
-    );
+    await AsyncStorage.setItem(STORAGE_KEY_CAMBIOS_FISICOS, JSON.stringify(nuevaLista));
     return nuevaLista.map(clonarCambioFisico);
   } catch (error) {
-    console.error("Error al restaurar cambio físico en AsyncStorage:", error);
-    throw new Error("No se pudo recuperar el registro físico.");
+    console.error('Error al restaurar cambio físico en AsyncStorage:', error);
+    throw new Error('No se pudo recuperar el registro físico.');
   }
 };
 
 export const eliminarCambioFisico = (id, opciones = {}) =>
-  encolarClave(STORAGE_KEY_CAMBIOS_FISICOS, () =>
-    eliminarCambioFisicoSinCola(id, opciones),
-  );
+  encolarClave(STORAGE_KEY_CAMBIOS_FISICOS, () => eliminarCambioFisicoSinCola(id, opciones));
 export const restaurarCambioFisico = (item, indice) =>
-  encolarClave(STORAGE_KEY_CAMBIOS_FISICOS, () =>
-    restaurarCambioFisicoSinCola(item, indice),
-  );
+  encolarClave(STORAGE_KEY_CAMBIOS_FISICOS, () => restaurarCambioFisicoSinCola(item, indice));
 
 /**
  * Obtiene un arreglo inmutable con las fechas únicas (YYYY-MM-DD) que tienen actividad registrada
@@ -1825,19 +1743,20 @@ export const restaurarCambioFisico = (item, indice) =>
  */
 export const obtenerDiasConActividad = async () => {
   try {
-    const [entrenamientos, comidas, cambiosFisicos, diasDescanso] =
-      await Promise.all([
-        cargarEntrenamientos(),
-        cargarComidas(),
-        cargarCambiosFisicos(),
-        cargarDiasDescanso(),
-      ]);
+    const [entrenamientos, comidas, cambiosFisicos, diasDescanso] = await Promise.all([
+      cargarEntrenamientos(),
+      cargarComidas(),
+      cargarCambiosFisicos(),
+      cargarDiasDescanso(),
+    ]);
 
     const fechasEntrenamientos = entrenamientos
       .map((registro) => registro.fecha)
       .filter(Boolean);
 
-    const fechasComidas = comidas.map((comida) => comida.fecha).filter(Boolean);
+    const fechasComidas = comidas
+      .map((comida) => comida.fecha)
+      .filter(Boolean);
 
     const fechasCambiosFisicos = cambiosFisicos
       .map((cambio) => cambio.fecha)
@@ -1851,11 +1770,11 @@ export const obtenerDiasConActividad = async () => {
         ...fechasComidas,
         ...fechasCambiosFisicos,
         ...fechasDescanso,
-      ]),
+      ])
     );
     return [...diasUnicos];
   } catch (error) {
-    console.error("Error al obtener días con actividad:", error);
+    console.error('Error al obtener días con actividad:', error);
     return [];
   }
 };
@@ -1874,12 +1793,9 @@ export const cargarDiasDescanso = async () => {
     if (!Array.isArray(parsed)) {
       return [];
     }
-    return [...parsed.filter((item) => typeof item === "string")];
+    return [...parsed.filter((item) => typeof item === 'string')];
   } catch (error) {
-    console.error(
-      "Error al cargar días de descanso desde AsyncStorage:",
-      error,
-    );
+    console.error('Error al cargar días de descanso desde AsyncStorage:', error);
     return [];
   }
 };
@@ -1901,12 +1817,12 @@ export const alternarDiaDescanso = async (fecha = obtenerFechaLocal()) => {
 
     await AsyncStorage.setItem(
       STORAGE_KEY_DIAS_DESCANSO,
-      JSON.stringify(nuevaListaInmutable),
+      JSON.stringify(nuevaListaInmutable)
     );
 
     return [...nuevaListaInmutable];
   } catch (error) {
-    console.error("Error al alternar día de descanso en AsyncStorage:", error);
+    console.error('Error al alternar día de descanso en AsyncStorage:', error);
     return [];
   }
 };
@@ -1914,13 +1830,13 @@ export const alternarDiaDescanso = async (fecha = obtenerFechaLocal()) => {
 /**
  * Genera en un único recorrido O(1) por registro el mapa de resumen anual de hábitos
  * para el año solicitado, cruzando entrenamientos, comidas, fotos físicas y días de descanso.
- *
+ * 
  * @param {number} [year=new Date().getFullYear()]
  * @returns {Promise<Record<string, Object>>} Diccionario indexado por 'YYYY-MM-DD'
  */
 export const obtenerResumenAnualHabitos = async (
   year = new Date().getFullYear(),
-  opciones = {},
+  opciones = {}
 ) => {
   try {
     const prefijoAnio = `${year}-`;
@@ -1928,23 +1844,16 @@ export const obtenerResumenAnualHabitos = async (
     const metaAgua = opciones?.metaAgua ?? META_AGUA_POR_DEFECTO;
 
     // Spec 077: el agua y las sesiones pueden llegar ya leídas (App las lee una vez por refresco).
-    const [
-      entrenamientos,
-      comidas,
-      cambiosFisicos,
-      diasDescanso,
-      agua,
-      sesionesEstudio,
-      checkins,
-    ] = await Promise.all([
-      cargarEntrenamientos(),
-      cargarComidas(),
-      cargarCambiosFisicos(),
-      cargarDiasDescanso(),
-      opciones?.agua ?? cargarAgua(),
-      opciones?.sesionesEstudio ?? cargarSesionesEstudio(),
-      opciones?.checkins ?? cargarCheckins(),
-    ]);
+    const [entrenamientos, comidas, cambiosFisicos, diasDescanso, agua, sesionesEstudio, checkins] =
+      await Promise.all([
+        cargarEntrenamientos(),
+        cargarComidas(),
+        cargarCambiosFisicos(),
+        cargarDiasDescanso(),
+        opciones?.agua ?? cargarAgua(),
+        opciones?.sesionesEstudio ?? cargarSesionesEstudio(),
+        opciones?.checkins ?? cargarCheckins(),
+      ]);
 
     const mapaResumen = {};
 
@@ -1998,10 +1907,9 @@ export const obtenerResumenAnualHabitos = async (
       const cf = cambiosFisicos[i];
       if (cf?.fecha && cf.fecha.startsWith(prefijoAnio)) {
         const entry = obtenerOCrearEntrada(cf.fecha);
-        const cantFotos =
-          Array.isArray(cf.urisFotos) && cf.urisFotos.length > 0
-            ? cf.urisFotos.length
-            : Number(cf.cantidadFotos) || 0;
+        const cantFotos = Array.isArray(cf.urisFotos) && cf.urisFotos.length > 0
+          ? cf.urisFotos.length
+          : Number(cf.cantidadFotos) || 0;
         if (cantFotos > 0) {
           entry.hasPhoto = true;
           entry.fotosCount += cantFotos;
@@ -2012,25 +1920,18 @@ export const obtenerResumenAnualHabitos = async (
     // 4. Marcar días de descanso del año
     for (let i = 0; i < diasDescanso.length; i += 1) {
       const f = diasDescanso[i];
-      if (typeof f === "string" && f.startsWith(prefijoAnio)) {
+      if (typeof f === 'string' && f.startsWith(prefijoAnio)) {
         const entry = obtenerOCrearEntrada(f);
         entry.isRestDay = true;
       }
     }
 
     // 5. Agua del día (Spec 077). El corte de RF-2 mira todo el historial, no solo el año.
-    const contextoHabitos = calcularContextoHabitos({
-      agua,
-      sesionesEstudio,
-      checkins,
-      metaKcal,
-      metaAgua,
-    });
-    const mapaAgua = agua && typeof agua === "object" ? agua : {};
+    const contextoHabitos = calcularContextoHabitos({ agua, sesionesEstudio, checkins, metaKcal, metaAgua });
+    const mapaAgua = agua && typeof agua === 'object' ? agua : {};
     Object.entries(mapaAgua).forEach(([fecha, ml]) => {
       if (!(Number(ml) > 0) || !esFechaValida(fecha)) return;
-      if (fecha.startsWith(prefijoAnio))
-        obtenerOCrearEntrada(fecha).aguaMl = Number(ml);
+      if (fecha.startsWith(prefijoAnio)) obtenerOCrearEntrada(fecha).aguaMl = Number(ml);
     });
 
     // 6. Estudio del día (Spec 077): cuenta si hay alguna sesión con minutos.
@@ -2038,12 +1939,7 @@ export const obtenerResumenAnualHabitos = async (
     for (let i = 0; i < listaSesiones.length; i += 1) {
       const s = listaSesiones[i];
       const minutos = Number(s?.minutos);
-      if (
-        typeof s?.fecha !== "string" ||
-        !esFechaValida(s.fecha) ||
-        !(minutos > 0)
-      )
-        continue;
+      if (typeof s?.fecha !== 'string' || !esFechaValida(s.fecha) || !(minutos > 0)) continue;
       if (s.fecha.startsWith(prefijoAnio)) {
         const entry = obtenerOCrearEntrada(s.fecha);
         entry.minutosEstudio += minutos;
@@ -2052,16 +1948,8 @@ export const obtenerResumenAnualHabitos = async (
     }
 
     // 6b. Ánimo y sueño (Spec 090): un día con solo check-in también tiene entrada.
-    Object.entries(
-      checkins && typeof checkins === "object" ? checkins : {},
-    ).forEach(([fecha, c]) => {
-      if (
-        !esFechaValida(fecha) ||
-        !fecha.startsWith(prefijoAnio) ||
-        !c ||
-        typeof c !== "object"
-      )
-        return;
+    Object.entries(checkins && typeof checkins === 'object' ? checkins : {}).forEach(([fecha, c]) => {
+      if (!esFechaValida(fecha) || !fecha.startsWith(prefijoAnio) || !c || typeof c !== 'object') return;
       const animo = Number.isInteger(c.animo) ? c.animo : null;
       const sueno = Number(c.suenoHoras) > 0 ? Number(c.suenoHoras) : null;
       if (animo === null && sueno === null) return;
@@ -2085,21 +1973,21 @@ export const obtenerResumenAnualHabitos = async (
 
     return { ...mapaResumen };
   } catch (error) {
-    console.error("Error al obtener resumen anual de hábitos:", error);
+    console.error('Error al obtener resumen anual de hábitos:', error);
     return {};
   }
 };
 
 /** ¿La entrada de una nota por ejercicio tiene la forma esperada? (Spec 062) */
 export const esNotaEjercicioValida = (clave, nota) =>
-  typeof clave === "string" &&
-  clave !== "" &&
-  clave !== "__proto__" &&
+  typeof clave === 'string' &&
+  clave !== '' &&
+  clave !== '__proto__' &&
   nota !== null &&
-  typeof nota === "object" &&
+  typeof nota === 'object' &&
   !Array.isArray(nota) &&
-  typeof nota.texto === "string" &&
-  nota.texto !== "" &&
+  typeof nota.texto === 'string' &&
+  nota.texto !== '' &&
   nota.texto.length <= MAX_LARGO_NOTA_EJERCICIO &&
   esFechaValida(nota.actualizada);
 
@@ -2118,13 +2006,11 @@ const leerNotasEjercicio = async () => {
   } catch {
     return {};
   }
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return {};
   }
   return Object.fromEntries(
-    Object.entries(parsed).filter(([clave, nota]) =>
-      esNotaEjercicioValida(clave, nota),
-    ),
+    Object.entries(parsed).filter(([clave, nota]) => esNotaEjercicioValida(clave, nota))
   );
 };
 
@@ -2132,10 +2018,7 @@ export const cargarNotasEjercicio = async () => {
   try {
     return await leerNotasEjercicio();
   } catch (error) {
-    console.error(
-      "Error al cargar notas de ejercicio desde AsyncStorage:",
-      error,
-    );
+    console.error('Error al cargar notas de ejercicio desde AsyncStorage:', error);
     return {};
   }
 };
@@ -2153,31 +2036,20 @@ export const guardarNotaEjercicio = async (nombre, texto) => {
   const clave = normalizarNombre(nombre);
   // Si falla la lectura no se escribe: guardar sobre un `{}` borraría las notas de otros ejercicios.
   const actuales = await leerNotasEjercicio();
-  if (!clave || clave === "__proto__") return actuales;
+  if (!clave || clave === '__proto__') return actuales;
 
-  const textoLimpio = String(texto ?? "")
-    .slice(0, MAX_LARGO_NOTA_EJERCICIO)
-    .trim();
+  const textoLimpio = String(texto ?? '').slice(0, MAX_LARGO_NOTA_EJERCICIO).trim();
   const sinClave = Object.fromEntries(
-    Object.entries(actuales).filter(([k]) => k !== clave),
+    Object.entries(actuales).filter(([k]) => k !== clave)
   );
   const nuevas = textoLimpio
-    ? {
-        ...sinClave,
-        [clave]: { texto: textoLimpio, actualizada: obtenerFechaLocal() },
-      }
+    ? { ...sinClave, [clave]: { texto: textoLimpio, actualizada: obtenerFechaLocal() } }
     : sinClave;
 
   try {
-    await AsyncStorage.setItem(
-      STORAGE_KEY_NOTAS_EJERCICIO,
-      JSON.stringify(nuevas),
-    );
+    await AsyncStorage.setItem(STORAGE_KEY_NOTAS_EJERCICIO, JSON.stringify(nuevas));
   } catch (error) {
-    console.error(
-      "Error al guardar la nota de ejercicio en AsyncStorage:",
-      error,
-    );
+    console.error('Error al guardar la nota de ejercicio en AsyncStorage:', error);
     throw error;
   }
   return { ...nuevas };
@@ -2185,8 +2057,8 @@ export const guardarNotaEjercicio = async (nombre, texto) => {
 
 /** ¿La entrada de agua de un día es válida? Entero de 1 a 10000; el 0 nunca se guarda (Spec 063). */
 export const esEntradaAguaValida = (fecha, ml) =>
-  typeof fecha === "string" &&
-  fecha !== "__proto__" &&
+  typeof fecha === 'string' &&
+  fecha !== '__proto__' &&
   esFechaValida(fecha) &&
   Number.isInteger(ml) &&
   ml >= 1 &&
@@ -2195,7 +2067,7 @@ export const esEntradaAguaValida = (fecha, ml) =>
 /** ¿El mapa de agua es válido entero? Lo usa el respaldo (validador estricto, Spec 063). */
 export const esMapaAguaValido = (v) =>
   v !== null &&
-  typeof v === "object" &&
+  typeof v === 'object' &&
   !Array.isArray(v) &&
   Object.entries(v).every(([fecha, ml]) => esEntradaAguaValida(fecha, ml));
 
@@ -2209,13 +2081,11 @@ const leerAgua = async () => {
   } catch {
     return {};
   }
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return {};
   }
   return Object.fromEntries(
-    Object.entries(parsed).filter(([fecha, ml]) =>
-      esEntradaAguaValida(fecha, ml),
-    ),
+    Object.entries(parsed).filter(([fecha, ml]) => esEntradaAguaValida(fecha, ml))
   );
 };
 
@@ -2228,7 +2098,7 @@ export const cargarAgua = async () => {
   try {
     return await leerAgua();
   } catch (error) {
-    console.error("Error al cargar el agua desde AsyncStorage:", error);
+    console.error('Error al cargar el agua desde AsyncStorage:', error);
     return {};
   }
 };
@@ -2242,29 +2112,20 @@ export const cargarAgua = async () => {
  * @returns {Promise<Record<string, number>>} Mapa nuevo
  */
 export const sumarAgua = async (fecha, deltaMl) => {
-  if (
-    typeof fecha !== "string" ||
-    fecha === "__proto__" ||
-    !esFechaValida(fecha)
-  ) {
-    throw new Error("Fecha no válida para registrar agua");
+  if (typeof fecha !== 'string' || fecha === '__proto__' || !esFechaValida(fecha)) {
+    throw new Error('Fecha no válida para registrar agua');
   }
   const delta = Math.trunc(Number(deltaMl)) || 0;
   // Si falla la lectura no se escribe: guardar sobre un `{}` borraría los demás días.
   const actuales = await leerAgua();
-  const total = Math.min(
-    MAX_AGUA_ML,
-    Math.max(0, (actuales[fecha] ?? 0) + delta),
-  );
-  const sinFecha = Object.fromEntries(
-    Object.entries(actuales).filter(([f]) => f !== fecha),
-  );
+  const total = Math.min(MAX_AGUA_ML, Math.max(0, (actuales[fecha] ?? 0) + delta));
+  const sinFecha = Object.fromEntries(Object.entries(actuales).filter(([f]) => f !== fecha));
   const nuevo = total > 0 ? { ...sinFecha, [fecha]: total } : sinFecha;
 
   try {
     await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify(nuevo));
   } catch (error) {
-    console.error("Error al guardar el agua en AsyncStorage:", error);
+    console.error('Error al guardar el agua en AsyncStorage:', error);
     throw error;
   }
   avisarCambioHabitos();
