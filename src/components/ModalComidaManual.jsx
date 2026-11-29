@@ -25,6 +25,7 @@ import { vibrarError, vibrarExito } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import Boton from './base/Boton';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
+import { numeroEstricto } from '../utils/entradaNumerica';
 
 export const AVISO_NO_ES_COMIDA =
   'No entendimos una comida en ese texto. Escribe qué comiste, por ejemplo "2 huevos y una tostada".';
@@ -161,6 +162,8 @@ export default function ModalComidaManual({
   const erroresCampos = validarCamposComida(valores);
   const hayErrores = Object.keys(erroresCampos).length > 0;
   const deshabilitado = !nombreValido || guardando || hayErrores;
+  // Spec 102: una comida sin calorías se puede guardar, pero se avisa (no se anuncia: no es un error).
+  const sinCalorias = nombreValido && !hayErrores && !(numeroEstricto(valores.calorias) > 0);
 
   const cambiarValor = (clave, texto) => {
     const siguientes = { ...valores, [clave]: texto };
@@ -238,7 +241,7 @@ export default function ModalComidaManual({
               </Text>
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel={escaneando ? 'Volver al formulario' : 'Cerrar sin guardar'}
+                accessibilityLabel={escaneando ? 'Cerrar el escáner' : 'Cerrar sin guardar'}
                 style={styles.botonCerrar}
                 onPress={cerrar}
               >
@@ -340,6 +343,13 @@ export default function ModalComidaManual({
                 ))}
               </View>
               <ListaIngredientes ingredientes={ingredientes} onCambiar={cambiarIngredientes} style={propios.lista} />
+              {sinCalorias ? (
+                <Text style={styles.textoAyuda}>
+                  {conIA
+                    ? 'Sin calorías, esta comida no sumará a tu meta. Puedes añadirlas después tocando la comida o usar «Calcular con IA».'
+                    : 'Sin calorías, esta comida no sumará a tu meta. Puedes añadirlas después tocando la comida.'}
+                </Text>
+              ) : null}
               {!nombreValido ? (
                 <Text style={styles.textoAyuda}>Escribe el nombre del plato para poder guardar.</Text>
               ) : null}

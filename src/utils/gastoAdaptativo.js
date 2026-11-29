@@ -45,18 +45,24 @@ function pendiente(puntos) {
 
 /**
  * @param {{ comidas: Array, registrosPeso: Array, hoy: string, metaKcal?: number }} datos
- * @returns {{ gasto, mediaKcal, diasComida, diasTramo, cambioKg } | { falta: 'peso'|'comidas'|'datos' }}
+ * Spec 102: cuando falta algo, dice cuánto lleva la persona: `{ falta: 'peso', pesos, diasTramo }` o
+ * `{ falta: 'comidas', diasComida, necesarios }` (necesarios = lo que de verdad pide la condición).
+ * @returns {{ gasto, mediaKcal, diasComida, diasTramo, cambioKg }
+ *   | { falta: 'peso', pesos: number, diasTramo: number }
+ *   | { falta: 'comidas', diasComida: number, necesarios: number }
+ *   | { falta: 'datos' }}
  */
 export function estimarGasto({ comidas, registrosPeso, hoy, metaKcal = 0 }) {
-  if (!esFechaValida(String(hoy ?? ''))) return { falta: 'peso' };
+  if (!esFechaValida(String(hoy ?? ''))) return { falta: 'peso', pesos: 0, diasTramo: 0 };
   const ayer = sumarDias(hoy, -1);
   const desde = sumarDias(hoy, -DIAS_PESO);
   const pesos = seriePeso(registrosPeso, { dias: 0, hoy: ayer }).filter((p) => p.fecha >= desde);
-  if (pesos.length < MIN_PESOS) return { falta: 'peso' };
+  const tramoDe = (lista) => (lista.length > 0 ? diasEntre(lista[0].fecha, lista[lista.length - 1].fecha) : 0);
+  if (pesos.length < MIN_PESOS) return { falta: 'peso', pesos: pesos.length, diasTramo: tramoDe(pesos) };
   const primero = pesos[0].fecha;
   const ultimo = pesos[pesos.length - 1].fecha;
   const diasTramo = diasEntre(primero, ultimo);
-  if (diasTramo < MIN_DIAS_TRAMO) return { falta: 'peso' };
+  if (diasTramo < MIN_DIAS_TRAMO) return { falta: 'peso', pesos: pesos.length, diasTramo };
 
   // Kcal del tramo: del primer pesaje (incluido) al último (excluido).
   const kcalPorDia = new Map();
@@ -68,7 +74,11 @@ export function estimarGasto({ comidas, registrosPeso, hoy, metaKcal = 0 }) {
   const minimo = Math.max(KCAL_DIA_COMPLETO, 0.5 * (Number(metaKcal) || 0));
   const completos = [...kcalPorDia.values()].filter((k) => k >= minimo);
   if (completos.length < MIN_DIAS_COMIDA || completos.length < PROPORCION_COMIDA * diasTramo) {
-    return { falta: 'comidas' };
+    return {
+      falta: 'comidas',
+      diasComida: completos.length,
+      necesarios: Math.max(MIN_DIAS_COMIDA, Math.ceil(PROPORCION_COMIDA * diasTramo)),
+    };
   }
   const mediaKcal = completos.reduce((a, b) => a + b, 0) / completos.length;
   const cambioKg = pendiente(pesos) * diasTramo;
@@ -119,13 +129,56 @@ export const textoDetalleGasto = (e) => {
   const peso =
     e.cambioKg === 0
       ? 'tu peso se mantuvo'
-      : `tu peso ${e.cambioKg < 0 ? 'bajó' : 'subió'} ${coma1(e.cambioKg)} kg`;
+      : `tu peso de tendencia ${e.cambioKg < 0 ? 'bajó' : 'subió'} ${coma1(e.cambioKg)} kg`;
   return `En ${e.diasTramo} días comiste ${e.mediaKcal} kcal de media y ${peso}.`;
 };
 
-export const textoFalta = (falta) =>
-  falta === 'datos'
-    ? 'Tus registros de esta temporada dan un gasto poco realista; revisa el peso y las comidas de las últimas semanas.'
-    : falta === 'comidas'
-    ? 'Para calcular tu gasto real, registra todo lo que comes la mayoría de los días (al menos 10 en 2 semanas).'
-    : 'Para calcular tu gasto real, registra tu peso al menos 4 veces en 2 semanas.';
+const entero = (n) => {
+  const v = Number(n);
+  return Number.isFinite(v) ? Math.max(0, Math.round(v)) : null;
+};
+
+/**
+ * Qué falta para estimar el gasto. Acepta el objeto de `estimarGasto` (Spec 102: dice cuánto lleva y cuánto
+ * falta) o, por compatibilidad, solo el texto de `falta` (frase general). Nunca muestra un número negativo.
+ */
+export const textoFalta = (entrada) => {
+  const e = entrada && typeof entrada === 'object' ? entrada : { falta: entrada };
+  if (e.falta === 'datos') {
+    return 'Tus registros de esta temporada dan un gasto poco realista; revisa el peso y las comidas de las últimas semanas.';
+  }
+  if (e.falta === 'comidas') {
+    const llevas = entero(e.diasComida);
+    const necesarios = entero(e.necesarios);
+    if (llevas === null || necesarios === null) {
+      return `Para calcular tu gasto real, registra todo lo que comes la mayoría de los días (al menos ${MIN_DIAS_COMIDA} en 2 semanas).`;
+    }
+    return `Llevas ${llevas} de ${Math.max(necesarios, MIN_DIAS_COMIDA)} días con todo lo que comiste registrado (al menos ${KCAL_DIA_COMPLETO} kcal el día). Sigue registrando.`;
+  }
+  const pesos = entero(e.pesos);
+  const dias = entero(e.diasTramo);
+  if (pesos !== null && pesos >= MIN_PESOS && dias !== null) {
+    return `Llevas ${dias} días de pesos; necesito ${MIN_DIAS_TRAMO} entre el primero y el último. Te faltan ${Math.max(0, MIN_DIAS_TRAMO - dias)}.`;
+  }
+  const base = `Para calcular tu gasto real necesito al menos ${MIN_PESOS} pesos en 2 semanas.`;
+  return pesos === null ? base : `${base} Llevas ${pesos}.`;
+};
+
+/**
+ * Por qué se propone la cifra (Spec 102): 2 o 3 frases. Sin meta actual (0 o ausente) no hay «sube/baja»: solo la
+ * nota del gasto estimado. La del tope sale cuando la diferencia quedó justo en ±300 kcal.
+ */
+export const textoMotivoPropuesta = ({ propuesta, metaActual } = {}) => {
+  const nota = 'El peso sube y baja con el agua; la cifra se afina cada semana.';
+  const kcal = Number(propuesta?.calorias);
+  const actual = Number(metaActual);
+  if (!Number.isFinite(kcal) || !(actual > 0)) return [nota];
+  const frases = [
+    kcal > actual
+      ? 'Tu gasto real es mayor de lo que calculaba la fórmula, así que puedes comer más y seguir con tu objetivo.'
+      : 'Tu gasto real es menor de lo que calculaba la fórmula; con la meta actual irías más lento de lo que buscas.',
+    nota,
+  ];
+  if (Math.abs(kcal - actual) === TOPE_CAMBIO) frases.push(`El cambio se limita a ${TOPE_CAMBIO} kcal por semana.`);
+  return frases;
+};

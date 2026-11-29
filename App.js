@@ -86,6 +86,15 @@ function AppPrincipal() {
     () => setPanelConfiguracionVisible(false),
     []
   );
+  // Spec 102: sube cada vez que Configuración se cierra (por cualquier camino) para que Nutrición relea la clave.
+  const [versionConfiguracion, setVersionConfiguracion] = useState(0);
+  const configuracionAbiertaRef = useRef(false);
+  useEffect(() => {
+    if (configuracionAbiertaRef.current && !panelConfiguracionVisible) {
+      setVersionConfiguracion((v) => v + 1);
+    }
+    configuracionAbiertaRef.current = panelConfiguracionVisible;
+  }, [panelConfiguracionVisible]);
 
   // Defensa 9: Transición limpia si el Drawer de Configuración estaba abierto para evitar conflicto de doble <Modal>
   const abrirEdicionPerfil = useCallback(() => {
@@ -503,6 +512,8 @@ function AppPrincipal() {
           onRecalcularMetas={abrirRecalculoMetas}
           onCompletarPerfil={abrirAltaCompleta}
           abrirAlEntrar={registroPendiente === 'comida'}
+          onAbrirConfiguracion={abrirConfiguracion}
+          versionConfiguracion={versionConfiguracion}
         />
       );
     }

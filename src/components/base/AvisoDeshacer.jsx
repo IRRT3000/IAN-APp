@@ -8,7 +8,7 @@
  *   y se reanuda al salir. El foco de TalkBack no llega como `onFocus`: por eso existen los 15 s.
  * - El foco no se mueve a la cápsula: el mínimo aceptado es el anuncio único con `anunciar` más los 15 s.
  *   Por eso no lleva región viva ni se oculta al lector.
- * - Al expirar (o al desmontarse) confirma el borrado; al deshacer anuncia «Recuperado».
+ * - Al expirar (o al desmontarse) confirma el borrado; al deshacer anuncia «Recuperado» (o `textoDeshecho`).
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
@@ -143,12 +143,13 @@ export default function AvisoDeshacer({ insetsBottom = 0 }) {
 
   const deshacer = async () => {
     const { id } = aviso;
+    const textoDeshecho = aviso.textoDeshecho || 'Recuperado';
     controlRef.current.soltar();
     try {
       const hecho = await deshacerPendiente(id);
       if (hecho) {
-        anunciar('Recuperado');
-        mostrarConfirmacion('Recuperado');
+        anunciar(textoDeshecho);
+        mostrarConfirmacion(textoDeshecho);
       }
     } catch (error) {
       mostrarAlerta('No se pudo deshacer', error?.message || 'No se pudo recuperar el registro.', [

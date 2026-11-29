@@ -43,7 +43,7 @@ describe('CA-2: encabezado y acción principal', () => {
     expect(screen.queryByText(new RegExp(HOY))).toBeNull();
     expect(screen.getByRole('button', { name: 'Escanear comida con la cámara' })).toBeTruthy();
     expect(screen.getByText('Foto de la comida')).toBeTruthy();
-    expect(screen.queryByText(/añade tu clave de Gemini/)).toBeNull();
+    expect(screen.queryByText(/necesitas una clave gratuita/)).toBeNull();
     // Spec 054: el vacío nombra la acción principal visible.
     expect(screen.getByText('Aún no hay comidas hoy. Pulsa «Foto de la comida» para registrar la primera.')).toBeTruthy();
   });
@@ -51,7 +51,7 @@ describe('CA-2: encabezado y acción principal', () => {
   it('sin clave: «Manual» pasa a principal y se avisa', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue(null);
     await montar();
-    expect(screen.getByText('Para analizar fotos con IA, añade tu clave de Gemini en Configuración.')).toBeTruthy();
+    expect(screen.getByText('Para analizar fotos con IA necesitas una clave gratuita de Google.')).toBeTruthy();
     // El principal va antes que los secundarios en el árbol.
     const nombres = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
     const iManual = nombres.indexOf('Registrar comida a mano, sin foto');

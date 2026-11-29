@@ -8,8 +8,15 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
 import Boton from '../base/Boton';
 import { TOKENS } from '../../theme/tokens';
-import { cargarCambiosFisicos, guardarMetaNutricion } from '../../services/storage';
-import { estimarGasto, metaPropuesta, textoDetalleGasto, textoFalta, textoGasto } from '../../utils/gastoAdaptativo';
+import { cargarCambiosFisicos, cargarMetaNutricion, guardarMetaNutricion } from '../../services/storage';
+import {
+  estimarGasto,
+  metaPropuesta,
+  textoDetalleGasto,
+  textoFalta,
+  textoGasto,
+  textoMotivoPropuesta,
+} from '../../utils/gastoAdaptativo';
 import { mostrarAlerta } from '../../utils/alertUtils';
 
 const C = TOKENS.colors;
@@ -51,9 +58,12 @@ export default function TarjetaRevisionSemanal({ comidas, perfil, metaActiva, fe
     guardandoRef.current = true;
     setGuardando(true);
     try {
+      // Spec 102: la meta guardada de antes (no la activa de la prop: la automática se calcula y no se guarda),
+      // para que «Deshacer» la vuelva a dejar tal cual.
+      const previa = await cargarMetaNutricion();
       const guardada = await guardarMetaNutricion({ modo: 'manual', ...propuesta });
       // Siempre: la meta ya está guardada y Nutrición debe reflejarla aunque esta sección se haya ocultado.
-      onMetaGuardada?.(guardada);
+      onMetaGuardada?.(guardada, previa);
     } catch {
       if (montadoRef.current) mostrarAlerta('No se pudo guardar la meta', 'Inténtalo de nuevo en un momento.');
     } finally {
@@ -78,6 +88,11 @@ export default function TarjetaRevisionSemanal({ comidas, perfil, metaActiva, fe
                 deshabilitado={guardando}
                 style={styles.boton}
               />
+              {textoMotivoPropuesta({ propuesta, metaActual: metaKcal }).map((frase) => (
+                <Text key={frase} style={styles.nota}>
+                  {frase}
+                </Text>
+              ))}
               <Text style={styles.nota}>
                 Pasará a ser tu meta propia; puedes volver a la automática en Editar meta.
               </Text>
@@ -87,7 +102,7 @@ export default function TarjetaRevisionSemanal({ comidas, perfil, metaActiva, fe
           ) : null}
         </>
       ) : (
-        <Text style={styles.detalle}>{textoFalta(estimacion.falta)}</Text>
+        <Text style={styles.detalle}>{textoFalta(estimacion)}</Text>
       )}
       <Text style={styles.nota}>Funciona mejor si registras todo lo que comes.</Text>
     </View>

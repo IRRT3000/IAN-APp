@@ -4,10 +4,12 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import * as gemini from '../src/services/gemini';
 import * as sonidos from '../src/services/sonidos';
+import * as confirmacion from '../src/utils/confirmacionGuardado';
 import NutricionView from '../src/components/NutricionView';
+import ModalComidaManual from '../src/components/ModalComidaManual';
 import {
   STORAGE_KEY_COMIDAS,
   STORAGE_KEY_META_NUTRICION,
@@ -148,5 +150,84 @@ describe('NutricionView sin IA', () => {
       expect(JSON.parse(await AsyncStorage.getItem(STORAGE_KEY_META_NUTRICION))).toEqual({ modo: 'auto' })
     );
     expect(await screen.findByText(/Meta automática según tu perfil/)).toBeTruthy();
+  });
+});
+
+/** Spec 102, CA-11 y CA-12: una comida sin calorías se puede guardar, pero se avisa y se marca. */
+describe('Spec 102: comida sin calorías', () => {
+  const AVISO = 'Sin calorías, esta comida no sumará a tu meta. Puedes añadirlas después tocando la comida.';
+  const AVISO_IA =
+    'Sin calorías, esta comida no sumará a tu meta. Puedes añadirlas después tocando la comida o usar «Calcular con IA».';
+
+  test('CA-11: el formulario avisa con kcal vacías o en 0, no con 350, y guarda calorias 0', async () => {
+    const onGuardar = jest.fn();
+    await render(<ModalComidaManual visible tipoInicial="Comida" onCerrar={jest.fn()} onGuardar={onGuardar} />);
+    // Sin nombre válido no hay aviso de calorías.
+    expect(screen.queryByText(AVISO)).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Nombre del plato, obligatorio'), 'Arroz con pollo');
+    expect(screen.getByText(AVISO)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '0');
+    expect(screen.getByText(AVISO)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '350');
+    expect(screen.queryByText(AVISO)).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '');
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
+    await waitFor(() => expect(onGuardar).toHaveBeenCalled());
+    expect(onGuardar.mock.calls[0][0]).toMatchObject({ nombre: 'Arroz con pollo', calorias: 0 });
+  });
+
+  test('CA-11: con IA, la frase ofrece «Calcular con IA»', async () => {
+    await render(<ModalComidaManual visible conIA tipoInicial="Comida" onCerrar={jest.fn()} onGuardar={jest.fn()} />);
+    await fireEvent.changeText(screen.getByLabelText('Nombre del plato, obligatorio'), 'Arroz con pollo');
+    expect(screen.getByText(AVISO_IA)).toBeTruthy();
+  });
+
+  test('CA-11: guardar sin calorías confirma «Comida guardada, sin calorías»', async () => {
+    const espia = jest.spyOn(confirmacion, 'mostrarConfirmacion');
+    await render(<NutricionView perfilUsuario={PERFIL} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida a mano, sin foto' }));
+    await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Arroz con pollo');
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
+    await waitFor(async () => expect((await cargarComidas()).length).toBe(1));
+    expect((await cargarComidas())[0].calorias).toBe(0);
+    expect(espia).toHaveBeenCalledWith('Comida guardada, sin calorías');
+  });
+
+  test('CA-12: en la lista, 0 kcal sin macros dice «Sin calorías»; con proteína muestra macros', async () => {
+    await AsyncStorage.setItem(
+      STORAGE_KEY_COMIDAS,
+      JSON.stringify([
+        {
+          id: 'c1',
+          fecha: obtenerFechaLocal(),
+          tipo: 'Comida',
+          nombre: 'Arroz con pollo',
+          calorias: 0,
+          proteinas: 0,
+          carbohidratos: 0,
+          grasas: 0,
+          uriFoto: '',
+        },
+        {
+          id: 'c2',
+          fecha: obtenerFechaLocal(),
+          tipo: 'Cena',
+          nombre: 'Claras',
+          calorias: 0,
+          proteinas: 5,
+          carbohidratos: 0,
+          grasas: 0,
+          uriFoto: '',
+        },
+      ])
+    );
+    await render(<NutricionView perfilUsuario={PERFIL} />);
+    const editar = await screen.findByRole('button', { name: 'Editar Arroz con pollo, sin calorías' });
+    expect(within(editar).getByText('Sin calorías')).toBeTruthy();
+    expect(within(editar).queryByText(/P 0 g/)).toBeNull();
+    expect(within(editar).queryByText('kcal')).toBeNull();
+    const claras = screen.getByRole('button', { name: 'Editar Claras' });
+    expect(within(claras).getByText('P 5 g · C 0 g · G 0 g')).toBeTruthy();
+    expect(within(claras).getByText('kcal')).toBeTruthy();
   });
 });

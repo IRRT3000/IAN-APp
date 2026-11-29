@@ -1,7 +1,7 @@
 /** Spec 091, CA-3: escanear o escribir un código rellena «Registrar comida». */
 import '../test-utils/setupComponentes';
 import React from 'react';
-import { Linking } from 'react-native';
+import { Linking, Platform, StyleSheet } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useCameraPermissions } from 'expo-camera';
 import ModalComidaManual from '../src/components/ModalComidaManual';
@@ -98,16 +98,62 @@ it('sin permiso: «Permitir» lo pide; si ya se negó, «Abrir ajustes»', async
   expect(ajustes).toHaveBeenCalled();
 });
 
-it('la X y «Volver al formulario» vuelven sin cerrar el modal', async () => {
+it('la X («Cerrar el escáner») y «Volver al formulario» vuelven sin cerrar el modal', async () => {
   const onCerrar = jest.fn();
   await montar({ onCerrar });
-  // La X de la cabecera y el botón del escáner se llaman igual.
-  for (const indice of [0, 1]) {
+  // Spec 102: la X del modal ya no se llama igual que el enlace de abajo.
+  for (const nombre of ['Cerrar el escáner', 'Volver al formulario']) {
     await abrirEscaner();
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Volver al formulario' })[indice]);
+    expect(screen.getAllByRole('button', { name: 'Volver al formulario' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Cerrar el escáner' })).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: nombre }));
     expect(screen.getByLabelText('Nombre del plato, obligatorio')).toBeTruthy();
   }
   expect(onCerrar).not.toHaveBeenCalled();
+});
+
+describe('Spec 102, CA-9: escáner en fila estrecha y en la web', () => {
+  it('el campo se encoge y «Buscar» va en un contenedor que no se encoge', async () => {
+    await montar();
+    await abrirEscaner();
+    const campo = StyleSheet.flatten(screen.getByLabelText('Código de barras').props.style);
+    expect(campo).toMatchObject({ minWidth: 0, flexShrink: 1 });
+    const contenedor = screen.getByRole('button', { name: 'Buscar el código' }).parent;
+    let nodo = contenedor;
+    let encontrado = null;
+    while (nodo && !encontrado) {
+      const estilo = StyleSheet.flatten(nodo.props?.style);
+      if (estilo && estilo.flexShrink === 0) encontrado = estilo;
+      nodo = nodo.parent;
+    }
+    expect(encontrado).toMatchObject({ flexShrink: 0 });
+  });
+
+  describe('en la web', () => {
+    beforeEach(() => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('explica por qué no hay cámara y no monta CameraView', async () => {
+      await montar();
+      await abrirEscaner();
+      expect(
+        screen.getByText('En el navegador no se puede usar la cámara. Escribe los números que hay bajo las barras.')
+      ).toBeTruthy();
+      expect(screen.queryByTestId('camara')).toBeNull();
+      expect(screen.getByLabelText('Código de barras')).toBeTruthy();
+    });
+  });
+
+  it('fuera de la web vuelve a montar la cámara (Platform restaurado)', async () => {
+    expect(Platform.OS).not.toBe('web');
+    await montar();
+    await abrirEscaner();
+    expect(screen.getByTestId('camara')).toBeTruthy();
+  });
 });
 
 it('tras calcular con IA, usar un producto quita la lista de ingredientes', async () => {

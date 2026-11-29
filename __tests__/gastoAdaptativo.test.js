@@ -1,5 +1,11 @@
 /** Spec 089, CA-1 y CA-2: gasto adaptativo y meta propuesta. */
-import { estimarGasto, metaPropuesta, textoDetalleGasto, textoFalta } from '../src/utils/gastoAdaptativo';
+import {
+  estimarGasto,
+  metaPropuesta,
+  textoDetalleGasto,
+  textoFalta,
+  textoMotivoPropuesta,
+} from '../src/utils/gastoAdaptativo';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -22,7 +28,7 @@ describe('estimarGasto', () => {
   it('caso normal: 2000 kcal y −0,8 kg en 20 días → 2310 kcal', () => {
     const r = estimarGasto({ comidas: comidasTramo(), registrosPeso: PESOS, hoy: HOY });
     expect(r).toEqual({ gasto: 2310, mediaKcal: 2000, diasComida: 20, diasTramo: 20, cambioKg: -0.8 });
-    expect(textoDetalleGasto(r)).toBe('En 20 días comiste 2000 kcal de media y tu peso bajó 0,8 kg.');
+    expect(textoDetalleGasto(r)).toBe('En 20 días comiste 2000 kcal de media y tu peso de tendencia bajó 0,8 kg.');
   });
 
   it('pesos y comidas de hoy no cuentan', () => {
@@ -51,25 +57,25 @@ describe('estimarGasto', () => {
   });
 
   it('pocos días de comida: menos de 10 o menos del 70 % del tramo', () => {
-    expect(estimarGasto({ comidas: comidasTramo(2000, 21, 13), registrosPeso: PESOS, hoy: HOY })).toEqual({
+    expect(estimarGasto({ comidas: comidasTramo(2000, 21, 13), registrosPeso: PESOS, hoy: HOY })).toMatchObject({
       falta: 'comidas',
     });
     // 13 de 20 días (< 70 %).
-    expect(estimarGasto({ comidas: comidasTramo(2000, 21, 9), registrosPeso: PESOS, hoy: HOY })).toEqual({
+    expect(estimarGasto({ comidas: comidasTramo(2000, 21, 9), registrosPeso: PESOS, hoy: HOY })).toMatchObject({
       falta: 'comidas',
     });
     expect(estimarGasto({ comidas: comidasTramo(2000, 21, 8), registrosPeso: PESOS, hoy: HOY }).diasComida).toBe(14);
   });
 
   it('menos de 4 pesos o tramo menor de 14 días', () => {
-    expect(estimarGasto({ comidas: comidasTramo(), registrosPeso: PESOS.slice(0, 3), hoy: HOY })).toEqual({
+    expect(estimarGasto({ comidas: comidasTramo(), registrosPeso: PESOS.slice(0, 3), hoy: HOY })).toMatchObject({
       falta: 'peso',
     });
     const cortos = [13, 9, 5, 1].map((n) => ({ fecha: d(n), pesoKg: 80 }));
-    expect(estimarGasto({ comidas: comidasTramo(), registrosPeso: cortos, hoy: HOY })).toEqual({ falta: 'peso' });
+    expect(estimarGasto({ comidas: comidasTramo(), registrosPeso: cortos, hoy: HOY })).toMatchObject({ falta: 'peso' });
     // Pesos de hace más de 28 días no cuentan.
     const viejos = [40, 35, 30, 1].map((n) => ({ fecha: d(n), pesoKg: 80 }));
-    expect(estimarGasto({ comidas: comidasTramo(), registrosPeso: viejos, hoy: HOY })).toEqual({ falta: 'peso' });
+    expect(estimarGasto({ comidas: comidasTramo(), registrosPeso: viejos, hoy: HOY })).toMatchObject({ falta: 'peso' });
   });
 
   it('gasto fuera de 1000–6000 → sin estimación', () => {
@@ -80,12 +86,12 @@ describe('estimarGasto', () => {
   });
 
   it('datos rotos no rompen', () => {
-    expect(estimarGasto({ comidas: null, registrosPeso: null, hoy: HOY })).toEqual({ falta: 'peso' });
-    expect(estimarGasto({ comidas: [], registrosPeso: PESOS, hoy: 'x' })).toEqual({ falta: 'peso' });
+    expect(estimarGasto({ comidas: null, registrosPeso: null, hoy: HOY })).toMatchObject({ falta: 'peso' });
+    expect(estimarGasto({ comidas: [], registrosPeso: PESOS, hoy: 'x' })).toMatchObject({ falta: 'peso' });
   });
 
   it('textos de lo que falta', () => {
-    expect(textoFalta('peso')).toMatch(/4 veces/);
+    expect(textoFalta('peso')).toMatch(/4 pesos/);
     expect(textoFalta('comidas')).toMatch(/10/);
     expect(textoFalta('datos')).toMatch(/poco realista/);
   });
@@ -148,5 +154,109 @@ describe('metaPropuesta', () => {
     expect(metaPropuesta({ ...base, perfil: { ...PERFIL, onboardingCompletado: false } })).toBeNull();
     expect(metaPropuesta({ ...base, perfil: { ...PERFIL, fechaNacimiento: '2012-01-01' } })).toBeNull();
     expect(metaPropuesta({ ...base, estimacion: { falta: 'peso' }, perfil: PERFIL })).toBeNull();
+  });
+});
+
+/** Spec 102, CA-5 a CA-7: cuánto falta y por qué se propone la cifra. */
+describe('Spec 102: lo que falta y el motivo', () => {
+  const HOY_102 = '2026-11-29';
+  const fechaNov = (dia) => `2026-11-${String(dia).padStart(2, '0')}`;
+  const pesosEn = (dias) => dias.map((dia, i) => ({ fecha: fechaNov(dia), pesoKg: 80 - 0.1 * i, creadoEn: i }));
+  const comidasEn = (dias, kcal = 2000) => dias.map((dia) => ({ fecha: fechaNov(dia), calorias: kcal }));
+
+  it('CA-5: con 3 pesos dice cuántos lleva', () => {
+    const r = estimarGasto({ comidas: [], registrosPeso: pesosEn([20, 24, 28]), hoy: HOY_102 });
+    expect(r).toEqual({ falta: 'peso', pesos: 3, diasTramo: 8 });
+    expect(estimarGasto({ comidas: [], registrosPeso: [], hoy: HOY_102 })).toEqual({
+      falta: 'peso',
+      pesos: 0,
+      diasTramo: 0,
+    });
+    expect(estimarGasto({ comidas: [], registrosPeso: [], hoy: 'x' })).toEqual({ falta: 'peso', pesos: 0, diasTramo: 0 });
+  });
+
+  it('CA-5: 7 pesos diarios del 22 al 28 → tramo de 6 días', () => {
+    const r = estimarGasto({ comidas: [], registrosPeso: pesosEn([22, 23, 24, 25, 26, 27, 28]), hoy: HOY_102 });
+    expect(r).toEqual({ falta: 'peso', pesos: 7, diasTramo: 6 });
+  });
+
+  it('CA-5: tramo de 14 días y 5 días completos → necesarios 10', () => {
+    const r = estimarGasto({
+      comidas: comidasEn([14, 15, 16, 17, 18]),
+      registrosPeso: pesosEn([14, 17, 21, 24, 28]),
+      hoy: HOY_102,
+    });
+    expect(r).toEqual({ falta: 'comidas', diasComida: 5, necesarios: 10 });
+  });
+
+  it('CA-5: tramo de 20 días y 12 días completos → necesarios 14', () => {
+    const r = estimarGasto({
+      comidas: comidasEn([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]),
+      registrosPeso: pesosEn([8, 13, 18, 23, 28]),
+      hoy: HOY_102,
+    });
+    expect(r).toEqual({ falta: 'comidas', diasComida: 12, necesarios: 14 });
+  });
+
+  it('CA-6: frases exactas de lo que falta', () => {
+    expect(textoFalta({ falta: 'peso', pesos: 3, diasTramo: 8 })).toBe(
+      'Para calcular tu gasto real necesito al menos 4 pesos en 2 semanas. Llevas 3.'
+    );
+    expect(textoFalta({ falta: 'peso', pesos: 7, diasTramo: 6 })).toBe(
+      'Llevas 6 días de pesos; necesito 14 entre el primero y el último. Te faltan 8.'
+    );
+    expect(textoFalta({ falta: 'comidas', diasComida: 5, necesarios: 10 })).toBe(
+      'Llevas 5 de 10 días con todo lo que comiste registrado (al menos 800 kcal el día). Sigue registrando.'
+    );
+    expect(textoFalta({ falta: 'comidas', diasComida: 12, necesarios: 14 })).toBe(
+      'Llevas 12 de 14 días con todo lo que comiste registrado (al menos 800 kcal el día). Sigue registrando.'
+    );
+  });
+
+  it('CA-6: con el texto antiguo o datos raros sigue dando una frase válida', () => {
+    const casos = [
+      'peso',
+      'comidas',
+      'datos',
+      undefined,
+      { falta: 'peso' },
+      { falta: 'comidas' },
+      { falta: 'peso', pesos: -2, diasTramo: -5 },
+      { falta: 'peso', pesos: 6, diasTramo: 20 },
+      { falta: 'comidas', diasComida: NaN, necesarios: 10 },
+      { falta: 'comidas', diasComida: -1, necesarios: -3 },
+    ];
+    casos.forEach((c) => {
+      const t = textoFalta(c);
+      expect(typeof t).toBe('string');
+      expect(t.length).toBeGreaterThan(20);
+      expect(t).not.toMatch(/undefined|NaN|-\d/);
+    });
+    expect(textoFalta({ falta: 'peso', pesos: 6, diasTramo: 20 })).toMatch(/Te faltan 0\./);
+  });
+
+  it('CA-7: por qué sube, baja y el tope', () => {
+    expect(textoMotivoPropuesta({ propuesta: { calorias: 2060 }, metaActual: 1740 })).toEqual([
+      'Tu gasto real es mayor de lo que calculaba la fórmula, así que puedes comer más y seguir con tu objetivo.',
+      'El peso sube y baja con el agua; la cifra se afina cada semana.',
+    ]);
+    const bajar = textoMotivoPropuesta({ propuesta: { calorias: 1900 }, metaActual: 2200 });
+    expect(bajar[0]).toBe(
+      'Tu gasto real es menor de lo que calculaba la fórmula; con la meta actual irías más lento de lo que buscas.'
+    );
+    expect(bajar).toContain('El cambio se limita a 300 kcal por semana.');
+    const tope = textoMotivoPropuesta({ propuesta: { calorias: 2060 }, metaActual: 1760 });
+    expect(tope).toHaveLength(3);
+    expect(tope[2]).toBe('El cambio se limita a 300 kcal por semana.');
+    expect(textoMotivoPropuesta({ propuesta: { calorias: 2060 }, metaActual: 0 })).toEqual([
+      'El peso sube y baja con el agua; la cifra se afina cada semana.',
+    ]);
+    expect(textoMotivoPropuesta({ propuesta: { calorias: 2060 } })).toHaveLength(1);
+  });
+
+  it('CA-7: el detalle habla del peso de tendencia', () => {
+    expect(textoDetalleGasto({ diasTramo: 20, mediaKcal: 2000, cambioKg: -0.8 })).toBe(
+      'En 20 días comiste 2000 kcal de media y tu peso de tendencia bajó 0,8 kg.'
+    );
   });
 });
