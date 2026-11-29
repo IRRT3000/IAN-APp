@@ -68,6 +68,7 @@ import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
 import SeccionRecordatoriosHabito from './configuracion/SeccionRecordatoriosHabito';
 import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
+import SeccionInforme from './configuracion/SeccionInforme';
 import { InterruptorFila, Pulsable } from './base';
 import { cargarPreferenciasPantalla } from '../services/preferenciasPantalla';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
@@ -750,6 +751,10 @@ export default function PanelConfiguracionLateral({
                       onCambioRecordatorios?.();
                     }}
                   />
+
+                  {/* Spec 119: informe del mes (PDF) y hoja de cálculo (CSV) */}
+                  <EncabezadoSeccion etiqueta="Informe y hoja de cálculo" style={styles.encabezadoSeccionV2} />
+                  <SeccionInforme />
 
                   {/* Spec 103 (RF-5): la sección de Gemini, plegada por defecto */}
                   <View onLayout={alMedirGemini} style={styles.encabezadoSeccionV2}>

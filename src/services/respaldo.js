@@ -526,8 +526,9 @@ export const limpiarRespaldosTemporales = () => {
   }
 };
 
-const descargarEnWeb = (texto, nombre) => {
-  const blob = new Blob([texto], { type: 'application/json' });
+/** Descarga un texto como archivo en la web (Spec 119: también el CSV del mes, con su `tipo`). */
+export const descargarEnWeb = (texto, nombre, tipo = 'application/json') => {
+  const blob = new Blob([texto], { type: tipo });
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement('a');
   enlace.href = url;
