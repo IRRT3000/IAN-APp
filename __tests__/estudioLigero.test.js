@@ -14,6 +14,7 @@ import {
   actualizarSesionEstudio,
   claveSesionesDeMes,
   guardarSesionEstudio,
+  STORAGE_KEY_MATERIAS,
 } from '../src/services/estudioStorage';
 import { construirPromptEstudioDelDia, analizarEstudioDelDiaConGemini } from '../src/services/gemini';
 import { construirContextoResumenEstudio, hayApuntesHoy, normalizarResumenEstudio } from '../src/utils/resumenEstudio';
@@ -36,6 +37,8 @@ const HOY = obtenerFechaLocal();
 beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
+  // Spec 135 (D1): la materia se valida con la lista guardada, no con la que se pasa.
+  await AsyncStorage.setItem(STORAGE_KEY_MATERIAS, JSON.stringify(MATERIAS));
 });
 
 describe('CA-2: almacenamiento', () => {

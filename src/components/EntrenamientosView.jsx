@@ -71,6 +71,7 @@ import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import {
   BannerHistorial,
@@ -241,7 +242,9 @@ export default function EntrenamientosView({
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
-  const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
+  // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
+  const hoyDinamico = useFechaHoy();
+  const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(hoyDinamico);
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
   const [abrirConBusqueda, setAbrirConBusqueda] = useState(false);
   const [liveModeVisible, setLiveModeVisible] = useState(false);
@@ -324,7 +327,6 @@ export default function EntrenamientosView({
   const guardadoEnRef = useRef(0);
   const silenciarMeta = useCallback(() => Date.now() - guardadoEnRef.current < VENTANA_GUARDADO_MS, []);
 
-  const hoyDinamico = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === hoyDinamico;
   // Spec 034: la misma meta que en Inicio (se sincroniza por suscripción).
   // Spec 123: con la meta contando estudio o cualquier área, el recuento sale del resumen de hábitos.
@@ -411,7 +413,8 @@ export default function EntrenamientosView({
     return () => {
       montado = false;
     };
-  }, [cambiarEstadoLiveMode]);
+    // `setFechaSeleccionada` es el setter estable de un `useState` (Spec 135: sale de useFechaSeleccionadaDeHoy).
+  }, [cambiarEstadoLiveMode, setFechaSeleccionada]);
 
   // Spec 107 (RF-8): en el orden de la sesión, del primero que se guardó al último.
   const entrenamientosFecha = useMemo(

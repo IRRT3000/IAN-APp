@@ -2,13 +2,16 @@
  * Estado de la vista, perfil activo, valores derivados y sincronización de datos.
  * Extraído sin cambios de CambioFisicoView.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { PERFIL_USUARIO_BASE, calcularEdadExacta, calcularTiempoEntrenando, cargarCambiosFisicos, cargarPerfilUsuario, obtenerFechaLocal } from '../../services/storage';
+import { PERFIL_USUARIO_BASE, calcularEdadExacta, calcularTiempoEntrenando, cargarCambiosFisicos, cargarPerfilUsuario } from '../../services/storage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { perfilCompleto } from '../../utils/useMetaNutricionActiva';
 import { pesoActualConocido } from '../../utils/pesoActual';
+import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../../utils/useFechaHoy';
 
 export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario }) {
-  const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
+  // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
+  const fechaHoy = useFechaHoy();
+  const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(fechaHoy);
 
   const [registrosInternos, setRegistrosInternos] = useState([]);
 
@@ -43,8 +46,6 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
   const [momentoDia, setMomentoDia] = useState('En ayunas');
 
   const fotosBase64PorRegistroRef = useRef({});
-
-  const fechaHoy = obtenerFechaLocal();
 
   const esHoy = fechaSeleccionada === fechaHoy;
 

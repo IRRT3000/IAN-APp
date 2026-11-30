@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { mostrarAlerta } from './alertUtils';
 import { obtenerFechaLocal } from './dateUtilsLocal';
+import { useFechaHoy, useFechaSeleccionadaDeHoy } from './useFechaHoy';
 import {
   guardarSesionEstudio,
   actualizarSesionEstudio,
@@ -47,8 +48,9 @@ export function useEstudio({
   // Spec 115: sin clave, el aviso ofrece «Ir a Configuración».
   onAbrirConfiguracion,
 }) {
-  const fechaHoy = obtenerFechaLocal();
-  const [fechaSeleccionada, setFechaSeleccionada] = useState(fechaHoy);
+  // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
+  const fechaHoy = useFechaHoy();
+  const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(fechaHoy);
   const [materiaFiltro, setMateriaFiltro] = useState(null);
 
   // Estados de Resumen IA (Spec 016)
@@ -161,23 +163,19 @@ export function useEstudio({
   // Mutaciones de sesiones
   const crearSesion = useCallback(
     async (datos) => {
-      const nuevaSesion = await guardarSesionEstudio(datos, {
-        fechaHoy,
-        materias: materiasExternas,
-      });
+      // Spec 135: la materia se valida con la lista guardada (la de aquí puede ser vieja).
+      const nuevaSesion = await guardarSesionEstudio(datos, { fechaHoy });
       if (typeof onSesionesActualizadas === 'function') {
         onSesionesActualizadas((prev) => [nuevaSesion, ...prev]);
       }
       return nuevaSesion;
     },
-    [fechaHoy, materiasExternas, onSesionesActualizadas]
+    [fechaHoy, onSesionesActualizadas]
   );
 
   const actualizarSesion = useCallback(
     async (id, fecha, cambios) => {
-      const sesionActualizada = await actualizarSesionEstudio(id, fecha, cambios, {
-        materias: materiasExternas,
-      });
+      const sesionActualizada = await actualizarSesionEstudio(id, fecha, cambios);
       if (typeof onSesionesActualizadas === 'function') {
         onSesionesActualizadas((prev) =>
           prev.map((s) => (s.id === id ? sesionActualizada : s))
@@ -185,7 +183,7 @@ export function useEstudio({
       }
       return sesionActualizada;
     },
-    [materiasExternas, onSesionesActualizadas]
+    [onSesionesActualizadas]
   );
 
   // Spec 094: un toque borra y se ofrece «Deshacer»; al deshacer se relee la lista para conservar su orden.

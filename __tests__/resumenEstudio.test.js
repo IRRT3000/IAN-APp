@@ -31,7 +31,7 @@ describe('resumenEstudio utilidades', () => {
   describe('formatearHora24', () => {
     test('formatea medianoche (0 horas)', () => {
       const fecha = new Date(2026, 9, 31, 0, 5);
-      expect(formatearHora24(fecha)).toBe('0:05');
+      expect(formatearHora24(fecha)).toBe('00:05');
     });
 
     test('formatea mediodía (12 horas)', () => {

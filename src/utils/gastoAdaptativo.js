@@ -55,9 +55,9 @@ function pendiente(puntos) {
  */
 export function estimarGasto({ comidas, registrosPeso, hoy, metaKcal = 0 }) {
   if (!esFechaValida(String(hoy ?? ''))) return { falta: 'peso', pesos: 0, diasTramo: 0 };
-  const ayer = sumarDias(hoy, -1);
   const desde = sumarDias(hoy, -DIAS_PESO);
-  const pesos = seriePeso(registrosPeso, { dias: 0, hoy: ayer }).filter((p) => p.fecha >= desde);
+  // Spec 135 (D3): el peso de hoy también cuenta (las kcal siguen excluyendo el día del último pesaje).
+  const pesos = seriePeso(registrosPeso, { dias: 0, hoy }).filter((p) => p.fecha >= desde);
   const tramoDe = (lista) => (lista.length > 0 ? diasEntre(lista[0].fecha, lista[lista.length - 1].fecha) : 0);
   if (pesos.length < MIN_PESOS) return { falta: 'peso', pesos: pesos.length, diasTramo: tramoDe(pesos) };
   const primero = pesos[0].fecha;

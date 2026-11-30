@@ -10,6 +10,14 @@ import * as ImagePicker from 'expo-image-picker';
 import CambioFisicoView from '../src/components/CambioFisicoView';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
 
+// Spec 135: el temporizador de medianoche de `useFechaHoy` haría saltar el reloj falso con
+// `runOnlyPendingTimersAsync` (y movería la hora de la báscula). Aquí «hoy» es fijo; se prueba en spec135.
+jest.mock('../src/utils/useFechaHoy', () => {
+  const real = jest.requireActual('../src/utils/useFechaHoy');
+  const { obtenerFechaLocal } = jest.requireActual('../src/utils/dateUtilsLocal');
+  return { ...real, useFechaHoy: () => obtenerFechaLocal() };
+});
+
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
 
 const PERFIL = {

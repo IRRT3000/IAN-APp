@@ -3538,7 +3538,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               >
                 2026-11-23
                  · 
-                8:15
+                08:15
               </Text>
               <View
                 style={
@@ -4158,7 +4158,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               >
                 2026-11-23
                  · 
-                7:00
+                07:00
               </Text>
               <View
                 style={

@@ -31,13 +31,14 @@ describe('estimarGasto', () => {
     expect(textoDetalleGasto(r)).toBe('En 20 días comiste 2000 kcal de media y tu peso de tendencia bajó 0,8 kg.');
   });
 
-  it('pesos y comidas de hoy no cuentan', () => {
+  // Spec 135 (D3): el peso de hoy cuenta (antes no); las kcal del día del último pesaje (hoy) siguen fuera.
+  it('el peso de hoy cuenta y las comidas de hoy no', () => {
     const conHoy = estimarGasto({
-      comidas: [...comidasTramo(), { fecha: HOY, calorias: 9000 }, { fecha: d(1), calorias: 9000 }],
-      registrosPeso: [...PESOS, { fecha: HOY, pesoKg: 60, creadoEn: 99 }],
+      comidas: [...comidasTramo(2000, 21, 1), { fecha: HOY, calorias: 9000 }],
+      registrosPeso: [...PESOS, { fecha: HOY, pesoKg: 79.2, creadoEn: 99 }],
       hoy: HOY,
     });
-    expect(conHoy.gasto).toBe(2310);
+    expect(conHoy).toEqual({ gasto: 2300, mediaKcal: 2000, diasComida: 21, diasTramo: 21, cambioKg: -0.8 });
   });
 
   it('comidas fuera del tramo se ignoran', () => {

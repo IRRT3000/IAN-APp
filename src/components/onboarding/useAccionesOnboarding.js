@@ -5,7 +5,9 @@
  * vacíos; la validación usa los valores crudos (`utils/validacionAlta`).
  */
 import { Keyboard, Platform } from 'react-native';
-import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario } from '../../services/storage';
+import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, calcularEdadExacta, calcularTiempoEntrenando, cargarCambiosFisicos, guardarCambioFisico, guardarPerfilCompletoUsuario } from '../../services/storage';
+import { obtenerEstadoHoraInicial } from '../cambioFisico/base';
+import { formatearHora24DeValores } from '../../utils/formatoHora';
 import { guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
 import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes, pasosDelFlujo } from './base';
 import { AREAS_SALUD, TODAS_LAS_AREAS, cargarAreas, guardarAreas } from '../../services/preferenciaAreas';
@@ -47,7 +49,7 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
@@ -427,6 +429,47 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
     if (perfilGuardado?.onboardingCompletado !== true) throw new Error('No se pudo guardar el perfil.');
     setPerfilConsolidado(perfilGuardado);
     onPerfilActualizado?.(perfilGuardado);
+    if (altaNueva) await registrarPesoDelAlta(perfilGuardado, pesoRedondeado);
+  };
+
+  /**
+   * Spec 135 (D3): en el alta nueva, el peso del alta se anota como el peso de hoy (punto de partida de la
+   * gráfica y de la revisión semanal), salvo que ya haya un peso de hoy. Nunca bloquea el alta.
+   */
+  const registrarPesoDelAlta = async (perfilGuardado, pesoKg) => {
+    if (!Number.isFinite(pesoKg) || pesoKg < PESO_MIN_KG || pesoKg > PESO_MAX_KG) return;
+    try {
+      const hoy = obtenerFechaLocal();
+      const registros = await cargarCambiosFisicos();
+      const hayPesoDeHoy = (Array.isArray(registros) ? registros : []).some(
+        (r) => r?.fecha === hoy && Number(r?.pesoKg) > 0
+      );
+      if (hayPesoDeHoy) return;
+      const ahora = new Date();
+      const estadoHora = obtenerEstadoHoraInicial(ahora);
+      const edad = calcularEdadExacta(ahora, perfilGuardado.fechaNacimiento);
+      const antiguedad = calcularTiempoEntrenando(ahora, perfilGuardado.fechaInicioEntreno);
+      const alturaCm = Number(perfilGuardado.alturaCm ?? perfilGuardado.estaturaCm);
+      const lista = await guardarCambioFisico({
+        soloPeso: true,
+        fecha: hoy,
+        hora12h: formatearHora24DeValores(estadoHora.hora, estadoHora.minutos),
+        momentoDia: estadoHora.momentoDia,
+        pesoKg,
+        alturaCm: Number.isFinite(alturaCm) && alturaCm > 0 ? alturaCm : null,
+        edadExacta: edad?.anios ?? null,
+        fechaNacimiento: edad?.fechaNacimientoISO ?? null,
+        fechaInicioEntreno: antiguedad?.fechaInicioISO ?? null,
+        tiempoEntrenandoTexto: antiguedad?.texto ?? null,
+        objetivo: perfilGuardado.objetivo ?? null,
+        urisFotos: [],
+        cantidadFotos: 0,
+      });
+      // Sin esperar: la app refresca su lista y el mapa mientras el alta sigue.
+      Promise.resolve(onCambioFisicoActualizado?.(lista)).catch(() => {});
+    } catch {
+      // Sin el registro, el alta sigue igual: el peso queda en el perfil y se puede anotar en Físico.
+    }
   };
 
   const conCandado = async (accion, mensajeError) => {

@@ -37,22 +37,22 @@ describe('formatearPesoSerie (CA-3)', () => {
 
 describe('horas de 24 h (CA-8, M6)', () => {
   it('formatearHora24 y formatearHora24DeValores', () => {
-    expect(formatearHora24(new Date(2026, 10, 29, 9, 5))).toBe('9:05');
+    expect(formatearHora24(new Date(2026, 10, 29, 9, 5))).toBe('09:05');
     expect(formatearHora24(new Date(2026, 10, 29, 21, 30))).toBe('21:30');
-    expect(formatearHora24DeValores(0, 0)).toBe('0:00');
+    expect(formatearHora24DeValores(0, 0)).toBe('00:00');
     expect(formatearHora24DeValores(23, 59)).toBe('23:59');
   });
 
   it('horaParaMostrar convierte los registros viejos', () => {
     expect(horaParaMostrar('10:06 AM')).toBe('10:06');
-    expect(horaParaMostrar('12:00 AM')).toBe('0:00');
+    expect(horaParaMostrar('12:00 AM')).toBe('00:00');
     expect(horaParaMostrar('12:30 PM')).toBe('12:30');
     expect(horaParaMostrar('9:05 PM')).toBe('21:05');
     expect(horaParaMostrar('9:05 pm')).toBe('21:05');
     expect(horaParaMostrar('9:05pm')).toBe('21:05');
-    expect(horaParaMostrar('0:30 AM')).toBe('0:30');
+    expect(horaParaMostrar('0:30 AM')).toBe('00:30');
     expect(horaParaMostrar('21:05')).toBe('21:05');
-    expect(horaParaMostrar('09:05')).toBe('9:05');
+    expect(horaParaMostrar('09:05')).toBe('09:05');
     expect(horaParaMostrar('')).toBe('');
     expect(horaParaMostrar(undefined)).toBe('');
     expect(horaParaMostrar('raro')).toBe('raro');

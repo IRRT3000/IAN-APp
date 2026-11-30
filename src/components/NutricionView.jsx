@@ -86,6 +86,7 @@ import { reproducirSonido } from '../services/sonidos';
 import { estadoMeta } from '../utils/estadoMeta';
 import { esAproximado, textoExcesoKcal } from '../utils/textosNutricion';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
@@ -114,7 +115,9 @@ export default function NutricionView({
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
-  const [fechaSeleccionada, setFechaSeleccionada] = useState(obtenerFechaLocal());
+  // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
+  const fechaHoy = useFechaHoy();
+  const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(fechaHoy);
   // Spec 071: el momento del día se elige al guardar; aquí solo se guarda la sugerencia al abrir cada modal.
   const [momentoSugerido, setMomentoSugerido] = useState(() => momentoPorHora());
   const [hojaReciente, setHojaReciente] = useState({ visible: false, plato: null, fecha: null, apertura: 0 });
@@ -143,7 +146,6 @@ export default function NutricionView({
   const claveIA = useClaveIA();
   const tieneClave = claveIA.cargando ? null : claveIA.disponible;
 
-  const fechaHoy = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === fechaHoy;
 
   const listaComidas = Array.isArray(comidasExternas)

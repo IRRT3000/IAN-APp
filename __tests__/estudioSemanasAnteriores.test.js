@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import EstudioConCrono from '../test-utils/EstudioConCrono';
 import EstadisticasEstudioCard from '../src/components/EstadisticasEstudioCard';
-import { claveSesionesDeMes } from '../src/services/estudioStorage';
+import { claveSesionesDeMes, STORAGE_KEY_MATERIAS } from '../src/services/estudioStorage';
 import { obtenerFechaLocal } from '../src/services/storage';
 import { validarSesionEstudio } from '../src/utils/validacionEstudio';
 import { sumarDias } from '../src/utils/tendenciaPeso';
@@ -20,6 +20,8 @@ const MATERIAS = [{ id: 'm1', nombre: 'Historia', categoria: 'Escuela', color: '
 
 beforeEach(async () => {
   await AsyncStorage.clear();
+  // Spec 135 (D1): la materia se valida con la lista guardada, no con la que se pasa.
+  await AsyncStorage.setItem(STORAGE_KEY_MATERIAS, JSON.stringify(MATERIAS));
 });
 
 function Envoltorio() {

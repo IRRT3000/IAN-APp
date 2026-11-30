@@ -44,6 +44,7 @@ import {
 import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
 import { cargarAreas } from './src/services/preferenciaAreas';
 import { useAreasActivas } from './src/utils/useAreasActivas';
+import { useFechaHoy } from './src/utils/useFechaHoy';
 import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
 import { registrarAtrasDePantalla } from './src/components/ModalAccesible';
 import { useRecordatorios } from './src/utils/useRecordatorios';
@@ -212,7 +213,8 @@ function AppPrincipal() {
   }, []);
 
   // Estados separados para el año del widget de Inicio y el año del Heatmap (RF-1, RF-4)
-  const fechaHoy = obtenerFechaLocal();
+  // Spec 135 (D2): «hoy» se actualiza solo al pasar la medianoche y al volver a la app.
+  const fechaHoy = useFechaHoy();
   const anioActual = Number(fechaHoy.slice(0, 4));
   const [anioHeatmap, setAnioHeatmap] = useState(anioActual);
   const [resumenAnioActual, setResumenAnioActual] = useState({});
@@ -771,6 +773,7 @@ function AppPrincipal() {
         perfilInicial={perfilUsuario}
         areasActivas={areasCargadas ? areasActivas : undefined}
         onPerfilActualizado={setPerfilUsuario}
+        onCambioFisicoActualizado={manejarCambioFisico}
         onMetasGuardadas={avisarMetasGuardadas}
         onCompletado={completarOnboarding}
         onCerrar={cerrarOnboarding}

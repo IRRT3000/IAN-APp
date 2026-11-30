@@ -1,18 +1,18 @@
 /**
- * Horas en formato de 24 h «H:mm» (Spec 106, RF-7). Lógica pura.
+ * Horas en formato de 24 h «HH:mm» (Spec 106, RF-7; Spec 135: siempre dos cifras, «05:39»). Lógica pura.
  * Los registros viejos guardados como «10:06 AM» se convierten solo al mostrarlos.
  */
 
 const dosCifras = (n) => String(n).padStart(2, '0');
 
-/** «9:05» o «21:30» a partir de una hora (0–23) y unos minutos (0–59). */
+/** «09:05» o «21:30» a partir de una hora (0–23) y unos minutos (0–59). */
 export function formatearHora24DeValores(hora, minutos) {
   const h = ((Math.floor(Number(hora)) % 24) + 24) % 24;
   const m = ((Math.floor(Number(minutos)) % 60) + 60) % 60;
-  return `${Number.isFinite(h) ? h : 0}:${dosCifras(Number.isFinite(m) ? m : 0)}`;
+  return `${dosCifras(Number.isFinite(h) ? h : 0)}:${dosCifras(Number.isFinite(m) ? m : 0)}`;
 }
 
-/** «9:05» de un `Date` local. */
+/** «09:05» de un `Date` local. */
 export function formatearHora24(fecha = new Date()) {
   return formatearHora24DeValores(fecha.getHours(), fecha.getMinutes());
 }
@@ -21,7 +21,7 @@ const FORMATO_12H = /^(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?$/i;
 const FORMATO_24H = /^(\d{1,2}):(\d{2})$/;
 
 /**
- * Texto de hora guardado → «H:mm». Acepta «h:mm AM/PM» (mayúsculas o minúsculas, con o sin espacio)
+ * Texto de hora guardado → «HH:mm». Acepta «h:mm AM/PM» (mayúsculas o minúsculas, con o sin espacio)
  * y «H:mm»/«HH:mm». Cualquier otro texto se devuelve tal cual; vacío da «».
  * @param {string} texto
  * @returns {string}

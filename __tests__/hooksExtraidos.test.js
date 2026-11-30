@@ -245,7 +245,7 @@ describe('useAccionesCambioFisico: mismos servicios con los mismos argumentos', 
     });
     expect(guardar).toHaveBeenCalledWith('r-2', {
       idRegistroAnterior: 'r-1',
-      fechaAnterior: '2026-11-20 (7:00)', // Spec 106: la hora vieja se guarda ya en 24 h
+      fechaAnterior: '2026-11-20 (07:00)', // Spec 106: la hora vieja se guarda ya en 24 h (Spec 135: dos cifras)
       pesoAnteriorKg: 80,
       evolucion: 'Mejor definición.',
       recomendacionesOptimizacion: ['Más proteína'],

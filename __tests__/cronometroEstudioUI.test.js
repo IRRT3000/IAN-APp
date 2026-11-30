@@ -8,7 +8,7 @@ import { AppState, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import EstudioConCrono from '../test-utils/EstudioConCrono';
-import { claveSesionesDeMes } from '../src/services/estudioStorage';
+import { claveSesionesDeMes, STORAGE_KEY_MATERIAS } from '../src/services/estudioStorage';
 import { CLAVE_CRONOMETRO_ESTUDIO } from '../src/services/cronometroEstudioStorage';
 import { obtenerFechaLocal } from '../src/utils/dateUtilsLocal';
 import { TEXTO_TOPE_CRONOMETRO } from '../src/utils/cronometroEstudio';
@@ -98,6 +98,8 @@ beforeEach(async () => {
     return { remove: jest.fn() };
   });
   await AsyncStorage.clear();
+  // Spec 135 (D1): la materia se valida con la lista guardada, no con la que se pasa.
+  await AsyncStorage.setItem(STORAGE_KEY_MATERIAS, JSON.stringify(MATERIAS));
 });
 
 afterEach(() => {

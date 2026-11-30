@@ -257,15 +257,18 @@ export function eliminarMateria(id) {
 
 /**
  * Guarda una nueva sesión de estudio en la clave mensual correspondiente.
+ * La materia se valida con la lista guardada, leída dentro de la cola (Spec 135): la que trae
+ * la llamada puede ser vieja si la materia se acaba de crear.
  * @param {Object} datos
- * @param {{ fechaHoy: string, materias: any[] }} opciones
+ * @param {{ fechaHoy: string }} opciones
  * @returns {Promise<Object>} Sesión de estudio guardada
  */
-export function guardarSesionEstudio(datos, { fechaHoy, materias = [] } = {}) {
+export function guardarSesionEstudio(datos, { fechaHoy } = {}) {
   return encolar(async () => {
+    const materiasGuardadas = await leerArregloEstricto(STORAGE_KEY_MATERIAS);
     const { valido, errores, datos: datosValidados } = validarSesionEstudio(datos, {
       fechaHoy,
-      materiasExistentes: materias,
+      materiasExistentes: materiasGuardadas,
       esEdicion: false,
     });
 
@@ -297,13 +300,13 @@ export function guardarSesionEstudio(datos, { fechaHoy, materias = [] } = {}) {
 
 /**
  * Actualiza una sesión de estudio existente sin alterar id, fecha ni creadaEn.
+ * La materia se valida con la lista guardada, leída dentro de la cola (Spec 135).
  * @param {string} id
  * @param {string} fecha
  * @param {Object} cambios
- * @param {{ materias: any[] }} opciones
  * @returns {Promise<Object>} Sesión actualizada
  */
-export function actualizarSesionEstudio(id, fecha, cambios, { materias = [] } = {}) {
+export function actualizarSesionEstudio(id, fecha, cambios) {
   return encolar(async () => {
     const clave = claveSesionesDeMes(fecha);
     const sesionesMes = await leerArregloEstricto(clave);
@@ -315,7 +318,7 @@ export function actualizarSesionEstudio(id, fecha, cambios, { materias = [] } = 
 
     const { valido, errores, datos: datosValidados } = validarSesionEstudio(
       { ...cambios, fecha },
-      { materiasExistentes: materias, esEdicion: true }
+      { materiasExistentes: await leerArregloEstricto(STORAGE_KEY_MATERIAS), esEdicion: true }
     );
 
     if (!valido) {
