@@ -106,18 +106,18 @@ export const esSerieSegundos = (s) => s?.segundos === true;
 export const pesoEfectivo = (s) => (s?.asistida === true || esSerieSegundos(s) ? 0 : numero(s?.peso));
 
 /**
- * Peso para mostrar. Fuera del peso corporal, «60 kg». En peso corporal: «PC» (vacío o 0), «PC + 10 kg» (lastre)
- * o «PC − 20 kg» (asistida).
+ * Peso para mostrar. Fuera del peso corporal, «60 kg». En peso corporal (Spec 142: «Mi peso» en vez de «PC»): «Mi peso»
+ * (vacío o 0), «Mi peso + 10 kg» (lastre) o «Mi peso − 20 kg» (asistida).
  */
 export function textoPesoSerie(s, { corporal = false } = {}) {
   const peso = numero(s?.peso);
   if (!corporal) return `${formatearPesoSerie(peso)} kg`;
-  if (peso <= 0) return 'PC';
-  return `PC ${s?.asistida === true ? SIGNO_MENOS : '+'} ${formatearPesoSerie(peso)} kg`;
+  if (peso <= 0) return 'Mi peso';
+  return `Mi peso ${s?.asistida === true ? SIGNO_MENOS : '+'} ${formatearPesoSerie(peso)} kg`;
 }
 
 /**
- * Texto de una serie (Spec 126). En segundos: «40 s» (`leido`: «40 segundos»). Si no: «60 kg × 8» o «PC × 8»
+ * Texto de una serie (Spec 126). En segundos: «40 s» (`leido`: «40 segundos»). Si no: «60 kg × 8» o «Mi peso × 8» (Spec 142)
  * (`leido`: «60 kg por 8»). Devuelve `{ texto, leido }`.
  */
 export function textoSerie(s, { corporal = false } = {}) {

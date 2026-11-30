@@ -15,8 +15,8 @@ export const MAX_SERIES_RESUMEN = 5;
 
 /**
  * «60 × 10 · 60 × 8 kg», con «+N» si hay más de cinco series. Spec 083: « kg» solo va si hay alguna serie
- * con peso. Spec 105a: una serie sin peso (peso corporal) se escribe «PC × 9».
- * Spec 121 (RF-3): con `corporal`, cada serie con su peso («PC + 10 kg × 8», «PC − 20 kg × 8»); el RPE va detrás
+ * con peso. Spec 105a: una serie sin peso (peso corporal) se escribe «Mi peso × 9» (Spec 142).
+ * Spec 121 (RF-3): con `corporal`, cada serie con su peso («Mi peso + 10 kg × 8», «Mi peso − 20 kg × 8»); el RPE va detrás
  * de las reps («60 × 8 @ 8»).
  */
 export function resumenSeriesCorto(series, { corporal = false } = {}) {
@@ -33,7 +33,7 @@ export function resumenSeriesCorto(series, { corporal = false } = {}) {
       if (corporal) return `${textoPesoSerie(s, { corporal })} × ${s.repeticiones}${conRpe(s)}`;
       return Number(s.peso) > 0
         ? `${formatearPesoSerie(s.peso)}${mixto ? '\u00A0kg' : ''} × ${s.repeticiones}${conRpe(s)}`
-        : `PC × ${s.repeticiones}${conRpe(s)}`;
+        : `Mi peso × ${s.repeticiones}${conRpe(s)}`; // Spec 142
     })
     .join(' · ');
   const conKg = !corporal && !mixto && lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;

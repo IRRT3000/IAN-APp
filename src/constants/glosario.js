@@ -61,9 +61,10 @@ export const GLOSARIO = Object.freeze([
   },
   {
     clave: 'pc',
-    termino: 'PC (peso corporal)',
+    // Spec 142: «PC» pasa a «Mi peso»; la clave sigue siendo 'pc'.
+    termino: 'Mi peso (peso corporal)',
     explicacion:
-      'Ejercicios con tu propio cuerpo, como flexiones. «PC + 10 kg» es con 10 kg de más; «PC − 20 kg», con una máquina que te quita 20 kg.',
+      'Ejercicios con tu propio cuerpo, como flexiones. «Mi peso + 10 kg» es con 10 kg de más; «Mi peso − 20 kg», con una máquina que te quita 20 kg.',
   },
   {
     clave: 'superserie',

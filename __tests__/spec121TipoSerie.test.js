@@ -198,10 +198,10 @@ describe('CA-2: cálculos', () => {
 
 describe('CA-4: textos', () => {
   test('textoPesoSerie', () => {
-    expect(textoPesoSerie({ peso: 0 }, { corporal: true })).toBe('PC');
-    expect(textoPesoSerie({ peso: '' }, { corporal: true })).toBe('PC');
-    expect(textoPesoSerie({ peso: 10 }, { corporal: true })).toBe('PC + 10 kg');
-    expect(textoPesoSerie({ peso: 20, asistida: true }, { corporal: true })).toBe('PC − 20 kg');
+    expect(textoPesoSerie({ peso: 0 }, { corporal: true })).toBe('Mi peso');
+    expect(textoPesoSerie({ peso: '' }, { corporal: true })).toBe('Mi peso');
+    expect(textoPesoSerie({ peso: 10 }, { corporal: true })).toBe('Mi peso + 10 kg');
+    expect(textoPesoSerie({ peso: 20, asistida: true }, { corporal: true })).toBe('Mi peso − 20 kg');
     expect(textoPesoSerie({ peso: 60 })).toBe('60 kg');
     expect(textoPesoSerie({ peso: 62.5 })).toBe('62,5 kg');
   });
@@ -231,7 +231,7 @@ describe('CA-4: textos', () => {
         ],
         { corporal: true }
       )
-    ).toBe('PC × 12 · PC + 10 kg × 8 · PC − 20 kg × 6 @ 9');
+    ).toBe('Mi peso × 12 · Mi peso + 10 kg × 8 · Mi peso − 20 kg × 6 @ 9');
     expect(resumenSeriesCorto([{ peso: 60, repeticiones: 8, rpe: 8 }, { peso: 60, repeticiones: 8 }])).toBe(
       '60 × 8 @ 8 · 60 × 8 kg'
     );
@@ -240,7 +240,7 @@ describe('CA-4: textos', () => {
   test('compartir usa la mejor serie que cuenta y el texto de peso corporal', () => {
     const { filas } = resumenParaCompartir({ registros: [CALENTAMIENTO_Y_TRABAJO, DOMINADA_ASISTIDA] });
     expect(filas[0].detalle).toBe('80 kg × 5');
-    expect(filas[1].detalle).toBe('PC − 40 kg × 10');
+    expect(filas[1].detalle).toBe('Mi peso − 40 kg × 10');
   });
 
   test('CSV: el detalle lleva el tipo o la asistida y el valor, el peso escrito', () => {
