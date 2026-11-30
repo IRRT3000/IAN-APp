@@ -842,10 +842,44 @@ export default function LiveModeModal({
     else if ('rpe' in campos) anunciar(nueva.rpe ? `Serie ${numero}: esfuerzo ${textoRpe(nueva).replace('@ ', '')}` : `Serie ${numero}: sin RPE`);
     else if ('asistida' in campos) anunciar(nueva.asistida ? `Serie ${numero}: asistida` : `Serie ${numero}: sin ayuda`);
   };
+  /**
+   * Spec 140 (CA-6): con una sola serie, «Eliminar serie» la deja en blanco (peso, reps y opciones). Solo conserva
+   * `segundos`; sin `hecha` ni `copiaAuto`, y se olvidan la fila completada, la espera, el campo activo y sus errores.
+   */
+  const vaciarUnicaSerie = () => {
+    const fila = seriesRef.current[0];
+    const vacia = { serie: 1, peso: '', repeticiones: '', ...(fila?.segundos === true ? { segundos: true } : {}) };
+    const nuevas = [vacia];
+    if (esperaFilaRef.current) {
+      clearTimeout(esperaFilaRef.current);
+      esperaFilaRef.current = null;
+    }
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    filasCompletadasRef.current = new Set();
+    setCampoActivo(null);
+    setSeriesInvalidas((prev) => {
+      if (!prev[0]) return prev;
+      const { 0: _fila, ...otras } = prev;
+      return otras;
+    });
+    setErrorValidacion('');
+    seriesRef.current = nuevas;
+    setSeries(nuevas);
+    persistirDraftInmediato(nuevas);
+    vibrarSeleccionBascula();
+    anunciar('Serie 1 vaciada');
+  };
   const eliminarDesdeOpciones = () => {
     const idx = opcionesIdx;
     setOpcionesIdx(null);
-    if (idx === null || series.length <= 1) return;
+    if (idx === null) return;
+    if (series.length <= 1) {
+      vaciarUnicaSerie();
+      return;
+    }
     eliminarSerie(idx);
     anunciar(`Serie ${idx + 1} eliminada`);
   };
@@ -1615,7 +1649,7 @@ export default function LiveModeModal({
           serie={opcionesIdx !== null ? series[opcionesIdx] : null}
           corporal={corporal}
           anotarRPE={anotarRPE}
-          puedeEliminar={series.length > 1}
+          puedeEliminar={series.length > 1 || !esEdicion}
           onCambiar={(campos) => cambiarOpcionesSerie(opcionesIdx, campos)}
           onEliminar={eliminarDesdeOpciones}
           onCerrar={() => setOpcionesIdx(null)}

@@ -5,6 +5,7 @@
  * - «Editar Mis comidas» muestra «Quitar» en cada fila. B2: el aviso global de «Deshacer» quedaría detrás del
  *   modal, así que la fila se cambia en su sitio por «Quitada · Deshacer» durante 5 s, con su propio temporizador.
  *   Quitar se guarda al momento; si la hoja se cierra antes, la comida ya está quitada.
+ * - Spec 140: con texto, entre Mis comidas y la lista común, la sección «De tu historial» (prop `historial`).
  * - Sin `cerrarConEscape` (INC-035/039/040): el Escape de RNW ya cierra la hoja de arriba.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -29,10 +30,12 @@ const T = TOKENS.typography;
 /** «1 plato mediano, unos 350 g» → «1 plato mediano». */
 const porcionCorta = (porcion) => String(porcion || '').split(',')[0].trim();
 
-export const etiquetaResultado = (r) =>
-  r.origen === 'mias'
-    ? `${r.nombre}, ${r.kcal} kilocalorías, de Mis comidas`
-    : `${r.nombre}, ${porcionCorta(r.porcion)}, unas ${r.kcal} kilocalorías, aproximado`;
+export const etiquetaResultado = (r) => {
+  if (r.origen === 'mias') return `${r.nombre}, ${r.kcal} kilocalorías, de Mis comidas`;
+  // Spec 140 (CA-5): lo que ya comiste no es aproximado.
+  if (r.origen === 'historial') return `${r.nombre}, ${r.kcal} kilocalorías, de tu historial`;
+  return `${r.nombre}, ${porcionCorta(r.porcion)}, unas ${r.kcal} kilocalorías, aproximado`;
+};
 
 function FilaResultado({ resultado, onPress }) {
   const comun = resultado.origen === 'comun';
@@ -57,6 +60,7 @@ function FilaResultado({ resultado, onPress }) {
 export default function HojaBuscarPlato({
   visible,
   misComidas = [],
+  historial = [],
   onCerrar,
   onElegir,
   onCalcularConIA,
@@ -87,8 +91,12 @@ export default function HojaBuscarPlato({
   }, [visible]);
 
   const consulta = texto.trim();
-  const resultados = useMemo(() => buscarPlatos(consulta, { misComidas }), [consulta, misComidas]);
+  const resultados = useMemo(
+    () => buscarPlatos(consulta, { misComidas, historial }),
+    [consulta, misComidas, historial]
+  );
   const mias = resultados.filter((r) => r.origen === 'mias');
+  const delHistorial = resultados.filter((r) => r.origen === 'historial');
   const comunes = resultados.filter((r) => r.origen === 'comun');
   const hayMisComidas = misComidas.length > 0;
 
@@ -247,6 +255,16 @@ export default function HojaBuscarPlato({
                       {tituloMias}
                       {mias.map((r) => (
                         <FilaResultado key={`m-${r.id}`} resultado={r} onPress={onElegir} />
+                      ))}
+                    </View>
+                  ) : null}
+                  {delHistorial.length > 0 ? (
+                    <View style={propios.seccion}>
+                      <Text style={[propios.encabezado, propios.encabezadoSolo]} accessibilityRole="header" aria-level={3}>
+                        De tu historial
+                      </Text>
+                      {delHistorial.map((r) => (
+                        <FilaResultado key={`h-${r.id}`} resultado={r} onPress={onElegir} />
                       ))}
                     </View>
                   ) : null}
