@@ -10,7 +10,7 @@ import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { LIMITES_META_NUTRICION } from '../services/storage';
 import { anunciarError } from '../utils/accesibilidad';
-import { reescalarMacros } from '../utils/metaNutricional';
+import { TEXTO_CONSULTAR_MEDICO, consultarMedico, reescalarMacros } from '../utils/metaNutricional';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 import { Chip } from './base';
 import { METAS_AGUA_ML } from '../utils/metaAgua';
@@ -56,6 +56,8 @@ export default function ModalMetaNutricion({
   metaAguaGuardada = null,
   metaAguaAutomatica = 2000,
   metaAguaCargada = true,
+  // Spec 144: con 60 años o más, nota «Consúltalo con tu médico» tras la meta automática.
+  perfilUsuario = null,
 }) {
   const insets = useSafeInsets();
   const [valores, setValores] = useState({
@@ -214,6 +216,11 @@ export default function ModalMetaNutricion({
                   : 'Completa tu perfil para la meta automática. '}
                 Estimación orientativa, no es consejo médico.
               </Text>
+              {consultarMedico(perfilUsuario) ? (
+                <Text style={styles.textoAyuda} testID="linea-consultar-medico">
+                  {TEXTO_CONSULTAR_MEDICO}
+                </Text>
+              ) : null}
 
               <TouchableOpacity
                 accessibilityRole="button"

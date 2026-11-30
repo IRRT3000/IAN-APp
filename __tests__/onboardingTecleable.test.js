@@ -216,9 +216,9 @@ describe('CA-4: los datos se teclean', () => {
     await rellenarYContinuar(1);
 
     expect(screen.getByLabelText('Año de nacimiento').props.keyboardType).toBe('number-pad');
-    // Con el año vacío, «Aumentar año» parte del año actual − 30.
+    // Con el año vacío, «Aumentar año» parte del año actual − 40 (Spec 144).
     await pulsarEtiqueta('Aumentar año');
-    expect(valorDe('Año de nacimiento')).toBe(String(ANIO - 30));
+    expect(valorDe('Año de nacimiento')).toBe(String(ANIO - 40));
     await escribir('Año de nacimiento', '1958');
     await pulsarEtiqueta('Aumentar año');
     expect(valorDe('Año de nacimiento')).toBe('1959');

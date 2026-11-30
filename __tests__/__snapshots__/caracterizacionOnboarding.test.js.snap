@@ -3408,7 +3408,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         accessibilityLabel="Día de nacimiento"
                         keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
-                        maxLength={2}
+                        maxLength={8}
                         onChangeText={[Function]}
                         placeholder="dd"
                         placeholderTextColor="#8A8780"

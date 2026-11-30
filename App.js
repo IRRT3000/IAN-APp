@@ -57,6 +57,7 @@ import { TOKENS } from './src/theme/tokens';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 import { instalarTecladoGrupos } from './src/utils/tecladoGrupos';
+import { useAnilloFocoWeb } from './src/utils/anilloFocoWeb';
 import { useCronometroEstudio } from './src/utils/useCronometroEstudio';
 import { META_ESTUDIO_POR_DEFECTO } from './src/utils/metaEstudio';
 import { contarDiasConActividadTotal, necesitaAnioAnterior } from './src/utils/constancia';
@@ -813,6 +814,9 @@ export default function App() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return undefined;
     return instalarTecladoGrupos(document);
   }, []);
+
+  // Spec 144: anillo de foco de teclado de 2 px (3 px con «Más grande»). Solo web.
+  useAnilloFocoWeb();
 
   return (
     <SafeAreaProvider>

@@ -182,7 +182,8 @@ describe('useAccionesOnboarding: +/− con el campo vacío y en los topes (Spec 
   };
 
   test.each([
-    ['año vacío → año actual − 30', 'ajustarAnioNacimiento', 'setAnioNac', null, 1, 1996],
+    // Spec 144: la referencia del año vacío pasa a 40 años.
+    ['año vacío → año actual − 40', 'ajustarAnioNacimiento', 'setAnioNac', null, 1, 1986],
     ['año 1958 + 1 → 1959', 'ajustarAnioNacimiento', 'setAnioNac', 1958, 1, 1959],
     ['año en el tope alto', 'ajustarAnioNacimiento', 'setAnioNac', 2016, 1, 2016],
     ['día vacío → 1', 'ajustarDiaNacimiento', 'setDiaNac', null, -1, 1],

@@ -100,6 +100,8 @@ export function useAccionesMetas({
     kcalMin,
     kcalMax,
     ajustada: kcalResumen !== detalleMeta.calorias,
+    // Spec 144: nota «Consúltalo con tu médico» junto a la proteína (60 años o más).
+    consultarMedico: detalleMeta.consultarMedico === true,
   };
 
   const seleccionarActividad = (id) => {

@@ -12,6 +12,7 @@ import {
   aplicarPisoKcal,
   caloriasConObjetivo,
   detalleMetaNutricional,
+  proteinaPrudente,
   repartoMacros,
 } from './metaNutricional';
 import { perfilCompleto } from './useMetaNutricionActiva';
@@ -116,7 +117,14 @@ export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia 
   kcal = acotar(Math.round(conPiso / 10) * 10, 800, 8000);
   if (actual > 0 && Math.abs(kcal - actual) < UMBRAL_PROPUESTA) return null;
   const peso = Number(perfil.pesoKgActual ?? perfil.pesoKgBase);
-  const macros = repartoMacros({ peso, objetivo, preferencia: perfil.preferenciaProteina, calorias: kcal });
+  // Spec 144: la revisión semanal usa la misma proteína prudente (60+ sedentario).
+  const macros = repartoMacros({
+    peso,
+    objetivo,
+    preferencia: perfil.preferenciaProteina,
+    calorias: kcal,
+    prudente: proteinaPrudente(perfil, fechaReferencia),
+  });
   return {
     calorias: kcal,
     proteinas: Math.min(MAX_MACRO, macros.proteinas),
