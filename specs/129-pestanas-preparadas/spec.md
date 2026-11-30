@@ -44,3 +44,21 @@ No se cambia el interior de las pestañas (más allá de `EntradaSuave`), ni el 
 - **CA-3:** en `scripts/medicion/perfilPestanas.gen.js`, el tiempo de render de los cambios a pestañas ya visitadas baja al menos un 50 % frente a la Spec 128.
 - **CA-4:** APK en `ixn_gama_baja` con 6 meses de datos y el recorrido de la Spec 127: frames tardíos ≤ 10 % y RAM tras 9 vueltas ≤ 190 MB (la línea base es 180 MB; se acepta algo más de RAM por las pestañas preparadas).
 - **CA-5:** en Expo Go (Android) y en la web, recorrido por las 6 pestañas, Live Mode, «+» con sus 4 destinos, Atrás de Android y TalkBack o el árbol de accesibilidad. Todo se comporta igual que antes, y hay capturas o un video de 30 s o menos.
+
+## Resultado y decisión (2026-11-30): revertida
+Medida en la APK (`ixn_gama_baja`, 6 meses, commit 1084981), media de 3 mediciones:
+
+| Métrica | Línea base | Spec 128 | Spec 129 | Meta |
+|---|---|---|---|---|
+| Frames tardíos | 20,0 % | 21,2 % | 25,6 % | ≤ 10 % |
+| p50 / p90 / p95 / p99 | 19/26/33/45 | 19/26/33/48 | 17/25/32/36 | — |
+| Interfaz lenta | 14,0 | 14,7 | 26,0 | — |
+| RAM tras 9 vueltas | 180 MB | 170 MB | 218 MB | ≤ 190 MB |
+| Memoria nativa en 10 vueltas | +18,7 MB | +19,6 MB | +52,9 MB | — |
+
+El comportamiento fue idéntico (CA-5 en el emulador), pero CA-4 falla: como cada visita usa una instancia nueva, se sigue montando una pestaña por cambio; solo se mueve a 350 ms después, y en Fabric crear las vistas ocultas también cuesta en el hilo de la interfaz. Además, las pestañas ocultas suman unos 40 MB. En Jest mejoraba porque Jest no crea vistas nativas. Se revierte el código (la idea queda en el historial, commit 1084981).
+
+Lecciones para las siguientes specs:
+- La métrica que manda es la de la APK; Jest solo sirve para el trabajo de React.
+- Lo que cuesta es montar vistas nativas. Para ganar hay que montar menos vistas por visita (contenido fuera de pantalla diferido, listas virtualizadas) o no remontar (pestañas vivas de verdad, con el reinicio a mano de todo el §4 de `flujo-datos.md`).
+- La «fuga» de memoria nativa es en dientes de sierra: sube unos 5 MB por vuelta hasta unos 170 MB y el recolector de Hermes la baja a unos 117 MB; en reposo vuelve a 118 MB. No es memoria perdida, sino basura que se limpia tarde.

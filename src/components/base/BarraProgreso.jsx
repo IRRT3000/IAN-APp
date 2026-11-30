@@ -27,13 +27,11 @@ export default function BarraProgreso({ valor = 0, meta = 0, etiquetaAccesible, 
   }, [fraccion, reducir, progreso]);
   // Spec 075: un pulso de luz al pasar a cumplida (nunca al montar ni mientras siga cumplida).
   const brillo = useSharedValue(1);
-  // Spec 129: se toma en el primer efecto (al verse), no en el render: en una pestaña preparada oculta el valor puede
-  // cambiar antes de mostrarse, y al mostrarse no debe pulsar (como al montar).
-  const cumplidaPreviaRef = useRef(null);
+  const cumplidaPreviaRef = useRef(cumplida);
   useEffect(() => {
     const antes = cumplidaPreviaRef.current;
     cumplidaPreviaRef.current = cumplida;
-    if (antes !== null && cumplida && !antes && !reducir) {
+    if (cumplida && !antes && !reducir) {
       brillo.set(withSequence(withTiming(0.7, { duration: 200 }), withTiming(1, { duration: 200 })));
     }
   }, [cumplida, reducir, brillo]);

@@ -16,9 +16,6 @@ export function useAhoraCronometro(estado, marcaMs = 0) {
 
   useEffect(() => {
     if (!enMarcha) return undefined;
-    // Spec 129 (RF-7): al arrancar (también al mostrarse una pestaña preparada antes) se toma la hora de ahora.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza con el reloj externo al arrancar
-    setAhoraLocal(Date.now());
     const id = setInterval(() => {
       if (AppState.currentState !== 'active') return;
       setAhoraLocal(Date.now());

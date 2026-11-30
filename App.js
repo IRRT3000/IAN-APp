@@ -1,9 +1,10 @@
 // @refresh reset
-import React, { Activity, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import BarraNavegacionInferior from './src/components/BarraNavegacionInferior';
 import CambioFisicoView from './src/components/CambioFisicoView';
 import EntrenamientosView from './src/components/EntrenamientosView';
@@ -48,18 +49,7 @@ import { useRecordatorios } from './src/utils/useRecordatorios';
 import { horaHabitual } from './src/utils/recordatorios';
 import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
 import { cargarCheckins } from './src/services/checkin';
-import { ESTADO_NAVEGACION_INICIAL, destinoDeRegistro, navegarA, registrarRapido } from './src/utils/registroRapido';
-import {
-  ORDEN_PESTANAS,
-  RETRASO_RENOVACION_MS,
-  alNavegar,
-  estadoInicial as estadoInicialPreparadas,
-  pestanasMontadas,
-  renovarSiUsada,
-} from './src/utils/pestanasPreparadas';
-import { ContextoPestanaVisible } from './src/utils/contextoPestana';
-import FundidoPestana from './src/components/base/FundidoPestana';
-import PestanaCongelable from './src/components/base/PestanaCongelable';
+import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS } from './src/theme/tokens';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
@@ -88,48 +78,8 @@ function AppPrincipal() {
   const [navegacion, setNavegacion] = useState(ESTADO_NAVEGACION_INICIAL);
   const vistaActiva = navegacion.vista;
   const registroPendiente = navegacion.formulario;
-  // Spec 129: pestañas visitadas preparadas de antemano (`<Activity mode="hidden">`). La que se deja queda usada y se
-  // renueva al poco; la de destino se renueva si su instancia no sirve (fecha, hora, 5 min o ya usada).
-  const [preparadas, setPreparadas] = useState(() =>
-    estadoInicialPreparadas(ESTADO_NAVEGACION_INICIAL.vista, new Date()),
-  );
-  const vistaActivaRef = useRef(ESTADO_NAVEGACION_INICIAL.vista);
-  const renovacionesRef = useRef({});
-  useEffect(
-    () => () => {
-      Object.values(renovacionesRef.current).forEach(clearTimeout);
-      renovacionesRef.current = {};
-    },
-    [],
-  );
-  const cambiarPestana = useCallback((hacia, { forzarDestino = false } = {}) => {
-    const desde = vistaActivaRef.current;
-    if (hacia === desde) return;
-    vistaActivaRef.current = hacia;
-    setPreparadas((p) => alNavegar(p, desde, hacia, new Date(), { forzarDestino }));
-    clearTimeout(renovacionesRef.current[desde]);
-    renovacionesRef.current[desde] = setTimeout(() => {
-      delete renovacionesRef.current[desde];
-      setPreparadas((p) => renovarSiUsada(p, desde, vistaActivaRef.current, new Date()));
-    }, RETRASO_RENOVACION_MS);
-  }, []);
-  const navegar = useCallback(
-    (vista) => {
-      cambiarPestana(vista);
-      setNavegacion((n) => navegarA(n, vista));
-    },
-    [cambiarPestana],
-  );
-  // Spec 129: «ir a» estables por pestaña, para que una pestaña preparada no se vuelva a renderizar sin motivo.
-  const irA = useMemo(() => Object.fromEntries(ORDEN_PESTANAS.map((v) => [v, () => navegar(v)])), [navegar]);
-  const registrarDesdeInicio = useCallback(
-    (tipo) => {
-      const destino = destinoDeRegistro(tipo);
-      if (destino) cambiarPestana(destino.vista, { forzarDestino: true });
-      setNavegacion((n) => registrarRapido(n, tipo));
-    },
-    [cambiarPestana],
-  );
+  const navegar = useCallback((vista) => setNavegacion((n) => navegarA(n, vista)), []);
+  const registrarDesdeInicio = useCallback((tipo) => setNavegacion((n) => registrarRapido(n, tipo)), []);
   const [enLiveMode, setEnLiveMode] = useState(false);
   const [panelConfiguracionVisible, setPanelConfiguracionVisible] = useState(false);
   const [onboardingVisible, setOnboardingVisible] = useState(false);
@@ -622,8 +572,8 @@ function AppPrincipal() {
     [refrescarHabitosConcurrentes]
   );
 
-  const renderizarVista = (vista) => {
-    if (vista === 'estudio') {
+  const renderizarVistaActiva = () => {
+    if (vistaActiva === 'estudio') {
       return (
         <EstudioView
           sesionesExternas={sesionesEstudio}
@@ -631,7 +581,7 @@ function AppPrincipal() {
           datosCargados={datosEstudioCargados}
           onSesionesActualizadas={manejarSesionesEstudioActualizadas}
           onMateriasActualizadas={setMateriasEstudio}
-          abrirAlEntrar={vista === vistaActiva && registroPendiente === 'estudio'}
+          abrirAlEntrar={registroPendiente === 'estudio'}
           crono={crono}
           metaEstudioMin={metaEstudioMin}
           onCambiarMetaEstudio={cambiarMetaEstudio}
@@ -640,7 +590,7 @@ function AppPrincipal() {
       );
     }
 
-    if (vista === 'heatmap') {
+    if (vistaActiva === 'heatmap') {
       return (
         <HeatmapView
           resumenAnual={resumenAnual}
@@ -650,14 +600,14 @@ function AppPrincipal() {
           onCambiarAnio={manejarCambiarAnioHeatmap}
           fechaHoy={fechaHoy}
           onAlternarDescanso={manejarAlternarDescanso}
-          onIrAFitnessTracker={irA.tracker}
-          onIrANutricion={irA.nutricion}
-          onVolver={irA.bienvenida}
+          onIrAFitnessTracker={() => navegar('tracker')}
+          onIrANutricion={() => navegar('nutricion')}
+          onVolver={() => navegar('bienvenida')}
         />
       );
     }
 
-    if (vista === 'fisico') {
+    if (vistaActiva === 'fisico') {
       return (
         <CambioFisicoView
           cargado={datosEstudioCargados}
@@ -670,13 +620,13 @@ function AppPrincipal() {
           onPerfilActualizado={setPerfilUsuario}
           onAbrirEdicionPerfil={abrirEdicionPerfil}
           onCompletarPerfil={abrirAltaCompleta}
-          abrirAlEntrar={vista === vistaActiva && registroPendiente === 'peso'}
+          abrirAlEntrar={registroPendiente === 'peso'}
           onAbrirConfiguracion={abrirConfiguracionGemini}
         />
       );
     }
 
-    if (vista === 'nutricion') {
+    if (vistaActiva === 'nutricion') {
       return (
         <NutricionView
           cargado={datosEstudioCargados}
@@ -687,14 +637,14 @@ function AppPrincipal() {
           versionMetas={versionMetas}
           onRecalcularMetas={abrirRecalculoMetas}
           onCompletarPerfil={abrirAltaCompleta}
-          abrirAlEntrar={vista === vistaActiva && registroPendiente === 'comida'}
+          abrirAlEntrar={registroPendiente === 'comida'}
           onAbrirConfiguracion={abrirConfiguracionGemini}
           versionConfiguracion={versionConfiguracion}
         />
       );
     }
 
-    if (vista === 'tracker') {
+    if (vistaActiva === 'tracker') {
       return (
         <EntrenamientosView
           cargado={datosEstudioCargados}
@@ -720,7 +670,7 @@ function AppPrincipal() {
         minutosEstudioHoy={minutosEstudioHoy}
         metaEstudioMin={metaEstudioMin}
         crono={crono}
-        onIrAEstudio={irA.estudio}
+        onIrAEstudio={() => navegar('estudio')}
         onRegistrar={registrarDesdeInicio}
         datosCargados={datosEstudioCargados}
         ultimoEjercicioHoy={entrenamientosDeHoy[0] || null}
@@ -733,10 +683,10 @@ function AppPrincipal() {
         perfilUsuario={perfilUsuario}
         entrenamientos={entrenamientos}
         onAlternarDescanso={manejarAlternarDescanso}
-        onIrAFitnessTracker={irA.tracker}
-        onIrANutricion={irA.nutricion}
-        onIrACambioFisico={irA.fisico}
-        onIrAHeatmap={irA.heatmap}
+        onIrAFitnessTracker={() => navegar('tracker')}
+        onIrANutricion={() => navegar('nutricion')}
+        onIrACambioFisico={() => navegar('fisico')}
+        onIrAHeatmap={() => navegar('heatmap')}
         onAbrirConfiguracion={abrirConfiguracion}
         onAbrirConfiguracionIA={abrirConfiguracionGemini}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
@@ -759,25 +709,16 @@ function AppPrincipal() {
         ]}
       >
         <View style={styles.areaContenido}>
-          {/* Spec 129: la pestaña activa y las preparadas (ocultas: sin toques, foco ni lector de pantalla). */}
-          {/* Spec 109 (RF-4): una sola zona principal; dentro, solo la pestaña activa está visible (Spec 129). */}
-          <View role="main" style={styles.areaTransicion}>
-            {pestanasMontadas(preparadas, vistaActiva).map((id) => {
-              const visible = id === vistaActiva;
-              return (
-                <Activity
-                  key={`${id}-${preparadas[id]?.gen ?? 0}-${versionDatos}`}
-                  mode={visible ? 'visible' : 'hidden'}
-                >
-                  <ContextoPestanaVisible.Provider value={visible}>
-                    <FundidoPestana visible={visible} style={styles.areaTransicion}>
-                      <PestanaCongelable activa={visible}>{renderizarVista(id)}</PestanaCongelable>
-                    </FundidoPestana>
-                  </ContextoPestanaVisible.Provider>
-                </Activity>
-              );
-            })}
-          </View>
+          <Animated.View
+            key={`${vistaActiva}-${versionDatos}`}
+            entering={FadeIn.duration(180)}
+            style={styles.areaTransicion}
+          >
+            {/* Spec 109 (RF-4): una sola zona principal con el contenido de la pestaña activa. */}
+            <View role="main" style={styles.areaTransicion}>
+              {renderizarVistaActiva()}
+            </View>
+          </Animated.View>
         </View>
 
         {/* La barra flotante se oculta dinámicamente si el Live Mode está activo */}

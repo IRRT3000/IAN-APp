@@ -5,4 +5,4 @@
 - [x] T4 EntradaSuave según visibilidad
 - [x] T5 Tests de CA-2
 - [x] T6 Gate y medición en Jest
-- [ ] T7 APK, Expo Go y web (CA-4, CA-5)
+- [x] T7 APK y emulador: CA-5 bien, CA-4 falla → spec revertida
