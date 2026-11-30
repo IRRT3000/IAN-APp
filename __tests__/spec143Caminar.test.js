@@ -322,6 +322,9 @@ describe('notificacionesWeb', () => {
     expect(avisosWebDisponibles()).toBe(false);
     Platform.OS = 'web';
     expect(avisosWebDisponibles()).toBe(true);
+    // Permiso negado: se queda como antes (la nota del teléfono).
+    simularNotification('denied');
+    expect(avisosWebDisponibles()).toBe(false);
   });
 
   test('programarWeb solo programa lo de las próximas 24 h y un constructor que lanza no rompe nada', () => {
@@ -343,6 +346,24 @@ describe('notificacionesWeb', () => {
     );
     expect(() => jest.advanceTimersByTime(60000)).not.toThrow();
     expect(avisosWebProgramados()).toEqual([]);
+  });
+
+  test('un aviso que llega más de 15 min tarde (equipo suspendido) se descarta', () => {
+    Platform.OS = 'web';
+    jest.useFakeTimers();
+    const { lanzados } = simularNotification();
+    const ahora = Date.now();
+    programarWeb([
+      { id: 'tarde', fechaHora: new Date(ahora + 60000), cuerpo: 'Tarde' },
+      { id: 'a-tiempo', fechaHora: new Date(ahora + 120000), cuerpo: 'A tiempo' },
+    ]);
+    jest.setSystemTime(ahora + 60000 + 20 * 60000);
+    jest.advanceTimersByTime(60000);
+    expect(lanzados).toEqual([]);
+    expect(avisosWebProgramados()).toEqual(['a-tiempo']);
+    jest.setSystemTime(ahora + 120000);
+    jest.advanceTimersByTime(60000);
+    expect(lanzados).toHaveLength(1);
   });
 });
 

@@ -16,7 +16,13 @@ let temporizadores = new Map();
 /** ¿Este navegador tiene avisos? Solo en la web. */
 export const avisosWebDisponibles = () => {
   try {
-    return Platform.OS === 'web' && typeof window !== 'undefined' && 'Notification' in window;
+    // Con el permiso negado se queda como antes de la Spec 143: la nota de que los avisos son del teléfono.
+    return (
+      Platform.OS === 'web' &&
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      window.Notification?.permission !== 'denied'
+    );
   } catch {
     return false;
   }
@@ -69,6 +75,9 @@ export const cancelarWeb = (prefijos) => {
  * Sustituye los avisos programados por los de `plan` (`[{ id, fechaHora: Date, cuerpo }]`) que caen dentro de las
  * próximas 24 h. Devuelve cuántos quedaron programados.
  */
+/** Un aviso que llega más de 15 min tarde ya no sirve. */
+export const MAX_RETRASO_AVISO_WEB_MS = 15 * 60 * 1000;
+
 export const programarWeb = (plan) => {
   cancelarWeb();
   if (!avisosWebDisponibles()) return 0;
@@ -76,8 +85,11 @@ export const programarWeb = (plan) => {
   for (const aviso of Array.isArray(plan) ? plan : []) {
     const ms = aviso?.fechaHora instanceof Date ? aviso.fechaHora.getTime() - ahora : NaN;
     if (typeof aviso?.id !== 'string' || !Number.isFinite(ms) || ms <= 0 || ms > VENTANA_AVISOS_WEB_MS) continue;
+    const esperado = aviso.fechaHora.getTime();
     const handle = setTimeout(() => {
       temporizadores.delete(aviso.id);
+      // Si el equipo se suspendió o el navegador frenó la pestaña, un aviso que llega muy tarde se descarta.
+      if (Date.now() - esperado > MAX_RETRASO_AVISO_WEB_MS) return;
       lanzarAvisoWeb(NOMBRE_APP, { body: aviso.cuerpo, tag: aviso.id });
     }, ms);
     temporizadores.set(aviso.id, handle);
