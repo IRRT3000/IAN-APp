@@ -13,6 +13,7 @@ import Pulsable from '../base/Pulsable';
 import { TOKENS } from '../../theme/tokens';
 import { CATALOGO_EJERCICIOS_BASE } from '../../constants/catalogoEjercicios';
 import { pasosDeEjercicio } from '../../constants/pasosEjercicio';
+import { textoCaminataPlan } from '../../utils/planCero';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -30,6 +31,8 @@ export default function TarjetaPlanCero({ plan, estado = 'libre', onEmpezar, onC
   const [abierta, setAbierta] = useState(false);
   const claves = Object.keys(plan?.sesiones ?? {});
   const unaSesion = claves.length === 1;
+  // Spec 134 (E4): la caminata va primero en cada sesión del plan que la tiene.
+  const caminata = textoCaminataPlan(plan);
 
   return (
     <View style={styles.tarjeta} testID={`tarjeta-${plan.id}`}>
@@ -64,6 +67,11 @@ export default function TarjetaPlanCero({ plan, estado = 'libre', onEmpezar, onC
         ? claves.map((clave) => (
             <View key={clave} style={styles.sesion}>
               {unaSesion ? null : <Text style={styles.etiquetaSesion}>{`SESIÓN ${clave}`}</Text>}
+              {caminata ? (
+                <View style={styles.filaEjercicio}>
+                  <Text style={styles.nombreEjercicio}>{caminata}</Text>
+                </View>
+              ) : null}
               {plan.sesiones[clave].map((item) => {
                 const base = CATALOGO_EJERCICIOS_BASE.find((e) => e.id === item.idCatalogo);
                 if (!base) return null;

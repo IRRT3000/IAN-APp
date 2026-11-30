@@ -18,8 +18,8 @@ const T = TOKENS.typography;
 const queToca = (resumen) =>
   resumen.minutos ? `caminar ${resumen.minutos} min y movilidad` : `Sesión ${resumen.sesion}`;
 
-/** Revisión (M3): «La próxima: Sesión B · cuenta a partir de mañana». */
-export const textoProxima = (resumen) => `La próxima: ${queToca(resumen)} · cuenta a partir de mañana`;
+/** Spec 134 (E5): con la sesión de hoy ya hecha, sustituye a la nota del descanso y a «La próxima…». */
+export const TEXTO_HECHO_HOY = 'Hecho por hoy. La siguiente sesión, mañana.';
 
 /** «Hoy toca: Sesión B»; con la sesión de hoy ya terminada, «Sesión de hoy terminada». */
 export function textoHoyToca(resumen) {
@@ -62,18 +62,20 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
       </Text>
       <Text style={styles.texto}>{plan.titulo}</Text>
       {resumen.hechaHoy ? (
-        <Text style={styles.texto}>{textoProxima(resumen)}</Text>
-      ) : null}
-      <Text style={styles.nota}>{NOTA_DESCANSO_PLAN}</Text>
+        <Text style={styles.texto}>{TEXTO_HECHO_HOY}</Text>
+      ) : (
+        <Text style={styles.nota}>{NOTA_DESCANSO_PLAN}</Text>
+      )}
       <View style={styles.acciones}>
-        {/* Revisión (M3): con la sesión de hoy ya contada, el botón pasa a secundario (otra hoy no cuenta). */}
+        {/* Spec 134 (E5): con la sesión de hoy ya hecha, el botón queda desactivado y su nombre lo dice. */}
         <Boton
           variante={resumen.hechaHoy ? 'secundario' : 'primario'}
           icono="play"
           texto="Empezar sesión"
           etiqueta={`Empezar sesión: ${resumen.rutina?.nombre ?? plan.titulo}${
-            resumen.hechaHoy ? '. Cuenta a partir de mañana' : ''
+            resumen.hechaHoy ? '. Hecho por hoy, la siguiente sesión es mañana' : ''
           }`}
+          deshabilitado={resumen.hechaHoy}
           anchoCompleto
           onPress={onEmpezarSesion}
         />

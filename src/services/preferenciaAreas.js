@@ -54,6 +54,24 @@ export const guardarAreas = async (lista) => {
   return areas;
 };
 
+export const AVISO_AREA_ENTRENO = 'Tus caminatas y ejercicios ya cuentan en tu día';
+
+/**
+ * Spec 134 (E3): al empezar un plan «Empiezo de cero», vuelve a marcar Entreno si estaba desmarcado (en el orden de
+ * siempre). Devuelve true solo si lo marcó y se guardó; nunca lanza.
+ */
+export const asegurarAreaEntreno = async () => {
+  try {
+    const areas = await cargarAreas();
+    if (areas.includes('entreno')) return false;
+    await guardarAreas(sanearAreas([...areas, 'entreno']));
+    return true;
+  } catch (error) {
+    console.error('No se pudo marcar Entreno en las áreas del día:', error);
+    return false;
+  }
+};
+
 /** Olvida las áreas de sesión, lee las guardadas y avisa (p. ej. tras restaurar un respaldo). */
 export const recargarAreas = async () => {
   areasSesion = null;

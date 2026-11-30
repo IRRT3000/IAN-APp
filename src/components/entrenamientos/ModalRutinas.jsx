@@ -26,6 +26,8 @@ import { cargarRutinas, eliminarRutina, restaurarRutina } from '../../services/r
 import { cargarPlanCero, empezarPlanCero } from '../../services/planCero';
 import { AVISO_PLAN, PLANES_CERO } from '../../constants/planesCero';
 import { useAreasActivas } from '../../utils/useAreasActivas';
+import { AVISO_AREA_ENTRENO, asegurarAreaEntreno } from '../../services/preferenciaAreas';
+import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { anunciar } from '../../utils/accesibilidad';
 import { PROGRAMAS_PLANTILLA, plantillaPorId } from '../../constants/plantillasRutina';
 import {
@@ -213,7 +215,10 @@ export default function ModalRutinas({
             try {
               const estado = await empezarPlanCero(plan.id, obtenerFechaLocal());
               if (montadoRef.current) setPlanActivo(estado);
-              anunciar(`Plan «${plan.titulo}» empezado`);
+              // Spec 134 (E3): con Entreno desmarcado, el plan lo vuelve a marcar y se avisa una vez.
+              const entrenoMarcado = await asegurarAreaEntreno();
+              if (entrenoMarcado) mostrarConfirmacion(AVISO_AREA_ENTRENO);
+              anunciar(`Plan «${plan.titulo}» empezado${entrenoMarcado ? `. ${AVISO_AREA_ENTRENO}` : ''}`);
               if (typeof onPlanCambiado === 'function') onPlanCambiado(estado);
               if (typeof onCerrar === 'function') onCerrar();
             } catch (error) {

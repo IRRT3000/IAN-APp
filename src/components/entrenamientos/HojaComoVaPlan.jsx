@@ -50,7 +50,7 @@ export default function HojaComoVaPlan({ visible, resumen, onCerrar }) {
                   }`}
             </Text>
             <Text style={styles.etiqueta}>PROGRESIÓN</Text>
-            {lineasProgresion().map((linea) => (
+            {lineasProgresion(plan).map((linea) => (
               <Text key={linea} style={styles.linea}>
                 {linea}
               </Text>

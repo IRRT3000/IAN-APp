@@ -70,6 +70,7 @@ import {
   textoErroresSerie,
 } from '../utils/validacionSeries';
 import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
+import { avisoCopiasAlGuardar, rellenarRepsObjetivo, sinCopiaAuto } from '../utils/copiaSerie';
 import { formatearPesoSerie, pesoATexto } from '../utils/formatoNumero';
 import { anchoTextoEstimado } from '../utils/anchoTexto';
 import { manejarEspacio } from '../utils/teclaEspacio';
@@ -489,6 +490,11 @@ export default function LiveModeModal({
           : '',
         // Spec 126 (RF-7): sí hereda la unidad: tras una serie en segundos, la nueva también lo es.
         ...(ultimaSerie?.segundos === true ? { segundos: true } : {}),
+        // Spec 134 (E1): marca de pantalla de la copia con valores; tocar la fila la quita y al guardar sin tocarla se
+        // pregunta. En edición no: no hay descanso ni casilla «hecha», y añadir una serie igual es lo normal.
+        ...(!esEdicion && ultimaSerie && (String(ultimaSerie.peso ?? '').trim() || String(ultimaSerie.repeticiones ?? '').trim())
+          ? { copiaAuto: true }
+          : {}),
       };
       const actualizadas = [...prev, nuevaSerie];
       persistirDraftInmediato(actualizadas);
@@ -566,8 +572,9 @@ export default function LiveModeModal({
     setSeries((prev) => {
       const actualizadas = prev.map((item, idx) => {
         if (idx !== indice) return item;
+        // Spec 134 (E1): editada a mano, la fila deja de ser una copia.
         return {
-          ...item,
+          ...sinCopiaAuto(item),
           [campo]: limpio,
         };
       });
@@ -644,7 +651,7 @@ export default function LiveModeModal({
     const objetivos = objetivo.series;
     const nuevas = seriesRef.current.map((s, i) => {
       const meta = objetivos[i] ?? objetivos[objetivos.length - 1];
-      return Number(meta?.peso) > 0 ? { ...s, peso: pesoATexto(meta.peso) } : s;
+      return Number(meta?.peso) > 0 ? { ...sinCopiaAuto(s), peso: pesoATexto(meta.peso) } : s;
     });
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
@@ -727,7 +734,8 @@ export default function LiveModeModal({
    * marca la fila si queda válida y arranca el descanso si no hay otro en curso. Desmarcar no borra nada.
    */
   const alternarHecha = (idx) => {
-    const actuales = seriesRef.current;
+    // Spec 134 (E1): marcar o desmarcar la casilla toca la fila: deja de ser una copia.
+    const actuales = seriesRef.current.map((s, i) => (i === idx ? sinCopiaAuto(s) : s));
     const fila = actuales[idx];
     if (!fila || esEdicion) return;
     const numero = idx + 1;
@@ -813,7 +821,8 @@ export default function LiveModeModal({
     const actuales = seriesRef.current;
     const fila = actuales[idx];
     if (!fila || !campos || typeof campos !== 'object') return;
-    const nueva = { ...fila };
+    // Spec 134 (E1): cambiar el tipo, el RPE o la asistida toca la fila: deja de ser una copia.
+    const nueva = { ...sinCopiaAuto(fila) };
     Object.entries(campos).forEach(([clave, valor]) => {
       if (valor === null || valor === undefined) delete nueva[clave];
       else nueva[clave] = valor;
@@ -981,7 +990,11 @@ export default function LiveModeModal({
 
     // Spec 126 (RF-7): en un ejercicio de segundos del plan cada serie se guarda con `segundos: true` (también las
     // añadidas); fuera del plan, cada fila conserva su propio flag (un registro mixto no se convierte).
-    const seriesAGuardar = itemRutina?.segundos === true ? series.map((s) => ({ ...s, segundos: true })) : series;
+    const seriesEnUnidad = itemRutina?.segundos === true ? series.map((s) => ({ ...s, segundos: true })) : series;
+    // Spec 134 (E2): en una rutina, una fila con peso y sin reps toma las reps que muestra el campo en gris
+    // (en segundos el campo muestra la unidad, así que no se rellena).
+    const seriesAGuardar =
+      itemRutina && !enSegundos ? rellenarRepsObjetivo(seriesEnUnidad, (i) => valorAnterior(i, 'repeticiones')) : seriesEnUnidad;
     const preparadas = prepararSeriesParaGuardar(seriesAGuardar, { corporal });
     if (!preparadas.ok) {
       setSeriesInvalidas(preparadas.invalidas);
@@ -997,7 +1010,40 @@ export default function LiveModeModal({
     // Spec 105a (D3): un valor raro se confirma antes. El candado se toma ya, para que un doble toque no
     // abra dos diálogos; «Revisar» lo suelta y «Guardar igual» guarda con él tomado.
     guardandoRef.current = true;
-    const raro = motivoValorRaro(preparadas.series, { pesoMaximoPrevio, nombre: ejercicioActivo.nombre });
+    // Spec 134 (E1): las series que «Agregar Serie» rellenó al final y no se tocaron se preguntan antes. Mismo
+    // candado: «Cancelar» (o Escape) lo suelta y vuelve a la sesión; las otras dos respuestas siguen con él tomado.
+    const copias = avisoCopiasAlGuardar(seriesAGuardar, preparadas.series, { corporal });
+    if (copias) {
+      mostrarAlerta(copias.titulo, copias.mensaje, [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+          onPress: () => {
+            guardandoRef.current = false;
+            persistirDraftInmediato(series);
+          },
+        },
+        { text: copias.botonSin, onPress: () => seguirTrasCopias(copias.sinCopias) },
+        { text: copias.botonTodas, onPress: () => seguirTrasCopias(preparadas.series) },
+      ]);
+      return;
+    }
+    await confirmarValoresYGuardar(preparadas.series);
+  };
+
+  // Spec 134: dentro del diálogo un fallo se tragaría y dejaría el candado tomado; aquí se suelta.
+  const seguirTrasCopias = async (seriesLimpias) => {
+    try {
+      await confirmarValoresYGuardar(seriesLimpias);
+    } catch (error) {
+      guardandoRef.current = false;
+      console.error('[LiveMode] Error al guardar tras el aviso de copias:', error);
+    }
+  };
+
+  /** Spec 105a (D3): confirma un valor raro antes de guardar. El candado `guardandoRef` llega tomado. */
+  const confirmarValoresYGuardar = async (seriesLimpias) => {
+    const raro = motivoValorRaro(seriesLimpias, { pesoMaximoPrevio, nombre: ejercicioActivo.nombre });
     if (raro) {
       mostrarAlerta(raro.titulo, raro.mensaje, [
         {
@@ -1008,11 +1054,11 @@ export default function LiveModeModal({
             persistirDraftInmediato(series);
           },
         },
-        { text: 'Guardar igual', onPress: () => guardarConfirmado(preparadas.series) },
+        { text: 'Guardar igual', onPress: () => guardarConfirmado(seriesLimpias) },
       ]);
       return;
     }
-    await guardarConfirmado(preparadas.series);
+    await guardarConfirmado(seriesLimpias);
   };
 
   /** Guarda las series ya validadas. El candado `guardandoRef` llega tomado y se suelta en el `finally`. */

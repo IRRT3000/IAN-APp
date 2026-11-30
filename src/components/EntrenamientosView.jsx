@@ -22,6 +22,7 @@ import TarjetaAnalisisSesion from './entrenamientos/TarjetaAnalisisSesion';
 import TarjetaPlanActivo from './entrenamientos/TarjetaPlanActivo';
 import HojaComoVaPlan from './entrenamientos/HojaComoVaPlan';
 import { cargarPlanCero, dejarPlanCero, empezarPlanCero, marcarSesionHecha } from '../services/planCero';
+import { AVISO_AREA_ENTRENO, asegurarAreaEntreno } from '../services/preferenciaAreas';
 import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
 import { ejercicioActivoDeRutina, expandirSuperseries, sanearRutinaEnCurso } from '../utils/rutinas';
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
@@ -844,7 +845,10 @@ export default function EntrenamientosView({
     try {
       const estado = await empezarPlanCero(planCero.planId, obtenerFechaLocal());
       setPlanCero(estado);
-      anunciar('Plan empezado de nuevo');
+      // Spec 134 (E3): con Entreno desmarcado, el plan lo vuelve a marcar y se avisa una vez.
+      const entrenoMarcado = await asegurarAreaEntreno();
+      if (entrenoMarcado) mostrarConfirmacion(AVISO_AREA_ENTRENO);
+      anunciar(`Plan empezado de nuevo${entrenoMarcado ? `. ${AVISO_AREA_ENTRENO}` : ''}`);
     } catch (error) {
       mostrarAlerta('Error', error?.message || 'No se pudo repetir el plan.', [{ text: 'Entendido', style: 'cancel' }]);
     }

@@ -125,10 +125,34 @@ export function resumenPlan(estado, hoy) {
   };
 }
 
-/** «Semanas 1 y 2: 2 × 10 (planchas: 20 s)»… para «Cómo va». */
-export function lineasProgresion() {
+/** ¿El plan tiene algún ejercicio que se cuenta en segundos (las planchas)? */
+export function tieneEjerciciosEnSegundos(plan) {
+  const p = resolverPlan(plan);
+  return Object.values(p?.sesiones ?? {}).some((lista) => Array.isArray(lista) && lista.some((item) => item?.segundos));
+}
+
+/**
+ * «Semanas 1 y 2: 2 × 10 (planchas: 20 s)»… para «Cómo va». Spec 134 (E4): con un plan, el texto de las planchas
+ * solo sale si el plan las tiene («Semanas 1 y 2: 2 × 10»); sin argumento, como siempre.
+ */
+export function lineasProgresion(plan) {
+  const conPlanchas = plan === undefined || tieneEjerciciosEnSegundos(plan);
   return PROGRESION.map((p, i) => {
     const hasta = (PROGRESION[i + 1]?.desde ?? SEMANAS_PLAN + 1) - 1;
-    return `Semanas ${p.desde} y ${hasta}: ${p.series} × ${p.reps} (planchas: ${p.segundos} s)`;
+    const planchas = conPlanchas ? ` (planchas: ${p.segundos} s)` : '';
+    return `Semanas ${p.desde} y ${hasta}: ${p.series} × ${p.reps}${planchas}`;
   });
+}
+
+/**
+ * Spec 134 (E4): fila de la caminata para «Ver ejercicios»: «Caminata: 10 min (sube hasta 20 min)», o null si el
+ * plan no tiene caminata.
+ */
+export function textoCaminataPlan(plan) {
+  const lista = resolverPlan(plan)?.caminata?.minutosPorSemana;
+  const minutos = Array.isArray(lista) ? lista.filter((m) => Number.isInteger(m) && m > 0) : [];
+  if (minutos.length === 0) return null;
+  const primera = minutos[0];
+  const maximo = Math.max(...minutos);
+  return maximo > primera ? `Caminata: ${primera} min (sube hasta ${maximo} min)` : `Caminata: ${primera} min`;
 }

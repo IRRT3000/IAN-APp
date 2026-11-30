@@ -237,9 +237,10 @@ describe('CA-3: tarjeta del plan activo en Entrenos', () => {
     await waitFor(async () => expect((await leerPlan()).sesionesHechas).toBe(1));
     expect((await leerPlan()).ultimaFecha).toBe(HOY);
     expect(screen.getByRole('header', { name: 'Sesión de hoy terminada' })).toBeTruthy();
-    expect(screen.getByText('La próxima: Sesión B · cuenta a partir de mañana')).toBeTruthy();
-    // Revisión (M3): el botón sigue, en secundario, y su nombre empieza por el texto visible.
-    expect(boton('Empezar sesión: Casa · Sesión B · Semana 1. Cuenta a partir de mañana')).toBeTruthy();
+    // Spec 134 (E5): «Hecho por hoy…» sustituye a «La próxima…» y a la nota; el botón queda desactivado.
+    expect(screen.getByText('Hecho por hoy. La siguiente sesión, mañana.')).toBeTruthy();
+    expect(screen.queryByText('Marca cada serie como hecha para empezar el descanso.')).toBeNull();
+    expect(boton('Empezar sesión: Casa · Sesión B · Semana 1. Hecho por hoy, la siguiente sesión es mañana')).toBeDisabled();
     const guardados = JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY));
     expect(guardados).toHaveLength(4);
     const plancha = guardados.find((r) => r.ejercicio === 'Plancha isométrica abdominal');
