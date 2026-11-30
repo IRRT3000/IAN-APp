@@ -999,6 +999,8 @@ export default function LiveModeModal({
       itemRutina && !enSegundos ? rellenarRepsObjetivo(seriesEnUnidad, (i) => valorAnterior(i, 'repeticiones')) : seriesEnUnidad;
     // Spec 139 (CA-13): en un ejercicio con peso, una fila que rellenó la app (`copiaAuto`, sin tocar ni marcar como
     // hecha) y sigue sin peso cuenta como vacía: no se guarda ni da error. Una fila hecha y sin peso sí da error.
+    // Vale también fuera de rutina: una copia de «Agregar serie» sin tocar y sin peso (copiada de una fila que solo
+    // tenía reps) se descarta igual en vez de dar «falta peso».
     const seriesAGuardar =
       !corporal && !enSegundos
         ? seriesConReps.map((s) =>

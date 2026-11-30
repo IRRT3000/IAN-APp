@@ -1074,7 +1074,11 @@ export const cargarSesionActivaDraft = async () => {
     return {
       ...resto,
       seriesDetalle: Array.isArray(parsed.seriesDetalle)
-        ? parsed.seriesDetalle.map((s) => quitarOpcionalesInvalidos(s, { corporal }))
+        ? parsed.seriesDetalle.map((s) => {
+            // Spec 139: `copiaAuto` (fila que rellenó la app) solo vuelve si es exactamente true.
+            const { copiaAuto, ...fila } = quitarOpcionalesInvalidos(s, { corporal });
+            return copiaAuto === true ? { ...fila, copiaAuto: true } : fila;
+          })
         : [],
       ...(rc ? { rutina: rc } : {}),
     };
@@ -1112,6 +1116,9 @@ export const guardarSesionActivaDraft = async (draft) => {
                 : '',
             // Spec 121: el tipo, el RPE y la asistida vuelven al reanudar (`hecha` sigue fuera).
             ...opcionalesValidos(s, { corporal: String(draft.implemento ?? '').trim() === 'Corporal' }),
+            // Spec 139: la marca de fila rellenada por la app se conserva, para que tras reanudar una fila sin
+            // tocar y sin peso siga contando como vacía al guardar (CA-13).
+            ...(s.copiaAuto === true ? { copiaAuto: true } : {}),
           }))
         : [],
       iniciadoEn: Number(draft.iniciadoEn) || Date.now(),

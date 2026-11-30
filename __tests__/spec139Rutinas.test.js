@@ -291,6 +291,49 @@ describe('filas rellenas en Live Mode', () => {
     expect(espiaAlerta).not.toHaveBeenCalledWith('Error', expect.anything());
   });
 
+  test('CA-13 tras reanudar: la fila rellenada sin peso sigue contando como vacía', async () => {
+    // Borrador tal como lo deja Live Mode tras escribir el peso de las filas 1 y 2 (la 3 la rellenó la app).
+    await storage.guardarSesionActivaDraft({
+      idEjercicio: 'r139-0',
+      ejercicio: BANCA,
+      grupoMuscular: 'Pecho',
+      implemento: 'Barra',
+      seriesDetalle: [
+        { serie: 1, peso: '50', repeticiones: '10' },
+        { serie: 2, peso: '50', repeticiones: '10' },
+        { serie: 3, peso: '', repeticiones: '10', copiaAuto: true },
+      ],
+      fecha: HOY,
+      rutina: { id: 'r139', nombre: 'Pecho', ejercicios: [ej(BANCA)], indice: 0, iniciadaEn: Date.now(), hechos: [] },
+    });
+    await montar({ rutinas: [rutina([ej(BANCA)])] });
+    await waitFor(() => expect(peso(1).props.value).toBe('50'));
+    await pulsar('Terminar y guardar ejercicio');
+    await waitFor(async () => expect(await guardados()).toHaveLength(1));
+    expect((await guardados())[0].seriesDetalle).toHaveLength(2);
+  });
+
+  test('el borrador solo devuelve copiaAuto si es exactamente true', async () => {
+    await AsyncStorage.setItem(
+      storage.STORAGE_KEY_SESION_ACTIVA_DRAFT,
+      JSON.stringify({
+        ejercicio: BANCA,
+        seriesDetalle: [
+          { serie: 1, peso: '', repeticiones: '8', copiaAuto: true },
+          { serie: 2, peso: '', repeticiones: '8', copiaAuto: 'sí' },
+        ],
+      })
+    );
+    const leido = await storage.cargarSesionActivaDraft();
+    expect(leido.seriesDetalle[0].copiaAuto).toBe(true);
+    expect('copiaAuto' in leido.seriesDetalle[1]).toBe(false);
+    // Y al guardar también: solo `true` se escribe.
+    await storage.guardarSesionActivaDraft({ ...leido, seriesDetalle: [{ ...leido.seriesDetalle[0] }, { serie: 2, peso: '', repeticiones: '8', copiaAuto: 1 }] });
+    const crudo = JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY_SESION_ACTIVA_DRAFT));
+    expect(crudo.seriesDetalle[0].copiaAuto).toBe(true);
+    expect('copiaAuto' in crudo.seriesDetalle[1]).toBe(false);
+  });
+
   test('una fila marcada como hecha y sin peso sigue dando error', async () => {
     await montar({ rutinas: [rutina([ej(BANCA)])] });
     await empezar();
@@ -333,7 +376,11 @@ describe('«Rutina terminada» en Entrenos', () => {
     expect(anunciar).toHaveBeenCalledWith(etiqueta);
     // CA-10: «Analizar mi sesión» una sola vez (dentro de la tarjeta).
     await waitFor(() => expect(screen.getAllByTestId('boton-analizar-sesion')).toHaveLength(1));
-    expect(JSON.parse(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA))).toMatchObject({ fecha: HOY, nombre: 'Mía' });
+    // El récord va dentro del anuncio del resumen, no aparte (no se pisan).
+    expect(anunciar).not.toHaveBeenCalledWith('Nuevo récord en Curl');
+    await waitFor(async () =>
+      expect(JSON.parse(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA))).toMatchObject({ fecha: HOY, nombre: 'Mía' })
+    );
   });
 
   test('sin récords: «Sin récords hoy»; «Cerrar» la quita y el análisis vuelve al pie', async () => {
