@@ -34,8 +34,24 @@ export function estimar1RM(peso, reps) {
  * Clave de agrupación: sin acentos, mayúsculas ni espacios dobles. Spec 112 (B1): un nombre viejo del
  * catálogo («Flexiones de pecho (Push-ups)») da la misma clave que el actual («Flexiones de pecho»).
  */
+// Spec 128 (RF-1): cachés de funciones puras. Mismo resultado; solo se evita repetir el trabajo.
+export const MAX_CACHE_NOMBRES = 5000;
+const cacheNombres = new Map();
+const cacheIndices = new WeakMap();
+export const __reiniciarCachesParaTests = () => {
+  cacheNombres.clear();
+};
+export const __tamanoCacheNombresParaTests = () => cacheNombres.size;
+
 export function normalizarNombre(nombre) {
-  return normalizarTextoEjercicio(nombreCanonicoEjercicio(nombre));
+  // Las claves de texto se guardan tal cual; el resto (null, números…) se calcula sin caché.
+  if (typeof nombre !== 'string') return normalizarTextoEjercicio(nombreCanonicoEjercicio(nombre));
+  const guardado = cacheNombres.get(nombre);
+  if (guardado !== undefined) return guardado;
+  const resultado = normalizarTextoEjercicio(nombreCanonicoEjercicio(nombre));
+  if (cacheNombres.size >= MAX_CACHE_NOMBRES) cacheNombres.clear();
+  cacheNombres.set(nombre, resultado);
+  return resultado;
 }
 
 /**
@@ -105,6 +121,12 @@ export function resumirSeries(series) {
 
 /** Mapa nombre normalizado → historial por día (ascendente). Se calcula una sola vez. */
 export function indexarHistoriales(entrenamientos) {
+  // Spec 128 (RF-1): la lista de la app es inmutable (cada cambio crea un arreglo nuevo), así que el índice de un
+  // mismo arreglo se reutiliza. Nadie modifica el índice ni sus historiales (revisado en la Spec 128).
+  if (Array.isArray(entrenamientos)) {
+    const guardado = cacheIndices.get(entrenamientos);
+    if (guardado) return guardado;
+  }
   const porNombre = new Map();
   (Array.isArray(entrenamientos) ? entrenamientos : []).forEach((registro) => {
     if (esCardio(registro)) return;
@@ -124,6 +146,7 @@ export function indexarHistoriales(entrenamientos) {
       .map(([fecha, series]) => ({ fecha, ...resumirSeries(series) }));
     indice.set(clave, historial);
   });
+  if (Array.isArray(entrenamientos)) cacheIndices.set(entrenamientos, indice);
   return indice;
 }
 

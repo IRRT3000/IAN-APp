@@ -5,7 +5,7 @@ module.exports = defineConfig([
   expoConfig,
   { ignores: ['node_modules/', 'dist/', '.bundle-check/', '.bench/', '.expo/', '.agents/', '.claude/', '.github/', 'specs/', 'docs/', 'android/', 'ios/'] },
   {
-    files: ['__tests__/**', 'test-utils/**'],
+    files: ['__tests__/**', 'test-utils/**', 'scripts/datos-prueba/**', 'scripts/medicion/**'],
     languageOptions: {
       globals: { describe: 'readonly', test: 'readonly', it: 'readonly', expect: 'readonly', jest: 'readonly', beforeEach: 'readonly', afterEach: 'readonly', beforeAll: 'readonly', afterAll: 'readonly', global: 'readonly' },
     },

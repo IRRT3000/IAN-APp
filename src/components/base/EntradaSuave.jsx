@@ -5,7 +5,7 @@
  * Con «reducir movimiento», <ConfigMovimientoReducido/> fuerza ReduceMotion en Reanimated.
  */
 import React, { useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
@@ -39,6 +39,8 @@ export default function EntradaSuave({ clave, indice = 0, style, children }) {
     if (reducir) return undefined;
     return crearEntrada(indice);
   });
+  // Spec 128 (RF-3): sin entrada no hace falta un nodo animado; mismo estilo e hijos.
+  if (!entrada) return <View style={style}>{children}</View>;
   return (
     <Animated.View entering={entrada} style={style}>
       {children}

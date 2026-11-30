@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import Animated from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { BotonInteractivo, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_GRASA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_NOMBRE, PASO_OBJETIVO, PASO_PROTEINA, PASO_RESUMEN, PASO_RITMO, PASO_SEXO, PRIMER_PASO, ULTIMO_PASO, esPreguntaDeMeta, pasosDelFlujo } from './onboarding/base';
@@ -28,7 +28,7 @@ import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 // Se re-exportan para no romper ningún import existente.
 export { SPRING_SCENE, SPRING_SNAPPY, SPRING_ELASTIC, SPRING_PRESS, EASE_OUT_STRONG } from './onboarding/base';
 
-export default function OnboardingBienvenidaModal({
+function OnboardingBienvenidaModal({
   visible = false,
   modoEdicion = false,
   modo: modoPedido = 'completo',
@@ -192,3 +192,6 @@ export default function OnboardingBienvenidaModal({
     </ModalAccesible>
   );
 }
+
+// Spec 128 (RF-2): cerrado, un cambio de pestaña en App no lo vuelve a dibujar.
+export default memo(OnboardingBienvenidaModal);

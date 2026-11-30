@@ -57,3 +57,4 @@ googlecloudtools.datacloud_telemetry/
 
 # Bancos de prueba temporales (no se commitean)
 .bench/
+scripts/medicion/ultimo-perfil.json

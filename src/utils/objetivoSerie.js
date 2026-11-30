@@ -67,8 +67,19 @@ export function detectarEstancamiento(historial) {
  * RF-4 (Inicio): el ejercicio estancado entrenado más recientemente en los últimos 30 días (empate: nombre).
  * Devuelve `{ nombre }` con el nombre tal como se escribió la última vez, o null.
  */
+// Spec 128 (RF-1): resultado guardado por arreglo (solo para la última fecha pedida).
+const cacheEstancado = new WeakMap();
+
 export function ejercicioEstancado(entrenamientos, hoy) {
   if (!Array.isArray(entrenamientos) || !esFechaValida(String(hoy ?? ''))) return null;
+  const guardado = cacheEstancado.get(entrenamientos);
+  if (guardado && guardado.hoy === hoy) return guardado.resultado ? { ...guardado.resultado } : null;
+  const resultado = calcularEjercicioEstancado(entrenamientos, hoy);
+  cacheEstancado.set(entrenamientos, { hoy, resultado });
+  return resultado ? { ...resultado } : null;
+}
+
+function calcularEjercicioEstancado(entrenamientos, hoy) {
   const pasados = entrenamientos.filter((r) => !esCardio(r) && esFechaValida(r?.fecha) && r.fecha <= hoy);
   const nombreVisible = new Map();
   pasados.forEach((r) => {

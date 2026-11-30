@@ -20,7 +20,7 @@ import { toqueBloqueadoPorCierreModal } from '../utils/ultimoCierreModal';
 
 const C = TOKENS.colors;
 
-export default function BarraNavegacionInferior({
+function BarraNavegacionInferior({
   vistaActiva,
   onCambiarVista,
   contadorHoy = 0,
@@ -185,3 +185,6 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
 });
+
+// Spec 128 (RF-2): solo se vuelve a dibujar si cambian la pestaña activa o los contadores.
+export default React.memo(BarraNavegacionInferior);

@@ -161,6 +161,15 @@ function AppPrincipal() {
     setModoEdicionPerfil(false);
     setModoMetas(false);
   }, []);
+  // Spec 128 (RF-2): callbacks estables para que el onboarding (con memo) no se redibuje en cada cambio de pestaña.
+  const avisarMetasGuardadas = useCallback(() => setVersionMetas((v) => v + 1), []);
+  const completarOnboarding = useCallback(
+    (nuevoPerfil) => {
+      if (nuevoPerfil) setPerfilUsuario(nuevoPerfil);
+      cerrarOnboarding();
+    },
+    [cerrarOnboarding]
+  );
 
   // Spec 093 (RF-4): «Completar perfil» abre siempre el alta completa (ni edición ni metas).
   const abrirAltaCompleta = useCallback(() => {
@@ -752,12 +761,9 @@ function AppPrincipal() {
         modo={modoMetas ? 'metas' : 'completo'}
         perfilInicial={perfilUsuario}
         areasActivas={areasCargadas ? areasActivas : undefined}
-        onPerfilActualizado={(nuevoPerfil) => setPerfilUsuario(nuevoPerfil)}
-        onMetasGuardadas={() => setVersionMetas((v) => v + 1)}
-        onCompletado={(nuevoPerfil) => {
-          if (nuevoPerfil) setPerfilUsuario(nuevoPerfil);
-          cerrarOnboarding();
-        }}
+        onPerfilActualizado={setPerfilUsuario}
+        onMetasGuardadas={avisarMetasGuardadas}
+        onCompletado={completarOnboarding}
         onCerrar={cerrarOnboarding}
         onSaltar={saltarOnboarding}
       />

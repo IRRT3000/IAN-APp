@@ -473,6 +473,12 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     }
   }, [reducir, heroRingPulse]);
 
+  // Spec 128 (RF-4): con el onboarding cerrado el anillo no se ve; su pulso infinito se detiene. Al volver a
+  // abrir, el efecto de la escena de bienvenida lo arranca como siempre.
+  useEffect(() => {
+    if (!visible) cancelAnimation(heroRingPulse);
+  }, [visible, heroRingPulse]);
+
   useEffect(() => {
     if (!visible) return;
 
