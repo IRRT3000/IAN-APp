@@ -11,7 +11,7 @@ import * as storage from '../src/services/storage';
 import * as alertUtils from '../src/utils/alertUtils';
 import * as sonidos from '../src/services/sonidos';
 import { STORAGE_KEY_PLAN_CERO } from '../src/services/planCero';
-import { entrenaSinPesas } from '../src/utils/sinPesas';
+import { entrenaSinPesas, registrosConPeso } from '../src/utils/sinPesas';
 import { textoPesoSerie, textoSerie } from '../src/utils/tipoSerie';
 import { resumenSeriesCorto } from '../src/components/entrenamientos/TarjetaUltimaSesion';
 import { GLOSARIO } from '../src/constants/glosario';
@@ -166,5 +166,14 @@ describe('Entrenos: métricas y orden', () => {
     const arbol = textoArbol();
     expect(arbol.indexOf('Hoy toca')).toBe(-1);
     expect(arbol.indexOf('Ejercicios: 0')).toBeLessThan(arbol.indexOf('Empezar ejercicio'));
+  });
+});
+
+describe('Spec 142 (revisión): día del historial con pesas', () => {
+  it('registrosConPeso detecta series con peso y no cuenta asistidas ni corporales', () => {
+    expect(registrosConPeso([conPesas(HOY)])).toBe(true);
+    expect(registrosConPeso([corporal(HOY), caminata(HOY)])).toBe(false);
+    expect(registrosConPeso([])).toBe(false);
+    expect(registrosConPeso(null)).toBe(false);
   });
 });

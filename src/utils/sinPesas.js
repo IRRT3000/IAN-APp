@@ -30,3 +30,7 @@ export function entrenaSinPesas(entrenamientos, hoy, dias = DIAS_VENTANA_SIN_PES
   }
   return hayRegistro;
 }
+
+/** Spec 142 (revisión): ¿alguno de estos registros (los del día elegido) tiene una serie con peso? */
+export const registrosConPeso = (registros) =>
+  Array.isArray(registros) && registros.some((r) => seriesCompletasDeRegistro(r).some(serieConPeso));
