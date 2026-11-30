@@ -1,0 +1,11 @@
+# Tareas — Spec 126
+- [ ] RF-1 Espacio en casillas y radios web (helper `alPulsarEspacio`)
+- [ ] RF-2 Chip de objetivo en Físico
+- [ ] RF-3 Tarjetas de récord
+- [ ] RF-4 «Registrar cardio» a 320 «Más grande»
+- [ ] RF-5 Medir y, si hace falta, arreglar las fechas con año de la gráfica de peso
+- [ ] RF-6 Saltar el paso de días tras «No entreno»
+- [ ] RF-7 Series en segundos guardadas y mostradas como «N s»
+- [ ] RF-7 consumidores: EntrenamientosView, HojaSesionEjercicio, TarjetaUltimaSesion, tarjetaCompartir, csvMes, ModalProgresoEjercicio/progresoEjercicio, analisisSesion
+- [ ] Actualizar spec123Onboarding.test.js (conteos)
+- [ ] Tests, gate, Playwright, video y documentación
