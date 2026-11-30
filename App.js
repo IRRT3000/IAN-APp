@@ -45,6 +45,7 @@ import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
 import { cargarAreas } from './src/services/preferenciaAreas';
 import { useAreasActivas } from './src/utils/useAreasActivas';
 import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
+import { registrarAtrasDePantalla } from './src/components/ModalAccesible';
 import { useRecordatorios } from './src/utils/useRecordatorios';
 import { horaHabitual } from './src/utils/recordatorios';
 import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
@@ -400,6 +401,14 @@ function AppPrincipal() {
     const guardada = await guardarMetaEstudio(minutos);
     setMetaEstudioMin(guardada);
   }, []);
+
+  // Spec 132: en la web, Atrás desde una pestaña que no es Inicio (o desde «Tu año») vuelve a Inicio, como el
+  // BackHandler de abajo en nativo. Una sola entrada «de fondo» en la trampa del historial de los modales (Spec 107).
+  const fueraDeInicio = vistaActiva !== 'bienvenida';
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !fueraDeInicio) return undefined;
+    return registrarAtrasDePantalla('pantalla-app', () => () => navegar('bienvenida'));
+  }, [fueraDeInicio, navegar]);
 
   // Soporte Android-First: BackHandler retorna a bienvenida antes de salir de la app (RF-4, Spec 010)
   useEffect(() => {

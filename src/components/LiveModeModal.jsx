@@ -108,6 +108,8 @@ export function motivoSerieInvalida(s, { corporal = false } = {}) {
   return primerMotivoSerie(s, { corporal });
 }
 
+export const ALTO_PANTALLA_BAJA = 700;
+
 export default function LiveModeModal({
   visible,
   ejercicioActivo,
@@ -155,8 +157,13 @@ export default function LiveModeModal({
   // Revisión: en nativo los ± de la barra del teclado solo salen con el foco en un campo de serie (no en la nota).
   // Es estado y no ref para que al perder el foco la barra se vuelva a pintar sin los ±.
   const [focoEnSerie, setFocoEnSerie] = useState(false);
-  const { width: anchoVentana } = useWindowDimensions();
+  const { width: anchoVentana, height: altoVentana } = useWindowDimensions();
   const [tecladoVisible, setTecladoVisible] = useState(false);
+  // Spec 133: con la ventana baja (< 700 px) la cabecera y la barra fija se compactan. Con el teclado a la vista se
+  // conserva el valor de antes (en la web el teclado encoge la ventana y haría saltar la maquetación).
+  const esVentanaBaja = altoVentana < ALTO_PANTALLA_BAJA;
+  const [pantallaBaja, setPantallaBaja] = useState(esVentanaBaja);
+  if (!tecladoVisible && esVentanaBaja !== pantallaBaja) setPantallaBaja(esVentanaBaja);
   const [calculadoraVisible, setCalculadoraVisible] = useState(false);
   // Spec 121 (RF-2): fila con la hoja «Más opciones» abierta (null si está cerrada) y la preferencia del RPE.
   const [opcionesIdx, setOpcionesIdx] = useState(null);
@@ -1107,6 +1114,7 @@ export default function LiveModeModal({
       onSumar={() => temporizador.sumar(15)}
       onSaltar={saltarDescanso}
       incrustada={!tecladoVisible}
+      compacta={pantallaBaja && !tecladoVisible}
     />
   ) : null;
 
@@ -1128,7 +1136,7 @@ export default function LiveModeModal({
         ]}
       >
         {/* Cabecera Ergonómica Despejada */}
-        <View style={styles.cabeceraLive}>
+        <View style={[styles.cabeceraLive, pantallaBaja ? styles.cabeceraLiveBaja : null]}>
           <TouchableOpacity
             accessibilityRole="button"
             style={styles.botonDescartar}
@@ -1483,7 +1491,8 @@ export default function LiveModeModal({
             onLayout={medirPie}
             style={[
               styles.stickyFooterThumbZone,
-              { paddingBottom: insets.bottom + 12 },
+              pantallaBaja ? styles.stickyFooterBajo : null,
+              { paddingBottom: insets.bottom + (pantallaBaja ? 6 : 12) },
             ]}
           >
             {franjaDescanso}
@@ -1493,7 +1502,11 @@ export default function LiveModeModal({
               accessibilityHint={series.length >= MAX_SERIES ? `Máximo ${MAX_SERIES} series` : undefined}
               aria-disabled={series.length >= MAX_SERIES}
               disabled={series.length >= MAX_SERIES}
-              style={[styles.botonSecundarioAgregar, series.length >= MAX_SERIES && styles.botonDeshabilitado]}
+              style={[
+                styles.botonSecundarioAgregar,
+                pantallaBaja ? styles.botonSecundarioAgregarBajo : null,
+                series.length >= MAX_SERIES && styles.botonDeshabilitado,
+              ]}
               activeOpacity={0.8}
               onPress={agregarSerie}
             >
@@ -1517,7 +1530,7 @@ export default function LiveModeModal({
                     ? `Guardar y seguir: pasar a ${nombreCanonicoEjercicio(siguienteRutina.ejercicio)}`
                     : 'Terminar y guardar ejercicio'
               }
-              style={styles.botonPrimarioTerminar}
+              style={[styles.botonPrimarioTerminar, pantallaBaja ? styles.botonPrimarioTerminarBajo : null]}
               activeOpacity={0.85}
               onPress={terminarSesion}
             >
@@ -1527,7 +1540,7 @@ export default function LiveModeModal({
                 color={TOKENS.colors.textInverse}
                 style={{ marginRight: 8 }}
               />
-              <Text style={styles.textoBotonPrimario}>
+              <Text style={[styles.textoBotonPrimario, pantallaBaja ? styles.textoBotonPrimarioBajo : null]}>
                 {esEdicion ? 'Guardar cambios' : siguienteRutina ? 'Guardar y seguir' : 'Terminar y guardar ejercicio'}
               </Text>
             </TouchableOpacity>
@@ -1872,6 +1885,12 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
   },
   botonDeshabilitado: { opacity: 0.5 },
+  // Spec 133: ventana baja.
+  cabeceraLiveBaja: { paddingVertical: 4 },
+  stickyFooterBajo: { paddingTop: TOKENS.spacing.sm, gap: TOKENS.spacing.xs },
+  botonPrimarioTerminarBajo: { minHeight: TOKENS.touchTarget.minSize },
+  botonSecundarioAgregarBajo: { minHeight: TOKENS.touchTarget.minSize },
+  textoBotonPrimarioBajo: { ...TOKENS.typography.callout, fontWeight: '700' },
   botonSecundarioAgregar: {
     flexDirection: 'row',
     alignItems: 'center',

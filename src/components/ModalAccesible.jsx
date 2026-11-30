@@ -55,6 +55,13 @@ const trampa = crearTrampaHistorial({
   esSuperior: (id) => gestor.esSuperior(id),
 });
 
+/**
+ * Spec 132: en la web, la pantalla a la vista (una pestaña que no es Inicio, o «Tu año») ocupa la misma entrada del
+ * historial que los modales, pero «de fondo»: un Atrás solo la usa si no hay ningún modal. Devuelve la baja.
+ */
+export const registrarAtrasDePantalla = (id, obtenerAlVolver) =>
+  esWeb ? trampa.registrar(id, obtenerAlVolver, { fondo: true }) : () => {};
+
 /** Spec 107 (RF-3, I5): marca el cierre al pasar de visible a oculto o al desmontarse visible. */
 function useMarcarCierre(visible) {
   useEffect(() => {

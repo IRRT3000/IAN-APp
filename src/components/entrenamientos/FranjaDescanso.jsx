@@ -13,15 +13,22 @@ export const formatearCuenta = (segundos) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar, incrustada = false }) {
+export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar, incrustada = false, compacta = false }) {
   return (
-    <View style={[styles.franja, incrustada && styles.franjaIncrustada, terminado && styles.franjaTerminada]}>
+    <View
+      style={[
+        styles.franja,
+        incrustada && styles.franjaIncrustada,
+        compacta && styles.franjaCompacta,
+        terminado && styles.franjaTerminada,
+      ]}
+    >
       <View style={styles.bloqueTexto} accessible accessibilityRole="timer" accessibilityLabel={terminado ? 'Descanso terminado' : 'Descanso en curso'}>
         <Feather
           name={terminado ? 'check-circle' : 'clock'}
           size={16}
           color={terminado ? TOKENS.colors.textInverse : TOKENS.colors.textPrimary}
-          style={{ marginRight: 8 }}
+          style={{ marginRight: compacta ? 6 : 8 }}
         />
         <Text
           style={[styles.texto, terminado && styles.textoTerminado]}
@@ -37,7 +44,7 @@ export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar,
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Sumar 15 segundos"
-            style={styles.boton}
+            style={[styles.boton, compacta && styles.botonCompacto]}
             onPress={onSumar}
           >
             <Text style={styles.textoBoton}>+15 s</Text>
@@ -45,7 +52,7 @@ export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar,
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Saltar descanso"
-            style={styles.boton}
+            style={[styles.boton, compacta && styles.botonCompacto]}
             onPress={onSaltar}
           >
             <Text style={styles.textoBoton}>Saltar</Text>
@@ -75,6 +82,9 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
     borderRadius: TOKENS.radii.md,
   },
+  // Spec 133: en ventanas bajas, menos relleno para que quepa en una línea (los toques siguen en 44 px).
+  franjaCompacta: { paddingHorizontal: TOKENS.spacing.sm, paddingVertical: 0 },
+  botonCompacto: { paddingHorizontal: TOKENS.spacing.sm },
   franjaTerminada: { backgroundColor: TOKENS.colors.accentWhite },
   bloqueTexto: { flexDirection: 'row', alignItems: 'center', minHeight: TOKENS.touchTarget.minSize },
   texto: { fontSize: 16, fontWeight: '700', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },

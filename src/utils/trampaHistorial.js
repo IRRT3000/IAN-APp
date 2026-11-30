@@ -25,6 +25,8 @@ export function crearTrampaHistorial({
 }) {
   // id → función que devuelve el `alVolver` vigente (se lee al momento del Atrás).
   let registrados = new Map();
+  // Spec 132: entradas «de fondo» (la pestaña a la vista en la web): solo se eligen si no hay ningún modal.
+  let deFondo = new Set();
   let hayEntrada = false;
   let ignorarHasta = null;
   let temporizador = null;
@@ -68,18 +70,20 @@ export function crearTrampaHistorial({
     // El usuario ya consumió la entrada propia.
     hayEntrada = false;
     const ids = [...registrados.keys()];
-    const arriba = ids.find((id) => esSuperior(id)) ?? ids[ids.length - 1];
+    const modales = ids.filter((id) => !deFondo.has(id));
+    const arriba = ids.find((id) => esSuperior(id)) ?? modales[modales.length - 1] ?? ids[ids.length - 1];
     const alVolver = registrados.get(arriba)?.();
     if (typeof alVolver === 'function') alVolver();
     programarReconciliacion();
   };
 
-  const registrar = (id, obtenerAlVolver) => {
+  const registrar = (id, obtenerAlVolver, { fondo = false } = {}) => {
     if (!escuchando && typeof escucharPopstate === 'function') {
       escucharPopstate(alPopstate);
       escuchando = true;
     }
     registrados = new Map([...registrados, [id, obtenerAlVolver]]);
+    deFondo = fondo ? new Set([...deFondo, id]) : new Set([...deFondo].filter((x) => x !== id));
     programarReconciliacion();
     let quitado = false;
     return () => {
@@ -87,6 +91,7 @@ export function crearTrampaHistorial({
       quitado = true;
       if (!registrados.has(id)) return;
       registrados = new Map([...registrados].filter(([clave]) => clave !== id));
+      deFondo = new Set([...deFondo].filter((x) => x !== id));
       programarReconciliacion();
     };
   };
