@@ -283,9 +283,9 @@ describe('CA-2: botones ± y acciones del lector', () => {
     expect(reps(1).props.value).toBe('8');
   });
 
-  test('peso corporal sin valor anterior: la base es 0, nunca «PC»', async () => {
+  test('peso corporal sin valor anterior: el marcador «Mi peso» no es un valor: la base es 0', async () => {
     await montar({ ejercicioActivo: { ...BANCA, implemento: 'Corporal' } });
-    expect(peso(1).props.placeholder).toBe('PC');
+    expect(peso(1).props.placeholder).toBe('Mi peso');
     await fireEvent(peso(1), 'accessibilityAction', { nativeEvent: { actionName: 'sumar' } });
     expect(peso(1).props.value).toBe('2,5');
   });

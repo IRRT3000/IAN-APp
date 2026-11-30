@@ -28,7 +28,8 @@ import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
 import { ejercicioActivoDeRutina, expandirSuperseries, sanearRutinaEnCurso } from '../utils/rutinas';
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
-import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
+import { esCardio, minutosCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
+import { entrenaSinPesas } from '../utils/sinPesas';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
@@ -192,7 +193,7 @@ function TarjetaEntrenamientoItem({
 
           {expandido ? (
             <View style={styles.filaChipsSeries}>
-              {/* Spec 121 (RF-3): «PC + 10 kg × 8 @ 8 · calentamiento» con peso corporal, RPE y tipo. */}
+              {/* Spec 121 (RF-3): «Mi peso + 10 kg × 8 @ 8 · calentamiento» (Spec 142) con peso corporal, RPE y tipo. */}
               {item.seriesDetalle.map((serieItem, sIdx) => {
                 const corporal = item.implemento === 'Corporal';
                 const rpe = textoRpe(serieItem);
@@ -423,6 +424,9 @@ export default function EntrenamientosView({
     () => registrosDelDiaEnOrden(entrenamientos, fechaSeleccionada),
     [entrenamientos, fechaSeleccionada]
   );
+
+  // Spec 142: quien no ha levantado peso en 28 días ve «Ejercicios» y «Minutos» en vez de «Series» y «Volumen».
+  const sinPesas = useMemo(() => entrenaSinPesas(entrenamientos, hoyDinamico), [entrenamientos, hoyDinamico]);
 
   // Spec 030: historial por ejercicio calculado una vez para las insignias de récord.
   const indiceHistoriales = useMemo(() => indexarHistoriales(entrenamientos), [entrenamientos]);
@@ -947,14 +951,38 @@ export default function EntrenamientosView({
               />
             ) : null}
 
+            {/* Spec 142: con un plan activo, «Hoy toca…» va lo primero (tras el aviso de día pasado). */}
+            {resumenPlanHoy ? (
+              <View style={styles.bloque}>
+                <TarjetaPlanActivo
+                  resumen={resumenPlanHoy}
+                  onEmpezarSesion={empezarSesionPlan}
+                  onComoVa={() => {
+                    vibrarSeleccionBascula();
+                    setComoVaVisible(true);
+                  }}
+                  onDejar={pedirDejarPlan}
+                  onVerPlantillas={abrirRutinas}
+                  onRepetir={repetirPlan}
+                />
+              </View>
+            ) : null}
+
             <EntradaSuave clave="entrenos-resumen" indice={0} style={styles.bloque}>
               <Tarjeta>
                 <FilaMetricas
-                  items={[
-                    { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
-                    { etiqueta: 'Series', valor: String(resumenDia.series) },
-                    { etiqueta: 'Volumen', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
-                  ]}
+                  items={
+                    sinPesas
+                      ? [
+                          { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
+                          { etiqueta: 'Minutos', valor: String(minutosCardio(entrenamientosFecha)), unidad: 'min' },
+                        ]
+                      : [
+                          { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
+                          { etiqueta: 'Series', valor: String(resumenDia.series) },
+                          { etiqueta: 'Volumen', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
+                        ]
+                  }
                 />
                 {esHoy && motivacion.cargado && motivacion.semana ? (
                   <View>
@@ -1042,22 +1070,6 @@ export default function EntrenamientosView({
               }}
               style={styles.chipCatalogo}
             />
-
-            {resumenPlanHoy ? (
-              <View style={styles.bloque}>
-                <TarjetaPlanActivo
-                  resumen={resumenPlanHoy}
-                  onEmpezarSesion={empezarSesionPlan}
-                  onComoVa={() => {
-                    vibrarSeleccionBascula();
-                    setComoVaVisible(true);
-                  }}
-                  onDejar={pedirDejarPlan}
-                  onVerPlantillas={abrirRutinas}
-                  onRepetir={repetirPlan}
-                />
-              </View>
-            ) : null}
 
             <EncabezadoSeccion
               etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)} · ${textoEntrenoDia(entrenamientosFecha)}`}

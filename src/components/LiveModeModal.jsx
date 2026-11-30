@@ -92,6 +92,8 @@ import {
 
 // Spec 106 (B1): el peso de una serie va con hasta 2 decimales y coma («100,25»), con `pesoATexto` (formatoNumero).
 const TEXTO_LISTO_TECLADO = 'Listo / Ocultar teclado';
+// Spec 142: marcador del campo de peso vacío en un ejercicio con el propio cuerpo (antes «PC»).
+export const MARCADOR_MI_PESO = 'Mi peso';
 // Spec 101: tiempo que una fila preparada debe seguir completa antes de arrancar el descanso.
 export const ESPERA_DESCANSO_FILA_MS = 800;
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
@@ -762,8 +764,8 @@ export default function LiveModeModal({
     // Spec 125: en segundos el placeholder es la unidad.
     if (campo === 'repeticiones' && enSegundos) return 'seg';
     const n = valorAnterior(idx, campo);
-    // Spec 105a: en peso corporal, sin valor anterior o con un 0, se muestra «PC».
-    if (campo === 'peso' && corporal && !(n > 0)) return 'PC';
+    // Spec 105a: en peso corporal, sin valor anterior o con un 0, se muestra un marcador (Spec 142: «Mi peso»).
+    if (campo === 'peso' && corporal && !(n > 0)) return MARCADOR_MI_PESO;
     if (n === null) return sinDato(campo);
     return campo === 'peso' ? pesoATexto(n) : String(n);
   };
@@ -1327,6 +1329,9 @@ export default function LiveModeModal({
               // Spec 121 (RF-3): «C», «D» o «F» en lugar del número según el tipo; ✓ si está hecha.
               const letraTipo = esTipoValido(item.tipo) ? LETRA_TIPO[item.tipo] : null;
               const asistidaFila = corporal && item.asistida === true;
+              // Spec 142: el marcador «Mi peso» (solo fuera de edición) va con letra compacta si el campo está vacío.
+              const placeholderPeso = anterior(idx, 'peso');
+              const marcadorMiPeso = placeholderPeso === MARCADOR_MI_PESO && String(item.peso ?? '') === '';
               const rpeFila = textoRpe(item);
               const circulo = (
                 <View
@@ -1396,12 +1401,14 @@ export default function LiveModeModal({
                       }`}
                       style={[
                         styles.inputSerie,
+                        marcadorMiPeso ? styles.inputMarcadorMiPeso : null,
                         erroresFila?.peso ? styles.inputSerieInvalido : null,
                       ]}
+                      maxFontSizeMultiplier={marcadorMiPeso ? TOKENS.escalaTexto.compacta : undefined}
                       aria-invalid={Boolean(erroresFila?.peso)}
                       keyboardType="decimal-pad"
                       maxLength={10}
-                      placeholder={anterior(idx, 'peso')}
+                      placeholder={placeholderPeso}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.peso)}
                       onChangeText={(v) => actualizarCampoSerie(idx, 'peso', v)}
@@ -1875,6 +1882,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: 8,
     minHeight: 52,
+  },
+  // Spec 142 (CA-4): con el campo vacío, «Mi peso» va más pequeño para caber a 320 px con «Más grande».
+  inputMarcadorMiPeso: {
+    fontSize: TOKENS.typography.callout.fontSize,
+    fontWeight: '600',
   },
   inputSerieInvalido: {
     borderColor: TOKENS.colors.danger,

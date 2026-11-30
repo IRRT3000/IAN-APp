@@ -146,7 +146,7 @@ describe('E1 y E2: utilidades puras', () => {
     );
     const corporal = [fila('', '12'), fila('', '12', { copiaAuto: true })];
     expect(avisoCopiasAlGuardar(corporal, prepararSeriesParaGuardar(corporal, { corporal: true }).series, { corporal: true }).mensaje).toBe(
-      'La serie 2 (PC × 12) la rellenó la app y no la cambiaste.'
+      'La serie 2 (Mi peso × 12) la rellenó la app y no la cambiaste.'
     );
     const soloCopia = [fila('', ''), fila('60', '8', { copiaAuto: true })];
     expect(avisoCopiasAlGuardar(soloCopia, prepararSeriesParaGuardar(soloCopia).series)).toBeNull();

@@ -177,7 +177,7 @@ describe('CA-5: series en segundos', () => {
     expect(pesoEfectivo({ peso: 10, segundos: true })).toBe(0);
     expect(textoSerie({ repeticiones: 40, segundos: true })).toEqual({ texto: '40 s', leido: '40 segundos' });
     expect(textoSerie({ repeticiones: 1, segundos: true }).leido).toBe('1 segundo');
-    expect(textoSerie({ peso: 0, repeticiones: 12 }, { corporal: true })).toEqual({ texto: 'PC × 12', leido: 'PC por 12' });
+    expect(textoSerie({ peso: 0, repeticiones: 12 }, { corporal: true })).toEqual({ texto: 'Mi peso × 12', leido: 'Mi peso por 12' });
   });
 
   test('prepararSeriesParaGuardar conserva el flag y 120 s no se toma por un valor raro', () => {
@@ -249,7 +249,7 @@ describe('CA-5: series en segundos', () => {
     expect(registroEsRecord([REGISTRO_PLANCHA], REGISTRO_PLANCHA)).toBe(false);
   });
 
-  test('el historial de Entrenos muestra «40 s» y un registro antiguo sigue como «PC × 30»', async () => {
+  test('el historial de Entrenos muestra «40 s» y un registro antiguo sigue como «Mi peso × 30»', async () => {
     const lista = [{ ...REGISTRO_PLANCHA, fecha: obtenerHoy() }, { ...REGISTRO_VIEJO, id: 'v2', fecha: obtenerHoy(), creadoEn: 2 }];
     await render(<EntrenamientosView entrenamientos={lista} onEntrenamientosActualizados={jest.fn()} />);
     await act(async () => {});
@@ -257,11 +257,11 @@ describe('CA-5: series en segundos', () => {
     for (const b of botones) await fireEvent.press(b);
     expect(screen.getByText('40 s')).toBeTruthy();
     expect(screen.getByText('35 s')).toBeTruthy();
-    expect(screen.getByText('PC × 30')).toBeTruthy();
+    expect(screen.getByText('Mi peso × 30')).toBeTruthy();
   });
 
   test('un registro antiguo sin el campo sigue igual: textos, cálculos y respaldo', async () => {
-    expect(filasSesion([REGISTRO_VIEJO])[0].texto).toBe('PC × 30');
+    expect(filasSesion([REGISTRO_VIEJO])[0].texto).toBe('Mi peso × 30');
     expect(csvMes({ mes: '2026-11', entrenamientos: [REGISTRO_VIEJO] })).toContain(
       `2026-11-18,fuerza,${PLANCHA.nombre} serie 1,0 x 30,kg x reps`
     );
