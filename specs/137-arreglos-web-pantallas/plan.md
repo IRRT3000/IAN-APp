@@ -52,3 +52,12 @@ resorte (~850 ms).
 ### W4
 - Medir el ancho útil real. Preferir `gap: 2` si con eso cabe, antes que bajar `minWidth` de 40. Probar con el día
   elegido en cada extremo.
+
+### W5, nombres exactos (re-revisión)
+- Físico: `cambioFisico/renderCabeceraLista.js:126-135` pinta un `Chip` con `styles.chipObjetivo` (Spec 126). Se
+  arregla en `base/Chip.jsx` (relleno vertical para que la segunda línea no se corte) y/o en `chipObjetivo`.
+- Alta: `onboarding/renderPaso4Objetivo.js:38-67` con `estilosParte2.js:371-385`. Se comprueba aparte y se arregla
+  si también corta.
+- «Empiezas»: `base/Metrica.jsx` vía `renderCabeceraLista.js:95-98`.
+- W3: comprobar que el gesto de arrastre al cerrar (`PanelConfiguracionLateral.jsx:294`) pasa por `cerrarDrawer`.
+- I3 (136): `actividadTotal.primera` no se filtra por áreas. Es aceptable.
