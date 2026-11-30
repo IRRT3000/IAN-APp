@@ -55,6 +55,8 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {string[]} [d.areas] - Spec 123: áreas marcadas; ninguna regla sugiere un área desmarcada (ausente = las seis)
  * @param {{ hechos: number, total: number }} [d.progresoPerfil] - Spec 152: barra de la sugerencia «perfil»
  * @param {number} [d.totalEntrenos] - Spec 176: registros de entreno en todo el historial (si falta, no cuenta)
+ * @param {boolean} [d.sinEntreno] - Spec 143: el perfil dice que no entrena (0 días a la semana)
+ * @param {boolean} [d.caminoHoy] - Spec 143: hoy ya hay una caminata anotada
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -83,6 +85,15 @@ export function siguienteAccion(d, hora) {
       id: 'regreso',
       texto: 'Qué bueno verte de nuevo. Empieza con algo pequeño: un vaso de agua ya cuenta.',
       accion: { id: 'agua', texto: '+ 250 ml', icono: 'droplet' },
+    };
+  }
+  // Spec 143: quien no entrena recibe una invitación a caminar hasta su primera caminata del día. No mira las
+  // áreas (el alta «No entreno» deja Entreno desmarcado) y va por delante de comida, agua y proteína a propósito.
+  if (d.sinEntreno && !d.caminoHoy) {
+    return {
+      id: 'caminar',
+      texto: '¿Empezamos a caminar 10 minutos? Cuando vuelvas, anótalo aquí.',
+      accion: { id: 'caminar', texto: 'Caminé 10 min', icono: 'navigation' },
     };
   }
   // Spec 176 (CA-1): quien nunca ha entrenado empieza por un plan en casa, sin material (planes de la Spec 125).

@@ -5,6 +5,8 @@
  * - Web (RF-6): la sección se ve con la nota y filas con `aria-disabled` que se pueden enfocar (rol `switch` en un
  *   `View`, que RNW no pinta como `<button>`, así no recibe el atributo `disabled`; INC-035). No se llama a
  *   expo-notifications.
+ * - Spec 143: en la web con avisos del navegador, la misma interfaz que el teléfono y la nota de que solo avisa con
+ *   la pestaña abierta; sin ellos, la vista de la 118.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform, StyleSheet, View } from 'react-native';
@@ -28,6 +30,7 @@ import {
   textoHoraHabito,
 } from '../../utils/recordatoriosHabito';
 import { TEXTO_SIN_PERMISO } from './SeccionRecordatorios';
+import { NOTA_AVISOS_WEB, avisosWebDisponibles } from '../../services/notificacionesWeb';
 
 export const NOTA_WEB = 'Los recordatorios funcionan en la app del teléfono.';
 
@@ -229,7 +232,9 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
   const [permiso, setPermiso] = useState(false);
   const [abierto, setAbierto] = useState(null);
   const ocupadoRef = useRef(false);
-  const esWeb = Platform.OS === 'web';
+  // Spec 143: la vista desactivada solo en la web sin avisos del navegador.
+  const esWeb = Platform.OS === 'web' && !avisosWebDisponibles();
+  const webConAvisos = Platform.OS === 'web' && !esWeb;
 
   useEffect(() => {
     if (esWeb) return undefined;
@@ -284,6 +289,10 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
       const ok = await pedirPermisoNotificaciones();
       if (!ok) {
         setPermiso(false);
+        if (webConAvisos) {
+          mostrarAlerta('Sin permiso para avisos', 'Puedes permitir los avisos de IXN en los ajustes del navegador.');
+          return;
+        }
         mostrarAlerta('Sin permiso para avisos', 'Puedes activar las notificaciones de IXN en los ajustes del teléfono.', [
           { text: 'Ahora no', style: 'cancel' },
           { text: 'Abrir ajustes', onPress: () => Linking.openSettings().catch(() => {}) },
@@ -332,6 +341,7 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
     <View style={styles.tarjeta}>
       <Text style={styles.titulo}>Por hábito</Text>
       <Text style={styles.nota}>Un aviso a la hora que elijas, solo si ese día aún no lo registraste.</Text>
+      {webConAvisos ? <Text style={styles.nota}>{NOTA_AVISOS_WEB}</Text> : null}
       {HABITOS.map((habito) => {
         const conf = config[habito.id];
         const encendido = conf.activo && permiso;

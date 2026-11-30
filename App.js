@@ -732,6 +732,7 @@ function AppPrincipal() {
         onAbrirConfiguracionIA={abrirConfiguracionGemini}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onCompletarPerfil={abrirAltaCompleta}
+        onEntrenamientosActualizados={manejarEntrenamientosActualizados}
       />
     );
   };
