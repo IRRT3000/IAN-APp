@@ -51,6 +51,10 @@ VIGILADOS.forEach((nombre) => {
 
 const PESTANAS = ['Entrenos', 'Nutrición', 'Físico', 'Estudio', 'Inicio'];
 const VUELTAS = 3;
+// Espera entre toques (el recorrido de la Spec 127 usa 1,5 s). Solo cuentan para el cambio los primeros 30 ms; el
+// resto (p. ej. la pestaña que se prepara oculta, Spec 129) se suma aparte como trabajo en segundo plano.
+const ESPERA_MS = Number(process.env.PERFIL_ESPERA_MS || 30);
+const VENTANA_CAMBIO_MS = 30;
 jest.setTimeout(600000);
 
 test('perfil de cambio de pestaña con 6 meses de datos', async () => {
@@ -74,6 +78,7 @@ test('perfil de cambio de pestaña con 6 meses de datos', async () => {
   });
   const arranque = acumulado;
   const porPestana = Object.fromEntries(PESTANAS.map((p) => [p, []]));
+  let fondo = 0;
   VIGILADOS.forEach((n) => {
     renders[n] = 0;
     tiempos[n] = 0;
@@ -84,15 +89,26 @@ test('perfil de cambio de pestaña con 6 meses de datos', async () => {
       acumulado = 0;
       await fireEvent.press(boton);
       await act(async () => {
-        await new Promise((r) => setTimeout(r, 30));
+        await new Promise((r) => setTimeout(r, VENTANA_CAMBIO_MS));
       });
       porPestana[p].push(Math.round(acumulado));
+      if (ESPERA_MS > VENTANA_CAMBIO_MS) {
+        acumulado = 0;
+        await act(async () => {
+          await new Promise((r) => setTimeout(r, ESPERA_MS - VENTANA_CAMBIO_MS));
+        });
+        fondo += acumulado;
+      }
     }
   }
   const media = (l) => Math.round(l.reduce((a, b) => a + b, 0) / l.length);
   const resultado = {
     arranqueMs: Math.round(arranque),
+    esperaMs: ESPERA_MS,
     cambioPestanaMs: Object.fromEntries(PESTANAS.map((p) => [p, media(porPestana[p])])),
+    // Por vuelta: la primera es la primera visita; las demás, a pestañas ya visitadas.
+    cambioPestanaPorVueltaMs: porPestana,
+    segundoPlanoMs: Math.round(fondo),
     rendersEnRecorrido: renders,
     msPorComponenteEnRecorrido: Object.fromEntries(VIGILADOS.map((n) => [n, Math.round(tiempos[n])])),
   };

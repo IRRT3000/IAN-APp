@@ -7,7 +7,7 @@
  * Spec 114 (B1): hay UNA sola instancia, en `App.js`, que reciben por props Estudio (barra) e Inicio (franja);
  * así el tope de 12 h se revisa y avisa aunque se esté en otra pestaña.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import {
   TEXTO_TOPE_CRONOMETRO,
@@ -244,19 +244,25 @@ export function useCronometroEstudio() {
   /** Milisegundos medidos en este instante (para textos puntuales como la confirmación de descartar). */
   const transcurridoAhora = useCallback(() => transcurridoMs(estadoRef.current, Date.now()), []);
 
-  return {
-    cargado,
-    estado,
-    marcaMs,
-    enPausa: estaEnPausa(estado),
-    enTope: enTopePausado(estado),
-    transcurridoAhora,
-    iniciar,
-    pausar,
-    reanudar,
-    descartar,
-    terminar,
-    limpiar,
-    recargar,
-  };
+  // Spec 129: mismo objeto mientras no cambie nada, para que una pestaña preparada no se vuelva a renderizar sin motivo.
+  const enPausa = estaEnPausa(estado);
+  const enTope = enTopePausado(estado);
+  return useMemo(
+    () => ({
+      cargado,
+      estado,
+      marcaMs,
+      enPausa,
+      enTope,
+      transcurridoAhora,
+      iniciar,
+      pausar,
+      reanudar,
+      descartar,
+      terminar,
+      limpiar,
+      recargar,
+    }),
+    [cargado, estado, marcaMs, enPausa, enTope, transcurridoAhora, iniciar, pausar, reanudar, descartar, terminar, limpiar, recargar],
+  );
 }

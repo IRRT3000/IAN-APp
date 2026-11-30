@@ -34,3 +34,15 @@ No se cambian Configuración (ya no dibuja nada si está cerrada), los modales o
 - **CA-4:** `npm run gate` en verde, con los mismos 21 snapshots sin cambios y sin borrar ni saltar ningún test.
 - **CA-5:** en Expo Go (emulador), las 5 pestañas, Live Mode, «Ver progreso», el onboarding (bienvenida y pulso del anillo) y la animación de entrada de Inicio en el primer arranque se ven y se comportan igual que antes.
 - **CA-6:** APK de release medida en `ixn_gama_baja` con 6 meses de datos, con el mismo recorrido de la Spec 127; se apuntan los resultados.
+
+## Resultado en la APK (ixn_gama_baja, 6 meses, commit 5aa72d8)
+| Métrica | Línea base | Spec 128 |
+|---|---|---|
+| Arranque en frío | 308 ms | 304 ms |
+| Frames tardíos | 20,0 % | 21,2 % |
+| p50 / p90 / p95 / p99 | 19 / 26 / 33 / 45 ms | 19 / 26 / 33 / 48 ms |
+| CPU media | 2,3 % | 2,9 % |
+| RAM en reposo / tras 9 vueltas | 127 / 180 MB | 125 / 170 MB |
+| Memoria nativa en 10 vueltas | +18,7 MB | +19,6 MB |
+
+Todo cae dentro del ruido entre repeticiones (los frames tardíos de la línea base iban de 18,7 a 21,8 %). La Spec 128 reduce trabajo de JavaScript, pero no toca el remontaje de la pestaña ni la fuga, que siguen siendo las causas (Specs 129 y 130).
