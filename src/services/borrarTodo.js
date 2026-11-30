@@ -15,6 +15,7 @@ import { cargarPreferenciaSonidos } from './sonidos';
 import { cargarHapticos } from './preferenciaHapticos';
 import { recargarMetaCuenta, recargarMetaSemanal } from './preferenciaMetaSemanal';
 import { recargarAreas } from './preferenciaAreas';
+import { recargarPestanas } from './preferenciaPestanas';
 import { cargarPreferenciasPantalla } from './preferenciasPantalla';
 import { olvidarConsejoEnCurso } from './consejoDiario';
 import { olvidarAnalisisEstudioEnCurso } from '../utils/useEstudio';
@@ -51,6 +52,8 @@ const recargarPreferenciasEnMemoria = async () => {
     // Spec 123: sin preferencias vuelven las seis áreas y la meta cuenta entrenos.
     recargarAreas().catch(() => {}),
     recargarMetaCuenta().catch(() => {}),
+    // Spec 145: sin preferencias vuelven a verse las 5 pestañas.
+    recargarPestanas().catch(() => {}),
     cargarPreferenciasPantalla().catch(() => {}),
   ]);
   // Spec 115 (RF-5): sin preferencias, la nota de privacidad de la IA vuelve a poder salir.
