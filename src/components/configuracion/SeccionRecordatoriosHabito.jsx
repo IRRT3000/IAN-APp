@@ -13,6 +13,7 @@ import { Chip, InterruptorFila, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
+import { alPulsarEspacio } from '../../utils/teclaEspacio';
 import { DIAS_SEMANA_CORTO } from '../../utils/dateUtilsLocal';
 import {
   cargarConfigHabitos,
@@ -186,6 +187,7 @@ function DetalleHabito({ habito, conf, onGuardar }) {
             etiquetaAccesible={mayuscula(NOMBRES_DIAS[d])}
             seleccionado={conf.dias.includes(d)}
             onPress={() => alternarDia(d)}
+            onKeyDown={alPulsarEspacio(() => alternarDia(d))}
             style={styles.chipDia}
           />
         ))}

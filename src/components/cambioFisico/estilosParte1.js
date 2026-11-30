@@ -34,6 +34,9 @@ export const estilosParte1 = {
     gap: TOKENS.spacing.sm,
   },
 
+  // Spec 126 (RF-2): con letra grande y 320 px el chip no sobresale de la fila.
+  chipObjetivo: { maxWidth: '100%' },
+
   filaTituloCaptura: {
     flexDirection: 'row',
     justifyContent: 'space-between',

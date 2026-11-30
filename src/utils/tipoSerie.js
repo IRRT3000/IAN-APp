@@ -4,9 +4,11 @@
  * - `tipo`: 'calentamiento' | 'dropset' | 'fallo'. Si falta, la serie es normal (nunca se escribe 'normal').
  * - `rpe`: de 6 a 10 en pasos de 0,5.
  * - `asistida: true`: solo en peso corporal; el peso es la ayuda de la máquina que se resta.
+ * - `segundos: true` (Spec 126): la serie se mide en segundos (planchas del plan); `repeticiones` guarda los segundos.
  * Lo guardado antes no se reescribe: una serie sin esos campos es normal. Un valor no válido se quita.
  */
 import { formatearDecimal, formatearPesoSerie } from './formatoNumero';
+import { conNumero } from './plural';
 
 export const TIPOS_SERIE = Object.freeze(['calentamiento', 'dropset', 'fallo']);
 
@@ -54,6 +56,7 @@ export function opcionalesValidos(s, { corporal = false } = {}) {
     ...(esTipoValido(s.tipo) ? { tipo: s.tipo } : {}),
     ...(esRpeValido(s.rpe) ? { rpe: s.rpe } : {}),
     ...(corporal && s.asistida === true ? { asistida: true } : {}),
+    ...(s.segundos === true ? { segundos: true } : {}),
   };
 }
 
@@ -68,6 +71,7 @@ export function quitarOpcionalesInvalidos(s, { corporal = false } = {}) {
   if ('tipo' in copia && !esTipoValido(copia.tipo)) delete copia.tipo;
   if ('rpe' in copia && !esRpeValido(copia.rpe)) delete copia.rpe;
   if ('asistida' in copia && !(corporal && copia.asistida === true)) delete copia.asistida;
+  if ('segundos' in copia && copia.segundos !== true) delete copia.segundos;
   return copia;
 }
 
@@ -92,8 +96,14 @@ const numero = (v) => {
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 
-/** Peso que cuenta en volumen y máximos: una serie asistida cuenta 0 kg. */
-export const pesoEfectivo = (s) => (s?.asistida === true ? 0 : numero(s?.peso));
+/** Serie medida en segundos (Spec 126). Sin el campo, la serie es de repeticiones. */
+export const esSerieSegundos = (s) => s?.segundos === true;
+
+/**
+ * Peso que cuenta en volumen y máximos: una serie asistida cuenta 0 kg, y una en segundos también
+ * (Spec 126: no suma volumen, 1RM ni récords de peso).
+ */
+export const pesoEfectivo = (s) => (s?.asistida === true || esSerieSegundos(s) ? 0 : numero(s?.peso));
 
 /**
  * Peso para mostrar. Fuera del peso corporal, «60 kg». En peso corporal: «PC» (vacío o 0), «PC + 10 kg» (lastre)
@@ -104,6 +114,19 @@ export function textoPesoSerie(s, { corporal = false } = {}) {
   if (!corporal) return `${formatearPesoSerie(peso)} kg`;
   if (peso <= 0) return 'PC';
   return `PC ${s?.asistida === true ? SIGNO_MENOS : '+'} ${formatearPesoSerie(peso)} kg`;
+}
+
+/**
+ * Texto de una serie (Spec 126). En segundos: «40 s» (`leido`: «40 segundos»). Si no: «60 kg × 8» o «PC × 8»
+ * (`leido`: «60 kg por 8»). Devuelve `{ texto, leido }`.
+ */
+export function textoSerie(s, { corporal = false } = {}) {
+  const valor = Math.max(0, parseInt(s?.repeticiones, 10) || 0);
+  if (esSerieSegundos(s)) {
+    return { texto: `${valor}\u00A0s`, leido: conNumero(valor, 'segundo', 'segundos') };
+  }
+  const peso = textoPesoSerie(s, { corporal });
+  return { texto: `${peso} × ${valor}`, leido: `${peso} por ${valor}` };
 }
 
 /** «@ 8» o «@ 7,5»; '' sin RPE válido. */

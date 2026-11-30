@@ -646,7 +646,8 @@ const normalizarSeriesYAgregados = (seriesDetalle, { corporal = false } = {}) =>
   return {
     seriesDetalle: sanitizadas,
     series: sanitizadas.length,
-    repeticiones: cuentan.reduce((acc, cur) => acc + cur.repeticiones, 0),
+    // Spec 126 (RF-7): los segundos de una plancha no se suman como repeticiones.
+    repeticiones: cuentan.reduce((acc, cur) => acc + (cur.segundos === true ? 0 : cur.repeticiones), 0),
     peso: pesoMaximo,
     pesoMaximo,
     volumenTotal: cuentan.reduce((acc, cur) => acc + pesoEfectivo(cur) * cur.repeticiones, 0),

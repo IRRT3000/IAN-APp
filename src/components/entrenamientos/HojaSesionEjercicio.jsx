@@ -23,7 +23,7 @@ import {
   seriesDeRegistro,
 } from '../../utils/progresoEjercicio';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
-import { nombreTipo, textoPesoSerie, textoRpe } from '../../utils/tipoSerie';
+import { nombreTipo, textoRpe, textoSerie } from '../../utils/tipoSerie';
 import { NOMBRE_METRICA_PUNTO } from '../../utils/graficaEjercicio';
 
 const C = TOKENS.colors;
@@ -47,15 +47,15 @@ export function filasSesion(registros) {
     const corporal = r?.implemento === 'Corporal';
     seriesCompletasDeRegistro(r).forEach((s) => {
       const numero = filas.length + 1;
-      const peso = textoPesoSerie(s, { corporal });
       const extras = [nombreTipo(s), corporal && s.asistida === true ? 'asistida' : '', textoRpe(s)].filter(Boolean);
-      const texto = `${peso} × ${s.repeticiones}`;
+      // Spec 126 (RF-7): una serie en segundos se ve «40 s» y se lee «40 segundos».
+      const { texto, leido } = textoSerie(s, { corporal });
       filas.push({
         clave: `${numero}`,
         numero,
         texto,
         extras: extras.join(' · '),
-        leido: `Serie ${numero}: ${texto.replace(/ kg/g, ' kilos').replace(' × ', ' por ')}${extras.length ? `, ${extras.join(', ')}` : ''}`,
+        leido: `Serie ${numero}: ${leido.replace(/ kg/g, ' kilos')}${extras.length ? `, ${extras.join(', ')}` : ''}`,
       });
     });
   });

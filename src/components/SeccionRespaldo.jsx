@@ -13,6 +13,7 @@ import { vibrarError, vibrarExito, vibrarSeleccionBascula } from '../services/ha
 import { reproducirSonido } from '../services/sonidos';
 import { elegirYLeerRespaldo, exportarRespaldo, restaurarRespaldo } from '../services/respaldo';
 import { textoCreadoRespaldo } from '../utils/textoRespaldo';
+import { alPulsarEspacio } from '../utils/teclaEspacio';
 
 /** Spec 114 (RF-7): cómo pasar los datos a otro teléfono, en 4 pasos. */
 export const PASOS_PASAR_RESPALDO = Object.freeze([
@@ -161,20 +162,21 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
         </View>
       </View>
 
-      <TouchableOpacity
+      {/* Spec 126 (RF-1): Pressable y no TouchableOpacity, que en RNW pisa `onKeyDown`; Espacio marca la casilla en la web. */}
+      <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel="Incluir fotos en el respaldo"
         accessibilityHint="El archivo será más grande"
         aria-checked={incluirFotos}
-        style={styles.filaCasilla}
-        activeOpacity={0.85}
+        style={({ pressed }) => [styles.filaCasilla, pressed && styles.casillaPulsada]}
         onPress={alternarFotos}
+        onKeyDown={alPulsarEspacio(alternarFotos)}
       >
         <View style={[styles.casilla, incluirFotos && styles.casillaMarcada]}>
           {incluirFotos ? <Feather name="check" size={14} color={TOKENS.colors.canvas} /> : null}
         </View>
         <Text style={styles.textoCasilla}>Incluir fotos (archivo más grande)</Text>
-      </TouchableOpacity>
+      </Pressable>
 
       <View style={styles.filaBotones}>
         <TouchableOpacity
@@ -270,6 +272,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
+  casillaPulsada: { opacity: 0.85 },
   filaCasilla: {
     flexDirection: 'row',
     alignItems: 'center',

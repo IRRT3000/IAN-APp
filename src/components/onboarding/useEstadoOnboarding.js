@@ -107,6 +107,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
   const [sinEntreno, setSinEntreno] = useState(false);
   // Spec 123 (revisión): promesa con las áreas de antes de «No entreno», para deshacer el atajo.
   const areasPreviasRef = useRef(null);
+  // Spec 126 (RF-6): días y «elegidos» de antes de «No entreno», para devolverlos tal cual al deshacer.
+  const diasPreviosRef = useRef(null);
 
   const [errorValidacion, setErrorValidacion] = useState('');
 
@@ -261,6 +263,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     setDiasElegidos(false);
     setSinEntreno(false);
     areasPreviasRef.current = null;
+    diasPreviosRef.current = null;
 
     const base = perfilInicial || PERFIL_USUARIO_BASE;
     // Spec 095 (RF-5): sin un perfil completo (alta nueva o «Completar perfil» tras saltar) no se
@@ -590,5 +593,5 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     [sceneTranslateX, sceneScale, sceneOpacity]
   );
 
-  return { areasPreviasRef, sinEntreno, setSinEntreno, hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
+  return { areasPreviasRef, diasPreviosRef, sinEntreno, setSinEntreno, hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
 }

@@ -6,8 +6,12 @@ import { escalaCompacta } from './anchoTexto';
 
 /** Hueco entre barras de la gráfica de peso; la del ejercicio usa columnas sin hueco (`hueco: 0`). */
 export const HUECO_BARRAS_PESO = 3;
-/** Spec 110 (I5): ancho de cada fecha del eje a escala 1 («28/11/26» o «28/11»). */
-export const ANCHO_FECHA_EJE = { conAnio: 48, sinAnio: 40 };
+/**
+ * Spec 110 (I5): ancho de cada fecha del eje a escala 1 («28/11/26» o «28/11»).
+ * Spec 126 (RF-5): con año, 52 (como la gráfica del ejercicio de la 124): en Chromium de Linux «06/12/23» a 11 px
+ * mide 51 px y con 48 se recortaba (INC-045).
+ */
+export const ANCHO_FECHA_EJE = { conAnio: 52, sinAnio: 40 };
 const MARGEN_ENTRE_FECHAS = 4;
 
 /** Cada cuántas barras va una fecha: con muchas barras, solo en algunas para que no se pisen. */

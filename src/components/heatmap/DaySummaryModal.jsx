@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Pressable,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -17,6 +18,7 @@ import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { TOKENS } from '../../theme/tokens';
 import { textoEntrenoDia } from '../../utils/cardio';
 import { conNumero } from '../../utils/plural';
+import { alPulsarEspacio } from '../../utils/teclaEspacio';
 
 /**
  * Modal emergente interactivo que desglosa los hábitos del día seleccionado (Spec 006: Monocromo Matte Luxury):
@@ -47,6 +49,9 @@ export default function DaySummaryModal({
 
   const esHoy = fechaStr === fechaHoy;
   const esFuturo = fechaStr > fechaHoy;
+  const alternarDescanso = () => {
+    if (typeof onAlternarDescanso === 'function') onAlternarDescanso(fechaStr);
+  };
 
   const score = resumen?.score || 0;
   const nivel = resumen?.nivelColor || 0;
@@ -261,18 +266,16 @@ export default function DaySummaryModal({
               {/* Acciones interactivas (solo habilitadas para el día de hoy) */}
               {esHoy ? (
                 <View style={styles.contenedorAcciones}>
-                  <TouchableOpacity
+                  {/* Spec 126 (RF-1): Pressable y no TouchableOpacity, que en RNW pisa `onKeyDown`; Espacio la marca en la web. */}
+                  <Pressable
                     accessibilityRole="checkbox" accessibilityLabel="Marcar como día de descanso" aria-checked={Boolean(isRestDay)}
-                    style={[
+                    style={({ pressed }) => [
                       styles.botonAccionModal,
                       isRestDay ? styles.botonDescansoActivo : styles.botonDescansoInactivo,
+                      pressed && { opacity: 0.85 },
                     ]}
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      if (typeof onAlternarDescanso === 'function') {
-                        onAlternarDescanso(fechaStr);
-                      }
-                    }}
+                    onPress={alternarDescanso}
+                    onKeyDown={alPulsarEspacio(alternarDescanso)}
                   >
                     <Feather
                       name="moon"
@@ -288,7 +291,7 @@ export default function DaySummaryModal({
                     >
                       {isRestDay ? 'Quitar Día de Descanso' : 'Marcar como Día de Descanso'}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
 
                   <View style={styles.filaBotonesAccesos}>
                     <TouchableOpacity

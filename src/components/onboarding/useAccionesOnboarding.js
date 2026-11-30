@@ -7,7 +7,7 @@
 import { Keyboard, Platform } from 'react-native';
 import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario } from '../../services/storage';
 import { guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
-import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_PROTEINA, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes, pasosDelFlujo } from './base';
 import { AREAS_SALUD, TODAS_LAS_AREAS, cargarAreas, guardarAreas } from '../../services/preferenciaAreas';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
@@ -47,7 +47,7 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ areasPreviasRef = { current: null }, sinEntreno = false, setSinEntreno, setPreferenciaProteina, altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
@@ -85,6 +85,14 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, sin
   const deshacerSinEntreno = () => {
     if (!sinEntreno || typeof setSinEntreno !== 'function') return;
     setSinEntreno(false);
+    // Spec 126 (RF-6): vuelven los días y «elegidos» de antes de «No entreno» (en la primera alta, sin
+    // preselección: Spec 105 RF-e2).
+    const previos = diasPreviosRef.current;
+    diasPreviosRef.current = null;
+    if (previos) {
+      setDiasEntrenoSemana?.(previos.dias);
+      setDiasElegidos?.(previos.elegidos);
+    }
     const previas = areasPreviasRef.current ?? Promise.resolve([...TODAS_LAS_AREAS]);
     areasPreviasRef.current = null;
     previas
@@ -200,6 +208,11 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, sin
     fijarInicioHoy();
     if (typeof setSinEntreno === 'function') setSinEntreno(true);
     if (typeof setPreferenciaProteina === 'function') setPreferenciaProteina('auto');
+    // Spec 126 (RF-6): sin entreno no se pregunta cuántos días; se guardan 0 (la meta semanal no se toca).
+    // Lo de antes se guarda una sola vez (un segundo toque no pisaría los días de antes con el 0).
+    if (!sinEntreno) diasPreviosRef.current = { dias: diasEntrenoSemana, elegidos: diasElegidos };
+    setDiasEntrenoSemana?.(0);
+    setDiasElegidos?.(false);
     // Primero se leen las áreas de antes (para poder deshacer) y luego se guarda el atajo, en ese orden.
     const previas = areasPreviasRef.current ?? cargarAreas();
     areasPreviasRef.current = previas;
@@ -207,11 +220,12 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, sin
       .catch(() => null)
       .then(() => guardarAreas([...AREAS_SALUD]))
       .catch(avisarErrorAreas);
-    const flujoSinProteina = flujo.filter((p) => p !== PASO_PROTEINA);
-    const siguiente = flujoSinProteina[flujoSinProteina.indexOf(escena) + 1];
+    // Spec 126 (RF-6): el flujo sin entreno ya no tiene ni proteína ni días; el «Paso x de n» sale de él.
+    const flujoSinEntreno = pasosDelFlujo({ modo, modoEdicion, objetivo, sinEntreno: true });
+    const siguiente = flujoSinEntreno[flujoSinEntreno.indexOf(escena) + 1];
     if (siguiente === undefined) return;
     vibrarInicioPresionBorrado();
-    transicionarAEscena(siguiente, 1, `Paso ${flujoSinProteina.indexOf(siguiente) + 1} de ${flujoSinProteina.length}`);
+    transicionarAEscena(siguiente, 1, `Paso ${flujoSinEntreno.indexOf(siguiente) + 1} de ${flujoSinEntreno.length}`);
   };
 
   // Ajustadores del inicio de entreno: con el campo vacío, el primer toque pone el de hoy.

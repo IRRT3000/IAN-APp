@@ -55,7 +55,9 @@ function filasEntrenos(entrenamientos, mes) {
           const peso = numero(s?.peso) ?? 0;
           const reps = numero(s?.repeticiones) ?? 0;
           const detalle = `${nombre} serie ${n}${sufijoDetalleSerie(s, { corporal })}`;
-          filas.push([r.fecha, 'fuerza', detalle, `${peso} x ${reps}`, 'kg x reps']);
+          // Spec 126 (RF-7): una serie en segundos (plancha) va como «…,40,s».
+          if (s?.segundos === true) filas.push([r.fecha, 'fuerza', detalle, reps, 's']);
+          else filas.push([r.fecha, 'fuerza', detalle, `${peso} x ${reps}`, 'kg x reps']);
         });
         return;
       }

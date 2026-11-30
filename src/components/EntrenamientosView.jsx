@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import { Text } from './base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -25,7 +24,8 @@ import HojaComoVaPlan from './entrenamientos/HojaComoVaPlan';
 import { cargarPlanCero, dejarPlanCero, empezarPlanCero, marcarSesionHecha } from '../services/planCero';
 import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
 import { ejercicioActivoDeRutina, expandirSuperseries, sanearRutinaEnCurso } from '../utils/rutinas';
-import { nombreTipo, textoPesoSerie, textoRpe } from '../utils/tipoSerie';
+import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
+import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
@@ -210,7 +210,7 @@ function TarjetaEntrenamientoItem({
                   <View key={String(sIdx)} style={styles.chipSerieDetalle}>
                     <Text style={styles.numeroSerieChip}>{`S${serieItem.serie}`}</Text>
                     <Text style={styles.textoSerieChip}>
-                      {`${textoPesoSerie(serieItem, { corporal })} × ${serieItem.repeticiones}${rpe ? ` ${rpe}` : ''}${
+                      {`${textoSerie(serieItem, { corporal }).texto}${rpe ? ` ${rpe}` : ''}${
                         tipo ? ` · ${tipo}` : ''
                       }`}
                     </Text>
@@ -314,8 +314,8 @@ export default function EntrenamientosView({
   // Spec 101: marca de esta pasada de la rutina; un récord intermedio no lo borra un ejercicio posterior.
   const pasadaRutinaRef = useRef(null);
   // Spec 101, RF-1: con el texto grande, «Rutinas» y «Registrar cardio» van uno debajo del otro.
-  const { fontScale } = useWindowDimensions();
-  const filaApilada = fontScale > 1.15;
+  // Spec 126 (RF-4): la escala efectiva (sistema × «Más grande» de la app), no solo la del sistema.
+  const filaApilada = useEscalaEfectiva() > 1.15;
   // Spec 051: día con el que Live Mode guarda el ejercicio nuevo (puede ser un día pasado de la tira).
   const [fechaRegistro, setFechaRegistro] = useState(null);
   // Spec 059: récord del último ejercicio guardado ({ ejercicio, marca }) y hora del último guardado nuevo (RF-3).

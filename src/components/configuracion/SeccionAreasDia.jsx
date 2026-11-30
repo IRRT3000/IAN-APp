@@ -13,6 +13,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Boton, Chip, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
+import { alPulsarEspacio } from '../../utils/teclaEspacio';
 import { AREAS_SALUD, TODAS_LAS_AREAS, guardarAreas } from '../../services/preferenciaAreas';
 import {
   cargarMetaCuenta,
@@ -91,14 +92,6 @@ export default function SeccionAreasDia() {
     aplicar([...areas, clave]);
   };
 
-  const alPulsarTecla = (e, clave) => {
-    if (e?.key !== ' ' && e?.key !== 'Spacebar') return;
-    e.preventDefault?.();
-    // Mantener Espacio pulsado no alterna la casilla una y otra vez.
-    if (e?.repeat) return;
-    alternar(clave);
-  };
-
   const elegirCuenta = (cuenta) => {
     guardarMetaSemanalCuenta(cuenta).catch(avisarError);
   };
@@ -124,7 +117,7 @@ export default function SeccionAreasDia() {
               accessibilityLabel={a.etiqueta}
               onPress={() => alternar(a.clave)}
               // En RNW el Pressable solo responde a Enter con rol checkbox: Espacio (la tecla de una casilla) va aquí.
-              onKeyDown={ES_WEB ? (e) => alPulsarTecla(e, a.clave) : undefined}
+              onKeyDown={alPulsarEspacio(() => alternar(a.clave))}
               style={styles.fila}
               testID={`casilla-area-${a.clave}`}
             >

@@ -130,6 +130,8 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                         etiquetaAccesible={`Objetivo ${etiquetaObjetivo(obj)}`}
                         seleccionado={objetivoActivo === obj}
                         onPress={() => cambiarObjetivo(obj)}
+                        // Spec 126 (RF-2): el envoltorio animado del chip no pasa del ancho de la fila; el texto baja de línea.
+                        style={styles.chipObjetivo}
                       />
                     ))}
                   </View>

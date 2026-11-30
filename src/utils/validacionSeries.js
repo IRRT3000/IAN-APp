@@ -6,7 +6,7 @@
  */
 import { MAX_SERIES, PESO_SERIE_MAX, REPS_MAX, numeroEstricto } from './entradaNumerica';
 import { formatearPesoSerie } from './formatoNumero';
-import { cuentaParaRecords, opcionalesValidos, pesoEfectivo } from './tipoSerie';
+import { cuentaParaRecords, esSerieSegundos, opcionalesValidos, pesoEfectivo } from './tipoSerie';
 
 export const PESO_RARO_KG = 500;
 export const REPS_RARAS = 100;
@@ -120,7 +120,8 @@ export function motivoValorRaro(series, { pesoMaximoPrevio = null, nombre = '' }
   const comparar = Number.isFinite(previo) && previo >= PESO_PREVIO_MIN_COMPARAR;
   const titulo = '¿Seguro que es correcto?';
   for (const s of lista) {
-    if (!cuentaParaRecords(s)) continue;
+    // Spec 126: una serie en segundos (plancha) no se mira: 120 s no son 120 repeticiones.
+    if (!cuentaParaRecords(s) || esSerieSegundos(s)) continue;
     const peso = Number(s?.peso);
     const reps = Number(s?.repeticiones);
     if (comparar && pesoEfectivo(s) > FACTOR_PESO_RARO * previo) {

@@ -52,11 +52,12 @@ const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
  * - Primer onboarding: los 6 pasos, las preguntas de metas y el resumen.
  * El ritmo solo aparece si el objetivo es Definición o Volumen.
  * Spec 123 (RF-5): con `sinEntreno` («No entreno» o Entreno desmarcado) no se pregunta la proteína para fuerza
- * (queda automática). La fecha de inicio (`PASO_EXPERIENCIA`) se mantiene en todos los modos.
+ * (queda automática). Spec 126 (RF-6): ni los días de entreno (con «No entreno» se guardan 0). La fecha de inicio (`PASO_EXPERIENCIA`) se mantiene en todos los modos.
  */
 export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo, sinEntreno = false } = {}) {
   if (modoEdicion && modo !== 'metas') return PASOS_PERFIL;
-  const metas = [PASO_ACTIVIDAD, PASO_DIAS];
+  // Spec 126 (RF-6): sin entreno tampoco se pregunta cuántos días se entrena.
+  const metas = sinEntreno ? [PASO_ACTIVIDAD] : [PASO_ACTIVIDAD, PASO_DIAS];
   if (OBJETIVOS_CON_RITMO.includes(objetivo)) metas.push(PASO_RITMO);
   if (!sinEntreno) metas.push(PASO_PROTEINA);
   metas.push(PASO_GRASA, PASO_RESUMEN);

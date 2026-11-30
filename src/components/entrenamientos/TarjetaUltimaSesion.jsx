@@ -9,7 +9,7 @@ import { TOKENS } from '../../theme/tokens';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
-import { textoPesoSerie, textoRpe } from '../../utils/tipoSerie';
+import { esSerieSegundos, textoPesoSerie, textoRpe, textoSerie } from '../../utils/tipoSerie';
 
 export const MAX_SERIES_RESUMEN = 5;
 
@@ -23,16 +23,20 @@ export function resumenSeriesCorto(series, { corporal = false } = {}) {
   const lista = Array.isArray(series) ? series : [];
   if (lista.length === 0) return '';
   const conRpe = (s) => (textoRpe(s) ? ` ${textoRpe(s)}` : '');
+  // Spec 126 (RF-7): si se mezclan series en segundos y con peso, « kg» va en cada serie con peso (nunca «40 s kg»).
+  const mixto = lista.some(esSerieSegundos);
   const visibles = lista
     .slice(0, MAX_SERIES_RESUMEN)
     .map((s) => {
+      // Spec 126 (RF-7): una serie en segundos se escribe «40 s».
+      if (esSerieSegundos(s)) return `${textoSerie(s).texto}${conRpe(s)}`;
       if (corporal) return `${textoPesoSerie(s, { corporal })} × ${s.repeticiones}${conRpe(s)}`;
       return Number(s.peso) > 0
-        ? `${formatearPesoSerie(s.peso)} × ${s.repeticiones}${conRpe(s)}`
+        ? `${formatearPesoSerie(s.peso)}${mixto ? '\u00A0kg' : ''} × ${s.repeticiones}${conRpe(s)}`
         : `PC × ${s.repeticiones}${conRpe(s)}`;
     })
     .join(' · ');
-  const conKg = !corporal && lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;
+  const conKg = !corporal && !mixto && lista.some((s) => Number(s.peso) > 0) ? `${visibles} kg` : visibles;
   const resto = lista.length - MAX_SERIES_RESUMEN;
   return resto > 0 ? `${conKg} · +${resto}` : conKg;
 }

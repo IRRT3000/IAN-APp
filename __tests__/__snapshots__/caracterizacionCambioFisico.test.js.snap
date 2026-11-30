@@ -255,24 +255,44 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Ganar músculo"
                 etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa"
                 etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa y ganar músculo"
                 etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
             </View>
           </Tarjeta>
@@ -2105,7 +2125,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -2202,7 +2224,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -2299,7 +2323,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -2396,7 +2422,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -4786,24 +4814,44 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Ganar músculo"
                 etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa"
                 etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa y ganar músculo"
                 etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
             </View>
           </Tarjeta>
@@ -6771,7 +6819,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -6868,7 +6918,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -6965,7 +7017,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -7062,7 +7116,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -7973,24 +8029,44 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Ganar músculo"
                 etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa"
                 etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa y ganar músculo"
                 etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
             </View>
           </Tarjeta>
@@ -9926,7 +10002,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -10023,7 +10101,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -10120,7 +10200,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -10217,7 +10299,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -13368,24 +13452,44 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 etiquetaAccesible="Objetivo Mantener mi peso"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Ganar músculo"
                 etiquetaAccesible="Objetivo Ganar músculo"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa"
                 etiquetaAccesible="Objetivo Perder grasa"
                 onPress={[Function]}
                 seleccionado={false}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
               <Chip
                 etiqueta="Perder grasa y ganar músculo"
                 etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
                 onPress={[Function]}
                 seleccionado={true}
+                style={
+                  {
+                    "maxWidth": "100%",
+                  }
+                }
               />
             </View>
           </Tarjeta>
@@ -15134,7 +15238,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -15231,7 +15337,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -15328,7 +15436,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {
@@ -15425,7 +15535,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 <View
                   style={
                     [
-                      undefined,
+                      {
+                        "maxWidth": "100%",
+                      },
                       {
                         "transform": [
                           {

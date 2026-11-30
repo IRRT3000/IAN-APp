@@ -12,7 +12,7 @@ import { TOKENS } from '../../theme/tokens';
 
 const C = TOKENS.colors;
 
-export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false, onPress, icono, rol = 'radio', style, lineas }) {
+export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false, onPress, icono, rol = 'radio', style, lineas, onKeyDown }) {
   const colorTexto = seleccionado ? C.textInverse : C.textSecondary;
   return (
     <Pulsable
@@ -21,6 +21,8 @@ export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false
       // aria-checked solo tiene sentido en radio y checkbox; en un botón TalkBack leería «no marcado».
       aria-checked={rol === 'radio' || rol === 'checkbox' ? seleccionado : undefined}
       onPress={onPress}
+      // Spec 126 (RF-1): una casilla (`rol="checkbox"`) recibe aquí el Espacio de la web.
+      onKeyDown={onKeyDown}
       contenedorStyle={style}
       style={({ pressed }) => [
         styles.chip,

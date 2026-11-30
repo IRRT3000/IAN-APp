@@ -7,7 +7,7 @@ import { esFechaValida } from './dateUtilsLocal';
 import { esCardio } from './cardio';
 import { formatearDecimal } from './formatoNumero';
 import { nombreCanonicoEjercicio, normalizarTextoEjercicio } from './nombresEjercicio';
-import { cuentaParaRecords, opcionalesValidos, pesoEfectivo } from './tipoSerie';
+import { cuentaParaRecords, esSerieSegundos, opcionalesValidos, pesoEfectivo } from './tipoSerie';
 
 export const REPS_MAX_1RM = 12;
 
@@ -67,9 +67,10 @@ export function seriesCompletasDeRegistro(registro) {
  * calentamiento y con la asistida a 0 kg; un registro con solo calentamientos da `[]`.
  */
 export function seriesDeRegistro(registro) {
+  // Spec 126 (RF-7): una serie en segundos cuenta 0 kg (no suma volumen ni 1RM) y lleva su flag para los textos.
   return seriesCompletasDeRegistro(registro)
     .filter(cuentaParaRecords)
-    .map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones }));
+    .map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones, ...(esSerieSegundos(s) ? { segundos: true } : {}) }));
 }
 
 /** Mejor serie: mayor 1RM; si todas dan 0, mayor peso y luego más reps. */
@@ -86,8 +87,14 @@ const elegirMejorSerie = (series) =>
 /** Métricas de un conjunto de series. */
 export function resumirSeries(series) {
   const lista = Array.isArray(series) ? series : [];
-  const mejorSerie = elegirMejorSerie(lista);
+  // Spec 126 (RF-7): la mejor serie es de reps si hay alguna; si el día solo tiene series en segundos, la más larga.
+  const enSegundos = lista.filter(esSerieSegundos);
+  const deReps = lista.filter((s) => !esSerieSegundos(s));
+  const maxSegundos = enSegundos.reduce((m, s) => Math.max(m, s.repeticiones), 0);
+  const mejorSerie =
+    deReps.length > 0 ? elegirMejorSerie(deReps) : enSegundos.find((s) => s.repeticiones === maxSegundos) ?? null;
   return {
+    maxSegundos,
     pesoMaximo: lista.reduce((m, s) => Math.max(m, s.peso), 0),
     mejor1RM: lista.reduce((m, s) => Math.max(m, estimar1RM(s.peso, s.repeticiones)), 0),
     volumen: lista.reduce((acc, s) => acc + s.peso * s.repeticiones, 0),

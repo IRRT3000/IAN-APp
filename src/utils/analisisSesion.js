@@ -80,11 +80,12 @@ const seriesUtiles = (series) =>
       reps: s.repeticiones,
       ...(s.tipo === 'calentamiento' ? { calentamiento: true } : {}),
       ...(s.asistida === true ? { asistida: true } : {}),
+      ...(s.segundos === true ? { segundos: true } : {}),
     }));
 
-/** Spec 121: el volumen no cuenta el calentamiento y una asistida pesa 0 kg. */
+/** Spec 121: el volumen no cuenta el calentamiento y una asistida pesa 0 kg. Spec 126: ni las series en segundos. */
 const volumenSeries = (series) =>
-  series.reduce((a, s) => (s.calentamiento ? a : a + (s.asistida ? 0 : s.peso) * s.reps), 0);
+  series.reduce((a, s) => (s.calentamiento || s.segundos ? a : a + (s.asistida ? 0 : s.peso) * s.reps), 0);
 
 /** Firma de los registros de fuerza del día: cambia si se añade o se borra un ejercicio. */
 export const firmaSesion = (registros) =>
@@ -150,7 +151,10 @@ export function construirContextoSesion(registrosDelDia, historial, fecha) {
 }
 
 const textoSerie = (s) => {
-  const base = s.asistida
+  // Spec 126 (RF-7): una plancha se cuenta en segundos («40 s»).
+  const base = s.segundos
+    ? `${s.reps} s`
+    : s.asistida
     ? `peso corporal − ${formatearPesoSerie(s.peso)} kg × ${s.reps}`
     : s.peso > 0
       ? `${formatearPesoSerie(s.peso)} kg × ${s.reps}`

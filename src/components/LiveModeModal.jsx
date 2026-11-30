@@ -72,6 +72,7 @@ import {
 import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
 import { formatearPesoSerie, pesoATexto } from '../utils/formatoNumero';
 import { anchoTextoEstimado } from '../utils/anchoTexto';
+import { manejarEspacio } from '../utils/teclaEspacio';
 import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
 import {
   DURACIONES_DESCANSO,
@@ -307,6 +308,8 @@ export default function LiveModeModal({
           serie: idx + 1,
           peso: previa && Number(previa.peso) > 0 ? pesoATexto(previa.peso) : '',
           repeticiones: reps,
+          // Spec 126 (RF-7): la fila de una plancha lleva ya el flag que se guarda con la serie.
+          ...(itemRutina.segundos === true ? { segundos: true } : {}),
         };
       });
       filasPlanRef.current = filasPlan;
@@ -477,6 +480,8 @@ export default function LiveModeModal({
         repeticiones: ultimaSerie
           ? String(ultimaSerie.repeticiones ?? '')
           : '',
+        // Spec 126 (RF-7): sí hereda la unidad: tras una serie en segundos, la nueva también lo es.
+        ...(ultimaSerie?.segundos === true ? { segundos: true } : {}),
       };
       const actualizadas = [...prev, nuevaSerie];
       persistirDraftInmediato(actualizadas);
@@ -609,7 +614,9 @@ export default function LiveModeModal({
 
   // Spec 083: objetivo de hoy por doble progresión; «Usar objetivo» lo carga como «Repetir».
   // Spec 125: en los ejercicios de segundos (planchas del plan) no hay objetivo.
-  const enSegundos = itemRutina?.segundos === true;
+  // Spec 126 (RF-7): también al editar (o retomar el borrador de) un registro con todas sus series en segundos.
+  const enSegundos =
+    itemRutina?.segundos === true || (series.length > 0 && series.every((s) => s?.segundos === true));
   const objetivo = useMemo(
     () => (esEdicion || enSegundos ? null : objetivoDeHoy(ultimaVista)),
     [esEdicion, enSegundos, ultimaVista]
@@ -965,7 +972,10 @@ export default function LiveModeModal({
       return;
     }
 
-    const preparadas = prepararSeriesParaGuardar(series, { corporal });
+    // Spec 126 (RF-7): en un ejercicio de segundos del plan cada serie se guarda con `segundos: true` (también las
+    // añadidas); fuera del plan, cada fila conserva su propio flag (un registro mixto no se convierte).
+    const seriesAGuardar = itemRutina?.segundos === true ? series.map((s) => ({ ...s, segundos: true })) : series;
+    const preparadas = prepararSeriesParaGuardar(seriesAGuardar, { corporal });
     if (!preparadas.ok) {
       setSeriesInvalidas(preparadas.invalidas);
       vibrarConfirmacionBorrado();
@@ -1265,6 +1275,9 @@ export default function LiveModeModal({
                       aria-checked={hecha}
                       accessibilityLabel={etiquetaCirculoSerie(item, { numero: item.serie })}
                       onPress={() => alternarHecha(idx)}
+                      // Spec 126 (RF-1): en la web Espacio también marca la casilla (RNW solo atiende Enter).
+                      // (inline y no `alPulsarEspacio(fn)`: el lint del compilador cree que llamarlo en el render lee refs).
+                      onKeyDown={Platform.OS === 'web' ? (e) => manejarEspacio(e, () => alternarHecha(idx)) : undefined}
                       style={[styles.colSerie, styles.casillaSerie]}
                       testID={`casilla-serie-${idx}`}
                     >

@@ -4,13 +4,15 @@
  * o una fila de la lista, y «Explicar mi progreso» con IA.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import HojaGlosario, { BotonGlosario } from '../base/HojaGlosario';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
+import { textoSerie as textoDeSerie } from '../../utils/tipoSerie';
 import { etiquetaFecha } from '../../utils/etiquetasFecha';
 import {
   estimar1RM,
@@ -30,6 +32,12 @@ import ExplicacionProgreso from './ExplicacionProgreso';
 import { RANGOS_EJERCICIO, RANGO_POR_DEFECTO, puntosGrafica, textoAgrupado } from '../../utils/graficaEjercicio';
 
 const MAX_SESIONES_LISTA = 30;
+/**
+ * Spec 126 (RF-3): desde esta escala de letra («Más grande») o por debajo de este ancho de ventana, las fichas de
+ * récord van una por fila (a 320 px con letra normal «1RM ESTIMADO» y «2137,5 kg» ya no caben en un tercio).
+ */
+export const ESCALA_FICHAS_APILADAS = 1.15;
+export const ANCHO_FICHAS_EN_FILA = 360;
 
 export const METRICAS = [
   { clave: 'mejor1RM', titulo: '1RM', nombre: '1RM estimado' },
@@ -40,14 +48,15 @@ export const METRICAS = [
 const tieneDatos = (historial, clave) => historial.some((d) => d[clave] > 0);
 
 // Spec 106 (RF-2): peso y volumen con hasta 2 decimales; el 1RM estimado sigue con 1.
-function FichaRecord({ titulo, record, formatear = formatearPesoSerie }) {
-  const valor = record && record.valor > 0 ? `${formatear(record.valor)} kg` : '—';
+// Spec 126 (RF-3): espacio duro entre la cifra y «kg», para que la unidad no baje sola de línea.
+function FichaRecord({ titulo, record, formatear = formatearPesoSerie, apilada = false }) {
+  const valor = record && record.valor > 0 ? `${formatear(record.valor)}\u00A0kg` : '—';
   const fecha = record && record.valor > 0 ? etiquetaFecha(record.fecha, { conDiaSemana: false }) : '';
   return (
     <View
-      style={styles.ficha}
+      style={[styles.ficha, !apilada && styles.fichaEnFila]}
       accessible
-      accessibilityLabel={fecha ? `${titulo}: ${valor.replace(' kg', ' kilos')}, el ${fecha}` : `${titulo}: sin datos`}
+      accessibilityLabel={fecha ? `${titulo}: ${valor.replace(/[\s\u00A0]kg/, ' kilos')}, el ${fecha}` : `${titulo}: sin datos`}
     >
       <Text style={styles.fichaTitulo}>{titulo}</Text>
       <Text style={styles.fichaValor}>{valor}</Text>
@@ -63,6 +72,9 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
     [entrenamientos, nombreEjercicio]
   );
   const records = useMemo(() => recordsEjercicio(historial), [historial]);
+  const escalaTexto = useEscalaEfectiva();
+  const { width: anchoVentana } = useWindowDimensions();
+  const fichasApiladas = escalaTexto > ESCALA_FICHAS_APILADAS || anchoVentana < ANCHO_FICHAS_EN_FILA;
 
   // Spec 065: nota fija del ejercicio (Spec 062), solo lectura. Se guarda con su clave y solo se
   // muestra si coincide con el ejercicio abierto, así nunca se ve un instante la del anterior.
@@ -170,10 +182,11 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
               <Text style={styles.textoAyuda}>Aún no hay sesiones de este ejercicio.</Text>
             ) : (
               <>
-                <View style={styles.filaFichas}>
-                  <FichaRecord titulo="Peso máximo" record={records?.pesoMaximo} />
-                  <FichaRecord titulo="1RM estimado" record={records?.mejor1RM} formatear={formatearKg} />
-                  <FichaRecord titulo="Mejor volumen" record={records?.mejorVolumen} />
+                {/* Spec 126 (RF-3): con «Más grande» o en pantallas estrechas, una ficha por fila, para que nada se parta. */}
+                <View style={[styles.filaFichas, fichasApiladas && styles.filaFichasApiladas]}>
+                  <FichaRecord titulo="Peso máximo" record={records?.pesoMaximo} apilada={fichasApiladas} />
+                  <FichaRecord titulo="1RM estimado" record={records?.mejor1RM} formatear={formatearKg} apilada={fichasApiladas} />
+                  <FichaRecord titulo="Mejor volumen" record={records?.mejorVolumen} apilada={fichasApiladas} />
                 </View>
 
                 {historial.length < 2 ? (
@@ -247,15 +260,24 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                 {sesionesLista.map((dia) => {
                   const mejor = dia.mejorSerie;
                   const rm = mejor ? estimar1RM(mejor.peso, mejor.repeticiones) : 0;
-                  const textoSerie = mejor ? `${formatearPesoSerie(mejor.peso)} kg × ${mejor.repeticiones}` : '—';
+                  // Spec 126 (RF-7): un día de plancha muestra su serie más larga («40 s»).
+                  const enSegundos = mejor?.segundos === true;
+                  const textoSerie = !mejor
+                    ? '—'
+                    : enSegundos
+                      ? textoDeSerie(mejor).texto
+                      : `${formatearPesoSerie(mejor.peso)} kg × ${mejor.repeticiones}`;
+                  const leidoSerie = !mejor
+                    ? 'sin series'
+                    : enSegundos
+                      ? textoDeSerie(mejor).leido
+                      : `${formatearPesoSerie(mejor.peso)} kilos por ${mejor.repeticiones}`;
                   const fechaLarga = etiquetaFecha(dia.fecha, { conDiaSemana: false });
                   return (
                     <Pulsable
                       key={dia.fecha}
                       accessibilityRole="button"
-                      accessibilityLabel={`${fechaLarga}: ${
-                        mejor ? `${formatearPesoSerie(mejor.peso)} kilos por ${mejor.repeticiones}` : 'sin series'
-                      }, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}. Abrir sesión`}
+                      accessibilityLabel={`${fechaLarga}: ${leidoSerie}, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}. Abrir sesión`}
                       onPress={() => abrirSesion(dia.fecha)}
                       style={({ pressed }) => [styles.filaSesion, pressed && styles.filaSesionPulsada]}
                     >
@@ -334,8 +356,10 @@ const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },
   scrollContenido: { paddingBottom: TOKENS.spacing.xs },
   filaFichas: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  filaFichasApiladas: { flexDirection: 'column' },
+  // Spec 126 (RF-3): `flex: 1` solo en fila; en columna (flexBasis 0) la ficha se quedaría sin alto.
+  fichaEnFila: { flex: 1 },
   ficha: {
-    flex: 1,
     backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.sm,

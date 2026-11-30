@@ -3,7 +3,7 @@
  */
 import { fechaEncabezado } from './etiquetasFecha';
 import { normalizarNombre, resumirSeries, seriesCompletasDeRegistro, seriesDeRegistro } from './progresoEjercicio';
-import { cuentaParaRecords, pesoEfectivo, textoPesoSerie } from './tipoSerie';
+import { cuentaParaRecords, esSerieSegundos, pesoEfectivo, textoPesoSerie, textoSerie } from './tipoSerie';
 import { formatearPesoSerie } from './formatoNumero';
 import { soloFuerza } from './cardio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
@@ -22,8 +22,15 @@ function detalleMejorSerie(registros) {
   const candidatas = registros
     .flatMap((r) => seriesCompletasDeRegistro(r))
     .filter(cuentaParaRecords)
-    .map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones, original: s }));
+    .map((s) => ({
+      peso: pesoEfectivo(s),
+      repeticiones: s.repeticiones,
+      ...(esSerieSegundos(s) ? { segundos: true } : {}),
+      original: s,
+    }));
   const { mejorSerie } = resumirSeries(candidatas);
+  // Spec 126 (RF-7): una plancha se resume con su serie más larga, «40 s».
+  if (mejorSerie?.segundos === true && mejorSerie.repeticiones > 0) return textoSerie(mejorSerie.original).texto;
   if (corporal && mejorSerie && mejorSerie.repeticiones > 0) {
     return `${textoPesoSerie(mejorSerie.original, { corporal })} × ${mejorSerie.repeticiones}`;
   }
