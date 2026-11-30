@@ -42,6 +42,11 @@ import {
 } from '../utils/explicacionSemana';
 import { ESQUEMA_RESUMEN_DIA, construirPromptResumenDia, validarResumenDia } from '../utils/resumenDiaIA';
 import { ESQUEMA_PLAN_REPASO, construirPromptPlanRepaso, validarPlanRepaso } from '../utils/planRepaso';
+import {
+  ESQUEMA_EXPLICACION_PROGRESO,
+  construirPromptExplicacionProgreso,
+  validarExplicacionProgreso,
+} from '../utils/explicacionProgreso';
 import { sanearIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
@@ -579,6 +584,7 @@ export const NIVEL_RAZONAMIENTO = {
   semana: 'low',
   resumenDia: 'low',
   repaso: 'low',
+  progreso: 'low',
 };
 
 /** Tope de tokens de salida para que el razonamiento no se coma la respuesta (RF-7). */
@@ -785,7 +791,7 @@ const MENSAJES_POR_CLASE = {
 /**
  * Frase para el usuario según los fallos (Spec 021, RF-6). Nunca incluye modelos, códigos ni la clave.
  * @param {Array<{clase: string}>} fallos
- * @param {'comida'|'fisico'|'comparacion'|'estudio'|'consejo'|'sesion'|'semana'|'resumenDia'|'repaso'} contexto
+ * @param {'comida'|'fisico'|'comparacion'|'estudio'|'consejo'|'sesion'|'semana'|'resumenDia'|'repaso'|'progreso'} contexto
  * @returns {string}
  */
 export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
@@ -798,7 +804,7 @@ export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
   }
   const clase = prioritaria || fallos[fallos.length - 1]?.clase || 'SATURACION';
   if (clase === 'SEGURIDAD') {
-    return ['estudio', 'sesion', 'semana', 'resumenDia', 'repaso'].includes(contexto)
+    return ['estudio', 'sesion', 'semana', 'resumenDia', 'repaso', 'progreso'].includes(contexto)
       ? 'Gemini no pudo procesar este resumen.'
       : 'Gemini no pudo analizar esta imagen.';
   }
@@ -1563,6 +1569,39 @@ export const planRepasoConGemini = async (contexto, opciones = {}) => {
     },
     onProgreso: opciones.onProgreso,
     timeoutMs: opciones.timeoutMs ?? TIMEOUT_PLAN_REPASO_MS,
+    entorno: opciones.entorno,
+  });
+};
+
+/**
+ * «Explicar mi progreso» (Spec 124, RF-5): una petición con salida JSON y esquema; la app valida de nuevo.
+ * Mismo tope que el consejo del día (`TIMEOUT_CONSEJO_MS`); la caché y la generación de datos las lleva
+ * `services/explicacionProgreso`.
+ * @param {Object} contexto - de `construirContextoProgreso` (ejercicio, métrica y puntos visibles)
+ * @returns {Promise<{ explicacion: { resumen: string, consejo: string }, modeloUsado: string }>}
+ */
+export const explicarProgresoConGemini = async (contexto, opciones = {}) => {
+  if (!contexto || !Array.isArray(contexto.puntos) || contexto.puntos.length === 0) {
+    throw new GeminiError('No hay sesiones con peso para explicar.');
+  }
+  const apiKey = await obtenerApiKeyActiva();
+  const promptTexto = construirPromptExplicacionProgreso(contexto);
+  return ejecutarConFailover({
+    apiKey,
+    contexto: 'progreso',
+    construirPeticion: () => ({
+      promptTexto,
+      temperature: 0.3,
+      nivelRazonamiento: NIVEL_RAZONAMIENTO.progreso,
+      esquemaRespuesta: ESQUEMA_EXPLICACION_PROGRESO,
+    }),
+    interpretar: (json, modelo) => {
+      const explicacion = validarExplicacionProgreso(json);
+      if (!explicacion) throw respuestaIncompleta('explicación del progreso');
+      return { explicacion, modeloUsado: modelo };
+    },
+    onProgreso: opciones.onProgreso,
+    timeoutMs: opciones.timeoutMs ?? TIMEOUT_CONSEJO_MS,
     entorno: opciones.entorno,
   });
 };

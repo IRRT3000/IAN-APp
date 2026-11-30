@@ -1,5 +1,7 @@
 /**
  * Progreso de un ejercicio: récords, gráfica de las últimas sesiones e historial (Spec 030, RF-4).
+ * Spec 124: gráfica de línea con ejes (`GraficaEjercicio`), selector de rango, hoja de la sesión al tocar un punto
+ * o una fila de la lista, y «Explicar mi progreso» con IA.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -20,9 +22,13 @@ import {
 import { notaDeEjercicio } from '../../utils/nombresEjercicio';
 import { cargarNotasEjercicio } from '../../services/storage';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
+import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
+import { Chip, Pulsable } from '../base';
+import GraficaEjercicio from './GraficaEjercicio';
+import HojaSesionEjercicio from './HojaSesionEjercicio';
+import ExplicacionProgreso from './ExplicacionProgreso';
+import { RANGOS_EJERCICIO, RANGO_POR_DEFECTO, puntosGrafica, textoAgrupado } from '../../utils/graficaEjercicio';
 
-const MAX_SESIONES_GRAFICA = 12;
-const ALTURA_GRAFICA = 120;
 const MAX_SESIONES_LISTA = 30;
 
 export const METRICAS = [
@@ -30,11 +36,6 @@ export const METRICAS = [
   { clave: 'pesoMaximo', titulo: 'Peso máx', nombre: 'Peso máximo' },
   { clave: 'volumen', titulo: 'Volumen', nombre: 'Volumen' },
 ];
-
-const fechaCorta = (fecha, conAnio) => {
-  const [anio, mes, dia] = String(fecha).split('-');
-  return conAnio ? `${dia}/${mes}/${String(anio).slice(2)}` : `${dia}/${mes}`;
-};
 
 const tieneDatos = (historial, clave) => historial.some((d) => d[clave] > 0);
 
@@ -55,7 +56,7 @@ function FichaRecord({ titulo, record, formatear = formatearPesoSerie }) {
   );
 }
 
-export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entrenamientos, onCerrar }) {
+export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entrenamientos, onCerrar, onIrAConfiguracion, hoy }) {
   const insets = useSafeInsets();
   const historial = useMemo(
     () => (nombreEjercicio ? historialEjercicio(entrenamientos, nombreEjercicio) : []),
@@ -83,35 +84,51 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
     () => (METRICAS.find((m) => tieneDatos(historial, m.clave)) ?? METRICAS[0]).clave
   );
 
-  const ultimas = historial.slice(-MAX_SESIONES_GRAFICA);
-  const cruzaAnio = ultimas.length > 0 && ultimas[0].fecha.slice(0, 4) !== ultimas[ultimas.length - 1].fecha.slice(0, 4);
-  const maximo = Math.max(0, ...ultimas.map((d) => d[metrica]));
+  const [rango, setRango] = useState(RANGO_POR_DEFECTO);
+  const fechaHoy = hoy || obtenerFechaLocal();
+  const puntos = useMemo(
+    () => puntosGrafica(historial, { rango, metrica, hoy: fechaHoy }),
+    [historial, rango, metrica, fechaHoy]
+  );
   const datosMetrica = METRICAS.find((m) => m.clave === metrica);
-  const valoresConDatos = ultimas.map((d) => d[metrica]).filter((v) => v > 0);
-  const primero = valoresConDatos[0];
-  const ultimo = valoresConDatos[valoresConDatos.length - 1];
+  const datosRango = RANGOS_EJERCICIO.find((r) => r.clave === rango) ?? RANGOS_EJERCICIO[0];
+  const metricaConDatos = tieneDatos(historial, metrica);
+  const primero = puntos[0]?.valor;
+  const ultimo = puntos[puntos.length - 1]?.valor;
   const formatearMetrica = metrica === 'mejor1RM' ? formatearKg : formatearPesoSerie;
+  const agrupado = textoAgrupado(puntos);
+  // Spec 030: el mismo resumen en texto; con otro rango dice cuál y, si se agrupa, cómo.
+  const periodo =
+    rango === RANGO_POR_DEFECTO
+      ? `en las últimas ${puntos.length} sesiones`
+      : `${datosRango.frase}${agrupado ? ` (${agrupado.toLowerCase()})` : ''}, ${puntos.length} ${
+          puntos[0]?.agrupado === 'semana' ? 'semanas' : puntos[0]?.agrupado === 'mes' ? 'meses' : 'sesiones'
+        }`;
   let resumenGrafica = '';
-  if (valoresConDatos.length === 1) {
+  if (puntos.length === 1) {
     resumenGrafica = `${datosMetrica.nombre}: ${formatearMetrica(primero)} kilos en una sesión`;
-  } else if (valoresConDatos.length > 1) {
-    resumenGrafica = `${datosMetrica.nombre} en las últimas ${valoresConDatos.length} sesiones: ${
+  } else if (puntos.length > 1) {
+    resumenGrafica = `${datosMetrica.nombre} ${periodo}: ${
       primero === ultimo
         ? `se mantiene en ${formatearMetrica(primero)} kilos`
         : `de ${formatearMetrica(primero)} a ${formatearMetrica(ultimo)} kilos`
     }`;
   }
-  // Con muchas columnas, la fecha solo va en algunas (siempre en la última) para que no se corte.
-  const pasoEtiqueta = ultimas.length > 6 ? Math.ceil(ultimas.length / (cruzaAnio ? 3 : 6)) : 1;
   const sesionesLista = [...historial].reverse().slice(0, MAX_SESIONES_LISTA);
   // Spec 114 (RF-6): su propia hoja «¿Qué significa?», encima de este modal.
   const [glosarioVisible, setGlosarioVisible] = useState(false);
-  // Si el padre se cierra con el glosario abierto, no debe reaparecer al reabrirlo (ajuste durante el render).
+  // Spec 124 (RF-3): la sesión abierta (su fecha) en una hoja encima de este modal.
+  const [sesionAbierta, setSesionAbierta] = useState(null);
+  // Si el padre se cierra con una hoja abierta, no debe reaparecer al reabrirlo (ajuste durante el render).
   const [visibleAnterior, setVisibleAnterior] = useState(visible);
   if (visible !== visibleAnterior) {
     setVisibleAnterior(visible);
-    if (!visible) setGlosarioVisible(false);
+    if (!visible) {
+      setGlosarioVisible(false);
+      setSesionAbierta(null);
+    }
   }
+  const abrirSesion = (fecha) => setSesionAbierta(fecha);
 
   return (
     <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
@@ -181,42 +198,47 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                       })}
                     </View>
 
-                    {maximo > 0 ? (
-                      <View style={styles.grafica} accessible accessibilityRole="image" accessibilityLabel={resumenGrafica}>
-                        {ultimas.map((dia, indice) => (
-                          <View
-                            key={dia.fecha}
-                            style={styles.columna}
-                            aria-hidden
-                            accessibilityElementsHidden
-                            importantForAccessibility="no-hide-descendants"
-                          >
-                            <View style={styles.zonaBarra}>
-                              <View
-                                style={[
-                                  styles.barra,
-                                  { height: Math.max(4, (dia[metrica] / maximo) * ALTURA_GRAFICA) },
-                                ]}
-                              />
-                            </View>
-                            <Text
-                              style={[
-                                styles.fechaBarra,
-                                indice === ultimas.length - 1 && ultimas.length > 1 && styles.fechaBarraFinal,
-                                indice === 0 && ultimas.length > 1 && styles.fechaBarraInicial,
-                              ]}
-                              numberOfLines={1}
-                              maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-                            >
-                              {(ultimas.length - 1 - indice) % pasoEtiqueta === 0
-                                ? fechaCorta(dia.fecha, cruzaAnio)
-                                : ' '}
-                            </Text>
-                          </View>
-                        ))}
-                      </View>
+                    <View
+                      style={styles.selectorRango}
+                      accessibilityRole="radiogroup"
+                      accessibilityLabel="Rango de la gráfica"
+                    >
+                      {RANGOS_EJERCICIO.map((r) => (
+                        <Chip
+                          key={r.clave}
+                          etiqueta={r.titulo}
+                          etiquetaAccesible={r.nombre}
+                          seleccionado={r.clave === rango}
+                          onPress={() => setRango(r.clave)}
+                          style={styles.chipRango}
+                        />
+                      ))}
+                    </View>
+
+                    {puntos.length > 0 ? (
+                      <>
+                        <GraficaEjercicio
+                          // M3: con otros puntos (otra cantidad o una sesión nueva) el recorrido empieza de cero.
+                          key={`${metrica}-${rango}-${puntos.length}-${puntos[puntos.length - 1].fecha}`}
+                          puntos={puntos}
+                          metrica={metrica}
+                          resumen={resumenGrafica}
+                          onAbrirSesion={abrirSesion}
+                          hoy={fechaHoy}
+                        />
+                        {agrupado ? <Text style={styles.nota}>{agrupado}</Text> : null}
+                        <ExplicacionProgreso
+                          nombre={nombreEjercicio}
+                          rango={rango}
+                          metrica={metrica}
+                          puntos={puntos}
+                          onIrAConfiguracion={onIrAConfiguracion}
+                        />
+                      </>
                     ) : (
-                      <Text style={styles.textoAyuda}>Sin datos de peso para esta métrica.</Text>
+                      <Text style={styles.textoAyuda}>
+                        {metricaConDatos ? 'No hay sesiones en este rango.' : 'Sin datos de peso para esta métrica.'}
+                      </Text>
                     )}
                   </View>
                 )}
@@ -228,18 +250,20 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                   const textoSerie = mejor ? `${formatearPesoSerie(mejor.peso)} kg × ${mejor.repeticiones}` : '—';
                   const fechaLarga = etiquetaFecha(dia.fecha, { conDiaSemana: false });
                   return (
-                    <View
+                    <Pulsable
                       key={dia.fecha}
-                      style={styles.filaSesion}
-                      accessible
+                      accessibilityRole="button"
                       accessibilityLabel={`${fechaLarga}: ${
                         mejor ? `${formatearPesoSerie(mejor.peso)} kilos por ${mejor.repeticiones}` : 'sin series'
-                      }, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}`}
+                      }, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}. Abrir sesión`}
+                      onPress={() => abrirSesion(dia.fecha)}
+                      style={({ pressed }) => [styles.filaSesion, pressed && styles.filaSesionPulsada]}
                     >
                       <Text style={styles.fechaSesion}>{fechaLarga}</Text>
                       <Text style={styles.serieSesion}>{textoSerie}</Text>
                       <Text style={styles.rmSesion}>{rm > 0 ? `1RM ${formatearKg(rm)}` : '1RM —'}</Text>
-                    </View>
+                      <Feather name="chevron-right" size={16} color={TOKENS.colors.textMuted} style={styles.chevron} />
+                    </Pulsable>
                   );
                 })}
 
@@ -257,6 +281,14 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
         </View>
       </View>
       <HojaGlosario visible={visible && glosarioVisible} enfoque="serie" onCerrar={() => setGlosarioVisible(false)} />
+      <HojaSesionEjercicio
+        visible={visible && sesionAbierta !== null}
+        fecha={sesionAbierta}
+        nombreEjercicio={nombreEjercicio}
+        entrenamientos={entrenamientos}
+        hoy={fechaHoy}
+        onCerrar={() => setSesionAbierta(null)}
+      />
     </ModalAccesible>
   );
 }
@@ -325,24 +357,13 @@ const styles = StyleSheet.create({
   opcionActiva: { backgroundColor: TOKENS.colors.accentWhite, borderColor: TOKENS.colors.accentWhite },
   textoOpcion: { fontSize: 13, fontWeight: '600', color: TOKENS.colors.textSecondary },
   textoOpcionActiva: { color: TOKENS.colors.textInverse },
-  grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
-  columna: { flex: 1, alignItems: 'center' },
-  zonaBarra: { height: ALTURA_GRAFICA, justifyContent: 'flex-end', width: '100%' },
-  barra: { width: '100%', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.accentWhite },
-  fechaBarra: {
-    fontSize: 11,
-    color: TOKENS.colors.textMuted,
-    marginTop: TOKENS.spacing.xs,
-    width: 72,
-    textAlign: 'center',
-  },
-  // Las fechas de los extremos crecen hacia dentro para que el ScrollView no las recorte.
-  fechaBarraInicial: { alignSelf: 'flex-start', textAlign: 'left' },
-  fechaBarraFinal: { alignSelf: 'flex-end', textAlign: 'right' },
+  selectorRango: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  chipRango: { flexGrow: 1 },
   etiquetaSeccion: { ...TOKENS.typography.labelCategory, marginBottom: TOKENS.spacing.sm },
   filaSesion: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TOKENS.touchTarget.minSize,
     paddingVertical: TOKENS.spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderSubtle,
@@ -350,6 +371,8 @@ const styles = StyleSheet.create({
   fechaSesion: { flex: 1.4, fontSize: 13, color: TOKENS.colors.textSecondary },
   serieSesion: { flex: 1, fontSize: 13, fontWeight: '700', color: TOKENS.colors.textPrimary },
   rmSesion: { flex: 1, fontSize: 13, color: TOKENS.colors.textSecondary, textAlign: 'right' },
+  filaSesionPulsada: { backgroundColor: TOKENS.colors.surfaceElevated },
+  chevron: { marginLeft: TOKENS.spacing.xs },
   textoAyuda: { fontSize: 13, color: TOKENS.colors.textSecondary, marginBottom: TOKENS.spacing.md },
   nota: { fontSize: 11, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.md },
 });

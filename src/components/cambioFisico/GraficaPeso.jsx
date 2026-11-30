@@ -25,6 +25,14 @@ import ModalPesoObjetivo from './ModalPesoObjetivo';
 import { Boton } from '../base';
 import { anchoTextoEstimado, escalaCompacta } from '../../utils/anchoTexto';
 import { useEscalaEfectiva } from '../../utils/escalaTexto';
+import {
+  ANCHO_FECHA_EJE,
+  HUECO_BARRAS_PESO,
+  anchoFechaEje,
+  barraLlevaFecha,
+  cadaCuantasFechas,
+  pasoEtiquetas,
+} from '../../utils/ejeFechas';
 
 export const RANGOS_PESO = [
   { dias: 30, titulo: '30 d', nombre: 'Últimos 30 días', frase: 'en los últimos 30 días' },
@@ -46,42 +54,12 @@ const fechaCorta = (fecha, conAnio) => {
   return conAnio ? `${dia}/${mes}/${String(anio).slice(2)}` : `${dia}/${mes}`;
 };
 
-/** Cada cuántas barras va una fecha: con muchas barras, solo en algunas para que no se pisen. */
-export const pasoEtiquetas = (total, cruzaAnio) => (total > 6 ? Math.ceil(total / (cruzaAnio ? 3 : 5)) : 1);
-
-const HUECO_BARRAS = 3;
+const HUECO_BARRAS = HUECO_BARRAS_PESO;
 const ALTO_LINEA_FECHA = 14;
 /** Spec 110 (I5): ancho de la gráfica hasta el primer `onLayout`. */
 export const ANCHO_GRAFICA_INICIAL = 300;
-/** Spec 110 (I5): ancho de cada fecha del eje a escala 1 («28/11/26» o «28/11»). */
-export const ANCHO_FECHA_EJE = { conAnio: 48, sinAnio: 40 };
-const MARGEN_ENTRE_FECHAS = 4;
-
-export const anchoFechaEje = (cruzaAnio, escala = 1) =>
-  (cruzaAnio ? ANCHO_FECHA_EJE.conAnio : ANCHO_FECHA_EJE.sinAnio) * escalaCompacta(escala);
-
-/**
- * Spec 110 (RF-4, I5): cada cuántas barras va una fecha para que ninguna se corte ni pise a otra, según el
- * ancho medido de la gráfica y la escala del texto (con tope en `compacta`). Nunca da más fechas que
- * `pasoEtiquetas`. Las fechas de los extremos crecen hacia dentro, así que entre una del extremo y la
- * siguiente hace falta 1,5 fechas menos media columna. Si ni la primera y la última caben juntas, devuelve
- * `total` (solo la primera).
- * @param {{ puntos: Array|number, anchoGrafica: number, escala?: number, cruzaAnio?: boolean }} args
- */
-export function cadaCuantasFechas({ puntos, anchoGrafica, escala = 1, cruzaAnio = false } = {}) {
-  const total = Array.isArray(puntos) ? puntos.length : Math.max(0, Math.floor(Number(puntos) || 0));
-  if (total <= 1) return 1;
-  const base = pasoEtiquetas(total, cruzaAnio);
-  const ancho = Number(anchoGrafica);
-  if (!Number.isFinite(ancho) || ancho <= 0) return base;
-  const etiqueta = anchoFechaEje(cruzaAnio, escala);
-  const columna = (ancho - HUECO_BARRAS * (total - 1)) / total;
-  const entreCentros = columna + HUECO_BARRAS;
-  if (etiqueta + MARGEN_ENTRE_FECHAS <= entreCentros) return base;
-  if (etiqueta * 2 + MARGEN_ENTRE_FECHAS > ancho) return total;
-  const necesario = Math.max(etiqueta, 1.5 * etiqueta - columna / 2) + MARGEN_ENTRE_FECHAS;
-  return Math.min(total, Math.max(base, Math.ceil(necesario / entreCentros)));
-}
+// Spec 124: el reparto de fechas del eje vive en `utils/ejeFechas` (lo comparte la gráfica de cada ejercicio).
+export { ANCHO_FECHA_EJE, anchoFechaEje, cadaCuantasFechas, pasoEtiquetas };
 
 /**
  * Spec 110: cuántas cajas de una fila de `n` caben (n, 2 o 1) si cada una necesita `minimo` px.
@@ -118,9 +96,7 @@ export function columnasRangos({ ancho, escala = 1 } = {}) {
 const estiloColumnas = (columnas) =>
   columnas >= 4 ? null : { flexBasis: columnas === 2 ? '45%' : '100%' };
 
-/** La primera siempre lleva fecha; las demás cuentan desde la última y nunca a menos de un paso de la primera. */
-export const barraLlevaFecha = (indice, total, paso) =>
-  indice === 0 || ((total - 1 - indice) % paso === 0 && indice >= paso);
+export { barraLlevaFecha };
 
 export function textoResumenPeso(resumen, frase) {
   if (!resumen) return '';

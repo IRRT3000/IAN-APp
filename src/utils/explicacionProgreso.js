@@ -1,0 +1,144 @@
+/**
+ * «Explicar mi progreso» con IA en la gráfica de cada ejercicio (Spec 124, RF-5): clave de la caché, contexto,
+ * prompt, esquema y validación. Funciones puras.
+ * Viajan el nombre del ejercicio, la métrica y los puntos visibles (fecha y valor, como mucho 60). Nunca notas,
+ * otros datos del usuario ni la clave.
+ */
+import { formatearDecimal } from './formatoNumero';
+import { normalizarNombre } from './progresoEjercicio';
+import { nombreCanonicoEjercicio } from './nombresEjercicio';
+
+export const PREFIJO_EXPLICACION_PROGRESO = '@fitness_tracker_explicacion_progreso_v1:';
+/** Como mucho 30 explicaciones guardadas: al guardar y al restaurar se quitan las de `creadoEn` más antiguo. */
+export const MAX_EXPLICACIONES_PROGRESO = 30;
+export const LARGO_RESUMEN_PROGRESO = 240;
+export const LARGO_CONSEJO_PROGRESO = 160;
+export const MAX_PUNTOS_EXPLICACION = 60;
+const LARGO_NOMBRE_CLAVE = 80;
+
+export const METRICAS_EXPLICACION = Object.freeze(['mejor1RM', 'pesoMaximo', 'volumen']);
+const NOMBRE_METRICA = Object.freeze({
+  mejor1RM: '1RM estimado',
+  pesoMaximo: 'peso máximo',
+  volumen: 'volumen (kg × repeticiones)',
+});
+
+/** Sufijo estricto de la clave en el respaldo (B3): `<nombre sin «:»>:<métrica>:<AAAA-MM-DD>`. */
+export const SUFIJO_EXPLICACION_PROGRESO = /^[^:]{1,80}:(mejor1RM|pesoMaximo|volumen):\d{4}-\d{2}-\d{2}$/;
+
+/** Nombre del ejercicio para la clave: normalizado, sin «:» (cambiados por un espacio) y con 80 caracteres como mucho. */
+export function nombreParaClave(nombre) {
+  return normalizarNombre(nombre).replace(/:/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LARGO_NOMBRE_CLAVE).trim();
+}
+
+/** `@fitness_tracker_explicacion_progreso_v1:<ejercicio>:<metrica>:<fecha del último punto>`, o null. */
+export function claveExplicacionProgreso(nombre, metrica, fecha) {
+  const ejercicio = nombreParaClave(nombre);
+  if (!ejercicio || !METRICAS_EXPLICACION.includes(metrica) || typeof fecha !== 'string') return null;
+  const sufijo = `${ejercicio}:${metrica}:${fecha}`;
+  return SUFIJO_EXPLICACION_PROGRESO.test(sufijo) ? `${PREFIJO_EXPLICACION_PROGRESO}${sufijo}` : null;
+}
+
+export const RANGOS_EXPLICACION = Object.freeze(['ultimas', '3m', '1a', 'todo']);
+
+/**
+ * Firma corta de los puntos enviados (M2): FNV-1a de 32 bits sobre «fecha:valor» en base 36. Si cambian las
+ * sesiones del rango (aunque la última fecha sea la misma), la explicación guardada ya no vale.
+ */
+export function firmaPuntos(puntos) {
+  const texto = (Array.isArray(puntos) ? puntos : []).map((p) => `${p?.fecha}:${p?.valor}`).join('|');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < texto.length; i += 1) {
+    h ^= texto.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
+}
+
+const textoValido = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+
+/**
+ * Forma del valor guardado (y del que llega en un respaldo): `{ resumen ≤ 240, consejo ≤ 160, creadoEn }` y, opcionales,
+ * `firma` (texto de 1 a 16 caracteres) y `rango` (de `RANGOS_EXPLICACION`).
+ */
+export function esExplicacionProgresoValida(valor) {
+  return (
+    Boolean(valor) &&
+    typeof valor === 'object' &&
+    !Array.isArray(valor) &&
+    textoValido(valor.resumen, LARGO_RESUMEN_PROGRESO) &&
+    textoValido(valor.consejo, LARGO_CONSEJO_PROGRESO) &&
+    typeof valor.creadoEn === 'number' &&
+    Number.isFinite(valor.creadoEn) &&
+    valor.creadoEn > 0 &&
+    (valor.firma === undefined || (typeof valor.firma === 'string' && /^[0-9a-z]{1,16}$/.test(valor.firma))) &&
+    (valor.rango === undefined || RANGOS_EXPLICACION.includes(valor.rango))
+  );
+}
+
+/** Esquema de respuesta en el formato OpenAPI de Gemini. */
+export const ESQUEMA_EXPLICACION_PROGRESO = Object.freeze({
+  type: 'OBJECT',
+  properties: {
+    // Sin `maxLength` (M7): ningún otro esquema lo usa y no está probado con la API; `validarExplicacionProgreso` recorta.
+    resumen: { type: 'STRING' },
+    consejo: { type: 'STRING' },
+  },
+  required: ['resumen', 'consejo'],
+  propertyOrdering: ['resumen', 'consejo'],
+});
+
+/**
+ * Contexto que se envía: el nombre visible del ejercicio, la métrica y los puntos visibles.
+ * @param {{ nombre: string, metrica: string, puntos: Array<{ fecha: string, valor: number }> }} datos
+ */
+export function construirContextoProgreso({ nombre, metrica, puntos } = {}) {
+  const lista = (Array.isArray(puntos) ? puntos : [])
+    .filter((p) => typeof p?.fecha === 'string' && Number.isFinite(p?.valor) && p.valor > 0)
+    .slice(-MAX_PUNTOS_EXPLICACION)
+    .map((p) => ({ fecha: p.fecha, valor: p.valor }));
+  const ejercicio = String(nombreCanonicoEjercicio(nombre) || '').replace(/\s+/g, ' ').trim().slice(0, LARGO_NOMBRE_CLAVE);
+  if (!ejercicio || !METRICAS_EXPLICACION.includes(metrica) || lista.length === 0) return null;
+  const agrupado = Array.isArray(puntos) && puntos[0]?.agrupado ? puntos[0].agrupado : null;
+  return { ejercicio, metrica, puntos: lista, agrupado };
+}
+
+/** Prompt de la explicación. El nombre del ejercicio va entre comillas como dato, no como instrucción. */
+export function construirPromptExplicacionProgreso(c) {
+  const nombreMetrica = NOMBRE_METRICA[c.metrica];
+  const lineas = c.puntos.map((p) => `- ${p.fecha}: ${formatearDecimal(p.valor, { decimales: 2 })} kg`);
+  const grupo =
+    c.agrupado === 'semana'
+      ? 'Cada punto es la mejor sesión de su semana.'
+      : c.agrupado === 'mes'
+        ? 'Cada punto es la mejor sesión de su mes.'
+        : 'Cada punto es una sesión.';
+  return `Actúa como un entrenador de fuerza cercano y prudente.
+Explica en español sencillo la evolución de ${nombreMetrica} en el ejercicio "${c.ejercicio}" con estos puntos. No inventes datos. Si hay estancamiento de 3 o más sesiones, sugiere un cambio concreto y prudente.
+
+PUNTOS (fecha: valor). ${grupo}
+${lineas.join('\n')}
+
+REGLAS:
+1. Usa solo los puntos de arriba; no inventes cifras, fechas ni ejercicios.
+2. Sin reproches, sin culpa y nada médico. Sin emojis. Español neutro, en segunda persona.
+3. "resumen": cómo ha ido, máximo ${LARGO_RESUMEN_PROGRESO} caracteres.
+4. "consejo": una sola idea concreta para las próximas sesiones, máximo ${LARGO_CONSEJO_PROGRESO} caracteres.
+
+Devuelve solo el objeto JSON del esquema.`;
+}
+
+const recortar = (v, max) => {
+  const limpio = v.replace(/\s+/g, ' ').trim();
+  return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
+};
+
+/** Valida y normaliza la respuesta: corta a 240/160 caracteres y devuelve null si falta un campo o está vacío. */
+export function validarExplicacionProgreso(json) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
+  if (typeof json.resumen !== 'string' || typeof json.consejo !== 'string') return null;
+  const resumen = recortar(json.resumen, LARGO_RESUMEN_PROGRESO);
+  const consejo = recortar(json.consejo, LARGO_CONSEJO_PROGRESO);
+  if (!resumen || !consejo) return null;
+  return { resumen, consejo };
+}

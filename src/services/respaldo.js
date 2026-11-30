@@ -49,6 +49,13 @@ import { sanearAvisoIA } from '../utils/avisoPrivacidadIA';
 import { PREFIJO_ANALISIS_SESION } from '../utils/analisisSesion';
 import { MAX_DIAS_RESUMEN_DIA, PREFIJO_RESUMEN_DIA, esResumenDiaValido } from '../utils/resumenDiaIA';
 import { MAX_DIAS_PLAN_REPASO, PREFIJO_PLAN_REPASO, esPlanRepasoValido } from '../utils/planRepaso';
+import {
+  MAX_EXPLICACIONES_PROGRESO,
+  PREFIJO_EXPLICACION_PROGRESO,
+  SUFIJO_EXPLICACION_PROGRESO,
+  esExplicacionProgresoValida,
+} from '../utils/explicacionProgreso';
+import { podarExplicacionesProgreso } from './explicacionProgreso';
 import { esMetaEstudioValida } from '../utils/metaEstudio';
 import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
 import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
@@ -184,6 +191,9 @@ const CLAVES_POR_PREFIJO = [
   // sin dañar el resto del respaldo, y al restaurar entran como mucho las `maximo` más recientes.
   { prefijo: PREFIJO_RESUMEN_DIA, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esResumenDiaValido, descartarSiInvalida: true, maximo: MAX_DIAS_RESUMEN_DIA },
   { prefijo: PREFIJO_PLAN_REPASO, sufijo: /^\d{4}-\d{2}-\d{2}$/, forma: esPlanRepasoValido, descartarSiInvalida: true, maximo: MAX_DIAS_PLAN_REPASO },
+  // Spec 124 (B3): «Explicar mi progreso», `<ejercicio>:<métrica>:<fecha>` con sufijo estricto. Sin `maximo` (ese
+  // orden es por clave): la validación deja las 30 de `creadoEn` más reciente (M6) y `restaurarRespaldo` vuelve a podar.
+  { prefijo: PREFIJO_EXPLICACION_PROGRESO, sufijo: SUFIJO_EXPLICACION_PROGRESO, forma: (valor) => esExplicacionProgresoValida(valor), descartarSiInvalida: true },
 ];
 
 const prefijoDeClave = (clave) =>
@@ -414,6 +424,16 @@ export const validarRespaldo = (objeto) => {
     });
   });
 
+  // Spec 124 (M6): de «Explicar mi progreso» entran solo las 30 con `creadoEn` más reciente (ya validadas).
+  const explicaciones = Object.keys(datos)
+    .filter((k) => k.startsWith(PREFIJO_EXPLICACION_PROGRESO))
+    .map((k) => ({ k, creadoEn: JSON.parse(datos[k]).creadoEn }))
+    .sort((x, y) => y.creadoEn - x.creadoEn || (x.k < y.k ? -1 : x.k > y.k ? 1 : 0));
+  explicaciones.slice(MAX_EXPLICACIONES_PROGRESO).forEach(({ k }) => {
+    bytes -= datos[k].length;
+    delete datos[k];
+  });
+
   // Las fotos que solo usaban registros omitidos no se restauran (ni cuentan en el resumen).
   const fotoHuerfana = (ref) => refsOmitidas.has(ref) && !refsConservadas.has(ref);
   for (const ref of refsOmitidas) {
@@ -518,6 +538,8 @@ export const restaurarRespaldo = async (validado) => {
     // no impide la restauración
   }
   if (esWeb()) await rotarMiniaturasWeb();
+  // Spec 124 (B3): como mucho 30 explicaciones del progreso, las más recientes por `creadoEn` (nunca lanza).
+  await podarExplicacionesProgreso();
 };
 
 export const nombreArchivoRespaldo = () => `respaldo-fitness-${obtenerFechaLocal()}.json`;

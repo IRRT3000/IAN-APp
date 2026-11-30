@@ -974,6 +974,14 @@ export default function EntrenamientosView({
           nombreEjercicio={progresoDe}
           entrenamientos={entrenamientos}
           onCerrar={() => setProgresoDe(null)}
+          onIrAConfiguracion={
+            onAbrirConfiguracion
+              ? () => {
+                  setProgresoDe(null);
+                  onAbrirConfiguracion();
+                }
+              : undefined
+          }
         />
       ) : null}
 
