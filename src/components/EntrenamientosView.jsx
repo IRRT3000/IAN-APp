@@ -36,7 +36,7 @@ import {
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { esCardio, minutosCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
-import { entrenaSinPesas } from '../utils/sinPesas';
+import { entrenaSinPesas, registrosConPeso } from '../utils/sinPesas';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
@@ -457,7 +457,11 @@ export default function EntrenamientosView({
   );
 
   // Spec 142: quien no ha levantado peso en 28 días ve «Ejercicios» y «Minutos» en vez de «Series» y «Volumen».
-  const sinPesas = useMemo(() => entrenaSinPesas(entrenamientos, hoyDinamico), [entrenamientos, hoyDinamico]);
+  // Revisión: un día del historial con series con peso se ve siempre como siempre (Series y Volumen).
+  const sinPesas = useMemo(
+    () => entrenaSinPesas(entrenamientos, hoyDinamico) && !registrosConPeso(entrenamientosFecha),
+    [entrenamientos, hoyDinamico, entrenamientosFecha]
+  );
 
   // Spec 030: historial por ejercicio calculado una vez para las insignias de récord.
   const indiceHistoriales = useMemo(() => indexarHistoriales(entrenamientos), [entrenamientos]);
