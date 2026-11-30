@@ -3,11 +3,13 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { EncabezadoPantalla, FilaMetricas, Tarjeta } from './base';
 import MapaCalorAnual from './heatmap/MapaCalorAnual';
 import { TOKENS } from '../theme/tokens';
-import { AREAS_DEL_DIA } from '../utils/waterGlassEngine';
+import { AREAS_DEL_DIA, ordenarAreas } from '../utils/waterGlassEngine';
 
 export default function HeatmapView({
   resumenAnual = {},
   contextoHabitos = null,
+  // Spec 123: áreas de «Qué cuenta en tu día»; sin ella, las seis.
+  areasActivas,
   anioSeleccionado = new Date().getFullYear(),
   onCambiarAnio,
   fechaHoy,
@@ -47,6 +49,8 @@ export default function HeatmapView({
     return { diasActivos, diasAlCien, diasDescanso };
   }, [resumenAnual]);
 
+  const numeroAreas = (ordenarAreas(areasActivas) || AREAS_DEL_DIA).length;
+
   return (
     <ScrollView
       style={styles.contenedor}
@@ -56,7 +60,7 @@ export default function HeatmapView({
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Tu año"
-        subtitulo={`Las ${AREAS_DEL_DIA.length} áreas de cada día`}
+        subtitulo={numeroAreas === 1 ? 'El área de cada día' : `Las ${numeroAreas} áreas de cada día`}
         volver={typeof onVolver === 'function' ? { etiqueta: 'Volver a Inicio', onPress: onVolver } : undefined}
       />
 
@@ -73,6 +77,7 @@ export default function HeatmapView({
       <MapaCalorAnual
         resumenAnual={resumenAnual}
         contextoHabitos={contextoHabitos}
+        areasActivas={areasActivas}
         year={anioSeleccionado}
         onYearChange={onCambiarAnio}
         fechaHoy={fechaHoy}

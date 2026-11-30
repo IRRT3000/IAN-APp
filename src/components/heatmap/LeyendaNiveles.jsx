@@ -11,16 +11,17 @@ import { TOKENS } from '../../theme/tokens';
 
 const NIVELES = [0, 1, 2, 3, 4];
 
-export const nombreLeyendaNiveles = () =>
-  `Leyenda del mapa: ${NIVELES.map((n) => `nivel ${n}, ${PALETA_NIVELES_VASO[n].leyenda.toLowerCase()}`).join('; ')}. ${textoAreasDelDia()}`;
+// Spec 123 (RF-3): `areas` (opcional) son las áreas marcadas; sin ella, las seis, como antes.
+export const nombreLeyendaNiveles = (areas) =>
+  `Leyenda del mapa: ${NIVELES.map((n) => `nivel ${n}, ${PALETA_NIVELES_VASO[n].leyenda.toLowerCase()}`).join('; ')}. ${textoAreasDelDia(areas)}`;
 
-export default function LeyendaNiveles({ style }) {
+export default function LeyendaNiveles({ style, areas }) {
   return (
     <View
       style={[styles.contenedor, style]}
       accessible
       role="img"
-      accessibilityLabel={nombreLeyendaNiveles()}
+      accessibilityLabel={nombreLeyendaNiveles(areas)}
       testID="leyenda-niveles"
     >
       <View style={styles.filaMuestras}>
@@ -34,7 +35,7 @@ export default function LeyendaNiveles({ style }) {
           </View>
         ))}
       </View>
-      <Text style={styles.textoAreas}>{textoAreasDelDia()}</Text>
+      <Text style={styles.textoAreas}>{textoAreasDelDia(areas)}</Text>
     </View>
   );
 }

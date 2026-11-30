@@ -3,11 +3,18 @@
  * Vive en el objeto de preferencias compartido con los sonidos, que ya viaja en el respaldo.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { CLAVE_PREFERENCIAS, leerPreferencias } from './sonidos';
+import { CLAVE_PREFERENCIAS, encolarPreferencias, leerPreferencias } from './sonidos';
 
-import { META_POR_DEFECTO, METAS_VALIDAS, esMetaValida } from '../utils/motivacionEntrenos';
+import {
+  CUENTAS_META,
+  CUENTA_META_POR_DEFECTO,
+  META_POR_DEFECTO,
+  METAS_VALIDAS,
+  esMetaValida,
+  sanearCuentaMeta,
+} from '../utils/motivacionEntrenos';
 
-export { META_POR_DEFECTO, METAS_VALIDAS, esMetaValida };
+export { CUENTAS_META, CUENTA_META_POR_DEFECTO, META_POR_DEFECTO, METAS_VALIDAS, esMetaValida, sanearCuentaMeta };
 const oyentes = new Set();
 // Meta elegida cuya escritura falló: se mantiene en esta sesión para todas las vistas.
 let metaSesion = null;
@@ -55,5 +62,51 @@ export const suscribirMetaSemanal = (fn) => {
   oyentes.add(fn);
   return () => {
     oyentes.delete(fn);
+  };
+};
+
+// Spec 123 (RF-4): qué cuenta la meta («entreno» por defecto, «estudio» o «cualquiera»). Misma clave de
+// preferencias, con la cola común (`encolarPreferencias`) para no pisar otros guardados.
+const oyentesCuenta = new Set();
+let cuentaSesion = null;
+const avisarCuenta = (cuenta) => oyentesCuenta.forEach((fn) => fn(cuenta));
+
+/** Nunca lanza: con un valor ausente o inválido devuelve «entreno». */
+export const cargarMetaCuenta = async () => {
+  if (cuentaSesion !== null) return cuentaSesion;
+  const preferencias = await leerPreferencias();
+  return sanearCuentaMeta(preferencias.metaSemanalCuenta);
+};
+
+/** Lanza si la cuenta no es válida o si falla la escritura (entonces queda como cuenta de sesión). */
+export const guardarMetaSemanalCuenta = async (cuenta) => {
+  if (!CUENTAS_META.includes(cuenta)) throw new Error('Cuenta de la meta no válida.');
+  avisarCuenta(cuenta);
+  try {
+    await encolarPreferencias(async () => {
+      const preferencias = await leerPreferencias();
+      await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ ...preferencias, metaSemanalCuenta: cuenta }));
+    });
+    cuentaSesion = null;
+  } catch (error) {
+    cuentaSesion = cuenta;
+    throw error;
+  }
+  return cuenta;
+};
+
+/** Olvida la cuenta de sesión, lee la guardada y avisa (tras restaurar un respaldo). */
+export const recargarMetaCuenta = async () => {
+  cuentaSesion = null;
+  const cuenta = await cargarMetaCuenta();
+  avisarCuenta(cuenta);
+  return cuenta;
+};
+
+/** @returns {() => void} */
+export const suscribirMetaCuenta = (fn) => {
+  oyentesCuenta.add(fn);
+  return () => {
+    oyentesCuenta.delete(fn);
   };
 };

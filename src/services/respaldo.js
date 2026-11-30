@@ -38,6 +38,8 @@ import {
 } from './estudioStorage';
 import { PREFIJO_CLAVE_FOTO_WEB, PREFIJO_FOTO_DOC, PREFIJO_FOTO_LOCAL, rotarMiniaturasWeb } from './fotosStorage';
 import { CLAVE_PREFERENCIAS } from './sonidos';
+import { sanearAreas } from './preferenciaAreas';
+import { CUENTAS_META } from '../utils/motivacionEntrenos';
 import { confirmarPendiente } from '../utils/deshacer';
 import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from './checkin';
 import { STORAGE_KEY_RUTINAS } from './rutinas';
@@ -144,6 +146,10 @@ const sanearPreferencias = (v) => {
   if ('avisoDescansoFondo' in copia && typeof copia.avisoDescansoFondo !== 'boolean') delete copia.avisoDescansoFondo;
   // Spec 121 (CA-8): «Anotar esfuerzo (RPE)», solo booleano.
   if ('anotarRPE' in copia && typeof copia.anotarRPE !== 'boolean') delete copia.anotarRPE;
+  // Spec 123 (CA-1): áreas del día saneadas (nunca vacías: una lista vacía o inválida deja las seis) y la
+  // cuenta de la meta solo con un valor de la lista.
+  if ('areasDelDia' in copia) copia.areasDelDia = sanearAreas(copia.areasDelDia);
+  if ('metaSemanalCuenta' in copia && !CUENTAS_META.includes(copia.metaSemanalCuenta)) delete copia.metaSemanalCuenta;
   return copia;
 };
 

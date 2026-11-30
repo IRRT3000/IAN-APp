@@ -98,12 +98,13 @@ describe('TarjetaMotivacion', () => {
 });
 
 describe('useMotivacionEntrenos', () => {
-  it('no lee los descansos y devuelve 4 claves (Spec 099, CA-3)', async () => {
+  it('no lee los descansos y devuelve sus claves (Spec 099, CA-3; Spec 123 suma 2)', async () => {
     const espia = jest.spyOn(storage, 'cargarDiasDescanso');
     const { result } = await renderHook(() => useMotivacionEntrenos({ entrenamientos: [e(HOY)], fechaHoy: HOY }));
     await act(async () => {});
     expect(result.current.cargado).toBe(true);
-    expect(Object.keys(result.current).sort()).toEqual(['cambiarMeta', 'cargado', 'meta', 'semana']);
+    // Spec 123: se suman la cuenta efectiva y la guardada de la meta.
+    expect(Object.keys(result.current).sort()).toEqual(['cambiarMeta', 'cargado', 'cuenta', 'cuentaGuardada', 'meta', 'semana']);
     expect(espia).toHaveBeenCalledTimes(0);
     espia.mockRestore();
   });

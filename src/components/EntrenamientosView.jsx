@@ -231,6 +231,8 @@ export default function EntrenamientosView({
   cargado = true,
   // Spec 115: «Ir a Configuración» desde «Analizar mi sesión» sin clave.
   onAbrirConfiguracion,
+  // Spec 123 (B4): resumen por fecha (el reciente de la 116) para la meta que cuenta estudio o cualquier área.
+  resumenHabitos = null,
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
@@ -292,9 +294,14 @@ export default function EntrenamientosView({
   const hoyDinamico = obtenerFechaLocal();
   const esHoy = fechaSeleccionada === hoyDinamico;
   // Spec 034: la misma meta que en Inicio (se sincroniza por suscripción).
-  const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy: hoyDinamico });
+  // Spec 123: con la meta contando estudio o cualquier área, el recuento sale del resumen de hábitos.
+  const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy: hoyDinamico, resumenHabitos });
   // Spec 111 (RF-7): «Meta cumplida · 4 días» en lugar de «Semana 4/3».
-  const textoFilaSemana = textoSemana({ dias: motivacion.semana?.diasEntrenados, meta: motivacion.semana?.meta });
+  const textoFilaSemana = textoSemana({
+    dias: motivacion.semana?.diasEntrenados,
+    meta: motivacion.semana?.meta,
+    cuenta: motivacion.semana?.cuenta,
+  });
   // Spec 116 (RF-1): días con entreno (fuerza o cardio) en los últimos 14; con 0 no se muestra.
   const lineaVentanaEntrenos = useMemo(
     () => textoVentana(ventanaActividad({ fechas: fechasEntreno(entrenamientos), hoy: hoyDinamico }), 'Entrenaste'),
@@ -302,9 +309,11 @@ export default function EntrenamientosView({
   );
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
   // Spec 059, RF-3: si el mismo guardado fue récord, la meta no vuelve a vibrar ni a sonar.
+  // Spec 123 (B4): solo se celebra cuando la meta cuenta entrenos (con otra cuenta, «Meta cumplida» sin animación).
+  const celebraEntreno = motivacion.cuenta === 'entreno';
   const { celebrando } = useCelebracionMetaSemanal({
-    semana: motivacion.semana,
-    cargado,
+    semana: celebraEntreno ? motivacion.semana : null,
+    cargado: celebraEntreno && cargado,
     silenciarSi: silenciarMeta,
   });
 

@@ -43,7 +43,8 @@ import {
   calcularTiempoEntrenando,
 } from '../services/storage';
 import { validarApiKeyGemini } from '../services/gemini';
-import { recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
+import { recargarMetaCuenta, recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
+import { recargarAreas } from '../services/preferenciaAreas';
 import { cargarAnotarRPE, guardarAnotarRPE } from '../services/preferenciaRPE';
 import { cargarHapticos, guardarHapticos, hapticosActivos } from '../services/preferenciaHapticos';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -70,6 +71,7 @@ import SeccionRecordatoriosHabito from './configuracion/SeccionRecordatoriosHabi
 import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
 import SeccionInforme from './configuracion/SeccionInforme';
+import SeccionAreasDia from './configuracion/SeccionAreasDia';
 import { InterruptorFila, Pulsable } from './base';
 import { cargarPreferenciasPantalla } from '../services/preferenciasPantalla';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
@@ -765,6 +767,10 @@ export default function PanelConfiguracionLateral({
                     />
                   </View>
 
+                  {/* Spec 123: qué áreas cuentan en Inicio, el mapa y la meta semanal. */}
+                  <EncabezadoSeccion etiqueta="Qué cuenta en tu día" style={styles.encabezadoSeccionV2} />
+                  <SeccionAreasDia />
+
                   {/* Spec 087: recordatorio diario local (no existe en la web). Spec 118: los de cada hábito
                       se ven también en la web, con la nota y los controles desactivados. */}
                   <EncabezadoSeccion etiqueta="Recordatorios" style={styles.encabezadoSeccionV2} />
@@ -785,6 +791,9 @@ export default function PanelConfiguracionLateral({
                       await cargarPreferenciaSonidos();
                       // Spec 034: la meta semanal restaurada llega a Inicio y Entrenos.
                       await recargarMetaSemanal();
+                      // Spec 123: las áreas del día y lo que cuenta la meta, restaurados.
+                      await recargarAreas();
+                      await recargarMetaCuenta();
                       // Spec 075: la preferencia de vibraciones restaurada.
                       await cargarHapticos();
                       // Spec 103: tamaño de texto y «Quitar animaciones» restaurados.

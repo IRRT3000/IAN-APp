@@ -8,6 +8,16 @@ export const DIAS_REGRESO = 3;
 
 const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.', ',')} L`;
 
+// Spec 123: acción del regreso cuando Agua está desmarcada (la de la primera área activa).
+const ACCION_POR_AREA = {
+  entreno: { id: 'entreno', texto: 'Empezar ejercicio', icono: 'activity' },
+  comida: { id: 'comida', texto: 'Registrar comida', icono: 'plus' },
+  estudio: { id: 'estudio', texto: 'Ir a Estudio', icono: 'book-open' },
+  animo: { id: 'checkin', texto: 'Registrar ánimo y sueño', icono: 'smile' },
+  sueno: { id: 'checkin', texto: 'Registrar ánimo y sueño', icono: 'smile' },
+};
+const ORDEN_AREAS = ['entreno', 'comida', 'agua', 'estudio', 'animo', 'sueno'];
+
 /**
  * @param {Object} d
  * @param {boolean} d.perfilCompleto
@@ -25,10 +35,12 @@ const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.'
  * @param {number} [d.comidasHoy] - Spec 111: comidas registradas hoy (si falta o no es número, no cuenta)
  * @param {number} [d.kcal] - Spec 111: kcal de hoy
  * @param {number} [d.metaKcal] - Spec 111: meta de kcal de hoy (0 o ausente = sin meta)
+ * @param {string[]} [d.areas] - Spec 123: áreas marcadas; ninguna regla sugiere un área desmarcada (ausente = las seis)
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string } }}
  */
 export function siguienteAccion(d, hora) {
+  const activa = (clave) => !Array.isArray(d.areas) || d.areas.includes(clave);
   if (!d.perfilCompleto && !d.hayMeta) {
     return {
       id: 'perfil',
@@ -38,6 +50,14 @@ export function siguienteAccion(d, hora) {
   }
   // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin reproches.
   if (!d.hoyHayActividad && Number.isFinite(d.diasSinActividad) && d.diasSinActividad >= DIAS_REGRESO) {
+    const primera = ORDEN_AREAS.find((clave) => clave !== 'agua' && activa(clave));
+    if (!activa('agua') && primera) {
+      return {
+        id: 'regreso',
+        texto: 'Qué bueno verte de nuevo. Empieza con algo pequeño.',
+        accion: ACCION_POR_AREA[primera],
+      };
+    }
     return {
       id: 'regreso',
       texto: 'Qué bueno verte de nuevo. Empieza con algo pequeño: un vaso de agua ya cuenta.',
@@ -46,7 +66,7 @@ export function siguienteAccion(d, hora) {
   }
   const meta = Number(d.metaSemanal) || 0;
   const entrenados = Number(d.diasEntrenadosSemana) || 0;
-  if ((Number(d.ejerciciosHoy) || 0) === 0 && meta > 0 && entrenados < meta) {
+  if (activa('entreno') && (Number(d.ejerciciosHoy) || 0) === 0 && meta > 0 && entrenados < meta) {
     const faltan = meta - entrenados;
     return {
       id: 'entreno',
@@ -55,7 +75,7 @@ export function siguienteAccion(d, hora) {
     };
   }
   // Spec 111 (RF-2, D1): sin ninguna comida hoy, lo siguiente es anotarla (a cualquier hora).
-  if (Number.isFinite(d.comidasHoy) && d.comidasHoy === 0) {
+  if (activa('comida') && Number.isFinite(d.comidasHoy) && d.comidasHoy === 0) {
     return {
       id: 'comida-pendiente',
       texto: 'Aún no anotas comida hoy.',
@@ -65,7 +85,7 @@ export function siguienteAccion(d, hora) {
   // Spec 111 (RF-2): por encima del 110 % de la meta nunca se dice «Vas al día».
   const metaKcal = Number(d.metaKcal) || 0;
   const kcal = Number(d.kcal) || 0;
-  if (metaKcal > 0 && kcal * 100 > metaKcal * 110) {
+  if (activa('comida') && metaKcal > 0 && kcal * 100 > metaKcal * 110) {
     return {
       id: 'kcal-alta',
       texto: 'Hoy vas por encima de tu meta de calorías.',
@@ -74,7 +94,7 @@ export function siguienteAccion(d, hora) {
   }
   const metaProt = Number(d.metaProteinas) || 0;
   const prot = Number(d.proteinas) || 0;
-  if (hora >= 12 && metaProt > 0 && prot < metaProt * 0.5) {
+  if (activa('comida') && hora >= 12 && metaProt > 0 && prot < metaProt * 0.5) {
     return {
       id: 'proteina',
       texto: `Te faltan ${Math.round(metaProt - prot)} g de proteína hoy.`,
@@ -83,7 +103,7 @@ export function siguienteAccion(d, hora) {
   }
   const metaAgua = Number(d.metaAgua) || 0;
   const agua = Number(d.aguaMl) || 0;
-  if (hora >= 15 && metaAgua > 0 && agua < metaAgua * 0.5) {
+  if (activa('agua') && hora >= 15 && metaAgua > 0 && agua < metaAgua * 0.5) {
     return {
       id: 'agua',
       texto: `Te faltan ${formatearLitros(metaAgua - agua)} de agua hoy.`,
@@ -91,7 +111,7 @@ export function siguienteAccion(d, hora) {
     };
   }
   // Spec 083, RF-4: sin alarma; sugiere cómo salir del estancamiento.
-  if (d.estancado?.nombre) {
+  if (activa('entreno') && d.estancado?.nombre) {
     return {
       id: 'estancamiento',
       texto: `${d.estancado.nombre} lleva 3 sesiones sin mejorar. Prueba bajar un poco el peso y sumar repeticiones.`,

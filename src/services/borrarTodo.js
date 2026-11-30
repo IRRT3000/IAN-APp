@@ -13,7 +13,8 @@ import { eliminarApiKeyGemini } from './apiKeyStorage';
 import { limpiarRespaldosTemporales } from './respaldo';
 import { cargarPreferenciaSonidos } from './sonidos';
 import { cargarHapticos } from './preferenciaHapticos';
-import { recargarMetaSemanal } from './preferenciaMetaSemanal';
+import { recargarMetaCuenta, recargarMetaSemanal } from './preferenciaMetaSemanal';
+import { recargarAreas } from './preferenciaAreas';
 import { cargarPreferenciasPantalla } from './preferenciasPantalla';
 import { olvidarConsejoEnCurso } from './consejoDiario';
 import { olvidarAnalisisEstudioEnCurso } from '../utils/useEstudio';
@@ -46,6 +47,9 @@ const recargarPreferenciasEnMemoria = async () => {
     cargarPreferenciaSonidos().catch(() => {}),
     cargarHapticos().catch(() => {}),
     recargarMetaSemanal().catch(() => {}),
+    // Spec 123: sin preferencias vuelven las seis áreas y la meta cuenta entrenos.
+    recargarAreas().catch(() => {}),
+    recargarMetaCuenta().catch(() => {}),
     cargarPreferenciasPantalla().catch(() => {}),
   ]);
   // Spec 115 (RF-5): sin preferencias, la nota de privacidad de la IA vuelve a poder salir.

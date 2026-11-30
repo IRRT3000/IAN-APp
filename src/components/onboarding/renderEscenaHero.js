@@ -11,7 +11,7 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 
 export const crearRenderEscenaHero = (ctx) => (...args) => {
-  const { handleAvanzarPaso, saltarOnboarding, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets, ponerTituloPaso } = ctx;
+  const { sinEntrenoFlujo = false, handleAvanzarPaso, saltarOnboarding, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets, ponerTituloPaso } = ctx;
   const renderEscenaHero = () => (
       <View style={styles.fullSceneContainer}>
         <ScrollView
@@ -39,7 +39,7 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           <Animated.View style={[styles.heroTitleBlock, heroTitleAnimStyle]}>
             <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.heroMainTitle}>Configura tu perfil</Text>
             <Text style={styles.heroMainSubtitle}>
-              {`${textoDuracionAlta()} Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.`}
+              {`${textoDuracionAlta({ sinEntreno: sinEntrenoFlujo })} Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.`}
             </Text>
           </Animated.View>
   

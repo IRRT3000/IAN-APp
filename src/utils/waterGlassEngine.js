@@ -1,4 +1,5 @@
 import { TOKENS } from '../theme/tokens';
+import { conNumero } from './plural';
 
 /**
  * Motor del llenado diario del mapa de calor (Spec 004, ampliado en la Spec 077).
@@ -21,11 +22,25 @@ export const AREAS_DEL_DIA = Object.freeze([
   { clave: 'sueno', nombre: 'sueño' },
 ]);
 
-/** «Cada día suma 6 áreas: entreno o descanso, comida, agua, estudio, ánimo y sueño.» */
-export const textoAreasDelDia = () => {
-  const nombres = AREAS_DEL_DIA.map((a) => a.nombre);
-  const lista = `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
-  return `Cada día suma ${AREAS_DEL_DIA.length} áreas: ${lista}.`;
+const CLAVES_AREAS = AREAS_DEL_DIA.map((a) => a.clave);
+
+/** Claves válidas en el orden de `AREAS_DEL_DIA`, sin repetidas (Spec 123). `null` si no hay ninguna. */
+export const ordenarAreas = (lista) => {
+  if (!Array.isArray(lista)) return null;
+  const ordenadas = CLAVES_AREAS.filter((clave) => lista.includes(clave));
+  return ordenadas.length > 0 ? ordenadas : null;
+};
+
+/**
+ * «Cada día suma 6 áreas: entreno o descanso, comida, agua, estudio, ánimo y sueño.»
+ * Spec 123 (RF-3): con una lista de claves, solo esas («Cada día suma 1 área: estudio.»).
+ * Sin argumento (o con una lista no válida), las seis, como antes.
+ */
+export const textoAreasDelDia = (areas) => {
+  const claves = ordenarAreas(areas) || CLAVES_AREAS;
+  const nombres = AREAS_DEL_DIA.filter((a) => claves.includes(a.clave)).map((a) => a.nombre);
+  const lista = nombres.length === 1 ? nombres[0] : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+  return `Cada día suma ${conNumero(nombres.length, 'área', 'áreas')}: ${lista}.`;
 };
 
 /** Horas de sueño con las que el área se llena (Spec 090; las mismas que `UMBRAL_SUENO` de los descubrimientos). */
@@ -42,8 +57,11 @@ const numeroPositivo = (v) => {
  * Spec 090: el ánimo suma por registrarlo (no por ser bueno); el sueño, horas / 7 con tope.
  *
  * @param {Object} [dia]
- * @param {{ metaKcal?: number|null, metaAgua?: number|null, aguaCuenta?: boolean, estudioCuenta?: boolean, animoCuenta?: boolean, suenoCuenta?: boolean }} [contexto]
- * @returns {{ entreno: number, comida: number, agua: number|null, estudio: number|null, animo: number|null, sueno: number|null }}
+ * Spec 123 (RF-3): con `areasActivas`, las áreas que no están en la lista valen `null` (entreno y comida
+ * incluidas). Sin `areasActivas`, el resultado es el de siempre.
+ *
+ * @param {{ metaKcal?: number|null, metaAgua?: number|null, aguaCuenta?: boolean, estudioCuenta?: boolean, animoCuenta?: boolean, suenoCuenta?: boolean, areasActivas?: string[] }} [contexto]
+ * @returns {{ entreno: number|null, comida: number|null, agua: number|null, estudio: number|null, animo: number|null, sueno: number|null }}
  */
 export function calcularAreasDia(dia = {}, contexto = {}) {
   const d = dia && typeof dia === 'object' ? dia : {};
@@ -66,14 +84,19 @@ export function calcularAreasDia(dia = {}, contexto = {}) {
   const animo = c.animoCuenta ? (Number.isInteger(d.animo) ? 1 : 0) : null;
   const sueno = c.suenoCuenta ? Math.min(numeroPositivo(d.suenoHoras) / HORAS_SUENO_AREA, 1) : null;
 
-  return { entreno, comida, agua, estudio, animo, sueno };
+  const areas = { entreno, comida, agua, estudio, animo, sueno };
+  const activas = ordenarAreas(c.areasActivas);
+  if (!activas) return areas;
+  return Object.fromEntries(Object.entries(areas).map(([clave, valor]) => [clave, activas.includes(clave) ? valor : null]));
 }
 
 /**
  * Corte de RF-2 y metas con las que se mide cada día (Spec 077). Lo usan el resumen anual
  * y el resumen de un día vacío, para que ambos digan lo mismo.
  *
- * @param {{ agua?: Record<string, number>, sesionesEstudio?: Array, checkins?: Record<string, Object>, metaKcal?: number|null, metaAgua?: number|null }} datos
+ * Spec 123: `areasActivas` (opcional) se devuelve tal cual; sin ella, el objeto es el de siempre.
+ *
+ * @param {{ agua?: Record<string, number>, sesionesEstudio?: Array, checkins?: Record<string, Object>, metaKcal?: number|null, metaAgua?: number|null, areasActivas?: string[] }} datos
  * @returns {{ primeraFechaAgua: string|null, primeraFechaEstudio: string|null, primeraFechaAnimo: string|null, primeraFechaSueno: string|null, metaKcal: number|null, metaAgua: number|null }}
  */
 export function calcularContextoHabitos({
@@ -82,6 +105,7 @@ export function calcularContextoHabitos({
   checkins = {},
   metaKcal = null,
   metaAgua = null,
+  areasActivas,
 } = {}) {
   let primeraFechaAgua = null;
   Object.entries(agua && typeof agua === 'object' ? agua : {}).forEach(([fecha, ml]) => {
@@ -101,7 +125,8 @@ export function calcularContextoHabitos({
     if (Number.isInteger(c.animo) && (primeraFechaAnimo === null || fecha < primeraFechaAnimo)) primeraFechaAnimo = fecha;
     if (Number(c.suenoHoras) > 0 && (primeraFechaSueno === null || fecha < primeraFechaSueno)) primeraFechaSueno = fecha;
   });
-  return { primeraFechaAgua, primeraFechaEstudio, primeraFechaAnimo, primeraFechaSueno, metaKcal, metaAgua };
+  const base = { primeraFechaAgua, primeraFechaEstudio, primeraFechaAnimo, primeraFechaSueno, metaKcal, metaAgua };
+  return areasActivas === undefined ? base : { ...base, areasActivas };
 }
 
 /** Contexto de `calcularAreasDia` para una fecha concreta. */
@@ -114,6 +139,8 @@ export function contextoDeFecha(contextoHabitos, fecha) {
     estudioCuenta: Boolean(c.primeraFechaEstudio) && fecha >= c.primeraFechaEstudio,
     animoCuenta: Boolean(c.primeraFechaAnimo) && fecha >= c.primeraFechaAnimo,
     suenoCuenta: Boolean(c.primeraFechaSueno) && fecha >= c.primeraFechaSueno,
+    // Spec 123: solo si viene, para que sin áreas elegidas el contexto sea idéntico al de antes.
+    ...(c.areasActivas !== undefined ? { areasActivas: c.areasActivas } : {}),
   };
 }
 
@@ -130,6 +157,8 @@ export function calcularScoreVaso(resumenDia = {}, contexto = {}) {
     return 0.0;
   }
   const valores = Object.values(calcularAreasDia(resumenDia, contexto)).filter((v) => v !== null);
+  // Spec 123: si ninguna área marcada cuenta todavía ese día, el día queda vacío.
+  if (valores.length === 0) return 0.0;
   const media = valores.reduce((a, b) => a + b, 0) / valores.length;
   return Math.max(0, Math.min(Number(media.toFixed(2)), 1));
 }

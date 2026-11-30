@@ -1964,7 +1964,15 @@ export const obtenerResumenAnualHabitos = async (
     }
 
     // 5. Agua del día (Spec 077). El corte de RF-2 mira todo el historial, no solo el año.
-    const contextoHabitos = calcularContextoHabitos({ agua, sesionesEstudio, checkins, metaKcal, metaAgua });
+    // Spec 123: las áreas marcadas (si llegan) entran en el contexto; el resumen se calcula al vuelo y no se guarda.
+    const contextoHabitos = calcularContextoHabitos({
+      agua,
+      sesionesEstudio,
+      checkins,
+      metaKcal,
+      metaAgua,
+      ...(opciones?.areasActivas !== undefined ? { areasActivas: opciones.areasActivas } : {}),
+    });
     const mapaAgua = agua && typeof agua === 'object' ? agua : {};
     Object.entries(mapaAgua).forEach(([fecha, ml]) => {
       if (!(Number(ml) > 0) || !esFechaValida(fecha)) return;

@@ -7,7 +7,9 @@
 import { Keyboard, Platform } from 'react-native';
 import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, guardarPerfilCompletoUsuario } from '../../services/storage';
 import { guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
-import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_PROTEINA, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes } from './base';
+import { AREAS_SALUD, TODAS_LAS_AREAS, cargarAreas, guardarAreas } from '../../services/preferenciaAreas';
+import { mostrarAlerta } from '../../utils/alertUtils';
 import { vibrarEjercicioCompletado, vibrarInicioPresionBorrado, vibrarSeleccionBascula, vibrarToqueComparacion } from '../../services/haptics';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { anunciarError } from '../../utils/accesibilidad';
@@ -45,7 +47,7 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ areasPreviasRef = { current: null }, sinEntreno = false, setSinEntreno, setPreferenciaProteina, altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
@@ -75,9 +77,26 @@ export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDef
   };
 
   /** Valor tecleado en un campo (número o `null`); no se corrige en silencio. */
+  // Spec 123: `areasPreviasRef` (de useEstadoOnboarding) guarda la promesa con las áreas de antes de «No entreno».
+  const avisarErrorAreas = () =>
+    mostrarAlerta('Error', 'No se pudieron guardar las áreas del día. Puedes cambiarlas en Configuración.');
+
+  // Spec 123 (re-revisión): elegir una fecha tras «No entreno» deshace el atajo (vuelven las áreas de antes).
+  const deshacerSinEntreno = () => {
+    if (!sinEntreno || typeof setSinEntreno !== 'function') return;
+    setSinEntreno(false);
+    const previas = areasPreviasRef.current ?? Promise.resolve([...TODAS_LAS_AREAS]);
+    areasPreviasRef.current = null;
+    previas
+      .catch(() => [...TODAS_LAS_AREAS])
+      .then((lista) => guardarAreas(lista))
+      .catch(avisarErrorAreas);
+  };
+
   const cambiarCampo = (clave, valor) => {
     const setter = SETTERS[clave];
     if (typeof setter !== 'function') return;
+    if (clave === 'diaInicio' || clave === 'mesInicio' || clave === 'anioInicio') deshacerSinEntreno();
     setter(valor);
     limpiarError(clave);
   };
@@ -153,8 +172,8 @@ export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDef
     );
   };
 
-  const seleccionarEmpeceHoy = () => {
-    vibrarToqueComparacion();
+  // Fecha local de hoy en los tres campos (getters locales, nunca UTC).
+  const fijarInicioHoy = () => {
     const hoy = new Date();
     setAnioInicio(hoy.getFullYear());
     setMesInicio(hoy.getMonth() + 1);
@@ -162,12 +181,43 @@ export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDef
     limpiarError('diaInicio');
     limpiarError('mesInicio');
     limpiarError('anioInicio');
+  };
+
+  const seleccionarEmpeceHoy = () => {
+    vibrarToqueComparacion();
+    deshacerSinEntreno();
+    fijarInicioHoy();
     dispararPulsoTimeline();
+  };
+
+  /**
+   * Spec 123 (RF-5, B1/B2): «No entreno: solo quiero cuidar mi salud». La fecha queda en hoy (como «Empecé
+   * hoy», nunca `null`), se aplica el atajo de salud, la proteína queda automática y se avanza. El paso de
+   * proteína sale del flujo, así el «Paso x de n» se calcula ya con n − 1.
+   */
+  const seleccionarNoEntreno = () => {
+    vibrarToqueComparacion();
+    fijarInicioHoy();
+    if (typeof setSinEntreno === 'function') setSinEntreno(true);
+    if (typeof setPreferenciaProteina === 'function') setPreferenciaProteina('auto');
+    // Primero se leen las áreas de antes (para poder deshacer) y luego se guarda el atajo, en ese orden.
+    const previas = areasPreviasRef.current ?? cargarAreas();
+    areasPreviasRef.current = previas;
+    previas
+      .catch(() => null)
+      .then(() => guardarAreas([...AREAS_SALUD]))
+      .catch(avisarErrorAreas);
+    const flujoSinProteina = flujo.filter((p) => p !== PASO_PROTEINA);
+    const siguiente = flujoSinProteina[flujoSinProteina.indexOf(escena) + 1];
+    if (siguiente === undefined) return;
+    vibrarInicioPresionBorrado();
+    transicionarAEscena(siguiente, 1, `Paso ${flujoSinProteina.indexOf(siguiente) + 1} de ${flujoSinProteina.length}`);
   };
 
   // Ajustadores del inicio de entreno: con el campo vacío, el primer toque pone el de hoy.
   const ajustarDiaInicio = (delta) => {
     vibrarSeleccionBascula();
+    deshacerSinEntreno();
     const hoy = new Date();
     const maxD = obtenerMaxDiaInicio(anioInicioSeguro ?? hoy.getFullYear(), mesInicioSeguro ?? hoy.getMonth() + 1);
     setDiaInicio((prev) => {
@@ -184,6 +234,7 @@ export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDef
 
   const ajustarMesInicio = (delta) => {
     vibrarSeleccionBascula();
+    deshacerSinEntreno();
     const hoy = new Date();
     const anioBase = anioInicioSeguro ?? hoy.getFullYear();
     const maxM = obtenerMaxMesInicio(anioBase);
@@ -203,6 +254,7 @@ export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDef
 
   const ajustarAnioInicio = (delta) => {
     vibrarSeleccionBascula();
+    deshacerSinEntreno();
     setAnioInicio((prevAnio) => {
       const nuevoAnio = Number.isInteger(prevAnio)
         ? Math.max(minAnioInicioPermitido, Math.min(maxAnioInicioPermitido, prevAnio + delta))
@@ -487,5 +539,5 @@ export function useAccionesOnboarding({ altaNueva, diasEntrenoSemana, diasPorDef
     onCompletado?.(perfilFinal);
   };
 
-  return { cambiarCampo, seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion };
+  return { cambiarCampo, seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, seleccionarNoEntreno, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion };
 }

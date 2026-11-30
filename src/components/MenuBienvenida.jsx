@@ -45,6 +45,7 @@ import TarjetaRegreso from './inicio/TarjetaRegreso';
 import TarjetaSemanaPasada from './inicio/TarjetaSemanaPasada';
 import HojaResumenDia from './inicio/HojaResumenDia';
 import { datosResumenDia, textoResumenDia } from '../utils/resumenDia';
+import { useAreasActivas } from '../utils/useAreasActivas';
 import { useConstancia } from '../utils/useConstancia';
 import { seriePeso } from '../utils/evolucionPeso';
 import { diasEntre } from '../utils/tendenciaPeso';
@@ -96,6 +97,8 @@ export default function MenuBienvenida({
   // Spec 116: App lo sube tras restaurar un respaldo o borrar todo; la clave de constancia se relee.
   versionConstancia = 0,
   contextoHabitos = null,
+  // Spec 123: áreas de «Qué cuenta en tu día» (App). Sin la prop, se leen aquí.
+  areasActivas,
   perfilUsuario = null,
   entrenamientos,
   onAlternarDescanso,
@@ -113,8 +116,14 @@ export default function MenuBienvenida({
   // Spec 093: sin perfil completo, «Completa tu perfil» abre el alta completa.
   onCompletarPerfil,
 }) {
-  // Spec 034: semana de entrenos frente a la meta.
-  const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy });
+  const areasLeidas = useAreasActivas();
+  const areas = Array.isArray(areasActivas) ? areasActivas : areasLeidas.areas;
+  // Spec 034: semana de entrenos frente a la meta. Spec 123: o de estudio o cualquier área (resumen reciente).
+  const motivacion = useMotivacionEntrenos({
+    entrenamientos,
+    fechaHoy,
+    resumenHabitos: resumenReciente && typeof resumenReciente === 'object' ? resumenReciente : resumenAnual,
+  });
   // Spec 088 y 090: ánimo y sueño (áreas del día) y los descubrimientos.
   const checkin = useCheckins(fechaHoy);
   const checkinHoy = checkin.checkins[checkin.hoy];
@@ -214,8 +223,10 @@ export default function MenuBienvenida({
         animo: animoHoy,
         minutosEstudio: minutos,
         metaEstudio: metaEstudioMin,
+        // Spec 123 (CA-10): el resumen (y su lectura en voz) solo nombra las áreas marcadas.
+        areas,
       }),
-    [entrenamientosHoy, ejercicios, kcal, metaKcal, agua.ml, agua.meta, suenoHoy, animoHoy, minutos, metaEstudioMin]
+    [entrenamientosHoy, ejercicios, kcal, metaKcal, agua.ml, agua.meta, suenoHoy, animoHoy, minutos, metaEstudioMin, areas]
   );
   const textoDia = textoResumenDia(datosDia);
 
@@ -329,8 +340,10 @@ export default function MenuBienvenida({
       perfilCompleto: tienePerfil,
       hayMeta: Boolean(meta),
       ejerciciosHoy: ejercicios,
-      diasEntrenadosSemana: motivacion.semana?.diasEntrenados ?? 0,
-      metaSemanal: motivacion.meta,
+      // Spec 123: «Aún no entrenas hoy» solo cuando la meta cuenta entrenos.
+      diasEntrenadosSemana: motivacion.cuenta === 'entreno' ? motivacion.semana?.diasEntrenados ?? 0 : 0,
+      metaSemanal: motivacion.cuenta === 'entreno' ? motivacion.meta : 0,
+      areas,
       proteinas: Math.round(Number(proteinasHoy) || 0),
       metaProteinas,
       aguaMl: agua.ml,
@@ -439,7 +452,8 @@ export default function MenuBienvenida({
       ) : null}
 
       <EntradaSuave clave="inicio-anillos" indice={0} style={styles.bloque}>
-        <AnillosDelDia anillos={anillos} />
+        {/* Spec 123 (RF-2): solo las áreas marcadas, en el orden de siempre. */}
+        <AnillosDelDia anillos={anillos} areas={areas} />
       </EntradaSuave>
 
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
@@ -456,6 +470,9 @@ export default function MenuBienvenida({
             comida: onIrANutricion,
             nutricion: onIrANutricion,
             semana: onIrAHeatmap,
+            // Spec 123: acciones del regreso cuando Agua está desmarcada.
+            estudio: onIrAEstudio,
+            checkin: irACheckin,
           }}
         />
         {/* Spec 117 (I7): secundario, a ancho completo, debajo de la Siguiente acción. */}
@@ -560,7 +577,7 @@ export default function MenuBienvenida({
           mostrarTitulo={false}
         />
       </View>
-      <LeyendaNiveles style={styles.leyendaMes} />
+      <LeyendaNiveles style={styles.leyendaMes} areas={areas} />
       {/* Spec 114 (B2): hermano de la leyenda, fuera de su `role="img"`. */}
       <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
       <HojaGlosario visible={glosarioVisible} enfoque="mapa" onCerrar={() => setGlosarioVisible(false)} />
@@ -581,6 +598,7 @@ export default function MenuBienvenida({
           fechaStr={fechaSeleccionada}
           resumen={resumenAnual[fechaSeleccionada] || null}
           contextoHabitos={contextoHabitos}
+          areasActivas={areas}
           fechaHoy={fechaHoy}
           onClose={() => setFechaSeleccionada(null)}
           onAlternarDescanso={onAlternarDescanso}

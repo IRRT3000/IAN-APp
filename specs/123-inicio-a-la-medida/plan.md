@@ -116,3 +116,4 @@ Revisión del 2026-11-29: CAMBIOS_REQUERIDOS, con 5 bloqueantes. Todos quedan re
   - **CA-10.** Esta es condicional a la 117: el resumen hablado omite las áreas desmarcadas. Si la 117 aún no está implementada, queda como tarea suya.
 - Las tareas se dividen (ver `tasks.md`).
 - **Re-revisión (PLAN_APROBADO), menor:** `sinEntreno` se reinicia si el usuario vuelve atrás desde el paso siguiente y elige una fecha, o si en la edición marca Entreno.
+- **Revisión de código (decisión):** en «Recalcular» con Entreno desmarcado no se pregunta la proteína y se conserva la preferencia que ya tenía el perfil (no se fuerza a `'auto'`); solo el alta con «No entreno» la deja en `'auto'`.

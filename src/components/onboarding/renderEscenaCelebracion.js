@@ -14,7 +14,7 @@ import { formatearDecimal } from '../../utils/formatoNumero';
 import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
-  const { celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, ponerTituloPaso, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
+  const { sinEntreno = false, celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, ponerTituloPaso, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
   const renderEscenaCelebracion = () => {
       const nombreSanitizado = String(nombre || '')
         .replace(/[\r\n]+/g, ' ')
@@ -136,9 +136,12 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                   <Text style={styles.passportCellValue}>
                     {tiempoFinal?.texto || 'Recién iniciado'}
                   </Text>
-                  <Text style={styles.passportCellSub}>
-                    {`Desde ${formatearFechaLegible(perfilFinal.fechaInicioEntreno)}`}
-                  </Text>
+                  {/* Spec 123: con «No entreno» la fecha es la de hoy y no se muestra «Desde …». */}
+                  {sinEntreno ? null : (
+                    <Text style={styles.passportCellSub}>
+                      {`Desde ${formatearFechaLegible(perfilFinal.fechaInicioEntreno)}`}
+                    </Text>
+                  )}
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem6Style]}>

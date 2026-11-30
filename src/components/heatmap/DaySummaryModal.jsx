@@ -11,7 +11,7 @@ import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { formatearFechaLegible } from '../../utils/dateUtilsLocal';
-import { PALETA_NIVELES_VASO, calcularAreasDia, contextoDeFecha } from '../../utils/waterGlassEngine';
+import { PALETA_NIVELES_VASO, calcularAreasDia, contextoDeFecha, ordenarAreas } from '../../utils/waterGlassEngine';
 import { ETIQUETAS_ANIMO, textoSueno } from '../../utils/textosCheckin';
 import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { TOKENS } from '../../theme/tokens';
@@ -31,6 +31,8 @@ export default function DaySummaryModal({
   fechaStr = null,
   resumen = null,
   contextoHabitos = null,
+  // Spec 123 (RF-3): las áreas desmarcadas no se pintan. Sin la prop, las del contexto (o las seis).
+  areasActivas,
   fechaHoy,
   onClose,
   onAlternarDescanso,
@@ -61,6 +63,7 @@ export default function DaySummaryModal({
   // Spec 077: un día sin entrada (vacío) se mide con el mismo corte y las mismas metas que el mapa.
   const areas = resumen?.areas ?? calcularAreasDia(resumen || {}, contextoDeFecha(contextoHabitos, fechaStr));
   const areasQueCuentan = Object.values(areas).filter((v) => v !== null).length || 1;
+  const areasVisibles = ordenarAreas(areasActivas) || ordenarAreas(contextoHabitos?.areasActivas);
   const aguaMl = resumen?.aguaMl || 0;
   const metaAgua = resumen?.metaAgua || contextoHabitos?.metaAgua || 0;
   const minutosEstudio = resumen?.minutosEstudio || 0;
@@ -122,7 +125,9 @@ export default function DaySummaryModal({
       detalle: Number(resumen?.suenoHoras) > 0 ? textoSueno(resumen.suenoHoras) : 'Sin registrar',
       valor: areas.sueno ?? null,
     },
-  ].map((f) => {
+  ]
+    .filter((f) => !areasVisibles || areasVisibles.includes(f.clave))
+    .map((f) => {
     const aporte = f.valor === null ? null : Math.round((f.valor * 100) / areasQueCuentan);
     return {
       ...f,

@@ -35,6 +35,17 @@ export const leerPreferencias = async () => {
   }
 };
 
+// Spec 123: cola común para escrituras que leen y vuelven a escribir las preferencias (áreas del día y
+// cuenta de la meta), así dos guardados seguidos no se pisan entre sí.
+let colaPreferencias = Promise.resolve();
+
+/** Encadena `tarea` tras las anteriores; devuelve su resultado (o su error) sin romper la cola. */
+export const encolarPreferencias = (tarea) => {
+  const siguiente = colaPreferencias.then(() => tarea());
+  colaPreferencias = siguiente.catch(() => {});
+  return siguiente;
+};
+
 /** Carga la preferencia guardada (por defecto, sonidos activados). */
 export const cargarPreferenciaSonidos = async () => {
   const preferencias = await leerPreferencias();

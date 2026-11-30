@@ -103,6 +103,10 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
   const [diasPorDefecto, setDiasPorDefecto] = useState(DIAS_ENTRENO_POR_DEFECTO);
   // Spec 105 (RF-e1): ¿eligió un número de días en esta apertura? Solo entonces pasa a ser la meta semanal.
   const [diasElegidos, setDiasElegidos] = useState(false);
+  // Spec 123 (RF-5): el usuario tocó «No entreno: solo quiero cuidar mi salud» en este alta.
+  const [sinEntreno, setSinEntreno] = useState(false);
+  // Spec 123 (revisión): promesa con las áreas de antes de «No entreno», para deshacer el atajo.
+  const areasPreviasRef = useRef(null);
 
   const [errorValidacion, setErrorValidacion] = useState('');
 
@@ -255,6 +259,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     setErroresCampos({});
     setPesoObjetivoKg(null);
     setDiasElegidos(false);
+    setSinEntreno(false);
+    areasPreviasRef.current = null;
 
     const base = perfilInicial || PERFIL_USUARIO_BASE;
     // Spec 095 (RF-5): sin un perfil completo (alta nueva o «Completar perfil» tras saltar) no se
@@ -584,5 +590,5 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     [sceneTranslateX, sceneScale, sceneOpacity]
   );
 
-  return { hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
+  return { areasPreviasRef, sinEntreno, setSinEntreno, hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
 }

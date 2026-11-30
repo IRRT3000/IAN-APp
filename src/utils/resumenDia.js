@@ -23,7 +23,8 @@ const metaOpcional = (v) => {
 /**
  * Datos de hoy normalizados (I1: los mismos que usan los anillos).
  * @param {{ entrenamientosHoy?: Array, ejercicios?: number, kcal?: number, metaKcal?: number, aguaMl?: number,
- *   metaAgua?: number|null, suenoHoras?: number|null, animo?: number|null, minutosEstudio?: number, metaEstudio?: number }} p
+ *   metaAgua?: number|null, suenoHoras?: number|null, animo?: number|null, minutosEstudio?: number, metaEstudio?: number,
+ *   areas?: string[] }} p - Spec 123 (CA-10): con `areas`, las áreas desmarcadas quedan sin dato (no se nombran).
  */
 export function datosResumenDia({
   entrenamientosHoy = [],
@@ -36,23 +37,29 @@ export function datosResumenDia({
   animo = null,
   minutosEstudio = 0,
   metaEstudio = null,
+  areas,
 } = {}) {
-  const lista = Array.isArray(entrenamientosHoy) ? entrenamientosHoy : [];
-  const registros = lista.length > 0 ? lista.length : Math.round(positivo(ejercicios));
+  const activa = (clave) => !Array.isArray(areas) || areas.includes(clave);
+  const lista = activa('entreno') && Array.isArray(entrenamientosHoy) ? entrenamientosHoy : [];
+  const registros = lista.length > 0 ? lista.length : activa('entreno') ? Math.round(positivo(ejercicios)) : 0;
   // Con la lista, «3 ejercicios», «30 min de cardio» o los dos; sin ella, el contador (igual que el anillo).
   const entreno = registros > 0 ? (lista.length > 0 ? textoEntrenoDia(lista) : textoEjercicios(registros)) : null;
-  const animoValido = Number.isInteger(animo) && animo >= 1 && animo <= ETIQUETAS_ANIMO.length ? animo : null;
+  const animoValido =
+    activa('animo') && Number.isInteger(animo) && animo >= 1 && animo <= ETIQUETAS_ANIMO.length ? animo : null;
+  const comida = activa('comida');
+  const agua = activa('agua');
+  const estudio = activa('estudio');
   const datos = {
     entreno,
     registrosEntreno: registros,
-    kcal: Math.round(positivo(kcal)),
-    metaKcal: metaOpcional(metaKcal) !== null ? Math.round(metaOpcional(metaKcal)) : null,
-    aguaMl: Math.round(positivo(aguaMl)),
-    metaAgua: metaOpcional(metaAgua),
-    suenoHoras: positivo(suenoHoras) || null,
+    kcal: comida ? Math.round(positivo(kcal)) : 0,
+    metaKcal: comida && metaOpcional(metaKcal) !== null ? Math.round(metaOpcional(metaKcal)) : null,
+    aguaMl: agua ? Math.round(positivo(aguaMl)) : 0,
+    metaAgua: agua ? metaOpcional(metaAgua) : null,
+    suenoHoras: activa('sueno') ? positivo(suenoHoras) || null : null,
     animo: animoValido,
-    minutosEstudio: Math.round(positivo(minutosEstudio)),
-    metaEstudio: metaOpcional(metaEstudio),
+    minutosEstudio: estudio ? Math.round(positivo(minutosEstudio)) : 0,
+    metaEstudio: estudio ? metaOpcional(metaEstudio) : null,
   };
   return {
     ...datos,

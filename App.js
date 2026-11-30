@@ -42,6 +42,8 @@ import {
   cargarSesionesEstudio,
 } from './src/services/estudioStorage';
 import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
+import { cargarAreas } from './src/services/preferenciaAreas';
+import { useAreasActivas } from './src/utils/useAreasActivas';
 import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
 import { useRecordatorios } from './src/utils/useRecordatorios';
 import { horaHabitual } from './src/utils/recordatorios';
@@ -212,6 +214,8 @@ function AppPrincipal() {
   const [resumenAnual, setResumenAnual] = useState({});
   // Spec 077: corte de RF-2 y metas, para que el resumen de un día vacío diga lo mismo que el mapa.
   const [contextoHabitos, setContextoHabitos] = useState(null);
+  // Spec 123: áreas de «Qué cuenta en tu día» (las seis hasta cargar).
+  const { areas: areasActivas, cargado: areasCargadas } = useAreasActivas();
 
   // Spec 077: el año del heatmap se lee desde un ref para que el aviso de hábitos no use uno viejo,
   // y un contador descarta los refrescos que terminan después de uno más nuevo.
@@ -230,16 +234,26 @@ function AppPrincipal() {
       const peticion = peticionHabitosRef.current;
 
       // Metas, agua y estudio se leen una vez y se comparten entre los dos años (Spec 077).
-      const [metas, agua, sesiones, checkins, entrenos, comidasTodas] = await Promise.all([
+      // Spec 123: las áreas marcadas se leen frescas en cada refresco (al cambiarlas, `guardarAreas` avisa).
+      const [metas, agua, sesiones, checkins, entrenos, comidasTodas, areasActivas] = await Promise.all([
         cargarMetasMapaCalor(),
         cargarAgua(),
         cargarSesionesEstudio(),
         cargarCheckins(),
         cargarEntrenamientos(),
         cargarComidas(),
+        cargarAreas(),
       ]);
       // Spec 090: los check-ins entran en el resumen y en el corte de `calcularContextoHabitos`.
-      const opciones = { ...metas, agua, sesionesEstudio: sesiones, checkins, entrenamientos: entrenos, comidas: comidasTodas };
+      const opciones = {
+        ...metas,
+        agua,
+        sesionesEstudio: sesiones,
+        checkins,
+        entrenamientos: entrenos,
+        comidas: comidasTodas,
+        areasActivas,
+      };
       // Spec 116 (B1): en los primeros 21 días de enero también hace falta diciembre (ventana, semana pasada, regreso).
       const hoyRefresco = obtenerFechaLocal();
       const anioRefresco = Number(hoyRefresco.slice(0, 4));
@@ -572,6 +586,7 @@ function AppPrincipal() {
         <HeatmapView
           resumenAnual={resumenAnual}
           contextoHabitos={contextoHabitos}
+          areasActivas={areasActivas}
           anioSeleccionado={anioHeatmap}
           onCambiarAnio={manejarCambiarAnioHeatmap}
           fechaHoy={fechaHoy}
@@ -629,12 +644,14 @@ function AppPrincipal() {
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}
           onAbrirConfiguracion={abrirConfiguracionGemini}
+          resumenHabitos={resumenReciente ?? resumenAnioActual}
         />
       );
     }
 
     return (
       <MenuBienvenida
+        areasActivas={areasActivas}
         fechaHoy={fechaHoy}
         totalEjerciciosHoy={entrenamientosDeHoy.length}
         totalDiasActivos={diasConActividad.length}
@@ -734,6 +751,7 @@ function AppPrincipal() {
         modoEdicion={modoEdicionPerfil}
         modo={modoMetas ? 'metas' : 'completo'}
         perfilInicial={perfilUsuario}
+        areasActivas={areasCargadas ? areasActivas : undefined}
         onPerfilActualizado={(nuevoPerfil) => setPerfilUsuario(nuevoPerfil)}
         onMetasGuardadas={() => setVersionMetas((v) => v + 1)}
         onCompletado={(nuevoPerfil) => {

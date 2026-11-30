@@ -7,13 +7,14 @@ import Animated from 'react-native-reanimated';
 import { BotonInteractivo, MESES_CORTOS, formatearFechaLegible } from './base';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../../theme/tokens';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
+import Pulsable from '../base/Pulsable';
 import { styles } from './estilos';
 import CampoNumeroAlta, { PLACEHOLDER_FECHA } from './CampoNumeroAlta';
 
 export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
-  const { ajustarAnioInicio, ajustarDiaInicio, ajustarMesInicio, anioInicio, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, cambiarCampo, diaInicio, erroresCampos, esFechaInicioHoy, fechaInicioEntrenoEfectiva, mesInicio, nivelExperienciaIA, ponerTituloPaso, registrarCampo, resumenTiempoEntreno, seleccionarEmpeceHoy, timelineAnimStyle } = ctx;
+  const { modoEdicion, seleccionarNoEntreno, ajustarAnioInicio, ajustarDiaInicio, ajustarMesInicio, anioInicio, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, cambiarCampo, diaInicio, erroresCampos, esFechaInicioHoy, fechaInicioEntrenoEfectiva, mesInicio, nivelExperienciaIA, ponerTituloPaso, registrarCampo, resumenTiempoEntreno, seleccionarEmpeceHoy, timelineAnimStyle } = ctx;
   const campo = (clave, etiqueta, valor, maxLength, placeholder) => (
     <CampoNumeroAlta
       accessibilityLabel={etiqueta}
@@ -64,6 +65,19 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
               Empecé hoy (Usar fecha actual)
             </Text>
           </BotonInteractivo>
+
+          {/* Spec 123 (RF-5): solo en el alta nueva. Pone la fecha de hoy, aplica «Solo cuidar mi salud» y avanza. */}
+          {!modoEdicion && typeof seleccionarNoEntreno === 'function' ? (
+            <Pulsable
+              accessibilityRole="button"
+              accessibilityLabel="No entreno: solo quiero cuidar mi salud"
+              onPress={seleccionarNoEntreno}
+              style={estilosNoEntreno.enlace}
+              testID="enlace-no-entreno"
+            >
+              <Text style={estilosNoEntreno.texto}>No entreno: solo quiero cuidar mi salud</Text>
+            </Pulsable>
+          ) : null}
         </Animated.View>
   
         {/* Bloque 2: Selector Táctil de 3 Columnas (DÍA, MES, AÑO) */}
@@ -182,3 +196,19 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
     );
   return renderPaso3Antiguedad(...args);
 };
+
+const estilosNoEntreno = StyleSheet.create({
+  enlace: {
+    minHeight: TOKENS.touchTarget.minSize,
+    justifyContent: 'center',
+    alignSelf: 'stretch',
+    marginTop: TOKENS.spacing.sm,
+  },
+  texto: {
+    ...TOKENS.typography.callout,
+    fontWeight: '600',
+    color: TOKENS.colors.textPrimary,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
+  },
+});

@@ -7001,6 +7001,80 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     </Text>
                   </View>
                 </View>
+                <View
+                  style={
+                    [
+                      undefined,
+                      {
+                        "transform": [
+                          {
+                            "scale": 1,
+                          },
+                        ],
+                      },
+                    ]
+                  }
+                >
+                  <View
+                    accessibilityLabel="No entreno: solo quiero cuidar mi salud"
+                    accessibilityRole="button"
+                    accessibilityState={
+                      {
+                        "busy": undefined,
+                        "checked": undefined,
+                        "disabled": undefined,
+                        "expanded": undefined,
+                        "selected": undefined,
+                      }
+                    }
+                    accessibilityValue={
+                      {
+                        "max": undefined,
+                        "min": undefined,
+                        "now": undefined,
+                        "text": undefined,
+                      }
+                    }
+                    accessible={true}
+                    collapsable={false}
+                    focusable={true}
+                    onBlur={[Function]}
+                    onClick={[Function]}
+                    onFocus={[Function]}
+                    onResponderGrant={[Function]}
+                    onResponderMove={[Function]}
+                    onResponderRelease={[Function]}
+                    onResponderTerminate={[Function]}
+                    onResponderTerminationRequest={[Function]}
+                    onStartShouldSetResponder={[Function]}
+                    style={
+                      {
+                        "alignSelf": "stretch",
+                        "justifyContent": "center",
+                        "marginTop": 8,
+                        "minHeight": 44,
+                      }
+                    }
+                    testID="enlace-no-entreno"
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      style={
+                        {
+                          "color": "#EDEBE6",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0,
+                          "lineHeight": 20,
+                          "textAlign": "center",
+                          "textDecorationLine": "underline",
+                        }
+                      }
+                    >
+                      No entreno: solo quiero cuidar mi salud
+                    </Text>
+                  </View>
+                </View>
               </View>
               <View
                 style={

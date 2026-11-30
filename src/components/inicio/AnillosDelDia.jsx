@@ -16,7 +16,12 @@ const C = TOKENS.colors;
 const COLUMNAS_INICIALES = 2;
 const BASE_POR_COLUMNAS = { 1: '100%', 2: '50%', 3: '33.33%' };
 
-export default function AnillosDelDia({ anillos }) {
+// Spec 123: el anillo «Calorías» es el área Comida; el resto se llama igual que su área.
+const areaDeAnillo = (clave) => (clave === 'calorias' ? 'comida' : clave);
+
+export default function AnillosDelDia({ anillos: todos, areas }) {
+  // Spec 123 (RF-2): solo los anillos de las áreas marcadas (sin `areas`, todos), en el orden de siempre.
+  const anillos = Array.isArray(areas) ? todos.filter((a) => areas.includes(areaDeAnillo(a.clave))) : todos;
   const escala = useEscalaEfectiva();
   const [ancho, setAncho] = useState(0);
   const anchoRef = useRef(0);
@@ -26,7 +31,9 @@ export default function AnillosDelDia({ anillos }) {
     anchoRef.current = w;
     setAncho(w);
   }, []);
-  const columnas = ancho > 0 ? columnasAnillos({ ancho, escala }) : COLUMNAS_INICIALES;
+  const columnasQueCaben = ancho > 0 ? columnasAnillos({ ancho, escala }) : COLUMNAS_INICIALES;
+  // Spec 123: con menos anillos, nunca más columnas que anillos; con 4, una cuadrícula de 2 × 2 (no 3 + 1).
+  const columnas = Math.max(1, Math.min(columnasQueCaben, anillos.length === 4 ? 2 : anillos.length));
   const base = { flexBasis: BASE_POR_COLUMNAS[columnas] };
 
   return (

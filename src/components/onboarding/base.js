@@ -51,12 +51,15 @@ const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
  * - Modo metas («Recalcular»): solo las preguntas de metas y el resumen.
  * - Primer onboarding: los 6 pasos, las preguntas de metas y el resumen.
  * El ritmo solo aparece si el objetivo es Definición o Volumen.
+ * Spec 123 (RF-5): con `sinEntreno` («No entreno» o Entreno desmarcado) no se pregunta la proteína para fuerza
+ * (queda automática). La fecha de inicio (`PASO_EXPERIENCIA`) se mantiene en todos los modos.
  */
-export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo } = {}) {
+export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo, sinEntreno = false } = {}) {
   if (modoEdicion && modo !== 'metas') return PASOS_PERFIL;
   const metas = [PASO_ACTIVIDAD, PASO_DIAS];
   if (OBJETIVOS_CON_RITMO.includes(objetivo)) metas.push(PASO_RITMO);
-  metas.push(PASO_PROTEINA, PASO_GRASA, PASO_RESUMEN);
+  if (!sinEntreno) metas.push(PASO_PROTEINA);
+  metas.push(PASO_GRASA, PASO_RESUMEN);
   return modo === 'metas' ? metas : [...PASOS_PERFIL, ...metas];
 }
 
@@ -64,9 +67,9 @@ export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo
  * Duración real del alta para la bienvenida (Spec 095, RF-1): los números salen de `pasosDelFlujo`,
  * sin objetivo con ritmo (Recomposición) y con uno que lo tiene (Volumen).
  */
-export function textoDuracionAlta() {
-  const sinRitmo = pasosDelFlujo({ objetivo: 'Recomposición' }).length;
-  const conRitmo = pasosDelFlujo({ objetivo: 'Volumen' }).length;
+export function textoDuracionAlta({ sinEntreno = false } = {}) {
+  const sinRitmo = pasosDelFlujo({ objetivo: 'Recomposición', sinEntreno }).length;
+  const conRitmo = pasosDelFlujo({ objetivo: 'Volumen', sinEntreno }).length;
   return `Son ${sinRitmo} preguntas, ${conRitmo} si quieres ganar músculo o perder grasa. Unos 2 minutos, y las de metas puedes saltarlas.`;
 }
 

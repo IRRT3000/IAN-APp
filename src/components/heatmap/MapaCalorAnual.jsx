@@ -12,6 +12,8 @@ import { TOKENS } from '../../theme/tokens';
 export default function MapaCalorAnual({
   resumenAnual = {},
   contextoHabitos = null,
+  // Spec 123: áreas marcadas (leyenda y resumen del día); sin ella, las seis.
+  areasActivas,
   year = new Date().getFullYear(),
   onYearChange,
   fechaHoy,
@@ -105,7 +107,7 @@ export default function MapaCalorAnual({
 
       {/* Spec 104: la misma leyenda que Inicio (LeyendaNiveles). */}
       <View style={styles.seccionLeyenda}>
-        <LeyendaNiveles />
+        <LeyendaNiveles areas={areasActivas} />
         {/* Spec 114 (B2): hermano de la leyenda, fuera de su `role="img"`. */}
         <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
       </View>
@@ -116,6 +118,7 @@ export default function MapaCalorAnual({
         fechaStr={fechaSeleccionada}
         resumen={fechaSeleccionada ? resumenAnual[fechaSeleccionada] : null}
         contextoHabitos={contextoHabitos}
+        areasActivas={areasActivas}
         fechaHoy={fechaHoy}
         onClose={handleCloseModal}
         onAlternarDescanso={onAlternarDescanso}

@@ -10,6 +10,7 @@ import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { METAS_VALIDAS, textoSemana } from '../utils/motivacionEntrenos';
 import { conNumero, plural } from '../utils/plural';
+import { encabezadoSemana, textoSinDias, unidadDiasMeta } from '../utils/textosMetaSemanal';
 
 const textoDias = (n) => conNumero(n, 'día', 'días');
 
@@ -23,12 +24,14 @@ const unirNombres = (nombres) =>
 
 export const textoImagenSemana = (semana) => {
   const entrenados = semana.dias.filter((d) => d.entreno).map((d) => d.nombre);
+  // Spec 123: «Esta semana estudiaste…» o «Días con actividad esta semana…» según lo que cuenta la meta.
+  const inicio = encabezadoSemana(semana.cuenta);
   // Spec 111 (D2): con la meta alcanzada, «4 días, meta cumplida» en lugar de «4 de 3 días».
   const base =
     semana.meta > 0 && semana.diasEntrenados >= semana.meta
-      ? `Esta semana entrenaste ${textoDias(semana.diasEntrenados)}, meta cumplida`
-      : `Esta semana entrenaste ${semana.diasEntrenados} de ${textoDias(semana.meta)}`;
-  return entrenados.length === 0 ? `${base}: aún no entrenaste` : `${base}: ${unirNombres(entrenados)}`;
+      ? `${inicio} ${textoDias(semana.diasEntrenados)}, meta cumplida`
+      : `${inicio} ${semana.diasEntrenados} de ${textoDias(semana.meta)}`;
+  return entrenados.length === 0 ? `${base}: ${textoSinDias(semana.cuenta)}` : `${base}: ${unirNombres(entrenados)}`;
 };
 
 /**
@@ -52,7 +55,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, 
 
   // Spec 111 (D2): con la meta alcanzada no se dice «4 de 3»; la cifra es solo los días («4 días»).
   const alcanzada = semana.meta > 0 && semana.diasEntrenados >= semana.meta;
-  const leidoSemana = textoSemana({ dias: semana.diasEntrenados, meta: semana.meta }).leido;
+  const leidoSemana = textoSemana({ dias: semana.diasEntrenados, meta: semana.meta, cuenta: semana.cuenta }).leido;
 
   const elegir = (n) => {
     setEligiendo(false);
@@ -89,7 +92,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, 
             {alcanzada ? String(semana.diasEntrenados) : `${semana.diasEntrenados} de ${semana.meta}`}
           </Text>
           <Text style={styles.cifraUnidad}>
-            {plural(alcanzada ? semana.diasEntrenados : semana.meta, 'día', 'días')}
+            {unidadDiasMeta(alcanzada ? semana.diasEntrenados : semana.meta, semana.cuenta)}
           </Text>
         </View>
       </View>

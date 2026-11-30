@@ -20,6 +20,8 @@ import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 const litros = (ml) => `${String(ml / 1000).replace('.', ',')} L`;
 const litrosLeidos = (ml) => `${String(ml / 1000).replace('.', ',')} litros`;
 
+export const TEXTO_METAS_MEDICO = '¿Tu médico te dio metas? Escríbelas aquí';
+
 const CAMPOS = [
   { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Meta de calorías en kilocalorías' },
   { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Meta de proteínas en gramos' },
@@ -237,6 +239,10 @@ export default function ModalMetaNutricion({
                 </TouchableOpacity>
               ) : null}
 
+              {/* Spec 123 (RF-6): las metas que dio el médico van en la meta propia (kcal, macros y agua). */}
+              <Text style={styles.textoAyuda} testID="linea-metas-medico">
+                {TEXTO_METAS_MEDICO}
+              </Text>
               <Text style={styles.etiquetaCampo}>META PROPIA</Text>
               <View style={styles.gridMacros}>
                 {CAMPOS.map((campo) => (
