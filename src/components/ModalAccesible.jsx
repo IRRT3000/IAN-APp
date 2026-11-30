@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Modal, Platform } from 'react-native';
 import RegionAnuncios from './base/RegionAnuncios';
 import { crearGestorModales } from '../utils/gestorModales';
@@ -121,11 +121,21 @@ function ModalAccesibleWeb({ visible, children, onShow, onDismiss, cerrarConEsca
     return () => document.removeEventListener('keydown', alPulsar);
   }, [cerrarConEscape, visible, esSuperior, onRequestClose]);
 
+  // Spec 137 (W2): el elemento con foco antes de abrir se guarda en un efecto de layout, que corre antes que los
+  // efectos del <Modal> de react-native-web (su trampa de foco puede mover el foco dentro del modal antes de que
+  // corra el efecto de abajo). Es el control al que vuelve el foco al cerrar con Escape o «Cancelar».
+  const openerRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!visible || typeof document === 'undefined') return;
+    openerRef.current = document.activeElement;
+  }, [visible]);
+
   useEffect(() => {
     if (!visible) return undefined;
     const actualizar = () => setEsSuperior(gestor.esSuperior(id));
     const cancelar = gestor.suscribir(actualizar);
-    gestor.abrir(id);
+    gestor.abrir(id, openerRef.current);
+    openerRef.current = null;
     return () => {
       cancelar();
       setEsSuperior(false);

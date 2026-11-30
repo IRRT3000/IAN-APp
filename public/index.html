@@ -26,6 +26,14 @@
         height: 100%;
         flex: 1;
       }
+      /* Spec 137 (W1): los títulos reciben el foco por programa (tabindex="-1") al abrir pantallas y diálogos;
+         sin el anillo del navegador. Los controles conservan su foco de teclado. */
+      h1:focus,
+      h2:focus,
+      h3:focus,
+      [role="heading"][tabindex="-1"]:focus {
+        outline: none;
+      }
     </style>
   </head>
 

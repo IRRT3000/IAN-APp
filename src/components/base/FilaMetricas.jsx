@@ -2,7 +2,7 @@
  * Fila de 2–3 métricas con divisores (Spec 038, diseno.md §3).
  * Con letra grande (escala > 1,2) envuelve a dos columnas y quita los divisores.
  * `columnas={2}` (Spec 068): rejilla fija de 2 columnas sin divisores; solo pasa a una columna
- * si la letra es mayor que 1,3 y la ventana mide menos de 340 dp. En ese modo no aplica la regla anterior.
+ * si la letra es de 1,3 o más (Spec 137) y la ventana mide menos de 340 dp. En ese modo no aplica la regla anterior.
  * Spec 105g: la escala es la efectiva (letra del sistema × tamaño de texto de la app, `useEscalaEfectiva`),
  * no solo `fontScale`, para que con «Más grande» las etiquetas no se corten.
  */
@@ -16,7 +16,8 @@ export default function FilaMetricas({ items = [], conDivisores = true, tamano =
   const { width } = useWindowDimensions();
   const escala = useEscalaEfectiva();
   if (columnas === 2) {
-    const unaColumna = escala > 1.3 && width < 340;
+    // Spec 137 (W5): «Más grande» (1,3) también cuenta; a 320 px «Empiezas» no cabía en media tarjeta.
+    const unaColumna = escala >= 1.3 && width < 340;
     return (
       <View style={[styles.rejilla, style]}>
         {items.map((item) => (

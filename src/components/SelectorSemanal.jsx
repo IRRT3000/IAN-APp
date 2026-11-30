@@ -275,10 +275,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: TOKENS.spacing.xs,
   },
-  // Spec 110 (I4): reparto igual que antes cuando cabe; nunca menos de 40 px por día.
+  // Spec 110 (I4): reparto igual que antes cuando cabe. Spec 137 (W4): nunca menos de 36 px por día, para que a
+  // 320 px con «Más grande» quepan los 7 (7 × 36 + 6 × 4 = 276 ≤ 280 de ancho útil) sin desplazar ni recortar.
   envoltorioCelda: {
     flex: 1,
-    minWidth: 40,
+    minWidth: 36,
   },
   celda: {
     minHeight: 56,

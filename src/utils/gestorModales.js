@@ -1,7 +1,8 @@
 /**
  * Gestor de modales para web (Spec 026, RF-4 / CA-7b). Lógica pura con dependencias inyectadas:
  * - obtenerRaiz(): el contenedor de la app (#root), que queda inert + aria-hidden mientras haya modales.
- * - obtenerActivo(): el elemento con foco al abrir, para devolvérselo al cerrar ese mismo modal.
+ * - obtenerActivo(): el elemento con foco al abrir, para devolvérselo al cerrar ese mismo modal. `abrir(id, opener)`
+ *   (Spec 137) usa antes `opener` si es enfocable y sigue en la página.
  * - obtenerRespaldo(hayModales) (Spec 108, RF-5): adónde va el foco si no queda ningún control al que
  *   devolverlo: con `hayModales`, el título del modal de arriba; sin él, el de la pantalla (el modal que se
  *   cierra puede seguir en la página mientras se funde, así que no se mira el DOM para decidirlo). Con la pila vacía se pide diferido (0 ms y otra
@@ -51,9 +52,11 @@ export function crearGestorModales({
   const enfocable = (nodo) =>
     Boolean(nodo && nodo.isConnected && typeof nodo.focus === 'function' && !esRaizDocumento(nodo));
 
-  const abrir = (id) => {
+  // Spec 137 (W2): `opener` es el elemento con foco antes de abrir, guardado por quien abre; tiene prioridad
+  // sobre `obtenerActivo()`, que a esas alturas puede ser ya un control de dentro del modal.
+  const abrir = (id, opener) => {
     if (pila.some((e) => e.id === id)) return;
-    const candidato = obtenerActivo();
+    const candidato = enfocable(opener) ? opener : obtenerActivo();
     const activo = enfocable(candidato) ? candidato : null;
     if (pila.length === 0) openerOriginal = activo || null;
     pila = [...pila, { id, focoPrevio: activo || null }];

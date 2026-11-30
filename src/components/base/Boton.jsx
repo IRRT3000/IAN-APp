@@ -8,6 +8,7 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import Pulsable from './Pulsable';
 import { TOKENS } from '../../theme/tokens';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -41,6 +42,9 @@ export default function Boton({
   const v = VARIANTES[variante] ?? VARIANTES.primario;
   const colorTexto = deshabilitado ? C.textMuted : v.texto;
   const soloIcono = Boolean(icono) && !texto;
+  // Spec 137 (W5): con letra grande (escala efectiva > 1,2) el texto puede ocupar dos líneas, centradas, en lugar de
+  // salirse del botón («Escanear código de barras» a 320 px). Con letra normal, una línea como siempre.
+  const dosLineas = useEscalaEfectiva() > 1.2;
   return (
     <Pulsable
       accessibilityRole="button"
@@ -65,7 +69,10 @@ export default function Boton({
       <View style={styles.fila}>
         {icono ? <Feather name={icono} size={t.icono} color={colorTexto} /> : null}
         {soloIcono ? null : (
-          <Text numberOfLines={1} style={[t.texto, styles.texto, { color: colorTexto }]}>
+          <Text
+            numberOfLines={dosLineas ? 2 : 1}
+            style={[t.texto, styles.texto, dosLineas && styles.textoCentrado, { color: colorTexto }]}
+          >
             {texto}
           </Text>
         )}
@@ -82,6 +89,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
+  // Spec 137 (W5): la fila no pasa del ancho del botón; el texto se encoge dentro.
+  fila: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm, maxWidth: '100%' },
   texto: { flexShrink: 1 },
+  textoCentrado: { textAlign: 'center' },
 });

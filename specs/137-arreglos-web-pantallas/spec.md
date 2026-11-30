@@ -30,3 +30,31 @@
   Playwright con las cajas).
 - **CA-6.** Sin cambios a 390 px con letra normal (capturas iguales o diferencias de ≤ 1 px). Los tests existentes
   se ajustan solo en lo que cambia a propósito.
+
+## Mediciones (Playwright, Chromium, deviceScaleFactor 1, datos de `respaldo-6-meses.json`)
+Antes es el build sin cambios; después, el build con la Spec 137.
+- **CA-1.** H1 «Hola, Prueba» enfocado por programa sin interacción previa (`:focus-visible` verdadero): antes
+  `outline: auto 1px`, después `none`. Un botón enfocado con Tab sigue con `outline: auto 1px`.
+- **CA-2.** «Registrar cardio» y «Rutinas» en Entrenos, abiertos con Enter o clic y cerrados con Escape o «Cancelar».
+  Con animaciones, el foco ya volvía al botón antes y lo sigue haciendo. Con movimiento reducido (el caso que falla):
+  antes iba al H1 «Entrenos» en los 6 casos; después vuelve al botón en los 6.
+- **CA-3.** Tras cerrar Configuración con su botón: a 300 ms, antes el modal seguía montado y `#root` inerte; después ya
+  no hay modal y `#root` no está inerte. Primer clic en «Nutrición» que cambia de pestaña: antes a ~1300 ms, después a
+  ~650 ms. A 300 ms el clic todavía no cambia de pestaña por el candado de 400 ms de la Spec 107/117 tras cerrar un
+  modal, que esta spec deja fuera de alcance (Ramón 4). Cumplir el CA-3 al pie de la letra exige excluir este cierre
+  del candado; queda para decidir.
+- **CA-4.** 320 px, «Más grande», en Nutrición, Entrenos y Físico, con el día elegido en cada extremo: antes la tira
+  medía 304 en 280 (se desplazaba, el primer día empezaba en x = −4); después 280 en 280, días de 36,6 px, ninguno
+  fuera. A 360 px no cambia (42,3 px por día).
+- **CA-5.** Con «Más grande»:
+  - Chip «Perder grasa y ganar músculo»: antes 1 px de holgura arriba y abajo (alto 54), después 5 px (alto 62), a 320
+    y 360 px.
+  - «Escanear código de barras» a 320 px: antes el texto se salía 21,6 px por la izquierda y 2,4 px por la derecha;
+    después ocupa dos líneas dentro del botón (41 px de margen a la izquierda y 17 a la derecha, alto 54). A 360 px
+    cabe en una línea, igual que antes.
+  - «Empiezas» a 320 px: antes se pasaba 15,3 px de su celda y quedaba a 1,7 px del borde de la tarjeta; después la
+    rejilla va en una columna y le sobran 130 px. A 360 px cabe en su celda antes y después (4,7 px de margen).
+- **CA-6.** 390 × 844, letra normal: 32 capturas (las 5 pestañas desplazadas de arriba abajo, el registro manual y
+  Configuración) idénticas píxel a píxel antes y después.
+- **Fuera de alcance, visto de paso:** con animaciones, un Escape pulsado durante la apertura de un modal (~60 ms) se
+  ignora (antes y después igual); un segundo Escape lo cierra.

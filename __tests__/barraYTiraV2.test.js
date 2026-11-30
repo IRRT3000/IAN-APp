@@ -61,7 +61,7 @@ describe('Tira semanal v2', () => {
 });
 
 describe('Spec 110 (RF-2): tira de días que se desplaza', () => {
-  it('días de 40 px como mínimo dentro de un ScrollView horizontal, rango sin numberOfLines y el elegido centrado', async () => {
+  it('días de 36 px como mínimo (Spec 137; antes 40) dentro de un ScrollView horizontal, rango sin numberOfLines y el elegido centrado', async () => {
     const { ScrollView, StyleSheet } = require('react-native');
     const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
     const hoy = obtenerFechaLocal();
@@ -73,10 +73,10 @@ describe('Spec 110 (RF-2): tira de días que se desplaza', () => {
     expect(StyleSheet.flatten(scroll.props.contentContainerStyle).flexGrow).toBe(1);
     const envoltorios = grupo.children.filter((n) => typeof n === 'object');
     expect(envoltorios).toHaveLength(7);
-    envoltorios.forEach((n) => expect(StyleSheet.flatten(n.props.style).minWidth).toBe(40));
+    envoltorios.forEach((n) => expect(StyleSheet.flatten(n.props.style).minWidth).toBe(36));
     const rango = screen.getByText(/ – /);
     expect(rango.props.numberOfLines).toBeUndefined();
-    // El ScrollView mide 200 y cada día 40 + 4 de hueco: hoy (el último) se centra.
+    // El ScrollView mide 200 y cada día ~40 + 4 (mínimo 36 desde la Spec 137) de hueco: hoy (el último) se centra.
     await fireEvent(scroll, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 200, height: 60 } } });
     for (const [i, n] of envoltorios.entries()) {
       await fireEvent(n, 'layout', { nativeEvent: { layout: { x: i * 44, y: 0, width: 40, height: 56 } } });

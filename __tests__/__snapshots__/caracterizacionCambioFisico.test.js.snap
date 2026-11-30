@@ -790,7 +790,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -905,7 +905,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -1020,7 +1020,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -1135,7 +1135,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -1250,7 +1250,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -1365,7 +1365,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -1480,7 +1480,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -2180,6 +2180,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -2277,6 +2280,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#1C1B19",
@@ -2378,6 +2384,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -2475,6 +2484,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#EDEBE6",
@@ -2925,6 +2937,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -2951,7 +2964,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -2962,6 +2975,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -3154,6 +3170,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         "alignItems": "center",
                         "flexDirection": "row",
                         "gap": 8,
+                        "maxWidth": "100%",
                       }
                     }
                   >
@@ -3180,7 +3197,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={
                         [
                           {
@@ -3191,6 +3208,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           },
                           {
                             "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
                           },
                           {
                             "color": "#0E120E",
@@ -3277,6 +3297,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         "alignItems": "center",
                         "flexDirection": "row",
                         "gap": 8,
+                        "maxWidth": "100%",
                       }
                     }
                   >
@@ -3303,7 +3324,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={
                         [
                           {
@@ -3314,6 +3335,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           },
                           {
                             "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
                           },
                           {
                             "color": "#EDEBE6",
@@ -3403,6 +3427,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -3429,7 +3454,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -3440,6 +3465,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -5173,7 +5201,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -5288,7 +5316,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -5403,7 +5431,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -5518,7 +5546,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -5638,7 +5666,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -5753,7 +5781,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -5868,7 +5896,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -6141,12 +6169,13 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         "alignItems": "center",
                         "flexDirection": "row",
                         "gap": 8,
+                        "maxWidth": "100%",
                       }
                     }
                   >
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={
                         [
                           {
@@ -6157,6 +6186,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           },
                           {
                             "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
                           },
                           {
                             "color": "#EDEBE6",
@@ -6244,6 +6276,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -6270,7 +6303,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -6281,6 +6314,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -6874,6 +6910,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -6971,6 +7010,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#1C1B19",
@@ -7072,6 +7114,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -7169,6 +7214,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#EDEBE6",
@@ -7619,6 +7667,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -7645,7 +7694,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -7656,6 +7705,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -8669,7 +8721,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -8784,7 +8836,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -8899,7 +8951,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -9014,7 +9066,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -9129,7 +9181,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -9244,7 +9296,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -9359,7 +9411,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -10057,6 +10109,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -10154,6 +10209,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#1C1B19",
@@ -10255,6 +10313,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -10352,6 +10413,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#EDEBE6",
@@ -10802,6 +10866,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -10828,7 +10893,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -10839,6 +10904,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -11031,6 +11099,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "alignItems": "center",
                         "flexDirection": "row",
                         "gap": 8,
+                        "maxWidth": "100%",
                       }
                     }
                   >
@@ -11057,7 +11126,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={
                         [
                           {
@@ -11068,6 +11137,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           },
                           {
                             "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
                           },
                           {
                             "color": "#0E120E",
@@ -11154,6 +11226,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "alignItems": "center",
                         "flexDirection": "row",
                         "gap": 8,
+                        "maxWidth": "100%",
                       }
                     }
                   >
@@ -11180,7 +11253,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={
                         [
                           {
@@ -11191,6 +11264,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           },
                           {
                             "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
                           },
                           {
                             "color": "#EDEBE6",
@@ -11280,6 +11356,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -11306,7 +11383,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -11317,6 +11394,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -11803,6 +11883,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   "alignItems": "center",
                   "flexDirection": "row",
                   "gap": 8,
+                  "maxWidth": "100%",
                 }
               }
             >
@@ -11829,7 +11910,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               </Text>
               <Text
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={1}
+                numberOfLines={2}
                 style={
                   [
                     {
@@ -11840,6 +11921,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     },
                     {
                       "flexShrink": 1,
+                    },
+                    {
+                      "textAlign": "center",
                     },
                     {
                       "color": "#EDEBE6",
@@ -13905,7 +13989,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -14020,7 +14104,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -14135,7 +14219,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -14250,7 +14334,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -14365,7 +14449,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -14480,7 +14564,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -14595,7 +14679,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       [
                         {
                           "flex": 1,
-                          "minWidth": 40,
+                          "minWidth": 36,
                         },
                         {
                           "transform": [
@@ -15293,6 +15377,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -15390,6 +15477,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#1C1B19",
@@ -15491,6 +15581,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "paddingHorizontal": 12,
                         },
                         {
+                          "paddingVertical": 4,
+                        },
+                        {
                           "backgroundColor": "#1C1B19",
                           "borderColor": "#3D3B37",
                         },
@@ -15588,6 +15681,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "justifyContent": "center",
                           "minHeight": 44,
                           "paddingHorizontal": 12,
+                        },
+                        {
+                          "paddingVertical": 4,
                         },
                         {
                           "backgroundColor": "#EDEBE6",
@@ -16038,6 +16134,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -16064,7 +16161,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -16075,6 +16172,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -16267,6 +16367,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         "alignItems": "center",
                         "flexDirection": "row",
                         "gap": 8,
+                        "maxWidth": "100%",
                       }
                     }
                   >
@@ -16293,7 +16394,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={
                         [
                           {
@@ -16304,6 +16405,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           },
                           {
                             "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
                           },
                           {
                             "color": "#0E120E",
@@ -16390,6 +16494,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         "alignItems": "center",
                         "flexDirection": "row",
                         "gap": 8,
+                        "maxWidth": "100%",
                       }
                     }
                   >
@@ -16416,7 +16521,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={
                         [
                           {
@@ -16427,6 +16532,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           },
                           {
                             "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
                           },
                           {
                             "color": "#EDEBE6",
@@ -16516,6 +16624,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       "alignItems": "center",
                       "flexDirection": "row",
                       "gap": 8,
+                      "maxWidth": "100%",
                     }
                   }
                 >
@@ -16542,7 +16651,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
-                    numberOfLines={1}
+                    numberOfLines={2}
                     style={
                       [
                         {
@@ -16553,6 +16662,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         },
                         {
                           "flexShrink": 1,
+                        },
+                        {
+                          "textAlign": "center",
                         },
                         {
                           "color": "#EDEBE6",
@@ -16743,6 +16855,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   "alignItems": "center",
                   "flexDirection": "row",
                   "gap": 8,
+                  "maxWidth": "100%",
                 }
               }
             >
@@ -16769,7 +16882,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               </Text>
               <Text
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={1}
+                numberOfLines={2}
                 style={
                   [
                     {
@@ -16780,6 +16893,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     },
                     {
                       "flexShrink": 1,
+                    },
+                    {
+                      "textAlign": "center",
                     },
                     {
                       "color": "#EDEBE6",

@@ -9,11 +9,15 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import Pulsable from './Pulsable';
 import { TOKENS } from '../../theme/tokens';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
 
 const C = TOKENS.colors;
 
 export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false, onPress, icono, rol = 'radio', style, lineas, onKeyDown }) {
   const colorTexto = seleccionado ? C.textInverse : C.textSecondary;
+  // Spec 137 (W5): con letra grande (escala efectiva > 1,2) un relleno vertical para que la segunda línea («Perder
+  // grasa y ganar músculo») no toque el borde. Con letra normal, igual que antes (los «Recientes» ya van en dos líneas).
+  const conHolgura = useEscalaEfectiva() > 1.2;
   return (
     <Pulsable
       accessibilityRole={rol}
@@ -26,6 +30,7 @@ export default function Chip({ etiqueta, etiquetaAccesible, seleccionado = false
       contenedorStyle={style}
       style={({ pressed }) => [
         styles.chip,
+        conHolgura && styles.chipHolgado,
         seleccionado ? styles.activo : styles.inactivo,
         pressed && !seleccionado && styles.pulsado,
       ]}
@@ -50,6 +55,7 @@ const styles = StyleSheet.create({
     borderWidth: TOKENS.borders.width,
     justifyContent: 'center',
   },
+  chipHolgado: { paddingVertical: TOKENS.spacing.xs },
   inactivo: { backgroundColor: C.surfaceElevated, borderColor: C.borderStrong },
   activo: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
   pulsado: { backgroundColor: C.surfaceInteractive },

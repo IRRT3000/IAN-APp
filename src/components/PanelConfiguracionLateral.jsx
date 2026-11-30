@@ -83,6 +83,8 @@ import { etiquetaObjetivo } from '../utils/textosObjetivo';
 
 // Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
 const ES_WEB = Platform.OS === 'web';
+// Spec 137 (W3): duración del cierre animado del panel (deslizamiento y fundido del fondo).
+const DURACION_CIERRE_MS = 200;
 
 export default function PanelConfiguracionLateral({
   visible,
@@ -216,12 +218,14 @@ export default function PanelConfiguracionLateral({
       return;
     }
 
+    // Spec 137 (W3): el cierre dura 200 ms (antes un resorte que tardaba ~850 ms en asentarse). Mientras el
+    // modal sigue montado, #root está inerte y el fondo invisible se comía los toques en las pestañas.
     // eslint-disable-next-line react-hooks/immutability -- spec futura
-    opacityBackdrop.value = withTiming(0, { duration: 180 });
+    opacityBackdrop.value = withTiming(0, { duration: DURACION_CIERRE_MS });
     // eslint-disable-next-line react-hooks/immutability -- spec futura
-    translateX.value = withSpring(
+    translateX.value = withTiming(
       ANCHO_DRAWER,
-      { damping: 20, stiffness: 160, mass: 0.8 },
+      { duration: DURACION_CIERRE_MS },
       (finished) => {
         if (finished) {
           runOnJS(finalizarCierre)();
