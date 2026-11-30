@@ -4,7 +4,6 @@ import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import BarraNavegacionInferior from './src/components/BarraNavegacionInferior';
 import CambioFisicoView from './src/components/CambioFisicoView';
 import EntrenamientosView from './src/components/EntrenamientosView';
@@ -15,6 +14,7 @@ import NutricionView from './src/components/NutricionView';
 import OnboardingBienvenidaModal from './src/components/OnboardingBienvenidaModal';
 import PanelConfiguracionLateral from './src/components/PanelConfiguracionLateral';
 import RegionAnuncios from './src/components/base/RegionAnuncios';
+import FundidoPestana from './src/components/base/FundidoPestana';
 import { inicializarSonidos } from './src/services/sonidos';
 import { cargarHapticos } from './src/services/preferenciaHapticos';
 import { cargarPreferenciasPantalla } from './src/services/preferenciasPantalla';
@@ -709,16 +709,13 @@ function AppPrincipal() {
         ]}
       >
         <View style={styles.areaContenido}>
-          <Animated.View
-            key={`${vistaActiva}-${versionDatos}`}
-            entering={FadeIn.duration(180)}
-            style={styles.areaTransicion}
-          >
+          {/* Spec 130: el fundido de 180 ms con un valor animado propio, sin la maquinaria de `entering`. */}
+          <FundidoPestana key={`${vistaActiva}-${versionDatos}`} visible style={styles.areaTransicion}>
             {/* Spec 109 (RF-4): una sola zona principal con el contenido de la pestaña activa. */}
             <View role="main" style={styles.areaTransicion}>
               {renderizarVistaActiva()}
             </View>
-          </Animated.View>
+          </FundidoPestana>
         </View>
 
         {/* La barra flotante se oculta dinámicamente si el Live Mode está activo */}

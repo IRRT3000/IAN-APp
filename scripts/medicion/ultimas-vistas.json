@@ -1,0 +1,45 @@
+{
+  "Entrenos": {
+    "total": 138,
+    "porTipo": {
+      "View": 87,
+      "Text": 49,
+      "RCTScrollView": 2
+    }
+  },
+  "Nutrición": {
+    "total": 227,
+    "porTipo": {
+      "View": 141,
+      "Text": 83,
+      "RCTScrollView": 3
+    }
+  },
+  "Físico": {
+    "total": 273,
+    "porTipo": {
+      "View": 184,
+      "Text": 87,
+      "RCTScrollView": 2
+    }
+  },
+  "Estudio": {
+    "total": 197,
+    "porTipo": {
+      "View": 127,
+      "Text": 67,
+      "RCTScrollView": 3
+    }
+  },
+  "Inicio": {
+    "total": 348,
+    "porTipo": {
+      "View": 199,
+      "Text": 130,
+      "RNSVGSvgView": 6,
+      "RNSVGGroup": 6,
+      "RNSVGCircle": 6,
+      "RCTScrollView": 1
+    }
+  }
+}
