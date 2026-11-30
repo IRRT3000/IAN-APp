@@ -43,3 +43,9 @@
 **Notas de la revisión del plan (no bloquean):** la regla de «fila vacía» se aplica a `seriesAGuardar` antes de
 `prepararSeriesParaGuardar` y `avisoCopiasAlGuardar`, y solo en ejercicios con peso (en corporal y segundos una fila
 de solo reps es válida). Una fila marcada como hecha y sin peso sigue dando error (caso de prueba).
+
+**Notas de la revisión del código:** el borrador conserva `copiaAuto: true` al guardar y al leer, así la regla de
+fila vacía sigue valiendo tras reanudar (CA-13). La regla de fila vacía también descarta, fuera de rutina, una copia de
+«Agregar serie» sin tocar y sin peso (copiada de una fila que solo tenía reps): no se guarda ni da error. Al terminar
+la rutina hoy, el récord no se anuncia aparte (va en el anuncio del resumen) y el resumen se guarda tras el refresco
+de la lista, sin bloquearlo.

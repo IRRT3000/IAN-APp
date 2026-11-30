@@ -819,25 +819,25 @@ export default function EntrenamientosView({
       // Spec 059: Live Mode ya vibra y suena al guardar. Se marca el guardado para que la meta
       // semanal no repita háptico ni sonido; el récord solo anuncia y muestra su franja.
       guardadoEnRef.current = Date.now();
+      // Spec 139: con el resumen de la rutina (solo si se registró hoy), el récord no se anuncia aparte: va en el
+      // anuncio del resumen y así no se pisan.
+      const conResumen = Boolean(rutinaTerminada) && fechaConsolidacion === obtenerFechaLocal();
       // Spec 059: aparte, para que un fallo aquí no muestre «No se pudo guardar».
       const esRecordFinal = comprobarRecord(
         antes,
         datosEjercicio,
         fechaConsolidacion,
-        true,
+        !conResumen,
         irAFecha ? fechaConsolidacion : fechaSeleccionada
       );
-      // Spec 139: resumen «Rutina terminada», solo si la rutina se registró hoy. Aparte: un fallo no deshace el guardado.
-      if (rutinaTerminada) {
+      // Spec 139: resumen «Rutina terminada». Aparte: un fallo no deshace el guardado.
+      let entradaResumen = null;
+      if (conResumen) {
         try {
           const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, listaActualizada, esRecordFinal);
-          if (fechaConsolidacion === obtenerFechaLocal()) {
-            const resumen = resumenRutina(rcFinal, Date.now());
-            const guardado = await guardarResumenRutina(fechaConsolidacion, resumen);
-            const entrada = guardado ?? { ...resumen, fecha: fechaConsolidacion };
-            setResumenRutinaHoy(entrada);
-            anunciar(textoResumenRutina(entrada));
-          }
+          entradaResumen = { ...resumenRutina(rcFinal, Date.now()), fecha: fechaConsolidacion };
+          setResumenRutinaHoy(entradaResumen);
+          anunciar(textoResumenRutina(entradaResumen));
         } catch (errorResumen) {
           console.error('Error al preparar el resumen de la rutina:', errorResumen);
         }
@@ -849,6 +849,11 @@ export default function EntrenamientosView({
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
+      }
+      // Spec 139: el resumen se guarda tras el refresco y sin bloquearlo (guardarResumenRutina nunca lanza).
+      if (entradaResumen) {
+        const { fecha: fechaResumen, ...resumen } = entradaResumen;
+        guardarResumenRutina(fechaResumen, resumen);
       }
       // Spec 154 (CA-3): con récord, Live Mode no añade su háptico de guardado (vibra la franja al asentarse).
       return esRecordFinal ? { record: true } : true;

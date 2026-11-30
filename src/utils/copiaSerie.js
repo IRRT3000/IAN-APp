@@ -1,7 +1,8 @@
 /**
  * Spec 134 (E1 y E2): lógica pura del guardado de la sesión en vivo. Sin storage ni componentes.
  * - `copiaAuto`: marca de pantalla (como `hecha`) de la fila que «Agregar Serie» rellenó copiando la anterior.
- *   Se quita al tocar la fila; `prepararSeriesParaGuardar` y el borrador la descartan.
+ *   Se quita al tocar la fila; `prepararSeriesParaGuardar` la descarta. Spec 139: el borrador la conserva (y también
+ *   la llevan las filas que la app rellena en una rutina normal).
  * - `avisoCopiasAlGuardar`: si al final quedan copias sin tocar, el texto del diálogo y las series sin ellas.
  * - `rellenarRepsObjetivo`: en una rutina, una fila con peso y sin reps toma las reps que muestra el campo.
  */
