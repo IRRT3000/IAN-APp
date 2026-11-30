@@ -51,6 +51,10 @@ export const PROTEINA_AUTO_POR_OBJETIVO = {
   'Recomposición': 2.0,
 };
 const PROTEINA_LEGADO_G_KG = 2;
+// Spec 144: 60+ y sedentario → proteína automática prudente; desde 60 años, nota «Consúltalo con tu médico».
+export const EDAD_PRUDENTE = 60;
+export const PROTEINA_PRUDENTE_G_KG = 1.2;
+export const TEXTO_CONSULTAR_MEDICO = 'Proteína · Consúltalo con tu médico';
 
 const LIMITES_KCAL = { min: 800, max: 8000 };
 const PISO_KCAL_ADULTO = { Hombre: 1500, Mujer: 1200 };
@@ -76,6 +80,30 @@ export function edadDelPerfil(perfil, fechaReferencia = new Date()) {
     fechaReferencia,
     perfil?.fechaNacimiento || PERFIL_USUARIO_BASE.fechaNacimiento
   ).anios;
+}
+
+/** Spec 144: la fecha de nacimiento es una fecha local YYYY-MM-DD real (sin usar la de PERFIL_USUARIO_BASE). */
+const fechaNacimientoValida = (fecha) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fecha || '').trim());
+  if (!m) return false;
+  const anio = Number(m[1]);
+  const mes = Number(m[2]);
+  const dia = Number(m[3]);
+  if (anio < 1900 || anio > 2100 || mes < 1 || mes > 12) return false;
+  return dia >= 1 && dia <= new Date(anio, mes, 0).getDate();
+};
+
+/** Spec 144: proteína automática prudente (60 años o más y actividad diaria «sedentaria»). */
+export function proteinaPrudente(perfil, fechaReferencia = new Date()) {
+  if (!perfil || perfil.nivelActividad !== 'sedentaria') return false;
+  if (!fechaNacimientoValida(perfil.fechaNacimiento)) return false;
+  return edadDelPerfil(perfil, fechaReferencia) >= EDAD_PRUDENTE;
+}
+
+/** Spec 144: nota «Consúltalo con tu médico» junto a la proteína (60 años o más; sin fecha válida, no). */
+export function consultarMedico(perfil, fechaReferencia = new Date()) {
+  if (!perfil || !fechaNacimientoValida(perfil.fechaNacimiento)) return false;
+  return edadDelPerfil(perfil, fechaReferencia) >= EDAD_PRUDENTE;
 }
 
 export function esMenorDeEdad(perfil, fechaReferencia = new Date()) {
@@ -134,9 +162,10 @@ export function aplicarPisoKcal(calorias, { gasto, basal, sexo, menor }) {
 }
 
 /** Macros para unas kcal (Specs 069 y 089): proteína por g/kg, grasa ≥ 25 % y ≥ 0,6 g/kg, el resto carbohidratos. */
-export function repartoMacros({ peso, objetivo, preferencia, calorias }) {
-  const gKg =
-    PROTEINA_G_KG[preferencia] ?? (preferencia === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG);
+export function repartoMacros({ peso, objetivo, preferencia, calorias, prudente = false }) {
+  // Spec 144: con `prudente`, la preferencia automática (o ausente, de legado) usa 1,2 g/kg; una explícita se respeta.
+  const autoOLegado = preferencia === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG;
+  const gKg = PROTEINA_G_KG[preferencia] ?? (prudente ? PROTEINA_PRUDENTE_G_KG : autoOLegado);
   const proteinas = Math.round(peso * gKg);
   const kcalGrasa = Math.max(calorias * 0.25, 0.6 * peso * 9);
   const grasas = Math.round(kcalGrasa / 9);
@@ -148,7 +177,7 @@ export function repartoMacros({ peso, objetivo, preferencia, calorias }) {
  * Meta con el detalle del cálculo (para el resumen del onboarding).
  * @param {Object|null} perfil
  * @param {Date} [fechaReferencia=new Date()]
- * @returns {{calorias:number, proteinas:number, carbohidratos:number, grasas:number, basal:number, gasto:number, ajuste:number, factor:number, menor:boolean}}
+ * @returns {{calorias:number, proteinas:number, carbohidratos:number, grasas:number, basal:number, gasto:number, ajuste:number, factor:number, menor:boolean, consultarMedico:boolean}}
  */
 export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
   const p = perfil || {};
@@ -174,7 +203,14 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
   const calorias = caloriasConObjetivo({ objetivo, ritmo: p.ritmoKgSemana, gasto, basal, sexo, menor });
 
   // 6-8. Macros.
-  const { proteinas, carbohidratos, grasas } = repartoMacros({ peso, objetivo, preferencia: p.preferenciaProteina, calorias });
+  // Spec 144: proteína prudente para 60+ sedentarios.
+  const { proteinas, carbohidratos, grasas } = repartoMacros({
+    peso,
+    objetivo,
+    preferencia: p.preferenciaProteina,
+    calorias,
+    prudente: proteinaPrudente(p, fechaReferencia),
+  });
 
   return {
     calorias,
@@ -187,6 +223,8 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
     ajuste: Math.abs(calorias - gasto) < 10 ? 0 : Math.round(calorias - gasto),
     factor,
     menor,
+    // Spec 144: nota «Consúltalo con tu médico» (60 años o más).
+    consultarMedico: consultarMedico(p, fechaReferencia),
   };
 }
 

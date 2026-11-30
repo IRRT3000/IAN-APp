@@ -40,6 +40,11 @@ export default function CampoNumeroAlta({
   placeholder = '—',
   // Spec 159: true en peso y estatura (entiende «72,5 kg», «175 cm»); las fechas no.
   unidad = false,
+  // Spec 144: `alCompletar` se llama al llegar a `maxLength` cifras escribiendo (no al borrar).
+  alCompletar,
+  // Spec 144: con `aceptaFechaCompleta`, 8 cifras seguidas («15031963») se reparten en día, mes y año.
+  aceptaFechaCompleta = false,
+  alPegarFecha,
 }) {
   const [texto, setTexto] = useState(() => aTexto(valor, decimales));
   const [valorVisto, setValorVisto] = useState(valor);
@@ -61,10 +66,28 @@ export default function CampoNumeroAlta({
       onCambiar?.(aValor(recortado));
       return;
     }
-    const limpio =
+    let limpio =
       decimales > 0 ? limpiarDecimal(crudo, { decimales }) : String(crudo ?? '').replace(/\D/g, '');
+    // Spec 144: fecha completa tecleada o pegada en el día → se reparte desde el texto (ceros incluidos).
+    if (aceptaFechaCompleta && limpio.length === 8) {
+      const dia = Number(limpio.slice(0, 2));
+      const mes = Number(limpio.slice(2, 4));
+      const anio = Number(limpio.slice(4, 8));
+      setTexto(limpio.slice(0, 2));
+      alPegarFecha?.(dia, mes, anio);
+      return;
+    }
+    // Spec 144: el TextInput admite 8 cifras para la fecha completa; el resto se recorta a `maxLength`.
+    if (aceptaFechaCompleta && Number.isInteger(maxLength) && limpio.length > maxLength) {
+      limpio = limpio.slice(0, maxLength);
+    }
+    const textoPrevio = texto;
     setTexto(limpio.replace('.', ','));
     onCambiar?.(aValor(limpio));
+    // Spec 144: salta al campo siguiente solo al crecer hasta `maxLength` (borrar no salta hacia atrás).
+    if (Number.isInteger(maxLength) && limpio.length >= maxLength && limpio.length > textoPrevio.length) {
+      alCompletar?.();
+    }
   };
 
   return (
@@ -75,7 +98,7 @@ export default function CampoNumeroAlta({
       value={texto}
       onChangeText={alEscribir}
       keyboardType={decimales > 0 ? 'decimal-pad' : 'number-pad'}
-      maxLength={unidad ? 10 : maxLength}
+      maxLength={unidad ? 10 : aceptaFechaCompleta ? 8 : maxLength}
       placeholder={placeholder}
       placeholderTextColor={TOKENS.colors.textMuted}
       returnKeyType="done"

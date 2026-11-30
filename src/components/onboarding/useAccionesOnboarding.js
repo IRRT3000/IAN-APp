@@ -23,7 +23,8 @@ import { validarEdadAlta, validarFechaAlta, validarMedidasAlta } from '../../uti
 // Referencias de los +/− con el campo vacío (Spec 095, M5).
 export const REFERENCIA_ESTATURA_CM = 170;
 export const REFERENCIA_PESO_KG = 70;
-export const EDAD_REFERENCIA = 30;
+// Spec 144: con el año vacío, el primer +/− pone el año de alguien de 40 años (antes 30).
+export const EDAD_REFERENCIA = 40;
 
 const MENSAJE_PESO_OBJETIVO = 'No se pudo guardar el peso objetivo. Inténtalo de nuevo o déjalo vacío.';
 const MENSAJE_INICIO_TRAS_NACER = 'El inicio de entreno debe ser al menos 5 años después de nacer.';

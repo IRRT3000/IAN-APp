@@ -9,6 +9,7 @@ import { BotonInteractivo, CATALOGO_ACTIVIDAD, CATALOGO_PROTEINA } from './base'
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
+import { TEXTO_CONSULTAR_MEDICO } from '../../utils/metaNutricional';
 
 const formatoKg = (n) => String(n).replace('.', ',');
 const formatoMl = (ml) => `${(ml / 1000).toFixed(1).replace('.', ',')} L`;
@@ -315,6 +316,8 @@ export const crearRenderPasoResumen = (ctx) =>
               </View>
             ))}
           </View>
+          {/* Spec 144: desde 60 años, nota junto a la cifra de proteína. */}
+          {resumen.consultarMedico ? <Text style={styles.metaNota}>{TEXTO_CONSULTAR_MEDICO}</Text> : null}
         </View>
         <View style={styles.instrumentCard}>
           <FilaAjuste

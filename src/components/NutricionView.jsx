@@ -69,7 +69,9 @@ import {
 import { ofrecerDeshacer } from '../utils/deshacer';
 import { suscribirCambioHabitos } from '../utils/avisoHabitos';
 import {
+  TEXTO_CONSULTAR_MEDICO,
   calcularMetaNutricional,
+  consultarMedico,
   resolverMetaActiva,
 } from '../utils/metaNutricional';
 import {
@@ -965,6 +967,10 @@ export default function NutricionView({
               };
             })}
           />
+          {/* Spec 144: desde 60 años, nota bajo los macros (fuera de la celda accesible de cada macro). */}
+          {!sinMeta && consultarMedico(perfilUsuario) ? (
+            <Text style={styles.textoConsultarMedico}>{TEXTO_CONSULTAR_MEDICO}</Text>
+          ) : null}
             </>
           )}
 
@@ -1283,6 +1289,7 @@ export default function NutricionView({
         onCerrar={() => setModalMetaVisible(false)}
         onGuardar={handleGuardarMeta}
         onRecalcular={recalcularDesdeEditor}
+        perfilUsuario={perfilUsuario}
       />
 
       <ModalAnalisisComida
@@ -1339,6 +1346,8 @@ const styles = StyleSheet.create({
   barraKcal: { marginTop: TOKENS.spacing.sm },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   textoPorEncima: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  // Spec 144: nota «Consúltalo con tu médico» bajo los macros.
+  textoConsultarMedico: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.sm },
   filaMacros: { marginTop: TOKENS.spacing.md },
   metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
   infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },

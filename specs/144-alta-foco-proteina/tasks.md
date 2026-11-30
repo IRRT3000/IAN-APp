@@ -1,6 +1,6 @@
 # Tareas — Spec 144
-- [ ] Fecha que salta sola y año medio
-- [ ] Anillo de foco web
-- [ ] Proteína prudente y nota del médico
-- [ ] Pruebas
-- [ ] Snapshot de caracterizacionOnboarding (maxLength del día) actualizado si cambia
+- [x] Fecha que salta sola y año medio
+- [x] Anillo de foco web
+- [x] Proteína prudente y nota del médico
+- [x] Pruebas
+- [x] Snapshot de caracterizacionOnboarding (maxLength del día) actualizado si cambia
