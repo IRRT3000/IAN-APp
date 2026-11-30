@@ -22,6 +22,7 @@ import { compararCambioFisicoConGemini } from '../src/services/gemini';
 import { seriePeso } from '../src/utils/evolucionPeso';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 import { etiquetaFecha, etiquetaFechaConAnioSiOtro } from '../src/utils/etiquetasFecha';
+import { usarDomingo } from '../test-utils/relojFijo';
 
 jest.mock('../src/services/gemini', () => ({
   ...jest.requireActual('../src/services/gemini'),
@@ -163,6 +164,8 @@ const irAHace10 = async () => {
 };
 
 describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
+  // Spec 141: reloj fijo (solo `Date`) en domingo 29/11/2026: hace 10 días es el jueves 19/11, de la semana anterior.
+  usarDomingo();
   it('anota el peso en ese día sin mover el último peso ni el anterior de un chequeo', async () => {
     const hace10 = sumarDias(hoy(), -10);
     const legible = etiquetaFecha(hace10, { conAnio: false });
@@ -227,6 +230,8 @@ describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
 });
 
 describe('CA-6: la fecha se fija al abrir', () => {
+  // Spec 141: reloj fijo (solo `Date`) en domingo 29/11/2026: hace 10 días es el jueves 19/11, de la semana anterior.
+  usarDomingo();
   it('cerrar sin tocar nada no pide confirmación', async () => {
     await montar([]);
     await irAHace10();

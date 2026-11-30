@@ -132,6 +132,8 @@ describe('Caracterización CambioFisicoView (Spec 022)', () => {
 
   test('día pasado en modo solo lectura', async () => {
     const { toJSON, unmount } = await renderVista({ cambiosExternos: REGISTROS });
+    // Spec 141: AHORA es lunes 23/11; el viernes 20 está en la semana anterior (lunes a domingo).
+    await fireEvent.press(screen.getByRole('button', { name: 'Semana anterior' }));
     await fireEvent.press(screen.getByText('20'));
     await avanzarTiempo();
     expect(toJSON()).toMatchSnapshot();

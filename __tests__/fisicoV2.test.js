@@ -6,6 +6,7 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import CambioFisicoView from '../src/components/CambioFisicoView';
 import { obtenerFechaLocal } from '../src/services/storage';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 const PERFIL = {
   nombre: 'Prueba',
@@ -56,8 +57,9 @@ describe('CA-1: Físico v2', () => {
   it('día pasado: banner con «Volver a hoy» y sin captura', async () => {
     await montar();
     expect(screen.queryByRole('button', { name: 'Editar perfil' })).toBeNull();
-    const dias = screen.getAllByRole('radio').filter((r) => !/^Objetivo /.test(r.props.accessibilityLabel || ''));
-    await fireEvent.press(dias[5]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    const d = new Date();
+    await pulsarDiaEnTira(obtenerFechaLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)));
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     expect(screen.queryByText('Nuevas fotos de progreso')).toBeNull();
     expect(screen.getByText('Sin chequeos este día.')).toBeTruthy();

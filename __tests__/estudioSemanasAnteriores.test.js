@@ -12,6 +12,7 @@ import { obtenerFechaLocal } from '../src/services/storage';
 import { validarSesionEstudio } from '../src/utils/validacionEstudio';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 import { etiquetaFecha, etiquetaFechaConAnioSiOtro } from '../src/utils/etiquetasFecha';
+import { usarMiercoles } from '../test-utils/relojFijo';
 
 jest.mock('../src/components/GestionMateriasModal', () => () => null);
 jest.mock('../src/components/DetalleSesionEstudioModal', () => () => null);
@@ -38,6 +39,9 @@ function Envoltorio() {
 }
 
 describe('CA-7: registrar una sesión de hace 8 días', () => {
+  // Spec 141: reloj fijo (solo `Date`) en miércoles 2/12/2026: hace 8 días es el martes 24/11, de la semana anterior.
+  usarMiercoles();
+
   it('se guarda con esa fecha y en su clave mensual', async () => {
     const hoy = obtenerFechaLocal();
     const hace8 = sumarDias(hoy, -8);

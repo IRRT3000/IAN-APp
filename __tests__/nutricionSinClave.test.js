@@ -12,7 +12,7 @@ import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
 import * as alertas from '../src/utils/alertUtils';
 import { STORAGE_KEY_META_NUTRICION, obtenerFechaLocal } from '../src/services/storage';
-import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 const CLAVE_FICTICIA = 'clave-ficticia-de-prueba';
 const PERFIL = {
@@ -206,9 +206,8 @@ describe('CA-4: aviso fijo', () => {
     expect(screen.getByText(AVISO_FIJO)).toBeTruthy();
     const d = new Date();
     const ayer = obtenerFechaLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
-    await fireEvent.press(
-      screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(ayer, { conAnio: false })}`) })
-    );
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer);
     await act(async () => {});
     expect(screen.queryByText(AVISO_FIJO)).toBeNull();
     expect(screen.queryByRole('button', { name: /Ir a Configuración/ })).toBeNull();

@@ -1,5 +1,7 @@
 /**
  * Tira semanal con flechas de semana (Spec 098, CA-2 y CA-9 en los radios). HOY = 2026-11-29.
+ * Spec 141: HOY es domingo, así que la semana lunes-domingo coincide con la ventana de antes; los días futuros
+ * de una semana a medias se prueban en spec141SemanaLunes.test.js.
  */
 import '../test-utils/setupComponentes';
 import React from 'react';

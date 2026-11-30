@@ -4,10 +4,11 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import EstudioConCrono from '../test-utils/EstudioConCrono';
 import { claveResumenDeFecha } from '../src/services/estudioStorage';
 import { obtenerFechaLocal } from '../src/services/storage';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 jest.mock('../src/components/SesionEstudioModal', () => () => null);
 jest.mock('../src/components/GestionMateriasModal', () => () => null);
@@ -65,8 +66,8 @@ describe('CA-1: Estudio v2', () => {
       JSON.stringify({ hora12h: '9:00 PM', resultado: { resumenSimple: 'Buen día de repaso.', veredicto: 7, minutosTotales: 45 } })
     );
     await montar();
-    const dias = screen.getAllByRole('radio');
-    await fireEvent.press(dias[5]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     await act(async () => {});
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     expect(screen.getByText('Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.')).toBeTruthy();

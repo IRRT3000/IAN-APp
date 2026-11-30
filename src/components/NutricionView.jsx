@@ -1083,10 +1083,12 @@ export default function NutricionView({
         subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
         accion={{ icono: 'sliders', etiqueta: 'Editar meta diaria', onPress: () => setModalMetaVisible(true) }}
       />
+      {/* Spec 141: navegable, para que el lunes se pueda volver al domingo anterior. */}
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConComida}
+        navegable
       />
 
       <FlatList

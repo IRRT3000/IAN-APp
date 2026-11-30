@@ -18,6 +18,7 @@ import { anunciarError } from '../src/utils/accesibilidad';
 import { reiniciarDeshacerParaTests } from '../src/utils/deshacer';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { MENSAJES_CARDIO } from '../src/utils/cardio';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 // Spec 105 (CA-f3): el doble del catálogo solo expone «Registrar como cardio» (lo que pasa la búsqueda).
 jest.mock('../src/components/CatalogoEjerciciosModal', () => {
@@ -167,7 +168,8 @@ describe('CA-5: crear', () => {
 
   test('un día pasado: el botón lo nombra y se guarda con esa fecha', async () => {
     await montar([]);
-    await fireEvent.press(screen.getAllByRole('radio')[5]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     const legible = etiquetaFecha(ayer(), { conAnio: false });
     await fireEvent.press(screen.getByRole('button', { name: `Registrar cardio el ${legible}` }));
     expect(screen.getByLabelText(`Día: ${legible}`)).toBeTruthy();
@@ -251,7 +253,8 @@ describe('CA-7: editar', () => {
   test('«Editar Correr» abre el modal de cardio (no Live Mode) y guarda con el mismo id y fecha', async () => {
     const original = cardio('k1', ayer());
     await montar([original]);
-    await fireEvent.press(screen.getAllByRole('radio')[5]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Correr' }));
     expect(screen.getByRole('header', { name: 'Editar cardio' })).toBeTruthy();
     expect(screen.queryByText('LIVE MODE ABIERTO')).toBeNull();

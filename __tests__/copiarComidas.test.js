@@ -12,6 +12,7 @@ import * as alertas from '../src/utils/alertUtils';
 import { anunciar } from '../src/utils/accesibilidad';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { STORAGE_KEY_COMIDAS, cargarComidas, obtenerFechaLocal } from '../src/services/storage';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 jest.mock('../src/utils/accesibilidad', () => ({
   ...jest.requireActual('../src/utils/accesibilidad'),
@@ -131,9 +132,8 @@ describe('Copiar comidas del día anterior', () => {
     await sembrar([comida('p1', origen, 'Tostadas', 'Desayuno', 300)]);
     await montar();
     expect(screen.queryByText(/^Copiar comidas/)).toBeNull();
-    await fireEvent.press(
-      screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(destino, { conAnio: false })}`) })
-    );
+    // Spec 141: la tira va de lunes a domingo; si ese día cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(destino);
     const legibleOrigen = etiquetaFecha(origen, { conAnio: false });
     expect(screen.getByText(`Copiar comidas del ${legibleOrigen.split(' de ')[0]} (1)`)).toBeTruthy();
     const corto = `del ${legibleOrigen}`.split(' de ')[0];

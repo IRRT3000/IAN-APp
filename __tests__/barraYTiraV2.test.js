@@ -42,7 +42,14 @@ describe('Barra de pestañas v2', () => {
   });
 });
 
+// Spec 141: reloj fijo en domingo 29/11/2026, para que hoy sea el último día de la semana lunes-domingo.
+const relojFijoDomingo = () => {
+  beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 10, 29, 12) }));
+  afterEach(() => jest.useRealTimers());
+};
+
 describe('Tira semanal v2', () => {
+  relojFijoDomingo();
   it('7 radios, aria-checked y sin «HOY» ni fecha corta', async () => {
     const hoy = obtenerFechaLocal();
     const onSeleccionar = jest.fn();
@@ -61,6 +68,7 @@ describe('Tira semanal v2', () => {
 });
 
 describe('Spec 110 (RF-2): tira de días que se desplaza', () => {
+  relojFijoDomingo();
   it('días de 36 px como mínimo (Spec 137; antes 40) dentro de un ScrollView horizontal, rango sin numberOfLines y el elegido centrado', async () => {
     const { ScrollView, StyleSheet } = require('react-native');
     const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});

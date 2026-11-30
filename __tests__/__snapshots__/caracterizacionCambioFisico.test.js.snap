@@ -662,7 +662,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 </View>
               </View>
               <Text
-                accessibilityLabel="Del 17 al 23 de noviembre"
+                accessibilityLabel="Del 23 al 29 de noviembre"
                 maxFontSizeMultiplier={1.2}
                 style={
                   {
@@ -679,7 +679,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                17 – 23 nov
+                23 – 29 nov
               </Text>
               <View
                 style={
@@ -803,703 +803,13 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     }
                   >
                     <View
-                      accessibilityLabel="martes 17 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        M
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        17
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="miércoles 18 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        Mi
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        18
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="jueves 19 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        J
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        19
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="viernes 20 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        V
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        20
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="sábado 21 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        S
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        21
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="domingo 22 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        D
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        22
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
                       accessibilityLabel="lunes 23 de noviembre, hoy, con actividad"
                       accessibilityRole="radio"
                       accessibilityState={
                         {
                           "busy": undefined,
                           "checked": true,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -1573,6 +883,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                             {
                               "color": "#000000",
                             },
+                            false,
                           ]
                         }
                       >
@@ -1591,6 +902,714 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                             {
                               "backgroundColor": "#000000",
                             },
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="martes 24 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        M
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        24
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="miércoles 25 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        Mi
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        25
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="jueves 26 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        J
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        26
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="viernes 27 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        V
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        27
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="sábado 28 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        S
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        28
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="domingo 29 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        D
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        29
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
                           ]
                         }
                       />
@@ -5073,7 +5092,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                 </View>
               </View>
               <Text
-                accessibilityLabel="Del 17 al 23 de noviembre"
+                accessibilityLabel="Del 16 al 22 de noviembre"
                 maxFontSizeMultiplier={1.2}
                 style={
                   {
@@ -5090,7 +5109,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                   }
                 }
               >
-                17 – 23 nov
+                16 – 22 nov
               </Text>
               <View
                 style={
@@ -5113,7 +5132,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     {
                       "busy": undefined,
                       "checked": undefined,
-                      "disabled": true,
+                      "disabled": false,
                       "expanded": undefined,
                       "selected": undefined,
                     }
@@ -5154,7 +5173,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     style={
                       [
                         {
-                          "color": "#8A8780",
+                          "color": "#EDEBE6",
                           "fontSize": 20,
                         },
                         undefined,
@@ -5214,13 +5233,129 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                     }
                   >
                     <View
+                      accessibilityLabel="lunes 16 de noviembre"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": false,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={true}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        L
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            false,
+                          ]
+                        }
+                      >
+                        16
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
                       accessibilityLabel="martes 17 de noviembre"
                       accessibilityRole="radio"
                       accessibilityState={
                         {
                           "busy": undefined,
                           "checked": false,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -5289,6 +5424,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                               "lineHeight": 24,
                             },
                             false,
+                            false,
                           ]
                         }
                       >
@@ -5335,7 +5471,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "busy": undefined,
                           "checked": false,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -5404,6 +5540,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                               "lineHeight": 24,
                             },
                             false,
+                            false,
                           ]
                         }
                       >
@@ -5450,7 +5587,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "busy": undefined,
                           "checked": false,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -5519,6 +5656,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                               "lineHeight": 24,
                             },
                             false,
+                            false,
                           ]
                         }
                       >
@@ -5565,7 +5703,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "busy": undefined,
                           "checked": true,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -5639,6 +5777,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                             {
                               "color": "#000000",
                             },
+                            false,
                           ]
                         }
                       >
@@ -5685,7 +5824,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "busy": undefined,
                           "checked": false,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -5754,6 +5893,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                               "lineHeight": 24,
                             },
                             false,
+                            false,
                           ]
                         }
                       >
@@ -5800,7 +5940,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                         {
                           "busy": undefined,
                           "checked": false,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -5869,6 +6009,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                               "lineHeight": 24,
                             },
                             false,
+                            false,
                           ]
                         }
                       >
@@ -5885,123 +6026,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) día pasado en modo solo l
                               "width": 4,
                             },
                             false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="lunes 23 de noviembre, hoy, con actividad"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "#3D3B37",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        L
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        23
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            {
-                              "backgroundColor": "#A9A6A0",
-                            },
                           ]
                         }
                       />
@@ -8593,7 +8617,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 </View>
               </View>
               <Text
-                accessibilityLabel="Del 17 al 23 de noviembre"
+                accessibilityLabel="Del 23 al 29 de noviembre"
                 maxFontSizeMultiplier={1.2}
                 style={
                   {
@@ -8610,7 +8634,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 }
               >
-                17 – 23 nov
+                23 – 29 nov
               </Text>
               <View
                 style={
@@ -8734,703 +8758,13 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     }
                   >
                     <View
-                      accessibilityLabel="martes 17 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        M
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        17
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="miércoles 18 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        Mi
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        18
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="jueves 19 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        J
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        19
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="viernes 20 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        V
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        20
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="sábado 21 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        S
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        21
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="domingo 22 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        D
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        22
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
                       accessibilityLabel="lunes 23 de noviembre, hoy"
                       accessibilityRole="radio"
                       accessibilityState={
                         {
                           "busy": undefined,
                           "checked": true,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -9504,10 +8838,719 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                             {
                               "color": "#000000",
                             },
+                            false,
                           ]
                         }
                       >
                         23
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="martes 24 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        M
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        24
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="miércoles 25 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        Mi
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        25
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="jueves 26 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        J
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        26
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="viernes 27 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        V
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        27
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="sábado 28 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        S
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        28
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="domingo 29 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        D
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        29
                       </Text>
                       <View
                         style={
@@ -13861,7 +13904,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 </View>
               </View>
               <Text
-                accessibilityLabel="Del 17 al 23 de noviembre"
+                accessibilityLabel="Del 23 al 29 de noviembre"
                 maxFontSizeMultiplier={1.2}
                 style={
                   {
@@ -13878,7 +13921,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 }
               >
-                17 – 23 nov
+                23 – 29 nov
               </Text>
               <View
                 style={
@@ -14002,703 +14045,13 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     }
                   >
                     <View
-                      accessibilityLabel="martes 17 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        M
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        17
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="miércoles 18 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        Mi
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        18
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="jueves 19 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        J
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        19
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="viernes 20 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        V
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        20
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="sábado 21 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        S
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        21
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
-                      accessibilityLabel="domingo 22 de noviembre"
-                      accessibilityRole="radio"
-                      accessibilityState={
-                        {
-                          "busy": undefined,
-                          "checked": false,
-                          "disabled": undefined,
-                          "expanded": undefined,
-                          "selected": undefined,
-                        }
-                      }
-                      accessibilityValue={
-                        {
-                          "max": undefined,
-                          "min": undefined,
-                          "now": undefined,
-                          "text": undefined,
-                        }
-                      }
-                      accessible={true}
-                      collapsable={false}
-                      focusable={true}
-                      onClick={[Function]}
-                      onResponderGrant={[Function]}
-                      onResponderMove={[Function]}
-                      onResponderRelease={[Function]}
-                      onResponderTerminate={[Function]}
-                      onResponderTerminationRequest={[Function]}
-                      onStartShouldSetResponder={[Function]}
-                      style={
-                        {
-                          "alignItems": "center",
-                          "borderColor": "transparent",
-                          "borderRadius": 8,
-                          "borderWidth": 1,
-                          "justifyContent": "center",
-                          "minHeight": 56,
-                          "opacity": 1,
-                          "paddingVertical": 6,
-                        }
-                      }
-                    >
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#8A8780",
-                              "fontSize": 11,
-                              "fontWeight": "600",
-                              "letterSpacing": 0.8,
-                              "lineHeight": 16,
-                              "textTransform": "uppercase",
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        D
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={
-                          [
-                            {
-                              "color": "#EDEBE6",
-                              "fontSize": 17,
-                              "fontVariant": [
-                                "tabular-nums",
-                              ],
-                              "fontWeight": "600",
-                              "letterSpacing": -0.2,
-                              "lineHeight": 24,
-                            },
-                            false,
-                          ]
-                        }
-                      >
-                        22
-                      </Text>
-                      <View
-                        style={
-                          [
-                            {
-                              "backgroundColor": "transparent",
-                              "borderRadius": 4,
-                              "height": 4,
-                              "marginTop": 2,
-                              "width": 4,
-                            },
-                            false,
-                          ]
-                        }
-                      />
-                    </View>
-                  </View>
-                  <View
-                    onLayout={[Function]}
-                    style={
-                      [
-                        {
-                          "flex": 1,
-                          "minWidth": 36,
-                        },
-                        {
-                          "transform": [
-                            {
-                              "scale": 1,
-                            },
-                          ],
-                        },
-                      ]
-                    }
-                  >
-                    <View
                       accessibilityLabel="lunes 23 de noviembre, hoy"
                       accessibilityRole="radio"
                       accessibilityState={
                         {
                           "busy": undefined,
                           "checked": true,
-                          "disabled": undefined,
+                          "disabled": false,
                           "expanded": undefined,
                           "selected": undefined,
                         }
@@ -14772,10 +14125,719 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                             {
                               "color": "#000000",
                             },
+                            false,
                           ]
                         }
                       >
                         23
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="martes 24 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        M
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        24
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="miércoles 25 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        Mi
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        25
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="jueves 26 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        J
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        26
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="viernes 27 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        V
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        27
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="sábado 28 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        S
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        28
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "backgroundColor": "transparent",
+                              "borderRadius": 4,
+                              "height": 4,
+                              "marginTop": 2,
+                              "width": 4,
+                            },
+                            false,
+                          ]
+                        }
+                      />
+                    </View>
+                  </View>
+                  <View
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "flex": 1,
+                          "minWidth": 36,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessibilityLabel="domingo 29 de noviembre, todavía no llega"
+                      accessibilityRole="radio"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": false,
+                          "disabled": true,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={false}
+                      onClick={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        {
+                          "alignItems": "center",
+                          "borderColor": "transparent",
+                          "borderRadius": 8,
+                          "borderWidth": 1,
+                          "justifyContent": "center",
+                          "minHeight": 56,
+                          "opacity": 1,
+                          "paddingVertical": 6,
+                        }
+                      }
+                    >
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#8A8780",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.8,
+                              "lineHeight": 16,
+                              "textTransform": "uppercase",
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        D
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={
+                          [
+                            {
+                              "color": "#EDEBE6",
+                              "fontSize": 17,
+                              "fontVariant": [
+                                "tabular-nums",
+                              ],
+                              "fontWeight": "600",
+                              "letterSpacing": -0.2,
+                              "lineHeight": 24,
+                            },
+                            false,
+                            {
+                              "color": "#8A8780",
+                            },
+                          ]
+                        }
+                      >
+                        29
                       </Text>
                       <View
                         style={

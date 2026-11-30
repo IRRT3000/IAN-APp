@@ -12,10 +12,10 @@ import * as storage from '../src/services/storage';
 import * as alertUtils from '../src/utils/alertUtils';
 import * as sonidos from '../src/services/sonidos';
 import { anunciar } from '../src/utils/accesibilidad';
-import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { STORAGE_KEY_RUTINAS } from '../src/services/rutinas';
 import { ESPERA_DESCANSO_FILA_MS, textoGuardadoRutina } from '../src/components/LiveModeModal';
 import { textoNuevoRecord } from '../src/components/entrenamientos/FranjaMetaCumplida';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
@@ -293,7 +293,8 @@ describe('CA-14 avanzar', () => {
   test('en un día pasado todos los registros llevan esa fecha', async () => {
     const pasado = haceDias(2);
     await montar({ rutinas: [MIA] });
-    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(pasado, { conAnio: false })}`) }));
+    // Spec 141: la tira va de lunes a domingo; si ese día cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(pasado);
     await empezar('Mía', false);
     await rellenar(2);
     await pulsar('Guardar y seguir: pasar a Curl');
