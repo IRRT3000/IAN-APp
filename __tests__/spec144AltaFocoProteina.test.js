@@ -197,7 +197,7 @@ describe('fecha que salta sola (CA-1, CA-2)', () => {
 
   test('CA-2: «15031963» en el día reparte 15 / 3 / 1963 y enfoca el año', async () => {
     const { cambiarCampo, refsCampos } = await montarPaso();
-    expect(screen.getByLabelText('Día de nacimiento').props.maxLength).toBe(8);
+    expect(screen.getByLabelText('Día de nacimiento').props.maxLength).toBe(10);
     expect(screen.getByLabelText('Mes de nacimiento').props.maxLength).toBe(2);
     await escribir('Día de nacimiento', '15031963');
     expect(cambiarCampo).toHaveBeenCalledWith('diaNac', 15);

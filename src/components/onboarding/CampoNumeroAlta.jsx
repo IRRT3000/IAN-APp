@@ -65,7 +65,7 @@ export default function CampoNumeroAlta({
       alPegarFecha?.(dia, mes, anio);
       return;
     }
-    // Spec 144: el TextInput admite 8 cifras para la fecha completa; el resto se recorta a `maxLength`.
+    // Spec 144: el TextInput admite 10 caracteres para la fecha completa con separadores; el resto se recorta a `maxLength`.
     if (aceptaFechaCompleta && Number.isInteger(maxLength) && limpio.length > maxLength) {
       limpio = limpio.slice(0, maxLength);
     }
@@ -86,7 +86,7 @@ export default function CampoNumeroAlta({
       value={texto}
       onChangeText={alEscribir}
       keyboardType={decimales > 0 ? 'decimal-pad' : 'number-pad'}
-      maxLength={aceptaFechaCompleta ? 8 : maxLength}
+      maxLength={aceptaFechaCompleta ? 10 : maxLength}
       placeholder={placeholder}
       placeholderTextColor={TOKENS.colors.textMuted}
       returnKeyType="done"
