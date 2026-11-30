@@ -18,14 +18,20 @@ import { RETARDO_TRAS_ALERTA_MS } from './nutricion/useExigirClave';
 import TarjetaCardio from './entrenamientos/TarjetaCardio';
 import ModalRutinas from './entrenamientos/ModalRutinas';
 import TarjetaAnalisisSesion from './entrenamientos/TarjetaAnalisisSesion';
+import TarjetaResumenRutina, { textoResumenRutina } from './entrenamientos/TarjetaResumenRutina';
+import { borrarResumenRutina, guardarResumenRutina, leerResumenRutina } from '../services/resumenRutina';
 import TarjetaPlanActivo from './entrenamientos/TarjetaPlanActivo';
 import HojaComoVaPlan from './entrenamientos/HojaComoVaPlan';
-import HojaResumenEntreno from './entrenamientos/HojaResumenEntreno';
-import { RESUMEN_VACIO, sumarAlResumen } from '../utils/resumenEntreno';
 import { cargarPlanCero, dejarPlanCero, empezarPlanCero, marcarSesionHecha } from '../services/planCero';
 import { AVISO_AREA_ENTRENO, asegurarAreaEntreno } from '../services/preferenciaAreas';
 import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
-import { ejercicioActivoDeRutina, expandirSuperseries, sanearRutinaEnCurso } from '../utils/rutinas';
+import {
+  ejercicioActivoDeRutina,
+  expandirSuperseries,
+  resumenRutina,
+  sanearRutinaEnCurso,
+  sumarHecho,
+} from '../utils/rutinas';
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { esCardio, minutosCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
@@ -270,12 +276,9 @@ export default function EntrenamientosView({
   const [actividadCardioInicial, setActividadCardioInicial] = useState(null);
   // Cardio desde el catálogo: se abre cuando el catálogo ya se cerró, para no apilar dos modales (Spec 102).
   const timerCardioRef = useRef(null);
-  // Spec 176: la hoja de resumen también espera a que Live Mode se cierre.
-  const timerResumenRef = useRef(null);
   useEffect(
     () => () => {
       if (timerCardioRef.current) clearTimeout(timerCardioRef.current);
-      if (timerResumenRef.current) clearTimeout(timerResumenRef.current);
     },
     []
   );
@@ -314,9 +317,27 @@ export default function EntrenamientosView({
   const [rutinaEnCurso, setRutinaEnCurso] = useState(null);
   // Spec 101: marca de esta pasada de la rutina; un récord intermedio no lo borra un ejercicio posterior.
   const pasadaRutinaRef = useRef(null);
-  // Spec 176 (CA-2): lo hecho en la pasada de rutina en curso; se muestra al terminarla.
-  const resumenPasadaRef = useRef(RESUMEN_VACIO);
-  const [resumenEntreno, setResumenEntreno] = useState(null);
+  // Spec 139: resumen «Rutina terminada» ({ fecha, nombre, minutos, ejercicios, series, volumen, records } o null).
+  const [resumenRutinaHoy, setResumenRutinaHoy] = useState(null);
+  useEffect(() => {
+    let vigente = true;
+    leerResumenRutina().then((guardado) => {
+      if (!vigente || !guardado) return;
+      // Solo el mismo día: si es de otro, se borra.
+      if (guardado.fecha !== obtenerFechaLocal()) {
+        borrarResumenRutina();
+        return;
+      }
+      setResumenRutinaHoy(guardado);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+  const cerrarResumenRutina = () => {
+    setResumenRutinaHoy(null);
+    borrarResumenRutina();
+  };
   // Spec 101, RF-1: con el texto grande, «Rutinas» y «Registrar cardio» van uno debajo del otro.
   // Spec 126 (RF-4): la escala efectiva (sistema × «Más grande» de la app), no solo la del sistema.
   const filaApilada = useEscalaEfectiva() > 1.15;
@@ -330,6 +351,10 @@ export default function EntrenamientosView({
   const silenciarMeta = useCallback(() => Date.now() - guardadoEnRef.current < VENTANA_GUARDADO_MS, []);
 
   const esHoy = fechaSeleccionada === hoyDinamico;
+  // Spec 139: la tarjeta «Rutina terminada» solo con un resumen de hoy y el día de hoy a la vista.
+  const verResumenRutina = Boolean(
+    resumenRutinaHoy && resumenRutinaHoy.fecha === hoyDinamico && fechaSeleccionada === hoyDinamico
+  );
   // Spec 034: la misma meta que en Inicio (se sincroniza por suscripción).
   // Spec 123: con la meta contando estudio o cualquier área, el recuento sale del resumen de hábitos.
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy: hoyDinamico, resumenHabitos });
@@ -401,7 +426,6 @@ export default function EntrenamientosView({
           const itemRc = rc?.ejercicios?.[rc?.indice];
           if (itemRc && normalizarNombre(itemRc.ejercicio) === normalizarNombre(draftGuardado.ejercicio)) {
             pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
-            resumenPasadaRef.current = RESUMEN_VACIO;
             setRutinaEnCurso(rc);
           }
           cambiarEstadoLiveMode(true);
@@ -562,6 +586,9 @@ export default function EntrenamientosView({
       nombre: rutina?.nombre,
       ejercicios: expandirSuperseries(rutina?.ejercicios),
       indice: 0,
+      // Spec 139: hora de inicio y ejercicios hechos para el resumen; viajan en el borrador al reanudar.
+      iniciadaEn: Date.now(),
+      hechos: [],
     });
     if (!rc) return;
     setRutinasVisible(false);
@@ -571,7 +598,6 @@ export default function EntrenamientosView({
     setRegistroEditando(null);
     setDraftSesion(null);
     pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
-    resumenPasadaRef.current = RESUMEN_VACIO;
     setRutinaEnCurso(rc);
     setEjercicioActivo(activo);
     // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
@@ -614,9 +640,10 @@ export default function EntrenamientosView({
    * Spec 101, RF-10: pasa al siguiente ejercicio sin cerrar Live Mode y conservando la fecha.
    * Devuelve false si era el último (quien llama cierra). El borrador nuevo va sin series, para que
    * las del ejercicio anterior (p. ej. de un borrador reanudado) no se vuelquen en el siguiente.
+   * Spec 139: `rcActual` (opcional) es la rutina con `hechos` ya al día; si falta, la del estado.
    */
-  const avanzarRutina = async (fecha) => {
-    const rc = rutinaEnCurso;
+  const avanzarRutina = async (fecha, rcActual) => {
+    const rc = rcActual ?? rutinaEnCurso;
     if (!rc || rc.indice + 1 >= rc.ejercicios.length) return false;
     const siguiente = { ...rc, indice: rc.indice + 1 };
     const { activo, borrador } = borradorDeRutina(siguiente, esFechaValida(fecha) ? fecha : obtenerFechaLocal());
@@ -686,6 +713,28 @@ export default function EntrenamientosView({
     }
   };
 
+  /**
+   * Spec 139: la rutina en curso con el ejercicio recién guardado sumado a `hechos`.
+   * Series y volumen salen de lo guardado (misma cuenta que el resumen del día).
+   */
+  const rutinaConHecho = (rc, datosEjercicio, listaActualizada, record) => {
+    if (!rc) return rc;
+    const primero = Array.isArray(listaActualizada) ? listaActualizada[0] : null;
+    const guardado =
+      primero && normalizarNombre(primero.ejercicio) === normalizarNombre(datosEjercicio.ejercicio)
+        ? primero
+        : { ...datosEjercicio, series: Array.isArray(datosEjercicio.seriesDetalle) ? datosEjercicio.seriesDetalle.length : 0 };
+    return {
+      ...rc,
+      hechos: sumarHecho(rc.hechos, {
+        ejercicio: datosEjercicio.ejercicio,
+        series: Number(guardado.series) || 0,
+        volumen: seriesDeRegistro(guardado).reduce((v, s) => v + s.peso * s.repeticiones, 0),
+        record: record === true,
+      }),
+    };
+  };
+
   const cerrarEdicion = () => {
     cambiarEstadoLiveMode(false);
     setEjercicioActivo(null);
@@ -734,13 +783,13 @@ export default function EntrenamientosView({
       if (rutinaEnCurso && rutinaEnCurso.indice + 1 < rutinaEnCurso.ejercicios.length) {
         guardadoEnRef.current = Date.now();
         const record = comprobarRecord(antes, datosEjercicio, fechaConsolidacion, false);
-        resumenPasadaRef.current = sumarAlResumen(resumenPasadaRef.current, datosEjercicio, record);
         if (typeof onEntrenamientosActualizados === 'function') {
           onEntrenamientosActualizados(listaActualizada);
         }
         // Aparte: si avanzar falla, el ejercicio ya está guardado (no se devuelve false, que haría reintentar y duplicar).
         try {
-          await avanzarRutina(fechaConsolidacion);
+          // Spec 139: la rutina con este ejercicio ya sumado a `hechos` se pasa como parámetro (no del closure).
+          await avanzarRutina(fechaConsolidacion, rutinaConHecho(rutinaEnCurso, datosEjercicio, listaActualizada, record));
         } catch (errorAvance) {
           console.error('Error al pasar al siguiente ejercicio de la rutina:', errorAvance);
         }
@@ -778,19 +827,25 @@ export default function EntrenamientosView({
         true,
         irAFecha ? fechaConsolidacion : fechaSeleccionada
       );
+      // Spec 139: resumen «Rutina terminada», solo si la rutina se registró hoy. Aparte: un fallo no deshace el guardado.
+      if (rutinaTerminada) {
+        try {
+          const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, listaActualizada, esRecordFinal);
+          if (fechaConsolidacion === obtenerFechaLocal()) {
+            const resumen = resumenRutina(rcFinal, Date.now());
+            const guardado = await guardarResumenRutina(fechaConsolidacion, resumen);
+            const entrada = guardado ?? { ...resumen, fecha: fechaConsolidacion };
+            setResumenRutinaHoy(entrada);
+            anunciar(textoResumenRutina(entrada));
+          }
+        } catch (errorResumen) {
+          console.error('Error al preparar el resumen de la rutina:', errorResumen);
+        }
+      }
       // Spec 108 (D1, I6): en la web, el foco va a la tarjeta nueva cuando el gestor ya lo devolvió a
       // «Empezar ejercicio»; si la lista no la montó, se queda ahí.
       const idNuevo = Array.isArray(listaActualizada) ? listaActualizada[0]?.id : null;
       if (idNuevo) enfocarPorIdDiferido(`entreno-${idNuevo}`);
-      if (rutinaTerminada) {
-        const resumen = sumarAlResumen(resumenPasadaRef.current, datosEjercicio, esRecordFinal);
-        resumenPasadaRef.current = RESUMEN_VACIO;
-        if (timerResumenRef.current) clearTimeout(timerResumenRef.current);
-        timerResumenRef.current = setTimeout(() => {
-          timerResumenRef.current = null;
-          setResumenEntreno({ ...resumen, idNuevo });
-        }, RETARDO_TRAS_ALERTA_MS);
-      }
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
@@ -1018,6 +1073,19 @@ export default function EntrenamientosView({
               </Tarjeta>
             </EntradaSuave>
 
+            {/* Spec 139: «Rutina terminada» solo hoy y en el día de hoy (se va sola a medianoche). */}
+            {verResumenRutina ? (
+              <TarjetaResumenRutina
+                resumen={resumenRutinaHoy}
+                onCerrar={cerrarResumenRutina}
+                fecha={fechaSeleccionada}
+                registrosDelDia={entrenamientosFecha}
+                entrenamientos={entrenamientos}
+                onIrAConfiguracion={onAbrirConfiguracion}
+                style={styles.bloque}
+              />
+            ) : null}
+
             <Boton
               variante="primario"
               tamano="grande"
@@ -1092,7 +1160,8 @@ export default function EntrenamientosView({
         }
         ListFooterComponent={
           // Spec 115 (RF-4): «Analizar mi sesión» del día seleccionado si tiene fuerza (o su análisis guardado).
-          cargado ? (
+          // Spec 139 (CA-10): mientras se ve «Rutina terminada», va dentro de ella y no se repite aquí.
+          cargado && !verResumenRutina ? (
             <TarjetaAnalisisSesion
               fecha={fechaSeleccionada}
               registrosDelDia={entrenamientosFecha}
@@ -1199,18 +1268,6 @@ export default function EntrenamientosView({
           minutosIniciales={minutosCardioIniciales}
           onGuardado={manejarCardioGuardado}
           onCerrar={cerrarCardio}
-        />
-      ) : null}
-
-      {resumenEntreno ? (
-        <HojaResumenEntreno
-          visible
-          resumen={resumenEntreno}
-          onCerrar={() => {
-            // Spec 108 (D1): con la hoja abierta el foco no llegó a la tarjeta nueva; se reintenta al cerrar.
-            if (resumenEntreno.idNuevo) enfocarPorIdDiferido(`entreno-${resumenEntreno.idNuevo}`);
-            setResumenEntreno(null);
-          }}
         />
       ) : null}
 

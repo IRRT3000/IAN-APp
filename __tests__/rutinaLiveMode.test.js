@@ -91,7 +91,8 @@ afterEach(() => {
 });
 
 describe('CA-13 empezar', () => {
-  test('«Empezar plantilla Empuje» sin historial: línea de rutina, 3 filas vacías, reps en gris y borrador', async () => {
+  // Spec 139: las filas llevan las reps de la rutina como valor real; sin historial, el peso vacío.
+  test('«Empezar plantilla Empuje» sin historial: línea de rutina, 3 filas con las reps y borrador', async () => {
     await montar();
     await empezar('Empuje');
     expect(screen.getByText(BANCA)).toBeTruthy();
@@ -99,7 +100,7 @@ describe('CA-13 empezar', () => {
     expect(screen.getByText(`Empuje · Ejercicio 1 de 5 · Después: ${INCLINADO}`)).toBeTruthy();
     expect(filas()).toHaveLength(3);
     filas().forEach((f) => expect(f.props.value).toBe(''));
-    expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('8');
+    expect(screen.getByLabelText('Repeticiones, serie 1').props.value).toBe('8');
     expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
     expect(screen.getByRole('button', { name: `Saltar ${BANCA}` })).toBeTruthy();
     expect(screen.getByRole('button', { name: `Guardar y seguir: pasar a ${INCLINADO}` })).toBeTruthy();
@@ -111,7 +112,8 @@ describe('CA-13 empezar', () => {
     expect(b.seriesDetalle).toEqual([]);
   });
 
-  test('con historial sale «La última vez» y el gris de la serie 1 son los valores de entonces', async () => {
+  // Spec 139: con historial, las filas traen el peso de la última vez y las reps de la rutina (sin «La última vez»).
+  test('con historial las filas llevan el peso de entonces y las reps de la rutina', async () => {
     const previo = {
       id: 'p1',
       ejercicio: BANCA,
@@ -124,15 +126,12 @@ describe('CA-13 empezar', () => {
     };
     await montar({ lista: [previo] });
     await empezar('Empuje');
-    expect(screen.getByRole('header', { name: /La última vez/ })).toBeTruthy();
-    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.placeholder).toBe('70');
-    expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('5');
-    // Serie 2: sin valor de la última vez, cae a las reps de la rutina.
-    expect(screen.getByLabelText('Repeticiones, serie 2').props.placeholder).toBe('8');
-    // «Repetir» carga las series como siempre.
-    await fireEvent.press(screen.getByRole('button', { name: /^Repetir/ }));
-    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('70');
-    expect(filas()).toHaveLength(1);
+    expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
+    expect(filas()).toHaveLength(3);
+    // Una sola serie de entonces: las tres filas toman su peso.
+    filas().forEach((f) => expect(f.props.value).toBe('70'));
+    [1, 2, 3].forEach((n) => expect(screen.getByLabelText(`Repeticiones, serie ${n}`).props.value).toBe('8'));
   });
 
   test('completar una fila preparada arranca el descanso solo cuando la fila queda completa un momento', async () => {
@@ -193,7 +192,8 @@ describe('CA-13 empezar', () => {
     expect(anunciosDescanso()).toBe(1);
   });
 
-  test('borrar una fila vacía preparada no quita «La última vez»', async () => {
+  // Spec 139: con las filas rellenas ya no sale «La última vez»; quitar una fila preparada deja las otras igual.
+  test('borrar una fila preparada deja las demás con sus valores', async () => {
     const previo = {
       id: 'p1',
       ejercicio: BANCA,
@@ -210,16 +210,21 @@ describe('CA-13 empezar', () => {
     await pulsar('Más opciones de la serie 3');
     await pulsar('Eliminar serie 3');
     expect(filas()).toHaveLength(2);
-    expect(screen.getByRole('header', { name: /La última vez/ })).toBeTruthy();
+    filas().forEach((f) => expect(f.props.value).toBe('70'));
+    expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
   });
 
-  test('si se vacía lo escrito, el borrador de la rutina queda sin series (no vuelven valores borrados)', async () => {
+  // Spec 139: las filas llevan las reps de la rutina, así que el borrador conserva esas reps sin el peso borrado.
+  test('si se vacía lo escrito, el borrador de la rutina no conserva el valor borrado', async () => {
     await montar();
     await empezar('Empuje');
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
     await waitFor(async () => expect((await borradorGuardado()).seriesDetalle).toHaveLength(3));
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '');
-    await waitFor(async () => expect((await borradorGuardado()).seriesDetalle).toEqual([]));
+    await waitFor(async () =>
+      expect((await borradorGuardado()).seriesDetalle.map((s) => s.peso)).toEqual(['', '', ''])
+    );
+    expect((await borradorGuardado()).seriesDetalle.map((s) => s.repeticiones)).toEqual(['8', '8', '8']);
     const b = await borradorGuardado();
     expect(b.rutina).toEqual(expect.objectContaining({ id: 'plantilla-empuje', indice: 0 }));
     expect(b.ejercicio).toBe(BANCA);
@@ -262,33 +267,7 @@ describe('CA-14 avanzar', () => {
     expect(anunciar).toHaveBeenCalledWith('Ejercicio guardado. Rutina terminada');
   });
 
-  test('Spec 176 (CA-2): al terminar sale la hoja con ejercicios, series, kilos y récords, y «Listo» la cierra', async () => {
-    await montar({ rutinas: [MIA] });
-    await empezar('Mía', false);
-    await rellenar(2);
-    await pulsar('Guardar y seguir: pasar a Curl');
-    await rellenar(2, '20', '12');
-    await pulsar('Terminar y guardar ejercicio');
-    await waitFor(() => expect(screen.getByTestId('hoja-resumen-entreno')).toBeTruthy());
-    expect(screen.getByText('2 ejercicios · 4 series')).toBeTruthy();
-    // 2 × 60 × 8 + 2 × 20 × 12 = 1440.
-    expect(screen.getByText('Kilos movidos: 1440 kg')).toBeTruthy();
-    // Sin historial no hay récord (Spec 059).
-    expect(screen.getByText('Sin récords esta vez.')).toBeTruthy();
-    await pulsar('Listo');
-    expect(screen.queryByTestId('hoja-resumen-entreno')).toBeNull();
-  });
 
-  test('Spec 176: una rutina de un solo ejercicio también muestra la hoja', async () => {
-    const UNO = { id: 'r2', nombre: 'Corta', ejercicios: [ej('Remo')], creadoEn: 1, actualizadoEn: 1 };
-    await montar({ rutinas: [UNO] });
-    await empezar('Corta', false);
-    await rellenar(2);
-    await pulsar('Terminar y guardar ejercicio');
-    await waitFor(() => expect(screen.getByText('1 ejercicio · 2 series')).toBeTruthy());
-    await pulsar('Listo');
-    expect(screen.queryByTestId('hoja-resumen-entreno')).toBeNull();
-  });
 
   test('un récord intermedio se anuncia con el siguiente y su franja sigue tras un ejercicio sin récord', async () => {
     const previo = (id, ejercicio, peso) => ({
@@ -310,8 +289,6 @@ describe('CA-14 avanzar', () => {
     await rellenar(2, '20', '10');
     await pulsar('Terminar y guardar ejercicio');
     await waitFor(() => expect(screen.queryByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeNull());
-    // Spec 176 (CA-2): la hoja recoge el récord intermedio de la pasada.
-    await waitFor(() => expect(screen.getByText('Récords: Remo')).toBeTruthy());
     expect(screen.getByLabelText(textoNuevoRecord('Remo', 60))).toBeTruthy();
   });
 

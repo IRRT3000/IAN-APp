@@ -1,0 +1,86 @@
+/**
+ * «Rutina terminada» (Spec 139): resumen arriba de Entrenos al guardar el último ejercicio de una rutina.
+ * Nombre, tiempo (si no pasa de 5 horas), ejercicios, series, kilos movidos (si hay) y los récords del día.
+ * Spec 176: es el único resumen al terminar una rutina (la hoja de la 176 se retiró por decisión de diseño).
+ * Lleva dentro «Analizar mi sesión» (Spec 115) con los mismos props que el pie de la lista. «Cerrar» la quita.
+ */
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Boton, EncabezadoSeccion, FilaMetricas, Tarjeta, Text } from '../base';
+import TarjetaAnalisisSesion from './TarjetaAnalisisSesion';
+import { TOKENS } from '../../theme/tokens';
+import { formatearPesoSerie } from '../../utils/formatoNumero';
+import { conNumero } from '../../utils/plural';
+
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
+/** Spec 139: línea de récords («Récords: Press banca, Remo» o «Sin récords hoy»). */
+export const textoRecordsRutina = (records) =>
+  Array.isArray(records) && records.length > 0 ? `Récords: ${records.join(', ')}` : 'Sin récords hoy';
+
+/** Spec 139 (CA-11): texto del lector de pantalla con todo el resumen. */
+export function textoResumenRutina(resumen) {
+  if (!resumen) return '';
+  const partes = [`Rutina terminada: ${resumen.nombre}`];
+  if (Number.isInteger(resumen.minutos)) partes.push(conNumero(resumen.minutos, 'minuto', 'minutos'));
+  partes.push(conNumero(resumen.ejercicios, 'ejercicio', 'ejercicios'));
+  partes.push(conNumero(resumen.series, 'serie', 'series'));
+  if (resumen.volumen > 0) partes.push(`kilos movidos ${formatearPesoSerie(resumen.volumen)} kg`);
+  partes.push(textoRecordsRutina(resumen.records));
+  return partes.join('. ');
+}
+
+export default function TarjetaResumenRutina({
+  resumen,
+  onCerrar,
+  fecha,
+  registrosDelDia,
+  entrenamientos,
+  onIrAConfiguracion,
+  style,
+}) {
+  if (!resumen) return null;
+  const metricas = [
+    ...(Number.isInteger(resumen.minutos)
+      ? [{ etiqueta: 'Tiempo', valor: String(resumen.minutos), unidad: 'min' }]
+      : []),
+    { etiqueta: 'Ejercicios', valor: String(resumen.ejercicios) },
+    { etiqueta: 'Series', valor: String(resumen.series) },
+    // Spec 176: mismo nombre que en la hoja de la sesión; sin pesas (0 kg) no se muestra.
+    ...(resumen.volumen > 0
+      ? [{ etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumen.volumen), unidad: 'kg' }]
+      : []),
+  ];
+  return (
+    <Tarjeta style={style}>
+      <View testID="resumen-rutina" accessible accessibilityLabel={textoResumenRutina(resumen)}>
+        <EncabezadoSeccion etiqueta="Rutina terminada" style={styles.encabezado} />
+        <Text style={styles.nombre}>{resumen.nombre}</Text>
+        <FilaMetricas items={metricas} />
+        <Text style={styles.records}>{textoRecordsRutina(resumen.records)}</Text>
+      </View>
+      <TarjetaAnalisisSesion
+        fecha={fecha}
+        registrosDelDia={registrosDelDia}
+        entrenamientos={entrenamientos}
+        onIrAConfiguracion={onIrAConfiguracion}
+      />
+      <Boton
+        variante="fantasma"
+        texto="Cerrar"
+        etiqueta="Cerrar el resumen de la rutina"
+        onPress={onCerrar}
+        anchoCompleto
+        style={styles.cerrar}
+      />
+    </Tarjeta>
+  );
+}
+
+const styles = StyleSheet.create({
+  encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.xs },
+  nombre: { ...T.body, color: C.textPrimary, marginBottom: TOKENS.spacing.md },
+  records: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.md },
+  cerrar: { marginTop: TOKENS.spacing.md },
+});

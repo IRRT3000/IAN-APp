@@ -78,7 +78,7 @@ import {
   textoErroresSerie,
 } from '../utils/validacionSeries';
 import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
-import { avisoCopiasAlGuardar, rellenarRepsObjetivo, sinCopiaAuto } from '../utils/copiaSerie';
+import { avisoCopiasAlGuardar, esCopiaSinTocar, rellenarRepsObjetivo, sinCopiaAuto } from '../utils/copiaSerie';
 import { formatearPesoSerie, pesoATexto } from '../utils/formatoNumero';
 import { anchoTextoEstimado } from '../utils/anchoTexto';
 import { manejarEspacio } from '../utils/teclaEspacio';
@@ -276,6 +276,7 @@ export default function LiveModeModal({
     ultimaVistaRef.current = ultimaVista;
   });
   // Spec 125: las filas tal como las preparó el plan; saltar sin tocarlas no pregunta (no lo escribió el usuario).
+  // Spec 139: también las de cualquier rutina (rellenas igual que en el plan).
   const filasPlanRef = useRef(null);
 
   useEffect(() => {
@@ -301,6 +302,8 @@ export default function LiveModeModal({
 
     if (registroEditando) {
       // Spec 031: en edición se cargan las series guardadas y nunca el borrador.
+      // Spec 139: sin filas preparadas por la rutina.
+      filasPlanRef.current = null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
       setSeries(
         // Spec 121 (B1): todas las series con su tipo, RPE y asistida, para que guardar no los pierda.
@@ -317,10 +320,14 @@ export default function LiveModeModal({
       Array.isArray(draftInicial.seriesDetalle) &&
       draftInicial.seriesDetalle.length > 0
     ) {
+      filasPlanRef.current = null;
       setSeries(draftInicial.seriesDetalle.map((s) => ({ ...s })));
-    } else if (itemRutina?.plan === true) {
+    } else if (itemRutina) {
       // Spec 125 (B3): filas del plan ya rellenas con las reps (o segundos) de la semana. En el gimnasio, el peso de
       // la última vez (si lo hay); en peso corporal y en segundos, sin peso.
+      // Spec 139: igual en cualquier rutina; fuera del plan cada fila lleva `copiaAuto` (Spec 134), así al guardar
+      // se preguntan las del final que no se tocaron ni se marcaron como hechas. El plan no cambia (sin `copiaAuto`).
+      const deRutinaNormal = itemRutina.plan !== true;
       const reps =
         Number.isInteger(itemRutina.repeticiones) && itemRutina.repeticiones > 0 ? String(itemRutina.repeticiones) : '';
       const conPeso = ejercicioActivo?.implemento !== 'Corporal' && itemRutina.segundos !== true;
@@ -333,20 +340,13 @@ export default function LiveModeModal({
           repeticiones: reps,
           // Spec 126 (RF-7): la fila de una plancha lleva ya el flag que se guarda con la serie.
           ...(itemRutina.segundos === true ? { segundos: true } : {}),
+          ...(deRutinaNormal ? { copiaAuto: true } : {}),
         };
       });
       filasPlanRef.current = filasPlan;
       setSeries(filasPlan);
-    } else if (itemRutina) {
-      // Spec 101, RF-9: tantas filas vacías como series tenga el ejercicio en la rutina.
-      setSeries(
-        Array.from({ length: Math.max(1, Number(itemRutina.series) || 1) }, (_, idx) => ({
-          serie: idx + 1,
-          peso: '',
-          repeticiones: '',
-        }))
-      );
     } else {
+      filasPlanRef.current = null;
       setSeries([
         {
           serie: 1,
@@ -676,7 +676,7 @@ export default function LiveModeModal({
     () => (esEdicion || enSegundos ? null : objetivoDeHoy(ultimaVista)),
     [esEdicion, enSegundos, ultimaVista]
   );
-  // Spec 125 (B3, menor 2): «Subir a X kg» con su propia condición; solo cambia el peso de las filas del plan.
+  // Spec 125 (B3, menor 2): «Subir a X kg» con su propia condición; solo cambia el peso de las filas de la rutina.
   // Revisión (M2): se oculta cuando todas las filas ya llevan el peso objetivo (o más).
   const filasConObjetivo =
     objetivo?.tipo === 'peso' &&
@@ -685,7 +685,8 @@ export default function LiveModeModal({
       const meta = objetivo.series[i] ?? objetivo.series[objetivo.series.length - 1];
       return numeroEstricto(s?.peso) >= (Number(meta?.peso) || 0);
     });
-  const avisoSubirPeso = itemRutina?.plan === true && !enSegundos && objetivo?.tipo === 'peso' && !filasConObjetivo;
+  // Spec 139: también en las rutinas normales (con las filas rellenas ya no salen «Repetir» ni «Usar objetivo»).
+  const avisoSubirPeso = Boolean(itemRutina) && !enSegundos && objetivo?.tipo === 'peso' && !filasConObjetivo;
   const pesoSubida = avisoSubirPeso ? Math.max(...objetivo.series.map((s) => Number(s.peso) || 0)) : 0;
   const subirPesoPlan = () => {
     if (!avisoSubirPeso) return;
@@ -1000,7 +1001,8 @@ export default function LiveModeModal({
       if (typeof onSaltarEjercicio === 'function') onSaltarEjercicio();
     };
     const hayAlgo = series.some((s) => String(s?.peso ?? '').trim() || String(s?.repeticiones ?? '').trim());
-    const plan = itemRutina.plan === true ? filasPlanRef.current : null;
+    // Spec 139: las filas preparadas de cualquier rutina (solo se comparan peso y reps).
+    const plan = filasPlanRef.current;
     const comoLasPreparoElPlan =
       Array.isArray(plan) &&
       plan.length === series.length &&
@@ -1070,8 +1072,16 @@ export default function LiveModeModal({
     const seriesEnUnidad = itemRutina?.segundos === true ? series.map((s) => ({ ...s, segundos: true })) : series;
     // Spec 134 (E2): en una rutina, una fila con peso y sin reps toma las reps que muestra el campo en gris
     // (en segundos el campo muestra la unidad, así que no se rellena).
-    const seriesAGuardar =
+    const seriesConReps =
       itemRutina && !enSegundos ? rellenarRepsObjetivo(seriesEnUnidad, (i) => valorAnterior(i, 'repeticiones')) : seriesEnUnidad;
+    // Spec 139 (CA-13): en un ejercicio con peso, una fila que rellenó la app (`copiaAuto`, sin tocar ni marcar como
+    // hecha) y sigue sin peso cuenta como vacía: no se guarda ni da error. Una fila hecha y sin peso sí da error.
+    const seriesAGuardar =
+      !corporal && !enSegundos
+        ? seriesConReps.map((s) =>
+            esCopiaSinTocar(s) && !String(s?.peso ?? '').trim() ? { ...s, peso: '', repeticiones: '' } : s
+          )
+        : seriesConReps;
     const preparadas = prepararSeriesParaGuardar(seriesAGuardar, { corporal });
     if (!preparadas.ok) {
       setSeriesInvalidas(preparadas.invalidas);
