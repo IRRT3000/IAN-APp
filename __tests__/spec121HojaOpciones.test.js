@@ -65,12 +65,12 @@ const elegirTipo = (nombre) => fireEvent.press(within(hoja()).getByRole('radio',
 const ultimoDraft = () => guardarSesionActivaDraft.mock.calls.at(-1)?.[0];
 
 describe('CA-3: hoja de opciones', () => {
-  test('sustituye a la papelera: hay ⋯ con una sola serie, pero sin «Eliminar»', async () => {
+  test('sustituye a la papelera: hay ⋯ con una sola serie y, fuera de edición, «Eliminar serie 1» (Spec 140)', async () => {
     await montar();
     expect(screen.queryByRole('button', { name: /^Eliminar serie/ })).toBeNull();
     await pulsar('Más opciones de la serie 1');
     expect(screen.getByRole('header', { name: 'Serie 1' })).toBeTruthy();
-    expect(within(hoja()).queryByRole('button', { name: /^Eliminar serie/ })).toBeNull();
+    expect(within(hoja()).getByRole('button', { name: 'Eliminar serie 1' })).toBeTruthy();
     await pulsar('Listo');
     expect(screen.queryByTestId('hoja-opciones-serie')).toBeNull();
   });

@@ -1,5 +1,5 @@
 # Tareas — Spec 140
-- [ ] Historial en `buscarPlatos` y en la hoja
-- [ ] Pista en Nutrición
-- [ ] Vaciar la única serie
-- [ ] Pruebas
+- [x] Historial en `buscarPlatos` y en la hoja
+- [x] Pista en Nutrición
+- [x] Vaciar la única serie
+- [x] Pruebas

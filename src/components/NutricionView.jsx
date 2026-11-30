@@ -252,6 +252,12 @@ export default function NutricionView({
   }, [listaComidas]);
 
   const recientes = useMemo(() => comidasRecientes(listaComidas, fechaHoy), [listaComidas, fechaHoy]);
+  // Spec 140: lo comido en los últimos 180 días para «De tu historial»; solo se calcula con la hoja abierta.
+  const historialPlatos = useMemo(
+    () =>
+      buscar.visible ? comidasRecientes(listaComidas, fechaHoy, { dias: 180, max: 500, macrosExactas: true }) : [],
+    [buscar.visible, listaComidas, fechaHoy]
+  );
 
   // Filtrar comidas del día seleccionado
   const comidasDelDia = useMemo(
@@ -1132,6 +1138,10 @@ export default function NutricionView({
         etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)} · ${textoComidas(comidasDelDia.length)}`}
         style={styles.encabezadoSeccion}
       />
+      {/* Spec 140 (CA-1): Carla no sabía que tocar una comida la edita o la guarda en Mis comidas. */}
+      {comidasDelDia.length > 0 ? (
+        <Text style={styles.pistaComidas}>Toca una comida para editarla o guardarla en Mis comidas.</Text>
+      ) : null}
     </View>
   );
 
@@ -1253,6 +1263,7 @@ export default function NutricionView({
         key={`buscar-${buscar.apertura}`}
         visible={buscar.visible}
         misComidas={misComidas}
+        historial={historialPlatos}
         onCerrar={cerrarBuscar}
         onElegir={elegirPlato}
         onCalcularConIA={calcularPlatoConIA}
@@ -1352,6 +1363,7 @@ const styles = StyleSheet.create({
   // Botón de texto alineado con el aviso: el padding horizontal del botón queda fuera del margen.
   botonAvisoClave: { alignSelf: 'flex-start', marginLeft: -TOKENS.spacing.md },
   encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
+  pistaComidas: { ...T.caption, color: C.textSecondary, marginBottom: TOKENS.spacing.sm },
   scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
   bloqueCopiar: { marginBottom: TOKENS.layout.cardGap },
   chipReciente: { maxWidth: 240 },

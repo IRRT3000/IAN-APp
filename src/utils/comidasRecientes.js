@@ -18,9 +18,10 @@ const inicioVentana = (hoy, dias) => {
 /**
  * Hasta `max` platos distintos (por nombre normalizado) de los últimos `dias` días, sin contar `hoy`,
  * del más reciente al más antiguo. Ignora nombres vacíos y calorías no válidas.
+ * Spec 140: con `macrosExactas`, los macros van con 1 decimal (como se guardan) en vez de redondeados a entero.
  * @returns {Array<{ nombre, calorias, proteinas, carbohidratos, grasas, fecha }>}
  */
-export function comidasRecientes(comidas, hoy, { dias = 30, max = 8 } = {}) {
+export function comidasRecientes(comidas, hoy, { dias = 30, max = 8, macrosExactas = false } = {}) {
   if (!Array.isArray(comidas) || !esFechaValida(hoy)) return [];
   const desde = inicioVentana(hoy, dias);
   const candidatas = comidas
@@ -46,12 +47,13 @@ export function comidasRecientes(comidas, hoy, { dias = 30, max = 8 } = {}) {
     const clave = normalizarNombre(nombre);
     if (vistos.has(clave)) continue;
     vistos.add(clave);
+    const leerMacro = macrosExactas ? macroExacta : macro;
     resultado.push({
       nombre,
       calorias: Math.round(Number(item.calorias)),
-      proteinas: macro(item, 'proteinas'),
-      carbohidratos: macro(item, 'carbohidratos'),
-      grasas: macro(item, 'grasas'),
+      proteinas: leerMacro(item, 'proteinas'),
+      carbohidratos: leerMacro(item, 'carbohidratos'),
+      grasas: leerMacro(item, 'grasas'),
       fecha: item.fecha,
     });
     if (resultado.length >= max) break;
