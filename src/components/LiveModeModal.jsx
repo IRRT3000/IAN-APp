@@ -62,7 +62,7 @@ import HojaComoSeHace from './entrenamientos/HojaComoSeHace';
 import { pasosDeEjercicio } from '../constants/pasosEjercicio';
 import { GUIA_PESO_GIMNASIO } from '../constants/planesCero';
 import BotonesAjusteSerie from './entrenamientos/BotonesAjusteSerie';
-import { MAX_SERIES, limpiarDecimal, numeroEstricto } from '../utils/entradaNumerica';
+import { MAX_SERIES, limpiarDecimal, numeroEstricto, soloCaracteresNumericos } from '../utils/entradaNumerica';
 import {
   motivoValorRaro,
   prepararSeriesParaGuardar,
@@ -535,10 +535,10 @@ export default function LiveModeModal({
   };
 
   const actualizarCampoSerie = (indice, campo, valor) => {
-    // Spec 105a: nada se quita en silencio. Reps: el texto tal cual («12,5» da error, nunca 125).
-    // Peso: con solo cifras, coma o punto se limpia como en la Spec 092 (hasta 2 decimales y con coma, Spec 106);
-    // con un signo o una letra, tal cual.
-    const crudo = String(valor ?? '').trim();
+    // Spec 138: solo se quitan letras, símbolos y emoji; coma, punto y menos se dejan para que la validación de la
+    // Spec 105a avise («12,5» en reps da error, nunca 125; «-80» también).
+    // Peso: con solo cifras, coma o punto se limpia como en la Spec 092 (hasta 2 decimales y con coma, Spec 106).
+    const crudo = soloCaracteresNumericos(String(valor ?? '').trim());
     const limpio =
       campo === 'peso' && !/[^0-9.,]/.test(crudo) ? limpiarDecimal(crudo, { decimales: 2 }).replace('.', ',') : crudo;
     // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso,

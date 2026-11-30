@@ -29,3 +29,14 @@ export function numeroEstricto(texto) {
   if (!t || !/^-?\d*([.,]\d*)?$/.test(t) || !/\d/.test(t)) return NaN;
   return Number(t.replace(',', '.'));
 }
+
+/**
+ * Spec 138: lo que se teclea en un campo de serie de Live Mode. Se quitan letras, símbolos y emoji; se dejan cifras,
+ * coma, punto y menos (los menos tipográficos pasan a «-») para que la validación de la Spec 105a siga avisando de
+ * «12,5» en repeticiones o de «-80» en vez de cambiarlos en silencio.
+ */
+export function soloCaracteresNumericos(texto) {
+  return String(texto ?? '')
+    .replace(/[\u2212\u2013\u2014]/g, '-')
+    .replace(/[^0-9.,-]/g, '');
+}
