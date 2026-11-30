@@ -202,7 +202,11 @@ describe('CA-1: casilla «hecha»', () => {
 
   test('«Repetir la última vez» quita la marca', async () => {
     await montar({ ultimaSesion: ULTIMA, rutinaEnCurso: RUTINA });
-    await fireEvent.changeText(peso(2), '');
+    // Spec 139: las filas de la rutina vienen rellenas; vaciadas, la tabla vuelve a estar sin tocar y sale «Repetir».
+    for (const n of [1, 2, 3]) {
+      await fireEvent.changeText(peso(n), '');
+      await fireEvent.changeText(reps(n), '');
+    }
     await fireEvent.press(casilla(1));
     expect(casilla(1)).toBeChecked();
     await fireEvent.press(casilla(1));
