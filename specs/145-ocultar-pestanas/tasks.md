@@ -1,6 +1,6 @@
 # Tareas — Spec 145
-- [ ] Servicio y hook de pestañas ocultas
-- [ ] Respaldo
-- [ ] Barra y App
-- [ ] Configuración
-- [ ] Pruebas
+- [x] Servicio y hook de pestañas ocultas
+- [x] Respaldo
+- [x] Barra y App
+- [x] Configuración
+- [x] Pruebas

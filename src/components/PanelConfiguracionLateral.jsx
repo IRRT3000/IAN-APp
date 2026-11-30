@@ -45,6 +45,7 @@ import {
 import { validarApiKeyGemini } from '../services/gemini';
 import { recargarMetaCuenta, recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
 import { recargarAreas } from '../services/preferenciaAreas';
+import { recargarPestanas } from '../services/preferenciaPestanas';
 import { cargarAnotarRPE, guardarAnotarRPE } from '../services/preferenciaRPE';
 import { cargarHapticos, guardarHapticos, hapticosActivos } from '../services/preferenciaHapticos';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -802,6 +803,8 @@ export default function PanelConfiguracionLateral({
                       // Spec 123: las áreas del día y lo que cuenta la meta, restaurados.
                       await recargarAreas();
                       await recargarMetaCuenta();
+                      // Spec 145: las pestañas ocultas restauradas llegan a la barra.
+                      await recargarPestanas();
                       // Spec 075: la preferencia de vibraciones restaurada.
                       await cargarHapticos();
                       // Spec 103: tamaño de texto y «Quitar animaciones» restaurados.
