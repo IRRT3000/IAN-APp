@@ -49,6 +49,12 @@ import { useAreasActivas } from '../utils/useAreasActivas';
 import { useConstancia } from '../utils/useConstancia';
 import { seriePeso } from '../utils/evolucionPeso';
 import { diasEntre } from '../utils/tendenciaPeso';
+// Spec 143: caminar con un toque desde Inicio.
+import { anotarCaminata, caminoHoy as hayCaminataHoy, textoCaminataAnotada } from '../services/caminata';
+import { AVISO_AREA_ENTRENO } from '../services/preferenciaAreas';
+import { mostrarAlerta } from '../utils/alertUtils';
+import { anunciar } from '../utils/accesibilidad';
+import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import {
   cambioTendencia,
   datosSemanaPasada,
@@ -116,6 +122,8 @@ export default function MenuBienvenida({
   onAbrirEdicionPerfil,
   // Spec 093: sin perfil completo, «Completa tu perfil» abre el alta completa.
   onCompletarPerfil,
+  // Spec 143: tras anotar una caminata desde Inicio, la lista nueva de entrenamientos.
+  onEntrenamientosActualizados,
 }) {
   const areasLeidas = useAreasActivas();
   const areas = Array.isArray(areasActivas) ? areasActivas : areasLeidas.areas;
@@ -190,6 +198,35 @@ export default function MenuBienvenida({
   const minutos = Math.round(Number(minutosEstudioHoy) || 0);
   const abrirEdicion = typeof onAbrirEdicionPerfil === 'function' ? onAbrirEdicionPerfil : onAbrirConfiguracion;
   const abrirPerfil = !tienePerfil && typeof onCompletarPerfil === 'function' ? onCompletarPerfil : abrirEdicion;
+
+  // Spec 143: perfil que dice que no entrena (un perfil sin el dato no cuenta) y caminata de hoy.
+  const sinEntreno = Number.isInteger(perfilUsuario?.diasEntrenoSemana) && perfilUsuario.diasEntrenoSemana === 0;
+  const caminoHoy = useMemo(() => hayCaminataHoy(entrenamientos, fechaHoy), [entrenamientos, fechaHoy]);
+  // Candado síncrono (CA-5): un doble toque rápido no guarda dos caminatas.
+  const caminandoRef = useRef(false);
+  /** Guarda la caminata y avisa a App. Devuelve `{ lista, entrenoMarcado }` o null si no guardó. */
+  const caminar = async (minutosCaminata) => {
+    if (caminandoRef.current) return null;
+    caminandoRef.current = true;
+    try {
+      const r = await anotarCaminata(minutosCaminata, fechaHoy);
+      Promise.resolve(onEntrenamientosActualizados?.(r.lista)).catch(() => {});
+      return r;
+    } catch (error) {
+      mostrarAlerta('No se pudo guardar', error?.message || 'Inténtalo de nuevo.');
+      return null;
+    } finally {
+      caminandoRef.current = false;
+    }
+  };
+  // La tarjeta: ignora el evento del botón y anuncia (la hoja «Registrar» muestra su propio mensaje).
+  const caminarDesdeTarjeta = async () => {
+    const r = await caminar(10);
+    if (!r) return;
+    const texto = textoCaminataAnotada(10);
+    mostrarConfirmacion(texto);
+    anunciar(r.entrenoMarcado ? `${texto}. ${AVISO_AREA_ENTRENO}` : texto);
+  };
   // Spec 093: hueco = barra de pestañas real + barra «Registrar» + spacing.md (igual que Estudio).
   const insets = useSafeInsets();
   const huecoRegistrar = {
@@ -356,6 +393,9 @@ export default function MenuBienvenida({
       comidasHoy,
       kcal,
       metaKcal,
+      // Spec 143: invitación a caminar.
+      sinEntreno,
+      caminoHoy,
     },
     new Date().getHours()
   );
@@ -484,6 +524,8 @@ export default function MenuBienvenida({
             // Spec 123: acciones del regreso cuando Agua está desmarcada.
             estudio: onIrAEstudio,
             checkin: irACheckin,
+            // Spec 143: «Caminé 10 min».
+            caminar: caminarDesdeTarjeta,
           }}
         />
         {/* Spec 117 (I7): secundario, a ancho completo, debajo de la Siguiente acción. */}
@@ -629,6 +671,9 @@ export default function MenuBienvenida({
         aguaMl={agua.ml}
         metaAgua={agua.meta}
         onAguaSumada={agua.fijarMl}
+        // Spec 143: fila «Caminé» si Entreno cuenta en tu día o el perfil dice que no entrenas.
+        mostrarCaminar={(Array.isArray(areas) && areas.includes('entreno')) || sinEntreno}
+        onCaminata={caminar}
         onCerrar={() => setHojaRegistroVisible(false)}
         checkinDisponible={checkin.cargado}
         onDismiss={abrirCheckinPendiente}

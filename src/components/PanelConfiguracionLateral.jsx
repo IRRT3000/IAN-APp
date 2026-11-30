@@ -69,6 +69,7 @@ import SeccionRespaldo from './SeccionRespaldo';
 import HojaGlosario, { BotonGlosario } from './base/HojaGlosario';
 import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
 import SeccionRecordatoriosHabito from './configuracion/SeccionRecordatoriosHabito';
+import { avisosWebDisponibles } from '../services/notificacionesWeb';
 import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
 import SeccionInforme from './configuracion/SeccionInforme';
@@ -780,10 +781,11 @@ export default function PanelConfiguracionLateral({
                   <EncabezadoSeccion etiqueta="Qué cuenta en tu día" style={styles.encabezadoSeccionV2} />
                   <SeccionAreasDia />
 
-                  {/* Spec 087: recordatorio diario local (no existe en la web). Spec 118: los de cada hábito
-                      se ven también en la web, con la nota y los controles desactivados. */}
+                  {/* Spec 087: recordatorio diario local. Spec 143: en la web, solo si el navegador tiene avisos.
+                      Spec 118: los de cada hábito se ven también en la web (sin avisos, con la nota y los
+                      controles desactivados). */}
                   <EncabezadoSeccion etiqueta="Recordatorios" style={styles.encabezadoSeccionV2} />
-                  {!ES_WEB ? (
+                  {!ES_WEB || avisosWebDisponibles() ? (
                     <SeccionRecordatorios
                       horaAutomatica={horaRecordatorioAutomatica}
                       onCambio={onCambioRecordatorios}

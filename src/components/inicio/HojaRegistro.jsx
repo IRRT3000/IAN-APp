@@ -4,8 +4,9 @@
  * entreno); «Ánimo y sueño» abre el registro de Inicio. El agua suma 250 ml, 500 ml u otra cantidad aquí
  * mismo. La pastilla de confirmación de App queda bajo el Modal, así que la hoja muestra su propio
  * «Sumaste 250 ml» (con la cantidad real si el tope de 10 L la recorta).
+ * Spec 143: fila «Caminé» (10, 20, 30 min u otra cantidad) que guarda una caminata de hoy aquí mismo.
  */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
@@ -19,6 +20,12 @@ import { useSumarVaso } from '../../utils/useSumarVaso';
 import { MAX_AGUA_ML } from '../../services/storage';
 import CampoOtraCantidadAgua from '../nutricion/CampoOtraCantidadAgua';
 import { BotonOtraCantidad } from '../nutricion/TarjetaAgua';
+import CampoOtrosMinutos from './CampoOtrosMinutos';
+import { textoCaminataAnotada } from '../../services/caminata';
+import { AVISO_AREA_ENTRENO } from '../../services/preferenciaAreas';
+
+// Spec 143: minutos de los botones rápidos de «Caminé».
+export const MINUTOS_CAMINATA_RAPIDOS = [10, 20, 30];
 
 export const OPCIONES_REGISTRO = [
   { tipo: 'comida', icono: 'pie-chart', titulo: 'Comida', ayuda: 'Foto o a mano', destino: 'Abrir Nutrición' },
@@ -64,6 +71,9 @@ export default function HojaRegistro({
   checkinDisponible = true,
   // Spec 114: al terminar de cerrarse (en la web, cuando RNW ya devolvió el foco).
   onDismiss,
+  // Spec 143: fila «Caminé»; `onCaminata(minutos)` devuelve `{ lista, entrenoMarcado }` o null si no guardó.
+  mostrarCaminar = false,
+  onCaminata,
 }) {
   const insets = useSafeInsets();
   const { height } = useWindowDimensions();
@@ -72,6 +82,11 @@ export default function HojaRegistro({
   const [sumado, setSumado] = useState('');
   const [otraAbierta, setOtraAbierta] = useState(false);
   const enTope = aguaMl >= MAX_AGUA_ML;
+  // Spec 143: mensaje de la última caminata, campo «Otra cantidad» y candado síncrono (CA-5).
+  const [caminado, setCaminado] = useState('');
+  const [otrosMinutosAbierto, setOtrosMinutosAbierto] = useState(false);
+  const [guardandoCaminata, setGuardandoCaminata] = useState(false);
+  const caminandoRef = useRef(false);
 
   const textoAgua = metaAgua
     ? `${formatearCantidadAgua(aguaMl)} de ${formatearCantidadAgua(metaAgua)}`
@@ -83,9 +98,27 @@ export default function HojaRegistro({
     return r.ok;
   };
 
+  const alCaminar = async (minutos) => {
+    if (caminandoRef.current || typeof onCaminata !== 'function') return false;
+    caminandoRef.current = true;
+    setGuardandoCaminata(true);
+    try {
+      const r = await onCaminata(minutos);
+      if (!r) return false;
+      const texto = textoCaminataAnotada(minutos);
+      setCaminado(r.entrenoMarcado ? `${texto}. ${AVISO_AREA_ENTRENO}` : texto);
+      return true;
+    } finally {
+      caminandoRef.current = false;
+      setGuardandoCaminata(false);
+    }
+  };
+
   const reiniciar = () => {
     setSumado('');
     setOtraAbierta(false);
+    setCaminado('');
+    setOtrosMinutosAbierto(false);
   };
 
   const cerrar = () => {
@@ -122,6 +155,49 @@ export default function HojaRegistro({
           <ScrollView showsVerticalScrollIndicator={false}>
             <FilaOpcion opcion={comida} onPress={elegir('comida')} />
             <FilaOpcion opcion={entreno} onPress={elegir('entreno')} />
+            {mostrarCaminar ? (
+              <>
+                <View style={[styles.fila, styles.filaAgua]} testID="fila-caminar">
+                  <View style={styles.filaAguaTexto}>
+                    <View style={styles.icono}>
+                      <Feather name="navigation" size={18} color={TOKENS.colors.textPrimary} />
+                    </View>
+                    <View style={styles.textos}>
+                      <Text style={styles.titulo}>Caminé</Text>
+                      <Text style={styles.ayuda}>Anota una caminata de hoy</Text>
+                    </View>
+                  </View>
+                  <View style={styles.botonesAgua}>
+                    {MINUTOS_CAMINATA_RAPIDOS.map((m) => (
+                      <Boton
+                        key={m}
+                        variante="secundario"
+                        tamano="mediano"
+                        icono="plus"
+                        texto={`${m} min`}
+                        etiqueta={`${m} min: anotar una caminata de ${m} minutos`}
+                        deshabilitado={guardandoCaminata}
+                        onPress={() => alCaminar(m)}
+                      />
+                    ))}
+                    <BotonOtraCantidad
+                      abierta={otrosMinutosAbierto}
+                      deshabilitado={false}
+                      etiqueta="Otra cantidad de minutos caminados"
+                      onPress={() => setOtrosMinutosAbierto((v) => !v)}
+                    />
+                  </View>
+                </View>
+                {otrosMinutosAbierto ? (
+                  <CampoOtrosMinutos deshabilitado={guardandoCaminata} onGuardar={alCaminar} autoFocus />
+                ) : null}
+                {caminado ? (
+                  <Text style={styles.sumado} accessibilityLiveRegion="polite">
+                    {caminado}
+                  </Text>
+                ) : null}
+              </>
+            ) : null}
             <FilaOpcion opcion={peso} onPress={elegir('peso')} />
 
             <View style={[styles.fila, styles.filaAgua]} testID="fila-agua">
