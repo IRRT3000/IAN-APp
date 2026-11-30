@@ -54,7 +54,10 @@ export const esEjercicioRutinaValido = (e) =>
   esEtiqueta(e.grupoMuscular) &&
   esEtiqueta(e.implemento) &&
   esEntero(e.series, 1, MAX_SERIES) &&
-  (e.repeticiones === null || esEntero(e.repeticiones, 1, REPS_MAX));
+  (e.repeticiones === null || esEntero(e.repeticiones, 1, REPS_MAX)) &&
+  // Spec 125: marcas del plan «Empiezo de cero» (booleanas o ausentes).
+  (e.plan === undefined || typeof e.plan === 'boolean') &&
+  (e.segundos === undefined || typeof e.segundos === 'boolean');
 
 const sonEjerciciosValidos = (lista) =>
   Array.isArray(lista) &&
@@ -105,7 +108,10 @@ export const sanearListaRutinas = (v) => {
   return resultado.slice(0, MAX_RUTINAS);
 };
 
-/** Copia limpia de un ejercicio (solo los campos conocidos). Spec 121: `superserie` solo si es `true`. */
+/**
+ * Copia limpia de un ejercicio (solo los campos conocidos). Spec 121: `superserie` solo si es `true`.
+ * Spec 125: `plan` y `segundos` (plan «Empiezo de cero») también solo si son `true`.
+ */
 export const copiarEjercicioRutina = (e) => ({
   ejercicio: String(e?.ejercicio ?? '').trim(),
   grupoMuscular: String(e?.grupoMuscular ?? '').trim(),
@@ -113,6 +119,8 @@ export const copiarEjercicioRutina = (e) => ({
   series: e?.series,
   repeticiones: e?.repeticiones === undefined ? null : e.repeticiones,
   ...(e?.superserie === true ? { superserie: true } : {}),
+  ...(e?.plan === true ? { plan: true } : {}),
+  ...(e?.segundos === true ? { segundos: true } : {}),
 });
 
 /**
@@ -351,9 +359,12 @@ export function ejercicioActivoDeRutina(rc) {
 /** «1 ejercicio» o «5 ejercicios». */
 export const textoEjerciciosRutina = (n) => (n === 1 ? '1 ejercicio' : `${Number(n) || 0} ejercicios`);
 
-/** «3 series · 10 reps», «1 serie» o «3 series» si no tiene reps. */
+/** «3 series · 10 reps», «1 serie» o «3 series» si no tiene reps. Spec 125: en segundos, «3 × 40 s». */
 export function textoSeriesRutina(e) {
   const series = Number(e?.series) || 0;
+  if (e?.segundos === true && Number.isInteger(e?.repeticiones) && e.repeticiones > 0) {
+    return `${series} × ${e.repeticiones} s`;
+  }
   const texto = series === 1 ? '1 serie' : `${series} series`;
   return Number.isInteger(e?.repeticiones) && e.repeticiones > 0 ? `${texto} · ${e.repeticiones} reps` : texto;
 }

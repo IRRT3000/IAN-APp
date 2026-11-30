@@ -113,8 +113,11 @@ export const IMAGENES_EJERCICIOS = {
 const normalizarNombre = (nombre) => String(nombre ?? '').trim().toLowerCase();
 
 // Índice nombre normalizado → id, construido una sola vez desde el catálogo base.
+// Spec 125 (B1): solo con los ejercicios que tienen imagen (los `base-casa-*` no la tienen y no se indexan).
 export const INDICE_NOMBRE_A_ID = new Map(
-  CATALOGO_EJERCICIOS_BASE.map((ejercicio) => [normalizarNombre(ejercicio.nombre), ejercicio.id])
+  CATALOGO_EJERCICIOS_BASE.filter((ejercicio) => Object.hasOwn(IMAGENES_EJERCICIOS, ejercicio.id)).map(
+    (ejercicio) => [normalizarNombre(ejercicio.nombre), ejercicio.id]
+  )
 );
 
 /**

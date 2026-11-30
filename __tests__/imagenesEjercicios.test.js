@@ -1,4 +1,7 @@
 import fs from 'fs';
+import React from 'react';
+import { render, screen } from '@testing-library/react-native';
+import MiniaturaEjercicio from '../src/components/MiniaturaEjercicio';
 import { CATALOGO_EJERCICIOS_BASE } from '../src/constants/catalogoEjercicios';
 import {
   IMAGENES_EJERCICIOS,
@@ -11,7 +14,10 @@ import {
 // Las rutas son relativas a la raíz del proyecto, desde donde corre jest.
 const DIRECTORIO_ASSETS = 'assets/ejercicios';
 const RUTA_MAPA = 'src/constants/imagenesEjercicios.js';
-const IDS_CATALOGO = CATALOGO_EJERCICIOS_BASE.map((ejercicio) => ejercicio.id);
+// Spec 125 (B1): los 7 ejercicios `base-casa-*` no tienen imagen; las pruebas comparan con los que sí.
+const ES_SIN_IMAGEN = (id) => id.startsWith('base-casa-');
+const CATALOGO_CON_IMAGEN = CATALOGO_EJERCICIOS_BASE.filter((ejercicio) => !ES_SIN_IMAGEN(ejercicio.id));
+const IDS_CATALOGO = CATALOGO_CON_IMAGEN.map((ejercicio) => ejercicio.id);
 const TOTAL_EJERCICIOS = 100;
 
 const listarWebps = () =>
@@ -93,10 +99,19 @@ describe('imagenesEjercicios - resolución por id y nombre', () => {
     expect(obtenerIdImagenEjercicio({ nombre: '  jalón al pecho en polea ' })).toBe(
       'base-espalda-1'
     );
-    CATALOGO_EJERCICIOS_BASE.forEach(({ id, nombre }) => {
+    CATALOGO_CON_IMAGEN.forEach(({ id, nombre }) => {
       expect(obtenerIdImagenEjercicio({ id: 'pers-123', nombre })).toBe(id);
     });
     expect(INDICE_NOMBRE_A_ID.size).toBe(TOTAL_EJERCICIOS);
+  });
+
+  test('Spec 125: los 7 ejercicios en casa no tienen imagen (por id ni por nombre)', () => {
+    const sinImagen = CATALOGO_EJERCICIOS_BASE.filter((ejercicio) => ES_SIN_IMAGEN(ejercicio.id));
+    expect(sinImagen).toHaveLength(7);
+    sinImagen.forEach(({ id, nombre }) => {
+      expect(obtenerIdImagenEjercicio({ id, nombre })).toBeNull();
+      expect(obtenerImagenEjercicio({ id, nombre })).toBeNull();
+    });
   });
 
   test('devuelve null sin coincidencia ni errores con entradas raras', () => {
@@ -117,5 +132,16 @@ describe('imagenesEjercicios - resolución por id y nombre', () => {
     });
     expect(obtenerIdImagenEjercicio()).toBeNull();
     expect(obtenerImagenEjercicio()).toBeNull();
+  });
+});
+
+describe('MiniaturaEjercicio sin imagen (Spec 125)', () => {
+  test('un ejercicio en casa muestra el icono del implemento en vez de una imagen', async () => {
+    await render(
+      <MiniaturaEjercicio id="base-casa-1" nombre="Sentadilla con peso corporal" grupoMuscular="Pierna" implemento="Corporal" />
+    );
+    const arbol = JSON.stringify(screen.toJSON());
+    expect(arbol).not.toContain('"type":"Image"');
+    expect(arbol).toContain('"type":"Text"');
   });
 });

@@ -12,6 +12,8 @@ import EstadoVacio from '../base/EstadoVacio';
 import Pulsable from '../base/Pulsable';
 import TarjetaRutina from './TarjetaRutina';
 import EditorRutina from './EditorRutina';
+import TarjetaPlanCero from './TarjetaPlanCero';
+import HojaComoSeHace from './HojaComoSeHace';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -21,6 +23,10 @@ import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { soloFuerza } from '../../utils/cardio';
 import { vibrarSeleccionBascula } from '../../services/haptics';
 import { cargarRutinas, eliminarRutina, restaurarRutina } from '../../services/rutinas';
+import { cargarPlanCero, empezarPlanCero } from '../../services/planCero';
+import { AVISO_PLAN, PLANES_CERO } from '../../constants/planesCero';
+import { useAreasActivas } from '../../utils/useAreasActivas';
+import { anunciar } from '../../utils/accesibilidad';
 import { PROGRAMAS_PLANTILLA, plantillaPorId } from '../../constants/plantillasRutina';
 import {
   MAX_RUTINAS,
@@ -69,6 +75,8 @@ export default function ModalRutinas({
   onEjercicioPersonalizadoCreado,
   onEmpezar,
   onCerrar,
+  // Spec 125: tras empezar o cambiar de plan «Empiezo de cero», para que Entrenos vuelva a leer su estado.
+  onPlanCambiado,
 }) {
   const insets = useSafeInsets();
   const [rutinas, setRutinas] = useState([]);
@@ -78,12 +86,20 @@ export default function ModalRutinas({
   const cierreEditorRef = useRef(null);
   const montadoRef = useRef(true);
   const scrollRef = useRef(null);
+  // Spec 125: estado del plan «Empiezo de cero» activo (null sin plan) y ejercicio con «Cómo se hace» abierto.
+  const [planActivo, setPlanActivo] = useState(null);
+  const [comoSeHace, setComoSeHace] = useState(null);
+  const empezandoPlanRef = useRef(false);
+  const { areas } = useAreasActivas();
 
   useEffect(() => {
     montadoRef.current = true;
     let vigente = true;
     cargarRutinas().then((lista) => {
       if (vigente) setRutinas(lista);
+    });
+    cargarPlanCero().then((estado) => {
+      if (vigente) setPlanActivo(estado);
     });
     return () => {
       vigente = false;
@@ -178,6 +194,47 @@ export default function ModalRutinas({
     });
   };
 
+  // Spec 125 (RF-3): «Empezar plan» (o «Cambiar a este plan») pide aceptar el aviso; «Cancelar» no guarda nada.
+  const pedirEmpezarPlan = (plan) => {
+    vibrarSeleccionBascula();
+    const cambiando = Boolean(planActivo);
+    mostrarAlerta(
+      cambiando ? '¿Cambiar a este plan?' : 'Antes de empezar',
+      cambiando
+        ? `Empiezas «${plan.titulo}» desde la semana 1. Tus entrenos guardados no se borran. ${AVISO_PLAN}`
+        : AVISO_PLAN,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Entendido, empezar',
+          onPress: async () => {
+            if (empezandoPlanRef.current) return;
+            empezandoPlanRef.current = true;
+            try {
+              const estado = await empezarPlanCero(plan.id, obtenerFechaLocal());
+              if (montadoRef.current) setPlanActivo(estado);
+              anunciar(`Plan «${plan.titulo}» empezado`);
+              if (typeof onPlanCambiado === 'function') onPlanCambiado(estado);
+              if (typeof onCerrar === 'function') onCerrar();
+            } catch (error) {
+              mostrarAlerta('Error', error?.message || 'No se pudo empezar el plan.', [
+                { text: 'Entendido', style: 'cancel' },
+              ]);
+            } finally {
+              empezandoPlanRef.current = false;
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  // Spec 125 (detalle de la 123): sin Entreno entre las áreas del día, «Caminar y movilidad» va primero.
+  const sinEntreno = Array.isArray(areas) && !areas.includes('entreno');
+  const planesOrdenados = sinEntreno
+    ? [...PLANES_CERO.filter((p) => p.id === 'cero-caminar'), ...PLANES_CERO.filter((p) => p.id !== 'cero-caminar')]
+    : PLANES_CERO;
+
   const empezar = (rutina) => {
     vibrarSeleccionBascula();
     if (typeof onEmpezar === 'function') onEmpezar(rutina);
@@ -269,6 +326,26 @@ export default function ModalRutinas({
                 ))
               )}
 
+              {/* Spec 125 (RF-1): planes guiados por encima de las plantillas. */}
+              <View style={[styles.encabezado, styles.encabezadoPlantillas]}>
+                <Text style={styles.encabezadoTexto} accessibilityRole="header" aria-level={3}>
+                  Empiezo de cero
+                </Text>
+              </View>
+              <Text style={styles.ayudaPrograma}>
+                Planes de 6 semanas con las series y las repeticiones ya puestas. Son orientativos y no sustituyen a un
+                profesional.
+              </Text>
+              {planesOrdenados.map((plan) => (
+                <TarjetaPlanCero
+                  key={plan.id}
+                  plan={plan}
+                  estado={!planActivo ? 'libre' : planActivo.planId === plan.id ? 'enCurso' : 'otro'}
+                  onEmpezar={pedirEmpezarPlan}
+                  onComoSeHace={setComoSeHace}
+                />
+              ))}
+
               <View style={[styles.encabezado, styles.encabezadoPlantillas]}>
                 <Text style={styles.encabezadoTexto} accessibilityRole="header" aria-level={3}>
                   Plantillas
@@ -299,6 +376,9 @@ export default function ModalRutinas({
           )}
         </ScrollView>
       </View>
+      {comoSeHace ? (
+        <HojaComoSeHace visible ejercicio={comoSeHace} onCerrar={() => setComoSeHace(null)} />
+      ) : null}
     </ModalAccesible>
   );
 }

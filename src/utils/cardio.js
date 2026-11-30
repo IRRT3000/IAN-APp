@@ -159,12 +159,18 @@ export function textoEntrenoDia(lista) {
   return fuerza > 0 ? `${textoEjercicios(fuerza)} y ${cardio}` : cardio;
 }
 
-/** Estado inicial del formulario: vacío al crear o con los datos del registro al editar. */
-export function formularioCardioInicial(registro, actividadInicial = null) {
+/**
+ * Estado inicial del formulario: vacío al crear o con los datos del registro al editar.
+ * Spec 125: al crear, `minutosIniciales` (entero de 1 a 720) ya viene puesto; va en el estado inicial, así que no
+ * cuenta como cambio y cerrar no pregunta por descartar.
+ */
+export function formularioCardioInicial(registro, actividadInicial = null, minutosIniciales = null) {
   if (!esCardio(registro)) {
     // Spec 105 (RF-f3): al venir de la búsqueda del catálogo, con esa actividad ya elegida (solo al crear).
     const actividad = actividadValida(actividadInicial) ? actividadInicial : ACTIVIDAD_POR_DEFECTO;
-    return { actividad, nombreOtra: '', minutosTexto: '', distanciaTexto: '' };
+    const minutos =
+      Number.isInteger(minutosIniciales) && minutosIniciales >= 1 && minutosIniciales <= MINUTOS_CARDIO_MAX ? String(minutosIniciales) : '';
+    return { actividad, nombreOtra: '', minutosTexto: minutos, distanciaTexto: '' };
   }
   const actividad = actividadValida(registro.actividad) ? registro.actividad : 'otra';
   return {

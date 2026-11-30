@@ -1,0 +1,119 @@
+/**
+ * Tarjeta del plan «Empiezo de cero» activo en Entrenos (Spec 125, RF-3): «Empiezo de cero · Semana 2 de 6»,
+ * «Hoy toca: Sesión B» y los botones «Empezar sesión», «Cómo va» y «Dejar el plan». Al pasar la semana 6,
+ * «¡Terminaste el plan!» con «Ver plantillas» y «Repetir el plan». Sin lógica de guardado: todo llega por props.
+ */
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../base/Texto';
+import Boton from '../base/Boton';
+import { TOKENS } from '../../theme/tokens';
+import { NOTA_DESCANSO_PLAN, SEMANAS_PLAN } from '../../constants/planesCero';
+import { conNumero } from '../../utils/plural';
+
+const C = TOKENS.colors;
+const T = TOKENS.typography;
+
+/** «Sesión B» o, en «Caminar y movilidad», «caminar 15 min y movilidad». */
+const queToca = (resumen) =>
+  resumen.minutos ? `caminar ${resumen.minutos} min y movilidad` : `Sesión ${resumen.sesion}`;
+
+/** Revisión (M3): «La próxima: Sesión B · cuenta a partir de mañana». */
+export const textoProxima = (resumen) => `La próxima: ${queToca(resumen)} · cuenta a partir de mañana`;
+
+/** «Hoy toca: Sesión B»; con la sesión de hoy ya terminada, «Sesión de hoy terminada». */
+export function textoHoyToca(resumen) {
+  if (!resumen || resumen.terminado) return '';
+  return resumen.hechaHoy ? 'Sesión de hoy terminada' : `Hoy toca: ${queToca(resumen)}`;
+}
+
+export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, onDejar, onVerPlantillas, onRepetir }) {
+  if (!resumen) return null;
+  const { plan, terminado } = resumen;
+
+  if (terminado) {
+    return (
+      <View style={styles.tarjeta} testID="tarjeta-plan-activo">
+        <Text style={styles.etiqueta}>EMPIEZO DE CERO</Text>
+        <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
+          ¡Terminaste el plan!
+        </Text>
+        <Text style={styles.texto}>
+          {`Completaste las ${SEMANAS_PLAN} semanas de «${plan.titulo}» con ${conNumero(
+            resumen.sesionesHechas,
+            'sesión',
+            'sesiones'
+          )}. Puedes seguir con una plantilla o repetir el plan.`}
+        </Text>
+        <View style={styles.acciones}>
+          <Boton variante="primario" icono="list" texto="Ver plantillas" anchoCompleto onPress={onVerPlantillas} />
+          <Boton variante="secundario" icono="rotate-ccw" texto="Repetir el plan" anchoCompleto onPress={onRepetir} />
+          <Boton variante="fantasma" icono="x" texto="Dejar el plan" anchoCompleto onPress={onDejar} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.tarjeta} testID="tarjeta-plan-activo">
+      <Text style={styles.etiqueta}>{`EMPIEZO DE CERO · SEMANA ${resumen.semana} DE ${SEMANAS_PLAN}`}</Text>
+      <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
+        {textoHoyToca(resumen)}
+      </Text>
+      <Text style={styles.texto}>{plan.titulo}</Text>
+      {resumen.hechaHoy ? (
+        <Text style={styles.texto}>{textoProxima(resumen)}</Text>
+      ) : null}
+      <Text style={styles.nota}>{NOTA_DESCANSO_PLAN}</Text>
+      <View style={styles.acciones}>
+        {/* Revisión (M3): con la sesión de hoy ya contada, el botón pasa a secundario (otra hoy no cuenta). */}
+        <Boton
+          variante={resumen.hechaHoy ? 'secundario' : 'primario'}
+          icono="play"
+          texto="Empezar sesión"
+          etiqueta={`Empezar sesión: ${resumen.rutina?.nombre ?? plan.titulo}${
+            resumen.hechaHoy ? '. Cuenta a partir de mañana' : ''
+          }`}
+          anchoCompleto
+          onPress={onEmpezarSesion}
+        />
+        <View style={styles.filaSecundaria}>
+          <Boton
+            variante="secundario"
+            icono="bar-chart-2"
+            texto="Cómo va"
+            etiqueta="Cómo va el plan"
+            anchoCompleto
+            onPress={onComoVa}
+            style={styles.botonFila}
+          />
+          <Boton
+            variante="fantasma"
+            icono="x"
+            texto="Dejar el plan"
+            anchoCompleto
+            onPress={onDejar}
+            style={styles.botonFila}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tarjeta: {
+    backgroundColor: C.surface,
+    borderRadius: TOKENS.radii.lg,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderStrong,
+    padding: TOKENS.layout.cardPadding,
+  },
+  etiqueta: { ...T.labelCategory },
+  titulo: { ...T.headline, color: C.textPrimary, marginTop: TOKENS.spacing.xs },
+  texto: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  nota: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
+  acciones: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
+  filaSecundaria: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm },
+  botonFila: { flexGrow: 1, flexBasis: 140 },
+});

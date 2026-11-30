@@ -62,6 +62,8 @@ import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
 import { CLAVE_CONSTANCIA, sanearConstancia } from '../utils/constancia';
 import { marcarRespaldoHecho } from './ultimoRespaldo';
 import { MAX_MIS_COMIDAS, STORAGE_KEY_MIS_COMIDAS, esMiComidaValida } from './misComidas';
+import { STORAGE_KEY_PLAN_CERO } from './planCero';
+import { esEstadoPlanValido } from '../utils/planCero';
 import {
   cambioFisicoEnRango,
   comidaEnRango,
@@ -113,6 +115,8 @@ const CLAVES_EXACTAS = {
   [CLAVE_CONSTANCIA]: esObjeto,
   // Spec 122 (B1): forma de lista; las entradas no válidas se omiten al restaurar (ver TOPES_POR_CLAVE).
   [STORAGE_KEY_MIS_COMIDAS]: esLista,
+  // Spec 125: cualquier JSON pasa la forma; un estado del plan no válido se omite al restaurar (OMITIR_SI_INVALIDO).
+  [STORAGE_KEY_PLAN_CERO]: () => true,
 };
 
 // Spec 118 (B2): claves que se sanean y se vuelven a serializar al restaurar.
@@ -125,6 +129,7 @@ const SANEAR_AL_RESTAURAR = {
 // Spec 114 (patrón `sanearPreferencias`): una meta de estudio inválida se omite y el resto del respaldo sigue.
 const OMITIR_SI_INVALIDO = {
   [STORAGE_KEY_META_ESTUDIO]: esMetaEstudioValida,
+  [STORAGE_KEY_PLAN_CERO]: esEstadoPlanValido, // Spec 125
 };
 
 // Spec 064: agua y notas se sanean al exportar (como hace la app al leer) en lugar de omitir el mapa

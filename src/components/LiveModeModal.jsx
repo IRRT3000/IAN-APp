@@ -58,8 +58,11 @@ import FranjaDescanso from './entrenamientos/FranjaDescanso';
 import Boton from './base/Boton';
 import TarjetaUltimaSesion from './entrenamientos/TarjetaUltimaSesion';
 import NotaEjercicio from './entrenamientos/NotaEjercicio';
+import HojaComoSeHace from './entrenamientos/HojaComoSeHace';
+import { pasosDeEjercicio } from '../constants/pasosEjercicio';
+import { GUIA_PESO_GIMNASIO } from '../constants/planesCero';
 import BotonesAjusteSerie from './entrenamientos/BotonesAjusteSerie';
-import { MAX_SERIES, limpiarDecimal } from '../utils/entradaNumerica';
+import { MAX_SERIES, limpiarDecimal, numeroEstricto } from '../utils/entradaNumerica';
 import {
   motivoValorRaro,
   prepararSeriesParaGuardar,
@@ -67,7 +70,7 @@ import {
   textoErroresSerie,
 } from '../utils/validacionSeries';
 import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
-import { pesoATexto } from '../utils/formatoNumero';
+import { formatearPesoSerie, pesoATexto } from '../utils/formatoNumero';
 import { anchoTextoEstimado } from '../utils/anchoTexto';
 import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
 import {
@@ -157,6 +160,8 @@ export default function LiveModeModal({
   // Spec 121 (RF-2): fila con la hoja «Más opciones» abierta (null si está cerrada) y la preferencia del RPE.
   const [opcionesIdx, setOpcionesIdx] = useState(null);
   const [anotarRPE, setAnotarRPE] = useState(false);
+  // Spec 125 (RF-4): hoja «Cómo se hace» del ejercicio activo.
+  const [comoSeHaceVisible, setComoSeHaceVisible] = useState(false);
   // Spec 105b: alto real del pie para que la última fila nunca quede detrás (solo cambia si cambia el alto).
   const [altoPie, setAltoPie] = useState(0);
   const altoPieRef = useRef(0);
@@ -240,6 +245,14 @@ export default function LiveModeModal({
     const series = unaTodas.filter(cuentaParaRecords).map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones }));
     return { ...ultimaSesion, seriesTodas: unaTodas, series };
   }, [ultimaSesion, itemRutina]);
+  // Spec 125 (B3, menor 3): las filas del plan leen el peso de la última vez con un ref, sin reiniciarse si cambia.
+  // Va antes del efecto que crea las filas: los efectos corren en orden y el ref ya está al día.
+  const ultimaVistaRef = useRef(null);
+  useEffect(() => {
+    ultimaVistaRef.current = ultimaVista;
+  });
+  // Spec 125: las filas tal como las preparó el plan; saltar sin tocarlas no pregunta (no lo escribió el usuario).
+  const filasPlanRef = useRef(null);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -281,6 +294,23 @@ export default function LiveModeModal({
       draftInicial.seriesDetalle.length > 0
     ) {
       setSeries(draftInicial.seriesDetalle.map((s) => ({ ...s })));
+    } else if (itemRutina?.plan === true) {
+      // Spec 125 (B3): filas del plan ya rellenas con las reps (o segundos) de la semana. En el gimnasio, el peso de
+      // la última vez (si lo hay); en peso corporal y en segundos, sin peso.
+      const reps =
+        Number.isInteger(itemRutina.repeticiones) && itemRutina.repeticiones > 0 ? String(itemRutina.repeticiones) : '';
+      const conPeso = ejercicioActivo?.implemento !== 'Corporal' && itemRutina.segundos !== true;
+      const previas = conPeso && Array.isArray(ultimaVistaRef.current?.series) ? ultimaVistaRef.current.series : [];
+      const filasPlan = Array.from({ length: Math.max(1, Number(itemRutina.series) || 1) }, (_, idx) => {
+        const previa = previas[idx] ?? previas[previas.length - 1];
+        return {
+          serie: idx + 1,
+          peso: previa && Number(previa.peso) > 0 ? pesoATexto(previa.peso) : '',
+          repeticiones: reps,
+        };
+      });
+      filasPlanRef.current = filasPlan;
+      setSeries(filasPlan);
     } else if (itemRutina) {
       // Spec 101, RF-9: tantas filas vacías como series tenga el ejercicio en la rutina.
       setSeries(
@@ -548,7 +578,9 @@ export default function LiveModeModal({
   const tablaSinTocar = itemRutina
     ? tablaVacia && series.length >= 1 && series.length <= itemRutina.series
     : series.length === 1 && tablaVacia;
-  const mostrarUltima = !esEdicion && Boolean(ultimaVista?.seriesTodas?.length) && tablaSinTocar;
+  // Spec 125 (B3): en los ejercicios del plan no se ofrecen «Repetir la última vez» ni «Usar objetivo».
+  const mostrarUltima =
+    !esEdicion && itemRutina?.plan !== true && Boolean(ultimaVista?.seriesTodas?.length) && tablaSinTocar;
 
   const repetirUltimaSesion = () => {
     if (!ultimaVista?.seriesTodas?.length) return;
@@ -576,7 +608,42 @@ export default function LiveModeModal({
   };
 
   // Spec 083: objetivo de hoy por doble progresión; «Usar objetivo» lo carga como «Repetir».
-  const objetivo = useMemo(() => (esEdicion ? null : objetivoDeHoy(ultimaVista)), [esEdicion, ultimaVista]);
+  // Spec 125: en los ejercicios de segundos (planchas del plan) no hay objetivo.
+  const enSegundos = itemRutina?.segundos === true;
+  const objetivo = useMemo(
+    () => (esEdicion || enSegundos ? null : objetivoDeHoy(ultimaVista)),
+    [esEdicion, enSegundos, ultimaVista]
+  );
+  // Spec 125 (B3, menor 2): «Subir a X kg» con su propia condición; solo cambia el peso de las filas del plan.
+  // Revisión (M2): se oculta cuando todas las filas ya llevan el peso objetivo (o más).
+  const filasConObjetivo =
+    objetivo?.tipo === 'peso' &&
+    series.length > 0 &&
+    series.every((s, i) => {
+      const meta = objetivo.series[i] ?? objetivo.series[objetivo.series.length - 1];
+      return numeroEstricto(s?.peso) >= (Number(meta?.peso) || 0);
+    });
+  const avisoSubirPeso = itemRutina?.plan === true && !enSegundos && objetivo?.tipo === 'peso' && !filasConObjetivo;
+  const pesoSubida = avisoSubirPeso ? Math.max(...objetivo.series.map((s) => Number(s.peso) || 0)) : 0;
+  const subirPesoPlan = () => {
+    if (!avisoSubirPeso) return;
+    const objetivos = objetivo.series;
+    const nuevas = seriesRef.current.map((s, i) => {
+      const meta = objetivos[i] ?? objetivos[objetivos.length - 1];
+      return Number(meta?.peso) > 0 ? { ...s, peso: pesoATexto(meta.peso) } : s;
+    });
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    seriesRef.current = nuevas;
+    setSeries(nuevas);
+    persistirDraftInmediato(nuevas);
+    setErrorValidacion('');
+    setSeriesInvalidas({});
+    vibrarSeleccionBascula();
+    anunciar(`Peso subido a ${formatearPesoSerie(pesoSubida)} kg`);
+  };
   const usarObjetivo = () => {
     if (!objetivo?.series?.length) return;
     const nuevas = objetivo.series.map((s, i) => ({
@@ -629,9 +696,11 @@ export default function LiveModeModal({
    * Valor de la vez anterior para el placeholder de la fila (Spec 040, RF-10). Sin dato real, la unidad
    * («kg», «reps») en vez de un «0» que parezca un dato (Spec 112, RF-6).
    */
-  const sinDato = (campo) => (campo === 'peso' ? 'kg' : 'reps');
+  const sinDato = (campo) => (campo === 'peso' ? 'kg' : enSegundos ? 'seg' : 'reps');
   const anterior = (idx, campo) => {
     if (esEdicion) return sinDato(campo);
+    // Spec 125: en segundos el placeholder es la unidad.
+    if (campo === 'repeticiones' && enSegundos) return 'seg';
     const n = valorAnterior(idx, campo);
     // Spec 105a: en peso corporal, sin valor anterior o con un 0, se muestra «PC».
     if (campo === 'peso' && corporal && !(n > 0)) return 'PC';
@@ -832,7 +901,14 @@ export default function LiveModeModal({
       if (typeof onSaltarEjercicio === 'function') onSaltarEjercicio();
     };
     const hayAlgo = series.some((s) => String(s?.peso ?? '').trim() || String(s?.repeticiones ?? '').trim());
-    if (!hayAlgo) {
+    const plan = itemRutina.plan === true ? filasPlanRef.current : null;
+    const comoLasPreparoElPlan =
+      Array.isArray(plan) &&
+      plan.length === series.length &&
+      series.every((s, i) => String(s?.peso ?? '') === plan[i].peso && String(s?.repeticiones ?? '') === plan[i].repeticiones) &&
+      // Revisión (M1): una serie marcada como hecha sí cuenta como trabajo: se pregunta antes de saltar.
+      !series.some((s) => s?.hecha === true);
+    if (!hayAlgo || comoLasPreparoElPlan) {
       saltar();
       return;
     }
@@ -971,9 +1047,24 @@ export default function LiveModeModal({
 
   // Spec 105b: con letra grande (escala > 1,2), la nota y «Saltar ejercicio» van debajo de la tabla.
   const extrasArriba = escalaTexto <= 1.2;
+  const pasosActivos = pasosDeEjercicio({ nombre: ejercicioActivo.nombre });
   const extrasEjercicio = (
     <>
       <NotaEjercicio nombre={ejercicioActivo.nombre} />
+      {/* Spec 125 (RF-4): «Cómo se hace» junto a la nota, solo si el ejercicio tiene pasos escritos. */}
+      {pasosActivos ? (
+        <Boton
+          variante="fantasma"
+          icono="info"
+          texto="Cómo se hace"
+          etiqueta={`Cómo se hace: ${nombreCanonicoEjercicio(ejercicioActivo.nombre)}`}
+          onPress={() => {
+            vibrarSeleccionBascula();
+            setComoSeHaceVisible(true);
+          }}
+          style={styles.botonSaltar}
+        />
+      ) : null}
       {/* Spec 101: dentro del scroll, nunca entre el scroll y la barra absoluta (INC-017). */}
       {itemRutina ? (
         <Boton
@@ -1117,7 +1208,7 @@ export default function LiveModeModal({
             <View style={styles.filaEncabezadoTabla}>
               <Text style={[styles.textoEncabezado, styles.colSerie]}>SERIE</Text>
               <Text style={[styles.textoEncabezado, styles.colInput]}>PESO (KG)</Text>
-              <Text style={[styles.textoEncabezado, styles.colInput]}>REPS</Text>
+              <Text style={[styles.textoEncabezado, styles.colInput]}>{enSegundos ? 'SEG' : 'REPS'}</Text>
               <View style={styles.colAccion} />
             </View>
 
@@ -1216,7 +1307,11 @@ export default function LiveModeModal({
 
                   <View style={styles.colInput}>
                     <TextInput
-                      accessibilityLabel={etiquetaCampoSerie({ campo: 'repeticiones', serie: item.serie })}
+                      accessibilityLabel={
+                        enSegundos
+                          ? `Segundos de la serie ${item.serie}`
+                          : etiquetaCampoSerie({ campo: 'repeticiones', serie: item.serie })
+                      }
                       style={[
                         styles.inputSerie,
                         erroresFila?.repeticiones ? styles.inputSerieInvalido : null,
@@ -1273,6 +1368,24 @@ export default function LiveModeModal({
 
           {/* Spec 105b: con letra grande, nota y «Saltar ejercicio» van debajo de la tabla. */}
           {extrasArriba ? null : <View style={styles.extrasDebajo}>{extrasEjercicio}</View>}
+
+          {/* Spec 125 (RF-2): en el gimnasio, guía del peso si falta y «Subir a X kg» tras llegar a 12. */}
+          {itemRutina?.plan === true && !corporal && !enSegundos && series.some((s) => !String(s?.peso ?? '').trim()) ? (
+            <Text style={styles.textoGuiaPlan} testID="guia-peso-plan">
+              {GUIA_PESO_GIMNASIO}
+            </Text>
+          ) : null}
+          {avisoSubirPeso ? (
+            <View style={styles.avisoSubirPeso} testID="aviso-subir-peso">
+              <Text style={styles.textoGuiaPlan}>La última vez hiciste 12 en todas las series: puedes subir el peso.</Text>
+              <Boton
+                variante="secundario"
+                icono="trending-up"
+                texto={`Subir a ${formatearPesoSerie(pesoSubida)} kg`}
+                onPress={subirPesoPlan}
+              />
+            </View>
+          ) : null}
 
           {/* Spec 105b (D5): debajo de la tabla; los valores anteriores ya salen en gris en cada fila. */}
           {mostrarUltima ? (
@@ -1423,6 +1536,17 @@ export default function LiveModeModal({
           onEliminar={eliminarDesdeOpciones}
           onCerrar={() => setOpcionesIdx(null)}
         />
+        {comoSeHaceVisible && pasosActivos ? (
+          <HojaComoSeHace
+            visible
+            ejercicio={{
+              nombre: nombreCanonicoEjercicio(ejercicioActivo.nombre),
+              grupoMuscular: ejercicioActivo.grupoMuscular,
+              implemento: ejercicioActivo.implemento,
+            }}
+            onCerrar={() => setComoSeHaceVisible(false)}
+          />
+        ) : null}
       </KeyboardAvoidingView>
     </ModalAccesible>
   );
@@ -1433,6 +1557,8 @@ const styles = StyleSheet.create({
   bloqueRutina: { marginTop: TOKENS.spacing.xs },
   textoRutina: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   botonSaltar: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.sm },
+  textoGuiaPlan: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginBottom: TOKENS.spacing.sm },
+  avisoSubirPeso: { alignItems: 'flex-start', marginBottom: TOKENS.spacing.md },
   extrasDebajo: { marginBottom: TOKENS.spacing.md },
   contenedorModal: {
     flex: 1,

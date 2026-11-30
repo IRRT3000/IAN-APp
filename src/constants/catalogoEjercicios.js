@@ -712,6 +712,49 @@ export const CATALOGO_EJERCICIOS_BASE = [
     implemento: 'Máquina',
   },
 
+  // --- EN CASA Y MOVILIDAD (Spec 125): sin imagen, se ven con el icono del implemento ---
+  {
+    id: 'base-casa-1',
+    nombre: 'Sentadilla con peso corporal',
+    grupoMuscular: 'Pierna',
+    implemento: 'Corporal',
+  },
+  {
+    id: 'base-casa-2',
+    nombre: 'Puente de glúteo en el suelo',
+    grupoMuscular: 'Pierna',
+    implemento: 'Corporal',
+  },
+  {
+    id: 'base-casa-3',
+    nombre: 'Flexiones en la pared',
+    grupoMuscular: 'Pecho',
+    implemento: 'Corporal',
+  },
+  {
+    id: 'base-casa-4',
+    nombre: 'Flexiones con rodillas apoyadas',
+    grupoMuscular: 'Pecho',
+    implemento: 'Corporal',
+  },
+  {
+    id: 'base-casa-5',
+    nombre: 'Sentarse y levantarse de una silla',
+    grupoMuscular: 'Pierna',
+    implemento: 'Corporal',
+  },
+  {
+    id: 'base-casa-6',
+    nombre: 'Elevación de talones con apoyo',
+    grupoMuscular: 'Pierna',
+    implemento: 'Corporal',
+  },
+  {
+    id: 'base-casa-7',
+    nombre: 'Círculos de hombros',
+    grupoMuscular: 'Hombro',
+    implemento: 'Corporal',
+  },
 ];
 
 /**

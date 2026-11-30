@@ -53,12 +53,21 @@ const textoDia = (fecha) => {
   return fecha === hoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fecha, hoy) || String(fecha || '');
 };
 
-export default function ModalCardio({ visible, fecha, registroEditando = null, actividadInicial = null, onGuardado, onCerrar }) {
+export default function ModalCardio({
+  visible,
+  fecha,
+  registroEditando = null,
+  actividadInicial = null,
+  // Spec 125: minutos ya puestos al crear (la caminata del plan «Caminar y movilidad»).
+  minutosIniciales = null,
+  onGuardado,
+  onCerrar,
+}) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
   const esEdicion = esCardio(registroEditando);
   // Foto del formulario al abrir (el modal se monta en cada apertura): la Spec 096 la compara con el actual.
-  const [inicial] = useState(() => formularioCardioInicial(registroEditando, actividadInicial));
+  const [inicial] = useState(() => formularioCardioInicial(registroEditando, actividadInicial, minutosIniciales));
   const [form, setForm] = useState(inicial);
   const [errores, setErrores] = useState({});
   const [guardando, setGuardando] = useState(false);

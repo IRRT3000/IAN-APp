@@ -20,6 +20,10 @@ import { RETARDO_TRAS_ALERTA_MS } from './nutricion/useExigirClave';
 import TarjetaCardio from './entrenamientos/TarjetaCardio';
 import ModalRutinas from './entrenamientos/ModalRutinas';
 import TarjetaAnalisisSesion from './entrenamientos/TarjetaAnalisisSesion';
+import TarjetaPlanActivo from './entrenamientos/TarjetaPlanActivo';
+import HojaComoVaPlan from './entrenamientos/HojaComoVaPlan';
+import { cargarPlanCero, dejarPlanCero, empezarPlanCero, marcarSesionHecha } from '../services/planCero';
+import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
 import { ejercicioActivoDeRutina, expandirSuperseries, sanearRutinaEnCurso } from '../utils/rutinas';
 import { nombreTipo, textoPesoSerie, textoRpe } from '../utils/tipoSerie';
 import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
@@ -275,6 +279,34 @@ export default function EntrenamientosView({
     []
   );
   const [aperturaCardio, setAperturaCardio] = useState(0);
+  // Spec 125: minutos ya puestos en el cardio (caminata del plan «Caminar y movilidad»).
+  const [minutosCardioIniciales, setMinutosCardioIniciales] = useState(null);
+  // Spec 125 (menor): la movilidad que arranca al cerrar ese cardio (guardando o no); se consume una sola vez.
+  const movilidadPendienteRef = useRef(null);
+  const timerMovilidadRef = useRef(null);
+  useEffect(
+    () => () => {
+      if (timerMovilidadRef.current) clearTimeout(timerMovilidadRef.current);
+    },
+    []
+  );
+  // Spec 125: estado del plan «Empiezo de cero» (null sin plan) y la hoja «Cómo va».
+  const [planCero, setPlanCero] = useState(null);
+  const [comoVaVisible, setComoVaVisible] = useState(false);
+  const recargarPlan = useCallback(async () => {
+    const estado = await cargarPlanCero();
+    setPlanCero(estado);
+    return estado;
+  }, []);
+  useEffect(() => {
+    let vigente = true;
+    cargarPlanCero().then((estado) => {
+      if (vigente) setPlanCero(estado);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
   // Spec 101: pantalla de rutinas y rutina en curso en Live Mode ({ id, nombre, ejercicios, indice } o null).
   const [rutinasVisible, setRutinasVisible] = useState(false);
   const [aperturaRutinas, setAperturaRutinas] = useState(0);
@@ -458,31 +490,12 @@ export default function EntrenamientosView({
     cambiarEstadoLiveMode(true);
   };
 
-  const abrirCardio = (registro = null, actividadInicial = null) => {
+  const abrirCardio = (registro = null, actividadInicial = null, minutosIniciales = null) => {
     setCardioEditando(registro);
     setActividadCardioInicial(registro ? null : actividadInicial);
+    setMinutosCardioIniciales(registro ? null : minutosIniciales);
     setAperturaCardio((n) => n + 1);
     setCardioAbierto(true);
-  };
-
-  const cerrarCardio = () => {
-    setCardioAbierto(false);
-    setCardioEditando(null);
-  };
-
-  // Spec 097, RF-3: ya está guardado; aquí solo se refresca, se confirma y se cierra.
-  // Marca guardadoEnRef para que la celebración de la meta semanal no repita háptico ni sonido (Spec 059).
-  const manejarCardioGuardado = (lista, editado) => {
-    guardadoEnRef.current = Date.now();
-    cerrarCardio();
-    const texto = editado ? 'Cardio actualizado' : 'Cardio guardado';
-    anunciar(texto);
-    mostrarConfirmacion(texto);
-    vibrarExito();
-    reproducirSonido('exito');
-    if (typeof onEntrenamientosActualizados === 'function') {
-      onEntrenamientosActualizados(lista);
-    }
   };
 
   const iniciarEdicion = (registro) => {
@@ -549,6 +562,37 @@ export default function EntrenamientosView({
     // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
     await guardarSesionActivaDraft(borrador);
     cambiarEstadoLiveMode(true);
+  };
+
+  const cerrarCardio = () => {
+    setCardioAbierto(false);
+    setCardioEditando(null);
+    // Spec 125: con la caminata del plan, al cerrar (guardando o cancelando) arranca la movilidad, cuando el
+    // modal de cardio ya se cerró (no se apilan dos modales, como en la Spec 102).
+    const pendiente = movilidadPendienteRef.current;
+    movilidadPendienteRef.current = null;
+    if (pendiente) {
+      if (timerMovilidadRef.current) clearTimeout(timerMovilidadRef.current);
+      timerMovilidadRef.current = setTimeout(() => {
+        timerMovilidadRef.current = null;
+        empezarRutina(pendiente);
+      }, RETARDO_TRAS_ALERTA_MS);
+    }
+  };
+
+  // Spec 097, RF-3: ya está guardado; aquí solo se refresca, se confirma y se cierra.
+  // Marca guardadoEnRef para que la celebración de la meta semanal no repita háptico ni sonido (Spec 059).
+  const manejarCardioGuardado = (lista, editado) => {
+    guardadoEnRef.current = Date.now();
+    cerrarCardio();
+    const texto = editado ? 'Cardio actualizado' : 'Cardio guardado';
+    anunciar(texto);
+    mostrarConfirmacion(texto);
+    vibrarExito();
+    reproducirSonido('exito');
+    if (typeof onEntrenamientosActualizados === 'function') {
+      onEntrenamientosActualizados(lista);
+    }
   };
 
   /**
@@ -668,12 +712,24 @@ export default function EntrenamientosView({
         return { record };
       }
 
+      const rutinaTerminada = rutinaEnCurso;
       setRutinaEnCurso(null);
       cambiarEstadoLiveMode(false);
       setEjercicioActivo(null);
       setDraftSesion(null);
       setFechaRegistro(null);
       if (fechaPermitida(fechaConsolidacion, obtenerFechaLocal())) setFechaSeleccionada(fechaConsolidacion);
+
+      // Spec 125 (RF-3): terminar el último ejercicio de la rutina del plan cuenta la sesión (una vez al día).
+      // Aparte: si falla, el ejercicio ya está guardado. Saltar el último ejercicio no pasa por aquí: no cuenta.
+      if (rutinaTerminada && esRutinaDePlan(rutinaTerminada.id)) {
+        try {
+          const estado = await marcarSesionHecha(fechaConsolidacion, rutinaTerminada.id);
+          setPlanCero(estado);
+        } catch (errorPlan) {
+          console.error('Error al contar la sesión del plan:', errorPlan);
+        }
+      }
 
       // Spec 059: Live Mode ya vibra y suena al guardar. Se marca el guardado para que la meta
       // semanal no repita háptico ni sonido; el récord solo anuncia y muestra su franja.
@@ -744,6 +800,54 @@ export default function EntrenamientosView({
         }
       },
     });
+  };
+
+  // Spec 125 (RF-3): tarjeta del plan activo, solo hoy.
+  const resumenPlanHoy = esHoy ? resumenPlan(planCero, hoyDinamico) : null;
+
+  const empezarSesionPlan = () => {
+    vibrarSeleccionBascula();
+    const resumen = resumenPlan(planCero, obtenerFechaLocal());
+    if (!resumen?.rutina) return;
+    if (resumen.minutos) {
+      // «Caminar y movilidad»: primero el cardio con «Caminar» y los minutos de la semana; al cerrarlo, la movilidad.
+      movilidadPendienteRef.current = resumen.rutina;
+      abrirCardio(null, 'caminar', resumen.minutos);
+      return;
+    }
+    empezarRutina(resumen.rutina);
+  };
+
+  const pedirDejarPlan = () => {
+    vibrarSeleccionBascula();
+    mostrarAlerta('¿Dejar el plan?', 'Tus entrenos guardados no se borran. Puedes empezar otro plan cuando quieras.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Dejar el plan',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await dejarPlanCero();
+            setPlanCero(null);
+            anunciar('Plan dejado');
+          } catch (error) {
+            mostrarAlerta('Error', error?.message || 'No se pudo dejar el plan.', [{ text: 'Entendido', style: 'cancel' }]);
+          }
+        },
+      },
+    ]);
+  };
+
+  const repetirPlan = async () => {
+    vibrarSeleccionBascula();
+    if (!planCero) return;
+    try {
+      const estado = await empezarPlanCero(planCero.planId, obtenerFechaLocal());
+      setPlanCero(estado);
+      anunciar('Plan empezado de nuevo');
+    } catch (error) {
+      mostrarAlerta('Error', error?.message || 'No se pudo repetir el plan.', [{ text: 'Entendido', style: 'cancel' }]);
+    }
   };
 
   return (
@@ -875,6 +979,22 @@ export default function EntrenamientosView({
               />
             </View>
 
+            {resumenPlanHoy ? (
+              <View style={styles.bloque}>
+                <TarjetaPlanActivo
+                  resumen={resumenPlanHoy}
+                  onEmpezarSesion={empezarSesionPlan}
+                  onComoVa={() => {
+                    vibrarSeleccionBascula();
+                    setComoVaVisible(true);
+                  }}
+                  onDejar={pedirDejarPlan}
+                  onVerPlantillas={abrirRutinas}
+                  onRepetir={repetirPlan}
+                />
+              </View>
+            ) : null}
+
             <EncabezadoSeccion
               etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)} · ${textoEntrenoDia(entrenamientosFecha)}`}
               style={styles.encabezadoLista}
@@ -949,6 +1069,7 @@ export default function EntrenamientosView({
           onEjercicioPersonalizadoCreado={setEjerciciosPersonalizados}
           onEmpezar={empezarRutina}
           onCerrar={() => setRutinasVisible(false)}
+          onPlanCambiado={recargarPlan}
         />
       ) : null}
 
@@ -992,9 +1113,14 @@ export default function EntrenamientosView({
           fecha={fechaSeleccionada}
           registroEditando={cardioEditando}
           actividadInicial={actividadCardioInicial}
+          minutosIniciales={minutosCardioIniciales}
           onGuardado={manejarCardioGuardado}
           onCerrar={cerrarCardio}
         />
+      ) : null}
+
+      {comoVaVisible && resumenPlanHoy ? (
+        <HojaComoVaPlan visible resumen={resumenPlanHoy} onCerrar={() => setComoVaVisible(false)} />
       ) : null}
 
       {compartiendo && fuerzaFecha.length > 0 ? (
