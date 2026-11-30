@@ -53,6 +53,7 @@ import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, eliminarFotos, persistirFoto } from '../services/fotosStorage';
 import { mostrarAlerta } from '../utils/alertUtils';
+import { esToqueDemasiadoPronto } from '../utils/guardaToqueFantasma';
 import {
   actualizarComida,
   cargarComidas,
@@ -474,13 +475,19 @@ export default function NutricionView({
    * Spec 041, RF-5: añade un plato reciente al día elegido, con confirmación (un toque accidental crearía un registro).
    * Spec 051: en un día pasado de la tira se guarda en ese día y el mensaje lo nombra.
    */
+  // Spec 131: el segundo toque de un doble toque en «Añadir» de la hoja cae en el chip de debajo; no reabre la hoja.
+  const hojaRecienteCerradaEnRef = useRef(null);
   const anadirReciente = (plato) => {
+    if (esToqueDemasiadoPronto(hojaRecienteCerradaEnRef.current)) return;
     vibrarSeleccionBascula();
     // Spec 071: una hoja con el momento del día (sugerido por la hora) en lugar de la alerta.
     setHojaReciente((h) => ({ visible: true, plato, fecha: fechaSeleccionada, apertura: h.apertura + 1, momento: momentoPorHora() }));
   };
 
-  const cerrarHojaReciente = () => setHojaReciente((h) => ({ ...h, visible: false }));
+  const cerrarHojaReciente = () => {
+    hojaRecienteCerradaEnRef.current = Date.now();
+    setHojaReciente((h) => ({ ...h, visible: false }));
+  };
 
   /** Spec 122 (RF-1): abre la búsqueda y relee Mis comidas. */
   const abrirBuscar = () => {

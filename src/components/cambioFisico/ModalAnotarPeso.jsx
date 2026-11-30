@@ -1,7 +1,7 @@
 /**
  * Anotar el peso sin fotos ni IA (Spec 047, RF-2). Reutiliza el patrón de modal con teclado de la Spec 029.
  */
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import ModalAccesible from '../ModalAccesible';
 import { Boton, Chip, Text, TextInput } from '../base';
@@ -12,6 +12,7 @@ import { etiquetaMomento } from '../../utils/textosMomento';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { PESO_MIN_KG, PESO_MAX_KG, numeroEstricto } from '../../utils/entradaNumerica';
+import { esToqueDemasiadoPronto } from '../../utils/guardaToqueFantasma';
 
 export { PESO_MIN_KG, PESO_MAX_KG };
 
@@ -46,11 +47,16 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
+  // Spec 131: un toque que llega justo al abrir la hoja (p. ej. el segundo de «+» → «Peso») no la confirma.
+  const abiertaEnRef = useRef(null);
+  useEffect(() => {
+    abiertaEnRef.current = visible ? Date.now() : null;
+  }, [visible]);
   const hayCambios = texto.trim() !== inicial.texto || momento !== inicial.momento;
   const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
 
   const guardar = async () => {
-    if (guardandoRef.current) return;
+    if (guardandoRef.current || esToqueDemasiadoPronto(abiertaEnRef.current)) return;
     const kg = parsearPeso(texto);
     if (kg === null) {
       setError(MENSAJE_PESO_FORMATO);

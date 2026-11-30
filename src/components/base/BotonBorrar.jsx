@@ -11,14 +11,42 @@ import Pulsable from './Pulsable';
 import { TOKENS } from '../../theme/tokens';
 import { vibrarConfirmacionBorrado } from '../../services/haptics';
 import { reproducirSonido } from '../../services/sonidos';
+import { MARGEN_TOQUE_FANTASMA_MS, guardasActivas } from '../../utils/guardaToqueFantasma';
+
+// Spec 131: un doble toque físico no borra dos filas. Tras borrar, la lista se recoloca y el segundo toque caía en la
+// fila de debajo (otro BotonBorrar, con su propio candado). Se compara la hora del toque que trae el evento
+// (`nativeEvent.timestamp` en nativo, `timeStamp` en la web): dos toques a menos del margen son un doble toque.
+export const MARGEN_DOBLE_TOQUE_MS = MARGEN_TOQUE_FANTASMA_MS;
+let ultimoToqueBorrado = null;
+
+const horaDelToque = (evento) => {
+  const t = evento?.nativeEvent?.timestamp ?? evento?.timeStamp;
+  return typeof t === 'number' && Number.isFinite(t) && t > 0 ? t : null;
+};
+
+/** ¿Es este toque la segunda mitad de un doble toque sobre cualquier «Borrar»? Lo apunta si no lo es. */
+export const esDobleToqueBorrado = (evento) => {
+  const t = horaDelToque(evento);
+  if (t === null || !guardasActivas()) return false;
+  if (ultimoToqueBorrado !== null && t >= ultimoToqueBorrado && t - ultimoToqueBorrado < MARGEN_DOBLE_TOQUE_MS) {
+    return true;
+  }
+  ultimoToqueBorrado = t;
+  return false;
+};
+
+export const __reiniciarDobleToqueParaTests = () => {
+  ultimoToqueBorrado = null;
+};
 
 export default function BotonBorrar({ que, onBorrar, disabled = false, ancho = false, style }) {
   const nombre = String(que ?? '').trim();
   // Candado ante doble toque: un segundo toque mientras dura el borrado no vuelve a borrar
   // (si no, el segundo «Deshacer» confirmaría el primero y borraría sus fotos).
   const ocupadoRef = useRef(false);
-  const alTocar = async () => {
+  const alTocar = async (evento) => {
     if (disabled || ocupadoRef.current || typeof onBorrar !== 'function') return;
+    if (esDobleToqueBorrado(evento)) return;
     ocupadoRef.current = true;
     vibrarConfirmacionBorrado();
     reproducirSonido('borrado');

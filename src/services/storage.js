@@ -601,24 +601,50 @@ export const actualizarObjetivoPerfil = async (nuevoObjetivo) => {
 };
 
 /**
+ * Spec 131: si una lista guardada está dañada (JSON roto o no es un arreglo), se aparta una copia del texto crudo en
+ * `<clave>:corrupto:<marca>` antes de tratarla como vacía, para que el siguiente guardado no borre el historial sin
+ * dejar rastro. Mismo convenio que `estudioStorage.leerArregloEstricto` (el respaldo excluye estas claves y «Borrar
+ * todo» las quita). Una sola copia por texto y sesión: las lecturas repetidas no crean copias de más.
+ */
+const copiasApartadas = new Map();
+const apartarCopiaDanada = async (clave, crudo) => {
+  if (typeof crudo !== 'string' || copiasApartadas.get(clave) === crudo) return;
+  copiasApartadas.set(clave, crudo);
+  try {
+    // Entre sesiones el Map se pierde: si ya hay una copia con el mismo texto, no se escribe otra.
+    const previas = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(`${clave}:corrupto:`));
+    if (previas.length && (await AsyncStorage.multiGet(previas)).some(([, v]) => v === crudo)) return;
+    await AsyncStorage.setItem(`${clave}:corrupto:${Date.now()}`, crudo);
+  } catch {
+    // si no se puede apartar, se sigue como antes
+  }
+};
+export const __reiniciarCopiasDanadasParaTests = () => copiasApartadas.clear();
+
+/** Spec 131: un elemento que no es un objeto (p. ej. `null`) no tumba la lista entera; se omite. */
+const esRegistro = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/**
  * Carga la lista completa de entrenamientos almacenados en AsyncStorage.
  * Garantiza inmutabilidad devolviendo una nueva instancia de arreglo y clonando seriesDetalle.
  * @returns {Promise<Array<Object>>}
  */
 export const cargarEntrenamientos = async () => {
+  let jsonValue = null;
   try {
-    const jsonValue = await AsyncStorage.getItem(STORAGE_KEY);
+    jsonValue = await AsyncStorage.getItem(STORAGE_KEY);
     if (!jsonValue) {
       return [];
     }
 
     const parsed = JSON.parse(jsonValue);
     if (!Array.isArray(parsed)) {
+      await apartarCopiaDanada(STORAGE_KEY, jsonValue);
       return [];
     }
 
     // Spec 121: cada serie se copia tal cual y solo se quitan los opcionales no válidos (`tipo`, `rpe`, `asistida`).
-    return parsed.map((registro) => {
+    return parsed.filter(esRegistro).map((registro) => {
       const corporal = registro?.implemento === 'Corporal';
       return {
         ...registro,
@@ -629,6 +655,7 @@ export const cargarEntrenamientos = async () => {
     });
   } catch (error) {
     console.error('Error al cargar entrenamientos desde AsyncStorage:', error);
+    if (error instanceof SyntaxError) await apartarCopiaDanada(STORAGE_KEY, jsonValue);
     return [];
   }
 };
@@ -1130,20 +1157,23 @@ export const eliminarSesionActivaDraft = async () => {
  * @returns {Promise<Array<{ id: string, fecha: string, tipo: string, nombre: string, calorias: number, proteinas: number, carbohidratos: number, grasas: number, uriFoto: string }>>}
  */
 export const cargarComidas = async () => {
+  let jsonValue = null;
   try {
-    const jsonValue = await AsyncStorage.getItem(STORAGE_KEY_COMIDAS);
+    jsonValue = await AsyncStorage.getItem(STORAGE_KEY_COMIDAS);
     if (!jsonValue) {
       return [];
     }
 
     const parsed = JSON.parse(jsonValue);
     if (!Array.isArray(parsed)) {
+      await apartarCopiaDanada(STORAGE_KEY_COMIDAS, jsonValue);
       return [];
     }
 
-    return parsed.map((comida) => ({ ...comida }));
+    return parsed.filter(esRegistro).map((comida) => ({ ...comida }));
   } catch (error) {
     console.error('Error al cargar comidas desde AsyncStorage:', error);
+    if (error instanceof SyntaxError) await apartarCopiaDanada(STORAGE_KEY_COMIDAS, jsonValue);
     return [];
   }
 };
@@ -1547,23 +1577,26 @@ const clonarCambioFisico = (registro) => ({
  * @returns {Promise<Array<Object>>}
  */
 export const cargarCambiosFisicos = async () => {
+  let jsonValue = null;
   try {
-    const jsonValue = await AsyncStorage.getItem(STORAGE_KEY_CAMBIOS_FISICOS);
+    jsonValue = await AsyncStorage.getItem(STORAGE_KEY_CAMBIOS_FISICOS);
     if (!jsonValue) {
       return [];
     }
 
     const parsed = JSON.parse(jsonValue);
     if (!Array.isArray(parsed)) {
+      await apartarCopiaDanada(STORAGE_KEY_CAMBIOS_FISICOS, jsonValue);
       return [];
     }
 
-    return parsed.map(clonarCambioFisico);
+    return parsed.filter(esRegistro).map(clonarCambioFisico);
   } catch (error) {
     console.error(
       'Error al cargar cambios físicos desde AsyncStorage:',
       error
     );
+    if (error instanceof SyntaxError) await apartarCopiaDanada(STORAGE_KEY_CAMBIOS_FISICOS, jsonValue);
     return [];
   }
 };

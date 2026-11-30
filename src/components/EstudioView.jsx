@@ -25,7 +25,6 @@ import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { minutosDeCronometro } from '../utils/cronometroEstudio';
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
-import { formatearFechaLegible } from '../utils/dateUtilsLocal';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { useEstudio } from '../utils/useEstudio';
@@ -408,7 +407,7 @@ export default function EstudioView({
                   nombreMateria={mat.nombre}
                   categoriaMateria={mat.categoria}
                   mostrarFecha={Boolean(materiaFiltro)}
-                  fechaFormateada={formatearFechaLegible(item.fecha)}
+                  fechaFormateada={fechaEncabezado(item.fecha, fechaHoy)}
                   onPress={handleSeleccionarSesion}
                 />
               );

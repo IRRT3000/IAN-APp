@@ -11,7 +11,7 @@ import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import BotonBorrar from './base/BotonBorrar';
-import { formatearFechaLegible } from '../utils/dateUtilsLocal';
+import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { useSafeInsets } from '../utils/useSafeInsets';
 
 // Spec 043: colores de la escala desde los tokens; aquí solo se añade la etiqueta.
@@ -45,7 +45,7 @@ export default function DetalleSesionEstudioModal({
   const nombreMateria = materia?.nombre || 'Sin materia';
   const categoriaMateria = materia?.categoria || 'Personal';
   const esEscuela = categoriaMateria === 'Escuela';
-  const fechaTexto = formatearFechaLegible(sesion.fecha) || sesion.fecha;
+  const fechaTexto = fechaEncabezado(sesion.fecha) || sesion.fecha;
 
   // Spec 100: sin comprensión indicada, insignia neutra «SIN INDICAR» (nunca cae en «Bien»).
   const configComprension = ESTILOS_COMPRENSION[sesion.comprension] || COMPRENSION_SIN_INDICAR;

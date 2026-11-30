@@ -18,6 +18,7 @@ import {
   textoMotivoPropuesta,
 } from '../../utils/gastoAdaptativo';
 import { mostrarAlerta } from '../../utils/alertUtils';
+import { suscribirCambioHabitos } from '../../utils/avisoHabitos';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -31,12 +32,21 @@ export default function TarjetaRevisionSemanal({ comidas, perfil, metaActiva, fe
   useEffect(() => {
     montadoRef.current = true;
     let vigente = true;
-    cargarCambiosFisicos().then((lista) => {
-      if (vigente) setPesos(Array.isArray(lista) ? lista : []);
-    });
+    let lectura = 0;
+    const leer = () => {
+      lectura += 1;
+      const esta = lectura;
+      cargarCambiosFisicos().then((lista) => {
+        if (vigente && esta === lectura) setPesos(Array.isArray(lista) ? lista : []);
+      });
+    };
+    leer();
+    // Spec 131: tras restaurar un respaldo (o guardar un peso desde otra pantalla) se avisa y se releen los pesos.
+    const quitar = suscribirCambioHabitos(leer);
     return () => {
       vigente = false;
       montadoRef.current = false;
+      quitar();
     };
   }, []);
 

@@ -98,6 +98,9 @@ export async function cargarMaterias() {
   return leerArregloTolerante(STORAGE_KEY_MATERIAS);
 }
 
+const esSesionLegible = (s) =>
+  s !== null && typeof s === 'object' && !Array.isArray(s) && typeof s.fecha === 'string';
+
 /**
  * Carga todas las sesiones de estudio en AsyncStorage a través de todas las claves mensuales.
  * Nunca lanza excepción para no romper el Promise.all inicial de App.js.
@@ -118,7 +121,8 @@ export async function cargarSesionesEstudio() {
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          sesiones.push(...parsed);
+          // Spec 131: un elemento que no es una sesión (p. ej. un `null`) se descarta en vez de ocultar todas.
+          sesiones.push(...parsed.filter(esSesionLegible));
         }
       } catch (error) {
         console.error('[estudioStorage] Error parseando sesiones de mes:', error);

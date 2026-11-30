@@ -61,6 +61,7 @@ import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
 import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
 import { CLAVE_CONSTANCIA, sanearConstancia } from '../utils/constancia';
 import { marcarRespaldoHecho } from './ultimoRespaldo';
+import { avisarCambioHabitos } from '../utils/avisoHabitos';
 import { MAX_MIS_COMIDAS, STORAGE_KEY_MIS_COMIDAS, esMiComidaValida } from './misComidas';
 import { STORAGE_KEY_PLAN_CERO } from './planCero';
 import { esEstadoPlanValido } from '../utils/planCero';
@@ -545,6 +546,8 @@ export const restaurarRespaldo = async (validado) => {
   if (esWeb()) await rotarMiniaturasWeb();
   // Spec 124 (B3): como mucho 30 explicaciones del progreso, las más recientes por `creadoEn` (nunca lanza).
   await podarExplicacionesProgreso();
+  // Spec 131: lo que lee sus datos por su cuenta (p. ej. la revisión semanal de Nutrición) los relee ya.
+  avisarCambioHabitos();
 };
 
 export const nombreArchivoRespaldo = () => `respaldo-fitness-${obtenerFechaLocal()}.json`;

@@ -597,8 +597,12 @@ export default function PanelConfiguracionLateral({
                         </Text>
                       </View>
                       <View style={styles.badgeObjetivoPasaporte}>
-                        <Text style={styles.textoBadgeObjetivoPasaporte}>
-                          {String(etiquetaObjetivo(objetivoPasaporte)).toUpperCase()}
+                        {/* Spec 131: con el alta saltada no hay objetivo elegido; «—» como el resto (Spec 093). */}
+                        <Text
+                          style={styles.textoBadgeObjetivoPasaporte}
+                          accessibilityLabel={perfilReal ? undefined : 'Objetivo: sin dato'}
+                        >
+                          {perfilReal ? String(etiquetaObjetivo(objetivoPasaporte)).toUpperCase() : '—'}
                         </Text>
                       </View>
                     </View>
