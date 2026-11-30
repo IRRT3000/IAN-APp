@@ -22,12 +22,15 @@ function ConEstado() {
 
 beforeEach(() => AsyncStorage.clear());
 
-it('elegir ánimo y sumar sueño guarda; con ambos se compacta y «Cambiar» la abre', async () => {
+it('elegir ánimo y sumar sueño guarda; con ambos se compacta con «Listo» y «Cambiar» la abre', async () => {
   await render(<ConEstado />);
   await fireEvent.press(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' }));
   expect(await screen.findByRole('radio', { name: 'Ánimo: 4 de 5, Bien', checked: true })).toBeTruthy();
   // El primer toque fija 7 h; el segundo suma media hora.
   await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));
+  // Spec 136 (I1): la tarjeta sigue abierta hasta «Listo».
+  expect(await screen.findByText('7 h')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Listo' }));
   expect(await screen.findByText('Hoy: Bien · 7 h de sueño')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Cambiar ánimo y sueño de hoy' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));

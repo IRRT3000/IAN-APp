@@ -67,7 +67,7 @@ describe('CA-1: lista de hoy', () => {
     expect(screen.getByLabelText('Series: 5')).toBeTruthy();
     expect(screen.getByLabelText('Volumen: 1300 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 2 ejercicios')).toBeTruthy();
-    expect(screen.getByText(/^Semana \d\/\d$/)).toBeTruthy();
+    expect(screen.getByText(/^Semana \d de \d$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Empezar ejercicio' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
     expect(screen.getByText('3 series · máx 30 kg · volumen 900 kg')).toBeTruthy();

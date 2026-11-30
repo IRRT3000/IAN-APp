@@ -133,6 +133,6 @@ export function textoSemana({ dias, meta, cuenta } = {}) {
     const cuantos = `${conNumero(d, 'día', 'días')}${sufijo}`;
     return { visible: `Meta cumplida · ${cuantos}`, leido: `Esta semana: meta cumplida, ${cuantos}` };
   }
-  return { visible: `Semana ${d}/${m}`, leido: `Esta semana: ${d} de ${conNumero(m, 'día', 'días')}${sufijo}` };
+  return { visible: `Semana ${d} de ${m}`, leido: `Esta semana: ${d} de ${conNumero(m, 'día', 'días')}${sufijo}` };
 }
 

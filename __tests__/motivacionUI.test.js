@@ -131,16 +131,16 @@ describe('línea de Entrenos', () => {
     const hoy = storage.obtenerFechaLocal();
     await render(<EntrenamientosView entrenamientos={[e(hoy), e(hoy)]} />);
     expect(await screen.findByLabelText('Esta semana: 1 de 3 días')).toBeTruthy();
-    expect(screen.getByText('Semana 1/3')).toBeTruthy();
+    expect(screen.getByText('Semana 1 de 3')).toBeTruthy();
     expect(screen.queryByText(/racha/i)).toBeNull();
   });
 
-  it('Spec 111, CA-7: con la meta alcanzada dice «Meta cumplida · 1 día», no «Semana 1/1»', async () => {
+  it('Spec 111, CA-7: con la meta alcanzada dice «Meta cumplida · 1 día», no «Semana 1 de 1»', async () => {
     await preferencia.guardarMetaSemanal(1);
     const hoy = storage.obtenerFechaLocal();
     await render(<EntrenamientosView entrenamientos={[e(hoy)]} />);
     expect(await screen.findByLabelText('Esta semana: meta cumplida, 1 día')).toBeTruthy();
     expect(screen.getByText('Meta cumplida · 1 día')).toBeTruthy();
-    expect(screen.queryByText('Semana 1/1')).toBeNull();
+    expect(screen.queryByText('Semana 1 de 1')).toBeNull();
   });
 });

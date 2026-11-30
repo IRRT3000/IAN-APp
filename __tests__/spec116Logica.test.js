@@ -49,8 +49,8 @@ describe('CA-1: ventana de 14 días', () => {
     expect(textoVentana(ventanaActividad({ fechas, hoy: HOY }))).toBe('Activo 3 de 5 días desde que empezaste');
   });
 
-  test('el primer registro da 1 día', () => {
-    expect(textoVentana(ventanaActividad({ fechas: [HOY], hoy: HOY }))).toBe('Activo 1 de 1 día');
+  test('el primer registro da «Activo hoy» (Spec 136)', () => {
+    expect(textoVentana(ventanaActividad({ fechas: [HOY], hoy: HOY }))).toBe('Activo hoy');
   });
 
   test('con 0 días no aparece (nunca «0 de 14»)', () => {

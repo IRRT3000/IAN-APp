@@ -17,6 +17,7 @@ import {
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { TOKENS } from '../theme/tokens';
 import { toqueBloqueadoPorCierreModal } from '../utils/ultimoCierreModal';
+import { conNumero } from '../utils/plural';
 
 const C = TOKENS.colors;
 
@@ -75,7 +76,7 @@ function BarraNavegacionInferior({
             onPress={() => manejarPulsarTab(tab.id)}
             accessibilityRole="tab"
             aria-selected={esActivo}
-            accessibilityLabel={`${tab.etiqueta}${tieneContador ? `, ${tab.contador} registros hoy` : ''}`}
+            accessibilityLabel={`${tab.etiqueta}${tieneContador ? `, ${conNumero(tab.contador, 'registro', 'registros')} hoy` : ''}`}
           >
             <IndicadorPestana activo={esActivo} ancho={anchoIndicador}>
               {/* Spec 074: la pestaña activa lleva el acento salvia. */}

@@ -16,7 +16,7 @@ export { ETIQUETAS_ANIMO, textoSueno };
 export const SUENO_INICIAL = 7;
 const PASO_SUENO = 0.5;
 
-export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0, idTitulo }) {
+export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirEdicion = 0, idTitulo }) {
   const animo = Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null;
   const sueno = typeof checkinHoy?.suenoHoras === 'number' ? checkinHoy.suenoHoras : null;
   const [abierta, setAbierta] = useState(false);
@@ -25,6 +25,12 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
   if (pedidoVisto !== pedirEdicion) {
     setPedidoVisto(pedirEdicion);
     if (pedirEdicion > 0) setAbierta(true);
+  }
+  // Spec 136 (I1): al cambiar de día con la tarjeta abierta, vuelve a plegarse (ajuste durante el render).
+  const [fechaVista, setFechaVista] = useState(fechaHoy);
+  if (fechaVista !== fechaHoy) {
+    setFechaVista(fechaHoy);
+    setAbierta(false);
   }
   const compacta = animo !== null && sueno !== null && !abierta;
   // Spec 105g: fila o columna según el ancho medido y la escala efectiva del texto (sin cortar «Muy mal»).
@@ -48,7 +54,9 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
       mostrarAlerta('No se pudo guardar', 'Vuelve a intentarlo.');
     }
   };
+  // Spec 136 (I1): tocar el ánimo o los ± del sueño deja la tarjeta abierta; se pliega con «Listo».
   const pasoSueno = (delta) => {
+    setAbierta(true);
     const siguiente = sueno === null ? SUENO_INICIAL : Math.min(SUENO_MAX, Math.max(SUENO_MIN, sueno + delta));
     guardar({ suenoHoras: siguiente });
   };
@@ -95,7 +103,10 @@ export default function TarjetaCheckin({ checkinHoy, onGuardar, pedirEdicion = 0
               accessibilityLabel={`Ánimo: ${valor} de 5, ${etiqueta}`}
               aria-checked={elegido}
               haptico="ligero"
-              onPress={() => guardar({ animo: valor })}
+              onPress={() => {
+                setAbierta(true);
+                guardar({ animo: valor });
+              }}
               contenedorStyle={enColumna ? null : styles.celdaAnimo}
               style={[styles.animo, enColumna && styles.animoColumna, elegido && styles.animoElegido]}
             >

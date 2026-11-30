@@ -66,7 +66,8 @@ describe('Spec 090, CA-5: anillos de ánimo y sueño', () => {
     const sueno = within(screen.getByTestId('anillo-celda-sueno'));
     expect(sueno.getByText('7')).toBeTruthy();
     expect(sueno.getByText('/ 7 h')).toBeTruthy();
-    // Con los dos datos la tarjeta queda compacta; el anillo la abre en edición.
+    // Con los dos datos la tarjeta se compacta con «Listo» (Spec 136); el anillo la abre en edición.
+    await fireEvent.press(screen.getByRole('button', { name: 'Listo' }));
     expect(screen.queryByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' }));
     expect(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeTruthy();

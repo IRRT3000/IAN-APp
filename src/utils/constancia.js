@@ -7,7 +7,7 @@
  * Spec 099: solo se cuentan días dentro de una ventana; nunca si fueron consecutivos.
  */
 import { esFechaValida } from './dateUtilsLocal';
-import { hayActividad } from './actividadDias';
+import { hayActividad, hayActividadEnAreas } from './actividadDias';
 import { inicioSemana } from './estadisticasEstudio';
 import { diasEntre, serieTendencia, sumarDias } from './tendenciaPeso';
 import { conNumero } from './plural';
@@ -35,12 +35,44 @@ const esFecha = (f) => typeof f === 'string' && esFechaValida(f);
 // RF-1. Ventana móvil
 // ---------------------------------------------------------------------------------------------------------------
 
-/** Fechas (≤ hoy) con actividad según `hayActividad` en un resumen por fecha. */
-export function fechasConActividad(resumenPorFecha, hoy) {
+/**
+ * Fechas (≤ hoy) con actividad según `hayActividad` en un resumen por fecha.
+ * Spec 136 (I3): con `{ areas }`, solo cuentan las áreas marcadas (`hayActividadEnAreas`); sin ella, como siempre.
+ * @param {Object} resumenPorFecha
+ * @param {string} [hoy]
+ * @param {{ areas?: string[] }} [opciones]
+ */
+export function fechasConActividad(resumenPorFecha, hoy, opciones = {}) {
   if (!resumenPorFecha || typeof resumenPorFecha !== 'object') return [];
+  const areas = Array.isArray(opciones?.areas) ? opciones.areas : null;
   return Object.keys(resumenPorFecha).filter(
-    (f) => esFecha(f) && (!hoy || f <= hoy) && hayActividad(resumenPorFecha[f])
+    (f) =>
+      esFecha(f) &&
+      (!hoy || f <= hoy) &&
+      (areas ? hayActividadEnAreas(resumenPorFecha[f], areas) : hayActividad(resumenPorFecha[f]))
   );
+}
+
+/**
+ * Spec 136 (I3): ¿hoy tiene actividad en alguna de las áreas marcadas? Mismo criterio que la línea de la ventana
+ * para los días pasados, pero con los datos de hoy en vivo (los que usa Inicio) más el resumen de hoy.
+ * Sin `areas`, cuenta todas (igual que `hayActividad`).
+ * @param {{ ejercicios?: number, kcal?: number, aguaMl?: number, minutos?: number, checkin?: Object|null,
+ *   resumenHoy?: Object|null, areas?: string[] }} datos
+ * @returns {boolean}
+ */
+export function hoyActivoEnAreas({ ejercicios = 0, kcal = 0, aguaMl = 0, minutos = 0, checkin = null, resumenHoy = null, areas } = {}) {
+  const lista = Array.isArray(areas) ? areas : null;
+  const cuenta = (clave) => !lista || lista.includes(clave);
+  const c = checkin && typeof checkin === 'object' ? checkin : {};
+  const enVivo =
+    (cuenta('entreno') && (Number(ejercicios) || 0) > 0) ||
+    (cuenta('comida') && (Number(kcal) || 0) > 0) ||
+    (cuenta('agua') && (Number(aguaMl) || 0) > 0) ||
+    (cuenta('estudio') && (Number(minutos) || 0) > 0) ||
+    (cuenta('animo') && Number.isInteger(c.animo)) ||
+    (cuenta('sueno') && (Number(c.suenoHoras) || 0) > 0);
+  return enVivo || (lista ? hayActividadEnAreas(resumenHoy, lista) : hayActividad(resumenHoy));
 }
 
 /**
@@ -70,7 +102,8 @@ export function ventanaActividad({ fechas, hoy, dias = DIAS_VENTANA, primera = n
  */
 export function textoVentana(v, verbo = 'Activo') {
   if (!v || !(v.activos > 0) || !(v.total > 0)) return null;
-  if (v.total === 1) return `${verbo} 1 de 1 día`;
+  // Spec 136 (I2): con un solo día en la ventana, «Activo hoy» y no «Activo 1 de 1 día».
+  if (v.total === 1) return `${verbo} hoy`;
   if (v.desdeInicio) return `${verbo} ${v.activos} de ${conNumero(v.total, 'día', 'días')} desde que empezaste`;
   return `${verbo} ${v.activos} de los últimos ${conNumero(v.total, 'día', 'días')}`;
 }

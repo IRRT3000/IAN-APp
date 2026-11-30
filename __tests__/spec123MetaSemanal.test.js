@@ -75,7 +75,7 @@ describe('CA-5: recuento puro', () => {
 
   test('textos de la fila «Semana»', () => {
     expect(textoSemana({ dias: 2, meta: 3, cuenta: 'estudio' })).toEqual({
-      visible: 'Semana 2/3',
+      visible: 'Semana 2 de 3',
       leido: 'Esta semana: 2 de 3 días con estudio',
     });
     expect(textoSemana({ dias: 2, meta: 3, cuenta: 'cualquiera' }).leido).toBe('Esta semana: 2 de 3 días con actividad');

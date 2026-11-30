@@ -53,6 +53,7 @@ import {
   cambioTendencia,
   datosSemanaPasada,
   fechasConActividad,
+  hoyActivoEnAreas,
   lineasSemanaPasada,
   logrosRegreso,
   minutosEstudioMes,
@@ -362,12 +363,22 @@ export default function MenuBienvenida({
   const puedeRegistrar = typeof onRegistrar === 'function';
 
   // Spec 116 (RF-1): «Activo 9 de los últimos 14 días»; hoy cuenta en vivo.
+  // Spec 136 (I3): solo cuentan las áreas marcadas, como la meta («Activo» y «0 de 3 días» no se contradicen).
+  const hoyActivoAreas = hoyActivoEnAreas({
+    ejercicios,
+    kcal,
+    aguaMl: agua.ml,
+    minutos,
+    checkin: checkinHoy,
+    resumenHoy: resumenAnual?.[fechaHoy],
+    areas,
+  });
   const lineaVentana = useMemo(() => {
     if (!datosCargados) return null;
-    const fechas = fechasConActividad(resumenRec, fechaHoy).filter((f) => f < fechaHoy);
-    if (hoyHayActividad) fechas.push(fechaHoy);
+    const fechas = fechasConActividad(resumenRec, fechaHoy, { areas }).filter((f) => f < fechaHoy);
+    if (hoyActivoAreas) fechas.push(fechaHoy);
     return textoVentana(ventanaActividad({ fechas, hoy: fechaHoy, primera: actividadTotal?.primera ?? null }), 'Activo');
-  }, [datosCargados, resumenRec, fechaHoy, hoyHayActividad, actividadTotal]);
+  }, [datosCargados, resumenRec, fechaHoy, hoyActivoAreas, actividadTotal, areas]);
 
   // Spec 116 (RF-2): «Bienvenido de vuelta» cuando Siguiente acción da el regreso, con hasta 2 logros reales.
   const constancia = useConstancia(versionConstancia);
@@ -519,6 +530,7 @@ export default function MenuBienvenida({
           <EntradaSuave clave="inicio-checkin" indice={2} style={styles.bloque}>
             <TarjetaCheckin
               checkinHoy={checkinHoy}
+              fechaHoy={fechaHoy}
               onGuardar={checkin.guardar}
               pedirEdicion={pedirEdicionCheckin}
               idTitulo={ID_TITULO_CHECKIN}

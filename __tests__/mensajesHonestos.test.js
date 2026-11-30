@@ -130,9 +130,9 @@ describe('CA-7: textoSemana', () => {
       leido: 'Esta semana: meta cumplida, 1 día',
     });
   });
-  test('por debajo: «Semana 2/3»', () => {
-    expect(textoSemana({ dias: 2, meta: 3 })).toEqual({ visible: 'Semana 2/3', leido: 'Esta semana: 2 de 3 días' });
-    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: 'Semana 0/1', leido: 'Esta semana: 0 de 1 día' });
+  test('por debajo: «Semana 2 de 3» (Spec 136)', () => {
+    expect(textoSemana({ dias: 2, meta: 3 })).toEqual({ visible: 'Semana 2 de 3', leido: 'Esta semana: 2 de 3 días' });
+    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: 'Semana 0 de 1', leido: 'Esta semana: 0 de 1 día' });
   });
 });
 
