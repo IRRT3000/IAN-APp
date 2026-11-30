@@ -62,8 +62,6 @@ export const platosDestacados = () =>
     .filter(Boolean)
     .map((p) => aResultado(p, 'comun'));
 
-/**
- * @param {string} texto
 /** Spec 140: como mucho estos platos del historial en una búsqueda. */
 export const MAX_HISTORIAL = 5;
 
