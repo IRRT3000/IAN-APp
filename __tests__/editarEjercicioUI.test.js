@@ -10,6 +10,7 @@ import LiveModeModal from '../src/components/LiveModeModal';
 import * as storage from '../src/services/storage';
 import { anunciar } from '../src/utils/accesibilidad';
 import { mostrarAlerta } from '../src/utils/alertUtils';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
@@ -72,13 +73,12 @@ describe('CA-2: Editar desde EntrenamientosView', () => {
     );
 
     // Spec 051: el día pasado también tiene «Editar» (antes era de solo lectura).
-    const dias = screen.getAllByRole('radio');
-    const hoyRadio = dias.find((d) => d.props['aria-checked'] || d.props.accessibilityState?.checked);
-    await fireEvent.press(dias[dias.indexOf(hoyRadio) - 1]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     expect(screen.getAllByRole('button', { name: 'Editar Press banca' })).toHaveLength(1);
-    await fireEvent.press(hoyRadio);
+    await pulsarDiaEnTira(hoy);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Press banca' }));

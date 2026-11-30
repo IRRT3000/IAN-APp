@@ -1147,10 +1147,12 @@ export default function NutricionView({
             : undefined
         }
       />
+      {/* Spec 141: navegable, para que el lunes se pueda volver al domingo anterior. */}
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConComida}
+        navegable
       />
 
       <FlatList

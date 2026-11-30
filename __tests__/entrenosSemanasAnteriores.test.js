@@ -9,6 +9,7 @@ import EntrenamientosView from '../src/components/EntrenamientosView';
 import * as storage from '../src/services/storage';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { sumarDias } from '../src/utils/tendenciaPeso';
+import { usarMiercoles } from '../test-utils/relojFijo';
 
 // El catálogo se sustituye por un botón que elige un ejercicio fijo cuando está abierto.
 jest.mock('../src/components/CatalogoEjerciciosModal', () => {
@@ -47,6 +48,9 @@ jest.mock('../src/utils/accesibilidad', () => ({
 const hace = (dias) => sumarDias(storage.obtenerFechaLocal(), -dias);
 const radioDia = (fecha) =>
   screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(fecha, { conAnio: false })}`) });
+
+// Spec 141: reloj fijo (solo `Date`) en miércoles 2/12/2026: hace 9 días es el lunes 23/11, de la semana anterior.
+usarMiercoles();
 
 beforeEach(async () => {
   jest.clearAllMocks();

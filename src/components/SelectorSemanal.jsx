@@ -14,20 +14,21 @@ import { TOKENS } from '../theme/tokens';
 import { etiquetaDiaSelector } from '../utils/etiquetasFecha';
 import Pulsable from './base/Pulsable';
 import {
+  diaMasRecienteDeSemana,
   diasDeVentana,
   MAX_SEMANAS_ATRAS,
   semanasAtras,
   textoRango,
   textoRangoLeido,
 } from '../utils/semanasNavegables';
-import { sumarDias } from '../utils/tendenciaPeso';
 import { DIAS_SEMANA_CORTO } from '../utils/dateUtilsLocal';
 
 
 /**
- * Arreglo inmutable de los 7 días de la ventana (Spec 098: termina en hoy − 7k).
+ * Arreglo inmutable de los 7 días de la ventana (Spec 141: semana de lunes a domingo, `lunesDe(hoy) − 7k`).
  * Aritmética de fecha local pura (RF-1, Directriz 5): nunca se pasa por UTC.
- * @returns {Array<{ fecha: string, inicial: string, diaMes: string, fechaCorta: string, esHoy: boolean }>}
+ * @returns {Array<{ fecha: string, inicial: string, diaMes: string, fechaCorta: string, esHoy: boolean,
+ *   futuro: boolean }>}
  */
 const calcularDiasSemana = (hoy, k = 0) =>
   diasDeVentana(hoy, k).map((fechaStr) => {
@@ -42,6 +43,8 @@ const calcularDiasSemana = (hoy, k = 0) =>
       diaMes,
       fechaCorta: `${diaMes}/${mes}`,
       esHoy: fechaStr === hoy,
+      // Spec 141: días de la semana actual que aún no llegan (comparación lexicográfica de YYYY-MM-DD).
+      futuro: fechaStr > hoy,
     };
   });
 
@@ -77,35 +80,53 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
     onPress(item.fecha);
   };
 
+  // Spec 141: un día futuro va apagado: sin pulsación, vibración ni resorte, y nunca seleccionado.
+  const futuro = item.futuro === true;
+  const seleccionado = !futuro && estaSeleccionado;
+  const conActividad = !futuro && tieneActividad;
+
   return (
     <Animated.View style={[styles.envoltorioCelda, estiloAnimado]} onLayout={(e) => onMedir?.(item.fecha, e)}>
       <Tocable
-        accessibilityRole="radio" accessibilityLabel={etiquetaDiaSelector({ fecha: item.fecha, esHoy: item.esHoy, tieneActividad })} aria-checked={estaSeleccionado}
+        accessibilityRole="radio"
+        accessibilityLabel={etiquetaDiaSelector({
+          fecha: item.fecha,
+          esHoy: item.esHoy,
+          tieneActividad: conActividad,
+          futuro,
+        })}
+        aria-checked={seleccionado}
+        aria-disabled={futuro}
+        disabled={futuro}
         style={[
           styles.celda,
-          estaSeleccionado && styles.celdaSeleccionada,
-          item.esHoy && !estaSeleccionado && styles.celdaHoy,
+          seleccionado && styles.celdaSeleccionada,
+          item.esHoy && !seleccionado && styles.celdaHoy,
         ]}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        onPress={handlePress}
+        onPressIn={futuro ? undefined : handlePressIn}
+        onPressOut={futuro ? undefined : handlePressOut}
+        onPress={futuro ? undefined : handlePress}
       >
         <Text
           maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-          style={[styles.textoInicial, estaSeleccionado && styles.textoSeleccionado]}
+          style={[styles.textoInicial, seleccionado && styles.textoSeleccionado]}
         >
           {item.inicial}
         </Text>
         <Text
           maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-          style={[styles.textoDiaMes, estaSeleccionado && styles.textoSeleccionado]}
+          style={[
+            styles.textoDiaMes,
+            seleccionado && styles.textoSeleccionado,
+            futuro && styles.textoFuturo,
+          ]}
         >
           {Number(item.diaMes)}
         </Text>
         <View
           style={[
             styles.puntoActividad,
-            tieneActividad && (estaSeleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
+            conActividad && (seleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
           ]}
         />
       </Tocable>
@@ -117,8 +138,8 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
 function FilaSemanas({ hoy, k, fechas, onSeleccionarFecha }) {
   const sinAnterior = k >= MAX_SEMANAS_ATRAS;
   const sinSiguiente = k <= 0;
-  // Al cambiar de semana se elige el día más reciente de la ventana nueva.
-  const ir = (nuevoK) => onSeleccionarFecha(sumarDias(hoy, -7 * nuevoK));
+  // Spec 141: al cambiar de semana se elige su día más reciente (hoy en la actual, el domingo en las pasadas).
+  const ir = (nuevoK) => onSeleccionarFecha(diaMasRecienteDeSemana(hoy, nuevoK));
   return (
     <View style={styles.filaSemanas}>
       <Pulsable
@@ -169,7 +190,8 @@ export default function SelectorSemanal({
   navegable = false,
 }) {
   const hoy = obtenerFechaLocal();
-  // Spec 098: la ventana siempre es la que contiene la fecha elegida; sin `navegable`, la de hoy.
+  // Spec 098 / 141: la ventana es la semana (lunes a domingo) que contiene la fecha elegida; sin `navegable`,
+  // la de hoy.
   const k = navegable ? semanasAtras(fechaSeleccionada, hoy) : 0;
   const dias = useMemo(() => calcularDiasSemana(hoy, k), [hoy, k]);
   const conjuntoActividad = useMemo(
@@ -311,6 +333,10 @@ const styles = StyleSheet.create({
   },
   textoSeleccionado: {
     color: TOKENS.colors.textInverse,
+  },
+  // Spec 141: día de la semana actual que aún no llega.
+  textoFuturo: {
+    color: TOKENS.colors.textMuted,
   },
   puntoActividad: {
     width: 4,

@@ -11,6 +11,7 @@ import { resumenSeriesCorto, etiquetaRepetir } from '../src/components/entrenami
 import * as storage from '../src/services/storage';
 import { anunciar } from '../src/utils/accesibilidad';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { usarDomingo } from '../test-utils/relojFijo';
 
 jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
@@ -85,6 +86,8 @@ describe('CA-1: lista de hoy', () => {
 });
 
 describe('CA-2: día pasado', () => {
+  // Spec 141: reloj fijo (solo `Date`) en domingo 29/11/2026: ayer es el sábado, sexto día de la semana lunes-domingo.
+  usarDomingo();
   // Spec 051: el día pasado ya no es de solo lectura (se puede añadir y corregir).
   it('banner con fecha legible, acciones para completar el día, y «Volver a hoy»', async () => {
     const lista = [reg('p', ayer(), [[50, 8]])];

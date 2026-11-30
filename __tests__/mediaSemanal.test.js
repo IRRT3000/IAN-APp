@@ -6,12 +6,12 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import NutricionView from '../src/components/NutricionView';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
 import { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION } from '../src/services/storage';
-import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 const PERFIL = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01', objetivo: 'Mantenimiento' };
 const comida = (id, fecha, calorias, proteinas) => ({
@@ -32,9 +32,8 @@ const montar = async () => {
   await act(async () => {});
 };
 const elegirDia = async (fecha) => {
-  await fireEvent.press(
-    screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(fecha, { conAnio: false })}`) })
-  );
+  // Spec 141: la tira va de lunes a domingo; un día de la semana anterior se alcanza con «Semana anterior».
+  await pulsarDiaEnTira(fecha);
   await act(async () => {});
 };
 

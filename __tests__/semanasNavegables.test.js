@@ -1,5 +1,6 @@
 /**
  * Semanas navegables (Spec 098, CA-1 y CA-11). Lógica pura con HOY fijo.
+ * Spec 141: semanas de lunes a domingo (HOY es domingo 29/11/2026).
  */
 import fs from 'fs';
 import path from 'path';
@@ -44,15 +45,15 @@ describe('CA-1: diasDeVentana', () => {
     ]);
   });
 
-  it('cruza febrero bien', () => {
-    expect(diasDeVentana('2026-03-02', 0)).toEqual([
+  it('cruza febrero bien (Spec 141: lunes 23/2 a domingo 1/3)', () => {
+    expect(diasDeVentana('2026-03-01', 0)).toEqual([
+      '2026-02-23',
       '2026-02-24',
       '2026-02-25',
       '2026-02-26',
       '2026-02-27',
       '2026-02-28',
       '2026-03-01',
-      '2026-03-02',
     ]);
   });
 });
@@ -66,13 +67,20 @@ describe('CA-1: fechaPermitida', () => {
     expect(fechaPermitida(limite, HOY)).toBe(true);
     expect(fechaPermitida(sumarDias(limite, -1), HOY)).toBe(false);
   });
+
+  it('Spec 141: con HOY entre semana el límite es el lunes de hace 52 semanas', () => {
+    const miercoles = '2026-12-02';
+    const limite = sumarDias('2026-11-30', -7 * 52);
+    expect(fechaPermitida(limite, miercoles)).toBe(true);
+    expect(fechaPermitida(sumarDias(limite, -1), miercoles)).toBe(false);
+  });
 });
 
 describe('CA-1: textos del rango', () => {
   it('textoRango', () => {
     expect(textoRango(diasDeVentana(HOY, 1), HOY)).toBe('16 – 22 nov');
     expect(textoRango(diasDeVentana('2026-11-01', 0), HOY)).toBe('26 oct – 1 nov');
-    expect(textoRango(diasDeVentana('2025-11-22', 0), HOY)).toBe('16 – 22 nov 2025');
+    expect(textoRango(diasDeVentana('2025-11-22', 0), HOY)).toBe('17 – 23 nov 2025');
     expect(textoRango(diasDeVentana('2026-01-04', 0), HOY)).toBe('29 dic 2025 – 4 ene 2026');
   });
 
