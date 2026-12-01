@@ -12,3 +12,7 @@ Detalles que ensucian cada captura: «Completa tu perfil» se repite en 3 pantal
 - **CA-4:** Las notas técnicas («Meta automática según tu perfil…», «Se envía a Google Gemini…») pasan a un ícono de información que abre el texto completo; el texto no se elimina.
 - **CA-5:** (decidido por Ian, 1 dic 2026) Los 6 anillos de Inicio se mantienen tal cual; no se ocultan Ánimo ni Sueño.
 - **CA-6:** Tests de texto actualizados (spec112 y los que busquen esos textos) y accesibilidad del menú «…».
+
+## Nota de implementación (revisión de código)
+- Físico conserva su botón «Completar perfil» dentro de la sección de perfil (acción del propio formulario, no un aviso repetido): excepción aceptada al CA-1.
+- La línea «Activo X de los últimos 14 días» sigue también en la tarjeta de motivación: la protegen los tests de la Spec 116 (ventana y regreso con diciembre). Unificarla queda para una spec futura.
