@@ -5,6 +5,7 @@
  * otros datos del usuario ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
+import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { normalizarNombre } from './progresoEjercicio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
 
@@ -106,7 +107,7 @@ export function construirContextoProgreso({ nombre, metrica, puntos } = {}) {
 /** Prompt de la explicación. El nombre del ejercicio va entre comillas como dato, no como instrucción. */
 export function construirPromptExplicacionProgreso(c) {
   const nombreMetrica = NOMBRE_METRICA[c.metrica];
-  const lineas = c.puntos.map((p) => `- ${p.fecha}: ${formatearDecimal(p.valor, { decimales: 2 })} kg`);
+  const lineas = c.puntos.map((p) => `- ${fechaLegibleIA(p.fecha)}: ${formatearDecimal(p.valor, { decimales: 2 })} kg`);
   const grupo =
     c.agrupado === 'semana'
       ? 'Cada punto es la mejor sesión de su semana.'
@@ -124,6 +125,7 @@ REGLAS:
 2. Sin reproches, sin culpa y nada médico. Sin emojis. Español neutro, en segunda persona.
 3. "resumen": cómo ha ido, máximo ${LARGO_RESUMEN_PROGRESO} caracteres.
 4. "consejo": una sola idea concreta para las próximas sesiones, máximo ${LARGO_CONSEJO_PROGRESO} caracteres.
+5. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre»; nunca en formato AAAA-MM-DD.
 
 Devuelve solo el objeto JSON del esquema.`;
 }
@@ -137,8 +139,8 @@ const recortar = (v, max) => {
 export function validarExplicacionProgreso(json) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
   if (typeof json.resumen !== 'string' || typeof json.consejo !== 'string') return null;
-  const resumen = recortar(json.resumen, LARGO_RESUMEN_PROGRESO);
-  const consejo = recortar(json.consejo, LARGO_CONSEJO_PROGRESO);
+  const resumen = recortar(humanizarFechasISO(json.resumen), LARGO_RESUMEN_PROGRESO);
+  const consejo = recortar(humanizarFechasISO(json.consejo), LARGO_CONSEJO_PROGRESO);
   if (!resumen || !consejo) return null;
   return { resumen, consejo };
 }
