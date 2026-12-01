@@ -1025,6 +1025,7 @@ export default function EntrenamientosView({
               registrosDelDia={entrenamientosFecha}
               entrenamientos={entrenamientos}
               onIrAConfiguracion={onAbrirConfiguracion}
+              puedeCompartir={puedeCompartir}
             />
           ) : null
         }

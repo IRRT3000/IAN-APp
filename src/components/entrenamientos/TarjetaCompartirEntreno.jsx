@@ -1,6 +1,8 @@
 /**
  * Imagen del entreno del día que se comparte (Spec 085, RF-2). 320 × 400 fijos (4:5): es lo que se captura.
  * Sin datos del perfil. La letra no escala (maxFontSizeMultiplier 1) para que la imagen nunca se desborde.
+ * Spec 148: `variante` elige la imagen ('entreno' por defecto, 'analisis' en 9:16). Una variante nueva (p. ej.
+ * 'progreso') añade su entrada en `VARIANTES_TARJETA` y su rama aquí.
  */
 import React, { forwardRef } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -9,9 +11,19 @@ import { Text as TextoBase } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { NOMBRE_APP, fechaTarjeta, textoRestantes } from '../../utils/tarjetaCompartir';
+import TarjetaCompartirAnalisis, { ALTO_TARJETA_ANALISIS, ANCHO_TARJETA_ANALISIS } from './TarjetaCompartirAnalisis';
 
 export const ANCHO_TARJETA = 320;
 export const ALTO_TARJETA = 400;
+
+/** Tamaño de la vista previa (lo que se captura) y de la imagen final de cada variante. */
+export const VARIANTES_TARJETA = Object.freeze({
+  entreno: { ancho: ANCHO_TARJETA, alto: ALTO_TARJETA, captura: { width: 1080, height: 1350 } }, // 4:5
+  analisis: { ancho: ANCHO_TARJETA_ANALISIS, alto: ALTO_TARJETA_ANALISIS, captura: { width: 1080, height: 1920 } }, // 9:16
+});
+
+/** La variante conocida o 'entreno'. */
+export const varianteTarjeta = (variante) => (Object.prototype.hasOwnProperty.call(VARIANTES_TARJETA, variante ?? '') ? variante : 'entreno');
 
 const Text = (props) => <TextoBase maxFontSizeMultiplier={1} {...props} />;
 
@@ -38,7 +50,13 @@ function Cifra({ valor, unidad, etiqueta }) {
   );
 }
 
-const TarjetaCompartirEntreno = forwardRef(function TarjetaCompartirEntreno({ fecha, resumen }, ref) {
+const TarjetaCompartirEntreno = forwardRef(function TarjetaCompartirEntreno(
+  { fecha, resumen, variante, analisis, datosSesion },
+  ref
+) {
+  if (varianteTarjeta(variante) === 'analisis') {
+    return <TarjetaCompartirAnalisis ref={ref} fecha={fecha} analisis={analisis} datosSesion={datosSesion} />;
+  }
   return (
     <View
       ref={ref}

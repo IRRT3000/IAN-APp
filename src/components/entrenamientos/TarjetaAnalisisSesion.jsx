@@ -5,6 +5,8 @@
  *   «Cerrar» y «Volver a analizar». Los análisis largos guardados antes se recortan con «…» al mostrarlos.
  *   Se lee de lo guardado: reabrir Entrenos no vuelve a llamar a Gemini (CA-3).
  * - Un fallo (también una respuesta que no cumple el esquema) muestra el error y no guarda nada.
+ * - Spec 148: con análisis y menú de compartir del sistema (`puedeCompartir`, nunca en la web), «Compartir» abre la
+ *   imagen 9:16 del análisis, con la insignia de récord si la sesión lo tiene.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -18,6 +20,8 @@ import {
   recortarTextoSesion,
 } from '../../utils/analisisSesion';
 import { soloFuerza } from '../../utils/cardio';
+import { datosSesionParaCompartir } from '../../utils/tarjetaCompartir';
+import ModalCompartirEntreno from './ModalCompartirEntreno';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
 import { vibrarError, vibrarExito } from '../../services/haptics';
@@ -26,7 +30,15 @@ import { reproducirSonido } from '../../services/sonidos';
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 
-export default function TarjetaAnalisisSesion({ fecha, registrosDelDia = [], entrenamientos = [], onIrAConfiguracion }) {
+export default function TarjetaAnalisisSesion({
+  fecha,
+  registrosDelDia = [],
+  entrenamientos = [],
+  onIrAConfiguracion,
+  puedeCompartir = false,
+}) {
+  // Spec 148: datos de la imagen (se calculan al pulsar «Compartir», no en cada render).
+  const [compartiendo, setCompartiendo] = useState(null);
   const [estado, setEstado] = useState({ fecha: null, entrada: null });
   // «Cerrar» vale para el día en que se pulsó (al cambiar de día, la tarjeta vuelve a verse).
   const [cerradaEn, setCerradaEn] = useState(null);
@@ -155,6 +167,18 @@ export default function TarjetaAnalisisSesion({ fecha, registrosDelDia = [], ent
           onPress={() => setCerradaEn(fecha)}
           style={styles.accion}
         />
+        {puedeCompartir ? (
+          <Boton
+            variante="secundario"
+            icono="share"
+            texto="Compartir"
+            etiqueta="Compartir el análisis de la sesión como imagen"
+            onPress={() =>
+              setCompartiendo({ fecha, datosSesion: datosSesionParaCompartir({ registros: registrosDelDia, entrenamientos }) })
+            }
+            style={styles.accion}
+          />
+        ) : null}
         {fuerza.length > 0 ? (
           <BotonIA
             texto="Volver a analizar"
@@ -168,6 +192,16 @@ export default function TarjetaAnalisisSesion({ fecha, registrosDelDia = [], ent
           />
         ) : null}
       </View>
+      {compartiendo && compartiendo.fecha === fecha ? (
+        <ModalCompartirEntreno
+          visible
+          variante="analisis"
+          fecha={fecha}
+          analisis={entrada.analisis}
+          datosSesion={compartiendo.datosSesion}
+          onCerrar={() => setCompartiendo(null)}
+        />
+      ) : null}
     </Tarjeta>
   );
 }

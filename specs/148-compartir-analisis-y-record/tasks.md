@@ -1,5 +1,5 @@
-- [ ] T1 `TarjetaCompartirEntreno.jsx`
-- [ ] T2 `ModalCompartirEntreno.jsx`
-- [ ] T3 `TarjetaAnalisisSesion.jsx`
-- [ ] T4 Fecha con `fechaLegibleIA` (Spec 146).
-- [ ] T5 Tests nuevos `__tests__/spec148CompartirAnalisis.test.js`.
+- [x] T1 `TarjetaCompartirEntreno.jsx`
+- [x] T2 `ModalCompartirEntreno.jsx`
+- [x] T3 `TarjetaAnalisisSesion.jsx`
+- [x] T4 Fecha con `fechaLegibleIA` (Spec 146).
+- [x] T5 Tests nuevos `__tests__/spec148CompartirAnalisis.test.js`.
