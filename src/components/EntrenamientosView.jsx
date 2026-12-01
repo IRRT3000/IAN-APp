@@ -626,8 +626,11 @@ export default function EntrenamientosView({
     vibrarExito();
   };
 
-  /** Spec 059: comprueba el récord con la lista de antes de guardar. `anunciarlo` false lo deja a Live Mode (Spec 101). */
-  const comprobarRecord = (antes, datosEjercicio, fecha, anunciarlo) => {
+  /**
+   * Spec 059: comprueba el récord con la lista de antes de guardar. `anunciarlo` false lo deja a Live Mode (Spec 101).
+   * `fechaVisible`: el día que quedará seleccionado (la franja solo se monta en el día del récord).
+   */
+  const comprobarRecord = (antes, datosEjercicio, fecha, anunciarlo, fechaVisible = fechaSeleccionada) => {
     const pasada = rutinaEnCurso ? pasadaRutinaRef.current : null;
     try {
       const esRecord = registroEsRecord(antes, {
@@ -638,13 +641,16 @@ export default function EntrenamientosView({
       if (esRecord) {
         if (anunciarlo) anunciar(`Nuevo récord en ${datosEjercicio.ejercicio}`);
         // Spec 154 (CA-3): el háptico de éxito lo da la franja al asentarse (`onAsentado`), uno solo por récord.
+        // Si la franja no se va a montar (otro día seleccionado), vibra aquí; `vibrarRecord` evita repetirlo.
+        const marca = guardadoEnRef.current;
+        if (fecha !== fechaVisible) vibrarRecord(marca);
         setRecordReciente({
           ejercicio: datosEjercicio.ejercicio,
           // Spec 151: el peso máximo de lo guardado, para «¡Nuevo récord! Sentadilla 70 kg».
           peso: resumirSeries(seriesDeRegistro({ ejercicio: datosEjercicio.ejercicio, seriesDetalle: datosEjercicio.seriesDetalle })).pesoMaximo,
           // Spec 154 (CA-2): la cifra cuenta desde el récord anterior.
           pesoAnterior: mejorPesoAnterior(antes, datosEjercicio.ejercicio, fecha),
-          marca: guardadoEnRef.current,
+          marca,
           fecha,
           ...(pasada ? { pasada } : {}),
         });
@@ -725,7 +731,8 @@ export default function EntrenamientosView({
       setEjercicioActivo(null);
       setDraftSesion(null);
       setFechaRegistro(null);
-      if (fechaPermitida(fechaConsolidacion, obtenerFechaLocal())) setFechaSeleccionada(fechaConsolidacion);
+      const irAFecha = fechaPermitida(fechaConsolidacion, obtenerFechaLocal());
+      if (irAFecha) setFechaSeleccionada(fechaConsolidacion);
 
       // Spec 125 (RF-3): terminar el último ejercicio de la rutina del plan cuenta la sesión (una vez al día).
       // Aparte: si falla, el ejercicio ya está guardado. Saltar el último ejercicio no pasa por aquí: no cuenta.
@@ -742,7 +749,13 @@ export default function EntrenamientosView({
       // semanal no repita háptico ni sonido; el récord solo anuncia y muestra su franja.
       guardadoEnRef.current = Date.now();
       // Spec 059: aparte, para que un fallo aquí no muestre «No se pudo guardar».
-      const esRecordFinal = comprobarRecord(antes, datosEjercicio, fechaConsolidacion, true);
+      const esRecordFinal = comprobarRecord(
+        antes,
+        datosEjercicio,
+        fechaConsolidacion,
+        true,
+        irAFecha ? fechaConsolidacion : fechaSeleccionada
+      );
       // Spec 108 (D1, I6): en la web, el foco va a la tarjeta nueva cuando el gestor ya lo devolvió a
       // «Empezar ejercicio»; si la lista no la montó, se queda ahí.
       const idNuevo = Array.isArray(listaActualizada) ? listaActualizada[0]?.id : null;

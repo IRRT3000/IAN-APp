@@ -138,11 +138,13 @@ describe('mejorPesoAnterior', () => {
 
 describe('CA-3: un solo háptico por récord (estático)', () => {
   const leer = (rel) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
-  it('comprobarRecord no vibra; vibra la franja al asentarse y Live Mode omite su háptico con récord', () => {
+  it('comprobarRecord solo vibra si la franja no se monta; si no, vibra la franja al asentarse y Live Mode omite su háptico', () => {
     const vista = leer('src/components/EntrenamientosView.jsx');
     const inicio = vista.indexOf('const comprobarRecord');
     const fin = vista.indexOf('const cerrarEdicion');
-    expect(vista.slice(inicio, fin)).not.toMatch(/vibrar\w*\(/);
+    const cuerpo = vista.slice(inicio, fin);
+    expect(cuerpo.match(/vibrar\w*\(/g)).toEqual(['vibrarRecord(']);
+    expect(cuerpo).toMatch(/if \(fecha !== fechaVisible\) vibrarRecord\(marca\);/);
     expect(vista).toMatch(/onAsentado=\{\(\) => vibrarRecord\(/);
     const live = leer('src/components/LiveModeModal.jsx');
     expect(live).toMatch(/if \(!hayRecord\) vibrarEjercicioCompletado\(\);/);

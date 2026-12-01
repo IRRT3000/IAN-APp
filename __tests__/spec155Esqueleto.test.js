@@ -167,10 +167,12 @@ describe('Consejo del día', () => {
   it('con carga larga: esqueleto, «Preparando tu consejo» a los 400 ms, consejo por partes y «Consejo listo»', async () => {
     jest.useFakeTimers();
     const r = await render(<TarjetaConsejoDelDia consejo={null} cargando fechaHoy={HOY} />);
-    expect(screen.getByTestId('consejo-del-dia-cargando').props['aria-busy']).toBe(true);
-    expect(screen.getByTestId('esqueleto-ia', OCULTOS)).toBeTruthy();
+    // Antes de 400 ms no se pinta el esqueleto (una carga rápida no parpadea).
+    expect(screen.queryByTestId('esqueleto-ia', OCULTOS)).toBeNull();
     expect(textosAnunciados()).toEqual([]);
     await act(async () => jest.advanceTimersByTime(ESPERA_ANUNCIO_CONSEJO));
+    expect(screen.getByTestId('consejo-del-dia-cargando').props['aria-busy']).toBe(true);
+    expect(screen.getByTestId('esqueleto-ia', OCULTOS)).toBeTruthy();
     expect(textosAnunciados()).toEqual(['Preparando tu consejo']);
     await r.rerender(<TarjetaConsejoDelDia consejo={CONSEJO} cargando={false} fechaHoy={HOY} />);
     expect(screen.queryByTestId('esqueleto-ia', OCULTOS)).toBeNull();
@@ -181,9 +183,13 @@ describe('Consejo del día', () => {
   it('el consejo guardado que llega enseguida no se anuncia', async () => {
     jest.useFakeTimers();
     const r = await render(<TarjetaConsejoDelDia consejo={null} cargando fechaHoy={HOY} />);
+    await act(async () => jest.advanceTimersByTime(ESPERA_ANUNCIO_CONSEJO - 50));
+    expect(screen.queryByTestId('esqueleto-ia', OCULTOS)).toBeNull();
     await r.rerender(<TarjetaConsejoDelDia consejo={CONSEJO} cargando={false} fechaHoy={HOY} />);
     await act(async () => jest.advanceTimersByTime(ESPERA_ANUNCIO_CONSEJO * 2));
     expect(textosAnunciados()).toEqual([]);
+    // Sin esqueleto visto, en cada visita el consejo aparece de una vez (sin entrada por partes).
+    expect(conEntrada(screen.getByTestId('consejo-del-dia'))).toBe(0);
   });
 
   it('sin carga previa el consejo aparece sin entrada por partes', async () => {

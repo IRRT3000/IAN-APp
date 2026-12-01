@@ -56,17 +56,19 @@ function CeldaHoyAnimada() {
   return <Animated.View testID="celda-hoy-animada" style={[styles.celda, estilo]} />;
 }
 
-export default function TarjetaConstancia({ fechas = [], hoy, primera = null, onAbrir, onRegistrar }) {
+export default function TarjetaConstancia({ fechas = [], hoy, primera = null, listo = true, onAbrir, onRegistrar }) {
   const celdas = useMemo(() => celdasConstancia(fechas, hoy, SEMANAS_CONSTANCIA), [fechas, hoy]);
   const cifraVentana = useMemo(() => textoDiasActivosVentana(fechas, hoy, primera), [fechas, hoy, primera]);
   const resumen = useMemo(() => resumenAccesibleConstancia(fechas, hoy, primera), [fechas, hoy, primera]);
   const activos = useMemo(() => ventanaActividad({ fechas, hoy, primera })?.activos ?? 0, [fechas, hoy, primera]);
   const hoyActivo = celdas.some((c) => c.fecha === hoy && c.activo);
   // Spec 156 (CA-2): se compara con lo último que se vio hoy; la primera vista del día no anima.
-  const vistaCifra = useUltimoValorVisto(claveDelDia('constancia-activos', hoy), activos);
-  const vistaHoy = useUltimoValorVisto(claveDelDia('constancia-hoy', hoy), hoyActivo);
+  // Sin agua/check-in cargados (`listo` falso) no compara ni guarda y pinta lo último visto hoy.
+  const vistaCifra = useUltimoValorVisto(claveDelDia('constancia-activos', hoy), activos, listo);
+  const vistaHoy = useUltimoValorVisto(claveDelDia('constancia-hoy', hoy), hoyActivo, listo);
+  const activosMostrados = vistaCifra.valor;
   const animarCeldaHoy = hoyActivo && vistaHoy.tipo === 'cambio' && vistaHoy.previo === false;
-  const cifraDesde = vistaCifra.tipo === 'cambio' && typeof vistaCifra.previo === 'number' ? vistaCifra.previo : activos;
+  const cifraDesde = vistaCifra.tipo === 'cambio' && typeof vistaCifra.previo === 'number' ? vistaCifra.previo : activosMostrados;
   if (celdas.length === 0) return null;
   const diasActivos = diasActivosEnCeldas(celdas);
   const hayActividad = diasActivos > 0;
@@ -104,7 +106,7 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, on
           <EncabezadoSeccion etiqueta={TITULO_CONSTANCIA} style={styles.encabezado} />
           {cifraVentana ? (
             <ContadorAnimado
-              valor={activos}
+              valor={activosMostrados}
               desde={cifraDesde}
               duracion={M.cifraMs}
               formato={(n) => `${n}${cifraVentana.slice(String(activos).length)}`}
@@ -133,7 +135,7 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, on
                       styles.celda,
                       c.futuro
                         ? styles.celdaFutura
-                        : c.activo
+                        : (c.fecha === hoy ? vistaHoy.valor : c.activo)
                           ? { backgroundColor: ACTIVO.fondo, borderColor: ACTIVO.borde }
                           : { backgroundColor: INACTIVO.fondo, borderColor: INACTIVO.borde },
                     ]}

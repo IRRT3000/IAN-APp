@@ -243,6 +243,7 @@ export default function MenuBienvenida({
       meta: 1,
       // Spec 104: sin meta numérica; «Hecho» con al menos un registro hoy.
       cifra: textoCifraAnillo('entreno', { valor: ejercicios }).valor,
+      listo: datosCargados,
       etiquetaAccesible: `Entreno: ${textoEntrenoHoy}. Abrir Entrenos`,
       onPress: onIrAFitnessTracker,
     },
@@ -256,6 +257,7 @@ export default function MenuBienvenida({
       // Spec 092: en rango (90–110 %) cuenta como cumplida; por encima, sin check.
       cumplida: estadoKcal === 'cumplida',
       cifra: kcal,
+      listo: datosCargados,
       metaTexto: textoCifraAnillo('calorias', { valor: kcal, meta: metaKcal }).meta,
       etiquetaAccesible: metaKcal
         ? `Calorías: ${kcal} de ${metaKcal} kilocalorías${
@@ -274,6 +276,7 @@ export default function MenuBienvenida({
       cumplida: estadoAgua({ ml: agua.ml, meta: agua.meta, tope: MAX_AGUA_ML }) === 'cumplida',
       // Spec 104: el trazo va en blanco cálido (el azul daría 2,2:1 sobre la pista).
       cifra: formatearCantidadAgua(agua.ml),
+      listo: agua.cargado,
       metaTexto: textoCifraAnillo('agua', { valor: agua.ml, meta: agua.meta }).meta,
       etiquetaAccesible: agua.meta
         ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}. Abrir Nutrición`
@@ -287,6 +290,7 @@ export default function MenuBienvenida({
       valor: minutos,
       meta: metaEstudioMin,
       cifra: minutos,
+      listo: datosCargados,
       metaTexto: textoCifraAnillo('estudio', { valor: minutos, meta: metaEstudioMin }).meta,
       etiquetaAccesible: `Estudio: ${minutos} de ${metaEstudioMin} minutos. Abrir Estudio`,
       onPress: onIrAEstudio,
@@ -298,6 +302,7 @@ export default function MenuBienvenida({
       valor: animoHoy ?? 0,
       meta: 5,
       cifra: textoCifraAnillo('animo', { valor: animoHoy }).valor,
+      listo: checkin.cargado,
       metaTexto: textoCifraAnillo('animo', { valor: animoHoy }).meta,
       etiquetaAccesible: `Ánimo: ${
         animoHoy === null ? 'sin registrar' : `${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}`
@@ -311,6 +316,7 @@ export default function MenuBienvenida({
       valor: suenoHoy ?? 0,
       meta: HORAS_SUENO_AREA,
       cifra: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).valor,
+      listo: checkin.cargado,
       metaTexto: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).meta,
       etiquetaAccesible: `Sueño: ${suenoHoy === null ? 'sin registrar' : textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
       onPress: irACheckin,
@@ -486,6 +492,7 @@ export default function MenuBienvenida({
             fechas={fechasActivas}
             hoy={fechaHoy}
             primera={actividadTotal?.primera ?? null}
+            listo={agua.cargado && checkin.cargado}
             onAbrir={onAbrirConstancia ?? onIrAHeatmap}
             onRegistrar={puedeRegistrar ? () => setHojaRegistroVisible(true) : undefined}
           />

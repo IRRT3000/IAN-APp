@@ -127,6 +127,44 @@ describe('CA-3: anillos de Inicio', () => {
     expect(DURACION_ANILLO_CAMBIO).toBeLessThanOrEqual(300);
   });
 
+  it('al remontar Inicio antes de cargar (0) y luego con el valor real visto, no baja a 0 ni anima', async () => {
+    const conCarga = (valor, listo) => [{ ...anillo(valor)[0], listo }];
+    // Primera vista del día: espera en 0 sin guardar y, al cargar, se llena en 600 ms.
+    const r = await montar(<AnillosDelDia anillos={conCarga(0, false)} />);
+    await r.rerender(<AnillosDelDia anillos={conCarga(500, true)} />);
+    await act(async () => {});
+    expect(tiempo).toHaveBeenCalledWith(0.25, expect.objectContaining({ duration: DURACION_ANILLO_PRIMERA }));
+    await r.unmount();
+    tiempo.mockClear();
+
+    // Otra visita: los datos arrancan en 0 hasta cargar; se pinta lo último visto y no se mueve nada.
+    const r2 = await montar(<AnillosDelDia anillos={conCarga(0, false)} />);
+    expect(screen.getByText('500')).toBeTruthy();
+    expect(tiempo).not.toHaveBeenCalledWith(0, expect.anything());
+    tiempo.mockClear();
+    await r2.rerender(<AnillosDelDia anillos={conCarga(500, true)} />);
+    await act(async () => {});
+    // Ningún movimiento: a lo sumo se reafirma el mismo destino (0.25 del anillo, 500 de la cifra) en 300 ms.
+    expect(tiempo).not.toHaveBeenCalledWith(0, expect.anything());
+    expect(llamadasCon(DURACION_ANILLO_PRIMERA)).toHaveLength(0);
+    tiempo.mock.calls.forEach(([destino]) => expect([0.25, 500]).toContain(destino));
+    expect(screen.getByText('500')).toBeTruthy();
+  });
+
+  it('Tu constancia: sin agua/check-in cargados no compara ni guarda; al cargar igual que antes, no anima', async () => {
+    const r = await montarConstancia(CON_HOY);
+    await r.unmount();
+    tiempo.mockClear();
+    const r2 = await montar(<TarjetaConstancia fechas={PASADAS} hoy={HOY} listo={false} />);
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 de 4 días activos');
+    await r2.rerender(<TarjetaConstancia fechas={CON_HOY} hoy={HOY} listo />);
+    await act(async () => {});
+    expect(screen.queryByTestId('celda-hoy-animada', OCULTOS)).toBeNull();
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 de 4 días activos');
+    expect(llamadasCon(MOVIMIENTO_CONSTANCIA.celdaMs)).toHaveLength(0);
+    expect(leer(claveDelDia('constancia-activos', HOY))).toBe(3);
+  });
+
   it('AnilloProgreso usa la curva ease-out con la duración recibida (600 por defecto)', async () => {
     await montar(<AnilloProgreso valor={30} meta={60} />);
     expect(tiempo).toHaveBeenCalledWith(0.5, expect.objectContaining({ duration: 600, easing: expect.any(Function) }));

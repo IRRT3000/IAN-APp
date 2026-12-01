@@ -1,9 +1,9 @@
 /**
  * Tarjeta «Consejo del día» de Inicio (Spec 079, RF-1 y RF-6). Sin consejo no se pinta.
  * El texto del botón lo pone la app según la acción; el agua suma aquí con `useSumarVaso`.
- * Spec 155: con `cargando` (y sin consejo aún) muestra el esqueleto; el consejo que llega tras la carga entra por
- * partes. Si la carga pasa de 400 ms se anuncia «Preparando tu consejo» y, al llegar, «Consejo listo» (una vez cada
- * uno); el consejo ya guardado del día llega antes y no se anuncia en cada visita a Inicio.
+ * Spec 155: con `cargando` (y sin consejo aún) muestra el esqueleto solo si la carga pasa de 400 ms (antes no pinta
+ * nada) y entonces anuncia «Preparando tu consejo»; al llegar, «Consejo listo» y entrada por partes, solo si el
+ * esqueleto llegó a verse. El consejo ya guardado del día llega antes: en cada visita a Inicio aparece de una vez.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -17,14 +17,15 @@ export const ESPERA_ANUNCIO_CONSEJO = 400;
 
 export default function TarjetaConsejoDelDia({ consejo, cargando = false, fechaHoy, onAguaSumada, manejadores = {} }) {
   const { sumarVaso, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
-  // Spec 155 (CA-2): solo el consejo que llega después de verse el esqueleto entra por partes.
-  const [vioCarga, setVioCarga] = useState(cargando);
-  if (cargando && !consejo && !vioCarga) setVioCarga(true);
+  // Spec 155 (CA-2): el esqueleto solo aparece si la carga pasa de 400 ms, y solo el consejo que llega después de
+  // verse el esqueleto entra por partes (se queda en true para esa llegada).
+  const [vioCarga, setVioCarga] = useState(false);
   const anuncioRef = useRef(false);
   const esperando = cargando && !consejo;
   useEffect(() => {
     if (!esperando) return undefined;
     const t = setTimeout(() => {
+      setVioCarga(true);
       anuncioRef.current = true;
       anunciar('Preparando tu consejo');
     }, ESPERA_ANUNCIO_CONSEJO);
@@ -37,6 +38,7 @@ export default function TarjetaConsejoDelDia({ consejo, cargando = false, fechaH
   }, [consejo]);
 
   if (esperando) {
+    if (!vioCarga) return null;
     return (
       <Tarjeta>
         <View aria-busy testID="consejo-del-dia-cargando">

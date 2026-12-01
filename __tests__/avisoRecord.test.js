@@ -115,6 +115,36 @@ describe('CA-1: récord al guardar', () => {
   });
 });
 
+describe('Spec 154 (CA-3): récord en un día que no queda seleccionado', () => {
+  it('sin franja montada, comprobarRecord vibra una sola vez', async () => {
+    await fijarMeta(7);
+    const hoy = storage.obtenerFechaLocal();
+    // Fuera de las semanas navegables: Entrenos se queda en hoy y la franja del récord no se monta.
+    const fechaVieja = hace(7 * 60);
+    const inicial = [reg('p1', hace(7 * 70), 60)];
+    storage.cargarSesionActivaDraft.mockResolvedValueOnce({
+      ejercicio: EJERCICIO,
+      fecha: fechaVieja,
+      seriesDetalle: [{ serie: 1, peso: '70', repeticiones: '5' }],
+    });
+    storage.guardarEntrenamiento.mockResolvedValueOnce([...inicial, reg('nuevo', fechaVieja, 70)]);
+    await render(<EntrenosConEstado inicial={inicial} />);
+    await esperar();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Terminar y guardar ejercicio' }));
+    await waitFor(() => expect(storage.guardarEntrenamiento).toHaveBeenCalledTimes(1));
+    await esperar();
+    expect(fechaVieja).not.toBe(hoy);
+    expect(anunciar).toHaveBeenCalledWith(`Nuevo récord en ${EJERCICIO}`);
+    expect(screen.queryByLabelText(TEXTO_RECORD)).toBeNull();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 500));
+    });
+    expect(vibrarExito).toHaveBeenCalledTimes(1);
+    expect(vibrarEjercicioCompletado).not.toHaveBeenCalled();
+    expect(hapticos()).toBe(1);
+  });
+});
+
 describe('Spec 151 / Spec 154 (CA-4): récord con «Quitar animaciones»', () => {
   afterEach(() => fijarQuitarAnimaciones(false));
 

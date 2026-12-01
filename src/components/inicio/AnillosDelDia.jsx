@@ -33,8 +33,11 @@ export const animacionSegunVista = ({ tipo, previo, valor }, duracionPrimera) =>
 };
 
 function CeldaAnillo({ a, base }) {
-  const vistaAnillo = useUltimoValorVisto(claveDelDia(`anillo-${a.clave}`), Number(a.valor) || 0);
-  const vistaCifra = useUltimoValorVisto(claveDelDia(`anillo-cifra-${a.clave}`), a.cifra);
+  // Spec 156 (CA-2): sin datos cargados (`a.listo === false`) se pinta lo último visto hoy, sin comparar ni guardar.
+  const listo = a.listo !== false;
+  const vistaAnillo = useUltimoValorVisto(claveDelDia(`anillo-${a.clave}`), Number(a.valor) || 0, listo);
+  const vistaCifra = useUltimoValorVisto(claveDelDia(`anillo-cifra-${a.clave}`), a.cifra, listo);
+  const cifraMostrada = vistaCifra.valor;
   const anillo = animacionSegunVista(vistaAnillo, DURACION_ANILLO_PRIMERA);
   // La cifra conserva su conteo de la primera vista (Spec 075); en un cambio, del valor previo en 300 ms.
   const cifra =
@@ -48,14 +51,14 @@ function CeldaAnillo({ a, base }) {
         haptico="ligero"
         style={styles.pulsable}
       >
-        <AnilloProgreso valor={a.valor} meta={a.meta} color={a.color} cumplida={a.cumplida} {...anillo}>
+        <AnilloProgreso valor={vistaAnillo.valor} meta={a.meta} color={a.color} cumplida={a.cumplida} {...anillo}>
           <Feather name={a.icono} size={20} color={C.textSecondary} />
         </AnilloProgreso>
         <View style={styles.filaCifra}>
-          {typeof a.cifra === 'number' ? (
-            <ContadorAnimado valor={a.cifra} formato={a.formato} style={styles.cifra} {...cifra} />
+          {typeof cifraMostrada === 'number' ? (
+            <ContadorAnimado valor={cifraMostrada} formato={a.formato} style={styles.cifra} {...cifra} />
           ) : (
-            <Text style={styles.cifra}>{a.cifra}</Text>
+            <Text style={styles.cifra}>{cifraMostrada}</Text>
           )}
           {a.metaTexto ? <Text style={styles.meta}>{a.metaTexto}</Text> : null}
         </View>

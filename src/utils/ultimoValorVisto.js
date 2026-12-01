@@ -33,18 +33,35 @@ export function compararConVisto(clave, valor) {
 }
 
 /**
+ * Mientras los datos no cargan (`listo` falso) no se compara ni se guarda: el resultado es 'igual' y `valor` es el
+ * último visto hoy (o el actual si no hay), para pintar lo de la visita anterior sin bajar a 0 y volver a subir.
+ */
+const enEspera = (clave, valor) => {
+  const previo = leer(clave);
+  return { clave, valor: previo === undefined ? valor : previo, previo, tipo: 'igual' };
+};
+
+/**
  * Compara `valor` con el último visto (al montar y cada vez que cambia) y lo guarda tras pintarse.
  * Mientras el valor no cambie, el resultado no se recalcula (aunque el efecto ya haya guardado el actual).
+ * `listo` (por defecto true): sin datos cargados no compara ni guarda (ver `enEspera`); al cargar compara una vez,
+ * así que la primera vista del día sigue siendo 'primera'.
  */
-export function useUltimoValorVisto(clave, valor) {
-  const [estado, setEstado] = useState(() => compararConVisto(clave, valor));
+export function useUltimoValorVisto(clave, valor, listo = true) {
+  const calcular = () => ({
+    clave,
+    entrada: valor,
+    listo,
+    vista: listo ? compararConVisto(clave, valor) : enEspera(clave, valor),
+  });
+  const [estado, setEstado] = useState(calcular);
   let actual = estado;
-  if (estado.clave !== clave || !Object.is(estado.valor, valor)) {
-    actual = compararConVisto(clave, valor);
+  if (estado.clave !== clave || !Object.is(estado.entrada, valor) || estado.listo !== listo) {
+    actual = calcular();
     setEstado(actual);
   }
   useEffect(() => {
-    guardar(clave, valor);
-  }, [clave, valor]);
-  return actual;
+    if (listo) guardar(clave, valor);
+  }, [clave, valor, listo]);
+  return actual.vista;
 }
