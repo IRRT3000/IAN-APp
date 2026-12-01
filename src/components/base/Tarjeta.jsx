@@ -7,13 +7,14 @@ import { StyleSheet, View } from 'react-native';
 import Pulsable from './Pulsable';
 import { TOKENS } from '../../theme/tokens';
 
-export default function Tarjeta({ variante = 'base', onPress, etiqueta, children, style }) {
+export default function Tarjeta({ variante = 'base', onPress, etiqueta, children, style, testID }) {
   const estilo = [styles.comun, styles[variante] ?? styles.base];
   if (typeof onPress === 'function') {
     return (
       <Pulsable
         accessibilityRole="button"
         accessibilityLabel={etiqueta}
+        testID={testID}
         onPress={onPress}
         haptico="ligero"
         style={({ pressed }) => [estilo, pressed && variante !== 'plana' && styles.pulsada, style]}
@@ -22,7 +23,11 @@ export default function Tarjeta({ variante = 'base', onPress, etiqueta, children
       </Pulsable>
     );
   }
-  return <View style={[estilo, style]}>{children}</View>;
+  return (
+    <View testID={testID} style={[estilo, style]}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

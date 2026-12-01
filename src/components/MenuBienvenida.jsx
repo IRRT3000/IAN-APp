@@ -13,6 +13,7 @@ import { MAX_AGUA_ML } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import AnillosDelDia from './inicio/AnillosDelDia';
+import TarjetaConstancia from './inicio/TarjetaConstancia';
 import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
 import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
@@ -110,6 +111,8 @@ export default function MenuBienvenida({
   // Spec 079: el consejo del día se pide cuando App terminó de leer los datos.
   datosCargados = false,
   onIrAHeatmap,
+  // Spec 150: tocar «Tu constancia» abre el mapa de calor (App); sin la prop, `onIrAHeatmap`.
+  onAbrirConstancia,
   onAbrirConfiguracion,
   // Spec 115: «Ir a Configuración» con la sección de Gemini abierta (el engranaje sigue con `onAbrirConfiguracion`).
   onAbrirConfiguracionIA,
@@ -373,12 +376,17 @@ export default function MenuBienvenida({
     resumenHoy: resumenAnual?.[fechaHoy],
     areas,
   });
-  const lineaVentana = useMemo(() => {
+  // Spec 150: los mismos días activos alimentan la ventana y «Tu constancia» (mapa de 8 semanas y días activos).
+  const fechasActivas = useMemo(() => {
     if (!datosCargados) return null;
     const fechas = fechasConActividad(resumenRec, fechaHoy, { areas }).filter((f) => f < fechaHoy);
     if (hoyActivoAreas) fechas.push(fechaHoy);
-    return textoVentana(ventanaActividad({ fechas, hoy: fechaHoy, primera: actividadTotal?.primera ?? null }), 'Activo');
-  }, [datosCargados, resumenRec, fechaHoy, hoyActivoAreas, actividadTotal, areas]);
+    return fechas;
+  }, [datosCargados, resumenRec, fechaHoy, hoyActivoAreas, areas]);
+  const lineaVentana = useMemo(() => {
+    if (!fechasActivas) return null;
+    return textoVentana(ventanaActividad({ fechas: fechasActivas, hoy: fechaHoy, primera: actividadTotal?.primera ?? null }), 'Activo');
+  }, [fechasActivas, fechaHoy, actividadTotal]);
 
   // Spec 116 (RF-2): «Bienvenido de vuelta» cuando Siguiente acción da el regreso, con hasta 2 logros reales.
   const constancia = useConstancia(versionConstancia);
@@ -466,6 +474,19 @@ export default function MenuBienvenida({
         {/* Spec 123 (RF-2): solo las áreas marcadas, en el orden de siempre. */}
         <AnillosDelDia anillos={anillos} areas={areas} />
       </EntradaSuave>
+
+      {fechasActivas ? (
+        <EntradaSuave clave="inicio-constancia" indice={1} style={styles.bloque}>
+          {/* Spec 150: «Tu constancia» debajo de los anillos; tocarla abre el mapa de calor completo. */}
+          <TarjetaConstancia
+            fechas={fechasActivas}
+            hoy={fechaHoy}
+            primera={actividadTotal?.primera ?? null}
+            onAbrir={onAbrirConstancia ?? onIrAHeatmap}
+            onRegistrar={puedeRegistrar ? () => setHojaRegistroVisible(true) : undefined}
+          />
+        </EntradaSuave>
+      ) : null}
 
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
         {/* Sin la meta semanal ni los datos de App cargados no se decide (evita mostrar «Vas al día» un instante). */}
