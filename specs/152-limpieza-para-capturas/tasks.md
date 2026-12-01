@@ -1,0 +1,4 @@
+- [ ] T1 `utils/siguienteAccion.js`, `NutricionView.jsx`, `ModalMetaNutricion.jsx`
+- [ ] T2 `components/onboarding/base.js
+- [ ] T3 `EntrenamientosView.jsx` (archivo grande
+- [ ] T4 Ícono de información reutilizando un componente base existente (grep `Ayuda`/`Info` en `co

@@ -1,0 +1,4 @@
+- [ ] T1 Util `utils/inicioAhora.js` con primer registro, mejor actual y diferencia (reutilizar `re
+- [ ] T2 Celebración en el punto donde ya se calcula `esRecord` al guardar (grep `esRecord`), con `
+- [ ] T3 Tarjeta en `ModalProgresoEjercicio.jsx`; variante «progreso» en la tarjeta de compartir (d
+- [ ] T4 Tests `__tests__/spec151Records.test.js`.
