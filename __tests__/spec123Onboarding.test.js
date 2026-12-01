@@ -191,8 +191,9 @@ describe('CA-6: Entreno desmarcado', () => {
     expect(pasosDelFlujo({ objetivo: 'Mantenimiento', sinEntreno: true })).toHaveLength(9);
     expect(pasosDelFlujo({ modo: 'metas', objetivo: 'Mantenimiento', sinEntreno: true })).toHaveLength(3);
     expect(pasosDelFlujo({ modoEdicion: true, sinEntreno: true })).toHaveLength(6);
-    expect(textoDuracionAlta({ sinEntreno: true })).toMatch(/^Son 9 preguntas, 10 si/);
-    expect(textoDuracionAlta()).toMatch(/^Son 11 preguntas, 12 si/);
+    // Spec 152 (CA-2): la bienvenida ya no cuenta preguntas; el texto es el mismo con o sin entreno.
+    expect(textoDuracionAlta({ sinEntreno: true })).toBe('Unos 2 minutos para ajustar tus metas.');
+    expect(textoDuracionAlta()).toBe('Unos 2 minutos para ajustar tus metas.');
   });
 
   test('«Recalcular» con Entreno desmarcado no pregunta la proteína', async () => {

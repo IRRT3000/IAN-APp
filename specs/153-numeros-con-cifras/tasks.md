@@ -1,0 +1,3 @@
+- [x] T1 constante
+- [x] T2 cuatro prompts
+- [x] T3 tests + gate + MEMORY

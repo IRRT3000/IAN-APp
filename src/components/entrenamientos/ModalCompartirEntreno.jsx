@@ -1,6 +1,8 @@
 /**
  * Vista previa y envío de la imagen del entreno del día (Spec 085, RF-3).
  * Se captura la tarjeta visible (nunca una vista oculta: en Android falla) y se comparte con el menú del sistema.
+ * Spec 148: `variante` ('entreno' por defecto, 'analisis' o 'progreso' de la Spec 151) elige la tarjeta, su tamaño y los textos; la captura y el
+ * envío son los mismos.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -13,11 +15,30 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { anunciar, anunciarError } from '../../utils/accesibilidad';
 import { vibrarError } from '../../services/haptics';
-import TarjetaCompartirEntreno, { ALTO_TARJETA, ANCHO_TARJETA } from './TarjetaCompartirEntreno';
+import TarjetaCompartirEntreno, { VARIANTES_TARJETA, varianteTarjeta } from './TarjetaCompartirEntreno';
 
 export const AVISO_ERROR_COMPARTIR = 'No se pudo crear o compartir la imagen. Vuelve a intentarlo.';
-// 4:5 a 1080 px de ancho, igual en todos los teléfonos.
-const OPCIONES_CAPTURA = { format: 'png', quality: 1, result: 'tmpfile', width: 1080, height: 1350 };
+// A 1080 px de ancho, igual en todos los teléfonos (4:5 el entreno, 9:16 el análisis).
+const OPCIONES_CAPTURA = { format: 'png', quality: 1, result: 'tmpfile' };
+
+const TEXTOS = Object.freeze({
+  entreno: {
+    titulo: 'Compartir entreno',
+    etiquetaBoton: 'Compartir imagen del entreno',
+    etiquetaCerrar: 'Cerrar compartir entreno',
+  },
+  analisis: {
+    titulo: 'Compartir análisis',
+    etiquetaBoton: 'Compartir imagen del análisis',
+    etiquetaCerrar: 'Cerrar compartir análisis',
+  },
+  // Spec 151 (CA-3): «Inicio → Ahora» de un ejercicio.
+  progreso: {
+    titulo: 'Compartir progreso',
+    etiquetaBoton: 'Compartir imagen del progreso',
+    etiquetaCerrar: 'Cerrar compartir progreso',
+  },
+});
 
 /**
  * Borra una captura anterior. Nunca la recién compartida: en Android la otra app lee el archivo después de que
@@ -33,7 +54,10 @@ const borrarTemporal = (uri) => {
   }
 };
 
-export default function ModalCompartirEntreno({ visible, fecha, resumen, onCerrar }) {
+export default function ModalCompartirEntreno({ visible, fecha, resumen, variante, analisis, datosSesion, progreso, onCerrar }) {
+  const tipo = varianteTarjeta(variante);
+  const { ancho: anchoTarjeta, alto: altoTarjeta, captura } = VARIANTES_TARJETA[tipo];
+  const textos = TEXTOS[tipo];
   const insets = useSafeInsets();
   const tarjetaRef = useRef(null);
   const ocupadoRef = useRef(false);
@@ -41,7 +65,7 @@ export default function ModalCompartirEntreno({ visible, fecha, resumen, onCerra
   const { width } = useWindowDimensions();
   // En pantallas estrechas se escala el contenedor de la vista previa (no la vista capturada).
   const disponible = width - (TOKENS.spacing.sm * 2 + 2) * 2;
-  const escala = disponible > 0 && disponible < ANCHO_TARJETA ? disponible / ANCHO_TARJETA : 1;
+  const escala = disponible > 0 && disponible < anchoTarjeta ? disponible / anchoTarjeta : 1;
   const montadoRef = useRef(true);
   const [preparando, setPreparando] = useState(false);
   const [error, setError] = useState('');
@@ -64,10 +88,10 @@ export default function ModalCompartirEntreno({ visible, fecha, resumen, onCerra
       ultimaUriRef.current = null;
     }
     try {
-      const uri = await captureRef(tarjetaRef, OPCIONES_CAPTURA);
+      const uri = await captureRef(tarjetaRef, { ...OPCIONES_CAPTURA, ...captura });
       ultimaUriRef.current = uri;
       // Cancelar el menú del sistema resuelve sin error: no se avisa de nada.
-      await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Compartir entreno', UTI: 'public.png' });
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: textos.titulo, UTI: 'public.png' });
     } catch {
       if (montadoRef.current) {
         vibrarError();
@@ -80,33 +104,42 @@ export default function ModalCompartirEntreno({ visible, fecha, resumen, onCerra
     }
   };
 
-  if (!resumen) return null;
+  const faltanDatos = tipo === 'analisis' ? !analisis : tipo === 'progreso' ? !progreso?.datos : !resumen;
+  if (faltanDatos) return null;
 
   return (
     <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
       <View style={[styles.backdrop, { paddingTop: insets.top + TOKENS.spacing.md, paddingBottom: insets.bottom + TOKENS.spacing.md }]}>
-        <View style={styles.contenedor}>
+        <View style={[styles.contenedor, { maxWidth: anchoTarjeta + TOKENS.spacing.sm * 2 + 2 }]}>
           <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
-            Compartir entreno
+            {textos.titulo}
           </Text>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContenido} showsVerticalScrollIndicator={false}>
-            <View style={{ width: ANCHO_TARJETA * escala, height: ALTO_TARJETA * escala }}>
+          <ScrollView style={[styles.scroll, { maxHeight: altoTarjeta }]} contentContainerStyle={styles.scrollContenido} showsVerticalScrollIndicator={false}>
+            <View style={{ width: anchoTarjeta * escala, height: altoTarjeta * escala }}>
               <View
                 style={
                   escala < 1
                     ? {
-                        width: ANCHO_TARJETA,
-                        height: ALTO_TARJETA,
+                        width: anchoTarjeta,
+                        height: altoTarjeta,
                         transform: [
-                          { translateX: (ANCHO_TARJETA * (escala - 1)) / 2 },
-                          { translateY: (ALTO_TARJETA * (escala - 1)) / 2 },
+                          { translateX: (anchoTarjeta * (escala - 1)) / 2 },
+                          { translateY: (altoTarjeta * (escala - 1)) / 2 },
                           { scale: escala },
                         ],
                       }
                     : null
                 }
               >
-                <TarjetaCompartirEntreno ref={tarjetaRef} fecha={fecha} resumen={resumen} />
+                <TarjetaCompartirEntreno
+                  ref={tarjetaRef}
+                  fecha={fecha}
+                  resumen={resumen}
+                  variante={tipo}
+                  analisis={analisis}
+                  datosSesion={datosSesion}
+                  progreso={progreso}
+                />
               </View>
             </View>
           </ScrollView>
@@ -117,12 +150,12 @@ export default function ModalCompartirEntreno({ visible, fecha, resumen, onCerra
             anchoCompleto
             icono="share"
             texto={preparando ? 'Preparando…' : 'Compartir imagen'}
-            etiqueta={preparando ? 'Preparando imagen' : 'Compartir imagen del entreno'}
+            etiqueta={preparando ? 'Preparando imagen' : textos.etiquetaBoton}
             deshabilitado={preparando}
             onPress={compartir}
             style={styles.boton}
           />
-          <Boton variante="fantasma" anchoCompleto texto="Cerrar" etiqueta="Cerrar compartir entreno" onPress={onCerrar} />
+          <Boton variante="fantasma" anchoCompleto texto="Cerrar" etiqueta={textos.etiquetaCerrar} onPress={onCerrar} />
         </View>
       </View>
     </ModalAccesible>
@@ -146,11 +179,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: TOKENS.spacing.sm,
     flexShrink: 1,
     width: '100%',
-    maxWidth: ANCHO_TARJETA + TOKENS.spacing.sm * 2 + 2,
     alignSelf: 'center',
   },
   titulo: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.md },
-  scroll: { flexShrink: 1, maxHeight: ALTO_TARJETA },
+  scroll: { flexShrink: 1 },
   scrollContenido: { alignItems: 'center' },
   error: { ...TOKENS.typography.callout, color: TOKENS.colors.danger, marginTop: TOKENS.spacing.sm },
   boton: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },

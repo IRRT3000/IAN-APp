@@ -1,0 +1,5 @@
+- [x] T1 `utils/siguienteAccion.js` (`progresoPerfil` y barra en `inicio/TarjetaSiguienteAccion`), `NutricionView.jsx` («Sin meta de calorías» + enlace pequeño «Completar perfil») y `ModalMetaNutricion.jsx` (texto sin «Completa tu perfil»).
+- [x] T2 `components/onboarding/base.js`: `textoDuracionAlta` → «Unos 2 minutos para ajustar tus metas.» (snapshot de onboarding regenerado: solo cambia esa frase).
+- [x] T3 `EntrenamientosView.jsx` y `entrenamientos/TarjetaCardio.jsx`: Editar y Borrar en `entrenamientos/MenuOpcionesRegistro` (menú «…», `aria-expanded`; Borrar sigue siendo `BotonBorrar` con su «Deshacer»).
+- [x] T4 `base/BotonInfo.jsx` (patrón de `HojaGlosario`): nota de la meta en Nutrición y `NotaPrivacidadIA` (la primera vez entera, Spec 115; después en el ícono).
+- [x] T5 Tests actualizados y `__tests__/spec152LimpiezaCapturas.test.js`; `npm run gate` en verde. CA-5 sin cambios (6 anillos).

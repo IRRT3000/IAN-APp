@@ -42,6 +42,7 @@ test('editar el registro de 200 kg compara solo con los demás (100 kg)', async 
   const lista = [reg('hoy', HOY, 200), reg('antes', sumarDias(HOY, -3), 100)];
   await render(<EntrenamientosView entrenamientos={lista} />);
   await act(async () => {});
+  await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press de banca' })); // Spec 152: menú «…»
   await fireEvent.press(screen.getByRole('button', { name: 'Editar Press de banca' }));
   await act(async () => {});
   const ultimo = propsLive[propsLive.length - 1];

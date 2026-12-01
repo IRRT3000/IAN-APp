@@ -114,6 +114,63 @@ export const necesitaAnioAnterior = (hoy) =>
   esFecha(hoy) && hoy.slice(5, 7) === '01' && Number(hoy.slice(8, 10)) <= DIAS_ENERO_CON_ANIO_ANTERIOR;
 
 // ---------------------------------------------------------------------------------------------------------------
+// Spec 150. «Tu constancia» en Inicio: mapa de 8 semanas y días activos (Spec 099)
+// ---------------------------------------------------------------------------------------------------------------
+
+export const SEMANAS_CONSTANCIA = 8;
+
+/**
+ * Celdas del mapa compacto: `semanas` × 7 días, de lunes a domingo, terminando en la semana de `hoy`.
+ * Fechas locales con `sumarDias`/`inicioSemana` (nunca `toISOString` ni `new Date("YYYY-MM-DD")`).
+ * @param {Iterable<string>} fechas - días con actividad
+ * @param {string} hoy
+ * @param {number} [semanas]
+ * @returns {Array<{ fecha: string, activo: boolean, futuro: boolean }>} vacío sin `hoy` válido.
+ */
+export function celdasConstancia(fechas, hoy, semanas = SEMANAS_CONSTANCIA) {
+  if (!esFecha(hoy)) return [];
+  const n = Number.isInteger(semanas) && semanas > 0 ? semanas : SEMANAS_CONSTANCIA;
+  const activas = new Set(Array.from(fechas ?? []).filter((f) => esFecha(f) && f <= hoy));
+  const inicio = sumarDias(inicioSemana(hoy), -7 * (n - 1));
+  return Array.from({ length: n * 7 }, (_, i) => {
+    const fecha = sumarDias(inicio, i);
+    return { fecha, activo: activas.has(fecha), futuro: fecha > hoy };
+  });
+}
+
+/**
+ * Cifra grande de «Tu constancia»: «9 de 14 días activos» con `ventanaActividad` (hoy incluido). null sin actividad.
+ * @param {Iterable<string>} fechas
+ * @param {string} hoy
+ * @param {string|null} [primera] - primer día con actividad de todo el historial (si se sabe)
+ */
+export function textoDiasActivosVentana(fechas, hoy, primera = null) {
+  const v = ventanaActividad({ fechas, hoy, primera });
+  if (!v || !(v.activos > 0)) return null;
+  return `${v.activos} de ${conNumero(v.total, 'día activo', 'días activos')}`;
+}
+
+/** Días activos (no futuros) en las celdas del mapa. */
+export const diasActivosEnCeldas = (celdas) => (Array.isArray(celdas) ? celdas.filter((c) => c?.activo && !c.futuro).length : 0);
+
+/** «20 días activos en 8 semanas». */
+export const textoDiasActivosSemanas = (n, semanas = SEMANAS_CONSTANCIA) =>
+  `${conNumero(Math.max(0, Math.floor(Number(n) || 0)), 'día activo', 'días activos')} en ${conNumero(semanas, 'semana', 'semanas')}`;
+
+/**
+ * Resumen para lector de pantalla: «Activo 9 de los últimos 14 días, 20 días activos en 8 semanas».
+ * @param {Iterable<string>} fechas
+ * @param {string} hoy
+ * @param {string|null} [primera]
+ */
+export function resumenAccesibleConstancia(fechas, hoy, primera = null) {
+  if (!esFecha(hoy)) return '';
+  const ventana = textoVentana(ventanaActividad({ fechas, hoy, primera }), 'Activo');
+  const enSemanas = textoDiasActivosSemanas(diasActivosEnCeldas(celdasConstancia(fechas, hoy)));
+  return ventana ? `${ventana}, ${enSemanas}` : enSemanas;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // B2. Días con actividad de todo el historial (un solo pase)
 // ---------------------------------------------------------------------------------------------------------------
 

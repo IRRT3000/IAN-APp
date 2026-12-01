@@ -2,6 +2,7 @@
  * Progreso de un ejercicio: récords, gráfica de las últimas sesiones e historial (Spec 030, RF-4).
  * Spec 124: gráfica de línea con ejes (`GraficaEjercicio`), selector de rango, hoja de la sesión al tocar un punto
  * o una fila de la lista, y «Explicar mi progreso» con IA.
+ * Spec 151: tarjeta «Inicio → Ahora» (primer registro frente a la mejor marca) que se puede compartir (`puedeCompartir`).
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
@@ -29,6 +30,9 @@ import { Chip, Pulsable } from '../base';
 import GraficaEjercicio from './GraficaEjercicio';
 import HojaSesionEjercicio from './HojaSesionEjercicio';
 import ExplicacionProgreso from './ExplicacionProgreso';
+import TarjetaInicioAhora from './TarjetaInicioAhora';
+import ModalCompartirEntreno from './ModalCompartirEntreno';
+import { calcularInicioAhora } from '../../utils/inicioAhora';
 import { RANGOS_EJERCICIO, RANGO_POR_DEFECTO, puntosGrafica, textoAgrupado } from '../../utils/graficaEjercicio';
 
 const MAX_SESIONES_LISTA = 30;
@@ -65,13 +69,24 @@ function FichaRecord({ titulo, record, formatear = formatearPesoSerie, apilada =
   );
 }
 
-export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entrenamientos, onCerrar, onIrAConfiguracion, hoy }) {
+export default function ModalProgresoEjercicio({
+  visible,
+  nombreEjercicio,
+  entrenamientos,
+  onCerrar,
+  onIrAConfiguracion,
+  hoy,
+  puedeCompartir = false,
+}) {
   const insets = useSafeInsets();
   const historial = useMemo(
     () => (nombreEjercicio ? historialEjercicio(entrenamientos, nombreEjercicio) : []),
     [entrenamientos, nombreEjercicio]
   );
   const records = useMemo(() => recordsEjercicio(historial), [historial]);
+  // Spec 151 (CA-2): null con un solo registro con peso.
+  const inicioAhora = useMemo(() => calcularInicioAhora(historial), [historial]);
+  const [compartiendo, setCompartiendo] = useState(false);
   const escalaTexto = useEscalaEfectiva();
   const { width: anchoVentana } = useWindowDimensions();
   const fichasApiladas = escalaTexto > ESCALA_FICHAS_APILADAS || anchoVentana < ANCHO_FICHAS_EN_FILA;
@@ -138,6 +153,7 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
     if (!visible) {
       setGlosarioVisible(false);
       setSesionAbierta(null);
+      setCompartiendo(false);
     }
   }
   const abrirSesion = (fecha) => setSesionAbierta(fecha);
@@ -188,6 +204,12 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
                   <FichaRecord titulo="1RM estimado" record={records?.mejor1RM} formatear={formatearKg} apilada={fichasApiladas} />
                   <FichaRecord titulo="Mejor volumen" record={records?.mejorVolumen} apilada={fichasApiladas} />
                 </View>
+
+                <TarjetaInicioAhora
+                  nombre={nombreEjercicio}
+                  datos={inicioAhora}
+                  onCompartir={puedeCompartir ? () => setCompartiendo(true) : undefined}
+                />
 
                 {historial.length < 2 ? (
                   <Text style={styles.textoAyuda}>Registra este ejercicio otro día para ver tu progreso.</Text>
@@ -311,6 +333,14 @@ export default function ModalProgresoEjercicio({ visible, nombreEjercicio, entre
         hoy={fechaHoy}
         onCerrar={() => setSesionAbierta(null)}
       />
+      {visible && compartiendo && puedeCompartir && inicioAhora ? (
+        <ModalCompartirEntreno
+          visible
+          variante="progreso"
+          progreso={{ nombre: nombreEjercicio, datos: inicioAhora }}
+          onCerrar={() => setCompartiendo(false)}
+        />
+      ) : null}
     </ModalAccesible>
   );
 }

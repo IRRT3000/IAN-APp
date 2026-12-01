@@ -159,7 +159,8 @@ describe('CA-4: sin la pregunta de días tras «No entreno»', () => {
     expect(pasosDelFlujo({ objetivo: 'Volumen', sinEntreno: true })).toHaveLength(10);
     expect(pasosDelFlujo({ objetivo: 'Recomposición' })).toContain(PASO_DIAS);
     expect(pasosDelFlujo({ objetivo: 'Recomposición' })).toHaveLength(11);
-    expect(textoDuracionAlta({ sinEntreno: true })).toMatch(/^Son 9 preguntas, 10 si/);
+    // Spec 152 (CA-2): la bienvenida ya no da el número de preguntas.
+    expect(textoDuracionAlta({ sinEntreno: true })).not.toMatch(/preguntas/);
   });
 });
 

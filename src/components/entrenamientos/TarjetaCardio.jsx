@@ -3,10 +3,10 @@
  * icono `clock` y «Caminar · 30 min · 2,5 km». Sin «Ver progreso», sin series y sin récord.
  */
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
-import BotonBorrar from '../base/BotonBorrar';
+import MenuOpcionesRegistro from './MenuOpcionesRegistro';
 import { TOKENS } from '../../theme/tokens';
 import { textoCardio } from '../../utils/cardio';
 
@@ -27,22 +27,9 @@ export default function TarjetaCardio({ item, onEditar, onBorrar }) {
         </View>
       </View>
       <View style={styles.filaAcciones}>
-        {typeof onEditar === 'function' ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={`Editar ${nombre}`}
-            style={styles.botonAccion}
-            activeOpacity={0.7}
-            onPress={() => onEditar(item)}
-          >
-            <Feather name="edit-2" size={14} color={C.textPrimary} style={styles.iconoAccion} />
-            <Text style={styles.textoAccion} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-              Editar
-            </Text>
-          </TouchableOpacity>
-        ) : null}
         <View style={styles.espaciador} />
-        <BotonBorrar que={nombre} onBorrar={() => onBorrar?.(item)} />
+        {/* Spec 152 (CA-3): Editar y Borrar, en el menú «…» (como en la tarjeta de fuerza). */}
+        <MenuOpcionesRegistro nombre={nombre} item={item} onEditar={onEditar} onBorrar={onBorrar} />
       </View>
     </View>
   );
@@ -77,17 +64,5 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
     marginTop: TOKENS.spacing.ms,
   },
-  botonAccion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: TOKENS.touchTarget.minSize,
-    paddingHorizontal: TOKENS.spacing.ms,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.surfaceElevated,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
-  },
-  textoAccion: { ...T.callout, fontWeight: '600', color: C.textPrimary },
-  iconoAccion: { marginRight: TOKENS.spacing.sm },
   espaciador: { flexGrow: 1 },
 });

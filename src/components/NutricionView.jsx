@@ -15,6 +15,7 @@ import {
   BarraProgreso,
   Boton,
   BotonBorrar,
+  BotonInfo,
   Chip,
   EncabezadoPantalla,
   EncabezadoSeccion,
@@ -834,16 +835,18 @@ export default function NutricionView({
             animar
           />
           {sinMeta ? (
+            // Spec 152 (CA-1): «Completa tu perfil» vive solo en la Siguiente acción de Inicio; aquí, un enlace pequeño.
             <View style={styles.bloqueSinMeta}>
-              <Text style={styles.textoMetaKcal}>Completa tu perfil para ver tu meta</Text>
+              <Text style={styles.textoMetaKcal}>Sin meta de calorías</Text>
               {typeof onCompletarPerfil === 'function' ? (
-                <Boton
-                  variante="secundario"
-                  tamano="mediano"
-                  icono="user-plus"
-                  texto="Completar perfil"
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Completar perfil"
+                  style={styles.enlaceSinMeta}
                   onPress={onCompletarPerfil}
-                />
+                >
+                  <Text style={styles.textoEnlaceSinMeta}>Completar perfil</Text>
+                </TouchableOpacity>
               ) : null}
             </View>
           ) : (
@@ -935,15 +938,20 @@ export default function NutricionView({
             metaCargada={metaAgua.cargada}
           />
 
-          <Text style={styles.textoOrientativo}>
-            {/* Spec 093: sin perfil completo nada es «según tu perfil». */}
-            {!perfilReal
-              ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Sin meta de calorías'}; agua ${metaAgua.guardada !== null ? 'propia' : '2 L por defecto'}.`
-              : metaActiva.modo === 'manual' || metaAgua.guardada !== null
-                ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
-                : 'Meta automática según tu perfil.'}{' '}Estimación
-            orientativa, no es consejo médico.
-          </Text>
+          {/* Spec 152 (CA-4): la nota técnica pasa a un ícono de información; el texto completo sigue en la hoja. */}
+          <BotonInfo
+            etiqueta="Más información sobre tu meta"
+            titulo="Sobre tu meta"
+            style={styles.infoMeta}
+            texto={`${
+              // Spec 093: sin perfil completo nada es «según tu perfil».
+              !perfilReal
+                ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Sin meta de calorías'}; agua ${metaAgua.guardada !== null ? 'propia' : '2 L por defecto'}.`
+                : metaActiva.modo === 'manual' || metaAgua.guardada !== null
+                  ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
+                  : 'Meta automática según tu perfil.'
+            } Estimación orientativa, no es consejo médico.`}
+          />
         </Tarjeta>
       </EntradaSuave>
 
@@ -1247,14 +1255,16 @@ const styles = StyleSheet.create({
   bloque: { marginBottom: TOKENS.layout.cardGap },
   bloquePequeno: { marginBottom: TOKENS.spacing.sm },
   // Spec 093: texto y «Completar perfil» cuando no hay meta que mostrar.
-  bloqueSinMeta: { gap: TOKENS.spacing.sm },
+  bloqueSinMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: TOKENS.spacing.ms },
+  enlaceSinMeta: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center' },
+  textoEnlaceSinMeta: { ...T.callout, color: C.textSecondary, fontWeight: '600', textDecorationLine: 'underline' },
   textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
   barraKcal: { marginTop: TOKENS.spacing.sm },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   textoPorEncima: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   filaMacros: { marginTop: TOKENS.spacing.md },
   metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
-  textoOrientativo: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.md },
+  infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   botonSecundario: { flex: 1 },

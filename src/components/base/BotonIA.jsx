@@ -18,6 +18,7 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import Pulsable from './Pulsable';
 import Boton from './Boton';
+import BotonInfo from './BotonInfo';
 import { TOKENS } from '../../theme/tokens';
 import { useClaveIA } from '../../utils/useClaveIA';
 import {
@@ -39,19 +40,22 @@ const ALTURAS = {
   mediano: TOKENS.touchTarget.minSize,
 };
 
-function useNotaPrivacidad(apartado, activa) {
-  const [mostrar, setMostrar] = useState(false);
+// Spec 152: `conEstado` da también `decidido` (ya se sabe si la nota sale entera), para no enseñar el ícono un instante
+// antes de la nota completa. Una vez mostrada, la nota no se quita aunque se vuelva a reclamar.
+function useNotaPrivacidad(apartado, activa, { conEstado = false } = {}) {
+  const [estado, setEstado] = useState('pendiente');
   useEffect(() => {
     if (!activa || !apartado) return undefined;
     let vigente = true;
     reclamarAvisoPrivacidadIA(apartado).then((si) => {
-      if (vigente && si) setMostrar(true);
+      if (vigente) setEstado((previo) => (previo === 'si' || si ? 'si' : 'no'));
     });
     return () => {
       vigente = false;
     };
   }, [apartado, activa]);
-  return mostrar && activa;
+  const mostrar = estado === 'si' && activa;
+  return conEstado ? { mostrar, decidido: estado !== 'pendiente' } : mostrar;
 }
 
 /**
@@ -59,8 +63,18 @@ function useNotaPrivacidad(apartado, activa) {
  * privacidad, una sola vez por apartado.
  */
 export function NotaPrivacidadIA({ apartado, activa = true, style }) {
-  const mostrar = useNotaPrivacidad(apartado, activa);
-  return mostrar ? <Text style={[styles.notaPrivacidad, style]}>{NOTA_PRIVACIDAD_IA}</Text> : null;
+  const { mostrar, decidido } = useNotaPrivacidad(apartado, activa, { conEstado: true });
+  if (mostrar) return <Text style={[styles.notaPrivacidad, style]}>{NOTA_PRIVACIDAD_IA}</Text>;
+  // Spec 152 (CA-4): la primera vez la nota sale entera (Spec 115); después queda tras un ícono de información,
+  // así el texto sigue a mano sin ocupar la pantalla.
+  return activa && decidido ? (
+    <BotonInfo
+      etiqueta="Más información sobre la privacidad de la IA"
+      titulo="Privacidad de la IA"
+      texto={NOTA_PRIVACIDAD_IA}
+      style={styles.infoPrivacidad}
+    />
+  ) : null;
 }
 
 function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID, nota = NOTA_SIN_CLAVE_IA, etiquetaCompleta }) {
@@ -240,4 +254,5 @@ const styles = StyleSheet.create({
   textoSinClave: { ...T.callout, fontWeight: '600', color: C.textMuted, flexShrink: 1, textAlign: 'center' },
   notaSinClave: { ...T.caption, color: C.textMuted, textAlign: 'center' },
   notaPrivacidad: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.xs },
+  infoPrivacidad: { alignSelf: 'flex-end' },
 });

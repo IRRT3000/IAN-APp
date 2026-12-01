@@ -19,6 +19,23 @@ const ACCION_POR_AREA = {
 const ORDEN_AREAS = ['entreno', 'comida', 'agua', 'estudio', 'animo', 'sueno'];
 
 /**
+ * Spec 152 (CA-1): avance del perfil para la barra de «Completa tu perfil». Solo cuenta lo que dio
+ * el usuario (el perfil por defecto trae altura y peso inventados): nombre, objetivo elegido, un peso
+ * registrado y el alta completa (medidas y fecha de nacimiento). Sin alta completa, como mucho 3 de 4.
+ * @param {{ perfil?: Object|null, hayPeso?: boolean }} d
+ * @returns {{ hechos: number, total: number }}
+ */
+export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
+  const pasos = [
+    String(perfil?.nombre ?? '').trim() !== '',
+    perfil?.objetivoElegido === true || perfil?.onboardingCompletado === true,
+    hayPeso === true,
+    perfil?.onboardingCompletado === true,
+  ];
+  return { hechos: pasos.filter(Boolean).length, total: pasos.length };
+}
+
+/**
  * @param {Object} d
  * @param {boolean} d.perfilCompleto
  * @param {boolean} d.hayMeta - hay meta nutricional (automática o propia)
@@ -36,8 +53,9 @@ const ORDEN_AREAS = ['entreno', 'comida', 'agua', 'estudio', 'animo', 'sueno'];
  * @param {number} [d.kcal] - Spec 111: kcal de hoy
  * @param {number} [d.metaKcal] - Spec 111: meta de kcal de hoy (0 o ausente = sin meta)
  * @param {string[]} [d.areas] - Spec 123: áreas marcadas; ninguna regla sugiere un área desmarcada (ausente = las seis)
+ * @param {{ hechos: number, total: number }} [d.progresoPerfil] - Spec 152: barra de la sugerencia «perfil»
  * @param {number} hora - 0 a 23, hora local
- * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string } }}
+ * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
 export function siguienteAccion(d, hora) {
   const activa = (clave) => !Array.isArray(d.areas) || d.areas.includes(clave);
@@ -46,6 +64,8 @@ export function siguienteAccion(d, hora) {
       id: 'perfil',
       texto: 'Completa tu perfil para calcular tus metas.',
       accion: { id: 'perfil', texto: 'Completar perfil', icono: 'user' },
+      // Spec 152 (CA-1): este es el único «Completa tu perfil» de la app, con su barra.
+      ...(Number(d.progresoPerfil?.total) > 0 ? { progreso: { hechos: Number(d.progresoPerfil.hechos) || 0, total: Number(d.progresoPerfil.total) } } : {}),
     };
   }
   // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin reproches.

@@ -62,6 +62,7 @@ import {
   normalizarNombre,
   recordsEjercicio,
   registroEsRecord,
+  resumirSeries,
   seriesDeRegistro,
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
@@ -71,12 +72,12 @@ import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import {
   BannerHistorial,
   Boton,
-  BotonBorrar,
   EncabezadoPantalla,
   EncabezadoSeccion,
   EntradaSuave,
@@ -85,6 +86,7 @@ import {
   Tarjeta,
 } from './base';
 import { registrosDelDiaEnOrden } from '../utils/ordenSesionDia';
+import MenuOpcionesRegistro from './entrenamientos/MenuOpcionesRegistro';
 
 // Spec 059: tras un guardado desde Live Mode (que ya vibra y suena), la meta semanal que se cumpla en este margen no vuelve a vibrar ni a sonar.
 const VENTANA_GUARDADO_MS = 3000;
@@ -168,23 +170,9 @@ function TarjetaEntrenamientoItem({
             </Text>
           </TouchableOpacity>
         ) : null}
-        {typeof onEditar === 'function' ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={`Editar ${nombreVisible}`}
-            style={styles.botonAccionTarjeta}
-            activeOpacity={0.7}
-            onPress={() => onEditar(item)}
-          >
-            <Feather name="edit-2" size={14} color={TOKENS.colors.textPrimary} style={styles.iconoAccionTarjeta} />
-            <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-              Editar
-            </Text>
-          </TouchableOpacity>
-        ) : null}
         <View style={styles.espaciadorAcciones} />
-        {/* Spec 051: los días pasados de la tira también se corrigen. */}
-        <BotonBorrar que={nombreVisible || 'ejercicio'} onBorrar={() => onBorrar(item)} />
+        {/* Spec 051: los días pasados de la tira también se corrigen. Spec 152 (CA-3): Editar y Borrar, en el menú «…». */}
+        <MenuOpcionesRegistro nombre={nombreVisible} item={item} onEditar={onEditar} onBorrar={onBorrar} />
       </View>
 
       {tieneSeriesDetalle ? (
@@ -324,6 +312,8 @@ export default function EntrenamientosView({
   const [fechaRegistro, setFechaRegistro] = useState(null);
   // Spec 059: récord del último ejercicio guardado ({ ejercicio, marca }) y hora del último guardado nuevo (RF-3).
   const [recordReciente, setRecordReciente] = useState(null);
+  // Spec 151 (CA-1): con «Quitar animaciones» o reducir movimiento, el récord no añade su háptico.
+  const { reducir: reducirMovimiento } = usePreferenciaMovimiento();
   const guardadoEnRef = useRef(0);
   const silenciarMeta = useCallback(() => Date.now() - guardadoEnRef.current < VENTANA_GUARDADO_MS, []);
 
@@ -639,8 +629,12 @@ export default function EntrenamientosView({
       });
       if (esRecord) {
         if (anunciarlo) anunciar(`Nuevo récord en ${datosEjercicio.ejercicio}`);
+        // Spec 151 (CA-1): háptico de éxito propio del récord, salvo con movimiento reducido.
+        if (!reducirMovimiento) vibrarExito();
         setRecordReciente({
           ejercicio: datosEjercicio.ejercicio,
+          // Spec 151: el peso máximo de lo guardado, para «¡Nuevo récord! Sentadilla 70 kg».
+          peso: resumirSeries(seriesDeRegistro({ ejercicio: datosEjercicio.ejercicio, seriesDetalle: datosEjercicio.seriesDetalle })).pesoMaximo,
           marca: guardadoEnRef.current,
           fecha,
           ...(pasada ? { pasada } : {}),
@@ -934,7 +928,7 @@ export default function EntrenamientosView({
                 ) : null}
                 {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
                 {recordReciente && recordReciente.fecha === fechaSeleccionada ? (
-                  <FranjaMetaCumplida key={recordReciente.marca} texto={textoNuevoRecord(recordReciente.ejercicio)} />
+                  <FranjaMetaCumplida key={recordReciente.marca} texto={textoNuevoRecord(recordReciente.ejercicio, recordReciente.peso)} />
                 ) : null}
                 {celebrando && motivacion.semana?.dias?.[0]?.fecha && fechaSeleccionada >= motivacion.semana.dias[0].fecha ? (
                   <FranjaMetaCumplida />
@@ -1025,6 +1019,7 @@ export default function EntrenamientosView({
               registrosDelDia={entrenamientosFecha}
               entrenamientos={entrenamientos}
               onIrAConfiguracion={onAbrirConfiguracion}
+              puedeCompartir={puedeCompartir}
             />
           ) : null
         }
@@ -1101,6 +1096,7 @@ export default function EntrenamientosView({
           visible
           nombreEjercicio={progresoDe}
           entrenamientos={entrenamientos}
+          puedeCompartir={puedeCompartir}
           onCerrar={() => setProgresoDe(null)}
           onIrAConfiguracion={
             onAbrirConfiguracion

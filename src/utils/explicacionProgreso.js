@@ -5,6 +5,7 @@
  * otros datos del usuario ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS } from './textoIA';
 import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { normalizarNombre } from './progresoEjercicio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
@@ -126,6 +127,7 @@ REGLAS:
 3. "resumen": cómo ha ido, máximo ${LARGO_RESUMEN_PROGRESO} caracteres.
 4. "consejo": una sola idea concreta para las próximas sesiones, máximo ${LARGO_CONSEJO_PROGRESO} caracteres.
 5. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre»; nunca en formato AAAA-MM-DD.
+6. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
 
 Devuelve solo el objeto JSON del esquema.`;
 }

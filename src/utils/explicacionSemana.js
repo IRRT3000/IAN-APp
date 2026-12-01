@@ -4,6 +4,7 @@
  * usuario, nombres, notas ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS } from './textoIA';
 import { etiquetaObjetivo } from './textosObjetivo';
 import { LARGO_EXPLICACION_SEMANA, LARGO_SUGERENCIA_SEMANA } from './constancia';
 
@@ -65,6 +66,7 @@ REGLAS:
 3. Habla de los días de la semana con registro, nunca de si fueron consecutivos.
 4. "explicacion": máximo ${LARGO_EXPLICACION_SEMANA} caracteres.
 5. "sugerencia": una sola idea concreta para esta semana, máximo ${LARGO_SUGERENCIA_SEMANA} caracteres.
+6. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
 
 Devuelve solo el objeto JSON del esquema.`;
 }

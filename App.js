@@ -698,6 +698,7 @@ function AppPrincipal() {
         onIrANutricion={() => navegar('nutricion')}
         onIrACambioFisico={() => navegar('fisico')}
         onIrAHeatmap={() => navegar('heatmap')}
+        onAbrirConstancia={() => navegar('heatmap')}
         onAbrirConfiguracion={abrirConfiguracion}
         onAbrirConfiguracionIA={abrirConfiguracionGemini}
         onAbrirEdicionPerfil={abrirEdicionPerfil}

@@ -76,9 +76,11 @@ describe('CA-2: Editar desde EntrenamientosView', () => {
     const hoyRadio = dias.find((d) => d.props['aria-checked'] || d.props.accessibilityState?.checked);
     await fireEvent.press(dias[dias.indexOf(hoyRadio) - 1]);
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     expect(screen.getAllByRole('button', { name: 'Editar Press banca' })).toHaveLength(1);
     await fireEvent.press(hoyRadio);
 
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Press banca' }));
     expect(await screen.findByText('EDITANDO')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '65');
@@ -100,6 +102,7 @@ describe('CA-2: Editar desde EntrenamientosView', () => {
     storage.actualizarEntrenamiento.mockRejectedValue(new Error('Disco lleno'));
     jest.spyOn(console, 'error').mockImplementation(() => {});
     await render(<EntrenamientosView entrenamientos={[reg('h1', hoy, [[60, 10]])]} diasConActividad={[]} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Press banca' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Guardar cambios' }));
     expect(anunciar).not.toHaveBeenCalledWith('Cambios guardados');

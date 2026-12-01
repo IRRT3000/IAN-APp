@@ -168,6 +168,13 @@ describe('Spec 102, CA-8: deshacer la meta propuesta', () => {
     jest.restoreAllMocks();
   });
 
+  // Spec 152 (CA-4): la nota de la meta vive tras el ícono «Más información sobre tu meta».
+  const verNotaMeta = async (patron) => {
+    await fireEvent.press(screen.getByRole('button', { name: 'Más información sobre tu meta' }));
+    expect(screen.getByText(patron)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Entendido' }));
+  };
+
   const montarNutricion = async () => {
     await render(<NutricionView perfilUsuario={PERFIL} comidasExternas={COMIDAS_R} />);
     await act(async () => {});
@@ -175,20 +182,20 @@ describe('Spec 102, CA-8: deshacer la meta propuesta', () => {
 
   it('con meta automática: aviso «Meta cambiada a N kcal» y al deshacer vuelve la automática', async () => {
     await montarNutricion();
-    expect(screen.getByText(/Meta automática según tu perfil/)).toBeTruthy();
+    await verNotaMeta(/Meta automática según tu perfil/);
     const boton = await screen.findByRole('button', { name: /^Usar \d+ kcal como meta$/ });
     const kcal = Number(boton.props.accessibilityLabel.match(/\d+/)[0]);
     await fireEvent.press(boton);
     expect(storage.guardarMetaNutricion).toHaveBeenCalledWith(expect.objectContaining({ modo: 'manual', calorias: kcal }));
     expect(avisos).toHaveLength(1);
     expect(avisos[0]).toMatchObject({ texto: `Meta cambiada a ${kcal} kcal`, textoDeshecho: 'Meta anterior recuperada' });
-    expect(screen.getByText(/Calorías propias/)).toBeTruthy();
+    await verNotaMeta(/Calorías propias/);
 
     await act(async () => {
       await deshacerPendiente(avisos[0].id);
     });
     expect(storage.guardarMetaNutricion).toHaveBeenLastCalledWith({ modo: 'auto' });
-    expect(screen.getByText(/Meta automática según tu perfil/)).toBeTruthy();
+    await verNotaMeta(/Meta automática según tu perfil/);
   });
 
   it('deshacer cuando la vista ya es otra instancia (se cambió de pestaña y se volvió): relee la meta', async () => {
@@ -202,13 +209,13 @@ describe('Spec 102, CA-8: deshacer la meta propuesta', () => {
     // Cambio de pestaña: la vista se desmonta y al volver se monta otra (lee la meta manual).
     await primera.unmount();
     await montarNutricion();
-    expect(screen.getByText(/Calorías propias/)).toBeTruthy();
+    await verNotaMeta(/Calorías propias/);
     await act(async () => {
       await deshacerPendiente(avisos[0].id);
     });
     await act(async () => {});
     expect(JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY_META_NUTRICION))).toEqual({ modo: 'auto' });
-    expect(screen.getByText(/Meta automática según tu perfil/)).toBeTruthy();
+    await verNotaMeta(/Meta automática según tu perfil/);
   });
 
   it('con meta propia previa: al deshacer se restaura esa misma', async () => {

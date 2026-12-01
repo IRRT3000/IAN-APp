@@ -167,6 +167,8 @@ describe('NutricionView sin IA', () => {
     await waitFor(async () =>
       expect(JSON.parse(await AsyncStorage.getItem(STORAGE_KEY_META_NUTRICION))).toEqual({ modo: 'auto' })
     );
+    // Spec 152 (CA-4): la nota de la meta se lee en el ícono de información.
+    await fireEvent.press(await screen.findByRole('button', { name: 'Más información sobre tu meta' }));
     expect(await screen.findByText(/Meta automática según tu perfil/)).toBeTruthy();
   });
 });

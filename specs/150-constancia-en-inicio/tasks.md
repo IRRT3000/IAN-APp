@@ -1,0 +1,4 @@
+- [x] T1 Util `utils/rachaConstancia.js` (o reutilizar el de `MapaCalorAnual` si ya calcula días ac
+- [x] T2 Componente `inicio/TarjetaConstancia.jsx` con celdas reutilizando la escala de color del m
+- [x] T3 Montarlo en la pantalla de Inicio, después de `AnillosDelDia`.
+- [x] T4 Tests `__tests__/spec150Constancia.test.js`.

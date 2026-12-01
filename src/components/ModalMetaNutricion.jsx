@@ -211,7 +211,8 @@ export default function ModalMetaNutricion({
                   ? `Automática según tu perfil: ${metaAutomatica.calorias ?? 0} kcal · P ${
                       metaAutomatica.proteinas ?? 0
                     } g · C ${metaAutomatica.carbohidratos ?? 0} g · G ${metaAutomatica.grasas ?? 0} g. `
-                  : 'Completa tu perfil para la meta automática. '}
+                  : // Spec 152 (CA-1): sin repetir «Completa tu perfil» (vive solo en Inicio).
+                    'La meta automática sale de tu perfil, que aún no está completo. '}
                 Estimación orientativa, no es consejo médico.
               </Text>
 
