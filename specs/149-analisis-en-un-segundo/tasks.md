@@ -1,3 +1,3 @@
-- [ ] T1 `utils/analisisSesion.js`
-- [ ] T2 `TarjetaAnalisisSesion.jsx`
-- [ ] T3 Actualizar tests que fijen 240/160 (`grep LARGO_RESUMEN_SESION __tests__`).
+- [x] T1 `utils/analisisSesion.js`
+- [x] T2 `TarjetaAnalisisSesion.jsx`
+- [x] T3 Actualizar tests que fijen 240/160 (`grep LARGO_RESUMEN_SESION __tests__`).

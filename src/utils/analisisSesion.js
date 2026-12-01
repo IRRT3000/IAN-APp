@@ -19,9 +19,13 @@ import {
 /** Una clave por día (como `PREFIJO_RESUMEN_ESTUDIO`): el respaldo y «Borrar todo» la cubren por prefijo. */
 export const PREFIJO_ANALISIS_SESION = '@fitness_tracker_analisis_sesion_';
 export const MAX_DIAS_ANALISIS_SESION = 60;
+/** Límites de LECTURA (`esAnalisisSesionValido`): los análisis largos ya guardados siguen siendo válidos (Spec 149, CA-3). */
 export const LARGO_RESUMEN_SESION = 240;
 export const MAX_PUNTOS_SESION = 3;
 export const LARGO_PUNTO_SESION = 160;
+/** Límites de GENERACIÓN (prompt y `validarAnalisisSesion`): veredicto de una frase y puntos cortos (Spec 149, CA-1). */
+export const LARGO_VEREDICTO_SESION = 90;
+export const LARGO_PUNTO_CORTO_SESION = 90;
 export const LARGO_SUGERENCIA_SESION = 200;
 export const MAX_EJERCICIOS_SESION = 15;
 export const MAX_SERIES_POR_EJERCICIO = 20;
@@ -188,19 +192,21 @@ REGLAS:
 1. Usa solo los datos de arriba; no inventes cifras, ejercicios ni sensaciones.
 2. Compara con «la última vez» cuando exista (más peso, más reps o menos) y menciona los récords.
 3. Nada médico. Sin emojis. Español neutro, en segunda persona. Habla solo de esta sesión y de la última vez.
-4. "resumen": máximo ${LARGO_RESUMEN_SESION} caracteres.
-5. "puntos": de 1 a ${MAX_PUNTOS_SESION} observaciones concretas, máximo ${LARGO_PUNTO_SESION} caracteres cada una.
+4. "resumen": el veredicto de la sesión en UNA sola frase citable, máximo ${LARGO_VEREDICTO_SESION} caracteres, sin emojis.
+5. "puntos": de 1 a ${MAX_PUNTOS_SESION} observaciones concretas, máximo ${LARGO_PUNTO_CORTO_SESION} caracteres cada una.
 6. "sugerencia": una idea para la próxima vez sobre UNO de los ejercicios de la lista, con "ejercicio" escrito exactamente como aparece entre comillas; o null si no hay nada útil que sugerir.
 7. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre» o «la última vez»; nunca en formato AAAA-MM-DD.
 
 Devuelve solo el objeto JSON del esquema.`;
 }
 
-const recortar = (v, max) => {
+/** Recorta con «…» (también lo usa la tarjeta para mostrar análisis largos guardados antes de la Spec 149). */
+export const recortarTextoSesion = (v, max) => {
   if (typeof v !== 'string') return '';
   const limpio = v.replace(/\s+/g, ' ').trim();
   return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
 };
+const recortar = recortarTextoSesion;
 
 /**
  * Valida y normaliza la respuesta de Gemini. `null` si no sirve.
@@ -210,10 +216,10 @@ const recortar = (v, max) => {
  */
 export function validarAnalisisSesion(json, nombres = []) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-  const resumen = recortar(humanizarFechasISO(json.resumen), LARGO_RESUMEN_SESION);
+  const resumen = recortar(humanizarFechasISO(json.resumen), LARGO_VEREDICTO_SESION);
   if (!resumen || !Array.isArray(json.puntos)) return null;
   const puntos = json.puntos
-    .map((p) => recortar(humanizarFechasISO(p), LARGO_PUNTO_SESION))
+    .map((p) => recortar(humanizarFechasISO(p), LARGO_PUNTO_CORTO_SESION))
     .filter(Boolean)
     .slice(0, MAX_PUNTOS_SESION);
   let sugerencia = null;

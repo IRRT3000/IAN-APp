@@ -1,7 +1,8 @@
 /**
  * «Analizar mi sesión» bajo la lista del día de Entrenos (Spec 115, RF-4).
  * - Día con fuerza y sin análisis: el `BotonIA` (sin clave, apagado y con «Ir a Configuración»).
- * - Con análisis guardado: la tarjeta con el resumen, los puntos y la sugerencia, «Cerrar» y «Volver a analizar».
+ * - Con análisis guardado: la tarjeta con el veredicto en grande, las viñetas y la «Próxima vez» destacada (Spec 149),
+ *   «Cerrar» y «Volver a analizar». Los análisis largos guardados antes se recortan con «…» al mostrarlos.
  *   Se lee de lo guardado: reabrir Entrenos no vuelve a llamar a Gemini (CA-3).
  * - Un fallo (también una respuesta que no cumple el esquema) muestra el error y no guarda nada.
  */
@@ -10,7 +11,12 @@ import { StyleSheet, View } from 'react-native';
 import { Boton, BotonIA, EncabezadoSeccion, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
-import { firmaSesion } from '../../utils/analisisSesion';
+import {
+  firmaSesion,
+  LARGO_PUNTO_CORTO_SESION,
+  LARGO_VEREDICTO_SESION,
+  recortarTextoSesion,
+} from '../../utils/analisisSesion';
 import { soloFuerza } from '../../utils/cardio';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
@@ -120,19 +126,21 @@ export default function TarjetaAnalisisSesion({ fecha, registrosDelDia = [], ent
     <Tarjeta style={styles.bloque}>
       <View testID="analisis-sesion">
         <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
-        <Text style={styles.resumen}>{resumen}</Text>
+        <Text style={styles.resumen} testID="analisis-sesion-veredicto">
+          {recortarTextoSesion(resumen, LARGO_VEREDICTO_SESION)}
+        </Text>
         {puntos.map((p, i) => (
           <View key={`p-${i}`} style={styles.filaPunto}>
             <Text style={styles.vineta} aria-hidden>
               ·
             </Text>
-            <Text style={styles.punto}>{p}</Text>
+            <Text style={styles.punto}>{recortarTextoSesion(p, LARGO_PUNTO_CORTO_SESION)}</Text>
           </View>
         ))}
         {sugerencia ? (
-          <View style={styles.sugerencia}>
+          <View style={styles.sugerencia} testID="analisis-sesion-proxima">
             <Text style={styles.etiquetaSugerencia}>{`Próxima vez · ${sugerencia.ejercicio}`}</Text>
-            <Text style={styles.punto}>{sugerencia.texto}</Text>
+            <Text style={styles.textoSugerencia}>{sugerencia.texto}</Text>
           </View>
         ) : null}
         {desactualizado ? (
@@ -153,7 +161,7 @@ export default function TarjetaAnalisisSesion({ fecha, registrosDelDia = [], ent
             etiquetaAccesible="Volver a analizar mi sesión con IA"
             variante="secundario"
             key={fecha}
-          ocupado={analizandoFecha === fecha}
+            ocupado={analizandoFecha === fecha}
             onPress={analizar}
             onIrAConfiguracion={onIrAConfiguracion}
             style={styles.accion}
@@ -167,12 +175,21 @@ export default function TarjetaAnalisisSesion({ fecha, registrosDelDia = [], ent
 const styles = StyleSheet.create({
   bloque: { marginTop: TOKENS.spacing.md },
   encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
-  resumen: { ...T.body, color: C.textPrimary, marginBottom: TOKENS.spacing.sm },
+  // Spec 149: el veredicto se lee en 1 segundo (tipografía de título).
+  resumen: { ...T.title2, color: C.textPrimary, marginBottom: TOKENS.spacing.md },
   filaPunto: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.xs },
   vineta: { ...T.body, color: C.textSecondary },
   punto: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
-  sugerencia: { marginTop: TOKENS.spacing.sm },
-  etiquetaSugerencia: { ...T.caption, color: C.textPrimary, marginBottom: TOKENS.spacing.xs },
+  sugerencia: {
+    marginTop: TOKENS.spacing.md,
+    padding: TOKENS.spacing.md,
+    borderRadius: TOKENS.radii.md,
+    backgroundColor: C.accentSubtle,
+    borderLeftWidth: 3,
+    borderLeftColor: C.accent,
+  },
+  etiquetaSugerencia: { ...T.caption, color: C.accent, marginBottom: TOKENS.spacing.xs },
+  textoSugerencia: { ...T.callout, color: C.textPrimary },
   nota: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
   accion: { flexGrow: 1, flexBasis: 140 },
