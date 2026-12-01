@@ -30,6 +30,10 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 require('react-native-gesture-handler/jestSetup');
+// Spec 158: la tarjeta del día se congela por fecha en la memoria de la sesión; cada test empieza una sesión nueva.
+beforeEach(() => {
+  require('../src/utils/tarjetaDelDia').limpiarTarjetasDelDia();
+});
 // Spec 117: voz del resumen del día (las pruebas leen las llamadas de `speak`/`stop`).
 jest.mock('expo-speech', () => ({
   speak: jest.fn(),

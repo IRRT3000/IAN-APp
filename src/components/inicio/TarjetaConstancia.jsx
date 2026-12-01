@@ -56,7 +56,10 @@ function CeldaHoyAnimada() {
   return <Animated.View testID="celda-hoy-animada" style={[styles.celda, estilo]} />;
 }
 
-export default function TarjetaConstancia({ fechas = [], hoy, primera = null, listo = true, onAbrir, onRegistrar }) {
+/**
+ * @param {React.ReactNode} [props.pie] - Spec 158: la meta semanal fusionada; va fuera de la zona que abre el mapa.
+ */
+export default function TarjetaConstancia({ fechas = [], hoy, primera = null, listo = true, onAbrir, onRegistrar, pie = null }) {
   const celdas = useMemo(() => celdasConstancia(fechas, hoy, SEMANAS_CONSTANCIA), [fechas, hoy]);
   const cifraVentana = useMemo(() => textoDiasActivosVentana(fechas, hoy, primera), [fechas, hoy, primera]);
   const resumen = useMemo(() => resumenAccesibleConstancia(fechas, hoy, primera), [fechas, hoy, primera]);
@@ -83,6 +86,7 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
             <Boton texto="Registrar" icono="plus" onPress={onRegistrar} style={styles.boton} />
           ) : null}
         </View>
+        {pie}
       </Tarjeta>
     );
   }
@@ -91,9 +95,10 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
   const semanas = Array.from({ length: SEMANAS_CONSTANCIA }, (_, i) => celdas.slice(i * 7, i * 7 + 7));
   const abrir = typeof onAbrir === 'function' ? onAbrir : undefined;
 
-  return (
+  const zona = (
     <Tarjeta
       testID="tarjeta-constancia"
+      variante={pie ? 'plana' : 'base'}
       onPress={abrir}
       etiqueta={abrir ? `${TITULO_CONSTANCIA}. ${resumen}. Abrir el mapa de calor` : undefined}
     >
@@ -146,6 +151,14 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
           ))}
         </View>
       </View>
+    </Tarjeta>
+  );
+  if (!pie) return zona;
+  // Spec 158: con la meta semanal, la caja es exterior y solo la parte de arriba abre el mapa (sin botones anidados).
+  return (
+    <Tarjeta>
+      {zona}
+      {pie}
     </Tarjeta>
   );
 }

@@ -36,7 +36,7 @@ const montar = async (props = {}) => {
     onAbrirEdicionPerfil: jest.fn(),
   };
   await render(
-    <MenuBienvenida fechaHoy={obtenerFechaLocal()} entrenamientos={[]} resumenAnual={{}} perfilUsuario={PERFIL} {...h} {...props} />
+    <MenuBienvenida fechaHoy={obtenerFechaLocal()} datosCargados entrenamientos={[]} resumenAnual={{}} perfilUsuario={PERFIL} {...h} {...props} />
   );
   await act(async () => {});
   return h;

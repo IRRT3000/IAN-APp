@@ -66,6 +66,8 @@ beforeEach(async () => {
     STORAGE_KEY_META_NUTRICION,
     JSON.stringify({ modo: 'manual', calorias: 2000, proteinas: 150, carbohidratos: 200, grasas: 60 })
   );
+  // Spec 158: con el check-in de hoy registrado, la tarjeta del día de Inicio es el consejo (o su versión sin clave).
+  await AsyncStorage.setItem('@fitness_tracker_checkin_v1', JSON.stringify({ [HOY]: { animo: 4, suenoHoras: 7 } }));
 });
 afterEach(() => {
   jest.restoreAllMocks();

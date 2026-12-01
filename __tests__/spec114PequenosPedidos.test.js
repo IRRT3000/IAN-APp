@@ -426,8 +426,8 @@ describe('CA-4: «Ánimo y sueño» en Registrar', () => {
       JSON.stringify({ [HOY]: { animo: 4, suenoHoras: 7 } })
     );
     const h = await montarInicio();
-    // Con los dos datos la tarjeta está compacta (sin los radios).
-    await waitFor(() => expect(boton('Cambiar ánimo y sueño de hoy')).toBeTruthy());
+    // Con los dos datos el registro no está abierto (Spec 158: ni siquiera es la tarjeta del día, ya no está pendiente).
+    await waitFor(() => expect(boton('Ánimo: 4 de 5, Bien. Registrar ánimo y sueño')).toBeTruthy());
     expect(screen.queryByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeNull();
     await fireEvent.press(boton('Registrar algo'));
     await fireEvent.press(boton(/^Ánimo y sueño: cómo te sientes/));

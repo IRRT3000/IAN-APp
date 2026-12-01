@@ -59,6 +59,8 @@ test('se habilita solo con los datos cargados', async () => {
 });
 
 test('comida y estudio van por onRegistrar; sin él, a su pestaña', async () => {
+  // Spec 158: con el check-in de hoy ya registrado, la tarjeta del día es el consejo (el check-in pendiente gana).
+  await AsyncStorage.setItem('@fitness_tracker_checkin_v1', JSON.stringify({ [obtenerFechaLocal()]: { animo: 4, suenoHoras: 7 } }));
   const espia = jest.spyOn(hook, 'useEstadoConsejoDelDia').mockReturnValue({ consejo: consejoCon('comida'), cargando: false });
   const h = await montar();
   await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida' }));

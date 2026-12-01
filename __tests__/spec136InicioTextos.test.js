@@ -225,14 +225,15 @@ describe('CA-3 (I3): «Activo» solo con las áreas marcadas', () => {
         })
       );
       await vaciar();
-      expect(screen.queryByTestId('linea-ventana-actividad')).toBeNull();
+      // Spec 158: la ventana vive en «Tu constancia» (cifra y resumen accesible).
+      expect(screen.queryByLabelText(/^Tu constancia\. Activo/)).toBeNull();
       expect(screen.queryByText(/^Activo /)).toBeNull();
     });
 
     test('con Entreno marcado, la misma caminata da «Activo hoy»', async () => {
       await render(inicio({ totalEjerciciosHoy: 1, resumenAnual: { [HOY]: caminata }, areasActivas: ['entreno', 'agua'] }));
       await vaciar();
-      expect(screen.getByTestId('linea-ventana-actividad').props.children).toBe('Activo hoy');
+      expect(screen.getByLabelText(/^Tu constancia\. Activo hoy,/)).toBeTruthy();
     });
 
     test('días pasados con solo áreas desmarcadas no cuentan en la ventana', async () => {
@@ -244,7 +245,7 @@ describe('CA-3 (I3): «Activo» solo con las áreas marcadas', () => {
       const actividadTotal = { total: 3, primera: sumarDias(HOY, -3), hoyContado: false };
       await render(inicio({ resumenAnual, actividadTotal, areasActivas: ['agua'] }));
       await vaciar();
-      expect(screen.getByTestId('linea-ventana-actividad').props.children).toBe('Activo 1 de 4 días desde que empezaste');
+      expect(screen.getByLabelText(/^Tu constancia\. Activo 1 de 4 días desde que empezaste,/)).toBeTruthy();
     });
   });
 });
