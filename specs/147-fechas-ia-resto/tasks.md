@@ -1,0 +1,5 @@
+- [x] T1 helpers fechaLegibleIA (sin día de la semana) y humanizarFechasEnRespuesta
+- [x] T2 gemini.js: prompts de físico, cambios físicos y estudio + red en ejecutarConFailover
+- [x] T3 tests spec147 + analizarEstudioGemini:53
+- [x] T4 rutas «/» en spec109Grupos y spec112LenguajeClaro (Windows)
+- [x] T5 npm test completo (232/232)

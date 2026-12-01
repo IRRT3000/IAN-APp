@@ -1,4 +1,4 @@
-# Plan — Spec 127
+# Plan — Spec 146
 
 1. `src/utils/dateUtilsLocal.js`
    - `fechaLegibleIA(fechaStr)`: si es `AAAA-MM-DD` válida (mes 1-12, día existente) devuelve «domingo 29 de noviembre» (día de la semana en minúsculas, sin año) usando `parsearFechaLocal` y `DIAS_SEMANA_COMPLETOS` / `NOMBRES_MESES_COMPLETOS` en minúsculas; si no, devuelve la cadena original.
@@ -7,7 +7,7 @@
 3. `src/utils/explicacionProgreso.js`: puntos del prompt con `fechaLegibleIA(p.fecha)`; misma regla; humanizar `resumen` y `consejo` antes de recortar.
 4. `src/utils/resumenDiaIA.js`: `HOY (${fechaLegibleIA(c.fecha)})`; misma regla; humanizar `resumen` y `animo`.
 5. No tocar claves, firmas ni `c.fecha` en los objetos de contexto (CA-4).
-6. Tests `__tests__/spec127FechasIA.test.js`: helper (válida, inválida, sin fecha, no-string), los tres prompts sin `\d{4}-\d{2}-\d{2}` y con la regla, y la normalización de las tres respuestas reemplazando una fecha ISO.
+6. Tests `__tests__/spec146FechasIA.test.js`: helper (válida, inválida, sin fecha, no-string), los tres prompts sin `\d{4}-\d{2}-\d{2}` y con la regla, y la normalización de las tres respuestas reemplazando una fecha ISO.
 7. `npm test` completo; actualizar `MEMORY.md` y valorar `TROUBLESHOOTING.md`.
 
 ## Ajustes tras la revisión (CAMBIOS_REQUERIDOS, sin bloqueantes)

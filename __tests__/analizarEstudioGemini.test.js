@@ -50,7 +50,8 @@ describe('Gemini Estudio (Spec 016)', () => {
 
       expect(prompt).toContain('Regla del producto y regla de la cadena');
       expect(prompt).toContain('HISTORIAL DE ESTUDIO DE LOS ÚLTIMOS 7 DÍAS');
-      expect(prompt).toContain('2026-10-30 | [Escuela] Física | "Cinemática" | 40 min');
+      // Spec 147: la fecha del historial va legible.
+      expect(prompt).toMatch(/viernes 30 de octubre( de 2026)? \| \[Escuela\] Física \| "Cinemática" \| 40 min/);
       expect(prompt).toContain('Relaciona lo de hoy con los últimos 7 días');
     });
 

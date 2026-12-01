@@ -157,7 +157,7 @@ describe('RF-4: contexto y prompt de la sesión', () => {
     expect(press.ultimaVez).toBeNull();
     const prompt = construirPromptAnalisisSesion(c);
     expect(prompt).toContain('85 kg × 8');
-    // Spec 127: la fecha va legible, no en formato técnico.
+    // Spec 146: la fecha va legible, no en formato técnico.
     expect(prompt).toMatch(/La última vez \(domingo 22 de noviembre( de 2026)?\): 80 kg × 8, 80 kg × 8/);
     expect(prompt).not.toMatch(/rodilla|Juan|Correr|undefined|NaN/);
     expect(c.firma).toBe('e2|e3');

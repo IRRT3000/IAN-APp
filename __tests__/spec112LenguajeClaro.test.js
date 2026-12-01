@@ -255,7 +255,7 @@ const archivos = (dir) =>
     return /\.(js|jsx)$/.test(d.name) ? [ruta] : [];
   });
 const sinComentarios = (codigo) => codigo.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-const FUENTES = archivos(RAIZ).map((ruta) => ({ ruta: path.relative(RAIZ, ruta), codigo: sinComentarios(fs.readFileSync(ruta, 'utf8')) }));
+const FUENTES = archivos(RAIZ).map((ruta) => ({ ruta: path.relative(RAIZ, ruta).split(path.sep).join('/'), codigo: sinComentarios(fs.readFileSync(ruta, 'utf8')) }));
 const conTexto = (re, filtro = () => true) => FUENTES.filter((f) => filtro(f.ruta) && re.test(f.codigo)).map((f) => f.ruta);
 
 describe('guardas de texto', () => {

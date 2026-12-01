@@ -1,4 +1,4 @@
-// Spec 127: las funciones de IA no muestran fechas «AAAA-MM-DD»; se leen como «domingo 29 de noviembre».
+// Spec 146: las funciones de IA no muestran fechas «AAAA-MM-DD»; se leen como «domingo 29 de noviembre».
 import { fechaLegibleIA, humanizarFechasISO } from '../src/utils/dateUtilsLocal';
 import { construirPromptAnalisisSesion, validarAnalisisSesion } from '../src/utils/analisisSesion';
 import { construirPromptExplicacionProgreso, validarExplicacionProgreso } from '../src/utils/explicacionProgreso';
@@ -7,7 +7,7 @@ import { construirPromptResumenDia, validarResumenDia } from '../src/utils/resum
 const ISO = /\d{4}-\d{2}-\d{2}/;
 const HOY = '2026-12-01';
 
-describe('Spec 127 — helpers', () => {
+describe('Spec 146 — helpers', () => {
   test('fechaLegibleIA da día de la semana, día y mes; el año solo si no es el actual', () => {
     expect(fechaLegibleIA('2026-11-29', HOY)).toBe('domingo 29 de noviembre');
     expect(fechaLegibleIA('2026-12-01', HOY)).toBe('martes 1 de diciembre');
@@ -31,7 +31,7 @@ describe('Spec 127 — helpers', () => {
   });
 });
 
-describe('Spec 127 — prompts sin fechas técnicas (CA-1)', () => {
+describe('Spec 146 — prompts sin fechas técnicas (CA-1)', () => {
   test('análisis de la sesión', () => {
     const prompt = construirPromptAnalisisSesion({
       fecha: '2026-11-29', totalSeries: 2, volumen: 1600,
@@ -61,7 +61,7 @@ describe('Spec 127 — prompts sin fechas técnicas (CA-1)', () => {
   });
 });
 
-describe('Spec 127 — red de seguridad en las respuestas (CA-2)', () => {
+describe('Spec 146 — red de seguridad en las respuestas (CA-2)', () => {
   test('análisis de la sesión', () => {
     const r = validarAnalisisSesion(
       { resumen: 'Subiste de peso respecto al 2026-11-29.', puntos: ['Igualaste lo del 2026-11-22.'], sugerencia: { ejercicio: 'Sentadilla', texto: 'Repite lo del 2026-11-29.' } },
