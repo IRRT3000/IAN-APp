@@ -155,3 +155,26 @@ export function esFechaValida(fecha) {
   if (!m) return false;
   return obtenerFechaLocal(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) === fecha;
 }
+
+/**
+ * Spec 127: fecha «YYYY-MM-DD» como la diría una persona, para los prompts y textos de la IA:
+ * «domingo 29 de noviembre» (con « de 2025» solo si el año no es el actual). Si no es una fecha válida,
+ * devuelve el valor tal cual.
+ * @param {string} fechaStr
+ * @param {string} [hoyStr] - «YYYY-MM-DD» de referencia para el año (por defecto, hoy local)
+ */
+export function fechaLegibleIA(fechaStr, hoyStr = obtenerFechaLocal()) {
+  if (!esFechaValida(fechaStr)) return fechaStr;
+  const { anio, monthIndex, dia } = parsearFechaLocal(fechaStr);
+  const diaSemana = DIAS_SEMANA_COMPLETOS[(new Date(anio, monthIndex, dia).getDay() + 6) % 7].toLowerCase();
+  const mes = NOMBRES_MESES_COMPLETOS[monthIndex].toLowerCase();
+  const anioHoy = Number(String(hoyStr).slice(0, 4));
+  return `${diaSemana} ${dia} de ${mes}${anio !== anioHoy ? ` de ${anio}` : ''}`;
+}
+
+/** Spec 127: cambia cada fecha «YYYY-MM-DD» válida de un texto de la IA por su forma legible; lo demás queda igual. */
+export function humanizarFechasISO(texto, hoyStr = obtenerFechaLocal()) {
+  if (typeof texto !== 'string') return texto;
+  // Sin lookbehind: Safari < 16.4 (PWA en iOS viejo) no lo soporta y rompería la carga del módulo.
+  return texto.replace(/(^|\D)(\d{4}-\d{2}-\d{2})(?!\d)/g, (_, pre, f) => pre + fechaLegibleIA(f, hoyStr));
+}

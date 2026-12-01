@@ -1,0 +1,6 @@
+- [x] T1 helpers en dateUtilsLocal (CA-2, CA-3)
+- [x] T2 analisisSesion: prompt + normalización (CA-1, CA-2, CA-4)
+- [x] T3 explicacionProgreso: prompt + normalización
+- [x] T4 resumenDiaIA: prompt + normalización
+- [x] T5 tests spec127 + actualizar spec115Logica:160 + npm test (CA-5)
+- [x] T6 MEMORY.md / TROUBLESHOOTING.md

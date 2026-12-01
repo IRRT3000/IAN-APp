@@ -5,6 +5,7 @@
  */
 import { soloFuerza } from './cardio';
 import { formatearPesoSerie } from './formatoNumero';
+import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
 import {
   historialEjercicio,
@@ -168,7 +169,7 @@ export function construirPromptAnalisisSesion(c) {
   const bloques = c.ejercicios
     .map((e, i) => {
       const lineas = [`${i + 1}. "${e.nombre}": ${textoSeries(e.series)}`];
-      lineas.push(e.ultimaVez ? `   La última vez (${e.ultimaVez.fecha}): ${textoSeries(e.ultimaVez.series)}` : '   La última vez: primera vez que lo registra');
+      lineas.push(e.ultimaVez ? `   La última vez (${fechaLegibleIA(e.ultimaVez.fecha)}): ${textoSeries(e.ultimaVez.series)}` : '   La última vez: primera vez que lo registra');
       if (e.recordPrevio) {
         lineas.push(
           `   Récord previo: peso máximo ${formatearPesoSerie(e.recordPrevio.pesoMaximo)} kg; 1RM estimado ${formatearPesoSerie(e.recordPrevio.mejor1RM)} kg`
@@ -180,7 +181,7 @@ export function construirPromptAnalisisSesion(c) {
     .join('\n');
   return `Actúa como un entrenador de fuerza sobrio y cercano. Analiza esta sesión de gimnasio registrada en una app.
 
-SESIÓN (${c.fecha}): ${c.ejercicios.length} ejercicios, ${c.totalSeries} series, volumen ${formatearPesoSerie(c.volumen)} kg.
+SESIÓN (${fechaLegibleIA(c.fecha)}): ${c.ejercicios.length} ejercicios, ${c.totalSeries} series, volumen ${formatearPesoSerie(c.volumen)} kg.
 ${bloques}
 
 REGLAS:
@@ -190,6 +191,7 @@ REGLAS:
 4. "resumen": máximo ${LARGO_RESUMEN_SESION} caracteres.
 5. "puntos": de 1 a ${MAX_PUNTOS_SESION} observaciones concretas, máximo ${LARGO_PUNTO_SESION} caracteres cada una.
 6. "sugerencia": una idea para la próxima vez sobre UNO de los ejercicios de la lista, con "ejercicio" escrito exactamente como aparece entre comillas; o null si no hay nada útil que sugerir.
+7. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre» o «la última vez»; nunca en formato AAAA-MM-DD.
 
 Devuelve solo el objeto JSON del esquema.`;
 }
@@ -208,10 +210,10 @@ const recortar = (v, max) => {
  */
 export function validarAnalisisSesion(json, nombres = []) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-  const resumen = recortar(json.resumen, LARGO_RESUMEN_SESION);
+  const resumen = recortar(humanizarFechasISO(json.resumen), LARGO_RESUMEN_SESION);
   if (!resumen || !Array.isArray(json.puntos)) return null;
   const puntos = json.puntos
-    .map((p) => recortar(p, LARGO_PUNTO_SESION))
+    .map((p) => recortar(humanizarFechasISO(p), LARGO_PUNTO_SESION))
     .filter(Boolean)
     .slice(0, MAX_PUNTOS_SESION);
   let sugerencia = null;
@@ -219,7 +221,7 @@ export function validarAnalisisSesion(json, nombres = []) {
   if (s && typeof s === 'object' && !Array.isArray(s)) {
     const clave = normalizarNombre(typeof s.ejercicio === 'string' ? s.ejercicio : '');
     const elegido = clave ? (Array.isArray(nombres) ? nombres : []).find((n) => normalizarNombre(n) === clave) : null;
-    const texto = recortar(s.texto, LARGO_SUGERENCIA_SESION);
+    const texto = recortar(humanizarFechasISO(s.texto), LARGO_SUGERENCIA_SESION);
     if (elegido && texto) sugerencia = { ejercicio: elegido, texto };
   }
   return { resumen, puntos, sugerencia };
