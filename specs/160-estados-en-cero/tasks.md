@@ -1,3 +1,3 @@
-- [ ] T1 `NutricionView.jsx` (por rangos)
-- [ ] T2 `inicio/AnillosDelDia.jsx`
-- [ ] T3 Tests `__tests__/spec160EstadosCero.test.js`; revisar spec112 (textos) y los de anillos.
+- [x] T1 `NutricionView.jsx` (por rangos)
+- [x] T2 `inicio/AnillosDelDia.jsx`
+- [x] T3 Tests `__tests__/spec160EstadosCero.test.js`; revisar spec112 (textos) y los de anillos.

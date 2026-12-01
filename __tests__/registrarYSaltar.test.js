@@ -333,7 +333,8 @@ describe('CA-5: Nutrición sin perfil ni meta propia', () => {
   test('con meta manual sí se ve la meta', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 1800, proteinas: 120, carbohidratos: 200, grasas: 60 });
     await render(<NutricionView comidasExternas={[]} perfilUsuario={{ ...PERFIL_USUARIO_BASE }} onCompletarPerfil={jest.fn()} />);
-    expect(await screen.findByText('0 / 1800 kcal')).toBeTruthy();
+    // Spec 160 (CA-1): sin comidas del día la meta se ve como «Meta: N kcal» (sin el «0 / N kcal»).
+    expect(await screen.findByText('Meta: 1800 kcal')).toBeTruthy();
     expect(screen.queryByText('Sin meta de calorías')).toBeNull();
   });
 

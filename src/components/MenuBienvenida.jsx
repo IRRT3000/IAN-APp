@@ -306,9 +306,12 @@ export default function MenuBienvenida({
       cifra: textoCifraAnillo('animo', { valor: animoHoy }).valor,
       listo: checkin.cargado,
       metaTexto: textoCifraAnillo('animo', { valor: animoHoy }).meta,
-      etiquetaAccesible: `Ánimo: ${
-        animoHoy === null ? 'sin registrar' : `${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}`
-      }. Registrar ánimo y sueño`,
+      // Spec 160 (CA-2/CA-3): sin dato, «Anotar» apagado y se lee como acción.
+      cifraApagada: animoHoy === null,
+      etiquetaAccesible:
+        animoHoy === null
+          ? 'Anotar ánimo'
+          : `Ánimo: ${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}. Registrar ánimo y sueño`,
       onPress: irACheckin,
     },
     {
@@ -320,7 +323,11 @@ export default function MenuBienvenida({
       cifra: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).valor,
       listo: checkin.cargado,
       metaTexto: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).meta,
-      etiquetaAccesible: `Sueño: ${suenoHoy === null ? 'sin registrar' : textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
+      cifraApagada: suenoHoy === null,
+      etiquetaAccesible:
+        suenoHoy === null
+          ? 'Anotar sueño'
+          : `Sueño: ${textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
       onPress: irACheckin,
     },
   ];

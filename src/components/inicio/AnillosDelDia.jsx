@@ -4,6 +4,7 @@
  * ancho real de la fila y de la escala efectiva del texto (Spec 103). Hasta el primer `onLayout`, 2.
  * Spec 156 (CA-2/CA-3): la primera vista del día los anillos se llenan en 600 ms; si el valor cambió desde la
  * última vez que se vio (memoria de la sesión), van del valor previo al nuevo en 300 ms; si no cambió, no animan.
+ * Spec 160 (CA-2): `cifraApagada` pinta la cifra de texto («Anotar») en color apagado.
  */
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -58,7 +59,7 @@ function CeldaAnillo({ a, base }) {
           {typeof cifraMostrada === 'number' ? (
             <ContadorAnimado valor={cifraMostrada} formato={a.formato} style={styles.cifra} {...cifra} />
           ) : (
-            <Text style={styles.cifra}>{cifraMostrada}</Text>
+            <Text style={[styles.cifra, a.cifraApagada && styles.cifraApagada]}>{cifraMostrada}</Text>
           )}
           {a.metaTexto ? <Text style={styles.meta}>{a.metaTexto}</Text> : null}
         </View>
@@ -107,6 +108,8 @@ const styles = StyleSheet.create({
     marginTop: TOKENS.spacing.xs,
   },
   cifra: { ...TOKENS.typography.headline, color: C.textPrimary, fontVariant: ['tabular-nums'] },
+  // Spec 160 (CA-2): «Anotar» en ánimo y sueño sin dato, en color apagado (texto, no cifra).
+  cifraApagada: { color: C.textMuted },
   meta: { ...TOKENS.typography.caption, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   etiqueta: { ...TOKENS.typography.label, color: C.textMuted, textAlign: 'center' },
 });
