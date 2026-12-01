@@ -1,3 +1,4 @@
+import { cifrasEnTexto } from './textoIA';
 /**
  * Utilidades de Calendario y Fechas Locales Estrictas (Spec 004 / AGENTS.md).
  * Prohibido el uso de toISOString() o new Date("YYYY-MM-DD") para evitar desajustes de zona horaria (UTC).
@@ -191,7 +192,7 @@ const CLAVE_SIN_HUMANIZAR = /^(fecha|materia$|tema$|ejercicio$|nombre$)/i;
  */
 export function humanizarFechasEnRespuesta(valor, hoyStr = obtenerFechaLocal(), profundidad = 0) {
   try {
-    if (typeof valor === 'string') return humanizarFechasISO(valor, hoyStr);
+    if (typeof valor === 'string') return cifrasEnTexto(humanizarFechasISO(valor, hoyStr));
     if (!valor || typeof valor !== 'object' || profundidad >= 8) return valor;
     if (Array.isArray(valor)) return valor.map((v) => humanizarFechasEnRespuesta(v, hoyStr, profundidad + 1));
     if (Object.getPrototypeOf(valor) !== Object.prototype) return valor;
