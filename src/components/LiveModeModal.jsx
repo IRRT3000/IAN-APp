@@ -62,7 +62,14 @@ import HojaComoSeHace from './entrenamientos/HojaComoSeHace';
 import { pasosDeEjercicio } from '../constants/pasosEjercicio';
 import { GUIA_PESO_GIMNASIO } from '../constants/planesCero';
 import BotonesAjusteSerie from './entrenamientos/BotonesAjusteSerie';
-import { MAX_SERIES, limpiarDecimal, numeroEstricto, soloCaracteresNumericos } from '../utils/entradaNumerica';
+import {
+  MAX_SERIES,
+  entradaConUnidad,
+  limpiarDecimal,
+  numeroEstricto,
+  soloCaracteresNumericos,
+  traeUnidad,
+} from '../utils/entradaNumerica';
 import {
   motivoValorRaro,
   prepararSeriesParaGuardar,
@@ -538,9 +545,21 @@ export default function LiveModeModal({
     // Spec 138: solo se quitan letras, símbolos y emoji; coma, punto y menos se dejan para que la validación de la
     // Spec 105a avise («12,5» en reps da error, nunca 125; «-80» también).
     // Peso: con solo cifras, coma o punto se limpia como en la Spec 092 (hasta 2 decimales y con coma, Spec 106).
-    const crudo = soloCaracteresNumericos(String(valor ?? '').trim());
-    const limpio =
-      campo === 'peso' && !/[^0-9.,]/.test(crudo) ? limpiarDecimal(crudo, { decimales: 2 }).replace('.', ',') : crudo;
+    // Spec 159: con letras o unidad («72.5kg», «10 reps», «40 s») se interpreta entero; si no se entiende, el campo
+    // se queda como estaba. Sin letras, el filtro de la Spec 138 tecla a tecla.
+    const texto = String(valor ?? '');
+    let limpio;
+    if (traeUnidad(texto)) {
+      const filaActual = series[indice];
+      const tipo = campo === 'peso' ? 'peso' : filaActual?.segundos === true || itemRutina?.segundos === true ? 'segundos' : 'reps';
+      const interpretado = entradaConUnidad(texto, tipo, { decimales: 2 });
+      if (interpretado === null) return;
+      limpio = interpretado;
+    } else {
+      const crudo = soloCaracteresNumericos(texto.trim());
+      limpio =
+        campo === 'peso' && !/[^0-9.,]/.test(crudo) ? limpiarDecimal(crudo, { decimales: 2 }).replace('.', ',') : crudo;
+    }
     // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso,
     // cuando la fila lleva un momento completa (no con la primera cifra de «12»).
     const fila = series[indice];
@@ -1358,7 +1377,7 @@ export default function LiveModeModal({
                       ]}
                       aria-invalid={Boolean(erroresFila?.peso)}
                       keyboardType="decimal-pad"
-                      maxLength={6}
+                      maxLength={10}
                       placeholder={anterior(idx, 'peso')}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.peso)}
@@ -1387,7 +1406,7 @@ export default function LiveModeModal({
                       ]}
                       aria-invalid={Boolean(erroresFila?.repeticiones)}
                       keyboardType="number-pad"
-                      maxLength={3}
+                      maxLength={10}
                       placeholder={anterior(idx, 'repeticiones')}
                       placeholderTextColor={TOKENS.colors.textMuted}
                       value={String(item.repeticiones)}

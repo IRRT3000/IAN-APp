@@ -289,10 +289,11 @@ describe('Revisión 105a/105b', () => {
     expect(reps(1).props.placeholder).toBe('12');
   });
 
-  test('maxLength 6 en peso y 3 en reps', async () => {
+  // Spec 159: 10 para que «72.5 kg» o «10 reps» pegados lleguen enteros; los topes los sigue avisando la 105a.
+  test('maxLength 10 en peso y reps', async () => {
     await montar();
-    expect(peso(1).props.maxLength).toBe(6);
-    expect(reps(1).props.maxLength).toBe(3);
+    expect(peso(1).props.maxLength).toBe(10);
+    expect(reps(1).props.maxLength).toBe(10);
   });
 
   test('con letra normal la nota y «Saltar» van encima de la tabla; con «Más grande», debajo', async () => {

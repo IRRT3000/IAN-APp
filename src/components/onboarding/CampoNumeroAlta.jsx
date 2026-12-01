@@ -9,7 +9,7 @@
 import React, { useState } from 'react';
 import { TextInput } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
-import { limpiarDecimal, numeroEstricto } from '../../utils/entradaNumerica';
+import { entradaConUnidad, limpiarDecimal, numeroEstricto, traeUnidad } from '../../utils/entradaNumerica';
 import { styles } from './estilos';
 
 const aTexto = (valor, decimales) => {
@@ -38,6 +38,8 @@ export default function CampoNumeroAlta({
   grande = false,
   // Spec 112 (RF-6): «dd», «mm» y «aaaa» en las fechas; «—» en estatura y peso.
   placeholder = '—',
+  // Spec 159: true en peso y estatura (entiende «72,5 kg», «175 cm»); las fechas no.
+  unidad = false,
 }) {
   const [texto, setTexto] = useState(() => aTexto(valor, decimales));
   const [valorVisto, setValorVisto] = useState(valor);
@@ -49,6 +51,16 @@ export default function CampoNumeroAlta({
   }
 
   const alEscribir = (crudo) => {
+    // Spec 159: en peso y estatura, «72.5kg» o «175 cm» pegado o dictado se entiende entero (nunca «725»); si no se
+    // entiende, el campo se queda como estaba. Sin letras, el filtro de siempre tecla a tecla.
+    if (unidad && traeUnidad(crudo)) {
+      const interpretado = entradaConUnidad(String(crudo).replace(/\s*cm\.?$/i, ''), 'peso', { decimales });
+      if (interpretado === null || interpretado.startsWith('-')) return;
+      const recortado = maxLength ? interpretado.slice(0, maxLength) : interpretado;
+      setTexto(recortado);
+      onCambiar?.(aValor(recortado));
+      return;
+    }
     const limpio =
       decimales > 0 ? limpiarDecimal(crudo, { decimales }) : String(crudo ?? '').replace(/\D/g, '');
     setTexto(limpio.replace('.', ','));
@@ -63,7 +75,7 @@ export default function CampoNumeroAlta({
       value={texto}
       onChangeText={alEscribir}
       keyboardType={decimales > 0 ? 'decimal-pad' : 'number-pad'}
-      maxLength={maxLength}
+      maxLength={unidad ? 10 : maxLength}
       placeholder={placeholder}
       placeholderTextColor={TOKENS.colors.textMuted}
       returnKeyType="done"

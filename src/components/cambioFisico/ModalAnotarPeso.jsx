@@ -11,7 +11,7 @@ import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
 import { etiquetaMomento } from '../../utils/textosMomento';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
-import { PESO_MIN_KG, PESO_MAX_KG, numeroEstricto } from '../../utils/entradaNumerica';
+import { PESO_MIN_KG, PESO_MAX_KG, entradaConUnidad, numeroEstricto, traeUnidad } from '../../utils/entradaNumerica';
 import { esToqueDemasiadoPronto } from '../../utils/guardaToqueFantasma';
 
 export { PESO_MIN_KG, PESO_MAX_KG };
@@ -97,12 +97,24 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
                 keyboardType="decimal-pad"
                 value={texto}
                 onChangeText={(t) => {
+                  // Spec 159: «72.5kg» o «72,5 kg» pegado o dictado se entiende entero; si no se entiende, el campo
+                  // se queda como estaba y avisa con el error de formato.
+                  if (traeUnidad(t)) {
+                    const interpretado = entradaConUnidad(t, 'peso', { decimales: 1 });
+                    if (interpretado === null) {
+                      setError(MENSAJE_PESO_FORMATO);
+                      return;
+                    }
+                    setTexto(interpretado);
+                    setError('');
+                    return;
+                  }
                   // Spec 106 (RF-1): se conserva lo tecleado; el formato se valida al guardar.
                   setTexto(t);
                   setError('');
                 }}
                 selectTextOnFocus
-                maxLength={7}
+                maxLength={10}
                 placeholder="Ej. 72,5"
                 placeholderTextColor={TOKENS.colors.textMuted}
               />

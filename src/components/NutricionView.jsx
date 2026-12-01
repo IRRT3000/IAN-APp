@@ -520,6 +520,8 @@ export default function NutricionView({
         apertura: h.apertura + 1,
         momento: momentoPorHora(),
         conPorcion: true,
+        // Spec 159 (CA-4): «2 huevos» en la búsqueda abre la hoja con 2 porciones.
+        factor: resultado.factorInicial ?? 1,
       }))
     );
   };
@@ -1264,6 +1266,7 @@ export default function NutricionView({
         plato={hojaReciente.plato}
         momentoSugerido={hojaReciente.momento}
         conPorcion={Boolean(hojaReciente.conPorcion)}
+        factorInicial={hojaReciente.factor}
         textoDia={
           hojaReciente.fecha && hojaReciente.fecha !== obtenerFechaLocal()
             ? ` · el ${etiquetaFechaConAnioSiOtro(hojaReciente.fecha, obtenerFechaLocal())}`
