@@ -1,0 +1,3 @@
+- [ ] T1 Lista de duraciones y su destino en `specs/157-ritmo-y-toques/auditoria.md` antes de tocar
+- [ ] T2 Ajustes de `duration` y `hitSlop` en los componentes de la lista (archivos grandes solo po
+- [ ] T3 Guarda `__tests__/spec157AreasToque.test.js`.
