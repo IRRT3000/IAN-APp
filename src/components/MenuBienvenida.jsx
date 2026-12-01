@@ -22,7 +22,7 @@ import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
 import { useClaveIA } from '../utils/useClaveIA';
 import { construirContextoConsejo } from '../utils/consejoDiario';
-import { useConsejoDelDia } from '../utils/useConsejoDelDia';
+import { useEstadoConsejoDelDia } from '../utils/useConsejoDelDia';
 import { progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
@@ -434,7 +434,8 @@ export default function MenuBienvenida({
   // Spec 115 (B2): sin clave, una tarjeta compacta con el botón de IA apagado en lugar del consejo.
   const claveIA = useClaveIA();
   const sinClaveIA = !claveIA.cargando && !claveIA.disponible;
-  const consejo = useConsejoDelDia({
+  // Spec 155: `cargando` muestra el esqueleto de la tarjeta mientras llega el consejo.
+  const { consejo, cargando: cargandoConsejo } = useEstadoConsejoDelDia({
     // Spec 115: con `claveIA.disponible`, guardar la clave con Inicio montado pide el consejo al momento.
     habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado && claveIA.disponible),
     fechaHoy,
@@ -569,10 +570,11 @@ export default function MenuBienvenida({
         </EntradaSuave>
       ) : null}
 
-      {consejo && !sinClaveIA ? (
+      {(consejo || cargandoConsejo) && !sinClaveIA ? (
         <EntradaSuave clave="inicio-consejo" indice={2} style={styles.bloque}>
           <TarjetaConsejoDelDia
             consejo={consejo}
+            cargando={cargandoConsejo}
             fechaHoy={fechaHoy}
             onAguaSumada={agua.fijarMl}
             manejadores={{

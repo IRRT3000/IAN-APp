@@ -7,10 +7,12 @@
  * - Un fallo (también una respuesta que no cumple el esquema) muestra el error y no guarda nada.
  * - Spec 148: con análisis y menú de compartir del sistema (`puedeCompartir`, nunca en la web), «Compartir» abre la
  *   imagen 9:16 del análisis, con la insignia de récord si la sesión lo tiene.
+ * - Spec 155: mientras se analiza por primera vez, la tarjeta muestra el esqueleto del resultado; al llegar, el
+ *   veredicto, las viñetas y la «Próxima vez» entran por partes. Se anuncia «Analizando tu sesión» y «Análisis listo».
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Boton, BotonIA, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
 import {
@@ -44,6 +46,8 @@ export default function TarjetaAnalisisSesion({
   const [cerradaEn, setCerradaEn] = useState(null);
   // El día que se está analizando (otro día de la tira no queda «Analizando…»).
   const [analizandoFecha, setAnalizandoFecha] = useState(null);
+  // Spec 155 (CA-2): el resultado recién llegado entra por partes; `n` remonta las partes en cada llegada.
+  const [llegada, setLlegada] = useState({ fecha: null, n: 0 });
   const montadoRef = useRef(true);
   const fechaRef = useRef(fecha);
   useEffect(() => {
@@ -73,14 +77,16 @@ export default function TarjetaAnalisisSesion({
   const analizar = async () => {
     const dia = fecha;
     setAnalizandoFecha(dia);
+    anunciar('Analizando tu sesión');
     try {
       const nueva = await analizarSesionDelDia({ fecha: dia, registrosDelDia, entrenamientos });
       if (!montadoRef.current || !nueva || fechaRef.current !== dia) return;
       setEstado({ fecha: dia, entrada: nueva });
       setCerradaEn(null);
+      setLlegada((l) => ({ fecha: dia, n: l.n + 1 }));
       vibrarExito();
       reproducirSonido('exito');
-      anunciar('Análisis de la sesión listo');
+      anunciar('Análisis listo');
     } catch (error) {
       // Si el usuario ya cambió de día, el error de otro día no se muestra aquí.
       if (!montadoRef.current || fechaRef.current !== dia) return;
@@ -100,8 +106,17 @@ export default function TarjetaAnalisisSesion({
   if (!entrada && fuerza.length === 0) return null;
 
   if (!entrada) {
+    const cargando = analizandoFecha === fecha;
     return (
       <View style={styles.bloque}>
+        {cargando ? (
+          <Tarjeta style={styles.tarjetaCarga}>
+            <View aria-busy testID="analisis-sesion-cargando">
+              <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
+              <Esqueleto forma="analisis" />
+            </View>
+          </Tarjeta>
+        ) : null}
         <BotonIA
           texto="Analizar mi sesión"
           etiquetaAccesible="Analizar mi sesión con IA"
@@ -133,27 +148,36 @@ export default function TarjetaAnalisisSesion({
 
   const { resumen, puntos, sugerencia } = entrada.analisis;
   const desactualizado = fuerza.length > 0 && typeof entrada.firma === 'string' && entrada.firma !== firmaSesion(fuerza);
+  const animar = llegada.fecha === fecha;
 
   return (
     <Tarjeta style={styles.bloque}>
-      <View testID="analisis-sesion">
+      <View testID="analisis-sesion" aria-busy={analizandoFecha === fecha || undefined}>
         <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
-        <Text style={styles.resumen} testID="analisis-sesion-veredicto">
-          {recortarTextoSesion(resumen, LARGO_VEREDICTO_SESION)}
-        </Text>
+        <ParteEntrada key={`v-${llegada.n}`} indice={0} animar={animar}>
+          <Text style={styles.resumen} testID="analisis-sesion-veredicto">
+            {recortarTextoSesion(resumen, LARGO_VEREDICTO_SESION)}
+          </Text>
+        </ParteEntrada>
         {puntos.map((p, i) => (
-          <View key={`p-${i}`} style={styles.filaPunto}>
+          <ParteEntrada key={`p-${i}-${llegada.n}`} indice={i + 1} animar={animar} style={styles.filaPunto}>
             <Text style={styles.vineta} aria-hidden>
               ·
             </Text>
             <Text style={styles.punto}>{recortarTextoSesion(p, LARGO_PUNTO_CORTO_SESION)}</Text>
-          </View>
+          </ParteEntrada>
         ))}
         {sugerencia ? (
-          <View style={styles.sugerencia} testID="analisis-sesion-proxima">
+          <ParteEntrada
+            key={`s-${llegada.n}`}
+            indice={puntos.length + 1}
+            animar={animar}
+            style={styles.sugerencia}
+            testID="analisis-sesion-proxima"
+          >
             <Text style={styles.etiquetaSugerencia}>{`Próxima vez · ${sugerencia.ejercicio}`}</Text>
             <Text style={styles.textoSugerencia}>{sugerencia.texto}</Text>
-          </View>
+          </ParteEntrada>
         ) : null}
         {desactualizado ? (
           <Text style={styles.nota}>Cambiaste los ejercicios de este día después del análisis.</Text>
@@ -164,7 +188,11 @@ export default function TarjetaAnalisisSesion({
           variante="fantasma"
           texto="Cerrar"
           etiqueta="Cerrar el análisis de la sesión"
-          onPress={() => setCerradaEn(fecha)}
+          onPress={() => {
+            setCerradaEn(fecha);
+            // Al reabrir «Ver análisis» no se repite la entrada por partes.
+            setLlegada((l) => ({ ...l, fecha: null }));
+          }}
           style={styles.accion}
         />
         {puedeCompartir ? (
@@ -208,6 +236,7 @@ export default function TarjetaAnalisisSesion({
 
 const styles = StyleSheet.create({
   bloque: { marginTop: TOKENS.spacing.md },
+  tarjetaCarga: { marginBottom: TOKENS.spacing.sm },
   encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
   // Spec 149: el veredicto se lee en 1 segundo (tipografía de título).
   resumen: { ...T.title2, color: C.textPrimary, marginBottom: TOKENS.spacing.md },
