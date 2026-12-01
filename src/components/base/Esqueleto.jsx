@@ -54,7 +54,7 @@ export default function Esqueleto({ forma = 'analisis', testID = 'esqueleto-ia' 
   useEffect(() => {
     if (!reducir) {
       progreso.value = 0;
-      progreso.value = withRepeat(withTiming(1, { duration: DURACION_BRILLO, easing: Easing.linear }), -1, false);
+      progreso.value = withRepeat(withTiming(1, { duration: DURACION_BRILLO, easing: Easing.inOut(Easing.quad) }), -1, false);
     } else {
       cancelAnimation(progreso);
       progreso.value = 0;
@@ -114,6 +114,6 @@ const styles = StyleSheet.create({
     left: 0,
     width: ANCHO_BRILLO,
     backgroundColor: C.borderDefault,
-    opacity: 0.6,
+    opacity: 0.3,
   },
 });

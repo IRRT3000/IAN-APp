@@ -11,3 +11,6 @@ El aviso de récord (Spec 151, `FranjaMetaCumplida`) ya entra animado, pero es i
 - **CA-3:** Exageración medida: háptico de éxito único al asentarse (no dos seguidos, corrige la Spec 151 en Live Mode: un solo háptico cuando hay récord).
 - **CA-4:** Con «Quitar animaciones» activo, la insignia aparece sin movimiento, la cifra final directa, sin chispas; el háptico se mantiene si la preferencia de hápticos está activa.
 - **CA-5:** Tests: la secuencia se programa con las duraciones previstas, sin animación con movimiento reducido y un solo háptico por récord.
+
+## Ajuste de diseño (1 dic 2026)
+Tras la opinión de `subagente-ui`: anticipación 0.96, estiramiento 1.05 (la franja es de ancho completo y 0.92/1.12 pisaba los márgenes) y opacidad de entrada 120 ms para que la anticipación se vea.

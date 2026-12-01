@@ -11,3 +11,6 @@ Mientras la IA piensa (3–15 s) solo se ve «Analizando…». Por el umbral de 
 - **CA-3:** Con «Quitar animaciones»: esqueleto estático (sin brillo) y el resultado aparece de una vez.
 - **CA-4:** Accesibilidad: el esqueleto se anuncia una vez como «Analizando tu sesión» y queda oculto al lector; al terminar se anuncia «Análisis listo».
 - **CA-5:** Tests: el esqueleto aparece al pulsar, se cambia por el resultado y respeta movimiento reducido.
+
+## Ajuste de diseño (1 dic 2026)
+Brillo del esqueleto a opacidad 0.3 con `Easing.inOut(quad)`: a 0.6 lineal se veía como un código de barras sobre negro OLED.

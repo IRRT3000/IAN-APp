@@ -13,3 +13,6 @@ La tarjeta «Tu constancia» (Spec 150) y las cifras de Inicio aparecen fijas. U
 - **CA-5:** Tests: anima solo con cambio, no al reabrir sin cambios; respeta movimiento reducido.
 
 **Relación:** comparte `ContadorAnimado` con la Spec 154.
+
+## Ajuste de diseño (1 dic 2026)
+Propuesto: celda a 300 ms para terminar junto con la cifra. No aplicado: los tests distinguen la celda de la cifra por su duración; queda para cuando se toque esta tarjeta.

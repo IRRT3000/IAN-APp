@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 describe('CA-1: anticipación y squash & stretch', () => {
-  it('programa 0.92 en 80 ms, 1.12 y resorte a 1, sin pasar de 450 ms', async () => {
+  it('programa 0.96 en 80 ms, 1.05 y resorte a 1, sin pasar de 450 ms', async () => {
     await montar();
     expect(secuencia).toHaveBeenCalledTimes(1);
     expect(tiempo).toHaveBeenCalledWith(CELEBRACION.escalaAnticipacion, expect.objectContaining({ duration: 80 }));
@@ -42,8 +42,8 @@ describe('CA-1: anticipación y squash & stretch', () => {
       expect.objectContaining({ duration: CELEBRACION.estiramientoMs })
     );
     expect(resorte).toHaveBeenCalledWith(1, CELEBRACION.resorte);
-    expect(CELEBRACION.escalaAnticipacion).toBe(0.92);
-    expect(CELEBRACION.escalaEstiramiento).toBe(1.12);
+    expect(CELEBRACION.escalaAnticipacion).toBe(0.96);
+    expect(CELEBRACION.escalaEstiramiento).toBe(1.05);
     // La duración real del resorte es 1,5 veces la perceptual (Reanimated).
     const total = CELEBRACION.anticipacionMs + CELEBRACION.estiramientoMs + CELEBRACION.resorte.duration * 1.5;
     expect(total).toBeLessThanOrEqual(450);

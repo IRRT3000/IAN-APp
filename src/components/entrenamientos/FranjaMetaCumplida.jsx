@@ -32,8 +32,8 @@ export const textoNuevoRecord = (ejercicio, peso) =>
 
 /** Spec 154: tiempos de la celebración (los leen los tests). */
 export const CELEBRACION = {
-  escalaAnticipacion: 0.92,
-  escalaEstiramiento: 1.12,
+  escalaAnticipacion: 0.96,
+  escalaEstiramiento: 1.05,
   anticipacionMs: 80,
   estiramientoMs: 140,
   // Resorte: duración perceptual; la real es 1,5 veces (≈225 ms).
@@ -43,7 +43,7 @@ export const CELEBRACION = {
   chispasMs: 600,
   numChispas: 7,
 };
-const OPACIDAD_MS = 220;
+const OPACIDAD_MS = 120;
 const RADIO_CHISPAS = 18;
 
 function Chispa({ progreso, angulo }) {
