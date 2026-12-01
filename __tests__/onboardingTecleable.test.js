@@ -71,16 +71,11 @@ const valorDe = (etiqueta) => screen.getByLabelText(etiqueta).props.value;
 const invalido = (etiqueta) => screen.getByLabelText(etiqueta).props['aria-invalid'];
 
 describe('CA-1: la bienvenida dice cuánto dura y nombra los cuatro pilares', () => {
-  test('muestra 11 y 12 preguntas, calculados con pasosDelFlujo, y «Estudio, sueño y ánimo»', async () => {
+  test('dice cuánto dura sin contar preguntas (Spec 152, CA-2) y «Estudio, sueño y ánimo»', async () => {
     await montar();
-    const sinRitmo = pasosDelFlujo({ objetivo: 'Recomposición' }).length;
-    const conRitmo = pasosDelFlujo({ objetivo: 'Volumen' }).length;
-    expect([sinRitmo, conRitmo]).toEqual([11, 12]);
-    expect(
-      screen.getByText(
-        new RegExp(`Son ${sinRitmo} preguntas, ${conRitmo} si quieres ganar músculo o perder grasa\\. Unos 2 minutos, y las de metas puedes saltarlas\\.`)
-      )
-    ).toBeTruthy();
+    expect([pasosDelFlujo({ objetivo: 'Recomposición' }).length, pasosDelFlujo({ objetivo: 'Volumen' }).length]).toEqual([11, 12]);
+    expect(screen.getByText(/^Unos 2 minutos para ajustar tus metas\./)).toBeTruthy();
+    expect(screen.queryByText(/Son \d+ preguntas/)).toBeNull();
     expect(screen.getByText('Estudio, sueño y ánimo')).toBeTruthy();
     expect(screen.getByText('Apunta tus hábitos del día y míralos en tu mapa de calor.')).toBeTruthy();
   });

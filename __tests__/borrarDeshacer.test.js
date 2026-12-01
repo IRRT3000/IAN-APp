@@ -231,6 +231,7 @@ describe('CA-1 a CA-3 en Entrenos', () => {
     await render(<Entrenos inicial={lista} />);
     await vaciar();
 
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar Press banca' }));
     await vaciar();
     expect((await cargarEntrenamientos()).map((r) => r.id)).toEqual(['e1', 'e3']);
@@ -253,6 +254,7 @@ describe('CA-1 a CA-3 en Entrenos', () => {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
     await render(<Entrenos inicial={lista} />);
     await vaciar();
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Sentadilla' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar Sentadilla' }));
     await vaciar();
     await avanzar(4900);
@@ -270,8 +272,10 @@ describe('CA-5 en Entrenos', () => {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
     await render(<Entrenos inicial={lista} />);
     await vaciar();
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Sentadilla' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar Sentadilla' }));
     await vaciar();
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Remo' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar Remo' }));
     await vaciar();
     expect(screen.getAllByRole('button', { name: 'Deshacer' })).toHaveLength(1);

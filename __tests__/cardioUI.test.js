@@ -252,6 +252,7 @@ describe('CA-7: editar', () => {
     const original = cardio('k1', ayer());
     await montar([original]);
     await fireEvent.press(screen.getAllByRole('radio')[5]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Correr' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Correr' }));
     expect(screen.getByRole('header', { name: 'Editar cardio' })).toBeTruthy();
     expect(screen.queryByText('LIVE MODE ABIERTO')).toBeNull();
@@ -274,6 +275,7 @@ describe('CA-8: borrar', () => {
     jest.useFakeTimers();
     const lista = [fuerza('f1', HOY, 'Sentadilla'), cardio('k1', HOY), fuerza('f2', HOY, 'Press')];
     await montar(lista);
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Correr' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar Correr' }));
     await vaciar();
     expect((await storage.cargarEntrenamientos()).map((r) => r.id)).toEqual(['f1', 'f2']);
@@ -301,6 +303,7 @@ describe('CA-4 (UI): la fuerza queda intacta en Entrenos', () => {
 
   test('editar la fuerza sigue abriendo Live Mode', async () => {
     await montar([fuerza('f1', HOY, 'Remo')]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Remo' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Remo' }));
     expect(screen.getByText('LIVE MODE ABIERTO')).toBeTruthy();
   });

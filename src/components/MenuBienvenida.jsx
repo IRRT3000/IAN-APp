@@ -23,7 +23,7 @@ import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaCo
 import { useClaveIA } from '../utils/useClaveIA';
 import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useConsejoDelDia } from '../utils/useConsejoDelDia';
-import { siguienteAccion } from '../utils/siguienteAccion';
+import { progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
 import TarjetaCheckin from './inicio/TarjetaCheckin';
@@ -339,10 +339,13 @@ export default function MenuBienvenida({
   // Spec 083: el ejercicio reciente que lleva 3 sesiones sin mejorar.
   const ejercicioEstancadoHoy = useMemo(() => ejercicioEstancado(entrenamientos, fechaHoy), [entrenamientos, fechaHoy]);
 
+  // Spec 152 (CA-1): barra de avance del perfil (solo lo que dio el usuario; ver `progresoPerfil`).
+  const hayPesoRegistrado = Array.isArray(cambiosFisicos) && cambiosFisicos.some((c) => Number(c?.pesoKg) > 0);
   const sugerencia = siguienteAccion(
     {
       perfilCompleto: tienePerfil,
       hayMeta: Boolean(meta),
+      progresoPerfil: progresoPerfil({ perfil: perfilUsuario, hayPeso: hayPesoRegistrado }),
       ejerciciosHoy: ejercicios,
       // Spec 123: «Aún no entrenas hoy» solo cuando la meta cuenta entrenos.
       diasEntrenadosSemana: motivacion.cuenta === 'entreno' ? motivacion.semana?.diasEntrenados ?? 0 : 0,

@@ -90,6 +90,7 @@ describe('CA-1: Entrenos en un día pasado', () => {
     await fireEvent.press(radioDia(ayer()));
 
     expect(screen.getByText('Puedes añadir o corregir registros de este día.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     expect(screen.getByRole('button', { name: 'Editar Press banca' })).toBeTruthy();
     expect(screen.getByLabelText('Borrar Press banca')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: `Añadir ejercicio al ${legibleAyer()}` }));

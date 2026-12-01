@@ -311,7 +311,9 @@ describe('CA-5: Nutrición sin perfil ni meta propia', () => {
     const onCompletarPerfil = jest.fn();
     await render(<NutricionView comidasExternas={[]} perfilUsuario={{ ...PERFIL_USUARIO_BASE }} onCompletarPerfil={onCompletarPerfil} />);
     await act(async () => {});
-    expect(screen.getByText('Completa tu perfil para ver tu meta')).toBeTruthy();
+    // Spec 152 (CA-1): «Completa tu perfil» solo en Inicio; aquí, «Sin meta de calorías» y un enlace pequeño.
+    expect(screen.getByText('Sin meta de calorías')).toBeTruthy();
+    expect(screen.queryByText(/Completa tu perfil/)).toBeNull();
     expect(screen.queryAllByText(/\d+ \/ \d+ kcal/)).toHaveLength(0);
     expect(screen.queryAllByText(/según tu perfil/)).toHaveLength(0);
     await fireEvent.press(screen.getByRole('button', { name: 'Completar perfil' }));
@@ -325,14 +327,14 @@ describe('CA-5: Nutrición sin perfil ni meta propia', () => {
     const kcal = await screen.findByLabelText('Meta de calorías en kilocalorías');
     expect(kcal.props.value).toBe('');
     expect(screen.getByLabelText('Meta de proteínas en gramos').props.value).toBe('');
-    expect(screen.getByText(/Completa tu perfil para la meta automática/)).toBeTruthy();
+    expect(screen.getByText(/La meta automática sale de tu perfil, que aún no está completo/)).toBeTruthy();
   });
 
   test('con meta manual sí se ve la meta', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 1800, proteinas: 120, carbohidratos: 200, grasas: 60 });
     await render(<NutricionView comidasExternas={[]} perfilUsuario={{ ...PERFIL_USUARIO_BASE }} onCompletarPerfil={jest.fn()} />);
     expect(await screen.findByText('0 / 1800 kcal')).toBeTruthy();
-    expect(screen.queryByText('Completa tu perfil para ver tu meta')).toBeNull();
+    expect(screen.queryByText('Sin meta de calorías')).toBeNull();
   });
 
   test('meta de agua: 2000 ml sin perfil (con el perfil por defecto saldría 3 L)', async () => {

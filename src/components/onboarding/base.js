@@ -65,13 +65,11 @@ export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo
 }
 
 /**
- * Duración real del alta para la bienvenida (Spec 095, RF-1): los números salen de `pasosDelFlujo`,
- * sin objetivo con ritmo (Recomposición) y con uno que lo tiene (Volumen).
+ * Duración del alta para la bienvenida (Spec 095, RF-1). Spec 152 (CA-2): sin el número de preguntas,
+ * que asustaba; acepta `{ sinEntreno }` por compatibilidad, pero el texto es el mismo en todos los flujos.
  */
-export function textoDuracionAlta({ sinEntreno = false } = {}) {
-  const sinRitmo = pasosDelFlujo({ objetivo: 'Recomposición', sinEntreno }).length;
-  const conRitmo = pasosDelFlujo({ objetivo: 'Volumen', sinEntreno }).length;
-  return `Son ${sinRitmo} preguntas, ${conRitmo} si quieres ganar músculo o perder grasa. Unos 2 minutos, y las de metas puedes saltarlas.`;
+export function textoDuracionAlta() {
+  return 'Unos 2 minutos para ajustar tus metas.';
 }
 
 /** Preguntas de metas que se pueden saltar (el resumen no). */

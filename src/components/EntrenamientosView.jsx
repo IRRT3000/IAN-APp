@@ -78,7 +78,6 @@ import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import {
   BannerHistorial,
   Boton,
-  BotonBorrar,
   EncabezadoPantalla,
   EncabezadoSeccion,
   EntradaSuave,
@@ -87,6 +86,7 @@ import {
   Tarjeta,
 } from './base';
 import { registrosDelDiaEnOrden } from '../utils/ordenSesionDia';
+import MenuOpcionesRegistro from './entrenamientos/MenuOpcionesRegistro';
 
 // Spec 059: tras un guardado desde Live Mode (que ya vibra y suena), la meta semanal que se cumpla en este margen no vuelve a vibrar ni a sonar.
 const VENTANA_GUARDADO_MS = 3000;
@@ -170,23 +170,9 @@ function TarjetaEntrenamientoItem({
             </Text>
           </TouchableOpacity>
         ) : null}
-        {typeof onEditar === 'function' ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={`Editar ${nombreVisible}`}
-            style={styles.botonAccionTarjeta}
-            activeOpacity={0.7}
-            onPress={() => onEditar(item)}
-          >
-            <Feather name="edit-2" size={14} color={TOKENS.colors.textPrimary} style={styles.iconoAccionTarjeta} />
-            <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-              Editar
-            </Text>
-          </TouchableOpacity>
-        ) : null}
         <View style={styles.espaciadorAcciones} />
-        {/* Spec 051: los días pasados de la tira también se corrigen. */}
-        <BotonBorrar que={nombreVisible || 'ejercicio'} onBorrar={() => onBorrar(item)} />
+        {/* Spec 051: los días pasados de la tira también se corrigen. Spec 152 (CA-3): Editar y Borrar, en el menú «…». */}
+        <MenuOpcionesRegistro nombre={nombreVisible} item={item} onEditar={onEditar} onBorrar={onBorrar} />
       </View>
 
       {tieneSeriesDetalle ? (

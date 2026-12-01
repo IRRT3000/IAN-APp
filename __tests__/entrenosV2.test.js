@@ -102,6 +102,7 @@ describe('CA-2: día pasado', () => {
     expect(screen.queryByRole('button', { name: 'Empezar ejercicio' })).toBeNull();
     expect(screen.getByRole('button', { name: `Añadir ejercicio al ${legible}` })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     expect(screen.getByRole('button', { name: 'Editar Press banca' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
     expect(screen.queryByText(/^Viendo el /)).toBeNull();
