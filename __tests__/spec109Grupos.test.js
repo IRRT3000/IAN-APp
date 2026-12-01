@@ -16,7 +16,7 @@ function archivos(dir) {
 }
 
 const FUENTES = [...archivos(path.join(RAIZ, 'src', 'components')), path.join(RAIZ, 'App.js')].map((ruta) => ({
-  ruta: path.relative(RAIZ, ruta),
+  ruta: path.relative(RAIZ, ruta).split(path.sep).join('/'), // Spec 147: rutas con «/» también en Windows
   texto: fs.readFileSync(ruta, 'utf8'),
 }));
 

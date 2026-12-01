@@ -3,7 +3,7 @@
  * Funciones puras. Solo viajan los números agregados de hoy (los de `datosResumenDia`) y la etiqueta del ánimo;
  * nunca texto libre del usuario, nombres, notas ni la clave.
  */
-import { esFechaValida } from './dateUtilsLocal';
+import { esFechaValida, fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { ETIQUETAS_ANIMO } from './textosCheckin';
 
 /** Una clave por día (I2): `@fitness_tracker_resumen_dia_v1:<fecha>`. */
@@ -67,7 +67,7 @@ export function construirPromptResumenDia(c) {
   lineas.push(c.animo ? `- Ánimo anotado: ${c.animo}.` : '- Ánimo: sin registrar.');
   return `Actúa como un entrenador cercano y sobrio. Resume en voz cercana el día de hoy de una persona que usa una app de hábitos.
 
-HOY (${c.fecha}):
+HOY (${fechaLegibleIA(c.fecha)}):
 ${lineas.join('\n')}
 
 REGLAS:
@@ -76,6 +76,7 @@ REGLAS:
 3. Habla solo de hoy; no compares con otros días.
 4. "resumen": máximo ${LARGO_RESUMEN_DIA} caracteres.
 5. "animo": una frase breve de ánimo para el resto del día, máximo ${LARGO_ANIMO_DIA} caracteres.
+6. Si mencionas la fecha, escríbela como «el domingo 29 de noviembre» o «hoy»; nunca en formato AAAA-MM-DD.
 
 Devuelve solo el objeto JSON del esquema.`;
 }
@@ -91,8 +92,8 @@ const recortar = (v, max) => {
 export function validarResumenDia(json) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
   if (typeof json.resumen !== 'string' || typeof json.animo !== 'string') return null;
-  const resumen = recortar(json.resumen, LARGO_RESUMEN_DIA);
-  const animo = recortar(json.animo, LARGO_ANIMO_DIA);
+  const resumen = recortar(humanizarFechasISO(json.resumen), LARGO_RESUMEN_DIA);
+  const animo = recortar(humanizarFechasISO(json.animo), LARGO_ANIMO_DIA);
   if (!resumen || !animo) return null;
   return { resumen, animo };
 }

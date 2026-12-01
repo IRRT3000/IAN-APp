@@ -155,3 +155,50 @@ export function esFechaValida(fecha) {
   if (!m) return false;
   return obtenerFechaLocal(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) === fecha;
 }
+
+/**
+ * Spec 146: fecha «YYYY-MM-DD» como la diría una persona, para los prompts y textos de la IA:
+ * «domingo 29 de noviembre» (con « de 2025» solo si el año no es el actual). Si no es una fecha válida,
+ * devuelve el valor tal cual.
+ * @param {string} fechaStr
+ * @param {string} [hoyStr] - «YYYY-MM-DD» de referencia para el año (por defecto, hoy local)
+ */
+export function fechaLegibleIA(fechaStr, hoyStr = obtenerFechaLocal(), { diaSemana = true } = {}) {
+  if (!esFechaValida(fechaStr)) return fechaStr;
+  const { anio, monthIndex, dia } = parsearFechaLocal(fechaStr);
+  const nombreDia = DIAS_SEMANA_COMPLETOS[(new Date(anio, monthIndex, dia).getDay() + 6) % 7].toLowerCase();
+  const mes = NOMBRES_MESES_COMPLETOS[monthIndex].toLowerCase();
+  const anioHoy = Number(String(hoyStr).slice(0, 4));
+  // Spec 147: sin día de la semana (fecha de nacimiento), siempre con año.
+  if (!diaSemana) return `${dia} de ${mes} de ${anio}`;
+  return `${nombreDia} ${dia} de ${mes}${anio !== anioHoy ? ` de ${anio}` : ''}`;
+}
+
+/** Spec 146: cambia cada fecha «YYYY-MM-DD» válida de un texto de la IA por su forma legible; lo demás queda igual. */
+export function humanizarFechasISO(texto, hoyStr = obtenerFechaLocal()) {
+  if (typeof texto !== 'string') return texto;
+  // Sin lookbehind: Safari < 16.4 (PWA en iOS viejo) no lo soporta y rompería la carga del módulo.
+  return texto.replace(/(^|\D)(\d{4}-\d{2}-\d{2})(?!\d)/g, (_, pre, f) => pre + fechaLegibleIA(f, hoyStr));
+}
+
+// Spec 147: claves que no se tocan en la red general: fechas como dato y ecos de lo que escribió el usuario,
+// que la app compara con lo enviado al validar (materia, tema, ejercicio, nombre).
+const CLAVE_SIN_HUMANIZAR = /^(fecha|materia$|tema$|ejercicio$|nombre$)/i;
+
+/**
+ * Spec 147: red general para las respuestas JSON de la IA. Copia el valor cambiando las fechas «YYYY-MM-DD» de cada
+ * texto por su forma legible, a cualquier profundidad (máx. 8). No lanza nunca: lo que no sabe recorrer lo devuelve igual.
+ */
+export function humanizarFechasEnRespuesta(valor, hoyStr = obtenerFechaLocal(), profundidad = 0) {
+  try {
+    if (typeof valor === 'string') return humanizarFechasISO(valor, hoyStr);
+    if (!valor || typeof valor !== 'object' || profundidad >= 8) return valor;
+    if (Array.isArray(valor)) return valor.map((v) => humanizarFechasEnRespuesta(v, hoyStr, profundidad + 1));
+    if (Object.getPrototypeOf(valor) !== Object.prototype) return valor;
+    return Object.fromEntries(
+      Object.entries(valor).map(([k, v]) => [k, CLAVE_SIN_HUMANIZAR.test(k) ? v : humanizarFechasEnRespuesta(v, hoyStr, profundidad + 1)])
+    );
+  } catch {
+    return valor;
+  }
+}

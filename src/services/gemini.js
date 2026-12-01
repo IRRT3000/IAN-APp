@@ -26,7 +26,7 @@ import {
   calcularTiempoEntrenando,
   cargarPerfilUsuario,
 } from './storage';
-import { formatearFechaLegible } from '../utils/dateUtilsLocal';
+import { formatearFechaLegible, fechaLegibleIA, humanizarFechasEnRespuesta } from '../utils/dateUtilsLocal';
 import { normalizarResumenEstudio } from '../utils/resumenEstudio';
 import { formatearHora24 } from '../utils/formatoHora';
 import { ESQUEMA_CONSEJO, construirPromptConsejo, validarConsejo } from '../utils/consejoDiario';
@@ -430,13 +430,13 @@ export const construirPromptCambioFisico = (contexto, cantidadFotos) => {
     Array.isArray(historialPesosPrevios) && historialPesosPrevios.length > 0
       ? historialPesosPrevios
           .slice(0, 5)
-          .map((p) => `${p.fecha} (${p.hora12h || ''}): ${p.pesoKg} kg (Veredicto: ${p.veredicto}/10)`)
+          .map((p) => `${fechaLegibleIA(p.fecha)} (${p.hora12h || ''}): ${p.pesoKg} kg (Veredicto: ${p.veredicto}/10)`)
           .join(' | ')
       : 'Primer chequeo físico registrado en la aplicación.';
 
   return `
 Actúa como un entrenador experto en recomposición corporal, biomecánica, antropometría visual y nutrición deportiva.
-Estás evaluando una sesión de ${cantidadFotos} fotografía(s) de progreso físico del usuario tomadas hoy (${fechaHoy}).
+Estás evaluando una sesión de ${cantidadFotos} fotografía(s) de progreso físico del usuario tomadas hoy (${fechaLegibleIA(fechaHoy)}).
 
 ${
     sinPerfil
@@ -445,7 +445,7 @@ ${
 - Objetivo físico actual: ${objetivoTexto}`
       : `DATOS BIOLÓGICOS Y DE PERFIL DEL USUARIO (OBLIGATORIO CONSIDERAR TODOS):
 - Sexo: ${sexo}
-- Fecha de nacimiento: ${fechaNacimiento} -> Edad exacta actual: ${edadTexto}
+- Fecha de nacimiento: ${fechaLegibleIA(fechaNacimiento, undefined, { diaSemana: false })} -> Edad exacta actual: ${edadTexto}
 - Fecha de inicio entrenando: ${fechaInicioEntreno} -> Tiempo entrenando actual: ${tiempoEntrenandoTexto}
 - Estatura: ${alturaCm} cm (${alturaMetros} m)
 - Peso actual en báscula circular hoy: ${pesoKg} kg (Peso base de referencia: ${Number(pesoKgBase).toFixed(1)} kg)
@@ -455,7 +455,7 @@ ${
 - Condición / Momento del día de las fotos: ${momentoDia}
 - Historial reciente de pesos y chequeos: ${resumenPesosPrevios}
 
-REGISTROS DEL DÍA DE HOY (${fechaHoy}) EN LA APP:
+REGISTROS DEL DÍA DE HOY (${fechaLegibleIA(fechaHoy)}) EN LA APP:
 - Entrenamientos de fuerza realizados hoy:
 ${resumenEntrenos}
 - Comidas y macronutrientes registrados hoy:
@@ -538,20 +538,20 @@ Compara el REGISTRO ANTERIOR del usuario contra su NUEVO REGISTRO ACTUAL${
 PERFIL DEL USUARIO:
 ${
     perfilCompleto(perfilUsuario)
-      ? `- Sexo: ${sexo} | Estatura: ${alturaCm} cm (${alturaMetros} m) | Fecha de nacimiento: ${edadInfo.fechaNacimiento} (${edadInfo.texto}) | Inicio entrenando: ${tiempoInfo.fechaInicio} (${tiempoInfo.texto})`
+      ? `- Sexo: ${sexo} | Estatura: ${alturaCm} cm (${alturaMetros} m) | Fecha de nacimiento: ${fechaLegibleIA(edadInfo.fechaNacimiento, undefined, { diaSemana: false })} (${edadInfo.texto}) | Inicio entrenando: ${fechaLegibleIA(tiempoInfo.fechaInicio, undefined, { diaSemana: false })} (${tiempoInfo.texto})`
       : '- El usuario no ha completado su perfil: no supongas sexo, edad, antigüedad ni estatura.'
   }
 - Objetivo actual: ${etiquetaObjetivo(registroActual?.objetivo || perfilUsuario?.objetivo || PERFIL_USUARIO_BASE.objetivo)}
 
 REGISTRO ANTERIOR:
-- Fecha y hora: ${registroAnterior?.fecha || 'N/D'} a las ${registroAnterior?.hora12h || 'N/D'} (${registroAnterior?.momentoDia || 'N/D'})
+- Fecha y hora: ${fechaLegibleIA(registroAnterior?.fecha) || 'N/D'} a las ${registroAnterior?.hora12h || 'N/D'} (${registroAnterior?.momentoDia || 'N/D'})
 - Peso en báscula: ${pesoAnteriorNum} kg
 - Veredicto anterior: ${registroAnterior?.veredicto ?? 'N/D'}/10
 - Resumen simple anterior: ${registroAnterior?.resumenSimple || 'Sin resumen'}
 - Análisis detallado anterior: ${registroAnterior?.resumenDetallado || 'Sin detalle previo'}
 
 NUEVO REGISTRO ACTUAL:
-- Fecha y hora: ${registroActual?.fecha || 'N/D'} a las ${registroActual?.hora12h || 'N/D'} (${registroActual?.momentoDia || 'N/D'})
+- Fecha y hora: ${fechaLegibleIA(registroActual?.fecha) || 'N/D'} a las ${registroActual?.hora12h || 'N/D'} (${registroActual?.momentoDia || 'N/D'})
 - Peso en báscula: ${pesoActualNum} kg (Variación de peso: ${signoPeso} kg)
 - Veredicto actual: ${registroActual?.veredicto ?? 'N/D'}/10
 - Resumen simple actual: ${registroActual?.resumenSimple || ''}
@@ -879,7 +879,8 @@ const ejecutarConFailover = async ({
           esquemaRespuesta: peticion.esquemaRespuesta ?? null,
           timeoutMs: Math.min(timeoutMs, restante),
         });
-        return interpretar(json, modelo);
+        // Spec 147: red general; ninguna respuesta de la IA muestra fechas «AAAA-MM-DD».
+        return interpretar(humanizarFechasEnRespuesta(json), modelo);
       } catch (error) {
         const clase = clasificarFallo(error);
 
@@ -1299,7 +1300,7 @@ export function construirPromptEstudioDelDia(contexto, perfilTexto = {}) {
     const lineas = sesionesPrevias
       .map(
         (s) =>
-          `- ${s.fecha} | [${s.categoria}] ${s.materia} | "${s.tema}" | ${s.minutos} min | Comprensión: ${s.comprension || 'no la indicó'}`
+          `- ${fechaLegibleIA(s.fecha)} | [${s.categoria}] ${s.materia} | "${s.tema}" | ${s.minutos} min | Comprensión: ${s.comprension || 'no la indicó'}`
       )
       .join('\n');
     bloqueHistorialPrevio = `HISTORIAL DE ESTUDIO DE LOS ÚLTIMOS 7 DÍAS (sin hoy, sin apuntes) — úsalo solo para dar contexto:
