@@ -1,4 +1,4 @@
-- [ ] T1 `entrenamientos/FranjaMetaCumplida.jsx` (y el aviso de Live Mode que la usa)
-- [ ] T2 Contador de la cifra con `useDerivedValue` + texto animado; chispas como 6–8 `Animated.Vie
-- [ ] T3 Unificar el háptico del récord en Live Mode (uno solo) y ajustar `__tests__/avisoRecord.te
-- [ ] T4 Tests `__tests__/spec154CelebracionRecord.test.js`.
+- [x] T1 `entrenamientos/FranjaMetaCumplida.jsx` (y el aviso de Live Mode que la usa)
+- [x] T2 Contador de la cifra con `useDerivedValue` + texto animado; chispas como 6–8 `Animated.Vie
+- [x] T3 Unificar el háptico del récord en Live Mode (uno solo) y ajustar `__tests__/avisoRecord.te
+- [x] T4 Tests `__tests__/spec154CelebracionRecord.test.js`.

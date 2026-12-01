@@ -187,6 +187,12 @@ export function registroEsRecord(entrenamientos, registro, indice = null) {
   return propio.pesoMaximo > mejorPeso || propio.mejor1RM > mejor1RM;
 }
 
+/** Spec 154: mejor peso máximo de los días anteriores a `fecha` (0 si no hay). Desde ahí cuenta la cifra del récord. */
+export function mejorPesoAnterior(entrenamientos, nombre, fecha) {
+  const anteriores = historialEjercicio(entrenamientos, nombre).filter((dia) => dia.fecha < fecha);
+  return anteriores.length ? Math.max(...anteriores.map((d) => Number(d.pesoMaximo) || 0)) : 0;
+}
+
 export const MAX_SERIES_REPETIR = 20;
 
 /**

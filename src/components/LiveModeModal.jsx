@@ -1089,7 +1089,9 @@ export default function LiveModeModal({
       const descansoSigue =
         itemRutina?.grupo !== undefined && itemRutina?.descansoTras === true && siguienteAlGuardar?.grupo === itemRutina.grupo;
       if (!descansoSigue) saltarDescanso();
-      vibrarEjercicioCompletado();
+      // Spec 154 (CA-3): con récord vibra solo la franja al asentarse (un háptico, no dos seguidos).
+      const hayRecord = Boolean(resultado && typeof resultado === 'object' && resultado.record);
+      if (!hayRecord) vibrarEjercicioCompletado();
       anunciar(
         esEdicion
           ? 'Cambios guardados'
