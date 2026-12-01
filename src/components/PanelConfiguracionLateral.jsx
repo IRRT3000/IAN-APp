@@ -256,9 +256,10 @@ export default function PanelConfiguracionLateral({
       translateX.value = ANCHO_DRAWER;
       // eslint-disable-next-line react-hooks/immutability -- spec futura
       opacityBackdrop.value = 0;
+      // Spec 157 (CA-1): apertura en ~260 ms (antes damping 20 / stiffness 140, ~320 ms).
       translateX.value = withSpring(0, {
-        damping: 20,
-        stiffness: 140,
+        damping: 25,
+        stiffness: 220,
         mass: 0.8,
       });
       opacityBackdrop.value = withTiming(0.72, { duration: 240 });
@@ -299,7 +300,7 @@ export default function PanelConfiguracionLateral({
         runOnJS(cerrarDrawer)();
       } else {
         // eslint-disable-next-line react-hooks/immutability -- spec futura
-        translateX.value = withSpring(0, { damping: 20, stiffness: 140 });
+        translateX.value = withSpring(0, { damping: 25, stiffness: 220, mass: 0.8 });
         // eslint-disable-next-line react-hooks/immutability -- spec futura
         opacityBackdrop.value = withTiming(0.72, { duration: 150 });
       }

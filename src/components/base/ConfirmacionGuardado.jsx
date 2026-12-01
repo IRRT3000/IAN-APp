@@ -33,7 +33,7 @@ export default function ConfirmacionGuardado({ insetsBottom = 0 }) {
   }, []);
 
   if (!aviso) return null;
-  const entrada = reducir ? FadeIn.duration(150) : ZoomIn.springify().damping(18).stiffness(260);
+  const entrada = reducir ? FadeIn.duration(150) : ZoomIn.springify().damping(28).stiffness(400); // Spec 157 (CA-1): ~290 ms (antes ~440)
   return (
     <Animated.View
       key={aviso.id}

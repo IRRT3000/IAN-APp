@@ -96,8 +96,8 @@ describe('W3 (CA-3): el cierre de Configuración dura 200 ms', () => {
     expect(cierre).toMatch(/if \(cerrandoRef\.current\) return;/);
   });
 
-  test('la apertura sigue con su resorte', () => {
-    expect(fuente).toMatch(/translateX\.value = withSpring\(0, \{\s*damping: 20,\s*stiffness: 140,/);
+  test('la apertura sigue con su resorte (Spec 157: más ágil, ~260 ms)', () => {
+    expect(fuente).toMatch(/translateX\.value = withSpring\(0, \{\s*damping: 25,\s*stiffness: 220,/);
   });
 
   test('el gesto de arrastre cierra por cerrarDrawer', () => {

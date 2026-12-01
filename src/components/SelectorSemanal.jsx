@@ -44,6 +44,9 @@ const calcularDiasSemana = (hoy, k = 0) =>
     };
   });
 
+// Spec 157 (CA-1): cambiar de día es frecuente; la presión usa el resorte de `Pulsable`, sin rebote (antes ~540 ms).
+const RESORTE_CELDA = { damping: 20, stiffness: 300, overshootClamping: true };
+
 /**
  * Celda individual de día semanal memoizada con físicas de resorte en UI Thread (Reanimated 4).
  */
@@ -57,11 +60,11 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
   const scale = useSharedValue(1);
 
   const handlePressIn = () => {
-    scale.value = withSpring(0.94, { damping: 15, stiffness: 250 });
+    scale.value = withSpring(0.94, RESORTE_CELDA);
   };
 
   const handlePressOut = () => {
-    scale.value = withSpring(1.0, { damping: 15, stiffness: 250 });
+    scale.value = withSpring(1.0, RESORTE_CELDA);
   };
 
   const estiloAnimado = useAnimatedStyle(() => ({

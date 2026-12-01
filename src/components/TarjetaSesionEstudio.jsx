@@ -10,9 +10,11 @@ import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
 import { vibrarSeleccionBascula } from '../services/haptics';
 
+// Spec 157 (CA-1): mismo resorte que `Pulsable`, sin rebote (antes damping 15 / stiffness 250, ~540 ms).
 const CONFIG_RESORTE = {
-  damping: 15,
-  stiffness: 250,
+  damping: 20,
+  stiffness: 300,
+  overshootClamping: true,
 };
 
 // Spec 043: la escala vive en los tokens.
