@@ -173,6 +173,22 @@ describe('CA-2: «Bienvenido de vuelta»', () => {
     expect(screen.queryByTestId('tarjeta-regreso')).toBeNull();
   });
 
+  test('«Gracias» sin check-in pendiente pasa a la prioridad del día, no al check-in', async () => {
+    // Sin Ánimo ni Sueño en las áreas no hay check-in pendiente (un check-in de hoy ya quitaría el regreso).
+    await render(inicio(propsRegreso));
+    await vaciar();
+    expect(screen.getByTestId('tarjeta-regreso')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Gracias, cerrar lo que ya lograste' }));
+    await vaciar();
+    expect(screen.queryByTestId('tarjeta-regreso')).toBeNull();
+    expect(screen.queryByTestId('animos')).toBeNull();
+    const sustituta =
+      screen.queryByTestId('tarjeta-semana-pasada') ??
+      screen.queryByTestId('boton-consejo-ia') ??
+      screen.queryByTestId('tarjeta-descubrimientos');
+    expect(sustituta).toBeTruthy();
+  });
+
   test('un regreso nuevo (otra última actividad) la vuelve a mostrar', async () => {
     await AsyncStorage.setItem(
       CLAVE_CONSTANCIA,

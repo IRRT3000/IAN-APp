@@ -109,6 +109,11 @@ describe('CA-2: `tarjetaDelDia` (puro)', () => {
     expect(siguienteTarjeta('semana', ['consejo', 'descubrimientos', 'semana'])).toBe('consejo');
     expect(siguienteTarjeta('consejo', ['consejo'])).toBeNull();
     expect(siguienteTarjeta('checkin', ['consejo'])).toBe('consejo');
+    // Con el orden del día, la sustituta sale de esa prioridad (no del orden fijo).
+    expect(tarjetaVisible('regreso', ['checkin', 'consejo', 'semana'], ['semana', 'consejo'])).toBe('semana');
+    expect(tarjetaVisible('consejo', ['descubrimientos', 'semana'], ['semana', 'consejo', 'descubrimientos'])).toBe(
+      'descubrimientos'
+    );
   });
 
   test('la memoria es por fecha local', () => {
@@ -210,6 +215,19 @@ describe('CA-4: nada se pierde', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' }));
     await vaciar();
     expect(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeTruthy();
+  });
+
+  test('con el check-in pedido desde el anillo, «Otra» vuelve a la tarjeta elegida del día', async () => {
+    await checkinDe(JUEVES);
+    await render(inicio());
+    await vaciar();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' }));
+    await vaciar();
+    expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    await vaciar();
+    expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
+    expect(leerTarjetaDelDia(JUEVES)).toBe('consejo');
   });
 
   test('«Otra» pasa a la siguiente candidata y la recuerda en la sesión', async () => {

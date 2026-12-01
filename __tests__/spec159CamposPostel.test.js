@@ -11,7 +11,8 @@ import {
   interpretarSegundos,
   traeUnidad,
 } from '../src/utils/entradaNumerica';
-import { factorParaPlato, gramosDePorcion, separarCantidadYPlato } from '../src/utils/cantidadPlato';
+import { factorParaPlato, gramosDePorcion, piezasDePorcion, separarCantidadYPlato } from '../src/utils/cantidadPlato';
+import { PLATOS_COMUNES } from '../src/data/platosComunes';
 import { escalarPlato } from '../src/utils/buscarPlatos';
 import LiveModeModal from '../src/components/LiveModeModal';
 import ModalAnotarPeso, { MENSAJE_PESO_FORMATO } from '../src/components/cambioFisico/ModalAnotarPeso';
@@ -96,6 +97,16 @@ describe('CA-4: comida', () => {
     expect(factorParaPlato(separarCantidadYPlato('5 huevos'), pechuga)).toBe(1);
     expect(factorParaPlato(separarCantidadYPlato('200 g pollo'), { porcion: '1 plato' })).toBe(1);
     expect(factorParaPlato(separarCantidadYPlato('pollo'), pechuga)).toBe(1);
+  });
+  test('la cantidad cuenta las piezas que ya trae la porción («2 huevos» de revueltos es 1 porción)', () => {
+    const plato = (nombre) => PLATOS_COMUNES.find((p) => p.nombre === nombre);
+    expect(piezasDePorcion('2 huevos', 'huevos')).toBe(2);
+    expect(piezasDePorcion('1 pechuga, unos 150 g', 'huevos')).toBe(1);
+    expect(factorParaPlato(separarCantidadYPlato('2 huevos'), plato('Huevos revueltos'))).toBe(1);
+    expect(factorParaPlato(separarCantidadYPlato('4 huevos'), plato('Huevos revueltos'))).toBe(2);
+    expect(factorParaPlato(separarCantidadYPlato('2 huevos'), plato('Huevos rancheros'))).toBe(1);
+    expect(factorParaPlato(separarCantidadYPlato('2 huevos'), plato('Huevo frito'))).toBe(2);
+    expect(factorParaPlato(separarCantidadYPlato('2 pizza'), plato('Pizza margarita'))).toBe(1);
   });
   test('«Buscar plato» busca por el nombre y entrega la porción', async () => {
     const onElegir = jest.fn();

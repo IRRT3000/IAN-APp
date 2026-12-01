@@ -480,12 +480,10 @@ export default function MenuBienvenida({
       consejoDisponible && 'consejo',
       contextoDia.descubrimientos && 'descubrimientos',
     ].filter(Boolean),
+    anulacion: anulacionCheckin,
+    quitarAnulacion: () => setAnulacionCheckin(false),
   });
   const tarjetaHoy = anulacionCheckin && checkin.cargado ? 'checkin' : dia.visible;
-  const otraTarjeta = () => {
-    setAnulacionCheckin(false);
-    dia.otra();
-  };
   const irARegistro = (tipo, alternativa) => () => {
     if (puedeRegistrar) onRegistrar(tipo);
     else alternativa?.();
@@ -630,7 +628,7 @@ export default function MenuBienvenida({
                   icono="refresh-cw"
                   texto="Otra"
                   etiqueta="Ver otra tarjeta del día"
-                  onPress={otraTarjeta}
+                  onPress={dia.otra}
                   style={styles.botonOtra}
                 />
               ) : null}

@@ -39,17 +39,20 @@ export function ordenTarjetasDelDia(contexto = {}) {
 export const tarjetaDelDia = (contexto) => ordenTarjetasDelDia(contexto)[0] ?? null;
 
 /**
- * La que se muestra: la elegida si se puede pintar; si no (descartada, sin red…), la siguiente que se pueda en el
- * orden fijo de `TARJETAS_DEL_DIA`, dando la vuelta. Así un descarte pasa a la siguiente sin parpadeo.
+ * La que se muestra: la elegida si se puede pintar; si no (descartada, sin red…), la siguiente de `orden` (la
+ * prioridad del día) que se pueda, dando la vuelta, o la primera de ese orden si la elegida ya no está en él. Así un
+ * descarte pasa a la siguiente sin parpadeo. Sin `orden`, el fijo de `TARJETAS_DEL_DIA`.
  * @param {string|null} elegida
  * @param {string[]} disponibles - las que se pueden pintar ahora
+ * @param {string[]} [orden]
  */
-export function tarjetaVisible(elegida, disponibles = []) {
+export function tarjetaVisible(elegida, disponibles = [], orden = TARJETAS_DEL_DIA) {
   if (!elegida) return null;
   if (disponibles.includes(elegida)) return elegida;
-  const i = TARJETAS_DEL_DIA.indexOf(elegida);
-  for (let paso = 1; paso <= TARJETAS_DEL_DIA.length; paso += 1) {
-    const id = TARJETAS_DEL_DIA[(i + paso) % TARJETAS_DEL_DIA.length];
+  const i = orden.indexOf(elegida);
+  if (i < 0) return orden.find((id) => disponibles.includes(id)) ?? null;
+  for (let paso = 1; paso <= orden.length; paso += 1) {
+    const id = orden[(i + paso) % orden.length];
     if (disponibles.includes(id)) return id;
   }
   return null;
