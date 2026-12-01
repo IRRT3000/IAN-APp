@@ -62,6 +62,7 @@ import {
   normalizarNombre,
   recordsEjercicio,
   registroEsRecord,
+  resumirSeries,
   seriesDeRegistro,
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
@@ -71,6 +72,7 @@ import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
 import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import {
@@ -324,6 +326,8 @@ export default function EntrenamientosView({
   const [fechaRegistro, setFechaRegistro] = useState(null);
   // Spec 059: récord del último ejercicio guardado ({ ejercicio, marca }) y hora del último guardado nuevo (RF-3).
   const [recordReciente, setRecordReciente] = useState(null);
+  // Spec 151 (CA-1): con «Quitar animaciones» o reducir movimiento, el récord no añade su háptico.
+  const { reducir: reducirMovimiento } = usePreferenciaMovimiento();
   const guardadoEnRef = useRef(0);
   const silenciarMeta = useCallback(() => Date.now() - guardadoEnRef.current < VENTANA_GUARDADO_MS, []);
 
@@ -639,8 +643,12 @@ export default function EntrenamientosView({
       });
       if (esRecord) {
         if (anunciarlo) anunciar(`Nuevo récord en ${datosEjercicio.ejercicio}`);
+        // Spec 151 (CA-1): háptico de éxito propio del récord, salvo con movimiento reducido.
+        if (!reducirMovimiento) vibrarExito();
         setRecordReciente({
           ejercicio: datosEjercicio.ejercicio,
+          // Spec 151: el peso máximo de lo guardado, para «¡Nuevo récord! Sentadilla 70 kg».
+          peso: resumirSeries(seriesDeRegistro({ ejercicio: datosEjercicio.ejercicio, seriesDetalle: datosEjercicio.seriesDetalle })).pesoMaximo,
           marca: guardadoEnRef.current,
           fecha,
           ...(pasada ? { pasada } : {}),
@@ -934,7 +942,7 @@ export default function EntrenamientosView({
                 ) : null}
                 {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
                 {recordReciente && recordReciente.fecha === fechaSeleccionada ? (
-                  <FranjaMetaCumplida key={recordReciente.marca} texto={textoNuevoRecord(recordReciente.ejercicio)} />
+                  <FranjaMetaCumplida key={recordReciente.marca} texto={textoNuevoRecord(recordReciente.ejercicio, recordReciente.peso)} />
                 ) : null}
                 {celebrando && motivacion.semana?.dias?.[0]?.fecha && fechaSeleccionada >= motivacion.semana.dias[0].fecha ? (
                   <FranjaMetaCumplida />
@@ -1102,6 +1110,7 @@ export default function EntrenamientosView({
           visible
           nombreEjercicio={progresoDe}
           entrenamientos={entrenamientos}
+          puedeCompartir={puedeCompartir}
           onCerrar={() => setProgresoDe(null)}
           onIrAConfiguracion={
             onAbrirConfiguracion

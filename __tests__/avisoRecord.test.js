@@ -11,6 +11,7 @@ import { TEXTO_META_CUMPLIDA, textoNuevoRecord } from '../src/components/entrena
 import { MENSAJE_META_CUMPLIDA } from '../src/utils/useCelebracionMetaSemanal';
 import { CLAVE_PREFERENCIAS, reproducirSonido } from '../src/services/sonidos';
 import { vibrarEjercicioCompletado, vibrarExito } from '../src/services/haptics';
+import { fijarQuitarAnimaciones } from '../src/utils/estadoPantalla';
 import { anunciar } from '../src/utils/accesibilidad';
 import * as storage from '../src/services/storage';
 
@@ -41,7 +42,8 @@ jest.mock('../src/utils/accesibilidad', () => ({
 }));
 
 const EJERCICIO = 'Press banca';
-const TEXTO_RECORD = textoNuevoRecord(EJERCICIO);
+// Spec 151 (CA-1): la franja dice el peso guardado (70 kg en estos casos).
+const TEXTO_RECORD = textoNuevoRecord(EJERCICIO, 70);
 const hace = (dias) => {
   const d = new Date();
   return storage.obtenerFechaLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate() - dias));
@@ -94,7 +96,8 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
-// Spec 059: el háptico y el sonido del guardado los pone Live Mode; récord y meta no los repiten.
+// Spec 059: el háptico y el sonido del guardado los pone Live Mode; la meta no los repite.
+// Spec 151 (CA-1): el récord añade su propio háptico de éxito (uno más).
 const hapticos = () => vibrarExito.mock.calls.length + vibrarEjercicioCompletado.mock.calls.length;
 const sonidosExito = () => reproducirSonido.mock.calls.filter(([s]) => s === 'exito').length;
 
@@ -104,9 +107,23 @@ describe('CA-1: récord al guardar', () => {
     await guardarDesdeLiveMode([reg('p1', ANTERIOR, 60)], 70);
     await waitFor(() => expect(screen.getByText(TEXTO_RECORD)).toBeTruthy());
     expect(screen.getByLabelText(TEXTO_RECORD)).toBeTruthy();
-    expect(hapticos()).toBe(1);
+    expect(vibrarExito).toHaveBeenCalledTimes(1);
+    expect(hapticos()).toBe(2);
     expect(sonidosExito()).toBe(1);
     expect(anunciar).toHaveBeenCalledWith(`Nuevo récord en ${EJERCICIO}`);
+  });
+});
+
+describe('Spec 151 (CA-1): récord con «Quitar animaciones»', () => {
+  afterEach(() => fijarQuitarAnimaciones(false));
+
+  it('muestra la franja con el peso pero no añade el háptico del récord', async () => {
+    fijarQuitarAnimaciones(true);
+    await fijarMeta(7);
+    await guardarDesdeLiveMode([reg('p1', ANTERIOR, 60)], 70);
+    await waitFor(() => expect(screen.getByText(TEXTO_RECORD)).toBeTruthy());
+    expect(TEXTO_RECORD).toBe(`¡Nuevo récord! ${EJERCICIO} 70 kg`);
+    expect(vibrarExito).not.toHaveBeenCalled();
   });
 });
 
@@ -129,13 +146,13 @@ describe('CA-2: sin récord', () => {
 });
 
 describe('CA-3: récord y meta semanal en el mismo guardado', () => {
-  it('se ven las dos franjas, vibra una sola vez y se anuncian los dos (récord primero)', async () => {
+  it('se ven las dos franjas, la meta no repite háptico y se anuncian los dos (récord primero)', async () => {
     await fijarMeta(1);
     await guardarDesdeLiveMode([reg('p1', ANTERIOR, 60)], 70);
     await waitFor(() => expect(screen.getByText(TEXTO_META_CUMPLIDA)).toBeTruthy());
     expect(screen.getByText(TEXTO_RECORD)).toBeTruthy();
     await esperar();
-    expect(hapticos()).toBe(1);
+    expect(hapticos()).toBe(2);
     expect(sonidosExito()).toBe(1);
 
     const mensajes = anunciar.mock.calls.map(([m]) => m);

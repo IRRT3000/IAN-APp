@@ -1,7 +1,7 @@
 /**
  * Imagen del entreno del día que se comparte (Spec 085, RF-2). 320 × 400 fijos (4:5): es lo que se captura.
  * Sin datos del perfil. La letra no escala (maxFontSizeMultiplier 1) para que la imagen nunca se desborde.
- * Spec 148: `variante` elige la imagen ('entreno' por defecto, 'analisis' en 9:16). Una variante nueva (p. ej.
+ * Spec 148: `variante` elige la imagen ('entreno' por defecto, 'analisis' y 'progreso' (Spec 151) en 9:16). Una variante nueva (p. ej.
  * 'progreso') añade su entrada en `VARIANTES_TARJETA` y su rama aquí.
  */
 import React, { forwardRef } from 'react';
@@ -12,6 +12,7 @@ import { TOKENS } from '../../theme/tokens';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { NOMBRE_APP, fechaTarjeta, textoRestantes } from '../../utils/tarjetaCompartir';
 import TarjetaCompartirAnalisis, { ALTO_TARJETA_ANALISIS, ANCHO_TARJETA_ANALISIS } from './TarjetaCompartirAnalisis';
+import TarjetaCompartirProgreso, { ALTO_TARJETA_PROGRESO, ANCHO_TARJETA_PROGRESO } from './TarjetaCompartirProgreso';
 
 export const ANCHO_TARJETA = 320;
 export const ALTO_TARJETA = 400;
@@ -20,6 +21,8 @@ export const ALTO_TARJETA = 400;
 export const VARIANTES_TARJETA = Object.freeze({
   entreno: { ancho: ANCHO_TARJETA, alto: ALTO_TARJETA, captura: { width: 1080, height: 1350 } }, // 4:5
   analisis: { ancho: ANCHO_TARJETA_ANALISIS, alto: ALTO_TARJETA_ANALISIS, captura: { width: 1080, height: 1920 } }, // 9:16
+  // Spec 151: «Inicio → Ahora» de un ejercicio, también 9:16.
+  progreso: { ancho: ANCHO_TARJETA_PROGRESO, alto: ALTO_TARJETA_PROGRESO, captura: { width: 1080, height: 1920 } },
 });
 
 /** La variante conocida o 'entreno'. */
@@ -51,9 +54,12 @@ function Cifra({ valor, unidad, etiqueta }) {
 }
 
 const TarjetaCompartirEntreno = forwardRef(function TarjetaCompartirEntreno(
-  { fecha, resumen, variante, analisis, datosSesion },
+  { fecha, resumen, variante, analisis, datosSesion, progreso },
   ref
 ) {
+  if (varianteTarjeta(variante) === 'progreso') {
+    return <TarjetaCompartirProgreso ref={ref} progreso={progreso} />;
+  }
   if (varianteTarjeta(variante) === 'analisis') {
     return <TarjetaCompartirAnalisis ref={ref} fecha={fecha} analisis={analisis} datosSesion={datosSesion} />;
   }

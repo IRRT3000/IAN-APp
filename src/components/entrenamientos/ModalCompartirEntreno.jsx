@@ -1,7 +1,7 @@
 /**
  * Vista previa y envío de la imagen del entreno del día (Spec 085, RF-3).
  * Se captura la tarjeta visible (nunca una vista oculta: en Android falla) y se comparte con el menú del sistema.
- * Spec 148: `variante` ('entreno' por defecto o 'analisis') elige la tarjeta, su tamaño y los textos; la captura y el
+ * Spec 148: `variante` ('entreno' por defecto, 'analisis' o 'progreso' de la Spec 151) elige la tarjeta, su tamaño y los textos; la captura y el
  * envío son los mismos.
  */
 import React, { useEffect, useRef, useState } from 'react';
@@ -32,6 +32,12 @@ const TEXTOS = Object.freeze({
     etiquetaBoton: 'Compartir imagen del análisis',
     etiquetaCerrar: 'Cerrar compartir análisis',
   },
+  // Spec 151 (CA-3): «Inicio → Ahora» de un ejercicio.
+  progreso: {
+    titulo: 'Compartir progreso',
+    etiquetaBoton: 'Compartir imagen del progreso',
+    etiquetaCerrar: 'Cerrar compartir progreso',
+  },
 });
 
 /**
@@ -48,7 +54,7 @@ const borrarTemporal = (uri) => {
   }
 };
 
-export default function ModalCompartirEntreno({ visible, fecha, resumen, variante, analisis, datosSesion, onCerrar }) {
+export default function ModalCompartirEntreno({ visible, fecha, resumen, variante, analisis, datosSesion, progreso, onCerrar }) {
   const tipo = varianteTarjeta(variante);
   const { ancho: anchoTarjeta, alto: altoTarjeta, captura } = VARIANTES_TARJETA[tipo];
   const textos = TEXTOS[tipo];
@@ -98,7 +104,8 @@ export default function ModalCompartirEntreno({ visible, fecha, resumen, variant
     }
   };
 
-  if (tipo === 'analisis' ? !analisis : !resumen) return null;
+  const faltanDatos = tipo === 'analisis' ? !analisis : tipo === 'progreso' ? !progreso?.datos : !resumen;
+  if (faltanDatos) return null;
 
   return (
     <ModalAccesible visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
@@ -131,6 +138,7 @@ export default function ModalCompartirEntreno({ visible, fecha, resumen, variant
                   variante={tipo}
                   analisis={analisis}
                   datosSesion={datosSesion}
+                  progreso={progreso}
                 />
               </View>
             </View>

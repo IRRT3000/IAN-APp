@@ -282,7 +282,7 @@ describe('CA-14 avanzar', () => {
     await rellenar(2, '20', '10');
     await pulsar('Terminar y guardar ejercicio');
     await waitFor(() => expect(screen.queryByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeNull());
-    expect(screen.getByText(textoNuevoRecord('Remo'))).toBeTruthy();
+    expect(screen.getByText(textoNuevoRecord('Remo', 60))).toBeTruthy();
   });
 
   test('en un día pasado todos los registros llevan esa fecha', async () => {

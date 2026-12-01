@@ -1,6 +1,6 @@
 /**
  * Franja de logro de Entrenos: «¡Meta de la semana cumplida!» (Spec 053, RF-2) y, con la prop `texto`,
- * «¡Nuevo récord en {ejercicio}!» (Spec 059, RF-4). La etiqueta accesible es igual al texto.
+ * «¡Nuevo récord! {ejercicio} {peso} kg» (Spec 059, RF-4; Spec 151). La etiqueta accesible es igual al texto.
  * Aparece con escala 0.9 → 1 y opacidad (resorte suave de 300 ms) usando valores compartidos, no una
  * animación de layout `entering` (en web dejaba los bloques apilados, INC-018).
  * Con «reducir movimiento» aparece sin escala.
@@ -12,10 +12,12 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
+import { formatearPesoSerie } from '../../utils/formatoNumero';
 
 export const TEXTO_META_CUMPLIDA = '¡Meta de la semana cumplida!';
-/** Texto de la franja de récord (Spec 059, RF-2). */
-export const textoNuevoRecord = (ejercicio) => `¡Nuevo récord en ${ejercicio}!`;
+/** Texto de la franja de récord (Spec 059, RF-2). Spec 151 (CA-1): con peso, «¡Nuevo récord! Sentadilla 70 kg». */
+export const textoNuevoRecord = (ejercicio, peso) =>
+  Number(peso) > 0 ? `¡Nuevo récord! ${ejercicio} ${formatearPesoSerie(peso)}\u00A0kg` : `¡Nuevo récord en ${ejercicio}!`;
 const ESCALA_INICIAL = 0.9;
 const DURACION = 300;
 const RESORTE_SUAVE = { duration: DURACION, dampingRatio: 0.8 };
