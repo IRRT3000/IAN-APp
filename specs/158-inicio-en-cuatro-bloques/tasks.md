@@ -1,0 +1,5 @@
+- [ ] T1 Util pura `utils/tarjetaDelDia.js` con la prioridad y una clave por fecha local para que l
+- [ ] T2 `MenuBienvenida.jsx` (por rangos)
+- [ ] T3 Enlace «Resumen del día» dentro de `TarjetaSiguienteAccion`.
+- [ ] T4 Revisar `paddingBottom` (línea ~199 y ~690) con `ALTO_BARRA_REGISTRAR` y la escala de text
+- [ ] T5 Tests `__tests__/spec158InicioCuatroBloques.test.js` y adaptación de spec116.

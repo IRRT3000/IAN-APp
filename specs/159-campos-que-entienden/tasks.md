@@ -1,0 +1,4 @@
+- [ ] T1 `utils/entradaNumerica.js`
+- [ ] T2 Fechas
+- [ ] T3 Comida
+- [ ] T4 Tests `__tests__/spec159CamposPostel.test.js`.
