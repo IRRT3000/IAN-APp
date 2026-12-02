@@ -37,7 +37,7 @@ describe('CA-1: tokens v2', () => {
     expect(TOKENS.radii).toMatchObject({ md: 12, lg: 16, pill: 9999 });
     expect(TOKENS.spacing.ms).toBe(12);
     expect(TOKENS.layout).toEqual({
-      screenMargin: 20, cardGap: 12, sectionGap: 32, cardPadding: 16, bottomBarClearance: 80,
+      screenMargin: 20, cardGap: 12, sectionGap: 32, cardPadding: 16, bottomBarClearance: 80, anchoMaxApp: 540, // Spec 216
     });
     expect(TOKENS.touchTarget).toMatchObject({ ctaHeight: 52, iconButtonSize: 44, barHeight: 56 });
     ['metricXL', 'metricL', 'metricM'].forEach((k) =>
