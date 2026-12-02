@@ -52,6 +52,7 @@ import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
 import { etiquetaObjetivo } from '../utils/textosObjetivo';
 import { textoSemanaIA } from '../utils/resumenSemanaIA';
+import { REGLA_ORTOGRAFIA } from '../utils/textoIA';
 
 const GEMINI_API_BASE_URL =
   'https://generativelanguage.googleapis.com/v1beta/models';
@@ -311,6 +312,7 @@ En "ingredientes" lista como máximo 15 componentes con sus gramos estimados y s
 Solo suma aceite, mantequilla o azúcar si la preparación vista o descrita los lleva; nunca los añadas a bebidas, productos envasados o instantáneos ni alimentos crudos.
 No supongas versiones light, descremadas, sin azúcar o zero si el usuario no lo dice: usa la versión normal (un refresco normal lleva unos 10,6 g de azúcar por cada 100 ml).
 Las cifras del total deben ser la suma exacta de las cifras de "ingredientes".
+${REGLA_ORTOGRAFIA}
 `.trim();
 };
 
@@ -360,6 +362,7 @@ ${JSON_INGREDIENTES}
 }
 Las cifras son números (máximo 1 decimal) con el total de todo lo descrito. En "ingredientes", como máximo 15 componentes.
 Las cifras del total deben ser la suma exacta de las cifras de "ingredientes".
+${REGLA_ORTOGRAFIA}
 `.trim();
 };
 
@@ -501,6 +504,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adici
     "Punto clave corto 3"
   ]
 }
+${REGLA_ORTOGRAFIA}
 `.trim();
 };
 
@@ -586,6 +590,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adici
     "Recomendación accionable 3 sobre descanso, hidratación o consistencia"
   ]
 }
+${REGLA_ORTOGRAFIA}
 `.trim();
 };
 
@@ -1389,7 +1394,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adici
   "puntosClave": ["Punto 1", "Punto 2", "Punto 3"],
   "recomendacionesManana": ["Acción 1", "Acción 2", "Acción 3"]
 }
-"comprension" solo puede ser "Bien", "Más o menos", "No tanto" o "Nada". Si no hay temas por repasar o dominados, devuelve arreglos vacíos.`;
+"comprension" solo puede ser "Bien", "Más o menos", "No tanto" o "Nada". Si no hay temas por repasar o dominados, devuelve arreglos vacíos.
+${REGLA_ORTOGRAFIA}`;
 }
 
 /**

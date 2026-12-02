@@ -4,7 +4,7 @@
  * previos. Nunca las notas libres, el perfil ni la clave.
  */
 import { soloFuerza } from './cardio';
-import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS } from './textoIA';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
 import { formatearPesoSerie } from './formatoNumero';
 import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
@@ -198,6 +198,8 @@ REGLAS:
 6. "sugerencia": una idea para la próxima vez sobre UNO de los ejercicios de la lista, con "ejercicio" escrito exactamente como aparece entre comillas; o null si no hay nada útil que sugerir.
 7. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre» o «la última vez»; nunca en formato AAAA-MM-DD.
 8. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
+9. Cita el peso de cada serie tal como está en los datos; no digas que todas las series fueron con el mismo peso si no es así.
+10. ${REGLA_ORTOGRAFIA}
 
 Devuelve solo el objeto JSON del esquema.`;
 }

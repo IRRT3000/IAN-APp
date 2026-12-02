@@ -5,6 +5,7 @@
  * (que necesita apuntes de hoy y mira 7 días): este no usa apuntes y dice cuándo repasar.
  */
 import { esFechaValida } from './dateUtilsLocal';
+import { REGLA_ORTOGRAFIA } from './textoIA';
 import { diasEntre, sumarDias } from './tendenciaPeso';
 
 export const PREFIJO_PLAN_REPASO = '@fitness_tracker_plan_repaso_v1:';
@@ -141,6 +142,7 @@ REGLAS:
 4. "items": de 1 a ${MAX_ITEMS_REPASO} elementos, sin repetir tema.
 5. "cuando": exactamente uno de ${CUANDO_REPASO.map((c2) => `"${c2}"`).join(', ')}.
 6. "motivo": por qué repasarlo, máximo ${LARGO_MOTIVO_REPASO} caracteres. Sin emojis, español neutro, en segunda persona, sin reproches.
+7. ${REGLA_ORTOGRAFIA}
 
 Devuelve solo el objeto JSON del esquema.`;
 }

@@ -5,7 +5,7 @@
  * otros datos del usuario ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
-import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS } from './textoIA';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
 import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { normalizarNombre } from './progresoEjercicio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
@@ -115,10 +115,15 @@ export function construirPromptExplicacionProgreso(c) {
       : c.agrupado === 'mes'
         ? 'Cada punto es la mejor sesión de su mes.'
         : 'Cada punto es una sesión.';
+  // Spec 256 (CA-5): el 1RM estimado es un cálculo, no un peso levantado. La Spec 260 debe conservar esta línea.
+  const nota1RM =
+    c.metrica === 'mejor1RM'
+      ? '\nEl valor es un 1RM estimado: un cálculo a partir del peso y las repeticiones, no un peso levantado. Nunca digas que la persona levantó esa cifra (nada de «levantaste»).'
+      : '';
   return `Actúa como un entrenador de fuerza cercano y prudente.
 Explica en español sencillo la evolución de ${nombreMetrica} en el ejercicio "${c.ejercicio}" con estos puntos. No inventes datos. Si hay estancamiento de 3 o más sesiones, sugiere un cambio concreto y prudente.
 
-PUNTOS (fecha: valor). ${grupo}
+PUNTOS (fecha: valor). ${grupo}${nota1RM}
 ${lineas.join('\n')}
 
 REGLAS:
@@ -128,6 +133,7 @@ REGLAS:
 4. "consejo": una sola idea concreta para las próximas sesiones, máximo ${LARGO_CONSEJO_PROGRESO} caracteres.
 5. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre»; nunca en formato AAAA-MM-DD.
 6. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
+7. ${REGLA_ORTOGRAFIA}
 
 Devuelve solo el objeto JSON del esquema.`;
 }

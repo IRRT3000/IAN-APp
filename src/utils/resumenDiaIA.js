@@ -5,6 +5,7 @@
  */
 import { esFechaValida, fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { ETIQUETAS_ANIMO } from './textosCheckin';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
 
 /** Una clave por día (I2): `@fitness_tracker_resumen_dia_v1:<fecha>`. */
 export const PREFIJO_RESUMEN_DIA = '@fitness_tracker_resumen_dia_v1:';
@@ -43,40 +44,52 @@ export function construirContextoResumenDia(datos, fecha) {
     animo: datos.animo ? ETIQUETAS_ANIMO[datos.animo - 1] : null,
     minutosEstudio: datos.minutosEstudio || 0,
     metaEstudio: datos.metaEstudio ?? null,
+    // Spec 256 (CA-2): sin lista, todas las áreas.
+    areasActivas: Array.isArray(datos.areas) ? [...datos.areas] : null,
   };
 }
 
 /** Prompt del resumen. Sin texto libre del usuario. */
 export function construirPromptResumenDia(c) {
+  // Spec 256 (CA-2): las áreas apagadas no se nombran.
+  const activa = (clave) => !Array.isArray(c.areasActivas) || c.areasActivas.includes(clave);
   const lineas = [];
-  lineas.push(c.registrosEntreno > 0 ? `- Entreno: ${c.entreno}.` : '- Entreno: nada registrado.');
-  lineas.push(
-    c.kcal > 0
-      ? `- Calorías: ${c.kcal} kcal${c.metaKcal ? ` de una meta de ${c.metaKcal} kcal` : ' (sin meta)'}.`
-      : '- Calorías: sin comidas anotadas.'
-  );
-  lineas.push(
-    c.aguaMl > 0 ? `- Agua: ${c.aguaMl} ml${c.metaAgua ? ` de una meta de ${c.metaAgua} ml` : ''}.` : '- Agua: sin registrar.'
-  );
-  lineas.push(c.suenoHoras ? `- Sueño: ${c.suenoHoras} horas.` : '- Sueño: sin registrar.');
-  lineas.push(
-    c.minutosEstudio > 0
-      ? `- Estudio: ${c.minutosEstudio} minutos${c.metaEstudio ? ` de una meta de ${c.metaEstudio}` : ''}.`
-      : '- Estudio: sin registrar.'
-  );
-  lineas.push(c.animo ? `- Ánimo anotado: ${c.animo}.` : '- Ánimo: sin registrar.');
+  if (activa('entreno')) lineas.push(c.registrosEntreno > 0 ? `- Entreno: ${c.entreno}.` : '- Entreno: nada registrado.');
+  if (activa('comida')) {
+    lineas.push(
+      c.kcal > 0
+        ? `- Calorías: ${c.kcal} kcal${c.metaKcal ? ` de una meta de ${c.metaKcal} kcal` : ' (sin meta)'}.`
+        : '- Calorías: sin comidas anotadas.'
+    );
+  }
+  if (activa('agua')) {
+    lineas.push(
+      c.aguaMl > 0 ? `- Agua: ${c.aguaMl} ml${c.metaAgua ? ` de una meta de ${c.metaAgua} ml` : ''}.` : '- Agua: sin registrar.'
+    );
+  }
+  if (activa('sueno')) lineas.push(c.suenoHoras ? `- Sueño: ${c.suenoHoras} horas.` : '- Sueño: sin registrar.');
+  if (activa('estudio')) {
+    lineas.push(
+      c.minutosEstudio > 0
+        ? `- Estudio: ${c.minutosEstudio} minutos${c.metaEstudio ? ` de una meta de ${c.metaEstudio}` : ''}.`
+        : '- Estudio: sin registrar.'
+    );
+  }
+  if (activa('animo')) lineas.push(c.animo ? `- Ánimo anotado: ${c.animo}.` : '- Ánimo: sin registrar.');
   return `Actúa como un entrenador cercano y sobrio. Resume en voz cercana el día de hoy de una persona que usa una app de hábitos.
 
 HOY (${fechaLegibleIA(c.fecha)}):
 ${lineas.join('\n')}
 
 REGLAS:
-1. Usa solo los datos de arriba; no inventes cifras ni hábitos.
-2. Sin reproches, sin culpa y nada médico. Sin emojis. Español neutro, en segunda persona. Frases que se puedan leer en voz alta.
+1. Usa solo los datos de arriba; no inventes cifras ni hábitos. Habla solo de estas áreas.
+2. Sin reproches, sin culpa y nada médico. Sin emojis. Español neutro, en segunda persona. Frases claras y cortas.
 3. Habla solo de hoy; no compares con otros días.
 4. "resumen": máximo ${LARGO_RESUMEN_DIA} caracteres.
 5. "animo": una frase breve de ánimo para el resto del día, máximo ${LARGO_ANIMO_DIA} caracteres.
 6. Si mencionas la fecha, escríbela como «el domingo 29 de noviembre» o «hoy»; nunca en formato AAAA-MM-DD.
+7. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
+8. ${REGLA_ORTOGRAFIA}
 
 Devuelve solo el objeto JSON del esquema.`;
 }

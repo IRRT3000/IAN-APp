@@ -4,7 +4,7 @@
  * fotos ni texto libre del usuario.
  */
 import { obtenerFechaLocal } from './dateUtilsLocal';
-import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS } from './textoIA';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
 import { etiquetaObjetivo } from './textosObjetivo';
 
 /** Copia de `OBJETIVOS_PERFIL_VALIDOS` (storage.js); un test vigila que coincidan. Así nunca sale texto libre. */
@@ -282,7 +282,7 @@ REGLAS:
 5. "titulo": máximo ${LARGO_TITULO} caracteres. "consejo": máximo ${LARGO_CONSEJO} caracteres.
 6. "area": el área principal del consejo (${AREAS_CONSEJO.join(', ')}).
 7. "accion": lo que el usuario puede hacer ahora con un botón (${ACCIONES_VALIDAS.join(', ')}); "semana" abre su resumen del año.
-8. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
+8. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS} ${REGLA_ORTOGRAFIA}
 ${reglasExtra.map((r, i) => `${i + 9}. ${r}`).join('\n')}
 
 Devuelve solo el objeto JSON del esquema.`;

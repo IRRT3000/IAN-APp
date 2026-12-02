@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { explicarSemanaConGemini } from './gemini';
 import { CLAVE_CONSTANCIA, sanearConstancia } from '../utils/constancia';
 import { construirContextoSemana } from '../utils/explicacionSemana';
+import { cargarAreas } from './preferenciaAreas';
 import { esGeneracionActual, obtenerGeneracionDatos } from '../utils/generacionDatos';
 
 export { CLAVE_CONSTANCIA };
@@ -73,7 +74,9 @@ export function explicarSemana({ lunes, datos, objetivo = null, pedir = explicar
   if (existente) return existente;
   const generacion = obtenerGeneracionDatos();
   const promesa = (async () => {
-    const { explicacion } = await pedir(construirContextoSemana(datos, objetivo));
+    // Spec 256 (CA-4): la IA solo habla de las áreas activas.
+    const areas = await cargarAreas();
+    const { explicacion } = await pedir(construirContextoSemana(datos, objetivo, areas));
     if (!esGeneracionActual(generacion)) return null;
     const guardado = await guardarExplicacionSemana(lunes, explicacion);
     if (!guardado || !esGeneracionActual(generacion)) return null;

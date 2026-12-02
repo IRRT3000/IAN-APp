@@ -1,9 +1,12 @@
 /**
  * Spec 153: reglas de texto compartidas por los prompts de la IA.
  * Los números van con cifras («70 kg», «10 repeticiones»): con letra («setenta kilos») se leen peor en pantalla y en
- * las tarjetas para compartir. No se usa en el resumen del día, que se lee en voz alta (Spec 117).
+ * las tarjetas para compartir. Spec 256: también en el resumen del día (las cifras se leen bien en voz alta).
  */
 export const REGLA_NUMEROS_CON_CIFRAS = 'Escribe los números con cifras (70 kg, 10 repeticiones, 3 días); nunca con letra.';
+
+/** Spec 256 (CA-1): regla común de ortografía para todos los prompts. */
+export const REGLA_ORTOGRAFIA = 'Escribe en español correcto, con todas sus tildes, y los decimales con coma: 74,5 kg.';
 
 export const EJEMPLO_NUMEROS_CON_CIFRAS =
   'Bien: «Completaste 10 repeticiones con 70 kg». Mal: «Completaste diez repeticiones con setenta kilos».';

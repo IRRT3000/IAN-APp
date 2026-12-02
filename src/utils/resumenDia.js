@@ -63,6 +63,8 @@ export function datosResumenDia({
   };
   return {
     ...datos,
+    // Spec 256 (CA-2): la lista con que se filtró (null = todas), para que la IA solo nombre esas áreas.
+    areas: Array.isArray(areas) ? [...areas] : null,
     hayDatos: Boolean(
       datos.entreno || datos.kcal > 0 || datos.aguaMl > 0 || datos.suenoHoras || datos.animo || datos.minutosEstudio > 0
     ),

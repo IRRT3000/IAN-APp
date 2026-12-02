@@ -371,8 +371,10 @@ export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso
   }
 
   const estudioMin = Math.round(fechas.reduce((s, f) => s + (Number(resumen[f]?.minutosEstudio) || 0), 0));
+  // Spec 256 (CA-4): días con al menos un entreno (mismo criterio que `hayActividad`).
+  const diasEntreno = fechas.filter((f) => resumen[f]?.entrenamientos?.length > 0).length;
 
-  return { lunes, diasActivos, kcal, peso, estudioMin: estudioMin > 0 ? estudioMin : null };
+  return { lunes, diasActivos, kcal, peso, estudioMin: estudioMin > 0 ? estudioMin : null, diasEntreno };
 }
 
 /** Las 1 a 3 líneas visibles de la tarjeta, en el orden de RF-3. */

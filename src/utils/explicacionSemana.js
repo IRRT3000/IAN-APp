@@ -4,7 +4,7 @@
  * usuario, nombres, notas ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
-import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS } from './textoIA';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
 import { etiquetaObjetivo } from './textosObjetivo';
 import { LARGO_EXPLICACION_SEMANA, LARGO_SUGERENCIA_SEMANA } from './constancia';
 
@@ -25,8 +25,9 @@ const OBJETIVOS = ['Definición', 'Mantenimiento', 'Volumen', 'Recomposición'];
  * Contexto que se envía: los mismos datos de la tarjeta (RF-3).
  * @param {Object} datos - de `datosSemanaPasada`
  * @param {string|null} objetivo - valor guardado del perfil
+ * @param {string[]} [areas] - Spec 256 (CA-4): áreas activas; sin ellas, todas.
  */
-export function construirContextoSemana(datos, objetivo = null) {
+export function construirContextoSemana(datos, objetivo = null, areas) {
   if (!datos) return null;
   return {
     lunes: datos.lunes,
@@ -34,6 +35,8 @@ export function construirContextoSemana(datos, objetivo = null) {
     kcal: datos.kcal ? { media: datos.kcal.media, meta: datos.kcal.meta, dias: datos.kcal.dias } : null,
     peso: datos.peso ? { cambioKg: datos.peso.cambioKg, pesos: datos.peso.pesos } : null,
     estudioMin: datos.estudioMin ?? null,
+    diasEntreno: datos.diasEntreno ?? 0,
+    areasActivas: Array.isArray(areas) ? [...areas] : null,
     objetivo: OBJETIVOS.includes(objetivo) ? objetivo : null,
   };
 }
@@ -42,18 +45,21 @@ const kg = (v) => `${v > 0 ? '+' : ''}${formatearDecimal(v, { decimales: 1 })} k
 
 /** Prompt de la explicación. Sin texto libre del usuario. */
 export function construirPromptExplicacionSemana(c) {
+  // Spec 256 (CA-4): las áreas apagadas no se nombran.
+  const activa = (clave) => !Array.isArray(c.areasActivas) || c.areasActivas.includes(clave);
   const lineas = [`- Días con algún registro: ${c.diasActivos} de 7.`];
-  if (c.kcal) {
+  if (activa('entreno')) lineas.push(`- Días con entreno: ${c.diasEntreno ?? 0} de ${c.diasPosibles ?? 7}.`);
+  if (activa('comida') && c.kcal) {
     lineas.push(
       c.kcal.meta
         ? `- Media de calorías en ${c.kcal.dias} días con comidas: ${c.kcal.media} kcal; meta diaria ${c.kcal.meta} kcal.`
         : `- Media de calorías en ${c.kcal.dias} días con comidas: ${c.kcal.media} kcal (sin meta).`
     );
-  } else {
+  } else if (activa('comida')) {
     lineas.push('- Calorías: pocos días con comidas anotadas.');
   }
   lineas.push(c.peso ? `- Cambio de la tendencia de peso: ${kg(c.peso.cambioKg)} (${c.peso.pesos} pesajes).` : '- Peso: sin datos suficientes.');
-  lineas.push(c.estudioMin ? `- Estudio: ${c.estudioMin} minutos.` : '- Estudio: sin registros.');
+  if (activa('estudio')) lineas.push(c.estudioMin ? `- Estudio: ${c.estudioMin} minutos.` : '- Estudio: sin registros.');
   const objetivo = c.objetivo ? etiquetaObjetivo(c.objetivo) : 'sin indicar';
   return `Actúa como un entrenador cercano y sobrio. Explica en pocas palabras la semana pasada de una persona que usa una app de hábitos.
 
@@ -67,6 +73,7 @@ REGLAS:
 4. "explicacion": máximo ${LARGO_EXPLICACION_SEMANA} caracteres.
 5. "sugerencia": una sola idea concreta para esta semana, máximo ${LARGO_SUGERENCIA_SEMANA} caracteres.
 6. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
+7. ${REGLA_ORTOGRAFIA}
 
 Devuelve solo el objeto JSON del esquema.`;
 }
