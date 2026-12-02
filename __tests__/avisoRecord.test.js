@@ -198,7 +198,8 @@ describe('CA-3: récord y meta semanal en el mismo guardado', () => {
 
 describe('Spec 064 (CA-2): cada franja solo en sus días', () => {
   beforeEach(() => {
-    // Solo se finge la fecha (miércoles 25): la tira (19–25) incluye días de la semana anterior.
+    // Solo se finge la fecha (miércoles 25). Spec 141: la tira va del lunes 23 al domingo 29; el domingo 22 se
+    // alcanza con «Semana anterior» y hoy, con «Semana siguiente».
     jest.useFakeTimers({
       doNotFake: [
         'nextTick', 'setImmediate', 'clearImmediate', 'setTimeout', 'clearTimeout', 'setInterval',
@@ -221,11 +222,13 @@ describe('Spec 064 (CA-2): cada franja solo en sus días', () => {
     expect(screen.getByText(TEXTO_META_CUMPLIDA)).toBeTruthy();
     expect(screen.queryByLabelText(TEXTO_RECORD)).toBeNull();
 
-    await fireEvent.press(dia('domingo 22 de noviembre'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Semana anterior' }));
+    expect(dia('domingo 22 de noviembre')).toBeChecked();
     expect(screen.queryByText(TEXTO_META_CUMPLIDA)).toBeNull();
     expect(screen.queryByLabelText(TEXTO_RECORD)).toBeNull();
 
-    await fireEvent.press(dia('miércoles 25 de noviembre'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Semana siguiente' }));
+    expect(dia('miércoles 25 de noviembre')).toBeChecked();
     expect(screen.getByText(TEXTO_META_CUMPLIDA)).toBeTruthy();
     expect(screen.getByLabelText(TEXTO_RECORD)).toBeTruthy();
     // Spec 154 (CA-3): volver al día monta otra vez la franja, pero el récord ya vibró.

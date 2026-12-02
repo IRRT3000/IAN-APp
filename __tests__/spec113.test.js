@@ -120,7 +120,7 @@ const promptEnviado = () => {
   return partes.map((p) => p.text || '').join('\n');
 };
 const comprobarEtiqueta = (texto) => {
-  expect(texto).toContain('Perder grasa');
+  expect(texto).toContain('Bajar de peso');
   expect(texto).not.toContain('Definición');
 };
 

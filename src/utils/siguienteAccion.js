@@ -3,8 +3,21 @@
  * Función pura: recibe la hora (0–23) en lugar de leer el reloj.
  */
 import { conNumero, plural } from './plural';
+import { normalizarNombre } from './progresoEjercicio';
+import { posicionOriginalRutina } from './rutinas';
+import { diasEntre } from './inicioAhora';
+import { esFechaValida } from './dateUtilsLocal';
 
 export const DIAS_REGRESO = 3;
+// Spec 204: quien empezó a entrenar hace 90 días o más ya entrena (no es su primer entreno).
+export const DIAS_ENTRENA_DESDE_ANTES = 90;
+
+/** Spec 204 (CA-1): alta completa y `fechaInicioEntreno` de hace 90 días o más (fechas locales). */
+export function entrenaDesdeAntes(perfil, hoy) {
+  const inicio = perfil?.fechaInicioEntreno;
+  if (perfil?.onboardingCompletado !== true || !esFechaValida(inicio) || !esFechaValida(hoy)) return false;
+  return diasEntre(inicio, hoy) >= DIAS_ENTRENA_DESDE_ANTES;
+}
 
 const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.', ',')} L`;
 
@@ -54,6 +67,12 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {number} [d.metaKcal] - Spec 111: meta de kcal de hoy (0 o ausente = sin meta)
  * @param {string[]} [d.areas] - Spec 123: áreas marcadas; ninguna regla sugiere un área desmarcada (ausente = las seis)
  * @param {{ hechos: number, total: number }} [d.progresoPerfil] - Spec 152: barra de la sugerencia «perfil»
+ * @param {number} [d.totalEntrenos] - Spec 176: registros de entreno en todo el historial (si falta, no cuenta)
+ * @param {boolean} [d.sinEntreno] - Spec 143: el perfil dice que no entrena (0 días a la semana)
+ * @param {boolean} [d.caminoHoy] - Spec 143: hoy ya hay una caminata anotada
+ * @param {boolean} [d.metasPendientes] - Spec 187: el alta se cerró antes de las preguntas de metas
+ * @param {{ ejercicio: string, rutina?: Object }|null} [d.entrenoEnCurso] - Spec 202: borrador de Live Mode
+ * @param {boolean} [d.entrenaDesdeAntes] - Spec 204: ya entrenaba antes de usar la app (ver `entrenaDesdeAntes`)
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -66,6 +85,33 @@ export function siguienteAccion(d, hora) {
       accion: { id: 'perfil', texto: 'Completar perfil', icono: 'user' },
       // Spec 152 (CA-1): este es el único «Completa tu perfil» de la app, con su barra.
       ...(Number(d.progresoPerfil?.total) > 0 ? { progreso: { hechos: Number(d.progresoPerfil.hechos) || 0, total: Number(d.progresoPerfil.total) } } : {}),
+    };
+  }
+  // Spec 187 (CA-3): un alta cerrada tras el paso 6 invita a terminar las preguntas de metas.
+  if (d.perfilCompleto && d.metasPendientes) {
+    return {
+      id: 'metas',
+      texto: 'Te faltan unas preguntas para afinar tu meta.',
+      accion: { id: 'metas', texto: 'Terminar mis metas', icono: 'sliders' },
+    };
+  }
+  // Spec 202 (CA-1, CA-2): un entreno a medias (borrador de Live Mode) va antes que todo lo demás.
+  const ejercicioEnCurso = String(d.entrenoEnCurso?.ejercicio ?? '').trim();
+  if (ejercicioEnCurso) {
+    const rc = d.entrenoEnCurso.rutina;
+    const lista = Array.isArray(rc?.ejercicios) ? rc.ejercicios : [];
+    const item = Number.isInteger(rc?.indice) ? lista[rc.indice] : undefined;
+    // La misma regla con la que Entrenos reanuda la rutina: su ejercicio actual es el del borrador.
+    const conRutina =
+      item && String(rc?.nombre ?? '').trim() && normalizarNombre(item.ejercicio) === normalizarNombre(ejercicioEnCurso);
+    // Spec 212: la misma cuenta que el Live Mode (cada ejercicio de una superserie cuenta una vez).
+    const posicion = conRutina ? posicionOriginalRutina(rc) : null;
+    return {
+      id: 'entreno-en-curso',
+      texto: conRutina
+        ? `Sigue tu entreno: ${String(rc.nombre).trim()}, ejercicio ${posicion.numero} de ${posicion.total}.`
+        : `Sigue tu entreno: ${ejercicioEnCurso}.`,
+      accion: { id: 'entreno', texto: 'Seguir', icono: 'play' },
     };
   }
   // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin reproches.
@@ -82,6 +128,31 @@ export function siguienteAccion(d, hora) {
       id: 'regreso',
       texto: 'Qué bueno verte de nuevo. Empieza con algo pequeño: un vaso de agua ya cuenta.',
       accion: { id: 'agua', texto: '+ 250 ml', icono: 'droplet' },
+    };
+  }
+  // Spec 143: quien no entrena recibe una invitación a caminar hasta su primera caminata del día. No mira las
+  // áreas (el alta «No entreno» deja Entreno desmarcado) y va por delante de comida, agua y proteína a propósito.
+  if (d.sinEntreno && !d.caminoHoy) {
+    return {
+      id: 'caminar',
+      texto: '¿Empezamos a caminar 10 minutos? Cuando vuelvas, anótalo aquí.',
+      accion: { id: 'caminar', texto: 'Caminé 10 min', icono: 'navigation' },
+    };
+  }
+  // Spec 176 (CA-1): quien nunca ha entrenado empieza por un plan en casa, sin material (planes de la Spec 125).
+  if (activa('entreno') && d.totalEntrenos === 0 && (Number(d.ejerciciosHoy) || 0) === 0) {
+    // Spec 204 (CA-1): quien ya entrenaba no empieza por el plan en casa: anota su próximo entreno.
+    if (d.entrenaDesdeAntes) {
+      return {
+        id: 'primer-registro',
+        texto: 'Anota tu próximo entreno y verás tu progreso aquí.',
+        accion: { id: 'entreno', texto: 'Registrar entreno', icono: 'activity' },
+      };
+    }
+    return {
+      id: 'primer-entreno',
+      texto: '¿Tu primer entreno? Empieza con un plan en casa, sin material.',
+      accion: { id: 'planes', texto: 'Empezar en casa', icono: 'home' },
     };
   }
   const meta = Number(d.metaSemanal) || 0;
@@ -140,7 +211,8 @@ export function siguienteAccion(d, hora) {
   }
   return {
     id: 'al-dia',
-    texto: 'Vas al día. Sigue así.',
+    // Spec 226: antes de las 20 h aún queda día.
+    texto: hora >= 20 ? 'Vas al día. Sigue así.' : 'Vas bien por ahora.',
     accion: { id: 'semana', texto: 'Ver tu año', icono: 'calendar' },
   };
 }

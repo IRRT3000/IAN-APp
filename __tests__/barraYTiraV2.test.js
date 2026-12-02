@@ -12,22 +12,22 @@ import { altoBarraPestanas } from '../src/utils/barraPestanas';
 describe('Barra de pestañas v2', () => {
   it('tablist con 5 pestañas, aria-selected y cambio de vista', async () => {
     const onCambiar = jest.fn();
-    await render(<BarraNavegacionInferior vistaActiva="nutricion" onCambiarVista={onCambiar} contadorComidasHoy={2} />);
+    await render(<BarraNavegacionInferior vistaActiva="nutricion" onCambiarVista={onCambiar} />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs).toHaveLength(5);
-    expect(screen.getByRole('tab', { name: 'Nutrición, 2 registros hoy' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Nutrición' })).toBeSelected();
     expect(screen.getByRole('tab', { name: 'Inicio' })).not.toBeSelected();
     await fireEvent.press(screen.getByRole('tab', { name: 'Estudio' }));
     expect(onCambiar).toHaveBeenCalledWith('estudio');
     // Pulsar la pestaña activa no hace nada.
-    await fireEvent.press(screen.getByRole('tab', { name: 'Nutrición, 2 registros hoy' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Nutrición' }));
     expect(onCambiar).toHaveBeenCalledTimes(1);
   });
 
-  it('badge «9+» desde 10 y la etiqueta dice el número real', async () => {
-    await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={() => {}} contadorHoy={12} />);
-    expect(screen.getByText('9+')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Entrenos, 12 registros hoy' })).toBeTruthy();
+  it('Spec 182: sin números de registros de hoy en las pestañas', async () => {
+    await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={() => {}} />);
+    expect(screen.queryByText(/^\d+\+?$/)).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Entrenos' })).toBeTruthy();
   });
 
   it('una vista fuera de la barra (heatmap) resalta Inicio', async () => {
@@ -42,7 +42,14 @@ describe('Barra de pestañas v2', () => {
   });
 });
 
+// Spec 141: reloj fijo en domingo 29/11/2026, para que hoy sea el último día de la semana lunes-domingo.
+const relojFijoDomingo = () => {
+  beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 10, 29, 12) }));
+  afterEach(() => jest.useRealTimers());
+};
+
 describe('Tira semanal v2', () => {
+  relojFijoDomingo();
   it('7 radios, aria-checked y sin «HOY» ni fecha corta', async () => {
     const hoy = obtenerFechaLocal();
     const onSeleccionar = jest.fn();
@@ -61,6 +68,7 @@ describe('Tira semanal v2', () => {
 });
 
 describe('Spec 110 (RF-2): tira de días que se desplaza', () => {
+  relojFijoDomingo();
   it('días de 36 px como mínimo (Spec 137; antes 40) dentro de un ScrollView horizontal, rango sin numberOfLines y el elegido centrado', async () => {
     const { ScrollView, StyleSheet } = require('react-native');
     const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});

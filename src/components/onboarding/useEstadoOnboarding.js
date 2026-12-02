@@ -354,9 +354,20 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
 
     // Spec 105 (RF-e2): en el primer alta (sin perfil completo) actividad y días empiezan sin elegir, como
     // los pasos 2–6; en edición y «Recalcular» muestran lo guardado (o el valor por defecto, como antes).
+    // Spec 189 (CA-2): al terminar un alta a medias, solo sale marcado lo que el usuario respondió.
+    const sinResponder = (clave) =>
+      modo === 'metas' &&
+      base.metasPendientes === true &&
+      !(Array.isArray(base.metasRespondidas) && base.metasRespondidas.includes(clave));
+    const actividadInicial = sinResponder('nivelActividad') ? null : base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO;
+    const diasIniciales = sinResponder('diasEntrenoSemana')
+      ? null
+      : Number.isInteger(base.diasEntrenoSemana)
+        ? base.diasEntrenoSemana
+        : DIAS_ENTRENO_POR_DEFECTO;
     if (perfilCompleto) {
-      setNivelActividad(base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO);
-      setDiasEntrenoSemana(Number.isInteger(base.diasEntrenoSemana) ? base.diasEntrenoSemana : DIAS_ENTRENO_POR_DEFECTO);
+      setNivelActividad(actividadInicial);
+      setDiasEntrenoSemana(diasIniciales);
     } else {
       setNivelActividad(null);
       setDiasEntrenoSemana(null);
@@ -381,12 +392,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       mesInicio: inicialFechaIni.mes,
       diaInicio: inicialFechaIni.dia,
       objetivo: perfilCompleto && OBJETIVOS_PERFIL_VALIDOS.includes(base.objetivo) ? base.objetivo : null,
-      nivelActividad: perfilCompleto ? base.nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO : null,
-      diasEntrenoSemana: perfilCompleto
-        ? Number.isInteger(base.diasEntrenoSemana)
-          ? base.diasEntrenoSemana
-          : DIAS_ENTRENO_POR_DEFECTO
-        : null,
+      nivelActividad: perfilCompleto ? actividadInicial : null,
+      diasEntrenoSemana: perfilCompleto ? diasIniciales : null,
       ritmoKgSemana: Number(base.ritmoKgSemana) > 0 ? Number(base.ritmoKgSemana) : null,
       preferenciaProteina: base.preferenciaProteina || 'auto',
       porcentajeGrasa: Number(base.porcentajeGrasa) > 0 ? Number(base.porcentajeGrasa) : null,

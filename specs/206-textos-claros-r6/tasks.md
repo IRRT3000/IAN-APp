@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- Tests: `__tests__/spec203a206.test.js` (203, 204, 205); 206 se cubre con los textos actualizados en gastoAdaptativo, revisionSemanalUI, spec183 y el snapshot del alta.

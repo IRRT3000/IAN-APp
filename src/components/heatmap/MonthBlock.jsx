@@ -207,7 +207,8 @@ const styles = StyleSheet.create({
     width: 7 * 17,
     justifyContent: 'flex-start',
   },
+  // Spec 172 (CA-1): a la izquierda, para que la última fila corta quede bajo sus columnas (el ancho ya es 7 × columna).
   cuadriculaMesGrande: {
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
   },
 });

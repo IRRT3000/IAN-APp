@@ -10,6 +10,7 @@ import LiveModeModal from '../src/components/LiveModeModal';
 import * as storage from '../src/services/storage';
 import { anunciar } from '../src/utils/accesibilidad';
 import { mostrarAlerta } from '../src/utils/alertUtils';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
@@ -72,17 +73,16 @@ describe('CA-2: Editar desde EntrenamientosView', () => {
     );
 
     // Spec 051: el día pasado también tiene «Editar» (antes era de solo lectura).
-    const dias = screen.getAllByRole('radio');
-    const hoyRadio = dias.find((d) => d.props['aria-checked'] || d.props.accessibilityState?.checked);
-    await fireEvent.press(dias[dias.indexOf(hoyRadio) - 1]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     expect(screen.getAllByRole('button', { name: 'Editar Press banca' })).toHaveLength(1);
-    await fireEvent.press(hoyRadio);
+    await pulsarDiaEnTira(hoy);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Press banca' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Press banca' }));
-    expect(await screen.findByText('EDITANDO')).toBeTruthy();
+    expect(await screen.findByText('Editando')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '65');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
 
@@ -107,7 +107,7 @@ describe('CA-2: Editar desde EntrenamientosView', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Guardar cambios' }));
     expect(anunciar).not.toHaveBeenCalledWith('Cambios guardados');
     expect(mostrarAlerta).toHaveBeenCalledWith('Error', 'Disco lleno');
-    expect(screen.getByText('EDITANDO')).toBeTruthy();
+    expect(screen.getByText('Editando')).toBeTruthy();
     console.error.mockRestore();
   });
 });
@@ -132,7 +132,7 @@ describe('CA-3: Live Mode en modo edición', () => {
         onDescartarEjercicio={jest.fn()}
       />
     );
-    expect(screen.getByText('EDITANDO')).toBeTruthy();
+    expect(screen.getByText('Editando')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
     for (let n = 1; n <= 3; n += 1) {
       expect(screen.getByLabelText(`Peso en kilogramos, serie ${n}`).props.value).toBe('50');
@@ -148,7 +148,7 @@ describe('CA-3: Live Mode en modo edición', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de la serie 4' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Eliminar serie 4' }));
     await act(() => jest.advanceTimersByTime(2000));
-    expect(screen.queryByText(/^Descanso /, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
     jest.useRealTimers();
 
     expect(storage.guardarSesionActivaDraft).not.toHaveBeenCalled();
@@ -220,7 +220,7 @@ describe('CA-6: temporizador de descanso', () => {
     expect(anunciar.mock.calls.filter(([m]) => m === 'Descanso terminado')).toHaveLength(1);
 
     await act(() => jest.advanceTimersByTime(3000));
-    expect(screen.queryByText(/^Descanso /, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
   });
 
   it('«Saltar» quita la franja', async () => {
@@ -228,7 +228,7 @@ describe('CA-6: temporizador de descanso', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
     expect(screen.getByText('Descanso 1:30', { includeHiddenElements: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Saltar descanso' }));
-    expect(screen.queryByText(/^Descanso /, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
   });
 
   it('con «Sin descanso» no aparece la franja', async () => {
@@ -236,7 +236,7 @@ describe('CA-6: temporizador de descanso', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Sin descanso' }));
     expect(screen.getByRole('radio', { name: 'Sin descanso' })).toBeChecked();
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
-    expect(screen.queryByText(/^Descanso /, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
     expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/^Descanso de/));
   });
 });

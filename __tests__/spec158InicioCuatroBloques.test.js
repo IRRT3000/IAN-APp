@@ -138,7 +138,7 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
     // Una sola tarjeta del día (sin clave: el consejo sin clave), sin check-in a la vez ni «Esta semana» suelta.
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
     expect(screen.queryByTestId('animos')).toBeNull();
-    expect(screen.queryByText('ESTA SEMANA')).toBeNull();
+    expect(screen.queryByText('Esta semana')).toBeNull();
     expect(screen.queryByTestId('tarjeta-semana-pasada')).toBeNull();
     // CA-3: «Resumen del día» va dentro de la tarjeta de Siguiente acción y abre la hoja.
     const resumen = screen.getByRole('button', { name: 'Resumen del día' });
@@ -224,6 +224,8 @@ describe('CA-4: nada se pierde', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' }));
     await vaciar();
     expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();
+    // Spec 206 (CA-1): el botón dice qué cambia.
+    expect(screen.getByText('Otra tarjeta')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
     await vaciar();
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();

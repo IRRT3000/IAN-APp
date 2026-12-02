@@ -9,6 +9,7 @@ import { BotonInteractivo, CATALOGO_ACTIVIDAD, CATALOGO_PROTEINA } from './base'
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
+import { TEXTO_CONSULTAR_MEDICO } from '../../utils/metaNutricional';
 
 const formatoKg = (n) => String(n).replace('.', ',');
 const formatoMl = (ml) => `${(ml / 1000).toFixed(1).replace('.', ',')} L`;
@@ -95,7 +96,7 @@ export const crearRenderPasoDias = (ctx) =>
         estilo={bloque1AnimStyle}
         kicker="Entrenos"
         titulo="¿Cuántos días entrenas a la semana?"
-        subtitulo="Cuenta los días de gimnasio o de deporte."
+        subtitulo="Cuenta los días que entrenas: en casa, en el gimnasio o haciendo deporte."
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
         <View style={styles.metaFilaDias} accessibilityRole="radiogroup" accessibilityLabel="Días de entreno por semana">
@@ -297,7 +298,7 @@ export const crearRenderPasoResumen = (ctx) =>
             etiqueta="Calorías"
             leido={`Calorías: ${resumen.calorias} kilocalorías`}
             valor={resumen.calorias}
-            unidad="KCAL"
+            unidad="kcal"
             etiquetaMenos="Bajar 50 kilocalorías"
             etiquetaMas="Subir 50 kilocalorías"
             onMenos={() => ajustarKcalResumen(-1)}
@@ -315,6 +316,10 @@ export const crearRenderPasoResumen = (ctx) =>
               </View>
             ))}
           </View>
+          {/* Spec 228 */}
+          <Text style={styles.metaNota}>No hace falta contar gramos: anota lo que comes y IXN los suma por ti.</Text>
+          {/* Spec 144: desde 60 años, nota junto a la cifra de proteína. */}
+          {resumen.consultarMedico ? <Text style={styles.metaNota}>{TEXTO_CONSULTAR_MEDICO}</Text> : null}
         </View>
         <View style={styles.instrumentCard}>
           <FilaAjuste

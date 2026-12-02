@@ -10,6 +10,7 @@ import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
 import * as alertas from '../src/utils/alertUtils';
 import { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, cargarComidas, obtenerFechaLocal } from '../src/services/storage';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 const PERFIL = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01', objetivo: 'Mantenimiento' };
 const HOY = obtenerFechaLocal();
@@ -103,8 +104,8 @@ describe('CA-3: recientes', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect((await cargarComidas()).filter((c) => c.fecha === HOY)).toHaveLength(0);
 
-    const dias = screen.getAllByRole('radio').filter((r) => /noviembre|diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre/.test(r.props.accessibilityLabel || ''));
-    await fireEvent.press(dias[5]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     expect(screen.getByText(/^Viendo el /)).toBeTruthy();
     // Spec 051: el día pasado admite recientes; la confirmación dice a qué día va.
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));

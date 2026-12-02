@@ -1,7 +1,8 @@
 /**
  * Rutinas propias y plantillas (Spec 101). Lógica pura: sin AsyncStorage ni objetos Date.
  * Una rutina es `{ id, nombre, ejercicios: [{ ejercicio, grupoMuscular, implemento, series, repeticiones }], creadoEn, actualizadoEn }`.
- * La rutina en curso viaja en el borrador de Live Mode como `{ id, nombre, ejercicios, indice }`.
+ * La rutina en curso viaja en el borrador de Live Mode como `{ id, nombre, ejercicios, indice }`
+ * (Spec 139: más `iniciadaEn` y `hechos` opcionales para el resumen al terminar).
  * Las rutinas son solo de fuerza: el cardio se filtra con `soloFuerza` (Spec 097).
  */
 import { aNumero, normalizarNombre, seriesCompletasDeRegistro } from './progresoEjercicio';
@@ -307,11 +308,84 @@ export function sanearRutinaEnCurso(r) {
   if (!Array.isArray(pasos) || pasos.length < 1 || pasos.length > MAX_PASOS_RUTINA) return null;
   if (!pasos.every((e) => esEjercicioRutinaValido(e) && sonCamposPasoValidos(e))) return null;
   if (!Number.isInteger(r.indice) || r.indice < 0 || r.indice > pasos.length - 1) return null;
+  const hechos = sanearHechos(r.hechos);
   return {
     id: r.id,
     nombre: r.nombre.trim(),
     ejercicios: pasos.map(copiarPaso),
     indice: r.indice,
+    // Spec 139: campos opcionales del resumen; solo aparecen si existen (sin `undefined`).
+    ...(Number.isInteger(r.iniciadaEn) && r.iniciadaEn > 0 ? { iniciadaEn: r.iniciadaEn } : {}),
+    ...(hechos ? { hechos } : {}),
+  };
+}
+
+/** Spec 139: un ejercicio hecho del resumen `{ ejercicio, series, volumen, record }` válido o null. */
+const esHechoValido = (h) =>
+  esObjeto(h) &&
+  esTextoObligatorio(h.ejercicio, NOMBRE_EJERCICIO_MAX) &&
+  Number.isInteger(h.series) &&
+  h.series >= 0 &&
+  typeof h.volumen === 'number' &&
+  Number.isFinite(h.volumen) &&
+  h.volumen >= 0 &&
+  typeof h.record === 'boolean';
+
+/** Spec 139: `hechos` saneado (copia, lo inválido se descarta, hasta 12) o null si no es un array. */
+function sanearHechos(hechos) {
+  if (!Array.isArray(hechos)) return null;
+  return hechos
+    .filter(esHechoValido)
+    .slice(0, MAX_EJERCICIOS_RUTINA)
+    .map((h) => ({ ejercicio: h.ejercicio, series: h.series, volumen: h.volumen, record: h.record }));
+}
+
+/**
+ * Spec 139: suma un ejercicio guardado a `hechos` (copia nueva). Acumula por nombre normalizado, porque una
+ * superserie tiene un paso por ronda: suma series y volumen y hace OR de `record`.
+ * @param {Array} hechos
+ * @param {{ ejercicio: string, series: number, volumen: number, record: boolean }} entrada
+ */
+export function sumarHecho(hechos, entrada) {
+  const lista = sanearHechos(hechos) ?? [];
+  const nombre = typeof entrada?.ejercicio === 'string' ? entrada.ejercicio.trim() : '';
+  if (!nombre) return lista;
+  const series = Number.isInteger(entrada.series) && entrada.series > 0 ? entrada.series : 0;
+  const volumen = Number.isFinite(entrada.volumen) && entrada.volumen > 0 ? entrada.volumen : 0;
+  const record = entrada.record === true;
+  const clave = normalizarNombre(nombre);
+  const i = lista.findIndex((h) => normalizarNombre(h.ejercicio) === clave);
+  if (i >= 0) {
+    return lista.map((h, j) =>
+      j === i ? { ...h, series: h.series + series, volumen: h.volumen + volumen, record: h.record || record } : h
+    );
+  }
+  if (lista.length >= MAX_EJERCICIOS_RUTINA) return lista;
+  return [...lista, { ejercicio: recortarTexto(nombre, NOMBRE_EJERCICIO_MAX), series, volumen, record }];
+}
+
+/** Spec 139 (CA-8): más de 5 horas no se muestra el tiempo. */
+export const MAX_MINUTOS_RESUMEN_RUTINA = 300;
+
+/**
+ * Spec 139: resumen de la rutina en curso al terminar.
+ * `minutos` es null si falta `iniciadaEn` o pasan más de 300 minutos.
+ * @returns {{ nombre: string, minutos: number|null, ejercicios: number, series: number, volumen: number, records: string[] }}
+ */
+export function resumenRutina(rc, ahora) {
+  const hechos = sanearHechos(rc?.hechos) ?? [];
+  let minutos = null;
+  if (Number.isInteger(rc?.iniciadaEn) && rc.iniciadaEn > 0 && Number.isFinite(ahora)) {
+    const m = Math.max(0, Math.round((ahora - rc.iniciadaEn) / 60000));
+    minutos = m > MAX_MINUTOS_RESUMEN_RUTINA ? null : m;
+  }
+  return {
+    nombre: typeof rc?.nombre === 'string' ? rc.nombre.trim() : '',
+    minutos,
+    ejercicios: hechos.length,
+    series: hechos.reduce((t, h) => t + h.series, 0),
+    volumen: hechos.reduce((t, h) => t + h.volumen, 0),
+    records: hechos.filter((h) => h.record).map((h) => h.ejercicio),
   };
 }
 

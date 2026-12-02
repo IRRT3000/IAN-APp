@@ -50,6 +50,7 @@ import {
 import { cargarMetasMapaCalor } from './src/services/metasMapaCalor';
 import { cargarAreas } from './src/services/preferenciaAreas';
 import { useAreasActivas } from './src/utils/useAreasActivas';
+import { usePestanasOcultas } from './src/utils/usePestanasOcultas';
 import { useFechaHoy } from './src/utils/useFechaHoy';
 import { useRefrescoHabitos } from './src/utils/useRefrescoHabitos';
 import { registrarAtrasDePantalla } from './src/components/ModalAccesible';
@@ -362,8 +363,11 @@ function AppPrincipal() {
   // Spec 116: tras «Restaurar respaldo», además de releer los datos, Inicio relee la clave de constancia.
   const manejarDatosRestaurados = useCallback(async () => {
     setVersionConstancia((v) => v + 1);
+    // Spec 195: como tras «Borrar todo», la vista se remonta y relee lo restaurado (agua, etc.) y el cronómetro también.
+    recargarCrono();
+    setVersionDatos((v) => v + 1);
     return sincronizarDatos();
-  }, [sincronizarDatos]);
+  }, [sincronizarDatos, recargarCrono]);
 
   useEffect(() => {
     // Spec 064: un fallo inesperado se registra en lugar de quedar como rechazo sin manejar.
@@ -416,6 +420,19 @@ function AppPrincipal() {
   // Spec 132: en la web, Atrás desde una pestaña que no es Inicio (o desde «Tu año») vuelve a Inicio, como el
   // BackHandler de abajo en nativo. Una sola entrada «de fondo» en la trampa del historial de los modales (Spec 107).
   const fueraDeInicio = vistaActiva !== 'bienvenida';
+
+  // Spec 145: pestañas ocultas de la barra. La vista se lee de un ref (actualizado tras cada render, en un efecto
+  // declarado antes, así que corre primero) para que el efecto de abajo dependa solo de la lista: si al cambiarla la
+  // vista actual quedó oculta, se vuelve a Inicio. Ir a una pestaña oculta desde Inicio (p. ej. «Ir a Estudio») no
+  // cambia la lista, así que no rebota.
+  const pestanasOcultas = usePestanasOcultas();
+  const vistaActivaRef = useRef(vistaActiva);
+  useEffect(() => {
+    vistaActivaRef.current = vistaActiva;
+  });
+  useEffect(() => {
+    if (pestanasOcultas.includes(vistaActivaRef.current)) navegar('bienvenida');
+  }, [pestanasOcultas, navegar]);
   useEffect(() => {
     if (Platform.OS !== 'web' || !fueraDeInicio) return undefined;
     return registrarAtrasDePantalla('pantalla-app', () => () => navegar('bienvenida'));
@@ -492,11 +509,6 @@ function AppPrincipal() {
   const sesionesEstudioDeHoy = useMemo(
     () => sesionesEstudio.filter((item) => item.fecha === fechaHoy),
     [sesionesEstudio, fechaHoy]
-  );
-
-  const cambiosFisicosDeHoy = useMemo(
-    () => cambiosFisicos.filter((item) => item.fecha === fechaHoy),
-    [cambiosFisicos, fechaHoy]
   );
 
   const minutosEstudioHoy = useMemo(
@@ -672,12 +684,13 @@ function AppPrincipal() {
         <EntrenamientosView
           cargado={datosEstudioCargados}
           entrenamientos={entrenamientos}
-          diasConActividad={diasConActividad}
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}
           onAbrirConfiguracion={abrirConfiguracionGemini}
           onAbrirAjustes={abrirAjustes}
           resumenHabitos={resumenReciente ?? resumenAnioActual}
+          abrirRutinasAlEntrar={registroPendiente === 'planes'}
+          perfilUsuario={perfilUsuario}
         />
       );
     }
@@ -685,6 +698,7 @@ function AppPrincipal() {
     return (
       <MenuBienvenida
         areasActivas={areasActivas}
+        onRecalcularMetas={abrirRecalculoMetas}
         fechaHoy={fechaHoy}
         totalEjerciciosHoy={entrenamientosDeHoy.length}
         totalDiasActivos={diasConActividad.length}
@@ -716,6 +730,7 @@ function AppPrincipal() {
         onAbrirConfiguracionIA={abrirConfiguracionGemini}
         onAbrirEdicionPerfil={abrirEdicionPerfil}
         onCompletarPerfil={abrirAltaCompleta}
+        onEntrenamientosActualizados={manejarEntrenamientosActualizados}
       />
     );
   };
@@ -751,10 +766,7 @@ function AppPrincipal() {
           <BarraNavegacionInferior
             vistaActiva={vistaActiva}
             onCambiarVista={navegar}
-            contadorHoy={entrenamientosDeHoy.length}
-            contadorComidasHoy={comidasDeHoy.length}
-            contadorFisicoHoy={cambiosFisicosDeHoy.length}
-            contadorEstudioHoy={sesionesEstudioDeHoy.length}
+            ocultas={pestanasOcultas}
           />
         ) : null}
         {/* Spec 075: «Comida guardada», «Peso guardado»… encima de la barra (no en Live Mode). */}
@@ -848,7 +860,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
     paddingBottom: 0,
     width: '100%',
-    maxWidth: 540,
+    maxWidth: TOKENS.layout.anchoMaxApp,
     alignSelf: 'center',
   },
   areaContenido: {

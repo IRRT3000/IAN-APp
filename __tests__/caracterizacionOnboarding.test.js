@@ -111,8 +111,9 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     }
 
     await presionarTexto('Guardar perfil');
-    expect(guardado).toHaveBeenCalledTimes(2);
-    expect(guardado.mock.calls[1][0]).toMatchSnapshot('datos de metas enviados a guardarPerfilCompletoUsuario');
+    // Spec 189: actividad y días se guardan también al seguir (llamadas 2 y 3); la última son las metas.
+    expect(guardado).toHaveBeenCalledTimes(4);
+    expect(guardado.mock.calls[3][0]).toMatchSnapshot('datos de metas enviados a guardarPerfilCompletoUsuario');
     expect(guardarAgua).toHaveBeenCalledTimes(1);
     expect(guardarMeta).toHaveBeenCalledWith({ modo: 'auto' });
     expect(onPerfilActualizado).toHaveBeenCalledTimes(2);

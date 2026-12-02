@@ -54,8 +54,8 @@ describe('objetivoDeHoy (CA-1)', () => {
     expect(objetivoDeHoy({ fecha: '2026-11-25', series: [] })).toBeNull();
   });
   it('resumen mixto', () => {
-    expect(resumenSeriesCorto([s(0, 9), s(0, 8)])).toBe('PC × 9 · PC × 8');
-    expect(resumenSeriesCorto([s(0, 9), s(20, 8)])).toBe('PC × 9 · 20 × 8 kg');
+    expect(resumenSeriesCorto([s(0, 9), s(0, 8)])).toBe('Mi peso × 9 · Mi peso × 8');
+    expect(resumenSeriesCorto([s(0, 9), s(20, 8)])).toBe('Mi peso × 9 · 20 × 8 kg');
   });
 });
 
@@ -72,9 +72,14 @@ describe('detectarEstancamiento (CA-2)', () => {
     expect(detectarEstancamiento([dia('a', 80), dia('b', 79), dia('c', 81), dia('d', 78)])).toBeNull();
   });
   it('sin 1RM usa el peso máximo', () => {
-    const h = [dia('a', 0, 40), dia('b', 0, 40), dia('c', 0, 37.5), dia('d', 0, 40)];
+    const h = [dia('a', 0, 40), dia('b', 0, 40), dia('c', 0, 37.5), dia('d', 0, 37.5)];
     expect(detectarEstancamiento(h)).toEqual({ sesiones: 3 });
     expect(detectarEstancamiento([...h.slice(0, 3), dia('d', 0, 42.5)])).toBeNull();
+  });
+  it('Spec 171 (CA-3): si la última sesión supera a la anterior, no se avisa aunque no llegue al mejor', () => {
+    const h = [dia('a', 0, 80), dia('b', 0, 70), dia('c', 0, 68), dia('d', 0, 72)];
+    expect(detectarEstancamiento(h)).toBeNull();
+    expect(detectarEstancamiento([...h.slice(0, 3), dia('d', 0, 68)])).toEqual({ sesiones: 3 });
   });
   it('peso corporal nunca se marca', () => {
     expect(detectarEstancamiento([dia('a', 0, 0), dia('b', 0, 0), dia('c', 0, 0), dia('d', 0, 0)])).toBeNull();

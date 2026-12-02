@@ -54,10 +54,12 @@ it('activo pero sin permiso (respaldo de otro teléfono): interruptor apagado y 
   expect(screen.getByRole('switch', { name: 'Recordatorio diario', checked: false })).toBeTruthy();
 });
 
-it('en la web el recordatorio diario no aparece en Configuración (ES_WEB es constante de módulo)', () => {
+it('en la web el recordatorio diario solo aparece en Configuración con avisos del navegador (ES_WEB es constante de módulo)', () => {
   const fuente = require('fs').readFileSync(require('path').resolve('src/components/PanelConfiguracionLateral.jsx'), 'utf8');
-  // Spec 118: el encabezado y los de cada hábito sí se ven en la web; el diario, no.
-  expect(fuente).toMatch(/<EncabezadoSeccion etiqueta="Recordatorios"[^>]*\/>\s*\{!ES_WEB \? \(\s*<SeccionRecordatorios\s/);
+  // Spec 118: el encabezado y los de cada hábito sí se ven en la web. Spec 143: el diario, solo con avisos web.
+  expect(fuente).toMatch(
+    /<EncabezadoSeccion etiqueta="Recordatorios"[^>]*\/>\s*\{!ES_WEB \|\| avisosWebDisponibles\(\) \? \(\s*<SeccionRecordatorios\s/
+  );
 });
 
 it('dos toques rápidos en «+» suman dos horas', async () => {

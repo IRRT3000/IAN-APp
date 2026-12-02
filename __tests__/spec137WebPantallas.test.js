@@ -160,8 +160,8 @@ describe('W5 (CA-5): letra «Más grande»', () => {
   });
 
   const ITEMS = [
-    { clave: 'a', etiqueta: 'EDAD', valor: '16' },
-    { clave: 'b', etiqueta: 'EXPERIENCIA', valor: 'Empiezas' },
+    { clave: 'a', etiqueta: 'Edad', valor: '16' },
+    { clave: 'b', etiqueta: 'Experiencia', valor: 'Empiezas' },
   ];
   const bases = () => screen.toJSON().children.map((c) => StyleSheet.flatten(c.props.style).flexBasis);
 

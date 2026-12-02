@@ -105,7 +105,7 @@ describe('EntrenamientosView con récords', () => {
     await render(<EntrenamientosView entrenamientos={entrenamientos} diasConActividad={[]} />);
     expect(screen.getAllByLabelText('Nuevo récord personal')).toHaveLength(1);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver progreso de Press banca' }));
-    expect(await screen.findByText('PROGRESO')).toBeTruthy();
+    expect(await screen.findByText('Progreso')).toBeTruthy();
     expect(screen.getByLabelText('Peso máximo: 100 kilos, el ' + require('../src/utils/etiquetasFecha').etiquetaFecha(hoy, { conDiaSemana: false }))).toBeTruthy();
   });
 });

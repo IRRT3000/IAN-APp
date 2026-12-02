@@ -30,11 +30,13 @@ export function etiquetaFecha(fechaLocal, { conAnio = true, conDiaSemana = true 
 }
 
 /** Día del selector semanal: "viernes 27 de noviembre, hoy, con actividad". */
-export function etiquetaDiaSelector({ fecha, esHoy = false, tieneActividad = false }) {
+export function etiquetaDiaSelector({ fecha, esHoy = false, tieneActividad = false, futuro = false }) {
   // Si la fecha no es válida se usa tal cual, para que el control nunca quede sin nombre.
   const base = etiquetaFecha(fecha, { conAnio: false }) || String(fecha || '');
   if (!base) return '';
-  return [base, esHoy && 'hoy', tieneActividad && 'con actividad'].filter(Boolean).join(', ');
+  const etiqueta = [base, esHoy && 'hoy', tieneActividad && 'con actividad'].filter(Boolean).join(', ');
+  // Spec 141: los días de la semana actual que aún no llegan.
+  return futuro ? `${etiqueta}, todavía no llega` : etiqueta;
 }
 
 /** Celda de calendario o heatmap: "viernes 27 de noviembre, hoy, actividad nivel 2 de 4". */

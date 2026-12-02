@@ -91,11 +91,11 @@ describe('BarraNavegacionInferior con el ancho y la letra reales', () => {
   test('320 px con «Más grande»: solo iconos, nombres accesibles intactos e indicador dentro de la pestaña', async () => {
     ventana(320, 568);
     fijarTamanoTexto('muy_grande');
-    await render(<BarraNavegacionInferior vistaActiva="nutricion" onCambiarVista={jest.fn()} contadorHoy={3} />);
+    await render(<BarraNavegacionInferior vistaActiva="nutricion" onCambiarVista={jest.fn()} />);
     ETIQUETAS.forEach((t) => expect(screen.queryByText(t)).toBeNull());
     expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual([
       'Inicio',
-      'Entrenos, 3 registros hoy',
+      'Entrenos',
       'Nutrición',
       'Físico',
       'Estudio',

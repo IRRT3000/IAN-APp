@@ -190,12 +190,12 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   return incrustada ? <View style={styles.seccion}>{contenido}</View> : <Tarjeta>{contenido}</Tarjeta>;
 }
 
-/** Spec 114: «Otra cantidad» abre y cierra el campo en línea (con `aria-expanded`). */
-export function BotonOtraCantidad({ abierta, deshabilitado, onPress }) {
+/** Spec 114: «Otra cantidad» abre y cierra el campo en línea (con `aria-expanded`). Spec 143: `etiqueta` opcional. */
+export function BotonOtraCantidad({ abierta, deshabilitado, onPress, etiqueta = 'Otra cantidad de agua' }) {
   return (
     <Pulsable
       accessibilityRole="button"
-      accessibilityLabel="Otra cantidad de agua"
+      accessibilityLabel={etiqueta}
       aria-expanded={abierta}
       aria-disabled={deshabilitado}
       disabled={deshabilitado}

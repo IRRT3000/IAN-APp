@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- De paso: el test de la 217 usaba la prop `ejercicios` (no existe; es `totalEjerciciosHoy`) y buscaba el check sin `includeHiddenElements`; corregido para que pruebe de verdad.

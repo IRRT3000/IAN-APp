@@ -344,7 +344,7 @@ export default function SesionEstudioModal({
           {/* SECCIÓN 1: Materia */}
           <View style={styles.grupoCampo}>
             <View style={styles.filaLabel}>
-              <Text style={styles.labelCampo}>MATERIA</Text>
+              <Text style={styles.labelCampo}>Materia</Text>
               {errores.materiaId ? (
                 <TextoErrorCampo key={`materiaId-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.materiaId}</TextoErrorCampo>
               ) : null}
@@ -403,7 +403,7 @@ export default function SesionEstudioModal({
             {/* Formulario en línea de creación de materia */}
             {mostrandoNuevaMateria ? (
               <View style={styles.panelNuevaMateriaEnLinea}>
-                <Text style={styles.subtituloNuevaMateria}>CREAR MATERIA RÁPIDA</Text>
+                <Text style={styles.subtituloNuevaMateria}>Crear materia rápida</Text>
                 <TextInput
                   accessibilityLabel="Nombre de la nueva materia"
                   style={styles.inputNombreMateria}
@@ -477,6 +477,8 @@ export default function SesionEstudioModal({
                       size={16}
                       color={TOKENS.colors.textInverse}
                     />
+                    {/* Spec 223 */}
+                    <Text style={styles.textoConfirmarNuevaMateria}>Añadir</Text>
                   </Tocable>
                 </View>
 
@@ -490,7 +492,7 @@ export default function SesionEstudioModal({
           {/* SECCIÓN 2: Tema */}
           <View style={styles.grupoCampo}>
             <View style={styles.filaLabel}>
-              <Text style={styles.labelCampo}>TEMA EXACTO</Text>
+              <Text style={styles.labelCampo}>Tema exacto</Text>
               <Text style={styles.contadorCaracteres}>
                 {tema.length}/{TEMA_MAX}
               </Text>
@@ -515,7 +517,7 @@ export default function SesionEstudioModal({
           {/* SECCIÓN 3: Comprensión */}
           <View style={styles.grupoCampo}>
             <View style={styles.filaLabel}>
-              <Text style={styles.labelCampo}>NIVEL DE COMPRENSIÓN (OPCIONAL)</Text>
+              <Text style={styles.labelCampo}>Nivel de comprensión (opcional)</Text>
               {errores.comprension ? (
                 <TextoErrorCampo key={`comprension-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.comprension}</TextoErrorCampo>
               ) : null}
@@ -554,7 +556,7 @@ export default function SesionEstudioModal({
           {/* SECCIÓN 4: Tiempo Dedicado (Minutos) */}
           <View style={styles.grupoCampo}>
             <View style={styles.filaLabel}>
-              <Text style={styles.labelCampo}>TIEMPO DEDICADO</Text>
+              <Text style={styles.labelCampo}>Tiempo dedicado</Text>
               {errores.minutos ? (
                 <TextoErrorCampo key={`minutos-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.minutos}</TextoErrorCampo>
               ) : null}
@@ -630,7 +632,7 @@ export default function SesionEstudioModal({
           {/* SECCIÓN 5: Apuntes */}
           <View style={styles.grupoCampo}>
             <View style={styles.filaLabel}>
-              <Text style={styles.labelCampo}>APUNTES (OPCIONAL)</Text>
+              <Text style={styles.labelCampo}>Apuntes (opcional)</Text>
               <Text style={styles.contadorCaracteres}>
                 {apuntes.trim().length}/{APUNTES_MAX}
               </Text>
@@ -706,7 +708,7 @@ export default function SesionEstudioModal({
               <Feather
                 name="check"
                 size={18}
-                color={TOKENS.colors.textInverse}
+                color={TOKENS.colors.onAccent}
                 style={{ marginRight: 8 }}
               />
               <Text style={styles.textoBotonPrimarioGuardar}>
@@ -903,13 +905,18 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   botonConfirmarNuevaMateria: {
-    width: 44,
+    // Spec 223: check y texto «Añadir».
+    minWidth: 44,
+    flexDirection: 'row',
+    gap: TOKENS.spacing.xs,
+    paddingHorizontal: TOKENS.spacing.md,
     height: 40,
     borderRadius: TOKENS.radii.sm,
     backgroundColor: TOKENS.colors.accentWhite,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  textoConfirmarNuevaMateria: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textInverse },
   inputTexto: {
     minHeight: 48,
     backgroundColor: TOKENS.colors.surface,
@@ -1084,7 +1091,8 @@ const styles = StyleSheet.create({
   botonPrimarioGuardar: {
     height: TOKENS.touchTarget.ctaHeight,
     borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.accentWhite,
+    // Spec 174 (CA-2): el guardar es el primario del modal, en salvia como en el resto de la app.
+    backgroundColor: TOKENS.colors.accent,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1093,7 +1101,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.accentDisabled,
   },
   textoBotonPrimarioGuardar: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.onAccent,
     fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
   },

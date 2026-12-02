@@ -71,7 +71,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
   const maxMateria = visibles[0]?.minutos || 1;
   const lunes = inicioSemana(ancla);
   const lunesLeido = etiquetaFecha(lunes, { conAnio: lunes.slice(0, 4) !== String(fechaHoy).slice(0, 4) });
-  const tituloSemana = esSemanaActual ? 'ESTA SEMANA' : `SEM. DEL ${fechaCorta(lunes)}`;
+  const tituloSemana = esSemanaActual ? 'Esta semana' : `Sem. del ${fechaCorta(lunes)}`;
   const etiquetaSemana = esSemanaActual
     ? `Esta semana: ${formatearDuracionLarga(estaSemana)}`
     : `Semana del ${lunesLeido}: ${formatearDuracionLarga(estaSemana)}`;
@@ -86,7 +86,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
   return (
     <View style={styles.tarjeta}>
       <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
-        ESTADÍSTICAS
+        Estadísticas
       </Text>
 
       <View style={styles.filaCifras}>
@@ -97,7 +97,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
           etiqueta={etiquetaSemana}
         />
         <Cifra
-          titulo="MEDIA"
+          titulo="Media"
           valor={formatearDuracion(media)}
           detalle="por semana"
           etiqueta={`Media: ${formatearDuracionLarga(media)} por semana`}
@@ -133,7 +133,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
 
       {visibles.length > 0 ? (
         <>
-          <Text style={styles.subtitulo}>ÚLTIMOS 30 DÍAS</Text>
+          <Text style={styles.subtitulo}>Últimos 30 días</Text>
           {visibles.map((m) => {
             const nombre = obtenerMateriaPorId(m.materiaId)?.nombre || 'Sin materia';
             return (

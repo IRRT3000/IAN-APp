@@ -1,7 +1,7 @@
 /**
  * «¿Qué significa?» (Spec 114, RF-6): términos de la app en lenguaje llano, para quien empieza.
  * Cada término es un elemento que existe en la app con ese nombre (comprobado al escribirlo):
- * la tendencia de peso se llama «Peso promedio» desde la Spec 112 y el número de las pestañas no es rojo.
+ * la tendencia de peso se llama «Tendencia» desde la Spec 190 (antes «Peso promedio», Spec 112).
  * `clave` sirve de `enfoque` para abrir la hoja ya desplazada a ese término.
  */
 import { PALETA_NIVELES_VASO } from '../utils/waterGlassEngine';
@@ -61,9 +61,10 @@ export const GLOSARIO = Object.freeze([
   },
   {
     clave: 'pc',
-    termino: 'PC (peso corporal)',
+    // Spec 142: «PC» pasa a «Mi peso»; la clave sigue siendo 'pc'.
+    termino: 'Mi peso (peso corporal)',
     explicacion:
-      'Ejercicios con tu propio cuerpo, como flexiones. «PC + 10 kg» es con 10 kg de más; «PC − 20 kg», con una máquina que te quita 20 kg.',
+      'Ejercicios con tu propio cuerpo, como flexiones. «Mi peso + 10 kg» es con 10 kg de más; «Mi peso − 20 kg», con una máquina que te quita 20 kg.',
   },
   {
     clave: 'superserie',
@@ -92,18 +93,13 @@ export const GLOSARIO = Object.freeze([
   },
   {
     clave: 'peso-promedio',
-    termino: 'Peso promedio (tendencia)',
+    termino: 'Tendencia de peso',
     explicacion:
-      'Tu peso sube y baja cada día por el agua y la comida. El promedio suaviza esos saltos y muestra hacia dónde vas.',
+      'Tu peso sube y baja cada día por el agua y la comida. La tendencia suaviza esos saltos y muestra hacia dónde vas.',
   },
   {
     clave: 'mapa',
     termino: 'Colores del mapa',
     explicacion: `Cada cuadro es un día. Cuanto más claro, más completaste ese día. Niveles del 0 al 4: ${NIVELES}.`,
-  },
-  {
-    clave: 'pestanas',
-    termino: 'Número en las pestañas',
-    explicacion: 'Cuántas cosas registraste hoy en esa sección. Por ejemplo, un 2 en Nutrición son 2 comidas.',
   },
 ]);

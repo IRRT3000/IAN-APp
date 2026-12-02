@@ -4,7 +4,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import GraficaPeso, { MAX_BARRAS_PESO, barraLlevaFecha, pasoEtiquetas } from '../src/components/cambioFisico/GraficaPeso';
+import GraficaPeso, { MAX_BARRAS_PESO, barraLlevaFecha, escalaConRangoMinimo, pasoEtiquetas } from '../src/components/cambioFisico/GraficaPeso';
 
 const HOY = '2026-11-28';
 const r = (fecha, pesoKg) => ({ id: fecha, fecha, pesoKg, creadoEn: 1 });
@@ -16,15 +16,34 @@ const alto = (testID) => {
   return Object.assign({}, ...estilo.filter(Boolean)).height;
 };
 
+describe('escalaConRangoMinimo (Spec 173, CA-2)', () => {
+  it('amplía un rango menor de 4 kg alrededor del centro y deja igual uno mayor', () => {
+    expect(escalaConRangoMinimo(57.5, 58)).toEqual({ min: 55.75, max: 59.75 });
+    expect(escalaConRangoMinimo(70, 80)).toEqual({ min: 70, max: 80 });
+  });
+});
+
 describe('GraficaPeso', () => {
-  it('con 3 pesos en 90 días muestra el resumen accesible y las alturas extremas', async () => {
+  it('Spec 184: cada barra tiene un ancho máximo y va centrada (2 días no son dos bloques)', async () => {
+    const { TOKENS } = require('../src/theme/tokens');
+    await render(<GraficaPeso registros={[r('2026-11-27', 50.1), r('2026-11-28', 50.4)]} hoy={HOY} />);
+    const estilo = Object.assign({}, ...[].concat(screen.getByTestId('barra-peso-0', { includeHiddenElements: true }).props.style).flat().filter(Boolean));
+    expect(estilo.maxWidth).toBe(TOKENS.spacing.xxl);
+    expect(estilo.alignSelf).toBe('center');
+    const marca = Object.assign({}, ...[].concat(screen.getByTestId('tendencia-peso-0', { includeHiddenElements: true }).props.style).flat().filter(Boolean));
+    expect(marca.maxWidth).toBe(TOKENS.spacing.xxl);
+    expect(marca.left).toBeUndefined();
+  });
+
+  it('con 3 pesos en 90 días muestra el resumen accesible; Spec 173: 1,7 kg no llena toda la altura', async () => {
     await render(<GraficaPeso registros={TRES} hoy={HOY} />);
     expect(screen.getByRole('radio', { name: 'Últimos 90 días' })).toBeChecked();
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Peso promedio')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
       'Peso en los últimos 90 días: de 80,1 a 78,4 kilos, 1,7 menos'
     );
-    expect(alto('barra-peso-0')).toBe(120);
-    expect(alto('barra-peso-2')).toBe(12);
+    expect(alto('barra-peso-0')).toBeGreaterThan(alto('barra-peso-2'));
+    expect(alto('barra-peso-0')).toBeLessThan(120);
+    expect(alto('barra-peso-2')).toBeGreaterThan(12);
     expect(screen.getByText('−1,7 kg')).toBeTruthy();
   });
 
@@ -33,7 +52,7 @@ describe('GraficaPeso', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Últimos 30 días' }));
     expect(screen.getByRole('radio', { name: 'Últimos 30 días' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Últimos 90 días' })).not.toBeChecked();
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Peso promedio')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
       'Peso en los últimos 30 días: de 79 a 78,4 kilos, 0,6 menos'
     );
   });
@@ -55,7 +74,7 @@ describe('GraficaPeso', () => {
 
   it('sin cambio dice que se mantiene y todas las barras miden 66', async () => {
     await render(<GraficaPeso registros={[r('2026-11-20', 80), r('2026-11-27', 80)]} hoy={HOY} />);
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Peso promedio')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
       'Peso en los últimos 90 días: se mantiene en 80 kilos'
     );
     expect(alto('barra-peso-0')).toBe(66);
@@ -72,7 +91,7 @@ describe('GraficaPeso', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Todo el historial' }));
     expect(screen.getAllByTestId(/^barra-peso-/, { includeHiddenElements: true })).toHaveLength(MAX_BARRAS_PESO);
     expect(screen.queryAllByTestId(/^barra-peso-/)).toHaveLength(0);
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Peso promedio')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
       'Peso en todo el historial: de 70 a 73,9 kilos, 3,9 más'
     );
   });

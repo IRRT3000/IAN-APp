@@ -1,0 +1,3 @@
+- [x] plantilla y programa
+- [x] cabecera kg por mancuerna
+- [x] tests

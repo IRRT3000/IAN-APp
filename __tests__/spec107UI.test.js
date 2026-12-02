@@ -114,10 +114,10 @@ describe('Físico sin perfil completo', () => {
     await montar();
     await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
     await act(async () => {});
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Perder grasa' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' }));
     await act(async () => {});
     expect(ofrecer).toHaveBeenCalledTimes(1);
-    expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Perder grasa');
+    expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Bajar de peso');
     expect(cargarMeta).not.toHaveBeenCalled();
   });
 

@@ -1,0 +1,4 @@
+- [x] npm audit fix sin force
+- [x] Cabeceras HSTS y X-Frame-Options
+- [x] auditoria.md con los 20 puntos
+- [ ] Gate en verde

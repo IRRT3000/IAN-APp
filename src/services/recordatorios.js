@@ -4,6 +4,8 @@
  * la de los hábitos, en `CLAVE_RECORDATORIOS_HABITO` (también viaja). Los dos planes son independientes y se
  * programan en un solo paso, con un tope total de `LIMITE_AVISOS`.
  * Todas las operaciones van por una sola cola para que apagar nunca deje avisos programados.
+ * Spec 143: en la web con avisos del navegador, el mismo plan se programa con `notificacionesWeb` (solo con la
+ * pestaña abierta); sin ellos, la web sigue sin avisos.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LogBox, Platform } from 'react-native';
@@ -20,6 +22,7 @@ import {
   recortarAlLimite,
   sanearConfigHabitos,
 } from '../utils/recordatoriosHabito';
+import { avisosWebDisponibles, cancelarWeb, pedirPermisoWeb, permisoWeb, programarWeb } from './notificacionesWeb';
 
 export const CLAVE_RECORDATORIOS_HABITO = '@fitness_tracker_recordatorios_habito_v1';
 
@@ -72,6 +75,9 @@ const leerHabitos = async () => {
   }
 };
 
+// Spec 143: ¿estamos en la web con avisos del navegador?
+const esWebConAvisos = () => Platform.OS === 'web' && avisosWebDisponibles();
+
 const tienePermiso = async (N) => (await N.getPermissionsAsync())?.granted === true;
 
 const PREFIJOS_IXN = [PREFIJO_ID, PREFIJO_ID_HABITO];
@@ -103,6 +109,7 @@ export const cargarRecordatorio = async () => {
 
 /** ¿El sistema permite avisos? false en la web o si no se puede saber. */
 export const permisoConcedido = async () => {
+  if (esWebConAvisos()) return permisoWeb();
   const N = cargarNotificaciones();
   if (!N) return false;
   try {
@@ -134,6 +141,8 @@ export const guardarConfigHabito = (id, cambios) =>
     const delta = typeof cambios === 'function' ? cambios(actual[id]) : cambios;
     const siguiente = sanearConfigHabitos({ ...actual, [id]: { ...actual[id], ...(delta || {}) } });
     await AsyncStorage.setItem(CLAVE_RECORDATORIOS_HABITO, JSON.stringify(siguiente));
+    // Spec 143: en la web se quitan sus temporizadores.
+    if (!siguiente[id].activo && esWebConAvisos()) cancelarWeb([`${PREFIJO_ID_HABITO}${id}-`]);
     if (!siguiente[id].activo && Platform.OS !== 'web') {
       const N = cargarNotificaciones();
       if (N) {
@@ -152,6 +161,7 @@ export const guardarConfigHabito = (id, cambios) =>
  */
 export const pedirPermisoNotificaciones = () =>
   enCola(async () => {
+    if (esWebConAvisos()) return pedirPermisoWeb();
     const N = cargarNotificaciones();
     if (!N) return false;
     try {
@@ -161,6 +171,43 @@ export const pedirPermisoNotificaciones = () =>
     }
   });
 
+/** El plan del general y de los hábitos, recortado al límite (el mismo en el teléfono y en la web). */
+const calcularPlan = (datos, pref, habitos) => {
+  const general = pref.activo ? planRecordatorios(datos) : [];
+  const deHabitos = planHabitos({
+    hoy: datos?.hoy,
+    ahora: datos?.ahora,
+    config: habitos,
+    hechoHoy: datos?.hechoHoy,
+    ultimoRespaldo: datos?.ultimoRespaldo,
+  });
+  const recorte = recortarAlLimite(general, deHabitos, LIMITE_AVISOS, datos?.hoy);
+  return [...recorte.general, ...recorte.habitos];
+};
+
+/** Spec 143: la reprogramación en la web (temporizadores del navegador). Nunca pide permiso ni lanza. */
+const reprogramarWeb = async (obtenerDatos) => {
+  try {
+    const pref = await leerRecordatorio();
+    const habitos = await leerHabitos();
+    if (!(pref.activo || hayHabitoActivo(habitos)) || !permisoWeb()) {
+      cancelarWeb();
+      return false;
+    }
+    const datos = await obtenerDatos(pref);
+    const prefAhora = await leerRecordatorio();
+    const habitosAhora = await leerHabitos();
+    if (!prefAhora.activo && !hayHabitoActivo(habitosAhora)) {
+      cancelarWeb();
+      return false;
+    }
+    programarWeb(calcularPlan(datos, prefAhora, habitosAhora));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Reprograma los avisos del general y de los hábitos en un solo paso. `obtenerDatos` devuelve
  * `{ hoy, ahora, hora, hayActividadHoy, hechoHoy }` en el momento de ejecutarse (datos frescos aunque espere en
@@ -169,6 +216,7 @@ export const pedirPermisoNotificaciones = () =>
  */
 export const reprogramarRecordatorios = (obtenerDatos) =>
   enCola(async () => {
+    if (esWebConAvisos()) return reprogramarWeb(obtenerDatos);
     if (Platform.OS === 'web') return false;
     try {
       const pref = await leerRecordatorio();
@@ -192,16 +240,7 @@ export const reprogramarRecordatorios = (obtenerDatos) =>
         await cancelarSobrantes(N);
         return false;
       }
-      const general = prefAhora.activo ? planRecordatorios(datos) : [];
-      const deHabitos = planHabitos({
-        hoy: datos?.hoy,
-        ahora: datos?.ahora,
-        config: habitosAhora,
-        hechoHoy: datos?.hechoHoy,
-        ultimoRespaldo: datos?.ultimoRespaldo,
-      });
-      const recorte = recortarAlLimite(general, deHabitos, LIMITE_AVISOS, datos?.hoy);
-      const plan = [...recorte.general, ...recorte.habitos];
+      const plan = calcularPlan(datos, prefAhora, habitosAhora);
       await cancelarSobrantes(N, new Set(plan.map((a) => a.id)));
       await prepararCanal(N);
       for (const aviso of plan) {
@@ -224,6 +263,16 @@ export const reprogramarRecordatorios = (obtenerDatos) =>
 /** Pide permiso (con el canal creado antes, para Android 13) y, si se concede, activa. Devuelve si quedó activo. */
 export const activarRecordatorio = () =>
   enCola(async () => {
+    // Spec 143: en la web, el permiso del navegador.
+    if (esWebConAvisos()) {
+      try {
+        if (!(await pedirPermisoWeb())) return false;
+        await escribirRecordatorio({ activo: true });
+        return true;
+      } catch {
+        return false;
+      }
+    }
     const N = cargarNotificaciones();
     if (!N) return false;
     try {
@@ -243,6 +292,7 @@ export const desactivarRecordatorio = () =>
     } catch {
       // se intenta cancelar igualmente
     }
+    if (esWebConAvisos()) cancelarWeb([PREFIJO_ID]);
     const N = cargarNotificaciones();
     if (!N) return;
     try {
@@ -269,6 +319,7 @@ export const cancelarTodosLosRecordatorios = () =>
     } catch {
       // se intenta cancelar igualmente
     }
+    if (esWebConAvisos()) cancelarWeb();
     const N = cargarNotificaciones();
     if (!N) return;
     try {

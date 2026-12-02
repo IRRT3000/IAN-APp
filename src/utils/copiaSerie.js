@@ -1,7 +1,8 @@
 /**
  * Spec 134 (E1 y E2): lógica pura del guardado de la sesión en vivo. Sin storage ni componentes.
  * - `copiaAuto`: marca de pantalla (como `hecha`) de la fila que «Agregar Serie» rellenó copiando la anterior.
- *   Se quita al tocar la fila; `prepararSeriesParaGuardar` y el borrador la descartan.
+ *   Se quita al tocar la fila; `prepararSeriesParaGuardar` la descarta. Spec 139: el borrador la conserva (y también
+ *   la llevan las filas que la app rellena en una rutina normal).
  * - `avisoCopiasAlGuardar`: si al final quedan copias sin tocar, el texto del diálogo y las series sin ellas.
  * - `rellenarRepsObjetivo`: en una rutina, una fila con peso y sin reps toma las reps que muestra el campo.
  */
@@ -49,20 +50,24 @@ export function avisoCopiasAlGuardar(filas, preparadas, { corporal = false } = {
   const primera = total - copias + 1;
   const valores = textoSerie(lista[primera - 1], { corporal }).texto;
   const sinCopias = lista.slice(0, total - copias).map((s, i) => ({ ...s, serie: i + 1 }));
+  // Spec 191 (CA-2 y CA-3): se pregunta si se hicieron; el primario guarda todas y el secundario solo las escritas.
+  const origen = primera - 1;
+  const botonSin = sinCopias.length === 1 ? 'Guardar solo la serie 1' : `Guardar solo ${sinCopias.length} series`;
+  const botonTodas = `Sí, guardar ${total} series`;
   if (copias === 1) {
     return {
-      titulo: `¿Guardar la serie ${total}?`,
-      mensaje: `La serie ${total} (${valores}) la rellenó la app y no la cambiaste.`,
-      botonSin: 'Guardar sin ella',
-      botonTodas: `Guardar ${total} series`,
+      titulo: `¿Hiciste la serie ${total}?`,
+      mensaje: `La copió la app de la serie ${origen} (${valores}).`,
+      botonSin,
+      botonTodas,
       sinCopias,
     };
   }
   return {
-    titulo: `¿Guardar las series ${primera} a ${total}?`,
-    mensaje: `Las series ${primera} a ${total} (${valores}) las rellenó la app y no las cambiaste.`,
-    botonSin: 'Guardar sin ellas',
-    botonTodas: `Guardar ${total} series`,
+    titulo: `¿Hiciste las series ${primera} ${copias === 2 ? 'y' : 'a'} ${total}?`,
+    mensaje: `Las copió la app de la serie ${origen} (${valores}).`,
+    botonSin,
+    botonTodas,
     sinCopias,
   };
 }

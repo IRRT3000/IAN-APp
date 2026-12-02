@@ -23,7 +23,8 @@ import { validarEdadAlta, validarFechaAlta, validarMedidasAlta } from '../../uti
 // Referencias de los +/− con el campo vacío (Spec 095, M5).
 export const REFERENCIA_ESTATURA_CM = 170;
 export const REFERENCIA_PESO_KG = 70;
-export const EDAD_REFERENCIA = 30;
+// Spec 144: con el año vacío, el primer +/− pone el año de alguien de 40 años (antes 30).
+export const EDAD_REFERENCIA = 40;
 
 const MENSAJE_PESO_OBJETIVO = 'No se pudo guardar el peso objetivo. Inténtalo de nuevo o déjalo vacío.';
 const MENSAJE_INICIO_TRAS_NACER = 'El inicio de entreno debe ser al menos 5 años después de nacer.';
@@ -49,7 +50,7 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, borrarBorrador, areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, metasPendientes = false, metasRespondidasPrevias, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
@@ -227,7 +228,7 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
     const siguiente = flujoSinEntreno[flujoSinEntreno.indexOf(escena) + 1];
     if (siguiente === undefined) return;
     vibrarInicioPresionBorrado();
-    transicionarAEscena(siguiente, 1, `Paso ${flujoSinEntreno.indexOf(siguiente) + 1} de ${flujoSinEntreno.length}`);
+    transicionarAEscena(siguiente, 1, `Paso ${flujoSinEntreno.indexOf(siguiente) + 1}`);
   };
 
   // Ajustadores del inicio de entreno: con el campo vacío, el primer toque pone el de hoy.
@@ -370,7 +371,8 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
 
   // Spec 069: el orden de los pasos sale de `flujo` (pasosDelFlujo), que depende del modo y del objetivo.
   const indiceActual = flujo.indexOf(escena);
-  const anuncioDe = (destino) => `Paso ${flujo.indexOf(destino) + 1} de ${flujo.length}`;
+  // Spec 172 (CA-2): sin el total, que cambia según las respuestas.
+  const anuncioDe = (destino) => `Paso ${flujo.indexOf(destino) + 1}`;
   const irA = (destino, direccion) => transicionarAEscena(destino, direccion, anuncioDe(destino));
   const irAlSiguiente = () => {
     const siguiente = flujo[indiceActual + 1];
@@ -420,6 +422,8 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
         ? {
             nivelActividad: nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO,
             diasEntrenoSemana: Number.isInteger(diasEntrenoSemana) ? diasEntrenoSemana : diasPorDefecto,
+            // Spec 187: hasta guardar las metas, Inicio invita a terminarlas.
+            metasPendientes: true,
           }
         : {}),
     };
@@ -454,7 +458,8 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
         soloPeso: true,
         fecha: hoy,
         hora12h: formatearHora24DeValores(estadoHora.hora, estadoHora.minutos),
-        momentoDia: estadoHora.momentoDia,
+        // Spec 205: el alta no pregunta el momento; no se supone «En ayunas» por la hora.
+        momentoDia: '',
         pesoKg,
         alturaCm: Number.isFinite(alturaCm) && alturaCm > 0 ? alturaCm : null,
         edadExacta: edad?.anios ?? null,
@@ -496,7 +501,9 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
   const handleAvanzarPaso = async () => {
     if (escena === ESCENA_BIENVENIDA) {
       vibrarToqueComparacion();
-      irA(flujo[0], 1);
+      // Spec 181: con borrador, «Seguir donde lo dejé» rellena los campos y va al paso donde se quedó.
+      const pasoBorrador = hayBorrador && reanudarBorrador ? await reanudarBorrador() : null;
+      irA(pasoBorrador ?? flujo[0], 1);
       return;
     }
 
@@ -509,6 +516,8 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
     if (escena === PASO_OBJETIVO && modo !== 'metas') {
       await conCandado(async () => {
         await guardarPerfilBase();
+        // Spec 181: el perfil ya está guardado; el borrador sobra.
+        borrarBorrador?.();
         if (esUltimo) {
           await vibrarEjercicioCompletado();
           transicionarAEscena(ESCENA_CELEBRACION, 1);
@@ -535,6 +544,31 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
         }
         return true;
       }, 'No se pudieron guardar tus metas. Inténtalo de nuevo.');
+      return;
+    }
+
+    // Spec 189 (CA-1): en un alta nueva, la actividad y los días se guardan al seguir; recargar no los pierde.
+    // Spec 230: también en «Terminar mis metas» (modo metas con metas pendientes), sumando a lo ya respondido.
+    const guardaAlSeguir = (altaNueva && modo !== 'metas') || (modo === 'metas' && metasPendientes);
+    if (guardaAlSeguir && (escena === PASO_ACTIVIDAD || escena === PASO_DIAS)) {
+      const claves =
+        escena === PASO_ACTIVIDAD && !sinEntreno ? ['nivelActividad'] : ['nivelActividad', 'diasEntrenoSemana'];
+      const previas = modo === 'metas' && Array.isArray(metasRespondidasPrevias) ? metasRespondidasPrevias : [];
+      const metasRespondidas = [...new Set([...previas, ...claves])];
+      await conCandado(async () => {
+        const guardado = await guardarPerfilCompletoUsuario(
+          escena === PASO_ACTIVIDAD
+            ? { nivelActividad, metasRespondidas, actualizarPesoActual: false }
+            : { nivelActividad, diasEntrenoSemana, metasRespondidas, actualizarPesoActual: false }
+        );
+        // Sin abrir y cerrar la app, Inicio también ve la respuesta (no reinicia el asistente: Spec 069).
+        if (guardado?.onboardingCompletado === true) {
+          setPerfilConsolidado(guardado);
+          onPerfilActualizado?.(guardado);
+        }
+        irAlSiguiente();
+        return false;
+      }, 'No se pudo guardar tu respuesta. Inténtalo de nuevo.');
       return;
     }
 
@@ -571,6 +605,7 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
     if (modoEdicion || !onCerrar) return;
     vibrarSeleccionBascula();
     Keyboard.dismiss();
+    borrarBorrador?.();
     if (onSaltar) onSaltar();
     else onCerrar();
   };

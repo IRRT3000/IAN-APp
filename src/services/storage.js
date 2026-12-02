@@ -82,8 +82,17 @@ export const PERFIL_USUARIO_BASE = {
   onboardingSaltado: false,
   // Spec 107 (RF-5): el usuario eligió el objetivo en Físico sin alta completa.
   objetivoElegido: false,
+  // Spec 187: alta guardada en el paso 6 sin las preguntas de metas; Inicio invita a terminarlas.
+  metasPendientes: false,
+  // Spec 189: preguntas de metas ya respondidas en un alta a medias (las demás salen sin marcar).
+  metasRespondidas: [],
   actualizadoEn: null,
 };
+
+/** Spec 189: lista cerrada de preguntas de metas que se guardan a media alta. */
+const METAS_RESPONDIBLES = ['nivelActividad', 'diasEntrenoSemana'];
+const sanearMetasRespondidas = (v) =>
+  Array.isArray(v) ? METAS_RESPONDIBLES.filter((k) => v.includes(k)) : [];
 
 /** Spec 069 (RF-6): valores admitidos de los datos de metas. */
 export const NIVELES_ACTIVIDAD_VALIDOS = ['sedentaria', 'ligera', 'activa', 'muy_activa'];
@@ -413,6 +422,8 @@ export const cargarPerfilUsuario = async () => {
       onboardingCompletado: Boolean(parsed.onboardingCompletado),
       onboardingSaltado: parsed.onboardingSaltado === true,
       objetivoElegido: parsed.objetivoElegido === true,
+      metasPendientes: parsed.metasPendientes === true,
+      metasRespondidas: sanearMetasRespondidas(parsed.metasRespondidas),
       actualizadoEn: Number(parsed.actualizadoEn) || null,
     };
   } catch (error) {
@@ -534,6 +545,13 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
       onboardingCompletado: true,
       // Spec 093: completar el alta deja de contar como «saltado».
       onboardingSaltado: false,
+      // Spec 187: solo cambia si se pide; si no, se conserva.
+      metasPendientes:
+        datosPerfil.metasPendientes !== undefined ? datosPerfil.metasPendientes === true : perfilActual.metasPendientes === true,
+      // Spec 189: igual que la marca, se conserva si no viene.
+      metasRespondidas: sanearMetasRespondidas(
+        datosPerfil.metasRespondidas !== undefined ? datosPerfil.metasRespondidas : perfilActual.metasRespondidas
+      ),
       actualizadoEn: Date.now(),
     };
 
@@ -1069,14 +1087,29 @@ export const cargarSesionActivaDraft = async () => {
     // Spec 101: la rutina en curso solo se conserva si sigue siendo coherente.
     const { rutina, ...resto } = parsed;
     const rc = sanearRutinaEnCurso(rutina);
+    // Spec 238: una pausa de más de 15 min (app cerrada) no cuenta en el tiempo de la rutina.
+    const pausa = Date.now() - Number(parsed.actualizadoEn);
+    const rutinaSinPausa =
+      rc && Number.isFinite(rc.iniciadaEn) && Number.isFinite(pausa) && pausa > 15 * 60 * 1000
+        ? { ...rc, iniciadaEn: rc.iniciadaEn + pausa }
+        : rc;
     // Spec 121: los opcionales no válidos de cada serie se quitan.
     const corporal = parsed.implemento === 'Corporal';
     return {
       ...resto,
       seriesDetalle: Array.isArray(parsed.seriesDetalle)
-        ? parsed.seriesDetalle.map((s) => quitarOpcionalesInvalidos(s, { corporal }))
+        ? parsed.seriesDetalle.map((s) => {
+            // Spec 139: `copiaAuto` (fila que rellenó la app) solo vuelve si es exactamente true.
+            // Spec 194: `hecha` (fila marcada en la sesión) también vuelve solo si es exactamente true.
+            const { copiaAuto, hecha, ...fila } = quitarOpcionalesInvalidos(s, { corporal });
+            return {
+              ...fila,
+              ...(copiaAuto === true ? { copiaAuto: true } : {}),
+              ...(hecha === true ? { hecha: true } : {}),
+            };
+          })
         : [],
-      ...(rc ? { rutina: rc } : {}),
+      ...(rutinaSinPausa ? { rutina: rutinaSinPausa } : {}),
     };
   } catch (error) {
     console.error('Error al cargar borrador de sesión activa:', error);
@@ -1110,8 +1143,13 @@ export const guardarSesionActivaDraft = async (draft) => {
               s.repeticiones !== undefined && s.repeticiones !== null
                 ? String(s.repeticiones)
                 : '',
-            // Spec 121: el tipo, el RPE y la asistida vuelven al reanudar (`hecha` sigue fuera).
+            // Spec 121: el tipo, el RPE y la asistida vuelven al reanudar.
             ...opcionalesValidos(s, { corporal: String(draft.implemento ?? '').trim() === 'Corporal' }),
+            // Spec 139: la marca de fila rellenada por la app se conserva, para que tras reanudar una fila sin
+            // tocar y sin peso siga contando como vacía al guardar (CA-13).
+            ...(s.copiaAuto === true ? { copiaAuto: true } : {}),
+            // Spec 194: la marca «hecha» vuelve al reanudar; al guardar el entreno se sigue descartando.
+            ...(s.hecha === true ? { hecha: true } : {}),
           }))
         : [],
       iniciadoEn: Number(draft.iniciadoEn) || Date.now(),
@@ -1229,6 +1267,8 @@ export const normalizarComidaNueva = (nuevaComida) => {
     detalles: String(nuevaComida?.detalles || '').trim(),
     uriFoto: uriFotoFinal,
     fotoUri: uriFotoFinal,
+    // Spec 188 (CA-1): porción con la que se añadió (½, 1½ o 2); 1 no se guarda.
+    ...([0.5, 1.5, 2].includes(Number(nuevaComida?.porcion)) ? { porcion: Number(nuevaComida.porcion) } : {}),
   };
 };
 
@@ -1332,8 +1372,12 @@ export const actualizarComida = async (id, cambios = {}) => {
   const proteinas = redondear1(valorDe('proteinas'));
   const carbohidratos = redondear1(valorDe('carbohidratos'));
   const grasas = redondear1(valorDe('grasas'));
+  // Spec 188 (CA-3): si llega `porcion`, se guarda la nueva (½, 1½ o 2) o se quita; si no llega, se conserva.
+  const { porcion: porcionOriginal, ...sinPorcion } = original;
+  const porcion = cambios?.porcion !== undefined ? Number(cambios.porcion) : porcionOriginal;
   const actualizada = {
-    ...original,
+    ...sinPorcion,
+    ...([0.5, 1.5, 2].includes(porcion) ? { porcion } : {}),
     nombre,
     descripcion: nombre,
     tipo: String(cambios?.tipo || original.tipo || 'Comida').trim(),

@@ -14,6 +14,7 @@ import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
 import { anunciar } from '../src/utils/accesibilidad';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { usarMiercoles } from '../test-utils/relojFijo';
 
 // El catálogo se sustituye por un botón que elige un ejercicio fijo cuando está abierto.
 jest.mock('../src/components/CatalogoEjerciciosModal', () => {
@@ -72,6 +73,9 @@ const reg = (id, fecha) => ({
 });
 const radioDia = (fecha) =>
   screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(fecha, { conAnio: false })}`) });
+
+// Spec 141: reloj fijo en miércoles 2/12/2026 (solo `Date`), para que ayer caiga en la misma semana lunes-domingo.
+usarMiercoles();
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -161,7 +165,7 @@ describe('CA-2: Live Mode con fechaRegistro de otro día', () => {
     await montar(ayer());
     expect(screen.getByText(`Registrando el ${legibleAyer()}`)).toBeTruthy();
     await act(() => jest.advanceTimersByTime(100));
-    expect(screen.queryByText('DESCANSO ENTRE SERIES')).toBeNull();
+    expect(screen.queryByText('Descanso entre series')).toBeNull();
     expect(screen.queryByRole('radio', { name: '90 segundos' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
     await act(() => jest.advanceTimersByTime(2000));
@@ -191,7 +195,8 @@ describe('CA-3: Nutrición en un día pasado', () => {
     uriFoto: '',
   };
   const montarEnAyer = async () => {
-    await AsyncStorage.setItem(real.STORAGE_KEY_COMIDAS, JSON.stringify([COMIDA_AYER]));
+    // Spec 141: la fecha se calcula con el reloj fijo de usarMiercoles, no al definir el describe.
+    await AsyncStorage.setItem(real.STORAGE_KEY_COMIDAS, JSON.stringify([{ ...COMIDA_AYER, fecha: ayer() }]));
     await render(<NutricionView perfilUsuario={PERFIL} />);
     await act(async () => {});
     await fireEvent.press(radioDia(ayer()));

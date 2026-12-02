@@ -13,9 +13,19 @@ import { styles } from './estilos';
 import CampoNumeroAlta, { PLACEHOLDER_FECHA } from './CampoNumeroAlta';
 
 export const crearRenderPasoNacimiento = (ctx) => (...args) => {
-  const { ajustarAnioNacimiento, ajustarDiaNacimiento, ajustarMesNacimiento, anioNac, bloque1AnimStyle, bloque2AnimStyle, cambiarCampo, diaNac, edadBadgeAnimStyle, edadCalculada, erroresCampos, fechaNacimientoLegible, mesNac, ponerTituloPaso, registrarCampo } = ctx;
+  const { ajustarAnioNacimiento, ajustarDiaNacimiento, ajustarMesNacimiento, anioNac, bloque1AnimStyle, bloque2AnimStyle, cambiarCampo, diaNac, edadBadgeAnimStyle, edadCalculada, erroresCampos, fechaNacimientoLegible, mesNac, ponerTituloPaso, refsCampos, registrarCampo } = ctx;
 
-  const columna = ({ clave, etiqueta, nombreCampo, valor, maxLength, ajustar, sub, placeholder }) => (
+  // Spec 144: al completar día o mes, el foco salta al campo siguiente.
+  const enfocar = (clave) => refsCampos?.current?.[clave]?.focus?.();
+  // Spec 144: «15031963» en el día reparte día, mes y año y deja el foco en el año.
+  const pegarFecha = (dia, mes, anio) => {
+    cambiarCampo('diaNac', dia);
+    cambiarCampo('mesNac', mes);
+    cambiarCampo('anioNac', anio);
+    enfocar('anioNac');
+  };
+
+  const columna = ({ clave, etiqueta, nombreCampo, valor, maxLength, ajustar, sub, placeholder, extraCampo }) => (
     <View style={styles.dateSpinnerColumn}>
       <Text style={styles.spinnerColLabel}>{etiqueta}</Text>
       <BotonInteractivo
@@ -33,6 +43,7 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
           valor={valor}
           onCambiar={(v) => cambiarCampo(clave, v)}
           maxLength={maxLength}
+          {...extraCampo}
           invalido={Boolean(erroresCampos?.[clave])}
           refEntrada={(nodo) => {
             registrarCampo?.(clave, nodo);
@@ -68,18 +79,19 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
           </View>
 
           <View style={styles.dateSpinnersGrid}>
-            {columna({ clave: 'diaNac', etiqueta: 'DÍA', nombreCampo: 'día', valor: diaNac, maxLength: 2, placeholder: PLACEHOLDER_FECHA.dia, ajustar: ajustarDiaNacimiento })}
+            {columna({ clave: 'diaNac', etiqueta: 'Día', nombreCampo: 'día', valor: diaNac, maxLength: 2, placeholder: PLACEHOLDER_FECHA.dia, ajustar: ajustarDiaNacimiento, extraCampo: { aceptaFechaCompleta: true, alPegarFecha: pegarFecha, alCompletar: () => enfocar('mesNac') } })}
             {columna({
               clave: 'mesNac',
-              etiqueta: 'MES',
+              etiqueta: 'Mes',
               nombreCampo: 'mes',
               placeholder: PLACEHOLDER_FECHA.mes,
               valor: mesNac,
               maxLength: 2,
               ajustar: ajustarMesNacimiento,
+              extraCampo: { alCompletar: () => enfocar('anioNac') },
               sub: MESES_CORTOS[mesNac - 1] || '—',
             })}
-            {columna({ clave: 'anioNac', etiqueta: 'AÑO', nombreCampo: 'año', valor: anioNac, maxLength: 4, placeholder: PLACEHOLDER_FECHA.anio, ajustar: ajustarAnioNacimiento })}
+            {columna({ clave: 'anioNac', etiqueta: 'Año', nombreCampo: 'año', valor: anioNac, maxLength: 4, placeholder: PLACEHOLDER_FECHA.anio, ajustar: ajustarAnioNacimiento })}
           </View>
 
         </Animated.View>
@@ -87,7 +99,7 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
         <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
           <Animated.View style={[styles.liveAgePanel, edadBadgeAnimStyle]}>
             <View style={styles.liveAgeLeft}>
-              <Text style={styles.liveAgeLabel}>TU EDAD</Text>
+              <Text style={styles.liveAgeLabel}>Tu edad</Text>
               <Text style={styles.liveAgeSub}>
                 Se actualiza automáticamente cada cumpleaños
               </Text>

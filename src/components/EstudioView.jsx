@@ -42,7 +42,7 @@ import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
  * Spec 105g: ancho mínimo de la barra para «Nueva sesión» y «Cronómetro» con texto en una fila. Por debajo
  * (y con la letra al 100 %), «Cronómetro» pasa a botón de solo icono en la misma fila; con letra más grande, se apilan.
  */
-const ANCHO_MIN_BARRA_EN_FILA = 312;
+const ANCHO_MIN_BARRA_EN_FILA = 340;
 
 
 // Spec 157 (CA-1): mismo resorte que `Pulsable`, sin rebote (antes damping 15 / stiffness 250, ~540 ms).
@@ -327,30 +327,6 @@ export default function EstudioView({
         />
       ) : null}
 
-      {!materiaFiltro && !esHoy ? (
-        <BannerHistorial
-          fecha={fechaSeleccionada}
-          onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
-          detalle="Puedes añadir o corregir sesiones de este día."
-          style={styles.banner}
-        />
-      ) : null}
-
-      {/* Spec 114 (RF-1): meta diaria propia. */}
-      <View style={styles.filaMeta} testID="fila-meta-estudio">
-        <Text style={styles.textoMeta}>{`Meta diaria: ${metaEstudioMin} min`}</Text>
-        <Boton
-          variante="fantasma"
-          tamano="pequeno"
-          texto="Cambiar"
-          etiqueta={`Cambiar la meta diaria de estudio, ahora ${metaEstudioMin} minutos`}
-          onPress={() => {
-            vibrarSeleccionBascula();
-            setHojaMetaVisible(true);
-          }}
-        />
-      </View>
-
       {/* 3. Filtros Horizontales por Materia. Spec 109: sus pestañas van en un tablist (flechas). */}
       <View
         style={styles.contenedorFiltros}
@@ -430,6 +406,35 @@ export default function EstudioView({
                 />
               );
             }}
+            // Spec 180 (R2, F4): el aviso de día pasado y la meta se desplazan con la lista,
+            // para dejar sitio a las sesiones en pantallas pequeñas o con letra grande.
+            ListHeaderComponent={
+              <>
+                {!materiaFiltro && !esHoy ? (
+                  <BannerHistorial
+                    fecha={fechaSeleccionada}
+                    onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
+                    detalle="Puedes añadir o corregir sesiones de este día."
+                    style={styles.banner}
+                  />
+                ) : null}
+
+                {/* Spec 114 (RF-1): meta diaria propia. */}
+                <View style={styles.filaMeta} testID="fila-meta-estudio">
+                  <Text style={styles.textoMeta}>{`Meta diaria: ${metaEstudioMin} min`}</Text>
+                  <Boton
+                    variante="fantasma"
+                    tamano="pequeno"
+                    texto="Cambiar"
+                    etiqueta={`Cambiar la meta diaria de estudio, ahora ${metaEstudioMin} minutos`}
+                    onPress={() => {
+                      vibrarSeleccionBascula();
+                      setHojaMetaVisible(true);
+                    }}
+                  />
+                </View>
+              </>
+            }
             ListEmptyComponent={
               <EstadoVacio
                 icono="book-open"
@@ -642,7 +647,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textInverse,
   },
   banner: { marginBottom: TOKENS.spacing.sm },
-  filaMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
+  filaMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   textoMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
   filaBarraApilada: { flexDirection: 'column' },

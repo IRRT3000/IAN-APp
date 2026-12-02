@@ -127,8 +127,8 @@ describe('CA-g2: barra de Estudio', () => {
 describe('CA-g3: FilaMetricas con la escala efectiva', () => {
   const ITEMS = [
     { etiqueta: 'PROTEÍNA', valor: '120', unidad: 'g' },
-    { etiqueta: 'EJERCICIOS', valor: '4' },
-    { etiqueta: 'VOLUMEN', valor: '3200', unidad: 'kg' },
+    { etiqueta: 'Ejercicios', valor: '4' },
+    { etiqueta: 'Volumen', valor: '3200', unidad: 'kg' },
   ];
   const fila = () => screen.toJSON();
 

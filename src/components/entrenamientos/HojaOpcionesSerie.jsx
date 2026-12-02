@@ -1,7 +1,7 @@
 /**
  * Hoja «Más opciones de la serie N» de la sesión en vivo (Spec 121, RF-2). Sustituye a la papelera de cada fila,
  * así que no suma botones: tipo de serie, esfuerzo (RPE, solo si está activado en Configuración), ayuda de
- * máquina (solo en peso corporal) y «Eliminar serie» (si hay más de una).
+ * máquina (solo en peso corporal) y «Eliminar serie» (Spec 140: también con una sola fuera de edición, que la vacía).
  * Va sobre `ModalAccesible` SIN `cerrarConEscape`, como `HojaGlosario`: siempre se abre encima de la sesión en
  * vivo, y el Escape de RNW (keyup) cierra solo el modal de arriba; con el keydown propio, el mismo Escape abría
  * también el «Descartar» de debajo. El foco va al título y Atrás la cierra.
@@ -45,7 +45,7 @@ export default function HojaOpcionesSerie({
             {`Serie ${numero}`}
           </Text>
           <ScrollView style={styles.scroll} contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-            <Text style={styles.etiqueta}>TIPO DE SERIE</Text>
+            <Text style={styles.etiqueta}>Tipo de serie</Text>
             <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de serie" style={styles.grupoTipos}>
               {OPCIONES_TIPO.map((tipo) => {
                 const elegido = tipoActual === tipo;
@@ -73,7 +73,7 @@ export default function HojaOpcionesSerie({
 
             {anotarRPE ? (
               <>
-                <Text style={[styles.etiqueta, styles.etiquetaSeccion]}>ESFUERZO (RPE)</Text>
+                <Text style={[styles.etiqueta, styles.etiquetaSeccion]}>Esfuerzo (RPE)</Text>
                 <View accessibilityRole="radiogroup" accessibilityLabel="Esfuerzo (RPE)" style={styles.grupoRpe}>
                   <Chip
                     etiqueta="Sin RPE"

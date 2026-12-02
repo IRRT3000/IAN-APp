@@ -11,6 +11,7 @@ import { resumenSeriesCorto, etiquetaRepetir } from '../src/components/entrenami
 import * as storage from '../src/services/storage';
 import { anunciar } from '../src/utils/accesibilidad';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
+import { usarDomingo } from '../test-utils/relojFijo';
 
 jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
@@ -65,9 +66,9 @@ describe('CA-1: lista de hoy', () => {
     expect(screen.getByRole('header', { name: 'Entrenos' })).toBeTruthy();
     expect(screen.getByLabelText('Ejercicios: 2')).toBeTruthy();
     expect(screen.getByLabelText('Series: 5')).toBeTruthy();
-    expect(screen.getByLabelText('Volumen: 1300 kg')).toBeTruthy();
+    expect(screen.getByLabelText('Kilos movidos: 1300 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 2 ejercicios')).toBeTruthy();
-    expect(screen.getByText(/^Semana \d de \d$/)).toBeTruthy();
+    expect(screen.getByText(/^\d de \d días? esta semana$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Empezar ejercicio' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
     expect(screen.getByText('3 series · máx 30 kg · volumen 900 kg')).toBeTruthy();
@@ -85,6 +86,8 @@ describe('CA-1: lista de hoy', () => {
 });
 
 describe('CA-2: día pasado', () => {
+  // Spec 141: reloj fijo (solo `Date`) en domingo 29/11/2026: ayer es el sábado, sexto día de la semana lunes-domingo.
+  usarDomingo();
   // Spec 051: el día pasado ya no es de solo lectura (se puede añadir y corregir).
   it('banner con fecha legible, acciones para completar el día, y «Volver a hoy»', async () => {
     const lista = [reg('p', ayer(), [[50, 8]])];
@@ -126,7 +129,7 @@ describe('CA-3: repetir la última sesión', () => {
   it('la tarjeta carga las series, guarda el borrador y desaparece', async () => {
     const vista = await montarLive({ ultimaSesion: ULTIMA });
     // Spec 060: badge sin anglicismo.
-    expect(screen.getByText('EN CURSO')).toBeTruthy();
+    expect(screen.getByText('En curso')).toBeTruthy();
     expect(screen.queryByText('LIVE MODE')).toBeNull();
     expect(screen.getByText(/^La última vez · /)).toBeTruthy();
     expect(screen.getByText('60 × 10 · 60 × 8 · 55,5 × 8 kg')).toBeTruthy();

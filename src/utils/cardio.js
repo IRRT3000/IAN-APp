@@ -5,12 +5,19 @@
  */
 import { numeroEstricto } from './entradaNumerica';
 import { formatearDecimal } from './formatoNumero';
+import { nombreCanonicoEjercicio, normalizarTextoEjercicio } from './nombresEjercicio';
 
 export const ACTIVIDADES_CARDIO = [
   { id: 'caminar', etiqueta: 'Caminar' },
   { id: 'correr', etiqueta: 'Correr' },
   { id: 'bici', etiqueta: 'Bici' },
   { id: 'nadar', etiqueta: 'Nadar' },
+  // Spec 233
+  { id: 'yoga', etiqueta: 'Yoga o pilates' },
+  // Spec 227
+  { id: 'futbol', etiqueta: 'Fútbol' },
+  // Spec 222: spinning, zumba y otras clases.
+  { id: 'clase', etiqueta: 'Clase dirigida' },
   { id: 'otra', etiqueta: 'Otra' },
 ];
 export const ACTIVIDAD_POR_DEFECTO = 'caminar';
@@ -42,6 +49,9 @@ const PALABRAS_CARDIO = [
   ['correr', ['correr', 'trotar', 'carrera']],
   ['bici', ['bici', 'bicicleta', 'ciclismo']],
   ['nadar', ['nadar', 'natacion']],
+  ['yoga', ['yoga', 'pilates']],
+  ['futbol', ['futbol', 'soccer', 'futbito']],
+  ['clase', ['clase', 'spinning', 'zumba']],
 ];
 
 // Igual que `normalizarNombre` de progresoEjercicio (que importa este archivo: copiarla evita el ciclo).
@@ -152,7 +162,10 @@ export const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicio
 
 /** «0 ejercicios», «1 ejercicio», «30 min de cardio» o «2 ejercicios y 30 min de cardio». */
 export function textoEntrenoDia(lista) {
-  const fuerza = soloFuerza(lista).length;
+  // Spec 214: cuenta ejercicios distintos, no registros (las rondas de una superserie se guardan por separado).
+  const fuerza = new Set(
+    soloFuerza(lista).map((r, i) => normalizarTextoEjercicio(nombreCanonicoEjercicio(String(r?.ejercicio ?? ''))) || `#${i}`)
+  ).size;
   const minutos = minutosCardio(lista);
   if (minutos <= 0) return textoEjercicios(fuerza);
   const cardio = `${minutos} min de cardio`;

@@ -11,7 +11,7 @@ import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 
 export const crearRenderEscenaHero = (ctx) => (...args) => {
-  const { sinEntrenoFlujo = false, handleAvanzarPaso, saltarOnboarding, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets, ponerTituloPaso } = ctx;
+  const { hayBorrador = false, sinEntrenoFlujo = false, handleAvanzarPaso, saltarOnboarding, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, insets, ponerTituloPaso } = ctx;
   const renderEscenaHero = () => (
       <View style={styles.fullSceneContainer}>
         <ScrollView
@@ -32,7 +32,7 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
   
           <Animated.View style={[styles.badgeWrapCenter, heroBadgeAnimStyle]}>
             <View style={styles.whitePillBadge}>
-              <Text style={styles.whitePillBadgeText}>BIENVENIDA</Text>
+              <Text style={styles.whitePillBadgeText}>Bienvenida</Text>
             </View>
           </Animated.View>
   
@@ -76,11 +76,12 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           ]}
         >
           <BotonInteractivo
-            accessibilityLabel="Empezar"
+            accessibilityLabel={hayBorrador ? 'Seguir donde lo dejé' : 'Empezar'}
             onPress={handleAvanzarPaso}
             style={styles.primaryCtaButton}
           >
-            <Text style={styles.primaryCtaText}>Empezar</Text>
+            {/* Spec 181: con un borrador del alta, se sigue donde se quedó. */}
+            <Text style={styles.primaryCtaText}>{hayBorrador ? 'Seguir donde lo dejé' : 'Empezar'}</Text>
             <Feather name="arrow-right" size={18} color={TOKENS.colors.textInverse} />
           </BotonInteractivo>
           <BotonInteractivo

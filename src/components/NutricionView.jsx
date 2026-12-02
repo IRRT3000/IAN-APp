@@ -43,7 +43,7 @@ import {
 } from '../services/misComidas';
 import { DETALLES_APROXIMADO, escalarPlato } from '../utils/buscarPlatos';
 import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
-import { momentoPorHora } from '../utils/momentoComida';
+import { TIPOS_COMIDA, momentoPorHora, ordenarComidasDelDia } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
@@ -69,7 +69,9 @@ import {
 import { ofrecerDeshacer } from '../utils/deshacer';
 import { suscribirCambioHabitos } from '../utils/avisoHabitos';
 import {
+  TEXTO_CONSULTAR_MEDICO,
   calcularMetaNutricional,
+  consultarMedico,
   resolverMetaActiva,
 } from '../utils/metaNutricional';
 import {
@@ -251,11 +253,19 @@ export default function NutricionView({
     );
   }, [listaComidas]);
 
-  const recientes = useMemo(() => comidasRecientes(listaComidas, fechaHoy), [listaComidas, fechaHoy]);
+  // Spec 203 (CA-1): macros con un decimal, como se guardaron, para repetir la comida tal cual.
+  const recientes = useMemo(() => comidasRecientes(listaComidas, fechaHoy, { macrosExactas: true }), [listaComidas, fechaHoy]);
+  // Spec 140: lo comido en los últimos 180 días para «De tu historial»; solo se calcula con la hoja abierta.
+  const historialPlatos = useMemo(
+    () =>
+      buscar.visible ? comidasRecientes(listaComidas, fechaHoy, { dias: 180, max: 500, macrosExactas: true }) : [],
+    [buscar.visible, listaComidas, fechaHoy]
+  );
 
   // Filtrar comidas del día seleccionado
   const comidasDelDia = useMemo(
-    () => listaComidas.filter((item) => item.fecha === fechaSeleccionada),
+    // Spec 211: en el orden del día (Desayuno, Comida, Snack, Cena), no de la más nueva a la más antigua.
+    () => ordenarComidasDelDia(listaComidas.filter((item) => item.fecha === fechaSeleccionada)),
     [listaComidas, fechaSeleccionada]
   );
 
@@ -486,7 +496,9 @@ export default function NutricionView({
     if (esToqueDemasiadoPronto(hojaRecienteCerradaEnRef.current)) return;
     vibrarSeleccionBascula();
     // Spec 071: una hoja con el momento del día (sugerido por la hora) en lugar de la alerta.
-    setHojaReciente((h) => ({ visible: true, plato, fecha: fechaSeleccionada, apertura: h.apertura + 1, momento: momentoPorHora() }));
+    // Spec 203 (CA-2): con el momento de la comida original, si lo tiene.
+    const momento = TIPOS_COMIDA.includes(plato.tipo) ? plato.tipo : momentoPorHora();
+    setHojaReciente((h) => ({ visible: true, plato, fecha: fechaSeleccionada, apertura: h.apertura + 1, momento }));
   };
 
   const cerrarHojaReciente = () => {
@@ -583,8 +595,10 @@ export default function NutricionView({
         fotoUri: '',
         fecha: fechaDestino,
         ...(conPorcion && plato.origen === 'comun' ? { detalles: DETALLES_APROXIMADO } : {}),
+        // Spec 188 (CA-1): el editor parte de una porción real.
+        ...(conPorcion ? { porcion: factor } : {}),
       });
-      anunciar(`${plato.nombre} añadida a tu día`);
+      anunciar(`Añadido a tu día: ${plato.nombre}`);
       mostrarConfirmacion('Comida guardada');
       vibrarExito();
       reproducirSonido('exito');
@@ -877,6 +891,8 @@ export default function NutricionView({
             etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
             // Spec 111: si el texto bajo la barra ya dice «Meta cumplida (+X kcal)», el check no se repite.
             cumplida={estadoKcal === 'cumplida' && !textoExceso}
+            // Spec 190: las kcal tienen un rango; «cumplida» sonaba a «ya está».
+            textoCumplida="En tu rango"
             animar
           />
           {enlaceMeta}
@@ -922,6 +938,8 @@ export default function NutricionView({
               // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
               const estado = estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
               const porEncima = estado === 'por-encima';
+              // Spec 184: solo la proteína (un mínimo) lleva el check; carbos y grasa solo avisan si se pasan.
+              const conCheck = clave === 'proteinas' && estado === 'cumplida';
               // Spec 106 (RF-6): gramos con coma decimal («192,5»).
               const total = formatearDecimal(totalesDia[clave]);
               const meta = formatearDecimal(metaMostrada[clave]);
@@ -933,7 +951,7 @@ export default function NutricionView({
               valor: total,
               unidad: 'g',
               // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
-              cumplida: estado === 'cumplida',
+              cumplida: conCheck,
               pie: (
                 <View>
                   <Text style={styles.metaMacro}>
@@ -944,7 +962,7 @@ export default function NutricionView({
                     meta={metaMostrada[clave]}
                     altura={4}
                     color={TOKENS.colors.dato[tono]}
-                    cumplida={estado === 'cumplida'}
+                    cumplida={conCheck}
                     etiquetaAccesible={
                       sinMeta
                         ? `${etiqueta}: ${total} gramos, sin meta`
@@ -959,6 +977,10 @@ export default function NutricionView({
               };
             })}
           />
+          {/* Spec 144: desde 60 años, nota bajo los macros (fuera de la celda accesible de cada macro). */}
+          {!sinMeta && consultarMedico(perfilUsuario) ? (
+            <Text style={styles.textoConsultarMedico}>{TEXTO_CONSULTAR_MEDICO}</Text>
+          ) : null}
             </>
           )}
 
@@ -1102,7 +1124,8 @@ export default function NutricionView({
                   key={plato.nombre}
                   rol="button"
                   icono="plus"
-                  etiqueta={`${plato.nombre} · ${plato.calorias} kcal`}
+                  // Spec 203 (CA-3): espacio duro para que «kcal» no se separe del número.
+                  etiqueta={`${plato.nombre} · ${plato.calorias}\u00A0kcal`}
                   etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
                   onPress={() => anadirReciente(plato)}
                   lineas={2}
@@ -1132,6 +1155,10 @@ export default function NutricionView({
         etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)} · ${textoComidas(comidasDelDia.length)}`}
         style={styles.encabezadoSeccion}
       />
+      {/* Spec 140 (CA-1): Carla no sabía que tocar una comida la edita o la guarda en Mis comidas. */}
+      {comidasDelDia.length > 0 ? (
+        <Text style={styles.pistaComidas}>Toca una comida para editarla o guardarla en Mis comidas.</Text>
+      ) : null}
     </View>
   );
 
@@ -1147,10 +1174,12 @@ export default function NutricionView({
             : undefined
         }
       />
+      {/* Spec 141: navegable, para que el lunes se pueda volver al domingo anterior. */}
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConComida}
+        navegable
       />
 
       <FlatList
@@ -1251,6 +1280,7 @@ export default function NutricionView({
         key={`buscar-${buscar.apertura}`}
         visible={buscar.visible}
         misComidas={misComidas}
+        historial={historialPlatos}
         onCerrar={cerrarBuscar}
         onElegir={elegirPlato}
         onCalcularConIA={calcularPlatoConIA}
@@ -1270,6 +1300,7 @@ export default function NutricionView({
         onCerrar={() => setModalMetaVisible(false)}
         onGuardar={handleGuardarMeta}
         onRecalcular={recalcularDesdeEditor}
+        perfilUsuario={perfilUsuario}
       />
 
       <ModalAnalisisComida
@@ -1326,6 +1357,8 @@ const styles = StyleSheet.create({
   barraKcal: { marginTop: TOKENS.spacing.sm },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   textoPorEncima: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
+  // Spec 144: nota «Consúltalo con tu médico» bajo los macros.
+  textoConsultarMedico: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.sm },
   filaMacros: { marginTop: TOKENS.spacing.md },
   metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
   infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },
@@ -1350,6 +1383,7 @@ const styles = StyleSheet.create({
   // Botón de texto alineado con el aviso: el padding horizontal del botón queda fuera del margen.
   botonAvisoClave: { alignSelf: 'flex-start', marginLeft: -TOKENS.spacing.md },
   encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
+  pistaComidas: { ...T.caption, color: C.textSecondary, marginBottom: TOKENS.spacing.sm },
   scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
   bloqueCopiar: { marginBottom: TOKENS.layout.cardGap },
   chipReciente: { maxWidth: 240 },

@@ -21,7 +21,8 @@ export const MAX_FILAS_COMPARTIR = 6;
 
 /**
  * «100 kg × 8», «× 15» sin peso o «3 series» si no hay ninguna serie válida. Spec 121: la mejor serie sale de las que
- * cuentan para los récords; en peso corporal se escribe «PC × 12», «PC + 10 kg × 8» o «PC − 20 kg × 8». Recibe los
+ * cuentan para los récords; en peso corporal se escribe «Mi peso × 12», «Mi peso + 10 kg × 8» o «Mi peso − 20 kg × 8»
+ * (Spec 142). Recibe los
  * registros de un mismo ejercicio del día (una superserie guarda uno por ronda).
  */
 function detalleMejorSerie(registros) {

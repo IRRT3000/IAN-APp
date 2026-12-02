@@ -65,12 +65,12 @@ const elegirTipo = (nombre) => fireEvent.press(within(hoja()).getByRole('radio',
 const ultimoDraft = () => guardarSesionActivaDraft.mock.calls.at(-1)?.[0];
 
 describe('CA-3: hoja de opciones', () => {
-  test('sustituye a la papelera: hay ⋯ con una sola serie, pero sin «Eliminar»', async () => {
+  test('sustituye a la papelera: hay ⋯ con una sola serie y, fuera de edición, «Eliminar serie 1» (Spec 140)', async () => {
     await montar();
     expect(screen.queryByRole('button', { name: /^Eliminar serie/ })).toBeNull();
     await pulsar('Más opciones de la serie 1');
     expect(screen.getByRole('header', { name: 'Serie 1' })).toBeTruthy();
-    expect(within(hoja()).queryByRole('button', { name: /^Eliminar serie/ })).toBeNull();
+    expect(within(hoja()).getByRole('button', { name: 'Eliminar serie 1' })).toBeTruthy();
     await pulsar('Listo');
     expect(screen.queryByTestId('hoja-opciones-serie')).toBeNull();
   });
@@ -139,7 +139,7 @@ describe('CA-3: hoja de opciones', () => {
     await fireEvent.press(within(hoja()).getByRole('switch', { name: 'Ayuda de máquina (asistida)' }));
     await pulsar('Listo');
     expect(screen.getByText('−', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByLabelText('Peso en kilogramos, serie 1, ayuda que se resta').props.placeholder).toBe('PC');
+    expect(screen.getByLabelText('Peso en kilogramos, serie 1, ayuda que se resta').props.placeholder).toBe('Mi peso');
     expect(ultimoDraft().seriesDetalle[0].asistida).toBe(true);
   });
 
@@ -169,7 +169,7 @@ describe('CA-3: hoja de opciones', () => {
       series: [{ peso: 0, repeticiones: 8 }],
     };
     await montar({ ejercicioActivo: DOMINADAS, ultimaSesion });
-    expect(screen.getByText('PC × 10 · PC − 20 kg × 8 @ 8')).toBeTruthy();
+    expect(screen.getByText('Mi peso × 10 · Mi peso − 20 kg × 8 @ 8')).toBeTruthy();
     await pulsar(/^Repetir las 2 series del/);
     expect(ultimoDraft().seriesDetalle).toEqual([
       { serie: 1, peso: '0', repeticiones: '10', tipo: 'calentamiento' },

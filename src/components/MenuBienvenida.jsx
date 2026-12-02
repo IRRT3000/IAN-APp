@@ -9,7 +9,7 @@ import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricio
 import { useAguaHoy } from '../utils/useAguaHoy';
 import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { estadoAgua } from '../utils/formatoAgua';
-import { MAX_AGUA_ML } from '../services/storage';
+import { MAX_AGUA_ML, cargarSesionActivaDraft } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import { useTarjetaDelDia } from '../utils/useTarjetaDelDia';
@@ -24,7 +24,7 @@ import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaCo
 import { useClaveIA } from '../utils/useClaveIA';
 import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useEstadoConsejoDelDia } from '../utils/useConsejoDelDia';
-import { progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
+import { entrenaDesdeAntes, progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
 import TarjetaCheckin from './inicio/TarjetaCheckin';
@@ -35,7 +35,7 @@ import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
 import { useCheckins } from '../utils/useCheckins';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
-import { estadoMeta } from '../utils/estadoMeta';
+import { estadoMeta, estadoSueno } from '../utils/estadoMeta';
 import { textoEjercicios, textoEntrenoDia } from '../utils/cardio';
 import { textoCifraAnillo } from '../utils/anillosInicio';
 import LeyendaNiveles from './heatmap/LeyendaNiveles';
@@ -51,6 +51,12 @@ import { useAreasActivas } from '../utils/useAreasActivas';
 import { useConstancia } from '../utils/useConstancia';
 import { seriePeso } from '../utils/evolucionPeso';
 import { diasEntre } from '../utils/tendenciaPeso';
+// Spec 143: caminar con un toque desde Inicio.
+import { anotarCaminata, caminoHoy as hayCaminataHoy, textoCaminataAnotada } from '../services/caminata';
+import { AVISO_AREA_ENTRENO } from '../services/preferenciaAreas';
+import { mostrarAlerta } from '../utils/alertUtils';
+import { anunciar } from '../utils/accesibilidad';
+import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import {
   cambioTendencia,
   datosSemanaPasada,
@@ -78,6 +84,8 @@ const ID_TITULO_CHECKIN = 'titulo-checkin-inicio';
  */
 export default function MenuBienvenida({
   fechaHoy,
+  // Spec 187: abre «Recalcular mis metas» desde la Siguiente acción.
+  onRecalcularMetas,
   totalEjerciciosHoy = 0,
   caloriasHoy = 0,
   // Spec 111: número de comidas de hoy; null mientras App no termina de leer los datos.
@@ -118,6 +126,8 @@ export default function MenuBienvenida({
   onAbrirEdicionPerfil,
   // Spec 093: sin perfil completo, «Completa tu perfil» abre el alta completa.
   onCompletarPerfil,
+  // Spec 143: tras anotar una caminata desde Inicio, la lista nueva de entrenamientos.
+  onEntrenamientosActualizados,
 }) {
   const areasLeidas = useAreasActivas();
   const areas = Array.isArray(areasActivas) ? areasActivas : areasLeidas.areas;
@@ -195,6 +205,35 @@ export default function MenuBienvenida({
   const minutos = Math.round(Number(minutosEstudioHoy) || 0);
   const abrirEdicion = typeof onAbrirEdicionPerfil === 'function' ? onAbrirEdicionPerfil : onAbrirConfiguracion;
   const abrirPerfil = !tienePerfil && typeof onCompletarPerfil === 'function' ? onCompletarPerfil : abrirEdicion;
+
+  // Spec 143: perfil que dice que no entrena (un perfil sin el dato no cuenta) y caminata de hoy.
+  const sinEntreno = Number.isInteger(perfilUsuario?.diasEntrenoSemana) && perfilUsuario.diasEntrenoSemana === 0;
+  const caminoHoy = useMemo(() => hayCaminataHoy(entrenamientos, fechaHoy), [entrenamientos, fechaHoy]);
+  // Candado síncrono (CA-5): un doble toque rápido no guarda dos caminatas.
+  const caminandoRef = useRef(false);
+  /** Guarda la caminata y avisa a App. Devuelve `{ lista, entrenoMarcado }` o null si no guardó. */
+  const caminar = async (minutosCaminata) => {
+    if (caminandoRef.current) return null;
+    caminandoRef.current = true;
+    try {
+      const r = await anotarCaminata(minutosCaminata, fechaHoy);
+      Promise.resolve(onEntrenamientosActualizados?.(r.lista)).catch(() => {});
+      return r;
+    } catch (error) {
+      mostrarAlerta('No se pudo guardar', error?.message || 'Inténtalo de nuevo.');
+      return null;
+    } finally {
+      caminandoRef.current = false;
+    }
+  };
+  // La tarjeta: ignora el evento del botón y anuncia (la hoja «Registrar» muestra su propio mensaje).
+  const caminarDesdeTarjeta = async () => {
+    const r = await caminar(10);
+    if (!r) return;
+    const texto = textoCaminataAnotada(10);
+    mostrarConfirmacion(texto);
+    anunciar(r.entrenoMarcado ? `${texto}. ${AVISO_AREA_ENTRENO}` : texto);
+  };
   // Spec 093: hueco = barra de pestañas real + barra «Registrar» + spacing.md (igual que Estudio).
   const insets = useSafeInsets();
   const huecoRegistrar = {
@@ -236,6 +275,19 @@ export default function MenuBienvenida({
   );
   const textoDia = textoResumenDia(datosDia);
 
+  // Spec 202 (CA-1) y 217 (va antes de los anillos): ¿hay un entreno a medias? Inicio se monta en cada visita, así que basta leerlo al montar.
+  const [entrenoEnCurso, setEntrenoEnCurso] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    cargarSesionActivaDraft()
+      .then((b) => {
+        if (vivo && String(b?.ejercicio ?? '').trim()) setEntrenoEnCurso({ ejercicio: b.ejercicio, rutina: b.rutina ?? null });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
   const anillos = [
     {
       clave: 'entreno',
@@ -244,9 +296,11 @@ export default function MenuBienvenida({
       valor: ejercicios,
       meta: 1,
       // Spec 104: sin meta numérica; «Hecho» con al menos un registro hoy.
-      cifra: textoCifraAnillo('entreno', { valor: ejercicios }).valor,
+      // Spec 217: con un entreno a medias, «En curso» y sin check.
+      cifra: entrenoEnCurso ? 'En curso' : textoCifraAnillo('entreno', { valor: ejercicios }).valor,
+      cumplida: entrenoEnCurso ? false : undefined,
       listo: datosCargados,
-      etiquetaAccesible: `Entreno: ${textoEntrenoHoy}. Abrir Entrenos`,
+      etiquetaAccesible: `Entreno: ${entrenoEnCurso ? 'en curso, ' : ''}${textoEntrenoHoy}. Abrir Entrenos`,
       onPress: onIrAFitnessTracker,
     },
     {
@@ -320,6 +374,8 @@ export default function MenuBienvenida({
       icono: 'moon',
       valor: suenoHoy ?? 0,
       meta: HORAS_SUENO_AREA,
+      // Spec 232: check solo de 7 a 10 h; con más, anillo lleno sin check.
+      cumplida: estadoSueno(suenoHoy) === 'cumplida',
       cifra: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).valor,
       listo: checkin.cargado,
       metaTexto: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).meta,
@@ -373,10 +429,21 @@ export default function MenuBienvenida({
       hoyHayActividad,
       diasSinActividad: diasSinActividadHoy,
       estancado: ejercicioEstancadoHoy,
+      // Spec 176 (CA-1): sin ningún entreno en el historial, la sugerencia es el plan en casa.
+      totalEntrenos: Array.isArray(entrenamientos) ? entrenamientos.length : undefined,
+      // Spec 204: quien ya entrenaba recibe «Registrar entreno» en lugar del plan en casa.
+      entrenaDesdeAntes: entrenaDesdeAntes(perfilUsuario, fechaHoy),
       // Spec 111 (RF-2): «Vas al día» solo con comida anotada y sin pasarse de la meta.
       comidasHoy,
       kcal,
       metaKcal,
+      // Spec 143: invitación a caminar.
+      sinEntreno,
+      caminoHoy,
+      // Spec 187 (CA-3)
+      metasPendientes: perfilUsuario?.metasPendientes === true,
+      // Spec 202: entreno a medias.
+      entrenoEnCurso,
     },
     new Date().getHours()
   );
@@ -457,8 +524,10 @@ export default function MenuBienvenida({
   });
   // Spec 158 (CA-2): una sola tarjeta del día, estable durante el día (`useTarjetaDelDia`).
   const consejoDisponible = Boolean(datosCargados && (sinClaveIA || consejo || cargandoConsejo));
-  const checkinPendiente =
-    checkin.cargado && !hayCheckinRegistrado(checkinHoy) && (areas.includes('animo') || areas.includes('sueno'));
+  // Spec 198: pendiente mientras falte el ánimo o el sueño de un área activa (no basta con uno de los dos).
+  const faltaAnimo = areas.includes('animo') && !Number.isInteger(checkinHoy?.animo);
+  const faltaSueno = areas.includes('sueno') && !(Number(checkinHoy?.suenoHoras) > 0);
+  const checkinPendiente = checkin.cargado && (faltaAnimo || faltaSueno);
   const contextoDia = {
     hoy: fechaHoy,
     regreso: mostrarRegreso,
@@ -551,6 +620,12 @@ export default function MenuBienvenida({
             // Spec 123: acciones del regreso cuando Agua está desmarcada.
             estudio: onIrAEstudio,
             checkin: irACheckin,
+            // Spec 176 (CA-1): abre Entrenos con «Rutinas» (y sus planes «Empiezo de cero») ya abierto.
+            planes: puedeRegistrar ? () => onRegistrar('planes') : onIrAFitnessTracker,
+            // Spec 143: «Caminé 10 min».
+            caminar: caminarDesdeTarjeta,
+            // Spec 187 (CA-3): «Terminar mis metas».
+            metas: onRecalcularMetas,
           }}
           // Spec 158 (CA-3): «Resumen del día» (Spec 117 I7) es un enlace dentro de la tarjeta.
           onResumenDia={() => setResumenDiaVisible(true)}
@@ -599,6 +674,7 @@ export default function MenuBienvenida({
                   pedirEdicion={pedirEdicionCheckin}
                   abrirAlMontar={anulacionCheckin}
                   idTitulo={ID_TITULO_CHECKIN}
+                  areas={areas}
                 />
               ) : null}
               {tarjetaHoy === 'consejo' && sinClaveIA ? (
@@ -624,7 +700,7 @@ export default function MenuBienvenida({
                   variante="fantasma"
                   tamano="mediano"
                   icono="refresh-cw"
-                  texto="Otra"
+                  texto="Otra tarjeta"
                   etiqueta="Ver otra tarjeta del día"
                   onPress={dia.otra}
                   style={styles.botonOtra}
@@ -693,6 +769,9 @@ export default function MenuBienvenida({
         aguaMl={agua.ml}
         metaAgua={agua.meta}
         onAguaSumada={agua.fijarMl}
+        // Spec 143: fila «Caminé» si Entreno cuenta en tu día o el perfil dice que no entrenas.
+        mostrarCaminar={(Array.isArray(areas) && areas.includes('entreno')) || sinEntreno}
+        onCaminata={caminar}
         onCerrar={() => setHojaRegistroVisible(false)}
         checkinDisponible={checkin.cargado}
         onDismiss={abrirCheckinPendiente}

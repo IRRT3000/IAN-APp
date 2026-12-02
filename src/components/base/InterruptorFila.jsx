@@ -23,6 +23,8 @@ const C = TOKENS.colors;
 export default function InterruptorFila({
   icono,
   titulo,
+  // Spec 237: nombre accesible propio (empieza por el título); sin él, el título.
+  etiqueta,
   descripcion,
   valor,
   onCambiar,
@@ -32,6 +34,7 @@ export default function InterruptorFila({
   nota,
 }) {
   const activo = Boolean(valor);
+  const nombre = etiqueta || titulo;
   const cambiar = () => {
     if (deshabilitado) return;
     onCambiar?.(!activo);
@@ -50,12 +53,12 @@ export default function InterruptorFila({
         accessibilityRole: 'switch',
         'aria-checked': activo,
         ...(deshabilitado ? { 'aria-disabled': true } : {}),
-        accessibilityLabel: titulo,
+        accessibilityLabel: nombre,
         accessibilityHint: pista,
       };
   const propsControl = esWeb
     ? {
-        accessibilityLabel: titulo,
+        accessibilityLabel: nombre,
         ...(deshabilitado ? { disabled: true } : {}),
         onValueChange: alCambiarControl,
         onKeyDown: (e) => {
@@ -85,8 +88,11 @@ export default function InterruptorFila({
         <Switch
           {...propsControl}
           value={activo}
-          trackColor={{ false: C.borderStrong, true: C.textPrimary }}
-          thumbColor={activo ? C.canvas : C.textSecondary}
+          trackColor={{ false: C.borderStrong, true: C.accent }}
+          thumbColor={activo ? C.textPrimary : C.textSecondary}
+          // Spec 182: en la web, RN-web pinta el botón encendido con su verde azulado por defecto.
+          // Spec 213: encendido, botón claro para que se distinga de apagado.
+          activeThumbColor={C.textPrimary}
           ios_backgroundColor={C.borderStrong}
         />
       </View>

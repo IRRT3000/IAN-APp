@@ -262,8 +262,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 }
               />
               <Chip
-                etiqueta="Perder grasa"
-                etiquetaAccesible="Objetivo Perder grasa"
+                etiqueta="Bajar de peso"
+                etiquetaAccesible="Objetivo Bajar de peso"
                 onPress={[Function]}
                 seleccionado={false}
                 style={
@@ -432,7 +432,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               }
               tamano="mediano"
               texto="Cámara"
-              variante="primario"
+              variante="secundario"
             />
             <Boton
               deshabilitado={false}
@@ -462,7 +462,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             }
             tamano="mediano"
             texto="Anotar peso"
-            variante="fantasma"
+            variante="primario"
           />
         </Tarjeta>
         <EncabezadoSeccion
@@ -1295,7 +1295,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Perder grasa"
+                    accessibilityLabel="Objetivo Bajar de peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -1375,7 +1375,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           ]
                         }
                       >
-                        Perder grasa
+                        Bajar de peso
                       </Text>
                     </View>
                   </View>
@@ -1513,7 +1513,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 }
               }
             >
-              EVOLUCIÓN DEL PESO
+              Evolución del peso
             </Text>
             <View
               accessibilityLabel="Rango de la gráfica de peso"
@@ -2107,8 +2107,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#9DB89A",
-                        "borderColor": "#9DB89A",
+                        "backgroundColor": "#1C1B19",
+                        "borderColor": "#3D3B37",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -2131,7 +2131,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       style={
                         [
                           {
-                            "color": "#0E120E",
+                            "color": "#EDEBE6",
                             "fontSize": 16,
                           },
                           undefined,
@@ -2164,7 +2164,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                             "textAlign": "center",
                           },
                           {
-                            "color": "#0E120E",
+                            "color": "#EDEBE6",
                           },
                         ]
                       }
@@ -2364,8 +2364,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "justifyContent": "center",
                     },
                     {
-                      "backgroundColor": "transparent",
-                      "borderColor": "transparent",
+                      "backgroundColor": "#9DB89A",
+                      "borderColor": "#9DB89A",
                       "minHeight": 44,
                       "paddingHorizontal": 16,
                     },
@@ -2388,7 +2388,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     style={
                       [
                         {
-                          "color": "#EDEBE6",
+                          "color": "#0E120E",
                           "fontSize": 16,
                         },
                         undefined,
@@ -2421,7 +2421,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "textAlign": "center",
                         },
                         {
-                          "color": "#EDEBE6",
+                          "color": "#0E120E",
                         },
                       ]
                     }
@@ -2705,7 +2705,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                VEREDICTO
+                Veredicto
               </Text>
               <Text
                 maxFontSizeMultiplier={1.4}
@@ -2787,7 +2787,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 }
               }
             >
-              RESUMEN GENERAL
+              Resumen general
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -2857,7 +2857,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                BALANCE DEL DÍA
+                Balance del día
               </Text>
             </View>
             <Text
@@ -3325,7 +3325,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                VEREDICTO
+                Veredicto
               </Text>
               <Text
                 maxFontSizeMultiplier={1.4}
@@ -3377,7 +3377,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 }
               }
             >
-              RESUMEN GENERAL
+              Resumen general
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -3804,8 +3804,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 }
               />
               <Chip
-                etiqueta="Perder grasa"
-                etiquetaAccesible="Objetivo Perder grasa"
+                etiqueta="Bajar de peso"
+                etiquetaAccesible="Objetivo Bajar de peso"
                 onPress={[Function]}
                 seleccionado={false}
                 style={
@@ -3933,7 +3933,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               }
               tamano="mediano"
               texto="Cámara"
-              variante="primario"
+              variante="secundario"
             />
             <Boton
               deshabilitado={false}
@@ -3963,7 +3963,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             }
             tamano="mediano"
             texto="Anotar peso"
-            variante="fantasma"
+            variante="primario"
           />
           <View
             style={
@@ -4937,7 +4937,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Perder grasa"
+                    accessibilityLabel="Objetivo Bajar de peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -5017,7 +5017,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           ]
                         }
                       >
-                        Perder grasa
+                        Bajar de peso
                       </Text>
                     </View>
                   </View>
@@ -5155,7 +5155,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 }
               }
             >
-              EVOLUCIÓN DEL PESO
+              Evolución del peso
             </Text>
             <View
               accessibilityLabel="Rango de la gráfica de peso"
@@ -5749,8 +5749,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#9DB89A",
-                        "borderColor": "#9DB89A",
+                        "backgroundColor": "#1C1B19",
+                        "borderColor": "#3D3B37",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -5773,7 +5773,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       style={
                         [
                           {
-                            "color": "#0E120E",
+                            "color": "#EDEBE6",
                             "fontSize": 16,
                           },
                           undefined,
@@ -5806,7 +5806,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                             "textAlign": "center",
                           },
                           {
-                            "color": "#0E120E",
+                            "color": "#EDEBE6",
                           },
                         ]
                       }
@@ -6006,8 +6006,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "justifyContent": "center",
                     },
                     {
-                      "backgroundColor": "transparent",
-                      "borderColor": "transparent",
+                      "backgroundColor": "#9DB89A",
+                      "borderColor": "#9DB89A",
                       "minHeight": 44,
                       "paddingHorizontal": 16,
                     },
@@ -6030,7 +6030,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     style={
                       [
                         {
-                          "color": "#EDEBE6",
+                          "color": "#0E120E",
                           "fontSize": 16,
                         },
                         undefined,
@@ -6063,7 +6063,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "textAlign": "center",
                         },
                         {
-                          "color": "#EDEBE6",
+                          "color": "#0E120E",
                         },
                       ]
                     }
@@ -6728,7 +6728,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       }
                     }
                   >
-                    BÁSCULA DIGITAL
+                    Báscula digital
                   </Text>
                   <View
                     style={
@@ -7212,7 +7212,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   }
                 }
               >
-                HORA DE LA TOMA
+                Hora de la toma
               </Text>
               <View
                 style={
@@ -8220,8 +8220,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 }
               />
               <Chip
-                etiqueta="Perder grasa"
-                etiquetaAccesible="Objetivo Perder grasa"
+                etiqueta="Bajar de peso"
+                etiquetaAccesible="Objetivo Bajar de peso"
                 onPress={[Function]}
                 seleccionado={false}
                 style={
@@ -8349,7 +8349,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               }
               tamano="mediano"
               texto="Cámara"
-              variante="primario"
+              variante="secundario"
             />
             <Boton
               deshabilitado={false}
@@ -8379,7 +8379,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             }
             tamano="mediano"
             texto="Anotar peso"
-            variante="fantasma"
+            variante="primario"
           />
         </Tarjeta>
         <EncabezadoSeccion
@@ -9166,7 +9166,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   }
                 >
                   <View
-                    accessibilityLabel="Objetivo Perder grasa"
+                    accessibilityLabel="Objetivo Bajar de peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -9246,7 +9246,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           ]
                         }
                       >
-                        Perder grasa
+                        Bajar de peso
                       </Text>
                     </View>
                   </View>
@@ -9384,7 +9384,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 }
               }
             >
-              EVOLUCIÓN DEL PESO
+              Evolución del peso
             </Text>
             <View
               accessibilityLabel="Rango de la gráfica de peso"
@@ -9978,8 +9978,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#9DB89A",
-                        "borderColor": "#9DB89A",
+                        "backgroundColor": "#1C1B19",
+                        "borderColor": "#3D3B37",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -10002,7 +10002,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       style={
                         [
                           {
-                            "color": "#0E120E",
+                            "color": "#EDEBE6",
                             "fontSize": 16,
                           },
                           undefined,
@@ -10035,7 +10035,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                             "textAlign": "center",
                           },
                           {
-                            "color": "#0E120E",
+                            "color": "#EDEBE6",
                           },
                         ]
                       }
@@ -10235,8 +10235,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       "justifyContent": "center",
                     },
                     {
-                      "backgroundColor": "transparent",
-                      "borderColor": "transparent",
+                      "backgroundColor": "#9DB89A",
+                      "borderColor": "#9DB89A",
                       "minHeight": 44,
                       "paddingHorizontal": 16,
                     },
@@ -10259,7 +10259,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                     style={
                       [
                         {
-                          "color": "#EDEBE6",
+                          "color": "#0E120E",
                           "fontSize": 16,
                         },
                         undefined,
@@ -10292,7 +10292,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "textAlign": "center",
                         },
                         {
-                          "color": "#EDEBE6",
+                          "color": "#0E120E",
                         },
                       ]
                     }

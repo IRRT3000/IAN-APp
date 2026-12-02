@@ -108,9 +108,9 @@ describe('105a — CA-a1 filas vacías', () => {
 });
 
 describe('105a — CA-a2 peso corporal', () => {
-  test('reps sin peso se guarda con peso 0 y el campo dice «PC»', async () => {
+  test('reps sin peso se guarda con peso 0 y el campo dice «Mi peso»', async () => {
     const onTerminar = await montar({ ejercicioActivo: FLEXIONES });
-    expect(peso(1).props.placeholder).toBe('PC');
+    expect(peso(1).props.placeholder).toBe('Mi peso');
     await fireEvent.changeText(reps(1), '10');
     await terminar();
     expect(onTerminar.mock.calls[0][0].seriesDetalle).toEqual([{ serie: 1, peso: 0, repeticiones: 10 }]);
@@ -252,6 +252,10 @@ describe('105b — CA-b1 la tabla primero', () => {
 
 describe('105b — CA-b2 pie que crece', () => {
   test('los botones del pie usan altura mínima, no fija', async () => {
+    // Spec 199 (CA-2): el mock de Dimensions de jest trae fontScale 2 (escala 1,4 → pie compacto); aquí, letra normal.
+    const dimensiones = jest
+      .spyOn(require('react-native').Dimensions, 'get')
+      .mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
     await montar();
     const principal = StyleSheet.flatten(screen.getByRole('button', { name: 'Terminar y guardar ejercicio' }).props.style);
     const agregar = StyleSheet.flatten(screen.getByRole('button', { name: 'Agregar serie' }).props.style);
@@ -260,6 +264,7 @@ describe('105b — CA-b2 pie que crece', () => {
       expect(estilo.minHeight).toBeGreaterThanOrEqual(48);
     });
     expect(screen.getByText('Terminar y guardar ejercicio')).toBeTruthy();
+    dimensiones.mockRestore();
   });
 
   test('el contenido deja tanto hueco como mide el pie', async () => {
@@ -283,9 +288,9 @@ describe('Revisión 105a/105b', () => {
     jest.spyOn(RN.Dimensions, 'get').mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
   const layout = (y, height) => ({ nativeEvent: { layout: { x: 0, y, width: 390, height } } });
 
-  test('peso corporal con 0 la última vez: el ejemplo es «PC»', async () => {
+  test('peso corporal con 0 la última vez: el ejemplo es «Mi peso»', async () => {
     await montar({ ejercicioActivo: FLEXIONES, ultimaSesion: { fecha: '2026-11-20', series: [{ peso: 0, repeticiones: 12 }] } });
-    expect(peso(1).props.placeholder).toBe('PC');
+    expect(peso(1).props.placeholder).toBe('Mi peso');
     expect(reps(1).props.placeholder).toBe('12');
   });
 

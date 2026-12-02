@@ -1,0 +1,3 @@
+- [x] regla
+- [x] lectura del borrador en Inicio
+- [x] tests

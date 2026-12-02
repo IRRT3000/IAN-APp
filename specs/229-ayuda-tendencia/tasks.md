@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- Plan trivial (solo un texto): revisión de plan y de código juntas en la revisión de código.

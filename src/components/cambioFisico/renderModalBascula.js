@@ -41,7 +41,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                 <View style={styles.anilloBasculaExterno}>
                   <View style={styles.circuloCentralBascula}>
                     <Text style={styles.etiquetaInteriorBascula}>
-                      BÁSCULA DIGITAL
+                      Báscula digital
                     </Text>
                     <View style={styles.filaValorPesoCircular}>
                       <Text style={styles.valorPesoCircular}>
@@ -77,7 +77,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
               {/* Selector de hora de 24 h (Spec 106, D2: sin AM/PM) */}
               <View style={styles.bloqueSelectorHora}>
                 <Text style={styles.etiquetaSeccionModal}>
-                  HORA DE LA TOMA
+                  Hora de la toma
                 </Text>
   
                 <View style={styles.filaReloj12h}>

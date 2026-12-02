@@ -51,6 +51,9 @@ describe('CA-4: navegación con la marca del formulario', () => {
     expect(destinoDeRegistro(undefined)).toBeNull();
   });
 
+  test('Spec 176 (CA-1): «planes» va a Entrenos con la marca de abrir Rutinas', () => {
+    expect(registrarRapido(ESTADO_NAVEGACION_INICIAL, 'planes')).toEqual({ vista: 'tracker', formulario: 'planes' });
+  });
   test('registrarRapido marca y navegarA borra la marca', () => {
     const conMarca = registrarRapido(ESTADO_NAVEGACION_INICIAL, 'estudio');
     expect(conMarca).toEqual({ vista: 'estudio', formulario: 'estudio' });
@@ -129,6 +132,55 @@ describe('CA-2: agua desde la hoja', () => {
     expect(screen.getByText('Sumaste 250 ml')).toBeTruthy();
     expect(screen.getByLabelText('Agua de hoy: 1,25 L de 3 L')).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Agua: 1,25 L de 3 L/ })).toBeTruthy();
+  });
+
+  test('Spec 197 (CA-3): «Deshacer» en la hoja quita lo sumado una sola vez', async () => {
+    let idAviso = null;
+    const quitar = require('../src/utils/deshacer').suscribirDeshacer((a) => {
+      if (a) idAviso = a.id;
+    });
+    await abrirHoja();
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' }));
+    });
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: 'Deshacer: Sumaste 250 ml' }));
+    });
+    expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
+    expect(screen.queryByText('Sumaste 250 ml')).toBeNull();
+    expect(screen.getByLabelText('Agua de hoy: 1 L de 3 L')).toBeTruthy();
+    // El aviso de App se cerró: su «Deshacer» ya no está pendiente ni resta otra vez.
+    expect(idAviso).not.toBeNull();
+    const { deshacerPendiente } = require('../src/utils/deshacer');
+    let resultado;
+    await act(async () => {
+      resultado = await deshacerPendiente(idAviso);
+    });
+    expect(resultado).toBe(false);
+    expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
+    quitar();
+  });
+
+  test('Spec 197: deshacer desde el aviso de App y luego en la hoja no resta dos veces', async () => {
+    const { deshacerPendiente, suscribirDeshacer } = require('../src/utils/deshacer');
+    let idAviso = null;
+    const quitar = suscribirDeshacer((a) => {
+      if (a) idAviso = a.id;
+    });
+    await abrirHoja();
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' }));
+    });
+    await act(async () => {
+      expect(await deshacerPendiente(idAviso)).toBe(true);
+    });
+    quitar();
+    expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: 'Deshacer: Sumaste 250 ml' }));
+    });
+    expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
+    expect(screen.queryByText('Sumaste 250 ml')).toBeNull();
   });
 
   test('si falla, avisa y el agua no cambia', async () => {

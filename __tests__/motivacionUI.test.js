@@ -92,7 +92,7 @@ describe('TarjetaMotivacion', () => {
 
   it('no se muestra mientras no ha cargado', async () => {
     await render(<TarjetaMotivacion {...props([], 3)} cargado={false} />);
-    expect(screen.queryByText('ESTA SEMANA')).toBeNull();
+    expect(screen.queryByText('Esta semana')).toBeNull();
     expect(screen.getByTestId('reserva-tarjeta-motivacion', { includeHiddenElements: true })).toBeTruthy();
   });
 });
@@ -131,7 +131,7 @@ describe('línea de Entrenos', () => {
     const hoy = storage.obtenerFechaLocal();
     await render(<EntrenamientosView entrenamientos={[e(hoy), e(hoy)]} />);
     expect(await screen.findByLabelText('Esta semana: 1 de 3 días')).toBeTruthy();
-    expect(screen.getByText('Semana 1 de 3')).toBeTruthy();
+    expect(screen.getByText('1 de 3 días esta semana')).toBeTruthy();
     expect(screen.queryByText(/racha/i)).toBeNull();
   });
 
@@ -141,6 +141,6 @@ describe('línea de Entrenos', () => {
     await render(<EntrenamientosView entrenamientos={[e(hoy)]} />);
     expect(await screen.findByLabelText('Esta semana: meta cumplida, 1 día')).toBeTruthy();
     expect(screen.getByText('Meta cumplida · 1 día')).toBeTruthy();
-    expect(screen.queryByText('Semana 1 de 1')).toBeNull();
+    expect(screen.queryByText('1 de 1 día esta semana')).toBeNull();
   });
 });

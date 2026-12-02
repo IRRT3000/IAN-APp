@@ -202,7 +202,11 @@ describe('CA-1: casilla «hecha»', () => {
 
   test('«Repetir la última vez» quita la marca', async () => {
     await montar({ ultimaSesion: ULTIMA, rutinaEnCurso: RUTINA });
-    await fireEvent.changeText(peso(2), '');
+    // Spec 139: las filas de la rutina vienen rellenas; vaciadas, la tabla vuelve a estar sin tocar y sale «Repetir».
+    for (const n of [1, 2, 3]) {
+      await fireEvent.changeText(peso(n), '');
+      await fireEvent.changeText(reps(n), '');
+    }
     await fireEvent.press(casilla(1));
     expect(casilla(1)).toBeChecked();
     await fireEvent.press(casilla(1));
@@ -283,14 +287,14 @@ describe('CA-2: botones ± y acciones del lector', () => {
     expect(reps(1).props.value).toBe('8');
   });
 
-  test('peso corporal sin valor anterior: la base es 0, nunca «PC»', async () => {
+  test('peso corporal sin valor anterior: el marcador «Mi peso» no es un valor: la base es 0', async () => {
     await montar({ ejercicioActivo: { ...BANCA, implemento: 'Corporal' } });
-    expect(peso(1).props.placeholder).toBe('PC');
+    expect(peso(1).props.placeholder).toBe('Mi peso');
     await fireEvent(peso(1), 'accessibilityAction', { nativeEvent: { actionName: 'sumar' } });
     expect(peso(1).props.value).toBe('2,5');
   });
 
-  test('web: los botones salen bajo la tabla tras enfocar un campo', async () => {
+  test('web (Spec 234): los botones salen bajo su serie tras enfocar un campo', async () => {
     Platform.OS = 'web';
     await montar({ ultimaSesion: ULTIMA });
     expect(screen.queryByTestId('ajuste-serie-web')).toBeNull();

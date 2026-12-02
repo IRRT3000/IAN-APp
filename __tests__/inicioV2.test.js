@@ -46,9 +46,19 @@ beforeEach(async () => {
 });
 
 describe('CA-1: Inicio con datos de hoy', () => {
+  it('Spec 176 (CA-1): sin entrenos en el historial, «Empezar en casa» abre los planes', async () => {
+    await guardarMetaNutricion({ modo: 'manual', calorias: 2800, proteinas: 150, carbohidratos: 300, grasas: 80 });
+    const onRegistrar = jest.fn();
+    await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, datosCargados: true, onRegistrar });
+    expect(screen.getByText('¿Tu primer entreno? Empieza con un plan en casa, sin material.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Empezar en casa' }));
+    expect(onRegistrar).toHaveBeenCalledWith('planes');
+  });
   it('título, métricas del día y un solo botón primario «Empezar ejercicio»', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 2800, proteinas: 150, carbohidratos: 300, grasas: 80 });
-    const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45, datosCargados: true });
+    // Spec 176: con algún entreno en el historial (sin ninguno, la sugerencia es «Empezar en casa»).
+    const previo = [{ id: 'p1', fecha: '2026-11-20', ejercicio: 'Sentadilla', seriesDetalle: [{ peso: 60, repeticiones: 8 }] }];
+    const h = await montar({ perfilUsuario: PERFIL, entrenamientos: previo, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45, datosCargados: true });
     expect(screen.getByRole('header', { name: 'Hola, Ian' })).toBeTruthy();
     expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
     // Spec 076: anillos tocables con su etiqueta y la acción «Empezar ejercicio» en «Siguiente acción».
@@ -58,7 +68,7 @@ describe('CA-1: Inicio con datos de hoy', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar ejercicio' }));
     expect(h.onIrAFitnessTracker).toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Registrar comida' })).toBeNull();
-    ['Días Activos', 'Días activos', 'EN ESPERA', 'ACTIVO', 'Ver Heatmap Anual Completo', 'PASAPORTE BIOMÉTRICO'].forEach((t) =>
+    ['Días Activos', 'Días activos', 'EN ESPERA', 'Activo', 'Ver Heatmap Anual Completo', 'PASAPORTE BIOMÉTRICO'].forEach((t) =>
       expect(screen.queryByText(t)).toBeNull()
     );
     expect(screen.queryByText('Completar perfil')).toBeNull();

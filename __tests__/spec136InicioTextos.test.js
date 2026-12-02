@@ -9,7 +9,6 @@ import React, { useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import TarjetaCheckin from '../src/components/inicio/TarjetaCheckin';
-import BarraNavegacionInferior from '../src/components/BarraNavegacionInferior';
 import MenuBienvenida from '../src/components/MenuBienvenida';
 import { STORAGE_KEY_CHECKIN, guardarCheckin } from '../src/services/checkin';
 import { STORAGE_KEY_META_NUTRICION } from '../src/services/storage';
@@ -118,20 +117,6 @@ describe('CA-1 (I1): la tarjeta de ánimo y sueño no se pliega sola', () => {
 });
 
 describe('CA-2 (I2): plurales y frases', () => {
-  test('pestaña con 1 registro, en singular; con 3, en plural', async () => {
-    await render(
-      <BarraNavegacionInferior
-        vistaActiva="bienvenida"
-        onCambiarVista={jest.fn()}
-        contadorHoy={3}
-        contadorFisicoHoy={1}
-      />
-    );
-    expect(screen.getByRole('tab', { name: 'Físico, 1 registro hoy' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Entrenos, 3 registros hoy' })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: /1 registros/ })).toBeNull();
-  });
-
   test('ventana de un solo día: «Activo hoy» y «Entrenaste hoy»', () => {
     const v = ventanaActividad({ fechas: [HOY], hoy: HOY });
     expect(textoVentana(v, 'Activo')).toBe('Activo hoy');
@@ -139,13 +124,13 @@ describe('CA-2 (I2): plurales y frases', () => {
     expect(textoVentana(v, 'Activo')).not.toMatch(/1 de 1/);
     // Con más días, igual que antes.
     expect(textoVentana(ventanaActividad({ fechas: [sumarDias(HOY, -1), HOY], hoy: HOY }), 'Activo')).toBe(
-      'Activo 2 de 2 días desde que empezaste'
+      'Activo 2 de 2 días desde tu primer registro'
     );
   });
 
   test('«Semana 1 de 4»; el texto leído no cambia', () => {
-    expect(textoSemana({ dias: 1, meta: 4 })).toEqual({ visible: 'Semana 1 de 4', leido: 'Esta semana: 1 de 4 días' });
-    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: 'Semana 0 de 1', leido: 'Esta semana: 0 de 1 día' });
+    expect(textoSemana({ dias: 1, meta: 4 })).toEqual({ visible: '1 de 4 días esta semana', leido: 'Esta semana: 1 de 4 días' });
+    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: '0 de 1 día esta semana', leido: 'Esta semana: 0 de 1 día' });
     expect(textoSemana({ dias: 1, meta: 4 }).visible).not.toMatch(/\//);
   });
 });
@@ -245,7 +230,7 @@ describe('CA-3 (I3): «Activo» solo con las áreas marcadas', () => {
       const actividadTotal = { total: 3, primera: sumarDias(HOY, -3), hoyContado: false };
       await render(inicio({ resumenAnual, actividadTotal, areasActivas: ['agua'] }));
       await vaciar();
-      expect(screen.getByLabelText(/^Tu constancia\. Activo 1 de 4 días desde que empezaste,/)).toBeTruthy();
+      expect(screen.getByLabelText(/^Tu constancia\. Activo 1 de 4 días desde tu primer registro,/)).toBeTruthy();
     });
   });
 });

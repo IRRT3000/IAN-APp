@@ -14,7 +14,7 @@ import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { LIMITE_NOMBRE_COMIDA, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
+import { LIMITE_NOMBRE_COMIDA, kcalDesdeMacros, kcalNoCuadran, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 
 // Spec 071: la lista vive en utils/momentoComida; se reexporta para no romper imports.
@@ -25,12 +25,14 @@ import EscanerCodigo from './nutricion/EscanerCodigo';
 import { analizarComidaPorTexto, GeminiError, LIMITE_DESCRIPCION_COMIDA } from '../services/gemini';
 import { aplicarCambioIngredientes } from '../utils/ingredientes';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
-import { vibrarError, vibrarExito } from '../services/haptics';
+import { vibrarError, vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import Boton from './base/Boton';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import { numeroEstricto } from '../utils/entradaNumerica';
 import { mostrarAlerta } from '../utils/alertUtils';
+import { Chip } from './base';
+import { FACTORES_PORCION, escalarPlato, textoFactor } from '../utils/buscarPlatos';
 
 export const AVISO_NO_ES_COMIDA =
   'No entendimos una comida en ese texto. Escribe qué comiste, por ejemplo "2 huevos y una tostada".';
@@ -45,14 +47,16 @@ export const textoParaIA = (nombre, descripcion) =>
 
 export { TIPOS_COMIDA };
 
-const aTexto = (v) => (v === undefined || v === null || Number(v) === 0 ? '' : String(v));
+// Spec 188 (CA-5): los decimales se muestran con coma, como en el resto de la app.
+const conComa = (v) => String(v).replace('.', ',');
+const aTexto = (v) => (v === undefined || v === null || Number(v) === 0 ? '' : conComa(v));
 
 const CAMPOS_NUMERICOS = [
   // Spec 112 (RF-6): el placeholder es un ejemplo, no un «0» que parezca un dato.
-  { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Calorías en kilocalorías', teclado: 'number-pad', ejemplo: 'Ej. 450' },
-  { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Proteínas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 25' },
-  { clave: 'carbohidratos', titulo: 'CARBOHIDR. (G)', etiqueta: 'Carbohidratos en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 50' },
-  { clave: 'grasas', titulo: 'GRASAS (G)', etiqueta: 'Grasas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 15' },
+  { clave: 'calorias', titulo: 'Calorías (kcal)', etiqueta: 'Calorías en kilocalorías', teclado: 'number-pad', ejemplo: 'Ej. 450' },
+  { clave: 'proteinas', titulo: 'Proteínas (g)', etiqueta: 'Proteínas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 25' },
+  { clave: 'carbohidratos', titulo: 'Carbohidr. (g)', etiqueta: 'Carbohidratos en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 50' },
+  { clave: 'grasas', titulo: 'Grasas (g)', etiqueta: 'Grasas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 15' },
 ];
 
 export default function ModalComidaManual({
@@ -83,6 +87,21 @@ export default function ModalComidaManual({
     carbohidratos: aTexto(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos),
     grasas: aTexto(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas),
   });
+  // Spec 186: elegir una porción o cambiar las kcal escala desde una porción.
+  // Spec 188 (CA-2): lo anotado ya trae su porción guardada (1 si no hay); la base es una porción real.
+  const [base] = useState(() => {
+    const porcion = [0.5, 1.5, 2].includes(Number(comidaInicial?.porcion)) ? Number(comidaInicial.porcion) : 1;
+    return {
+      porcion,
+      kcal: (Number(comidaInicial?.calorias) || 0) / porcion,
+      proteinas: (Number(comidaInicial?.proteinas ?? comidaInicial?.macros?.proteinas) || 0) / porcion,
+      carbohidratos: (Number(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos) || 0) / porcion,
+      grasas: (Number(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas) || 0) / porcion,
+    };
+  });
+  const conPorcion = esEdicion && base.kcal > 0;
+  const [factor, setFactor] = useState(base.porcion);
+  const [macrosManuales, setMacrosManuales] = useState(false);
   // Spec 096: foto de los valores al abrir para saber si hay cambios sin guardar.
   const [inicial] = useState(() => ({ nombre: nombre.trim(), tipo, valores }));
   const [guardando, setGuardando] = useState(false);
@@ -131,13 +150,15 @@ export default function ModalComidaManual({
       }
       const saneado = sanearValoresComida({ nombre: r?.nombre, ...r });
       setValores({
-        calorias: String(saneado.calorias),
-        proteinas: String(saneado.proteinas),
-        carbohidratos: String(saneado.carbohidratos),
-        grasas: String(saneado.grasas),
+        calorias: conComa(saneado.calorias),
+        proteinas: conComa(saneado.proteinas),
+        carbohidratos: conComa(saneado.carbohidratos),
+        grasas: conComa(saneado.grasas),
       });
       if (!nombre.trim()) setNombre(Array.from(saneado.nombre).slice(0, LIMITE_NOMBRE_COMIDA).join(''));
       setIngredientes(Array.isArray(r?.ingredientes) ? r.ingredientes : []);
+      setFactor(null);
+      setMacrosManuales(true);
       vibrarExito();
       reproducirSonido('exito');
       anunciar(`Calculado: ${saneado.calorias} kilocalorías`);
@@ -199,11 +220,13 @@ export default function ModalComidaManual({
     const totales = aplicarCambioIngredientes(valores, anterior, nueva);
     setIngredientes(nueva);
     setValores({
-      calorias: String(totales.calorias),
-      proteinas: String(totales.proteinas),
-      carbohidratos: String(totales.carbohidratos),
-      grasas: String(totales.grasas),
+      calorias: conComa(totales.calorias),
+      proteinas: conComa(totales.proteinas),
+      carbohidratos: conComa(totales.carbohidratos),
+      grasas: conComa(totales.grasas),
     });
+    setFactor(null);
+    setMacrosManuales(true);
     const cambiado = nueva.find((ing, i) => ing.gramos !== anterior[i]?.gramos);
     if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} gramos. Total: ${totales.calorias} kilocalorías`);
   };
@@ -215,6 +238,10 @@ export default function ModalComidaManual({
   const deshabilitado = !nombreValido || guardando || hayErrores;
   // Spec 102: una comida sin calorías se puede guardar, pero se avisa (no se anuncia: no es un error).
   const sinCalorias = nombreValido && !hayErrores && !(numeroEstricto(valores.calorias) > 0);
+  // Spec 171 (CA-4): sin calorías pero con macros, se guardan las kcal calculadas de los macros.
+  const kcalMacros = sinCalorias ? kcalDesdeMacros(valores) : 0;
+  // Spec 208: con kcal escritas, aviso suave si los macros suman otra cosa (no bloquea).
+  const kcalOtras = !sinCalorias && !hayErrores ? kcalNoCuadran(valores) : null;
 
   const cambiarValor = (clave, texto) => {
     const siguientes = { ...valores, [clave]: texto };
@@ -223,7 +250,47 @@ export default function ModalComidaManual({
       const campo = CAMPOS_NUMERICOS.find((c) => c.clave === clave);
       anunciarError(`${campo?.etiqueta ?? ''}: ${mensaje}`);
     }
-    setValores((prev) => ({ ...prev, [clave]: texto }));
+    if (!conPorcion) {
+      setValores((prev) => ({ ...prev, [clave]: texto }));
+      return;
+    }
+    if (clave !== 'calorias') {
+      setMacrosManuales(true);
+      // Spec 188: con macros a mano ya no es una porción exacta.
+      setFactor(null);
+      setValores((prev) => ({ ...prev, [clave]: texto }));
+      return;
+    }
+    // Spec 186 (CA-2): las kcal escalan los macros desde lo anotado mientras no se haya tocado ninguno.
+    const kcal = numeroEstricto(texto);
+    setFactor(FACTORES_PORCION.find((f) => kcal > 0 && Math.round(base.kcal * f) === kcal) ?? null);
+    const r = kcal > 0 && !macrosManuales ? kcal / base.kcal : null;
+    const escalar = (v) => aTexto(Math.round(v * r * 10) / 10);
+    setValores((prev) =>
+      r === null
+        ? { ...prev, calorias: texto }
+        : {
+            ...prev,
+            calorias: texto,
+            proteinas: escalar(base.proteinas),
+            carbohidratos: escalar(base.carbohidratos),
+            grasas: escalar(base.grasas),
+          }
+    );
+  };
+
+  // Spec 186 (CA-1 y CA-3): la porción fija las cuatro cifras a lo anotado × factor.
+  const elegirPorcion = (f) => {
+    vibrarSeleccionBascula();
+    const v = escalarPlato({ kcal: base.kcal, proteinas: base.proteinas, carbohidratos: base.carbohidratos, grasas: base.grasas }, f);
+    setFactor(f);
+    setMacrosManuales(false);
+    setValores({
+      calorias: aTexto(v.calorias),
+      proteinas: aTexto(v.proteinas),
+      carbohidratos: aTexto(v.carbohidratos),
+      grasas: aTexto(v.grasas),
+    });
   };
 
   const guardar = async () => {
@@ -232,7 +299,11 @@ export default function ModalComidaManual({
     guardandoRef.current = true;
     setGuardando(true);
     try {
-      const saneado = sanearValoresComida({ nombre: nombre.trim(), ...valores });
+      const saneado = sanearValoresComida({
+        nombre: nombre.trim(),
+        ...valores,
+        ...(kcalMacros > 0 ? { calorias: kcalMacros } : {}),
+      });
       await onGuardar?.(
         {
           nombre: saneado.nombre,
@@ -240,6 +311,8 @@ export default function ModalComidaManual({
           proteinas: saneado.proteinas,
           carbohidratos: saneado.carbohidratos,
           grasas: saneado.grasas,
+          // Spec 188 (CA-3): la porción elegida; sin ninguna, 1 (la base no se acumula).
+          ...(conPorcion ? { porcion: factor ?? 1 } : {}),
         },
         tipo
       );
@@ -260,6 +333,8 @@ export default function ModalComidaManual({
       grasas: aTexto(v.grasas),
     });
     setIngredientes([]);
+    setFactor(null);
+    setMacrosManuales(true);
     setErrorIA('');
     setEscaneando(false);
     anunciar('Datos del producto añadidos');
@@ -323,7 +398,7 @@ export default function ModalComidaManual({
                   style={propios.botonEscanear}
                 />
               ) : null}
-              <Text style={styles.etiquetaCampo}>NOMBRE DEL PLATO</Text>
+              <Text style={styles.etiquetaCampo}>Nombre del plato</Text>
               <TextInput
                 accessibilityLabel="Nombre del plato, obligatorio"
                 style={styles.inputSimple}
@@ -336,7 +411,7 @@ export default function ModalComidaManual({
 
               {conIA ? (
                 <>
-                  <Text style={styles.etiquetaCampo}>QUÉ COMISTE (OPCIONAL)</Text>
+                  <Text style={styles.etiquetaCampo}>Qué comiste (opcional)</Text>
                   <TextInput
                     accessibilityLabel="Qué comiste, para calcular con IA"
                     style={[styles.inputSimple, propios.multilinea]}
@@ -368,10 +443,29 @@ export default function ModalComidaManual({
                 </>
               ) : null}
 
-              <Text style={styles.etiquetaCampo}>MOMENTO DEL DÍA</Text>
+              <Text style={styles.etiquetaCampo}>Momento del día</Text>
               <SelectorMomento valor={tipo} onCambiar={setTipo} style={styles.selectorMomento} />
 
-              <Text style={styles.etiquetaCampo}>CALORÍAS Y MACROS (OPCIONALES)</Text>
+              {conPorcion ? (
+                <>
+                  <Text style={styles.etiquetaCampo}>Porción</Text>
+                  <View style={propios.filaPorcion} accessibilityRole="radiogroup" accessibilityLabel="Porción">
+                    {FACTORES_PORCION.map((f) => (
+                      <Chip
+                        key={f}
+                        etiqueta={textoFactor(f)}
+                        etiquetaAccesible={`${textoFactor(f)} ${f === 1 || f === 0.5 ? 'porción' : 'porciones'}`}
+                        seleccionado={factor === f}
+                        onPress={() => elegirPorcion(f)}
+                      />
+                    ))}
+                  </View>
+                  <Text style={styles.textoAyuda}>
+                    Al cambiar las calorías, los macros se ajustan en proporción hasta que edites uno.
+                  </Text>
+                </>
+              ) : null}
+              <Text style={styles.etiquetaCampo}>Calorías y macros (opcionales)</Text>
               <View style={styles.gridMacros}>
                 {CAMPOS_NUMERICOS.map((campo) => (
                   <View key={campo.clave} style={[styles.cajaMacro, erroresCampos[campo.clave] && propios.cajaConError]}>
@@ -394,6 +488,22 @@ export default function ModalComidaManual({
                   </View>
                 ))}
               </View>
+              {/* Spec 221: el aviso va pegado a la rejilla, a la vista y con salida. */}
+              {kcalOtras !== null ? (
+                <View style={propios.avisoMacros}>
+                  <Feather name="alert-circle" size={16} color={TOKENS.colors.textPrimary} />
+                  <Text style={propios.textoAvisoMacros}>{`Tus macros suman unas ${kcalOtras} kcal.`}</Text>
+                  <Boton
+                    variante="fantasma"
+                    texto={`Usar ${kcalOtras} kcal`}
+                    etiqueta={`Usar ${kcalOtras} kcal como calorías`}
+                    onPress={() => {
+                      setValores((prev) => ({ ...prev, calorias: String(kcalOtras) }));
+                      setFactor(null);
+                    }}
+                  />
+                </View>
+              ) : null}
               <ListaIngredientes ingredientes={ingredientes} onCambiar={cambiarIngredientes} style={propios.lista} />
               {esEdicion && typeof onGuardarEnMisComidas === 'function' ? (
                 <>
@@ -413,7 +523,10 @@ export default function ModalComidaManual({
                   ) : null}
                 </>
               ) : null}
-              {sinCalorias ? (
+              {sinCalorias && kcalMacros > 0 ? (
+                <Text style={styles.textoAyuda}>{`Se guardará con ${kcalMacros} kcal, calculadas con los macros.`}</Text>
+              ) : null}
+              {sinCalorias && !(kcalMacros > 0) ? (
                 <Text style={styles.textoAyuda}>
                   {conIA
                     ? 'Sin calorías, esta comida no sumará a tu meta. Puedes añadirlas después tocando la comida o usar «Calcular con IA».'
@@ -477,5 +590,8 @@ const propios = StyleSheet.create({
   // Spec 104: el borde lo dibuja la caja de la macro, así que el error la pone en rojo a ella.
   cajaConError: { borderColor: TOKENS.colors.danger },
   botonEscanear: { marginBottom: TOKENS.spacing.md },
+  filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
+  avisoMacros: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.sm },
+  textoAvisoMacros: { ...TOKENS.typography.callout, color: TOKENS.colors.textPrimary, flexShrink: 1 },
 });

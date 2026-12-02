@@ -60,6 +60,8 @@ export function detectarEstancamiento(historial) {
   const ultimas = lista.slice(-SESIONES_ESTANCAMIENTO);
   const mejorAnterior = Math.max(...anteriores.map(valor));
   if (mejorAnterior <= 0) return null;
+  // Spec 171 (CA-3): si la última sesión superó a la anterior, va mejorando: no se avisa.
+  if (valor(lista[lista.length - 1]) > valor(lista[lista.length - 2])) return null;
   return ultimas.every((d) => valor(d) <= mejorAnterior) ? { sesiones: SESIONES_ESTANCAMIENTO } : null;
 }
 

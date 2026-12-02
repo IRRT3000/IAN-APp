@@ -1,0 +1,5 @@
+# Plan 225 (`src/components/LiveModeModal.jsx`)
+1. Borrar el bloque RF-9 de `actualizarCampoSerie` (~651-678), la constante exportada `ESPERA_DESCANSO_FILA_MS` (98), `esperaFilaRef` (294) y todas sus limpiezas (~429, ~497, ~608, ~991). Ajustar el comentario de `ajustarCampo` que cita «la regla del descanso de la 101».
+2. `alternarHecha`: `const yaCompletada = filasCompletadasRef.current.has(idx)` antes de añadirla; la condición del descanso cambia `!descansoActivoRef.current` por `!yaCompletada` (CA-3 y CA-4). `iniciarDescanso` ya reinicia a la duración completa.
+3. `agregarSerie`: quitar el bloque que mete la fila nueva en `filasCompletadasRef` (solo servía para no arrancar el descanso al completarla tecleando); si no, marcar esa fila no descansaría.
+4. Tests: `rutinaLiveMode.test.js` (los cuatro de RF-9 pasan a «escribir no arranca, marcar sí», «desmarcar y remarcar no reinicia», «Agregar serie no reinicia tras marcar» y la renumeración con casillas; `esperarDescanso` pasa a 1000 ms fijos), `spec121Superserie.test.js` (import y espera). Nuevo caso CA-3 en `__tests__/spec225a228.test.js`.

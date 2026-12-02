@@ -39,6 +39,7 @@ import {
 import { PREFIJO_CLAVE_FOTO_WEB, PREFIJO_FOTO_DOC, PREFIJO_FOTO_LOCAL, rotarMiniaturasWeb } from './fotosStorage';
 import { CLAVE_PREFERENCIAS } from './sonidos';
 import { sanearAreas } from './preferenciaAreas';
+import { sanearPestanasOcultas } from './preferenciaPestanas';
 import { CUENTAS_META } from '../utils/motivacionEntrenos';
 import { confirmarPendiente } from '../utils/deshacer';
 import { STORAGE_KEY_CHECKIN, esEntradaCheckinValida, esMapaCheckinValido } from './checkin';
@@ -163,6 +164,8 @@ const sanearPreferencias = (v) => {
   // cuenta de la meta solo con un valor de la lista.
   if ('areasDelDia' in copia) copia.areasDelDia = sanearAreas(copia.areasDelDia);
   if ('metaSemanalCuenta' in copia && !CUENTAS_META.includes(copia.metaSemanalCuenta)) delete copia.metaSemanalCuenta;
+  // Spec 145: pestañas ocultas, solo ids válidos sin repetidos (lo inválido deja todas visibles).
+  if ('pestanasOcultas' in copia) copia.pestanasOcultas = sanearPestanasOcultas(copia.pestanasOcultas);
   return copia;
 };
 
@@ -640,7 +643,8 @@ export const exportarRespaldo = async ({ incluirFotos = false } = {}) => {
       exportacionesEnCurso -= 1;
     }
   }
-  return { resumen: comprobado.resumen, fotosOmitidas: omitidas };
+  // Spec 197: el nombre deja que la web confirme en pantalla qué archivo se descargó.
+  return { resumen: comprobado.resumen, fotosOmitidas: omitidas, nombre };
 };
 
 const elegirArchivoWeb = () =>

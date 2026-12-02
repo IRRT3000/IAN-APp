@@ -86,8 +86,8 @@ describe('CA-4: plural y conNumero', () => {
 });
 
 describe('CA-1: textoExcesoKcal', () => {
-  test('dentro del margen: «Meta cumplida (+124 kcal)»', () => {
-    expect(textoExcesoKcal({ kcal: 2124, meta: 2000, estado: 'cumplida' })).toBe('Meta cumplida (+124 kcal)');
+  test('dentro del margen: «En tu rango (+124 kcal)»', () => {
+    expect(textoExcesoKcal({ kcal: 2124, meta: 2000, estado: 'cumplida' })).toBe('En tu rango (+124 kcal)');
   });
   test('fuera del margen: solo «+500 kcal sobre la meta»', () => {
     expect(textoExcesoKcal({ kcal: 2500, meta: 2000, estado: 'por-encima' })).toBe('+500 kcal sobre la meta');
@@ -131,8 +131,8 @@ describe('CA-7: textoSemana', () => {
     });
   });
   test('por debajo: «Semana 2 de 3» (Spec 136)', () => {
-    expect(textoSemana({ dias: 2, meta: 3 })).toEqual({ visible: 'Semana 2 de 3', leido: 'Esta semana: 2 de 3 días' });
-    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: 'Semana 0 de 1', leido: 'Esta semana: 0 de 1 día' });
+    expect(textoSemana({ dias: 2, meta: 3 })).toEqual({ visible: '2 de 3 días esta semana', leido: 'Esta semana: 2 de 3 días' });
+    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: '0 de 1 día esta semana', leido: 'Esta semana: 0 de 1 día' });
   });
 });
 

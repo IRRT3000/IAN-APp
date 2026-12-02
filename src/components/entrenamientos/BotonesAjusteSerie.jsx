@@ -1,7 +1,7 @@
 /**
  * Botones ± de una serie de la sesión en vivo (Spec 120, RF-2): «−2,5 kg»/«+2,5 kg» en el peso y «−1 rep»/«+1 rep»
  * en las reps. Cada uno mide al menos 44 de alto y su nombre accesible dice qué hace y a qué serie.
- * En nativo van en la barra de encima del teclado; en la web, bajo la tabla (actúan sobre el último campo enfocado).
+ * En nativo van en la barra de encima del teclado; en la web, debajo de la serie del campo enfocado (Spec 234).
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';

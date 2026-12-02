@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- 235 (botón ocupado que conserva el foco) se aplazó tras la revisión del plan: en RN-web quitar `disabled` también borra `aria-disabled`.

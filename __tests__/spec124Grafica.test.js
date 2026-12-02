@@ -29,6 +29,9 @@ const historial = (n, cada, hoy = HOY, valor = (i) => 60 + ((i * 7) % 23)) =>
 const esMultiplo = (m, paso) => Math.abs(m / paso - Math.round(m / paso)) < 1e-9;
 
 describe('CA-1: escalaEje', () => {
+  it('Spec 173 (CA-1): datos de 40 a 113 van de 40 a 120, no de 0 a 200', () => {
+    expect(escalaEje([40, 72.5, 113])).toEqual({ min: 40, max: 120, marcas: [40, 80, 120] });
+  });
   test('[80, 92,5, 93,5] → 80, 90, 100', () => {
     expect(escalaEje([80, 92.5, 93.5])).toEqual({ min: 80, max: 100, marcas: [80, 90, 100] });
   });

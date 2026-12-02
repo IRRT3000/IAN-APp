@@ -4,6 +4,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 {
   "actualizarPesoActual": false,
   "diasEntrenoSemana": 3,
+  "metasPendientes": false,
+  "metasRespondidas": [],
   "nivelActividad": "ligera",
   "onboardingCompletado": true,
   "porcentajeGrasa": null,
@@ -185,7 +187,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                BIENVENIDA
+                Bienvenida
               </Text>
             </View>
           </View>
@@ -948,7 +950,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 1 de 11"
+            accessibilityLabel="Paso 1"
             accessible={true}
             style={
               {
@@ -968,7 +970,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -984,7 +986,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 1 / 11
+              Paso 1
             </Text>
           </View>
           <View
@@ -1736,7 +1738,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 2 de 11"
+            accessibilityLabel="Paso 2"
             accessible={true}
             style={
               {
@@ -1756,7 +1758,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -1772,7 +1774,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 2 / 11
+              Paso 2
             </Text>
           </View>
           <View
@@ -2544,7 +2546,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      PARA TU META DE CALORÍAS
+                      Para tu meta de calorías
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -2818,7 +2820,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 3 de 11"
+            accessibilityLabel="Paso 3"
             accessible={true}
             style={
               {
@@ -2838,7 +2840,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -2854,7 +2856,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 3 / 11
+              Paso 3
             </Text>
           </View>
           <View
@@ -3307,7 +3309,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      DÍA
+                      Día
                     </Text>
                     <View
                       accessibilityLabel="Aumentar día"
@@ -3403,7 +3405,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         accessibilityLabel="Día de nacimiento"
                         keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
-                        maxLength={2}
+                        maxLength={8}
                         onChangeText={[Function]}
                         placeholder="dd"
                         placeholderTextColor="#8A8780"
@@ -3544,7 +3546,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      MES
+                      Mes
                     </Text>
                     <View
                       accessibilityLabel="Aumentar mes"
@@ -3796,7 +3798,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      AÑO
+                      Año
                     </Text>
                     <View
                       accessibilityLabel="Aumentar año"
@@ -4070,7 +4072,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      TU EDAD
+                      Tu edad
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -4369,7 +4371,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 4 de 11"
+            accessibilityLabel="Paso 4"
             accessible={true}
             style={
               {
@@ -4389,7 +4391,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -4405,7 +4407,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 4 / 11
+              Paso 4
             </Text>
           </View>
           <View
@@ -4903,7 +4905,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        CM
+                        cm
                       </Text>
                     </View>
                   </View>
@@ -5372,7 +5374,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        KG
+                        kg
                       </Text>
                     </View>
                   </View>
@@ -5983,7 +5985,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        KG
+                        kg
                       </Text>
                     </View>
                   </View>
@@ -6066,7 +6068,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        ESTATURA
+                        Estatura
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -6113,7 +6115,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        PESO DE HOY
+                        Peso de hoy
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -6474,7 +6476,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 5 de 11"
+            accessibilityLabel="Paso 5"
             accessible={true}
             style={
               {
@@ -6494,7 +6496,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -6510,7 +6512,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 5 / 11
+              Paso 5
             </Text>
           </View>
           <View
@@ -7155,7 +7157,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      DÍA
+                      Día
                     </Text>
                     <View
                       accessibilityLabel="Aumentar día de inicio"
@@ -7392,7 +7394,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      MES
+                      Mes
                     </Text>
                     <View
                       accessibilityLabel="Aumentar mes de inicio"
@@ -7644,7 +7646,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      AÑO
+                      Año
                     </Text>
                     <View
                       accessibilityLabel="Aumentar año de inicio"
@@ -7915,7 +7917,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       }
                     >
-                      TIEMPO ENTRENANDO
+                      Tiempo entrenando
                     </Text>
                     <View
                       style={
@@ -8267,7 +8269,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 6 de 11"
+            accessibilityLabel="Paso 6"
             accessible={true}
             style={
               {
@@ -8287,7 +8289,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -8303,7 +8305,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 6 / 11
+              Paso 6
             </Text>
           </View>
           <View
@@ -8888,7 +8890,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     </View>
                   </View>
                   <View
-                    accessibilityLabel="Objetivo Perder grasa"
+                    accessibilityLabel="Objetivo Bajar de peso"
                     accessibilityRole="radio"
                     accessibilityState={
                       {
@@ -9024,7 +9026,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              Perder grasa
+                              Bajar de peso
                             </Text>
                           </View>
                         </View>
@@ -9674,7 +9676,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 7 de 11"
+            accessibilityLabel="Paso 7"
             accessible={true}
             style={
               {
@@ -9694,7 +9696,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -9710,7 +9712,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 7 / 11
+              Paso 7
             </Text>
           </View>
           <View
@@ -10230,7 +10232,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        Casi todo el día sentado: oficina, estudio, coche.
+                        Pasas casi todo el día sin moverte: oficina, estudio, coche.
                       </Text>
                     </View>
                   </View>
@@ -10841,7 +10843,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 8 de 11"
+            accessibilityLabel="Paso 8"
             accessible={true}
             style={
               {
@@ -10861,7 +10863,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -10877,7 +10879,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 8 / 11
+              Paso 8
             </Text>
           </View>
           <View
@@ -11256,7 +11258,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Cuenta los días de gimnasio o de deporte.
+                  Cuenta los días que entrenas: en casa, en el gimnasio o haciendo deporte.
                 </Text>
               </View>
               <View
@@ -12242,7 +12244,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 9 de 11"
+            accessibilityLabel="Paso 9"
             accessible={true}
             style={
               {
@@ -12262,7 +12264,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -12278,7 +12280,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 9 / 11
+              Paso 9
             </Text>
           </View>
           <View
@@ -13442,7 +13444,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 10 de 11"
+            accessibilityLabel="Paso 10"
             accessible={true}
             style={
               {
@@ -13462,7 +13464,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -13478,7 +13480,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 10 / 11
+              Paso 10
             </Text>
           </View>
           <View
@@ -14377,7 +14379,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 11 de 11"
+            accessibilityLabel="Paso 11"
             accessible={true}
             style={
               {
@@ -14397,7 +14399,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PRIMEROS PASOS
+              Primeros pasos
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -14413,7 +14415,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PASO 11 / 11
+              Paso 11
             </Text>
           </View>
           <View
@@ -14894,7 +14896,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             }
                           }
                         >
-                          KCAL
+                          kcal
                         </Text>
                       </View>
                     </View>
@@ -15215,6 +15217,18 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       </Text>
                     </View>
                   </View>
+                  <Text
+                    maxFontSizeMultiplier={1.4}
+                    style={
+                      {
+                        "color": "#A9A6A0",
+                        "fontSize": 13,
+                        "lineHeight": 20,
+                      }
+                    }
+                  >
+                    No hace falta contar gramos: anota lo que comes y IXN los suma por ti.
+                  </Text>
                 </View>
                 <View
                   style={
@@ -15796,7 +15810,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                TU PERFIL
+                Tu perfil
               </Text>
             </View>
             <Text
@@ -15813,7 +15827,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              PERFIL LISTO
+              Perfil listo
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -15934,7 +15948,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  ACTIVO
+                  Activo
                 </Text>
               </View>
             </View>
@@ -15982,7 +15996,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  IDENTIDAD
+                  Identidad
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -16035,7 +16049,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  EDAD EXACTA
+                  Edad exacta
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -16102,7 +16116,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  ESTATURA
+                  Estatura
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -16155,7 +16169,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  PESO AL EMPEZAR
+                  Peso al empezar
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -16208,7 +16222,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  EXPERIENCIA
+                  Experiencia
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -16275,7 +16289,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  OBJETIVO
+                  Objetivo
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -16337,7 +16351,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                PERFIL GUARDADO EN ESTE TELÉFONO
+                Perfil guardado en este teléfono
               </Text>
             </View>
           </View>
@@ -16472,6 +16486,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
   "estaturaCm": 182,
   "fechaInicioEntreno": "2025-11-01",
   "fechaNacimiento": "2010-11-26",
+  "metasPendientes": true,
   "nivelActividad": "ligera",
   "nombre": "",
   "objetivo": "Mantenimiento",
@@ -16547,7 +16562,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
             }
           />
           <View
-            accessibilityLabel="Paso 1 de 6"
+            accessibilityLabel="Paso 1"
             accessible={true}
             style={
               {
@@ -16567,7 +16582,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                 }
               }
             >
-              EDITAR PERFIL
+              Editar perfil
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -16583,7 +16598,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                 }
               }
             >
-              PASO 1 / 6
+              Paso 1
             </Text>
           </View>
           <View

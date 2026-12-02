@@ -30,7 +30,7 @@ export const estiloScrollFocoWeb = (altoFijoAbajo) =>
 export const ESTILO_ETIQUETA_TAB = { fontSize: TOKENS.fontSize.xs, lineHeight: 16, fontWeight: '600', letterSpacing: 0 }; // Spec 165: sin espaciado para que «Nutrición» quepa a 320 px
 export const PADDING_TAB_H = 2;
 /** Spec 110: ancho máximo de la app (`contenedorPrincipal` de App.js); en una ventana más ancha, la barra no pasa de aquí. */
-export const ANCHO_MAX_APP = 540;
+export const ANCHO_MAX_APP = TOKENS.layout.anchoMaxApp;
 
 /**
  * Spec 110 (RF-1, I2): `true` si alguna etiqueta no cabe en una línea dentro de su pestaña; entonces todas

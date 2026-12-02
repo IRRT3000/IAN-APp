@@ -1,5 +1,5 @@
 /**
- * Plantillas de rutina incluidas (Spec 101, RF-3): 6 rutinas en 3 programas, todas de 3 series.
+ * Plantillas de rutina incluidas (Spec 101, RF-3): 7 rutinas en 3 programas, todas de 3 series.
  * Cada ejercicio se resuelve por su `id` en `CATALOGO_EJERCICIOS_BASE` al cargar el módulo, para que
  * nombre, grupo e implemento sean siempre los del catálogo. Las plantillas no se editan ni se borran.
  */
@@ -16,6 +16,18 @@ const DEFINICIONES = [
       ['base-espalda-1', 10], // Jalón al pecho en polea
       ['base-hombro-1', 10], // Press militar sentado con mancuernas
       ['base-pierna-3', 10], // Peso muerto rumano
+    ],
+  },
+  {
+    // Spec 201: para entrenar en casa solo con mancuernas.
+    id: 'plantilla-cuerpo-mancuernas',
+    nombre: 'Cuerpo completo con mancuernas',
+    items: [
+      ['base-pierna-13', 10], // Sentadilla con mancuerna al pecho
+      ['base-pecho-10', 10], // Press de banca plano con mancuernas
+      ['base-espalda-6', 10], // Remo unilateral con mancuerna
+      ['base-hombro-1', 10], // Press militar sentado con mancuernas
+      ['base-pierna-4', 10], // Zancadas caminando con mancuernas
     ],
   },
   {
@@ -85,7 +97,7 @@ export const DEFINICIONES_PLANTILLA = DEFINICIONES.map((d) => ({
 
 const porId = new Map(CATALOGO_EJERCICIOS_BASE.map((e) => [e.id, e]));
 
-/** Las 6 plantillas resueltas, con la forma de una rutina (`creadoEn` y `actualizadoEn` a 0). */
+/** Las 7 plantillas resueltas, con la forma de una rutina (`creadoEn` y `actualizadoEn` a 0). */
 export const PLANTILLAS_RUTINA = DEFINICIONES_PLANTILLA.map((d) => ({
   id: d.id,
   nombre: d.nombre,
@@ -111,7 +123,7 @@ export const PROGRAMAS_PLANTILLA = [
     id: 'cuerpo-completo',
     titulo: 'Cuerpo completo',
     ayuda: 'Todo el cuerpo en cada sesión. Para 2 o 3 días por semana.',
-    plantillas: ['plantilla-cuerpo-completo'],
+    plantillas: ['plantilla-cuerpo-completo', 'plantilla-cuerpo-mancuernas'],
   },
   {
     id: 'torso-pierna',

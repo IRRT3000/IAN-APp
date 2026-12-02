@@ -58,7 +58,7 @@ describe('Spec 057: badge de almacenamiento seguro', () => {
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await act(async () => {});
     await desplegarGemini();
-    expect(screen.getByText('CIFRADA')).toBeTruthy();
+    expect(screen.getByText('Cifrada')).toBeTruthy();
     expect(screen.queryByText('HARDWARE-BACKED')).toBeNull();
     const fila = screen.getByTestId('fila-seguridad');
     expect(StyleSheet.flatten(fila.props.style).flexWrap).toBe('wrap');
@@ -70,8 +70,8 @@ describe('Spec 058: la clave de Gemini sin jerga', () => {
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await act(async () => {});
     await desplegarGemini();
-    ['SIN CLAVE', 'PERSONAL', 'CLAVE DE GEMINI', 'Probar y guardar clave', '¿No tienes clave?'].forEach((t) =>
-      expect(screen.getByText(t)).toBeTruthy()
+    ['Sin clave', 'Personal', 'Clave de Gemini', 'Probar y guardar clave', '¿No tienes clave?'].forEach((t) =>
+      expect(screen.getAllByText(t).length).toBeGreaterThan(0)
     );
     [/BYOK/, /KEYSTORE/, /API Key/i, /Clave de API/i, /bromatol/i].forEach((r) =>
       expect(screen.queryAllByText(r)).toHaveLength(0)

@@ -42,6 +42,7 @@ import {
 import { validarApiKeyGemini } from '../services/gemini';
 import { recargarMetaCuenta, recargarMetaSemanal } from '../services/preferenciaMetaSemanal';
 import { recargarAreas } from '../services/preferenciaAreas';
+import { recargarPestanas } from '../services/preferenciaPestanas';
 import { cargarAnotarRPE, guardarAnotarRPE } from '../services/preferenciaRPE';
 import { cargarHapticos, guardarHapticos, hapticosActivos } from '../services/preferenciaHapticos';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -65,6 +66,7 @@ import SeccionRespaldo from './SeccionRespaldo';
 import HojaGlosario, { BotonGlosario } from './base/HojaGlosario';
 import SeccionRecordatorios from './configuracion/SeccionRecordatorios';
 import SeccionRecordatoriosHabito from './configuracion/SeccionRecordatoriosHabito';
+import { avisosWebDisponibles } from '../services/notificacionesWeb';
 import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
 import SeccionInforme from './configuracion/SeccionInforme';
@@ -588,7 +590,7 @@ export default function PanelConfiguracionLateral({
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.etiquetaPasaporteDrawer}>
-                          TU PERFIL
+                          Tu perfil
                         </Text>
                         <Text
                           style={styles.nombrePasaporteDrawer}
@@ -601,9 +603,10 @@ export default function PanelConfiguracionLateral({
                         {/* Spec 131: con el alta saltada no hay objetivo elegido; «—» como el resto (Spec 093). */}
                         <Text
                           style={styles.textoBadgeObjetivoPasaporte}
+                          numberOfLines={1}
                           accessibilityLabel={perfilReal ? undefined : 'Objetivo: sin dato'}
                         >
-                          {perfilReal ? String(etiquetaObjetivo(objetivoPasaporte)).toUpperCase() : '—'}
+                          {perfilReal ? String(etiquetaObjetivo(objetivoPasaporte)) : '—'}
                         </Text>
                       </View>
                     </View>
@@ -619,7 +622,7 @@ export default function PanelConfiguracionLateral({
                           {perfilReal ? `${alturaPasaporte} cm` : '—'}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
-                          ESTATURA
+                          Estatura
                         </Text>
                       </View>
                       <View style={styles.divisorVerticalPasaporte} />
@@ -637,7 +640,7 @@ export default function PanelConfiguracionLateral({
                           {pesoActualPasaporte === null ? '—' : `${formatearDecimal(pesoActualPasaporte)} kg`}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
-                          PESO
+                          Peso
                         </Text>
                         {piePesoPasaporte ? (
                           <Text style={styles.etiquetaMetricaPasaporte}>{piePesoPasaporte}</Text>
@@ -654,7 +657,7 @@ export default function PanelConfiguracionLateral({
                           {perfilReal ? edadPasaporte.texto : '—'}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
-                          EDAD
+                          Edad
                         </Text>
                       </View>
                     </View>
@@ -773,10 +776,11 @@ export default function PanelConfiguracionLateral({
                   <EncabezadoSeccion etiqueta="Qué cuenta en tu día" style={styles.encabezadoSeccionV2} />
                   <SeccionAreasDia />
 
-                  {/* Spec 087: recordatorio diario local (no existe en la web). Spec 118: los de cada hábito
-                      se ven también en la web, con la nota y los controles desactivados. */}
+                  {/* Spec 087: recordatorio diario local. Spec 143: en la web, solo si el navegador tiene avisos.
+                      Spec 118: los de cada hábito se ven también en la web (sin avisos, con la nota y los
+                      controles desactivados). */}
                   <EncabezadoSeccion etiqueta="Recordatorios" style={styles.encabezadoSeccionV2} />
-                  {!ES_WEB ? (
+                  {!ES_WEB || avisosWebDisponibles() ? (
                     <SeccionRecordatorios
                       horaAutomatica={horaRecordatorioAutomatica}
                       onCambio={onCambioRecordatorios}
@@ -796,6 +800,8 @@ export default function PanelConfiguracionLateral({
                       // Spec 123: las áreas del día y lo que cuenta la meta, restaurados.
                       await recargarAreas();
                       await recargarMetaCuenta();
+                      // Spec 145: las pestañas ocultas restauradas llegan a la barra.
+                      await recargarPestanas();
                       // Spec 075: la preferencia de vibraciones restaurada.
                       await cargarHapticos();
                       // Spec 103: tamaño de texto y «Quitar animaciones» restaurados.
@@ -859,10 +865,10 @@ export default function PanelConfiguracionLateral({
                         />
                       </View>
                       <Text style={styles.textoTituloEstado}>
-                        {tieneClaveConfigurada ? 'CLAVE CONECTADA' : 'SIN CLAVE'}
+                        {tieneClaveConfigurada ? 'Clave conectada' : 'Sin clave'}
                       </Text>
                       <View style={styles.badgeByok}>
-                        <Text style={styles.textoBadgeByok}>PERSONAL</Text>
+                        <Text style={styles.textoBadgeByok}>Personal</Text>
                       </View>
                     </View>
 
@@ -877,7 +883,7 @@ export default function PanelConfiguracionLateral({
                         />
                         <Text style={styles.textoMascaraClave}>{mascaraClave}</Text>
                         <View style={styles.microBadgeKeystore}>
-                          <Text style={styles.textoMicroBadgeKeystore}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
+                          <Text style={styles.textoMicroBadgeKeystore}>{ES_WEB ? 'En este navegador' : 'Cifrada'}</Text>
                         </View>
                       </View>
                     ) : null}
@@ -891,7 +897,7 @@ export default function PanelConfiguracionLateral({
 
                   {/* Formulario de Configuración de Clave (Security Input Suite) */}
                   <View style={styles.seccionFormulario}>
-                    <Text style={styles.etiquetaCampo}>CLAVE DE GEMINI</Text>
+                    <Text style={styles.etiquetaCampo}>Clave de Gemini</Text>
 
                     <View
                       style={[
@@ -1124,9 +1130,9 @@ export default function PanelConfiguracionLateral({
                     </View>
                     <View style={{ flex: 1 }}>
                       <View style={styles.filaEncabezadoSeguridad} testID="fila-seguridad">
-                        <Text style={styles.tituloSeguridad}>{ES_WEB ? 'ALMACENAMIENTO LOCAL' : 'ALMACENAMIENTO SEGURO LOCAL'}</Text>
+                        <Text style={styles.tituloSeguridad}>{ES_WEB ? 'Almacenamiento local' : 'Almacenamiento seguro local'}</Text>
                         <View style={styles.badgeHardware}>
-                          <Text style={styles.textoBadgeHardware}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
+                          <Text style={styles.textoBadgeHardware}>{ES_WEB ? 'En este navegador' : 'Cifrada'}</Text>
                         </View>
                       </View>
                       <Text style={styles.textoPrivacidad}>
@@ -1312,6 +1318,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     marginLeft: 8,
+    flexShrink: 1, // Spec 239: a 360 px la etiqueta cede y el nombre se ve
+    maxWidth: '45%',
   },
   textoBadgeObjetivoPasaporte: {
     fontSize: TOKENS.fontSize.xs,

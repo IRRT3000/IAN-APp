@@ -103,7 +103,7 @@ describe('CA-6: el nombre empieza por el texto visible', () => {
   test('Entrenos: Empezar ejercicio, Rutinas y Registrar cardio', async () => {
     await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} onEntrenamientosActualizados={jest.fn()} />);
     await act(async () => {});
-    comprobarBotones(['Empezar ejercicio', 'Rutinas: abrir la lista', 'Registrar cardio']);
+    comprobarBotones(['Empezar ejercicio', 'Rutinas: abrir la lista', 'Cardio: registrar']);
   });
 
   test('Inicio: Ver año', async () => {

@@ -73,7 +73,7 @@ describe('Spec 116 (B1): resumenReciente en App', () => {
     await sembrar();
     const espia = jest.spyOn(storage, 'obtenerResumenAnualHabitos');
     await render(<App />);
-    expect(await screen.findByLabelText(/^Tu constancia\. Activo 1 de 7 días desde que empezaste,/)).toBeTruthy();
+    expect(await screen.findByLabelText(/^Tu constancia\. Activo 1 de 7 días desde tu primer registro,/)).toBeTruthy();
     expect(screen.getByTestId('tarjeta-regreso')).toBeTruthy();
     expect(screen.getByText('Llevas 1 día registrado en total')).toBeTruthy();
     expect(aniosPedidos(espia)).toEqual(expect.arrayContaining([2027, 2026]));
@@ -84,7 +84,7 @@ describe('Spec 116 (B1): resumenReciente en App', () => {
     await sembrar();
     const espia = jest.spyOn(storage, 'obtenerResumenAnualHabitos');
     await render(<App />);
-    await screen.findByLabelText(/^Tu constancia\. Activo 1 de 7 días desde que empezaste,/);
+    await screen.findByLabelText(/^Tu constancia\. Activo 1 de 7 días desde tu primer registro,/);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver año completo' }));
     await vaciar();
     espia.mockClear();
@@ -95,7 +95,7 @@ describe('Spec 116 (B1): resumenReciente en App', () => {
     expect(aniosPedidos(espia).sort()).toEqual([2026, 2027]);
     await fireEvent.press(screen.getByRole('tab', { name: /^Inicio/ }));
     await vaciar();
-    expect(await screen.findByLabelText(/^Tu constancia\. Activo 1 de 7 días desde que empezaste,/)).toBeTruthy();
+    expect(await screen.findByLabelText(/^Tu constancia\. Activo 1 de 7 días desde tu primer registro,/)).toBeTruthy();
     expect(screen.getByTestId('tarjeta-regreso')).toBeTruthy();
   });
 

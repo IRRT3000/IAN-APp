@@ -109,7 +109,7 @@ describe('CA-7 pantalla', () => {
     const abrir = boton('Rutinas: abrir la lista');
     const estilo = StyleSheet.flatten(typeof abrir.props.style === 'function' ? abrir.props.style({ pressed: false }) : abrir.props.style);
     expect(estilo.minHeight).toBeGreaterThanOrEqual(44);
-    expect(boton('Registrar cardio')).toBeTruthy();
+    expect(boton('Cardio: registrar')).toBeTruthy();
     await fireEvent.press(abrir);
     await vaciar();
     expect(screen.getByRole('header', { name: 'Rutinas' })).toBeTruthy();
@@ -117,7 +117,7 @@ describe('CA-7 pantalla', () => {
     expect(screen.queryByRole('header', { name: 'Rutinas' })).toBeNull();
   });
 
-  test('mis rutinas vacía, los 3 programas y las 6 plantillas sin editar ni borrar', async () => {
+  test('mis rutinas vacía, los 3 programas y las 7 plantillas sin editar ni borrar', async () => {
     await montar();
     expect(screen.getByRole('header', { name: 'Mis rutinas' })).toBeTruthy();
     expect(screen.getByText('0 de 20')).toBeTruthy();

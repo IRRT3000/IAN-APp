@@ -73,8 +73,8 @@ describe('CA-6: modo metas', () => {
     const onMetasGuardadas = jest.fn();
     await montarMetas(PERFIL_ADULTO, { onCompletado, onMetasGuardadas });
     expect(screen.getByText('¿Cuánto te mueves fuera del gimnasio?')).toBeTruthy();
-    expect(screen.getByText('PASO 1 / 6')).toBeTruthy();
-    expect(screen.getByText('TUS METAS')).toBeTruthy();
+    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText('Tus metas')).toBeTruthy();
 
     await presionarEtiqueta('Actividad Ligera');
     await presionarTexto('Continuar');
@@ -86,7 +86,7 @@ describe('CA-6: modo metas', () => {
     await presionarTexto('Continuar');
     await presionarTexto('Continuar');
     expect(screen.getByText('Esto es lo que te recomendamos')).toBeTruthy();
-    expect(screen.getByText('PASO 6 / 6')).toBeTruthy();
+    expect(screen.getByText('Paso 6')).toBeTruthy();
     // Caso CA-1: ligera, 4 días (meta semanal), Definición 0,5 → 2120 kcal.
     expect(screen.getByLabelText('Calorías: 2120 kilocalorías')).toBeTruthy();
 
@@ -137,7 +137,7 @@ describe('Perfil sin completar', () => {
       <OnboardingBienvenidaModal visible modo="metas" perfilInicial={{ ...storage.PERFIL_USUARIO_BASE }} onCerrar={jest.fn()} />
     );
     await avanzarTiempo();
-    expect(screen.queryByText('TUS METAS')).toBeNull();
+    expect(screen.queryByText('Tus metas')).toBeNull();
     expect(screen.getByText('Empezar')).toBeTruthy();
   });
 });
@@ -146,7 +146,7 @@ describe('CA-5: calorías ajustadas en el resumen', () => {
   test('con +50 se guarda como meta propia', async () => {
     await montarMetas({ ...PERFIL_ADULTO, objetivo: 'Mantenimiento' });
     for (let i = 0; i < 4; i += 1) await presionarTexto('Continuar');
-    expect(screen.getByText('PASO 5 / 5')).toBeTruthy();
+    expect(screen.getByText('Paso 5')).toBeTruthy();
     await presionarEtiqueta('Subir 50 kilocalorías');
     await presionarEtiqueta('Subir medio litro de agua');
     await presionarTexto('Guardar metas');
@@ -198,13 +198,13 @@ describe('CA-4: primer onboarding', () => {
     await presionarTexto('Empezar');
     // Spec 095: cada paso del perfil se rellena (nada viene elegido).
     await rellenarYContinuar(5, { ...DATOS_ALTA, objetivo: 'Definición' });
-    await presionarEtiqueta('Objetivo Perder grasa');
-    expect(screen.getByText('PASO 6 / 12')).toBeTruthy();
+    await presionarEtiqueta('Objetivo Bajar de peso');
+    expect(screen.getByText('Paso 6')).toBeTruthy();
     await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('PASO 7 / 12')).toBeTruthy();
+    expect(screen.getByText('Paso 7')).toBeTruthy();
     await presionarEtiqueta('Saltar esta pregunta');
     expect(onCerrar).not.toHaveBeenCalled();
-    expect(screen.getByText('PASO 8 / 12')).toBeTruthy();
+    expect(screen.getByText('Paso 8')).toBeTruthy();
   });
 });

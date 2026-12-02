@@ -18,15 +18,24 @@ import { RETARDO_TRAS_ALERTA_MS } from './nutricion/useExigirClave';
 import TarjetaCardio from './entrenamientos/TarjetaCardio';
 import ModalRutinas from './entrenamientos/ModalRutinas';
 import TarjetaAnalisisSesion from './entrenamientos/TarjetaAnalisisSesion';
+import TarjetaResumenRutina, { textoResumenRutina } from './entrenamientos/TarjetaResumenRutina';
+import { borrarResumenRutina, guardarResumenRutina, leerResumenRutina } from '../services/resumenRutina';
 import TarjetaPlanActivo from './entrenamientos/TarjetaPlanActivo';
 import HojaComoVaPlan from './entrenamientos/HojaComoVaPlan';
 import { cargarPlanCero, dejarPlanCero, empezarPlanCero, marcarSesionHecha } from '../services/planCero';
 import { AVISO_AREA_ENTRENO, asegurarAreaEntreno } from '../services/preferenciaAreas';
 import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
-import { ejercicioActivoDeRutina, expandirSuperseries, sanearRutinaEnCurso } from '../utils/rutinas';
+import {
+  ejercicioActivoDeRutina,
+  expandirSuperseries,
+  resumenRutina,
+  sanearRutinaEnCurso,
+  sumarHecho,
+} from '../utils/rutinas';
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
-import { esCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
+import { esCardio, minutosCardio, soloFuerza, textoEntrenoDia } from '../utils/cardio';
+import { entrenaSinPesas, registrosConPeso } from '../utils/sinPesas';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
@@ -48,6 +57,7 @@ import {
   obtenerFechaLocal,
   restaurarEntrenamiento,
 } from '../services/storage';
+import { entrenaDesdeAntes } from '../utils/siguienteAccion';
 import { ofrecerDeshacer } from '../utils/deshacer';
 import { enfocarPorIdDiferido } from '../utils/focoRespaldo';
 import { formatearPesoSerie } from '../utils/formatoNumero';
@@ -190,7 +200,7 @@ function TarjetaEntrenamientoItem({
 
           {expandido ? (
             <View style={styles.filaChipsSeries}>
-              {/* Spec 121 (RF-3): «PC + 10 kg × 8 @ 8 · calentamiento» con peso corporal, RPE y tipo. */}
+              {/* Spec 121 (RF-3): «Mi peso + 10 kg × 8 @ 8 · calentamiento» (Spec 142) con peso corporal, RPE y tipo. */}
               {item.seriesDetalle.map((serieItem, sIdx) => {
                 const corporal = item.implemento === 'Corporal';
                 const rpe = textoRpe(serieItem);
@@ -217,7 +227,6 @@ function TarjetaEntrenamientoItem({
 
 export default function EntrenamientosView({
   entrenamientos = [],
-  diasConActividad = [],
   onEntrenamientosActualizados,
   onLiveModeChange,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
@@ -228,11 +237,20 @@ export default function EntrenamientosView({
   onAbrirAjustes,
   // Spec 123 (B4): resumen por fecha (el reciente de la 116) para la meta que cuenta estudio o cualquier área.
   resumenHabitos = null,
+  // Spec 176 (CA-1): «Empezar en casa» de Inicio llega con «Rutinas» abierto (solo cuenta al montar).
+  abrirRutinasAlEntrar = false,
+  // Spec 204 (CA-3): con el perfil se sabe si ya entrenaba antes (sin él, como siempre).
+  perfilUsuario = null,
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
   // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
   const hoyDinamico = useFechaHoy();
+  // Spec 209 (CA-1): en Entrenos, la tira marca solo los días con algún entreno (fuerza o cardio).
+  const diasConEntreno = useMemo(
+    () => [...new Set((Array.isArray(entrenamientos) ? entrenamientos : []).map((e) => e?.fecha).filter(esFechaValida))],
+    [entrenamientos]
+  );
   const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(hoyDinamico);
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
   const [abrirConBusqueda, setAbrirConBusqueda] = useState(false);
@@ -301,11 +319,32 @@ export default function EntrenamientosView({
     };
   }, []);
   // Spec 101: pantalla de rutinas y rutina en curso en Live Mode ({ id, nombre, ejercicios, indice } o null).
-  const [rutinasVisible, setRutinasVisible] = useState(false);
+  const [rutinasVisible, setRutinasVisible] = useState(() => Boolean(abrirRutinasAlEntrar));
   const [aperturaRutinas, setAperturaRutinas] = useState(0);
   const [rutinaEnCurso, setRutinaEnCurso] = useState(null);
   // Spec 101: marca de esta pasada de la rutina; un récord intermedio no lo borra un ejercicio posterior.
   const pasadaRutinaRef = useRef(null);
+  // Spec 139: resumen «Rutina terminada» ({ fecha, nombre, minutos, ejercicios, series, volumen, records } o null).
+  const [resumenRutinaHoy, setResumenRutinaHoy] = useState(null);
+  useEffect(() => {
+    let vigente = true;
+    leerResumenRutina().then((guardado) => {
+      if (!vigente || !guardado) return;
+      // Solo el mismo día: si es de otro, se borra.
+      if (guardado.fecha !== obtenerFechaLocal()) {
+        borrarResumenRutina();
+        return;
+      }
+      setResumenRutinaHoy(guardado);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+  const cerrarResumenRutina = () => {
+    setResumenRutinaHoy(null);
+    borrarResumenRutina();
+  };
   // Spec 101, RF-1: con el texto grande, «Rutinas» y «Registrar cardio» van uno debajo del otro.
   // Spec 126 (RF-4): la escala efectiva (sistema × «Más grande» de la app), no solo la del sistema.
   const filaApilada = useEscalaEfectiva() > 1.15;
@@ -319,6 +358,10 @@ export default function EntrenamientosView({
   const silenciarMeta = useCallback(() => Date.now() - guardadoEnRef.current < VENTANA_GUARDADO_MS, []);
 
   const esHoy = fechaSeleccionada === hoyDinamico;
+  // Spec 139: la tarjeta «Rutina terminada» solo con un resumen de hoy y el día de hoy a la vista.
+  const verResumenRutina = Boolean(
+    resumenRutinaHoy && resumenRutinaHoy.fecha === hoyDinamico && fechaSeleccionada === hoyDinamico
+  );
   // Spec 034: la misma meta que en Inicio (se sincroniza por suscripción).
   // Spec 123: con la meta contando estudio o cualquier área, el recuento sale del resumen de hábitos.
   const motivacion = useMotivacionEntrenos({ entrenamientos, fechaHoy: hoyDinamico, resumenHabitos });
@@ -412,6 +455,22 @@ export default function EntrenamientosView({
     () => registrosDelDiaEnOrden(entrenamientos, fechaSeleccionada),
     [entrenamientos, fechaSeleccionada]
   );
+
+  // Spec 142: quien no ha levantado peso en 28 días ve «Ejercicios» y «Minutos» en vez de «Series» y «Volumen».
+  // Revisión: un día del historial con series con peso se ve siempre como siempre (Series y Volumen).
+  const sinPesas = useMemo(
+    // Spec 241: con un plan sin pesas activo (casa o caminar) tampoco hay «Kilos movidos», aunque aún no haya registros.
+    () =>
+      (entrenaSinPesas(entrenamientos, hoyDinamico) ||
+        (planCero?.planId !== 'cero-gimnasio' && resumenPlan(planCero, hoyDinamico)?.terminado === false)) &&
+      !registrosConPeso(entrenamientosFecha),
+    [entrenamientos, hoyDinamico, entrenamientosFecha, planCero]
+  );
+  // Spec 184 y 192: los minutos de cardio del día, con o sin pesas; con 0 no se muestran.
+  const metricaCardio = useMemo(() => {
+    const minutos = minutosCardio(entrenamientosFecha);
+    return minutos > 0 ? [{ etiqueta: 'Cardio', valor: String(minutos), unidad: 'min' }] : [];
+  }, [entrenamientosFecha]);
 
   // Spec 030: historial por ejercicio calculado una vez para las insignias de récord.
   const indiceHistoriales = useMemo(() => indexarHistoriales(entrenamientos), [entrenamientos]);
@@ -543,6 +602,9 @@ export default function EntrenamientosView({
       nombre: rutina?.nombre,
       ejercicios: expandirSuperseries(rutina?.ejercicios),
       indice: 0,
+      // Spec 139: hora de inicio y ejercicios hechos para el resumen; viajan en el borrador al reanudar.
+      iniciadaEn: Date.now(),
+      hechos: [],
     });
     if (!rc) return;
     setRutinasVisible(false);
@@ -594,9 +656,10 @@ export default function EntrenamientosView({
    * Spec 101, RF-10: pasa al siguiente ejercicio sin cerrar Live Mode y conservando la fecha.
    * Devuelve false si era el último (quien llama cierra). El borrador nuevo va sin series, para que
    * las del ejercicio anterior (p. ej. de un borrador reanudado) no se vuelquen en el siguiente.
+   * Spec 139: `rcActual` (opcional) es la rutina con `hechos` ya al día; si falta, la del estado.
    */
-  const avanzarRutina = async (fecha) => {
-    const rc = rutinaEnCurso;
+  const avanzarRutina = async (fecha, rcActual) => {
+    const rc = rcActual ?? rutinaEnCurso;
     if (!rc || rc.indice + 1 >= rc.ejercicios.length) return false;
     const siguiente = { ...rc, indice: rc.indice + 1 };
     const { activo, borrador } = borradorDeRutina(siguiente, esFechaValida(fecha) ? fecha : obtenerFechaLocal());
@@ -666,6 +729,28 @@ export default function EntrenamientosView({
     }
   };
 
+  /**
+   * Spec 139: la rutina en curso con el ejercicio recién guardado sumado a `hechos`.
+   * Series y volumen salen de lo guardado (misma cuenta que el resumen del día).
+   */
+  const rutinaConHecho = (rc, datosEjercicio, listaActualizada, record) => {
+    if (!rc) return rc;
+    const primero = Array.isArray(listaActualizada) ? listaActualizada[0] : null;
+    const guardado =
+      primero && normalizarNombre(primero.ejercicio) === normalizarNombre(datosEjercicio.ejercicio)
+        ? primero
+        : { ...datosEjercicio, series: Array.isArray(datosEjercicio.seriesDetalle) ? datosEjercicio.seriesDetalle.length : 0 };
+    return {
+      ...rc,
+      hechos: sumarHecho(rc.hechos, {
+        ejercicio: datosEjercicio.ejercicio,
+        series: Number(guardado.series) || 0,
+        volumen: seriesDeRegistro(guardado).reduce((v, s) => v + s.peso * s.repeticiones, 0),
+        record: record === true,
+      }),
+    };
+  };
+
   const cerrarEdicion = () => {
     cambiarEstadoLiveMode(false);
     setEjercicioActivo(null);
@@ -719,7 +804,8 @@ export default function EntrenamientosView({
         }
         // Aparte: si avanzar falla, el ejercicio ya está guardado (no se devuelve false, que haría reintentar y duplicar).
         try {
-          await avanzarRutina(fechaConsolidacion);
+          // Spec 139: la rutina con este ejercicio ya sumado a `hechos` se pasa como parámetro (no del closure).
+          await avanzarRutina(fechaConsolidacion, rutinaConHecho(rutinaEnCurso, datosEjercicio, listaActualizada, record));
         } catch (errorAvance) {
           console.error('Error al pasar al siguiente ejercicio de la rutina:', errorAvance);
         }
@@ -749,14 +835,31 @@ export default function EntrenamientosView({
       // Spec 059: Live Mode ya vibra y suena al guardar. Se marca el guardado para que la meta
       // semanal no repita háptico ni sonido; el récord solo anuncia y muestra su franja.
       guardadoEnRef.current = Date.now();
+      // Spec 139: con el resumen de la rutina (solo si se registró hoy), el récord no se anuncia aparte: va en el
+      // anuncio del resumen y así no se pisan.
+      const conResumen = Boolean(rutinaTerminada) && fechaConsolidacion === obtenerFechaLocal();
       // Spec 059: aparte, para que un fallo aquí no muestre «No se pudo guardar».
       const esRecordFinal = comprobarRecord(
         antes,
         datosEjercicio,
         fechaConsolidacion,
-        true,
+        !conResumen,
         irAFecha ? fechaConsolidacion : fechaSeleccionada
       );
+      // Spec 139: resumen «Rutina terminada». Aparte: un fallo no deshace el guardado.
+      let entradaResumen = null;
+      if (conResumen) {
+        try {
+          const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, listaActualizada, esRecordFinal);
+          entradaResumen = { ...resumenRutina(rcFinal, Date.now()), fecha: fechaConsolidacion };
+          // Spec 182: sin entrenos de días anteriores, es la primera sesión («Primera sesión hecha»).
+          if (!listaActualizada.some((e) => e?.fecha < fechaConsolidacion)) entradaResumen = { ...entradaResumen, primera: true };
+          setResumenRutinaHoy(entradaResumen);
+          anunciar(textoResumenRutina(entradaResumen));
+        } catch (errorResumen) {
+          console.error('Error al preparar el resumen de la rutina:', errorResumen);
+        }
+      }
       // Spec 108 (D1, I6): en la web, el foco va a la tarjeta nueva cuando el gestor ya lo devolvió a
       // «Empezar ejercicio»; si la lista no la montó, se queda ahí.
       const idNuevo = Array.isArray(listaActualizada) ? listaActualizada[0]?.id : null;
@@ -764,6 +867,11 @@ export default function EntrenamientosView({
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
+      }
+      // Spec 139: el resumen se guarda tras el refresco y sin bloquearlo (guardarResumenRutina nunca lanza).
+      if (entradaResumen) {
+        const { fecha: fechaResumen, ...resumen } = entradaResumen;
+        guardarResumenRutina(fechaResumen, resumen);
       }
       // Spec 154 (CA-3): con récord, Live Mode no añade su háptico de guardado (vibra la franja al asentarse).
       return esRecordFinal ? { record: true } : true;
@@ -890,7 +998,7 @@ export default function EntrenamientosView({
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
-        diasConActividad={diasConActividad}
+        diasConActividad={diasConEntreno}
         navegable
       />
 
@@ -925,14 +1033,55 @@ export default function EntrenamientosView({
               />
             ) : null}
 
+            {/* Spec 139: «Rutina terminada» solo hoy y en el día de hoy (se va sola a medianoche).
+                Spec 180 (F5): va lo primero, para verse entera al salir de Live Mode sin hacer scroll. */}
+            {verResumenRutina ? (
+              <TarjetaResumenRutina
+                resumen={resumenRutinaHoy}
+                onCerrar={cerrarResumenRutina}
+                fecha={fechaSeleccionada}
+                registrosDelDia={entrenamientosFecha}
+                entrenamientos={entrenamientos}
+                onIrAConfiguracion={onAbrirConfiguracion}
+                style={styles.bloque}
+              />
+            ) : null}
+
+            {/* Spec 142: con un plan activo, «Hoy toca…» va lo primero (tras el aviso de día pasado). */}
+            {resumenPlanHoy ? (
+              <View style={styles.bloque}>
+                <TarjetaPlanActivo
+                  resumen={resumenPlanHoy}
+                  onEmpezarSesion={empezarSesionPlan}
+                  onComoVa={() => {
+                    vibrarSeleccionBascula();
+                    setComoVaVisible(true);
+                  }}
+                  onDejar={pedirDejarPlan}
+                  onVerPlantillas={abrirRutinas}
+                  onRepetir={repetirPlan}
+                />
+              </View>
+            ) : null}
+
             <EntradaSuave clave="entrenos-resumen" indice={0} style={styles.bloque}>
               <Tarjeta>
                 <FilaMetricas
-                  items={[
-                    { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
-                    { etiqueta: 'Series', valor: String(resumenDia.series) },
-                    { etiqueta: 'Volumen', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
-                  ]}
+                  items={
+                    sinPesas
+                      ? [
+                          { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
+                          // Spec 184: son minutos de cardio; con 0 no se muestran (chocaba con «Tiempo» de la rutina).
+                          ...metricaCardio,
+                        ]
+                      : [
+                          { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
+                          { etiqueta: 'Series', valor: String(resumenDia.series) },
+                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
+                          // Spec 192: el cardio del día también cuenta con pesas.
+                          ...metricaCardio,
+                        ]
+                  }
                 />
                 {esHoy && motivacion.cargado && motivacion.semana ? (
                   <View>
@@ -994,11 +1143,12 @@ export default function EntrenamientosView({
                 variante="secundario"
                 anchoCompleto
                 icono="clock"
-                texto="Registrar cardio"
+                texto="Cardio"
+                // Spec 172 (CA-5): el nombre accesible empieza por el texto visible («Cardio»).
                 etiqueta={
                   esHoy
-                    ? 'Registrar cardio'
-                    : `Registrar cardio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
+                    ? 'Cardio: registrar'
+                    : `Cardio: registrar el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
                 }
                 onPress={() => {
                   vibrarSeleccionBascula();
@@ -1020,22 +1170,6 @@ export default function EntrenamientosView({
               style={styles.chipCatalogo}
             />
 
-            {resumenPlanHoy ? (
-              <View style={styles.bloque}>
-                <TarjetaPlanActivo
-                  resumen={resumenPlanHoy}
-                  onEmpezarSesion={empezarSesionPlan}
-                  onComoVa={() => {
-                    vibrarSeleccionBascula();
-                    setComoVaVisible(true);
-                  }}
-                  onDejar={pedirDejarPlan}
-                  onVerPlantillas={abrirRutinas}
-                  onRepetir={repetirPlan}
-                />
-              </View>
-            ) : null}
-
             <EncabezadoSeccion
               etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)} · ${textoEntrenoDia(entrenamientosFecha)}`}
               style={styles.encabezadoLista}
@@ -1053,7 +1187,8 @@ export default function EntrenamientosView({
         }
         ListFooterComponent={
           // Spec 115 (RF-4): «Analizar mi sesión» del día seleccionado si tiene fuerza (o su análisis guardado).
-          cargado ? (
+          // Spec 139 (CA-10): mientras se ve «Rutina terminada», va dentro de ella y no se repite aquí.
+          cargado && !verResumenRutina ? (
             <TarjetaAnalisisSesion
               fecha={fechaSeleccionada}
               registrosDelDia={entrenamientosFecha}
@@ -1069,6 +1204,13 @@ export default function EntrenamientosView({
               icono="activity"
               frase="Aún no hay ejercicios hoy."
               vistaPrevia={2}
+              // Spec 179 (F2): quien nunca ha entrenado ve los planes en casa (secundario; el primario sigue arriba).
+              boton={
+                // Spec 204 (CA-3): solo a quien no entrenaba antes.
+                Array.isArray(entrenamientos) && entrenamientos.length === 0 && !entrenaDesdeAntes(perfilUsuario, hoyDinamico)
+                  ? { icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas }
+                  : undefined
+              }
             />
           ) : (
             <EstadoVacio

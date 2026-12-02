@@ -209,7 +209,7 @@ export default function EditorRutina({
         </View>
       ) : null}
 
-      <Text style={styles.etiqueta}>NOMBRE</Text>
+      <Text style={styles.etiqueta}>Nombre</Text>
       <TextInput
         accessibilityLabel="Nombre de la rutina, obligatorio"
         aria-invalid={Boolean(errores.nombre) || undefined}
@@ -222,7 +222,7 @@ export default function EditorRutina({
       />
       {errores.nombre ? <Text style={styles.error}>{errores.nombre}</Text> : null}
 
-      <Text style={[styles.etiqueta, styles.etiquetaEjercicios]}>EJERCICIOS</Text>
+      <Text style={[styles.etiqueta, styles.etiquetaEjercicios]}>Ejercicios</Text>
       {ejercicios.map((e, i) => (
         <React.Fragment key={`${e.ejercicio}-${i}`}>
         <View

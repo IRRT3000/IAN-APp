@@ -121,3 +121,66 @@ describe('Spec 111, CA-2: comida pendiente y kcal altas', () => {
   });
 });
 
+
+describe('Spec 176 (CA-1): primer entreno', () => {
+  const base = { perfilCompleto: true, hayMeta: true, ejerciciosHoy: 0, diasEntrenadosSemana: 0, metaSemanal: 3 };
+  it('sin entrenos en el historial sugiere el plan en casa', () => {
+    const s = siguienteAccion({ ...base, totalEntrenos: 0 }, 10);
+    expect(s.id).toBe('primer-entreno');
+    expect(s.accion).toEqual({ id: 'planes', texto: 'Empezar en casa', icono: 'home' });
+  });
+  it('con historial, o sin el dato, sigue la regla de siempre; con Entreno desmarcado, nunca', () => {
+    expect(siguienteAccion({ ...base, totalEntrenos: 4 }, 10).id).toBe('entreno');
+    expect(siguienteAccion(base, 10).id).toBe('entreno');
+    expect(siguienteAccion({ ...base, totalEntrenos: 0, areas: ['comida'] }, 10).id).not.toBe('primer-entreno');
+  });
+});
+
+describe('Spec 202: entreno a medias', () => {
+  const rc = { id: 'r1', nombre: 'Cuerpo completo', indice: 1, ejercicios: [{ ejercicio: 'Sentadilla' }, { ejercicio: 'Press de banca' }, { ejercicio: 'Remo' }] };
+  test('con rutina coherente dice el ejercicio N de M; el botón «Seguir» abre Entrenos', () => {
+    const r = siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'press de banca', rutina: rc } }, 10);
+    expect(r).toEqual({
+      id: 'entreno-en-curso',
+      texto: 'Sigue tu entreno: Cuerpo completo, ejercicio 2 de 3.',
+      accion: { id: 'entreno', texto: 'Seguir', icono: 'play' },
+    });
+  });
+  test('sin rutina, o con una rutina que no cuadra, solo el ejercicio', () => {
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'Curl' } }, 10).texto).toBe('Sigue tu entreno: Curl.');
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'Curl', rutina: rc } }, 10).texto).toBe('Sigue tu entreno: Curl.');
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'Remo', rutina: { ...rc, indice: 7 } } }, 10).texto).toBe('Sigue tu entreno: Remo.');
+  });
+  test('perfil y metas van antes; el regreso queda detrás; sin ejercicio no cuenta', () => {
+    const e = { ejercicio: 'Curl' };
+    expect(siguienteAccion({ ...BASE, perfilCompleto: false, hayMeta: false, entrenoEnCurso: e }, 10).id).toBe('perfil');
+    expect(siguienteAccion({ ...BASE, perfilCompleto: true, metasPendientes: true, entrenoEnCurso: e }, 10).id).toBe('metas');
+    expect(siguienteAccion({ ...BASE, hoyHayActividad: false, diasSinActividad: 5, entrenoEnCurso: e }, 10).id).toBe('entreno-en-curso');
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: '  ' } }, 10).id).not.toBe('entreno-en-curso');
+  });
+});
+
+describe('Spec 212: contador con superseries', () => {
+  test('cada ejercicio de una superserie cuenta una vez, como en el Live Mode', () => {
+    // A y B en superserie de 2 rondas (A, B, A, B) y luego C suelto: 3 ejercicios.
+    const paso = (ejercicio, extra = {}) => ({ ejercicio, grupoMuscular: 'Pecho', implemento: 'Barra', series: 1, ...extra });
+    const rc = {
+      id: 'r1',
+      nombre: 'Mía',
+      indice: 3,
+      ejercicios: [
+        paso('A', { grupo: 0, ronda: 1, rondas: 2 }),
+        paso('B', { grupo: 0, ronda: 1, rondas: 2 }),
+        paso('A', { grupo: 0, ronda: 2, rondas: 2 }),
+        paso('B', { grupo: 0, ronda: 2, rondas: 2 }),
+        paso('C', { series: 3 }),
+      ],
+    };
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'B', rutina: rc } }, 10).texto).toBe(
+      'Sigue tu entreno: Mía, ejercicio 2 de 3.'
+    );
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'C', rutina: { ...rc, indice: 4 } } }, 10).texto).toBe(
+      'Sigue tu entreno: Mía, ejercicio 3 de 3.'
+    );
+  });
+});

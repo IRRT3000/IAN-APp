@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- Test en `__tests__/spec208a211.test.js` (no en graficaPesoUI).

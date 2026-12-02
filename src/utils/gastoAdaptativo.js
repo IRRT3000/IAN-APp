@@ -12,6 +12,7 @@ import {
   aplicarPisoKcal,
   caloriasConObjetivo,
   detalleMetaNutricional,
+  proteinaPrudente,
   repartoMacros,
 } from './metaNutricional';
 import { perfilCompleto } from './useMetaNutricionActiva';
@@ -116,7 +117,14 @@ export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia 
   kcal = acotar(Math.round(conPiso / 10) * 10, 800, 8000);
   if (actual > 0 && Math.abs(kcal - actual) < UMBRAL_PROPUESTA) return null;
   const peso = Number(perfil.pesoKgActual ?? perfil.pesoKgBase);
-  const macros = repartoMacros({ peso, objetivo, preferencia: perfil.preferenciaProteina, calorias: kcal });
+  // Spec 144: la revisión semanal usa la misma proteína prudente (60+ sedentario).
+  const macros = repartoMacros({
+    peso,
+    objetivo,
+    preferencia: perfil.preferenciaProteina,
+    calorias: kcal,
+    prudente: proteinaPrudente(perfil, fechaReferencia),
+  });
   return {
     calorias: kcal,
     proteinas: Math.min(MAX_MACRO, macros.proteinas),
@@ -165,12 +173,15 @@ export const textoFalta = (entrada) => {
   // Spec 111 (RF-3): la misma regla en todos los casos y, después, cuánto lleva.
   const pesos = entero(e.pesos);
   const dias = entero(e.diasTramo);
-  const base = `Necesito al menos ${MIN_PESOS} pesos repartidos en ${MIN_DIAS_TRAMO} días o más.`;
+  // Spec 183: se cuentan días con peso (varios pesos de un día son uno) y los días entre el primero y el último;
+  // antes decía «Llevas 2 pesos en 1 día» a quien anotó 3 pesos en 2 días.
+  // Spec 206 (CA-3): la misma regla en palabras de todos los días (14 días = 2 semanas).
+  const base = `Anota tu peso al menos ${MIN_PESOS} días, repartidos en ${MIN_DIAS_TRAMO / 7} semanas o más.`;
   if (pesos === null) return base;
   const llevas =
     pesos >= 2 && dias !== null
-      ? `Llevas ${conNumero(pesos, 'peso', 'pesos')} en ${conNumero(dias, 'día', 'días')}.`
-      : `Llevas ${conNumero(pesos, 'peso', 'pesos')}.`;
+      ? `Llevas ${conNumero(pesos, 'día', 'días')} con peso, con ${conNumero(dias, 'día', 'días')} entre el primero y el último.`
+      : `Llevas ${conNumero(pesos, 'día', 'días')} con peso.`;
   if (pesos >= MIN_PESOS && dias !== null && dias < MIN_DIAS_TRAMO) {
     const faltan = MIN_DIAS_TRAMO - dias;
     return `${base} ${llevas} Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')}.`;

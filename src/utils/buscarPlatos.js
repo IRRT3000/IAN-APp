@@ -2,6 +2,7 @@
  * Búsqueda de platos (Spec 122, RF-1). Lógica pura.
  * - Ignora mayúsculas y acentos; cada palabra debe aparecer en el nombre o en algún sinónimo.
  * - Orden: primero Mis comidas, después los que empiezan igual que el texto y por último el alfabético.
+ * - Spec 140: con texto, entre Mis comidas y la lista común van hasta 5 platos «De tu historial».
  * - Como mucho `max` resultados (20).
  */
 import { IDS_DESTACADOS, PLATOS_COMUNES } from '../data/platosComunes';
@@ -61,12 +62,47 @@ export const platosDestacados = () =>
     .filter(Boolean)
     .map((p) => aResultado(p, 'comun'));
 
+/** Spec 140: como mucho estos platos del historial en una búsqueda. */
+export const MAX_HISTORIAL = 5;
+
+/**
+ * Spec 140: platos del historial que coinciden, sin los que ya están en Mis comidas. Conserva la recencia
+ * (ya vienen de la más reciente a la más antigua) y solo sube, de forma estable, los que empiezan por el texto.
+ */
+const buscarEnHistorial = (historial, mias, palabras, consulta) => {
+  const nombresMias = new Set(mias.map((m) => normalizarBusqueda(m?.nombre)));
+  const encontrados = historial.filter(
+    (h) => h && normalizarBusqueda(h.nombre) && !nombresMias.has(normalizarBusqueda(h.nombre)) && coincide(h, palabras)
+  );
+  const empiezan = encontrados.filter((h) => normalizarBusqueda(h.nombre).startsWith(consulta));
+  const resto = encontrados.filter((h) => !normalizarBusqueda(h.nombre).startsWith(consulta));
+  return [...empiezan, ...resto].slice(0, MAX_HISTORIAL).map((h) =>
+    aResultado(
+      {
+        id: `hist-${normalizarBusqueda(h.nombre)}`,
+        nombre: h.nombre,
+        porcion: '',
+        kcal: h.calorias,
+        proteinas: h.proteinas,
+        carbohidratos: h.carbohidratos,
+        grasas: h.grasas,
+      },
+      'historial'
+    )
+  );
+};
+
 /**
  * @param {string} texto
- * @param {{ misComidas?: Array<object>, max?: number, platos?: Array<object> }} [opciones]
- * @returns {Array<{ id, nombre, porcion, kcal, proteinas, carbohidratos, grasas, origen: 'mias'|'comun' }>}
+ * @param {{ misComidas?: Array<object>, historial?: Array<object>, max?: number, platos?: Array<object> }} [opciones]
+ *   `historial` (Spec 140): `{ nombre, calorias, proteinas, carbohidratos, grasas }` de la más reciente a la más
+ *   antigua; solo se usa con texto.
+ * @returns {Array<{ id, nombre, porcion, kcal, proteinas, carbohidratos, grasas, origen: 'mias'|'historial'|'comun' }>}
  */
-export function buscarPlatos(texto, { misComidas = [], max = MAX_RESULTADOS, platos = PLATOS_COMUNES } = {}) {
+export function buscarPlatos(
+  texto,
+  { misComidas = [], historial = [], max = MAX_RESULTADOS, platos = PLATOS_COMUNES } = {}
+) {
   const consulta = normalizarBusqueda(texto);
   const mias = Array.isArray(misComidas) ? misComidas : [];
   const tope = Math.max(0, Number.isInteger(max) ? max : MAX_RESULTADOS);
@@ -79,8 +115,9 @@ export function buscarPlatos(texto, { misComidas = [], max = MAX_RESULTADOS, pla
   }
   const palabras = consulta.split(' ');
   const miasEncontradas = ordenar(mias.filter((m) => coincide(m, palabras)), consulta).map((m) => aResultado(m, 'mias'));
+  const delHistorial = buscarEnHistorial(Array.isArray(historial) ? historial : [], mias, palabras, consulta);
   const comunes = ordenar(platos.filter((p) => coincide(p, palabras)), consulta).map((p) => aResultado(p, 'comun'));
-  return [...miasEncontradas, ...comunes].slice(0, tope);
+  return [...miasEncontradas, ...delHistorial, ...comunes].slice(0, tope);
 }
 
 const redondear1 = (n) => Math.round((Number(n) || 0) * 10) / 10;

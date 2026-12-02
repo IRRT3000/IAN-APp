@@ -147,7 +147,7 @@ export default function EscanerCodigo({ onUsar, onVolver }) {
       {estado === 'escaneando' ? (
         <>
           {bloqueCamara()}
-          <Text style={styles.etiqueta}>ESCRIBIR EL CÓDIGO</Text>
+          <Text style={styles.etiqueta}>Escribir el código</Text>
           <View style={styles.filaCodigo}>
             <TextInput
               accessibilityLabel="Código de barras"

@@ -49,7 +49,7 @@ const reg = (id, ejercicio, fecha, peso, reps = 8, creadoEn = 0) => ({
 
 describe('CA-1: etiquetaObjetivo', () => {
   test.each([
-    ['Definición', 'Perder grasa'],
+    ['Definición', 'Bajar de peso'],
     ['Mantenimiento', 'Mantener mi peso'],
     ['Volumen', 'Ganar músculo'],
     ['Recomposición', 'Perder grasa y ganar músculo'],

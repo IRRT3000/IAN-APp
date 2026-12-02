@@ -2,6 +2,7 @@
  * Recordatorio diario en Configuración (Spec 087, RF-1 y RF-2). Solo en nativo.
  * Spec 120 (RF-4): debajo, «Avisar al terminar el descanso» (encendido por defecto) y, sin permiso,
  * «Permitir notificaciones» (`pedirPermisoNotificaciones` de la 118, sin tocar ninguna preferencia).
+ * Spec 143: también en la web cuando el navegador tiene avisos (solo con la pestaña abierta).
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
@@ -20,10 +21,15 @@ import {
 } from '../../services/recordatorios';
 import { cargarAvisoDescansoFondo, guardarAvisoDescansoFondo } from '../../services/avisoDescanso';
 import { HORA_MAX, HORA_MIN, horaValida, textoHora } from '../../utils/recordatorios';
+import { NOTA_AVISOS_WEB, avisosWebDisponibles } from '../../services/notificacionesWeb';
 
 export const TEXTO_SIN_PERMISO = 'Sin permiso: actívalo en los ajustes del teléfono.';
 export const TITULO_AVISO_DESCANSO_UI = 'Avisar al terminar el descanso';
 export const NOTA_AVISO_DESCANSO = 'Sirve con la pantalla bloqueada. Necesita permiso de notificaciones.';
+// Spec 143: en la web.
+export const NOTA_AVISO_DESCANSO_WEB = 'Avisa si la pestaña está oculta al terminar. Necesita permiso de notificaciones.';
+const SIN_PERMISO_WEB = 'Puedes permitir los avisos de IXN en los ajustes del navegador.';
+const SIN_PERMISO_TELEFONO = 'Puedes activar las notificaciones de IXN en los ajustes del teléfono.';
 
 function BotonHora({ icono, etiqueta, deshabilitado, onPress }) {
   return (
@@ -48,6 +54,9 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
   const ocupadoRef = useRef(false);
   const pidiendoRef = useRef(false);
   const horaRef = useRef(null);
+  // Spec 143: se lee al pintar (las pruebas cambian Platform.OS entre montajes).
+  const esWeb = Platform.OS === 'web';
+  const sinPermisoAlerta = esWeb ? SIN_PERMISO_WEB : SIN_PERMISO_TELEFONO;
 
   // Se lee al montar, cuando cambia `version` (respaldo restaurado) y al volver de los ajustes del teléfono.
   useEffect(() => {
@@ -82,7 +91,7 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
       if (valor) {
         const ok = await activarRecordatorio();
         if (!ok) {
-          mostrarAlerta('Sin permiso para avisos', 'Puedes activar las notificaciones de IXN en los ajustes del teléfono.');
+          mostrarAlerta('Sin permiso para avisos', sinPermisoAlerta);
           return;
         }
         setPref((p) => ({ ...p, activo: true }));
@@ -112,6 +121,15 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
   };
 
   const alternarAvisoDescanso = async (valor) => {
+    // Spec 143: en la web, encenderlo pide el permiso del navegador si aún no lo hay.
+    if (esWeb && valor && !permiso) {
+      const ok = await pedirPermisoNotificaciones();
+      setPermiso(ok);
+      if (!ok) {
+        mostrarAlerta('Sin permiso para avisos', sinPermisoAlerta);
+        return;
+      }
+    }
     setAvisoDescanso(valor);
     try {
       await guardarAvisoDescansoFondo(valor);
@@ -132,7 +150,7 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
         anunciar('Notificaciones permitidas');
         onCambio?.();
       } else {
-        mostrarAlerta('Sin permiso para avisos', 'Puedes activar las notificaciones de IXN en los ajustes del teléfono.');
+        mostrarAlerta('Sin permiso para avisos', sinPermisoAlerta);
       }
     } finally {
       pidiendoRef.current = false;
@@ -145,6 +163,7 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
 
   return (
     <View style={styles.tarjeta}>
+      {esWeb ? <Text style={styles.nota}>{NOTA_AVISOS_WEB}</Text> : null}
       {/* Spec 105c: toda la fila es el interruptor. */}
       <InterruptorFila
         icono="bell"
@@ -183,14 +202,14 @@ export default function SeccionRecordatorios({ horaAutomatica, onCambio, version
           />
         </View>
       ) : null}
-      {/* Spec 120 (RF-4): en la web no hay avisos con la pantalla bloqueada. */}
-      {Platform.OS !== 'web' ? (
+      {/* Spec 120 (RF-4). Spec 143: en la web, solo si el navegador tiene avisos. */}
+      {!esWeb || avisosWebDisponibles() ? (
         <View style={styles.bloqueDescanso}>
           <InterruptorFila
             icono="clock"
             titulo={TITULO_AVISO_DESCANSO_UI}
-            descripcion={NOTA_AVISO_DESCANSO}
-            valor={avisoDescanso}
+            descripcion={esWeb ? NOTA_AVISO_DESCANSO_WEB : NOTA_AVISO_DESCANSO}
+            valor={esWeb ? avisoDescanso && permiso : avisoDescanso}
             onCambiar={alternarAvisoDescanso}
           />
           {!permiso ? (
@@ -228,6 +247,7 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
   },
   textos: { flex: 1 },
+  nota: { color: C.textSecondary, fontSize: TOKENS.fontSize.sm, marginBottom: TOKENS.spacing.sm },
   bloqueDescanso: {
     marginTop: TOKENS.spacing.md,
     paddingTop: TOKENS.spacing.md,

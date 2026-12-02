@@ -50,9 +50,10 @@ const respuestaGemini = (json) => ({
   status: 200,
   json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(json) }] } }] }),
 });
-const fuerza = (id) => ({ id, ejercicio: 'Sentadilla', fecha: HOY, series: 1, seriesDetalle: [{ serie: 1, peso: 80, repeticiones: 8 }] });
+// Spec 214: el día cuenta ejercicios distintos, así que cada registro lleva su nombre.
+const fuerza = (id, ejercicio = 'Sentadilla') => ({ id, ejercicio, fecha: HOY, series: 1, seriesDetalle: [{ serie: 1, peso: 80, repeticiones: 8 }] });
 const DATOS_CA1 = {
-  entrenamientosHoy: [fuerza('a'), fuerza('b'), fuerza('c')],
+  entrenamientosHoy: [fuerza('a'), fuerza('b', 'Remo'), fuerza('c', 'Press de banca')],
   ejercicios: 3,
   kcal: 1240,
   metaKcal: 2080,

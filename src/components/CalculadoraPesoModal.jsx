@@ -155,7 +155,7 @@ export default function CalculadoraPesoModal({
               {/* Hero Input Numérico */}
               <View style={styles.tarjetaInput}>
                 <Text style={styles.etiquetaCampo}>
-                  {esLbsAKg ? 'PESO EN LIBRAS (LBS)' : 'PESO EN KILOGRAMOS (KG)'}
+                  {esLbsAKg ? 'Peso en libras (lbs)' : 'Peso en kilogramos (kg)'}
                 </Text>
                 <View style={styles.filaHeroInput}>
                   <TextInput
@@ -179,7 +179,7 @@ export default function CalculadoraPesoModal({
               {/* Visor de Resultado Reactivo Inmediato */}
               <View style={styles.tarjetaResultado}>
                 <View style={styles.filaResultadoCabecera}>
-                  <Text style={styles.etiquetaResultado}>RESULTADO CONVERTIDO</Text>
+                  <Text style={styles.etiquetaResultado}>Resultado convertido</Text>
                   <Feather
                     name="repeat"
                     size={13}

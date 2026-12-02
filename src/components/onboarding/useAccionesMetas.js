@@ -100,6 +100,8 @@ export function useAccionesMetas({
     kcalMin,
     kcalMax,
     ajustada: kcalResumen !== detalleMeta.calorias,
+    // Spec 144: nota «Consúltalo con tu médico» junto a la proteína (60 años o más).
+    consultarMedico: detalleMeta.consultarMedico === true,
   };
 
   const seleccionarActividad = (id) => {
@@ -172,6 +174,10 @@ export function useAccionesMetas({
       preferenciaProteina,
       porcentajeGrasa,
       onboardingCompletado: true,
+      // Spec 187: las metas ya no quedan pendientes.
+      metasPendientes: false,
+      // Spec 189
+      metasRespondidas: [],
       actualizarPesoActual: false,
     });
     // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto.

@@ -1,0 +1,3 @@
+- [x] Pasos 3 y 4 en el eje
+- [x] Escala mínima de 4 kg en peso
+- [x] Tests

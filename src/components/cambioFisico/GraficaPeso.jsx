@@ -44,6 +44,17 @@ export const MAX_BARRAS_PESO = 24;
 const ALTURA_MAXIMA = 120;
 const ALTURA_MINIMA = 12;
 
+/**
+ * Spec 173 (CA-2): la escala abarca al menos 4 kg, centrada en los datos, para que medio kilo no parezca
+ * un salto enorme (antes 57,5 → 58 iba de la barra mínima a la máxima).
+ */
+export const RANGO_MIN_ESCALA_KG = 4;
+export function escalaConRangoMinimo(min, max) {
+  if (max - min >= RANGO_MIN_ESCALA_KG) return { min, max };
+  const centro = (min + max) / 2;
+  return { min: centro - RANGO_MIN_ESCALA_KG / 2, max: centro + RANGO_MIN_ESCALA_KG / 2 };
+}
+
 export const alturaBarra = (peso, minimo, maximo) =>
   maximo === minimo
     ? Math.round((ALTURA_MINIMA + ALTURA_MAXIMA) / 2)
@@ -106,10 +117,10 @@ export function textoResumenPeso(resumen, frase) {
   )} ${resumen.cambio < 0 ? 'menos' : 'más'}`;
 }
 
-/** Línea de tendencia: «Peso promedio: 78,4 kg · −0,4 kg por semana» y su lectura accesible. */
+/** Línea de tendencia: «Tendencia: 78,4 kg · −0,4 kg por semana» y su lectura accesible (Spec 190). */
 export function textoTendencia(tendenciaKg, ritmo) {
-  const base = `Peso promedio: ${formatearKg(tendenciaKg)} kg`;
-  const leidoBase = `Peso promedio: ${formatearKg(tendenciaKg)} kilos`;
+  const base = `Tendencia: ${formatearKg(tendenciaKg)} kg`;
+  const leidoBase = `Tendencia: ${formatearKg(tendenciaKg)} kilos`;
   if (ritmo === null || ritmo === undefined) return { texto: base, leido: leidoBase };
   if (ritmo === 0 || formatearRitmo(ritmo) === '0') {
     return { texto: `${base} · 0 kg por semana`, leido: `${leidoBase}, sin cambio por semana` };
@@ -202,7 +213,7 @@ export default function GraficaPeso({ registros, hoy }) {
       const t = tendenciaPorFecha.get(p.fecha);
       return t ? [p.pesoKg, t.tendenciaKg] : [p.pesoKg];
     });
-    return valores.length > 0 ? { min: Math.min(...valores), max: Math.max(...valores) } : { min: 0, max: 0 };
+    return valores.length > 0 ? escalaConRangoMinimo(Math.min(...valores), Math.max(...valores)) : { min: 0, max: 0 };
   }, [barras, tendenciaPorFecha]);
 
   // Si el usuario guarda antes de que termine la carga, la carga tardía no pisa la meta nueva.
@@ -225,8 +236,11 @@ export default function GraficaPeso({ registros, hoy }) {
   const anchoFecha = anchoFechaEje(cruzaAnio, escalaTexto);
   const anchoColumna = barras.length > 0 ? (anchoGrafica - HUECO_BARRAS * (barras.length - 1)) / barras.length : 0;
   const altoFilaFecha = Math.ceil(ALTO_LINEA_FECHA * escalaTexto) + 2;
+  // Spec 184: si la fecha cabe en su columna, todas van centradas bajo su barra (también la primera y la última).
   const posicionFecha = (indice) =>
-    indice === 0
+    anchoColumna >= anchoFecha
+      ? { left: (anchoColumna - anchoFecha) / 2 }
+      : indice === 0
       ? styles.fechaInicial
       : indice === ultima
         ? styles.fechaFinal
@@ -250,7 +264,7 @@ export default function GraficaPeso({ registros, hoy }) {
   return (
     <View testID="tarjeta-grafica-peso" style={styles.tarjeta} onLayout={alMedirTarjeta}>
       <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
-        EVOLUCIÓN DEL PESO
+        Evolución del peso
       </Text>
 
       <View style={styles.selector} accessibilityRole="radiogroup" accessibilityLabel="Rango de la gráfica de peso">
@@ -361,13 +375,29 @@ export default function GraficaPeso({ registros, hoy }) {
               </View>
             ))}
           </View>
+          {/* Spec 190 (CA-3): qué es la raya; el lector ya la tiene en el resumen. */}
+          {tendenciaPorFecha.size > 0 ? (
+            <View
+              style={styles.leyenda}
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <View style={styles.rayaLeyenda} />
+              <Text style={styles.textoLeyenda}>Tendencia</Text>
+            </View>
+          ) : null}
         </>
       )}
 
       {lineaTendencia && tendencia.length >= 2 ? (
-        <Text style={styles.lineaTendencia} accessibilityLabel={lineaTendencia.leido}>
-          {lineaTendencia.texto}
-        </Text>
+        <>
+          <Text style={styles.lineaTendencia} accessibilityLabel={lineaTendencia.leido}>
+            {lineaTendencia.texto}
+          </Text>
+          {/* Spec 210: por qué no coincide con el cambio de la semana. */}
+          <Text style={styles.ayudaTendencia}>Tu peso sin los altibajos de cada día: cambia poco a poco.</Text>
+        </>
       ) : null}
       {tendencia.length < 2 ? null : datoViejo ? (
         <Text style={styles.lineaMeta}>
@@ -448,17 +478,24 @@ const styles = StyleSheet.create({
   grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: HUECO_BARRAS },
   columna: { flex: 1, alignItems: 'center' },
   zonaBarra: { height: ALTURA_MAXIMA, justifyContent: 'flex-end', width: '100%' },
-  barra: { width: '100%', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
+  // Spec 184: con pocas barras no se estiran a bloques de media tarjeta; van centradas en su columna.
+  barra: { width: '100%', maxWidth: TOKENS.spacing.xxl, alignSelf: 'center', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
   barraActual: { backgroundColor: TOKENS.colors.accentWhite },
+  // Spec 184: la marca mide como la barra, no toda la columna.
   marcaTendencia: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    width: '100%',
+    maxWidth: TOKENS.spacing.xxl,
+    alignSelf: 'center',
     height: 2,
     borderRadius: 1,
     backgroundColor: TOKENS.colors.accent,
   },
+  leyenda: { flexDirection: 'row', alignItems: 'center', marginTop: TOKENS.spacing.sm },
+  rayaLeyenda: { width: TOKENS.spacing.md, height: 2, borderRadius: 1, backgroundColor: TOKENS.colors.accent, marginRight: TOKENS.spacing.xs },
+  textoLeyenda: { ...TOKENS.typography.caption, color: TOKENS.colors.textMuted },
   lineaTendencia: { ...TOKENS.typography.callout, color: TOKENS.colors.textPrimary, marginTop: TOKENS.spacing.md },
+  ayudaTendencia: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
   lineaMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
   botonMeta: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.md },
   filaFecha: { width: '100%', marginTop: TOKENS.spacing.xs },

@@ -7,6 +7,8 @@ export const DESTINOS_REGISTRO = Object.freeze({
   entreno: { vista: 'tracker', formulario: null },
   peso: { vista: 'fisico', formulario: 'peso' },
   estudio: { vista: 'estudio', formulario: 'estudio' },
+  // Spec 176 (CA-1): la sugerencia «Empezar en casa» de Inicio abre Entrenos con «Rutinas» abierto.
+  planes: { vista: 'tracker', formulario: 'planes' },
 });
 
 export const ESTADO_NAVEGACION_INICIAL = Object.freeze({ vista: 'bienvenida', formulario: null });

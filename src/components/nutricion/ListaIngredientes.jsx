@@ -18,7 +18,7 @@ export default function ListaIngredientes({ ingredientes, onCambiar, style }) {
   return (
     <View style={style}>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
-        INGREDIENTES (AJUSTA LOS GRAMOS)
+        Ingredientes (ajusta los gramos)
       </Text>
       {ingredientes.map((ing, indice) => {
         const kcal = Math.round(cifrasDe(ing).calorias);

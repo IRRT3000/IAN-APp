@@ -92,7 +92,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
           <View style={styles.dateSpinnersGrid}>
             {/* Columna Día */}
             <View style={styles.dateSpinnerColumn}>
-              <Text style={styles.spinnerColLabel}>DÍA</Text>
+              <Text style={styles.spinnerColLabel}>Día</Text>
               <BotonInteractivo
                 accessibilityLabel="Aumentar día de inicio"
                 onPress={() => ajustarDiaInicio(1)}
@@ -116,7 +116,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
   
             {/* Columna Mes */}
             <View style={styles.dateSpinnerColumn}>
-              <Text style={styles.spinnerColLabel}>MES</Text>
+              <Text style={styles.spinnerColLabel}>Mes</Text>
               <BotonInteractivo
                 accessibilityLabel="Aumentar mes de inicio"
                 onPress={() => ajustarMesInicio(1)}
@@ -143,7 +143,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
   
             {/* Columna Año */}
             <View style={styles.dateSpinnerColumn}>
-              <Text style={styles.spinnerColLabel}>AÑO</Text>
+              <Text style={styles.spinnerColLabel}>Año</Text>
               <BotonInteractivo
                 accessibilityLabel="Aumentar año de inicio"
                 onPress={() => ajustarAnioInicio(1)}
@@ -173,7 +173,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
         >
           <View style={styles.timelineLiveCard}>
             <View style={styles.timelineHeaderRow}>
-              <Text style={styles.timelineKickerLabel}>TIEMPO ENTRENANDO</Text>
+              <Text style={styles.timelineKickerLabel}>Tiempo entrenando</Text>
               <View style={styles.timelineBadgePill}>
                 <Feather name="clock" size={12} color={TOKENS.colors.textInverse} />
                 <Text style={styles.timelineBadgePillText}>

@@ -68,7 +68,7 @@ describe('CA-3: foto, momento en la revisión', () => {
 
     await fireEvent.press(screen.getByLabelText('Analizar con IA'));
     await act(async () => {});
-    expect(screen.getByText('MOMENTO DEL DÍA')).toBeTruthy();
+    expect(screen.getByText('Momento del día')).toBeTruthy();
     expect(marcado('Cena')).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'Momento del día: Snack' }));
     await act(async () => {
@@ -105,7 +105,7 @@ describe('CA-4: manual', () => {
 });
 
 describe('CA-5: recientes', () => {
-  test('la hoja arranca con la sugerencia y guarda el momento elegido', async () => {
+  test('Spec 203: la hoja arranca con el momento original (Cena) y guarda el momento elegido', async () => {
     fijarHora(14);
     const ayer = new Date(2026, 10, 27);
     const fechaAyer = obtenerFechaLocal(ayer);
@@ -115,7 +115,7 @@ describe('CA-5: recientes', () => {
     );
     const { unmount } = await render(<NutricionView perfilUsuario={PERFIL} />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Añadir Ensalada, 300 kilocalorías' }));
-    expect(marcado('Comida')).toBe(true);
+    expect(marcado('Cena')).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'Momento del día: Snack' }));
     await act(async () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Añadir como Snack' }));

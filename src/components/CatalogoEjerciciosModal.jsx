@@ -513,7 +513,7 @@ export default function CatalogoEjerciciosModal({
                   maxLength={60}
                 />
 
-                <Text style={styles.etiquetaCampo}>GRUPO MUSCULAR</Text>
+                <Text style={styles.etiquetaCampo}>Grupo muscular</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }} accessibilityRole="radiogroup" accessibilityLabel="Grupo muscular">
                   {GRUPOS_MUSCULARES_REGISTRO.map((g) => (
                     <Tocable
@@ -530,7 +530,7 @@ export default function CatalogoEjerciciosModal({
                   ))}
                 </ScrollView>
 
-                <Text style={styles.etiquetaCampo}>IMPLEMENTO</Text>
+                <Text style={styles.etiquetaCampo}>Implemento</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }} accessibilityRole="radiogroup" accessibilityLabel="Implemento">
                   {IMPLEMENTOS.map((imp) => (
                     <Tocable

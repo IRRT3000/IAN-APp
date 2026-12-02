@@ -38,21 +38,21 @@ describe('nativo', () => {
   it('los 7 hábitos, apagados por defecto', async () => {
     await montar();
     ['Agua', 'Pesarme', 'Comida', 'Estudio', 'Ánimo y sueño', 'Entrenar o caminar', 'Hacer el respaldo'].forEach((t) =>
-      expect(screen.getByRole('switch', { name: t, checked: false })).toBeTruthy()
+      expect(screen.getByRole('switch', { name: `${t}: recordatorio`, checked: false })).toBeTruthy()
     );
   });
 
   it('CA-5: sin permiso → explicación previa, se pide, se deniega: sigue apagado y «Abrir ajustes» abre los ajustes', async () => {
     const abrir = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
     await montar();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Agua' }));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Agua: recordatorio' }));
     expect(mostrarAlerta).toHaveBeenCalledWith('Avisos de tus hábitos', expect.any(String), expect.any(Array));
     expect(N.requestPermissionsAsync).not.toHaveBeenCalled();
     await act(async () => {
       await botonDe('Avisos de tus hábitos', 'Continuar').onPress();
     });
     expect(N.requestPermissionsAsync).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('switch', { name: 'Agua', checked: false })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Agua: recordatorio', checked: false })).toBeTruthy();
     expect(await AsyncStorage.getItem(CLAVE_RECORDATORIOS_HABITO)).toBeNull();
     botonDe('Sin permiso para avisos', 'Abrir ajustes').onPress();
     expect(abrir).toHaveBeenCalled();
@@ -62,8 +62,8 @@ describe('nativo', () => {
   it('con permiso: enciende, despliega hora y días, cambia la hora y añade horas de agua (hasta 3)', async () => {
     N.getPermissionsAsync.mockResolvedValue({ granted: true });
     const onCambio = await montar();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Agua' }));
-    expect(await screen.findByRole('switch', { name: 'Agua', checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Agua: recordatorio' }));
+    expect(await screen.findByRole('switch', { name: 'Agua: recordatorio', checked: true })).toBeTruthy();
     expect(onCambio).toHaveBeenCalled();
     expect(screen.getByLabelText('Hora de Agua: 11:00')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: '15 minutos después, 11:00' }));
@@ -83,7 +83,7 @@ describe('nativo', () => {
   it('dos toques rápidos en «+15 min» y en dos días cuentan todos', async () => {
     N.getPermissionsAsync.mockResolvedValue({ granted: true });
     await montar();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Agua' }));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Agua: recordatorio' }));
     // Dos toques en el mismo render (sin re-render entre ellos): el clic de accesibilidad llama a `onPress`.
     const toque = { nativeEvent: {}, currentTarget: 1, target: 1 };
     const mas = await screen.findByRole('button', { name: '15 minutos después, 11:00' });
@@ -108,8 +108,8 @@ describe('nativo', () => {
       JSON.stringify({ ...configHabitosPorDefecto(), agua: { activo: true, horas: [{ h: 11, m: 0 }], dias: [1] } })
     );
     await montar();
-    expect(screen.getByRole('switch', { name: 'Agua', checked: false })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Agua' }));
+    expect(screen.getByRole('switch', { name: 'Agua: recordatorio', checked: false })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Agua: recordatorio' }));
     await screen.findByText('Por hábito');
     expect((await guardada()).agua.activo).toBe(false);
     expect(mostrarAlerta).not.toHaveBeenCalled();
@@ -119,7 +119,7 @@ describe('nativo', () => {
   it('el último día no se puede quitar', async () => {
     N.getPermissionsAsync.mockResolvedValue({ granted: true });
     await montar();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Hacer el respaldo' }));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Hacer el respaldo: recordatorio' }));
     await fireEvent.press(await screen.findByRole('checkbox', { name: 'Domingo' }));
     expect(screen.getByRole('checkbox', { name: 'Domingo', checked: true })).toBeTruthy();
     expect((await guardada()).respaldo.dias).toEqual([0]);
@@ -136,9 +136,9 @@ describe('nativo', () => {
       { identifier: 'ixn-habito-peso-2026-11-30-2000' },
     ]);
     await montar();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Agua', checked: true }));
-    expect(await screen.findByRole('switch', { name: 'Agua', checked: false })).toBeTruthy();
-    expect(screen.getByRole('switch', { name: 'Pesarme', checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Agua: recordatorio', checked: true }));
+    expect(await screen.findByRole('switch', { name: 'Agua: recordatorio', checked: false })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Pesarme: recordatorio', checked: true })).toBeTruthy();
     expect(N.cancelScheduledNotificationAsync.mock.calls).toEqual([['ixn-habito-agua-2026-11-30-1100']]);
     N.getAllScheduledNotificationsAsync.mockResolvedValue([]);
   });

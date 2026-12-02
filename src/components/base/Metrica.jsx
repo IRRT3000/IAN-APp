@@ -1,6 +1,7 @@
 /**
  * Métrica (Spec 038, diseno.md §3): etiqueta arriba, valor tabular grande y unidad. Un solo nodo accesible.
  * `cumplida` añade el check verde «Meta cumplida»; el valor no se colorea.
+ * Spec 190: `textoCumplida` cambia ese texto (p. ej. «En tu rango»); con `etiquetaAccesible` la lectura es la que se pasa.
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -22,11 +23,12 @@ export default function Metrica({
   tamano = 'M',
   alineacion = 'start',
   cumplida = false,
+  textoCumplida = 'Meta cumplida',
   animar = false,
   style,
 }) {
   const centrada = alineacion === 'center';
-  const leido = etiquetaAccesible ?? `${etiqueta}: ${valor}${unidad ? ` ${unidad}` : ''}${cumplida ? ', meta cumplida' : ''}`;
+  const leido = etiquetaAccesible ?? `${etiqueta}: ${valor}${unidad ? ` ${unidad}` : ''}${cumplida ? `, ${textoCumplida.toLowerCase()}` : ''}`;
   return (
     <View accessible accessibilityLabel={leido} style={[centrada && styles.centrada, style]}>
       {/* Spec 105g: sin numberOfLines; con letra grande la etiqueta pasa de línea por palabras. */}
@@ -47,7 +49,7 @@ export default function Metrica({
       {cumplida ? (
         <View style={[styles.filaCumplida, centrada && styles.filaCentrada]}>
           <Feather name="check" size={14} color={TOKENS.colors.accent} />
-          <Text style={styles.textoCumplida}>Meta cumplida</Text>
+          <Text style={styles.textoCumplida}>{textoCumplida}</Text>
         </View>
       ) : null}
     </View>

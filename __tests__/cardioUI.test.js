@@ -18,6 +18,7 @@ import { anunciarError } from '../src/utils/accesibilidad';
 import { reiniciarDeshacerParaTests } from '../src/utils/deshacer';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { MENSAJES_CARDIO } from '../src/utils/cardio';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 // Spec 105 (CA-f3): el doble del catálogo solo expone «Registrar como cardio» (lo que pasa la búsqueda).
 jest.mock('../src/components/CatalogoEjerciciosModal', () => {
@@ -143,7 +144,7 @@ const rellenarYGuardar = async ({ actividad = 'Correr', minutos = '30', distanci
 describe('CA-5: crear', () => {
   test('hoy: botón, modal con «Caminar» marcado, guardado con la fecha de hoy y tarjeta', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     expect(screen.getByRole('header', { name: 'Registrar cardio' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Caminar' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Correr' })).not.toBeChecked();
@@ -167,9 +168,10 @@ describe('CA-5: crear', () => {
 
   test('un día pasado: el botón lo nombra y se guarda con esa fecha', async () => {
     await montar([]);
-    await fireEvent.press(screen.getAllByRole('radio')[5]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     const legible = etiquetaFecha(ayer(), { conAnio: false });
-    await fireEvent.press(screen.getByRole('button', { name: `Registrar cardio el ${legible}` }));
+    await fireEvent.press(screen.getByRole('button', { name: `Cardio: registrar el ${legible}` }));
     expect(screen.getByLabelText(`Día: ${legible}`)).toBeTruthy();
     await rellenarYGuardar({ actividad: 'Bici', minutos: '45', distancia: '' });
     const guardados = await storage.cargarEntrenamientos();
@@ -179,7 +181,7 @@ describe('CA-5: crear', () => {
 
   test('«Otra» pide el nombre y lo usa en la tarjeta', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Otra' }));
     await fireEvent.changeText(screen.getByLabelText('Minutos, obligatorio'), '20');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
@@ -194,7 +196,7 @@ describe('CA-5: crear', () => {
 
   test('si falla el guardado: mostrarAlerta y el modal sigue abierto', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('lleno'));
     await rellenarYGuardar();
     expect(espiaAlerta).toHaveBeenCalledWith('Error al guardar', 'lleno', expect.any(Array));
@@ -222,7 +224,7 @@ describe('Spec 105 (CA-f3): desde la búsqueda del catálogo', () => {
     // Abrir cardio después de forma normal vuelve a «Caminar».
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     await vaciar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     expect(screen.getByRole('radio', { name: 'Caminar' })).toBeChecked();
   });
 });
@@ -230,7 +232,7 @@ describe('Spec 105 (CA-f3): desde la búsqueda del catálogo', () => {
 describe('CA-6: error', () => {
   test('«12,5» en minutos muestra el error, lo anuncia y no escribe', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     const espiaSet = jest.spyOn(AsyncStorage, 'setItem');
     espiaSet.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Minutos, obligatorio'), '12,5');
@@ -251,7 +253,8 @@ describe('CA-7: editar', () => {
   test('«Editar Correr» abre el modal de cardio (no Live Mode) y guarda con el mismo id y fecha', async () => {
     const original = cardio('k1', ayer());
     await montar([original]);
-    await fireEvent.press(screen.getAllByRole('radio')[5]);
+    // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(ayer());
     await fireEvent.press(screen.getByRole('button', { name: 'Más opciones de Correr' })); // Spec 152: menú «…»
     await fireEvent.press(screen.getByRole('button', { name: 'Editar Correr' }));
     expect(screen.getByRole('header', { name: 'Editar cardio' })).toBeTruthy();
@@ -295,7 +298,7 @@ describe('CA-4 (UI): la fuerza queda intacta en Entrenos', () => {
     await montar([cardio('k1', HOY, { actividad: 'otra', ejercicio: 'Remo' }), fuerza('f1', HOY, 'Remo')]);
     expect(screen.getByLabelText('Ejercicios: 1')).toBeTruthy();
     expect(screen.getByLabelText('Series: 2')).toBeTruthy();
-    expect(screen.getByLabelText('Volumen: 1000 kg')).toBeTruthy();
+    expect(screen.getByLabelText('Kilos movidos: 1000 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 1 ejercicio y 30 min de cardio')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Ver progreso de Remo' })).toHaveLength(1);
     expect(screen.queryByLabelText('Nuevo récord personal')).toBeNull();

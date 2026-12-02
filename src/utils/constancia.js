@@ -104,8 +104,15 @@ export function textoVentana(v, verbo = 'Activo') {
   if (!v || !(v.activos > 0) || !(v.total > 0)) return null;
   // Spec 136 (I2): con un solo día en la ventana, «Activo hoy» y no «Activo 1 de 1 día».
   if (v.total === 1) return `${verbo} hoy`;
-  if (v.desdeInicio) return `${verbo} ${v.activos} de ${conNumero(v.total, 'día', 'días')} desde que empezaste`;
+  // Spec 182: «desde tu primer registro» (con «desde que empezaste» se leía como el primer día de entreno de la vida).
+  if (v.desdeInicio) return `${verbo} ${v.activos} de ${conNumero(v.total, 'día', 'días')} desde tu primer registro`;
   return `${verbo} ${v.activos} de los últimos ${conNumero(v.total, 'día', 'días')}`;
+}
+
+/** Spec 196 (CA-1): la ventana de la cifra en corto: «Últimos 14 días» o «Desde tu primer registro». */
+export function textoVentanaCorta(v) {
+  if (!v || !(v.total > 0)) return null;
+  return v.desdeInicio ? 'Desde tu primer registro' : `Últimos ${conNumero(v.total, 'día', 'días')}`;
 }
 
 /** B1: en los primeros 21 días de enero la ventana y la semana pasada también miran diciembre. */
@@ -147,6 +154,8 @@ export function celdasConstancia(fechas, hoy, semanas = SEMANAS_CONSTANCIA) {
 export function textoDiasActivosVentana(fechas, hoy, primera = null) {
   const v = ventanaActividad({ fechas, hoy, primera });
   if (!v || !(v.activos > 0)) return null;
+  // Spec 182: con un solo día en la ventana, «1 día activo» y no «1 de 1 día activo».
+  if (v.total === 1) return conNumero(v.activos, 'día activo', 'días activos');
   return `${v.activos} de ${conNumero(v.total, 'día activo', 'días activos')}`;
 }
 

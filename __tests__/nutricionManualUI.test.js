@@ -134,7 +134,7 @@ describe('NutricionView sin IA', () => {
     expect(screen.queryByText(/Meta cumplida/)).toBeNull();
   });
 
-  test('Spec 111, CA-1: dentro del margen dice «Meta cumplida (+124 kcal)» y nunca «sobre la meta»', async () => {
+  test('Spec 111, CA-1: dentro del margen dice «En tu rango (+124 kcal)» y nunca «sobre la meta»', async () => {
     await AsyncStorage.setItem(
       STORAGE_KEY_META_NUTRICION,
       JSON.stringify({ modo: 'manual', calorias: 2000, proteinas: 10, carbohidratos: 10, grasas: 10 })
@@ -144,10 +144,10 @@ describe('NutricionView sin IA', () => {
       JSON.stringify([{ id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Cena', nombre: 'Pasta', calorias: 2124, uriFoto: '' }])
     );
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    expect(await screen.findByText('Meta cumplida (+124 kcal)')).toBeTruthy();
+    expect(await screen.findByText('En tu rango (+124 kcal)')).toBeTruthy();
     expect(screen.queryByText(/sobre la meta/)).toBeNull();
     expect(
-      screen.getByRole('progressbar', { name: 'Calorías: 2124 de 2000 kilocalorías, Meta cumplida (+124 kcal)' })
+      screen.getByRole('progressbar', { name: 'Calorías: 2124 de 2000 kilocalorías, En tu rango (+124 kcal)' })
     ).toBeTruthy();
   });
 
@@ -213,14 +213,17 @@ describe('Spec 102: comida sin calorías', () => {
     expect(espia).toHaveBeenCalledWith('Comida guardada, sin calorías');
   });
 
-  test('0 kcal con proteína: confirmación normal, igual que la lista (que muestra sus macros)', async () => {
+  test('Spec 171 (CA-4): sin kcal pero con proteína, guarda las kcal de los macros y lo avisa', async () => {
     const espia = jest.spyOn(confirmacion, 'mostrarConfirmacion');
     await render(<NutricionView perfilUsuario={PERFIL} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Claras');
     await fireEvent.changeText(screen.getByLabelText('Proteínas en gramos'), '5');
+    expect(screen.getByText('Se guardará con 20 kcal, calculadas con los macros.')).toBeTruthy();
+    expect(screen.queryByText(AVISO)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
     await waitFor(async () => expect((await cargarComidas()).length).toBe(1));
+    expect((await cargarComidas())[0].calorias).toBe(20);
     expect(espia).toHaveBeenCalledWith('Comida guardada');
     expect(await screen.findByRole('button', { name: 'Editar Claras' })).toBeTruthy();
   });

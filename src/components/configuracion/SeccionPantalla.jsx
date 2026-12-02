@@ -1,6 +1,7 @@
 /**
  * Sección «Pantalla» de Configuración (Spec 103, RF-1 a RF-3): tamaño de texto y «Quitar animaciones».
  * Los dos valores viven en `utils/estadoPantalla` y se aplican en vivo a toda la app.
+ * Spec 145: «Pestañas visibles», un interruptor por pestaña de la barra (Inicio siempre se ve).
  */
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -9,6 +10,10 @@ import { TOKENS } from '../../theme/tokens';
 import { useQuitarAnimaciones, useTamanoTexto } from '../../utils/estadoPantalla';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 import { guardarQuitarAnimaciones, guardarTamanoTexto } from '../../services/preferenciasPantalla';
+import { guardarPestanasOcultas } from '../../services/preferenciaPestanas';
+import { usePestanasOcultas } from '../../utils/usePestanasOcultas';
+import { anunciar } from '../../utils/accesibilidad';
+import { mostrarAlerta } from '../../utils/alertUtils';
 
 const C = TOKENS.colors;
 
@@ -23,10 +28,34 @@ export const DESCRIPCION_QUITAR_ANIMACIONES = 'Sin deslizamientos ni efectos al 
 export const textoSistemaReduce = (esWeb = Platform.OS === 'web') =>
   `${esWeb ? 'Tu navegador' : 'Tu teléfono'} ya pide menos movimiento, así que las animaciones están quitadas.`;
 
+// Spec 145: pestañas que se pueden ocultar, en el orden de la barra.
+export const PESTANAS_CONFIGURABLES = [
+  { id: 'tracker', etiqueta: 'Entrenos', icono: 'activity' },
+  { id: 'nutricion', etiqueta: 'Nutrición', icono: 'pie-chart' },
+  { id: 'fisico', etiqueta: 'Físico', icono: 'camera' },
+  { id: 'estudio', etiqueta: 'Estudio', icono: 'book-open' },
+];
+export const NOTA_PESTANAS =
+  'Ocultar una pestaña no borra nada. Sus datos siguen guardados y puedes volver a mostrarla aquí.';
+
 export default function SeccionPantalla() {
   const tamano = useTamanoTexto();
   const quitarAnimaciones = useQuitarAnimaciones();
   const { reducirSistema } = usePreferenciaMovimiento();
+  const pestanasOcultas = usePestanasOcultas();
+
+  // Spec 145: guarda la lista nueva (inmutable) y anuncia el cambio; si falla, queda en esta sesión y se avisa.
+  const cambiarPestana = async (pestana, visible) => {
+    const nuevas = visible
+      ? pestanasOcultas.filter((id) => id !== pestana.id)
+      : [...pestanasOcultas, pestana.id];
+    try {
+      await guardarPestanasOcultas(nuevas);
+      anunciar(`${pestana.etiqueta} ${visible ? 'visible' : 'oculta'}`);
+    } catch {
+      mostrarAlerta('Error', 'No se pudo guardar este ajuste. Se usará solo en esta sesión.');
+    }
+  };
 
   return (
     <View style={styles.tarjeta}>
@@ -53,6 +82,24 @@ export default function SeccionPantalla() {
         style={styles.filaAnimaciones}
       />
       {reducirSistema ? <Text style={styles.nota}>{textoSistemaReduce()}</Text> : null}
+
+      {/* Spec 145: «Pestañas visibles». */}
+      <View style={styles.bloquePestanas}>
+        <Text style={styles.titulo} accessibilityRole="header" aria-level={3}>
+          Pestañas visibles
+        </Text>
+        {PESTANAS_CONFIGURABLES.map((p) => (
+          <InterruptorFila
+            key={p.id}
+            icono={p.icono}
+            titulo={p.etiqueta}
+            valor={!pestanasOcultas.includes(p.id)}
+            onCambiar={(visible) => cambiarPestana(p, visible)}
+            style={styles.filaPestana}
+          />
+        ))}
+        <Text style={styles.nota}>{NOTA_PESTANAS}</Text>
+      </View>
     </View>
   );
 }
@@ -74,6 +121,13 @@ const styles = StyleSheet.create({
     borderTopWidth: TOKENS.borders.width,
     borderTopColor: C.borderSubtle,
   },
+  bloquePestanas: {
+    marginTop: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.md,
+    borderTopWidth: TOKENS.borders.width,
+    borderTopColor: C.borderSubtle,
+  },
+  filaPestana: { marginTop: TOKENS.spacing.sm },
   titulo: { color: C.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600' },
   nota: { color: C.textMuted, fontSize: TOKENS.fontSize.xs, marginTop: TOKENS.spacing.sm },
 });

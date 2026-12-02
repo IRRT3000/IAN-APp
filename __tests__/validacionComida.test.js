@@ -1,4 +1,12 @@
-import { sanearValoresComida } from '../src/utils/validacionComida';
+import { kcalDesdeMacros, sanearValoresComida } from '../src/utils/validacionComida';
+
+describe('kcalDesdeMacros (Spec 171, CA-4)', () => {
+  it('4 kcal por g de proteína y carbohidrato, 9 por g de grasa; inválidos cuentan 0', () => {
+    expect(kcalDesdeMacros({ proteinas: '30' })).toBe(120);
+    expect(kcalDesdeMacros({ proteinas: 10, carbohidratos: '20,5', grasas: 5 })).toBe(167);
+    expect(kcalDesdeMacros({ proteinas: 'abc', grasas: -3 })).toBe(0);
+  });
+});
 
 describe('sanearValoresComida (Spec 018 / T2)', () => {
   test('devuelve valores por defecto cuando se invoca sin argumentos o vacío', () => {

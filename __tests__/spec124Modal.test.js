@@ -64,7 +64,7 @@ describe('CA-3: abrir la sesión de un día', () => {
     expect(within(hoja).getByLabelText('Serie 2: 90 kilos por 3')).toBeTruthy();
     expect(within(hoja).getByLabelText('Serie 3: 85 kilos por 5, al fallo')).toBeTruthy();
     expect(within(hoja).getByLabelText('1RM estimado: 99 kilos')).toBeTruthy();
-    expect(within(hoja).getByLabelText('Volumen: 695 kilos')).toBeTruthy();
+    expect(within(hoja).getByLabelText('Kilos movidos: 695 kilos')).toBeTruthy();
     expect(within(hoja).getByLabelText('Peso máximo: 90 kilos')).toBeTruthy();
     await fireEvent.press(within(hoja).getByRole('button', { name: 'Cerrar «Sesión del jueves 12 de noviembre»', hidden: true }));
     expect(screen.queryByTestId('hoja-sesion-ejercicio')).toBeNull();

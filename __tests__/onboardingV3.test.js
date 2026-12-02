@@ -3,6 +3,7 @@
  * CA-2 (validación por paso y cabecera) y CA-3 (saltar sin guardar; no aparece en edición).
  */
 import '../test-utils/setupComponentes';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as storage from '../src/services/storage';
@@ -35,6 +36,11 @@ const montar = async (props = {}) => {
 
 let guardado;
 
+// Spec 181: sin el borrador del alta de un test anterior.
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
 beforeEach(() => {
   jest.useFakeTimers({ now: AHORA, doNotFake: ['nextTick', 'queueMicrotask'] });
   jest.spyOn(Math, 'random').mockReturnValue(0.5);
@@ -53,31 +59,31 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     await montar();
     await presionarTexto('Empezar');
     expect(screen.getByText('¿Cómo te llamas?')).toBeTruthy();
-    expect(screen.getByText('PASO 1 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 1')).toBeTruthy();
 
     await presionarTexto('Continuar');
     expect(screen.getByText('¿Cuál es tu sexo?')).toBeTruthy();
-    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 2')).toBeTruthy();
 
     // Spec 095: el sexo ya no viene elegido.
     await rellenarPasoActual();
     await presionarTexto('Continuar');
     expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
-    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
-    expect(screen.getByLabelText('Paso 3 de 11')).toBeTruthy();
+    expect(screen.getByText('Paso 3')).toBeTruthy();
+    expect(screen.getByLabelText('Paso 3')).toBeTruthy();
   });
 
   test('paso 2 sin sexo válido: sale el error y no avanza', async () => {
     await montar();
     await presionarTexto('Empezar');
     await presionarTexto('Continuar');
-    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 2')).toBeTruthy();
 
     // Spec 095: el sexo empieza sin elegir.
     await presionarTexto('Continuar');
 
     expect(screen.getByText(/Elige tu sexo/)).toBeTruthy();
-    expect(screen.getByText('PASO 2 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 2')).toBeTruthy();
     expect(screen.getByText('¿Cuál es tu sexo?')).toBeTruthy();
   });
 
@@ -87,7 +93,7 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     await presionarTexto('Continuar');
     await rellenarPasoActual();
     await presionarTexto('Continuar');
-    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 3')).toBeTruthy();
 
     // Spec 095: 26/11/2016 → 9 años al 2026-11-23 (el año 2016 está en rango; la edad, no).
     await escribir('Día de nacimiento', '26');
@@ -96,7 +102,7 @@ describe('CA-2: una pregunta por pantalla con validación en su paso', () => {
     await presionarTexto('Continuar');
 
     expect(screen.getByText('Debes tener entre 10 y 100 años.')).toBeTruthy();
-    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 3')).toBeTruthy();
     expect(screen.getByText('¿Cuándo naciste?')).toBeTruthy();
     expect(guardado).not.toHaveBeenCalled();
   });
@@ -139,10 +145,10 @@ describe('CA-3: «Saltar por ahora»', () => {
       onboardingCompletado: true,
     };
     await montar({ modoEdicion: true, perfilInicial, onCerrar: jest.fn() });
-    expect(screen.getByText('PASO 1 / 6')).toBeTruthy();
+    expect(screen.getByText('Paso 1')).toBeTruthy();
     expect(screen.queryByLabelText('Saltar por ahora')).toBeNull();
     await presionarTexto('Continuar');
-    expect(screen.getByText('PASO 2 / 6')).toBeTruthy();
+    expect(screen.getByText('Paso 2')).toBeTruthy();
     expect(screen.queryByLabelText('Saltar por ahora')).toBeNull();
   });
 });

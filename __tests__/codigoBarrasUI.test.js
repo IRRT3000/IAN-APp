@@ -49,8 +49,8 @@ it('escribir el código, ver el producto, cambiar gramos y «Usar» rellena el f
   await fireEvent.press(screen.getByRole('button', { name: 'Usar estos datos' }));
   expect(valor('Nombre del plato, obligatorio')).toBe('Crema de cacao (25 g)');
   expect(valor('Calorías en kilocalorías')).toBe('135');
-  expect(valor('Proteínas en gramos')).toBe('1.6');
-  expect(valor('Grasas en gramos')).toBe('7.7');
+  expect(valor('Proteínas en gramos')).toBe('1,6');
+  expect(valor('Grasas en gramos')).toBe('7,7');
 });
 
 it('la cámara procesa un solo código aunque lo lea varias veces', async () => {

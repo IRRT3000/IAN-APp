@@ -76,7 +76,7 @@ export function textoDuracionAlta() {
 export const esPreguntaDeMeta = (escena) => escena >= PASO_ACTIVIDAD && escena <= PASO_GRASA;
 
 export const CATALOGO_ACTIVIDAD = [
-  { id: 'sedentaria', titulo: 'Sedentaria', subtitulo: 'Casi todo el día sentado: oficina, estudio, coche.' },
+  { id: 'sedentaria', titulo: 'Sedentaria', subtitulo: 'Pasas casi todo el día sin moverte: oficina, estudio, coche.' },
   { id: 'ligera', titulo: 'Ligera', subtitulo: 'Caminas un rato cada día o pasas parte del día de pie.' },
   { id: 'activa', titulo: 'Activa', subtitulo: 'Mucho tiempo de pie o caminando: tienda, aula, reparto.' },
   { id: 'muy_activa', titulo: 'Muy activa', subtitulo: 'Trabajo físico la mayor parte del día: obra, campo, almacén.' },

@@ -14,7 +14,7 @@ export const PASOS_EJERCICIO = Object.freeze({
     pasos: [
       'Ponte de pie con los pies a la anchura de los hombros.',
       'Baja la cadera hacia atrás, como si fueras a sentarte.',
-      'Baja hasta donde estés cómodo, con la espalda recta.',
+      'Baja hasta donde te resulte cómodo, con la espalda recta.',
       'Sube empujando el suelo con los pies.',
     ],
     seguridad: 'Las rodillas siguen la dirección de los pies. Si te duelen, baja menos.',
@@ -66,7 +66,7 @@ export const PASOS_EJERCICIO = Object.freeze({
   },
   'base-casa-7': {
     pasos: [
-      'Ponte de pie o sentado, con los brazos relajados.',
+      'De pie o en una silla, con los brazos relajados.',
       'Sube los hombros hacia las orejas.',
       'Llévalos hacia atrás y luego hacia abajo, en círculo.',
       'Haz la mitad de las veces hacia delante.',

@@ -186,9 +186,9 @@ describe('CA-3: tarjeta del plan activo en Entrenos', () => {
   test('semana 2 tras 1 sesión: «Semana 2 de 6 · Hoy toca: Sesión B» y «Empezar sesión» arranca la B', async () => {
     await guardarPlan('cero-casa', haceDias(8), 1, haceDias(7));
     await montarEntrenos();
-    expect(screen.getByText('EMPIEZO DE CERO · SEMANA 2 DE 6')).toBeTruthy();
+    expect(screen.getByText('Empiezo de cero · Semana 2 de 6 del plan')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Hoy toca: Sesión B' })).toBeTruthy();
-    expect(screen.getByText('Marca cada serie como hecha para empezar el descanso.')).toBeTruthy();
+    expect(screen.getByText('Toca el círculo con el número al terminar cada serie: así empieza el descanso.')).toBeTruthy();
     await pulsar('Empezar sesión: Casa · Sesión B · Semana 2');
     expect(screen.getByText('Sentadilla con peso corporal')).toBeTruthy();
     expect(screen.getByText(/^Casa · Sesión B · Semana 2 · Ejercicio 1 de 4/)).toBeTruthy();
@@ -239,7 +239,7 @@ describe('CA-3: tarjeta del plan activo en Entrenos', () => {
     expect(screen.getByRole('header', { name: 'Sesión de hoy terminada' })).toBeTruthy();
     // Spec 134 (E5): «Hecho por hoy…» sustituye a «La próxima…» y a la nota; el botón queda desactivado.
     expect(screen.getByText('Hecho por hoy. La siguiente sesión, mañana.')).toBeTruthy();
-    expect(screen.queryByText('Marca cada serie como hecha para empezar el descanso.')).toBeNull();
+    expect(screen.queryByText('Toca el círculo con el número al terminar cada serie: así empieza el descanso.')).toBeNull();
     expect(boton('Empezar sesión: Casa · Sesión B · Semana 1. Hecho por hoy, la siguiente sesión es mañana')).toBeDisabled();
     const guardados = JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY));
     expect(guardados).toHaveLength(4);
@@ -299,15 +299,15 @@ describe('B3: filas ya rellenas, «Subir a X kg» y segundos', () => {
     expect(screen.queryByTestId('aviso-subir-peso')).toBeNull();
   });
 
-  test('plancha: cabecera «SEG», campos «Segundos de la serie N», placeholder «seg» y sin objetivo', async () => {
+  test('plancha: cabecera «Seg», campos «Segundos de la serie N», placeholder «seg» y sin objetivo', async () => {
     await guardarPlan('cero-casa', HOY);
     await montarEntrenos([sesion('Plancha isométrica abdominal', haceDias(2), 2, 0, 20)]);
     await pulsar('Empezar sesión: Casa · Sesión A · Semana 1');
     await pulsar('Saltar Sentadilla con peso corporal');
     await pulsar('Saltar Flexiones en la pared');
     await pulsar('Saltar Puente de glúteo en el suelo');
-    expect(screen.getByText('SEG')).toBeTruthy();
-    expect(screen.queryByText('REPS')).toBeNull();
+    expect(screen.getByText('Seg')).toBeTruthy();
+    expect(screen.queryByText('Reps')).toBeNull();
     const campo = screen.getByLabelText('Segundos de la serie 1');
     expect(campo.props.value).toBe('20');
     expect(campo.props.placeholder).toBe('seg');
@@ -361,7 +361,7 @@ describe('CA-4: caminar y movilidad', () => {
     // Abrir y cerrar otro cardio después no vuelve a arrancar nada.
     await pulsar('Salir de la rutina');
     await responderAlerta('Salir');
-    await pulsar('Registrar cardio');
+    await pulsar('Cardio: registrar');
     await pulsar('Cerrar sin guardar');
     await act(async () => {
       await new Promise((r) => setTimeout(r, 300));

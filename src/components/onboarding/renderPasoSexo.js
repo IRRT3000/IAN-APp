@@ -78,7 +78,7 @@ export const crearRenderPasoSexo = (ctx) => (...args) => {
             <Feather name="sliders" size={14} color={TOKENS.colors.textPrimary} />
             <View style={styles.bioCalibrationTextCol}>
               <Text style={styles.bioCalibrationTag}>
-                PARA TU META DE CALORÍAS
+                Para tu meta de calorías
               </Text>
               <Text style={styles.bioCalibrationDesc}>
                 Se usa solo para estimar tu gasto de calorías.

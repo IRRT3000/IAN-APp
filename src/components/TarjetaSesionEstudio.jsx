@@ -89,7 +89,7 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
                   { color: esEscuela ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary },
                 ]}
               >
-                {categoriaMateria.toUpperCase()}
+                {categoriaMateria}
               </Text>
             </View>
           </View>
@@ -170,8 +170,11 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
     minHeight: TOKENS.touchTarget.minHeight,
   },
+  // Spec 179 (R3): con letra grande la fecha baja a otra línea en vez de cortar la categoría.
   filaCabecera: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: TOKENS.spacing.xs,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: TOKENS.spacing.xs,
@@ -191,6 +194,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   badgeCategoria: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 6,
@@ -212,7 +216,6 @@ const styles = StyleSheet.create({
   textoBadgeCategoria: {
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
-    letterSpacing: 0.5,
   },
   badgeFecha: {
     flexDirection: 'row',

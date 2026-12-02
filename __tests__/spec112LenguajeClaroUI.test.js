@@ -66,13 +66,13 @@ beforeEach(async () => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('CA-1: objetivo con su nombre claro y el valor guardado intacto', () => {
-  test('los chips de Físico muestran «Perder grasa» y el perfil sigue con «Definición»', async () => {
+  test('los chips de Físico muestran «Bajar de peso» y el perfil sigue con «Definición»', async () => {
     await AsyncStorage.setItem('@fitness_tracker_perfil_v1', JSON.stringify(PERFIL));
     await render(
       <CambioFisicoView cambiosExternos={[]} entrenamientosHoy={[]} comidasHoy={[]} perfilExterno={PERFIL} perfilUsuario={PERFIL} />
     );
     await esperar();
-    expect(screen.getByRole('radio', { name: 'Objetivo Perder grasa' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' })).toBeChecked();
     ['Ganar músculo', 'Mantener mi peso', 'Perder grasa y ganar músculo'].forEach((t) =>
       expect(screen.getByRole('radio', { name: `Objetivo ${t}` })).not.toBeChecked()
     );
@@ -80,10 +80,10 @@ describe('CA-1: objetivo con su nombre claro y el valor guardado intacto', () =>
     expect((await cargarPerfilUsuario()).objetivo).toBe('Definición');
   });
 
-  test('la insignia de Configuración dice «PERDER GRASA»', async () => {
+  test('la insignia de Configuración dice «Bajar de peso» (Spec 239: sin mayúsculas)', async () => {
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await esperar();
-    expect(screen.getByText('PERDER GRASA')).toBeTruthy();
+    expect(screen.getByText('Bajar de peso')).toBeTruthy();
     expect(screen.queryByText('DEFINICIÓN')).toBeNull();
   });
 });
@@ -167,7 +167,7 @@ describe('CA-6: placeholders de ejemplo', () => {
     expect(screen.getByLabelText('Proteínas en gramos').props.placeholder).toBe('Ej. 25');
     expect(screen.getByLabelText('Carbohidratos en gramos').props.placeholder).toBe('Ej. 50');
     expect(screen.getByLabelText('Grasas en gramos').props.placeholder).toBe('Ej. 15');
-    expect(screen.getByText('CARBOHIDR. (G)')).toBeTruthy();
+    expect(screen.getByText('Carbohidr. (g)')).toBeTruthy();
     await vista.unmount();
 
     const peso = await render(<ModalAnotarPeso visible pesoInicial={80} onCerrar={jest.fn()} onGuardar={jest.fn()} />);

@@ -133,6 +133,7 @@ export function textoSemana({ dias, meta, cuenta } = {}) {
     const cuantos = `${conNumero(d, 'día', 'días')}${sufijo}`;
     return { visible: `Meta cumplida · ${cuantos}`, leido: `Esta semana: meta cumplida, ${cuantos}` };
   }
-  return { visible: `Semana ${d} de ${m}`, leido: `Esta semana: ${d} de ${conNumero(m, 'día', 'días')}${sufijo}` };
+  // Spec 179 (F1): «1 de 3 días esta semana», como en Inicio; «Semana 1 de 3» chocaba con «Semana 1 de 6» del plan.
+  return { visible: `${d} de ${conNumero(m, 'día', 'días')} esta semana`, leido: `Esta semana: ${d} de ${conNumero(m, 'día', 'días')}${sufijo}` };
 }
 

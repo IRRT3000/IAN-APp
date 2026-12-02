@@ -205,7 +205,7 @@ describe('D3 (CA-3): peso de hoy en la revisión semanal y peso del alta', () =>
     const HOY = '2026-11-30';
     const r = estimarGasto({ comidas: [], registrosPeso: [{ fecha: HOY, pesoKg: 70, creadoEn: 1 }], hoy: HOY });
     expect(r).toEqual({ falta: 'peso', pesos: 1, diasTramo: 0 });
-    expect(textoFalta(r)).toContain('Llevas 1 peso.');
+    expect(textoFalta(r)).toContain('Llevas 1 día con peso.');
   });
 
   const AHORA = new Date(2026, 10, 30, 5, 39, 0);
@@ -243,7 +243,8 @@ describe('D3 (CA-3): peso de hoy en la revisión semanal y peso del alta', () =>
       fecha: HOY,
       pesoKg: 74,
       hora12h: '05:39',
-      momentoDia: 'En ayunas',
+      // Spec 205: el alta no supone el momento del día.
+      momentoDia: '',
       alturaCm: 182,
       cantidadFotos: 0,
     });

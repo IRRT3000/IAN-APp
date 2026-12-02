@@ -10,7 +10,7 @@ import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { LIMITES_META_NUTRICION } from '../services/storage';
 import { anunciarError } from '../utils/accesibilidad';
-import { reescalarMacros } from '../utils/metaNutricional';
+import { TEXTO_CONSULTAR_MEDICO, consultarMedico, reescalarMacros } from '../utils/metaNutricional';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 import { Chip, Tocable } from './base';
 import { METAS_AGUA_ML } from '../utils/metaAgua';
@@ -23,10 +23,10 @@ const litrosLeidos = (ml) => `${String(ml / 1000).replace('.', ',')} litros`;
 export const TEXTO_METAS_MEDICO = '¿Tu médico te dio metas? Escríbelas aquí';
 
 const CAMPOS = [
-  { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Meta de calorías en kilocalorías' },
-  { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Meta de proteínas en gramos' },
-  { clave: 'carbohidratos', titulo: 'CARBOHIDR. (G)', etiqueta: 'Meta de carbohidratos en gramos' },
-  { clave: 'grasas', titulo: 'GRASAS (G)', etiqueta: 'Meta de grasas en gramos' },
+  { clave: 'calorias', titulo: 'Calorías (kcal)', etiqueta: 'Meta de calorías en kilocalorías' },
+  { clave: 'proteinas', titulo: 'Proteínas (g)', etiqueta: 'Meta de proteínas en gramos' },
+  { clave: 'carbohidratos', titulo: 'Carbohidr. (g)', etiqueta: 'Meta de carbohidratos en gramos' },
+  { clave: 'grasas', titulo: 'Grasas (g)', etiqueta: 'Meta de grasas en gramos' },
 ];
 
 const aNumero = (texto) => Number(String(texto ?? '').replace(',', '.').trim());
@@ -56,6 +56,8 @@ export default function ModalMetaNutricion({
   metaAguaGuardada = null,
   metaAguaAutomatica = 2000,
   metaAguaCargada = true,
+  // Spec 144: con 60 años o más, nota «Consúltalo con tu médico» tras la meta automática.
+  perfilUsuario = null,
 }) {
   const insets = useSafeInsets();
   const [valores, setValores] = useState({
@@ -215,6 +217,11 @@ export default function ModalMetaNutricion({
                     'La meta automática sale de tu perfil, que aún no está completo. '}
                 Estimación orientativa, no es consejo médico.
               </Text>
+              {consultarMedico(perfilUsuario) ? (
+                <Text style={styles.textoAyuda} testID="linea-consultar-medico">
+                  {TEXTO_CONSULTAR_MEDICO}
+                </Text>
+              ) : null}
 
               <Tocable
                 accessibilityRole="button"
@@ -244,7 +251,7 @@ export default function ModalMetaNutricion({
               <Text style={styles.textoAyuda} testID="linea-metas-medico">
                 {TEXTO_METAS_MEDICO}
               </Text>
-              <Text style={styles.etiquetaCampo}>META PROPIA</Text>
+              <Text style={styles.etiquetaCampo}>Meta propia</Text>
               <View style={styles.gridMacros}>
                 {CAMPOS.map((campo) => (
                   <View key={campo.clave} style={styles.cajaMacro}>
@@ -260,7 +267,7 @@ export default function ModalMetaNutricion({
                 ))}
               </View>
 
-              <Text style={styles.etiquetaCampo}>AGUA</Text>
+              <Text style={styles.etiquetaCampo}>Agua</Text>
               <View style={styles.filaAgua} accessibilityRole="radiogroup" accessibilityLabel="Meta de agua">
                 <Chip
                   etiqueta={`Automática (${litros(metaAguaAutomatica)})`}

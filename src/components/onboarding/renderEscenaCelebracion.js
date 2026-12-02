@@ -70,10 +70,10 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
             <Animated.View style={[styles.celebHeaderBlock, celebHeaderAnimStyle]}>
               <View style={styles.whitePillBadge}>
                 <Text style={styles.whitePillBadgeText}>
-                  TU PERFIL
+                  Tu perfil
                 </Text>
               </View>
-              <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.celebMainTitle}>PERFIL LISTO</Text>
+              <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.celebMainTitle}>Perfil listo</Text>
               <Text style={styles.celebSubtitle}>
                 Ya puedes registrar entrenos, comidas y tu peso. Tu meta de calorías está
                 calculada.
@@ -95,20 +95,20 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                 </View>
                 <View style={styles.passportStatusBadge}>
                   <Feather name="shield" size={12} color={TOKENS.colors.textPrimary} />
-                  <Text style={styles.passportStatusText}>ACTIVO</Text>
+                  <Text style={styles.passportStatusText}>Activo</Text>
                 </View>
               </View>
   
               <View style={styles.passportGrid}>
                 <Animated.View style={[styles.passportCell, pItem1Style]}>
-                  <Text style={styles.passportCellLabel}>IDENTIDAD</Text>
+                  <Text style={styles.passportCellLabel}>Identidad</Text>
                   <Text style={styles.passportCellValue}>
                     {`${perfilFinal.nombre || 'Atleta'} · ${perfilFinal.sexo}`}
                   </Text>
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem2Style]}>
-                  <Text style={styles.passportCellLabel}>EDAD EXACTA</Text>
+                  <Text style={styles.passportCellLabel}>Edad exacta</Text>
                   <Text style={styles.passportCellValue}>
                     {`${edadFinal !== null ? edadFinal : '--'} años`}
                   </Text>
@@ -118,23 +118,24 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem3Style]}>
-                  <Text style={styles.passportCellLabel}>ESTATURA</Text>
+                  <Text style={styles.passportCellLabel}>Estatura</Text>
                   <Text style={styles.passportCellValue}>
                     {`${estaturaMostrada} cm`}
                   </Text>
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem4Style]}>
-                  <Text style={styles.passportCellLabel}>PESO AL EMPEZAR</Text>
+                  <Text style={styles.passportCellLabel}>Peso al empezar</Text>
                   <Text style={styles.passportCellValue}>
                     {`${pesoBaseMostrado} kg`}
                   </Text>
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem5Style]}>
-                  <Text style={styles.passportCellLabel}>EXPERIENCIA</Text>
+                  <Text style={styles.passportCellLabel}>Experiencia</Text>
                   <Text style={styles.passportCellValue}>
-                    {tiempoFinal?.texto || 'Recién iniciado'}
+                    {/* Spec 172 (CA-3): con «No entreno», «Empiezas ahora» como en Ajustes. */}
+                    {sinEntreno ? 'Empiezas ahora' : tiempoFinal?.texto || 'Recién iniciado'}
                   </Text>
                   {/* Spec 123: con «No entreno» la fecha es la de hoy y no se muestra «Desde …». */}
                   {sinEntreno ? null : (
@@ -145,7 +146,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                 </Animated.View>
   
                 <Animated.View style={[styles.passportCell, pItem6Style]}>
-                  <Text style={styles.passportCellLabel}>OBJETIVO</Text>
+                  <Text style={styles.passportCellLabel}>Objetivo</Text>
                   <Text style={styles.passportCellValue}>{etiquetaObjetivo(perfilFinal.objetivo)}</Text>
                 </Animated.View>
               </View>
@@ -153,7 +154,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
               <View style={styles.passportFooter}>
                 <Feather name="cpu" size={13} color={TOKENS.colors.textSecondary} />
                 <Text style={styles.passportFooterText}>
-                  PERFIL GUARDADO EN ESTE TELÉFONO
+                  Perfil guardado en este teléfono
                 </Text>
               </View>
             </Animated.View>

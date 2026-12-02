@@ -175,6 +175,8 @@ export const TOKENS = {
     cardPadding: 16,
     /** Único hueco para la barra de pestañas: paddingBottom = bottomBarClearance + insets.bottom. */
     bottomBarClearance: 80,
+    /** Spec 216: ancho máximo de la app (App, barra de pestañas y Live Mode). */
+    anchoMaxApp: 540,
   },
 
   borders: {

@@ -12,10 +12,10 @@ import * as storage from '../src/services/storage';
 import * as alertUtils from '../src/utils/alertUtils';
 import * as sonidos from '../src/services/sonidos';
 import { anunciar } from '../src/utils/accesibilidad';
-import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { STORAGE_KEY_RUTINAS } from '../src/services/rutinas';
-import { ESPERA_DESCANSO_FILA_MS, textoGuardadoRutina } from '../src/components/LiveModeModal';
+import { textoGuardadoRutina } from '../src/components/LiveModeModal';
 import { textoNuevoRecord } from '../src/components/entrenamientos/FranjaMetaCumplida';
+import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
 jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
@@ -71,11 +71,14 @@ const rellenar = async (n, peso = '60', reps = '8') => {
   }
 };
 const anunciosDescanso = () => anunciar.mock.calls.filter(([t]) => /^Descanso de/.test(String(t))).length;
-// La espera real del descanso de una fila preparada (ESPERA_DESCANSO_FILA_MS) más un margen.
+// Spec 225: ya no hay espera de fila completa; 1 s basta para ver que nada arranca solo.
 const esperarDescanso = () =>
   act(async () => {
-    await new Promise((r) => setTimeout(r, ESPERA_DESCANSO_FILA_MS + 150));
+    await new Promise((r) => setTimeout(r, 1000));
   });
+// Spec 225: marcar anuncia «Serie N hecha. Descanso de …».
+const anunciosConDescanso = () => anunciar.mock.calls.filter(([t]) => /Descanso de/.test(String(t))).length;
+const marcar = (n) => fireEvent.press(screen.getByRole('checkbox', { name: `Serie ${n} hecha` }));
 const borradorGuardado = async () => JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY_SESION_ACTIVA_DRAFT));
 
 let espiaAlerta;
@@ -91,7 +94,8 @@ afterEach(() => {
 });
 
 describe('CA-13 empezar', () => {
-  test('«Empezar plantilla Empuje» sin historial: línea de rutina, 3 filas vacías, reps en gris y borrador', async () => {
+  // Spec 139: las filas llevan las reps de la rutina como valor real; sin historial, el peso vacío.
+  test('«Empezar plantilla Empuje» sin historial: línea de rutina, 3 filas con las reps y borrador', async () => {
     await montar();
     await empezar('Empuje');
     expect(screen.getByText(BANCA)).toBeTruthy();
@@ -99,7 +103,7 @@ describe('CA-13 empezar', () => {
     expect(screen.getByText(`Empuje · Ejercicio 1 de 5 · Después: ${INCLINADO}`)).toBeTruthy();
     expect(filas()).toHaveLength(3);
     filas().forEach((f) => expect(f.props.value).toBe(''));
-    expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('8');
+    expect(screen.getByLabelText('Repeticiones, serie 1').props.value).toBe('8');
     expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
     expect(screen.getByRole('button', { name: `Saltar ${BANCA}` })).toBeTruthy();
     expect(screen.getByRole('button', { name: `Guardar y seguir: pasar a ${INCLINADO}` })).toBeTruthy();
@@ -111,7 +115,8 @@ describe('CA-13 empezar', () => {
     expect(b.seriesDetalle).toEqual([]);
   });
 
-  test('con historial sale «La última vez» y el gris de la serie 1 son los valores de entonces', async () => {
+  // Spec 139: con historial, las filas traen el peso de la última vez y las reps de la rutina (sin «La última vez»).
+  test('con historial las filas llevan el peso de entonces y las reps de la rutina', async () => {
     const previo = {
       id: 'p1',
       ejercicio: BANCA,
@@ -124,49 +129,57 @@ describe('CA-13 empezar', () => {
     };
     await montar({ lista: [previo] });
     await empezar('Empuje');
-    expect(screen.getByRole('header', { name: /La última vez/ })).toBeTruthy();
-    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.placeholder).toBe('70');
-    expect(screen.getByLabelText('Repeticiones, serie 1').props.placeholder).toBe('5');
-    // Serie 2: sin valor de la última vez, cae a las reps de la rutina.
-    expect(screen.getByLabelText('Repeticiones, serie 2').props.placeholder).toBe('8');
-    // «Repetir» carga las series como siempre.
-    await fireEvent.press(screen.getByRole('button', { name: /^Repetir/ }));
-    expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('70');
-    expect(filas()).toHaveLength(1);
+    expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
+    expect(filas()).toHaveLength(3);
+    // Una sola serie de entonces: las tres filas toman su peso.
+    filas().forEach((f) => expect(f.props.value).toBe('70'));
+    [1, 2, 3].forEach((n) => expect(screen.getByLabelText(`Repeticiones, serie ${n}`).props.value).toBe('8'));
   });
 
-  test('completar una fila preparada arranca el descanso solo cuando la fila queda completa un momento', async () => {
+  // Spec 225 (CA-1 y CA-2): escribir no arranca el descanso; marcar la serie sí.
+  test('completar una fila preparada no arranca el descanso; marcarla sí', async () => {
     await montar();
     await empezar('Empuje');
     anunciar.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '1');
-    // La primera cifra de «12» no lo dispara: aún se está tecleando.
-    expect(anunciosDescanso()).toBe(0);
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '12');
     await esperarDescanso();
-    expect(anunciosDescanso()).toBe(1);
-    expect(anunciar).toHaveBeenCalledWith('Descanso de 90 segundos');
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '10');
-    await esperarDescanso();
-    expect(anunciosDescanso()).toBe(1);
+    expect(anunciosConDescanso()).toBe(0);
+    await marcar(1);
+    expect(anunciar).toHaveBeenCalledWith('Serie 1 hecha. Descanso de 90 segundos');
+    expect(anunciosConDescanso()).toBe(1);
   });
 
-  test('borrar la fila antes de que pase la espera no arranca el descanso', async () => {
+  // Spec 225 (CA-3): marcar otra serie con el descanso en marcha lo reinicia.
+  test('marcar la serie 2 con el descanso en marcha lo vuelve a arrancar', async () => {
     await montar();
     await empezar('Empuje');
-    anunciar.mockClear();
     await rellenar(1);
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '');
-    await esperarDescanso();
-    expect(anunciosDescanso()).toBe(0);
+    await rellenar(2);
+    await marcar(1);
+    anunciar.mockClear();
+    await marcar(2);
+    expect(anunciar).toHaveBeenCalledWith('Serie 2 hecha. Descanso de 90 segundos');
+  });
+
+  // Spec 225 (CA-4) y Spec 194: desmarcar y volver a marcar no reinicia el descanso.
+  test('desmarcar y volver a marcar la misma serie no reinicia el descanso', async () => {
+    await montar();
+    await empezar('Empuje');
+    await rellenar(1);
+    await marcar(1);
+    anunciar.mockClear();
+    await marcar(1);
+    await marcar(1);
+    expect(anunciosConDescanso()).toBe(0);
   });
 
   test('«Agregar serie» no reinicia ni reanuncia el descanso que ya corre', async () => {
     await montar();
     await empezar('Empuje');
     await rellenar(1);
-    await esperarDescanso();
+    await marcar(1);
     anunciar.mockClear();
     await pulsar('Agregar serie');
     expect(anunciosDescanso()).toBe(0);
@@ -176,24 +189,29 @@ describe('CA-13 empezar', () => {
   test('al eliminar una fila, las completadas se renumeran con ella', async () => {
     await montar();
     await empezar('Empuje');
-    // La fila 2 arranca el descanso; se salta para que el siguiente pueda anunciarse.
+    // La fila 2 arranca el descanso al marcarla; se salta para que el siguiente pueda anunciarse.
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 2'), '60');
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 2'), '8');
-    await esperarDescanso();
+    await marcar(2);
     await pulsar('Saltar descanso');
-    anunciar.mockClear();
     // Se quita la fila 1 (vacía): la completada pasa a ser la 1 y la vacía de la antigua 3, la 2.
     // Spec 121 (RF-2): la papelera pasa a «Más opciones de la serie N» › «Eliminar serie».
     await pulsar('Más opciones de la serie 1');
     await pulsar('Eliminar serie 1');
     expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('60');
+    anunciar.mockClear();
+    // La completada (ahora la 1) no vuelve a arrancarlo; la nueva 2 sí.
+    await marcar(1);
+    await marcar(1);
+    expect(anunciosConDescanso()).toBe(0);
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 2'), '60');
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 2'), '8');
-    await esperarDescanso();
-    expect(anunciosDescanso()).toBe(1);
+    await marcar(2);
+    expect(anunciosConDescanso()).toBe(1);
   });
 
-  test('borrar una fila vacía preparada no quita «La última vez»', async () => {
+  // Spec 139: con las filas rellenas ya no sale «La última vez»; quitar una fila preparada deja las otras igual.
+  test('borrar una fila preparada deja las demás con sus valores', async () => {
     const previo = {
       id: 'p1',
       ejercicio: BANCA,
@@ -210,16 +228,21 @@ describe('CA-13 empezar', () => {
     await pulsar('Más opciones de la serie 3');
     await pulsar('Eliminar serie 3');
     expect(filas()).toHaveLength(2);
-    expect(screen.getByRole('header', { name: /La última vez/ })).toBeTruthy();
+    filas().forEach((f) => expect(f.props.value).toBe('70'));
+    expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
   });
 
-  test('si se vacía lo escrito, el borrador de la rutina queda sin series (no vuelven valores borrados)', async () => {
+  // Spec 139: las filas llevan las reps de la rutina, así que el borrador conserva esas reps sin el peso borrado.
+  test('si se vacía lo escrito, el borrador de la rutina no conserva el valor borrado', async () => {
     await montar();
     await empezar('Empuje');
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
     await waitFor(async () => expect((await borradorGuardado()).seriesDetalle).toHaveLength(3));
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '');
-    await waitFor(async () => expect((await borradorGuardado()).seriesDetalle).toEqual([]));
+    await waitFor(async () =>
+      expect((await borradorGuardado()).seriesDetalle.map((s) => s.peso)).toEqual(['', '', ''])
+    );
+    expect((await borradorGuardado()).seriesDetalle.map((s) => s.repeticiones)).toEqual(['8', '8', '8']);
     const b = await borradorGuardado();
     expect(b.rutina).toEqual(expect.objectContaining({ id: 'plantilla-empuje', indice: 0 }));
     expect(b.ejercicio).toBe(BANCA);
@@ -262,6 +285,8 @@ describe('CA-14 avanzar', () => {
     expect(anunciar).toHaveBeenCalledWith('Ejercicio guardado. Rutina terminada');
   });
 
+
+
   test('un récord intermedio se anuncia con el siguiente y su franja sigue tras un ejercicio sin récord', async () => {
     const previo = (id, ejercicio, peso) => ({
       id,
@@ -288,7 +313,8 @@ describe('CA-14 avanzar', () => {
   test('en un día pasado todos los registros llevan esa fecha', async () => {
     const pasado = haceDias(2);
     await montar({ rutinas: [MIA] });
-    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(pasado, { conAnio: false })}`) }));
+    // Spec 141: la tira va de lunes a domingo; si ese día cae en la semana anterior, se cambia de semana.
+    await pulsarDiaEnTira(pasado);
     await empezar('Mía', false);
     await rellenar(2);
     await pulsar('Guardar y seguir: pasar a Curl');
@@ -406,6 +432,54 @@ describe('CA-16 reanudar', () => {
     expect(screen.getByText('Otro ejercicio')).toBeTruthy();
     expect(screen.queryByText(/Ejercicio \d de 5/)).toBeNull();
     expect(screen.queryByRole('button', { name: /^Saltar / })).toBeNull();
+  });
+});
+
+describe('Spec 194: la marca «hecha» vuelve al reanudar', () => {
+  const borrador = {
+    idEjercicio: 'r1-0',
+    ejercicio: 'Remo',
+    grupoMuscular: 'Pecho',
+    implemento: 'Barra',
+    seriesDetalle: [
+      { serie: 1, peso: '50', repeticiones: '10', hecha: true },
+      { serie: 2, peso: '50', repeticiones: '10' },
+    ],
+    iniciadoEn: 1,
+    fecha: HOY,
+    rutina: { id: 'r1', nombre: 'Mía', ejercicios: [ej('Remo', 2), ej('Curl', 3)], indice: 0 },
+  };
+  const casilla = (n) => screen.getByRole('checkbox', { name: `Serie ${n} hecha` });
+
+  test('CA-2 y CA-3: la fila sigue marcada, no arranca descanso y editarla tampoco lo arranca', async () => {
+    await montar({ borrador });
+    expect(casilla(1)).toBeChecked();
+    expect(casilla(2)).not.toBeChecked();
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(0);
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '52,5');
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(0);
+    expect(casilla(1)).toBeChecked();
+  });
+
+  test('CA-4: desmarcar guarda el borrador sin la marca; CA-6: saltar pregunta con la fila hecha', async () => {
+    await montar({ borrador });
+    await pulsar('Saltar Remo');
+    expect(espiaAlerta).toHaveBeenCalledWith('Saltar ejercicio', expect.anything(), expect.anything());
+    await fireEvent.press(casilla(1));
+    await vaciar();
+    expect(casilla(1)).not.toBeChecked();
+    const b = await borradorGuardado();
+    expect(b.seriesDetalle.some((x) => 'hecha' in x)).toBe(false);
+  });
+
+  test('CA-5: al guardar, el entreno no lleva `hecha`', async () => {
+    await montar({ borrador });
+    await pulsar('Guardar y seguir: pasar a Curl');
+    await waitFor(async () => expect(await storage.cargarEntrenamientos()).toHaveLength(1));
+    const [registro] = await storage.cargarEntrenamientos();
+    expect(JSON.stringify(registro)).not.toMatch(/hecha/);
   });
 });
 

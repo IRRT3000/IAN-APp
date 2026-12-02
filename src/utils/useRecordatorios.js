@@ -3,6 +3,8 @@
  * algo hoy, al cambiar la configuración (`version`), al cambiar el agua (o la meta, el check-in o el respaldo) y al
  * volver la app a primer plano. Solo dispara: la fecha, la hora, el agua, su meta, los check-ins y el último
  * respaldo se leen frescos cuando la reprogramación se ejecuta.
+ * Spec 143: también en la web (avisos del navegador con la pestaña abierta); allí, además, cada hora, porque los
+ * temporizadores solo cubren las próximas 24 h.
  */
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -19,6 +21,7 @@ import { obtenerFechaLocal } from './dateUtilsLocal';
 import { horaEfectiva } from './recordatorios';
 
 const ESPERA_MS = 400;
+export const INTERVALO_WEB_MS = 60 * 60 * 1000;
 
 const deHoy = (lista, hoy) => (Array.isArray(lista) ? lista.filter((r) => r?.fecha === hoy) : []);
 
@@ -32,7 +35,7 @@ export function useRecordatorios({ datosCargados, entrenamientos, comidas, sesio
   const programarRef = useRef(() => {});
   useEffect(() => {
     programarRef.current = () => {
-      if (!datosCargados || Platform.OS === 'web') return;
+      if (!datosCargados) return;
       clearTimeout(temporizadorRef.current);
       temporizadorRef.current = setTimeout(() => {
         reprogramarRecordatorios(async (pref) => {
@@ -77,9 +80,12 @@ export function useRecordatorios({ datosCargados, entrenamientos, comidas, sesio
     const sub = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') programarRef.current();
     });
+    // Spec 143: en la web, una reprogramación cada hora (RNW ya avisa al volver a la pestaña).
+    const intervalo = Platform.OS === 'web' ? setInterval(() => programarRef.current(), INTERVALO_WEB_MS) : null;
     return () => {
       quitarHabitos();
       sub?.remove?.();
+      if (intervalo) clearInterval(intervalo);
       clearTimeout(temporizadorRef.current);
     };
   }, []);

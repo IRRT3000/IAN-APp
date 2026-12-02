@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- La fila web con avisos apagados (\`FilaWeb\`, «X. Apagado») se deja igual a propósito: no choca con otros nombres.
