@@ -8,6 +8,11 @@
  * - Cero emojis: iconos Feather.
  */
 
+// Spec 165 (CA-1): escala única de tamaños de letra; los pasos coinciden con `typography`.
+const FONT_SIZE = { xs: 12, sm: 13, md: 14, base: 16, lg: 17, xl: 22, xxl: 28, display: 34 };
+// Cifra grande de métrica: fuera de la escala de texto a propósito.
+const TAMANO_METRICA_XL = 48;
+
 export const TOKENS = {
   // Spec 074: paleta v3 «Grafito y salvia» (specs/072-ui-premium/decision-paleta.md). Mismos nombres
   // de token que en v1/v2 para no romper el código; cambian los valores. Un solo acento (salvia).
@@ -121,19 +126,23 @@ export const TOKENS = {
     compacta: 1.2,
   },
 
+  // Spec 165 (CA-1): pasos de tamaño de letra para estilos que no usan un estilo completo de `typography`.
+  fontSize: FONT_SIZE,
+
   // Spec 038: escala tipográfica v2 (diseno.md §2.2). Los estilos nuevos no fijan color.
+  // Spec 165 (CA-3): solo pesos 400, 600 y 700.
   typography: {
-    display: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.6 },
-    title1: { fontSize: 28, lineHeight: 36, fontWeight: '700', letterSpacing: -0.4 },
-    title2: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
-    headline: { fontSize: 17, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
-    body: { fontSize: 16, lineHeight: 24, fontWeight: '400', letterSpacing: 0 },
-    callout: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0 },
-    caption: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.1 },
-    label: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0 },
-    metricXL: { fontSize: 48, lineHeight: 52, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'] },
-    metricL: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
-    metricM: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
+    display: { fontSize: FONT_SIZE.display, lineHeight: 40, fontWeight: '700', letterSpacing: -0.6 },
+    title1: { fontSize: FONT_SIZE.xxl, lineHeight: 36, fontWeight: '700', letterSpacing: -0.4 },
+    title2: { fontSize: FONT_SIZE.xl, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
+    headline: { fontSize: FONT_SIZE.lg, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
+    body: { fontSize: FONT_SIZE.base, lineHeight: 24, fontWeight: '400', letterSpacing: 0 },
+    callout: { fontSize: FONT_SIZE.md, lineHeight: 20, fontWeight: '400', letterSpacing: 0 },
+    caption: { fontSize: FONT_SIZE.xs, lineHeight: 16, fontWeight: '400', letterSpacing: 0.1 },
+    label: { fontSize: FONT_SIZE.sm, lineHeight: 18, fontWeight: '600', letterSpacing: 0 },
+    metricXL: { fontSize: TAMANO_METRICA_XL, lineHeight: 52, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+    metricL: { fontSize: FONT_SIZE.display, lineHeight: 40, fontWeight: '700', letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
+    metricM: { fontSize: FONT_SIZE.xl, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
   },
 
   // Spec 067: área táctil extra para botones de texto compactos (12 = spacing.ms; con 20 de alto suman 44).

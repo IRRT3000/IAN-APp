@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
   textoBadge: {
     color: C.badgeText,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 13,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],

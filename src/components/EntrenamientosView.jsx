@@ -1056,6 +1056,7 @@ export default function EntrenamientosView({
             <EstadoVacio
               icono="activity"
               frase="Aún no hay ejercicios hoy."
+              vistaPrevia={2}
             />
           ) : (
             <EstadoVacio

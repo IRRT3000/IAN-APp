@@ -264,14 +264,14 @@ const styles = StyleSheet.create({
   },
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.lg,
+    fontWeight: '700',
     letterSpacing: -0.3,
   },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '400',
     marginTop: 2,
   },
   botonCerrar: {
@@ -301,13 +301,13 @@ const styles = StyleSheet.create({
   },
   textoPastilla: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   textoPastillaActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   tarjetaInput: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   },
   etiquetaCampo: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.8,
     marginBottom: 6,
@@ -333,15 +333,15 @@ const styles = StyleSheet.create({
   heroInput: {
     flex: 1,
     color: TOKENS.colors.textPrimary,
-    fontSize: 30,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xxl,
+    fontWeight: '700',
     letterSpacing: -0.5,
     padding: 0,
     margin: 0,
   },
   unidadHeroInput: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     fontWeight: '700',
     marginLeft: 8,
   },
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   },
   etiquetaResultado: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.8,
   },
@@ -373,8 +373,8 @@ const styles = StyleSheet.create({
   },
   valorResultado: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 34,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.display,
+    fontWeight: '700',
     letterSpacing: -0.6,
   },
   valorResultadoInvalido: {
@@ -382,14 +382,14 @@ const styles = StyleSheet.create({
   },
   unidadResultado: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 18,
+    fontSize: TOKENS.fontSize.lg,
     fontWeight: '700',
     marginLeft: 8,
   },
   textoFormula: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '400',
   },
   botonAccionPrincipal: {
     backgroundColor: TOKENS.colors.accentWhite,
@@ -401,8 +401,8 @@ const styles = StyleSheet.create({
   },
   textoBotonAccionPrincipal: {
     color: TOKENS.colors.textInverse,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
 });

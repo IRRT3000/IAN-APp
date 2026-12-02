@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
     borderTopWidth: TOKENS.borders.width,
     borderTopColor: C.borderSubtle,
   },
-  titulo: { color: C.textPrimary, fontSize: 14, fontWeight: '600' },
-  nota: { color: C.textMuted, fontSize: 12, marginTop: TOKENS.spacing.sm },
+  titulo: { color: C.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600' },
+  nota: { color: C.textMuted, fontSize: TOKENS.fontSize.xs, marginTop: TOKENS.spacing.sm },
 });

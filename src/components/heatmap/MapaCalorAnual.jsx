@@ -152,13 +152,13 @@ const styles = StyleSheet.create({
   },
   titulo: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     fontWeight: '700',
     letterSpacing: -0.3,
   },
   subtitulo: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 2,
   },
   selectorAnio: {
@@ -179,8 +179,8 @@ const styles = StyleSheet.create({
   },
   textoAnioActual: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
     marginHorizontal: 8,
   },
   cuadriculaMeses: {

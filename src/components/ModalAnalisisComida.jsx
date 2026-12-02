@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   tituloCabecera: {
     ...TOKENS.typography.title,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     marginRight: TOKENS.spacing.sm,
   },
   botonCerrar: {
@@ -527,13 +527,13 @@ const styles = StyleSheet.create({
   },
   textoCambiarFoto: {
     ...TOKENS.typography.subtitle,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     color: TOKENS.colors.textPrimary,
     marginLeft: 5,
   },
   etiquetaCampo: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 6,
   },
   textoAyudaCampo: {
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.md,
     color: TOKENS.colors.textPrimary,
     padding: TOKENS.spacing.sm + 4,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     textAlignVertical: 'top',
     minHeight: 60,
     marginBottom: TOKENS.spacing.sm,
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     paddingHorizontal: TOKENS.spacing.sm + 4,
     paddingVertical: 8,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   bloqueAnalizando: {
     paddingVertical: TOKENS.spacing.xxl,
@@ -575,11 +575,11 @@ const styles = StyleSheet.create({
   textoAnalizandoTitulo: {
     ...TOKENS.typography.title,
     marginTop: TOKENS.spacing.md,
-    fontSize: 15,
+    fontSize: TOKENS.fontSize.md,
   },
   textoAnalizandoProgreso: {
     ...TOKENS.typography.subtitle,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 6,
     textAlign: 'center',
   },
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
   },
   textoError: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     flex: 1,
   },
   filaMiniaturaNombre: {
@@ -630,12 +630,12 @@ const styles = StyleSheet.create({
   },
   etiquetaMacroInput: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 4,
   },
   inputMacro: {
     ...TOKENS.typography.metricValue,
-    fontSize: 18,
+    fontSize: TOKENS.fontSize.lg,
     color: TOKENS.colors.textPrimary,
     padding: 0,
   },
@@ -654,12 +654,12 @@ const styles = StyleSheet.create({
   },
   etiquetaDetalles: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
   },
   textoDetalles: {
     ...TOKENS.typography.subtitle,
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 17,
   },
   thumbZoneAcciones: {
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
   textoBotonPrimario: {
     color: TOKENS.colors.textInverse,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   botonSecundario: {
     flex: 0.8,
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
   textoBotonSecundario: {
     color: TOKENS.colors.danger,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   footerAcciones: {
     paddingTop: TOKENS.spacing.sm,

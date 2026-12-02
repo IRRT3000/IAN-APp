@@ -6,7 +6,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as gemini from '../src/services/gemini';
 import * as alertas from '../src/utils/alertUtils';
@@ -95,7 +95,7 @@ const PANTALLAS = [
   )],
 ];
 
-describe('CA-1: sin clave, el botón se ve apagado en los 5 apartados y no llama a Gemini', () => {
+describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados y no llama a Gemini', () => {
   test.each(PANTALLAS)('%s', async (apartado, nombre, crear) => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
     try {
@@ -104,7 +104,10 @@ describe('CA-1: sin clave, el botón se ve apagado en los 5 apartados y no llama
       await vaciar();
       const boton = await waitFor(() => screen.getByRole('button', { name: `${nombre}${SUFIJO}` }));
       expect(boton.props.accessibilityState?.disabled).toBe(true);
-      expect(screen.getAllByText('Necesita tu clave de Gemini').length).toBeGreaterThan(0);
+      // Spec 167 (CA-1): sin nota visible; el botón lleva el destello y la marca «IA».
+      expect(screen.queryByText('Necesita tu clave de Gemini')).toBeNull();
+      expect(within(boton).getAllByTestId('destello-ia', { includeHiddenElements: true }).length).toBe(1);
+      expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
       await fireEvent.press(boton);
       await vaciar();
       expect(espiaAlerta).toHaveBeenCalledTimes(1);

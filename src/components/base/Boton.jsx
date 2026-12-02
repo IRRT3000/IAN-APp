@@ -1,6 +1,8 @@
 /**
  * Botón del sistema de diseño v2 (Spec 038, diseno.md §3). Un solo primario por pantalla.
  * Spec 105g: sin `texto` y con `icono` es un botón cuadrado de solo icono (el nombre va en `etiqueta`).
+ * Spec 167 (CA-3): `iconoNodo` (un elemento con props `tamano` y `color`, p. ej. `DestelloIA`) sustituye al
+ * icono Feather; si no fija tamaño ni color, toma los del botón.
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -31,6 +33,7 @@ export default function Boton({
   variante = 'primario',
   tamano = 'mediano',
   icono,
+  iconoNodo,
   texto,
   etiqueta,
   onPress,
@@ -41,7 +44,7 @@ export default function Boton({
   const t = TAMANOS[tamano] ?? TAMANOS.mediano;
   const v = VARIANTES[variante] ?? VARIANTES.primario;
   const colorTexto = deshabilitado ? C.textMuted : v.texto;
-  const soloIcono = Boolean(icono) && !texto;
+  const soloIcono = Boolean(icono || iconoNodo) && !texto;
   // Spec 137 (W5): con letra grande (escala efectiva > 1,2) el texto puede ocupar dos líneas, centradas, en lugar de
   // salirse del botón («Escanear código de barras» a 320 px). Con letra normal, una línea como siempre.
   const dosLineas = useEscalaEfectiva() > 1.2;
@@ -67,7 +70,14 @@ export default function Boton({
       ]}
     >
       <View style={styles.fila}>
-        {icono ? <Feather name={icono} size={t.icono} color={colorTexto} /> : null}
+        {React.isValidElement(iconoNodo)
+          ? React.cloneElement(iconoNodo, {
+              tamano: iconoNodo.props.tamano ?? t.icono,
+              color: iconoNodo.props.color ?? colorTexto,
+            })
+          : icono
+            ? <Feather name={icono} size={t.icono} color={colorTexto} />
+            : null}
         {soloIcono ? null : (
           <Text
             numberOfLines={dosLineas ? 2 : 1}

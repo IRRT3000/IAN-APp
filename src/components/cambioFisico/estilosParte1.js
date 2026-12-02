@@ -53,7 +53,7 @@ export const estilosParte1 = {
 
   textoContadorFotos: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
 
@@ -73,7 +73,7 @@ export const estilosParte1 = {
 
   textoAvisoLimite: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 6,
   },
 
@@ -110,7 +110,7 @@ export const estilosParte1 = {
 
   textoBadgeIndice: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
 
@@ -144,8 +144,8 @@ export const estilosParte1 = {
 
   textoBotonContinuarBascula: {
     color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
   },
 
   botonLimpiarSeleccion: {
@@ -159,7 +159,7 @@ export const estilosParte1 = {
 
   textoLimpiarSeleccion: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
 
@@ -175,20 +175,20 @@ export const estilosParte1 = {
 
   textoCarga: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     marginTop: 8,
   },
 
   subtextoCarga: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 4,
   },
 
   textoError: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 6,
   },
 
@@ -214,7 +214,7 @@ export const estilosParte1 = {
 
   fechaTarjeta: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     marginBottom: 4,
   },

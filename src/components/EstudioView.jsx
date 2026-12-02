@@ -424,6 +424,7 @@ export default function EstudioView({
                       ? 'Aún no hay sesiones hoy.'
                       : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
                 }
+                vistaPrevia={!materiaFiltro && esHoy ? 2 : 0}
               />
             }
             ListFooterComponent={

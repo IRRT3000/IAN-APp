@@ -36,7 +36,7 @@ export default function ContadorCaracteres({ actual = 0, max, style }) {
 const styles = StyleSheet.create({
   contador: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     textAlign: 'right',
     marginTop: TOKENS.spacing.xs,

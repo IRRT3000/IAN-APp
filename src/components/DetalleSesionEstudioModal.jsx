@@ -257,8 +257,8 @@ const styles = StyleSheet.create({
   },
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
   espaciadorCabecera: {
@@ -302,8 +302,8 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
   },
   textoBadgeCategoriaHero: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.6,
   },
   badgeFechaHero: {
@@ -318,13 +318,13 @@ const styles = StyleSheet.create({
   },
   textoBadgeFechaHero: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   tituloHeroMateria: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     letterSpacing: -0.4,
   },
   filaMetricasDuales: {
@@ -342,8 +342,8 @@ const styles = StyleSheet.create({
   },
   labelMetrica: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
     marginBottom: 8,
   },
@@ -355,8 +355,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   textoBadgeComprensionDetalle: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.4,
   },
   filaValorDuracion: {
@@ -365,8 +365,8 @@ const styles = StyleSheet.create({
   },
   valorDuracion: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
   },
   tarjetaSeccion: {
     backgroundColor: TOKENS.colors.surface,
@@ -383,14 +383,14 @@ const styles = StyleSheet.create({
   },
   labelSeccion: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
     marginBottom: 8,
   },
   textoTemaDetalle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
     lineHeight: 22,
   },
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   },
   textoApuntesDetalle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     lineHeight: 22,
   },
   stickyFooterThumbZone: {
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   },
   textoBotonSecundarioEditar: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
   },
 });

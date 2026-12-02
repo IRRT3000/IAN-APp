@@ -31,7 +31,7 @@ export const estilosParte3 = {
   },
 
   textoChipMomento: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
 
@@ -62,7 +62,7 @@ export const estilosParte3 = {
 
   textoCancelarModal: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
 
@@ -80,8 +80,8 @@ export const estilosParte3 = {
 
   textoConfirmarModal: {
     color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
   },
 
   // Spec 042: cabecera v2 de Físico.

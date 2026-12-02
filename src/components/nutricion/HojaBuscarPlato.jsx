@@ -302,7 +302,7 @@ const propios = StyleSheet.create({
     justifyContent: 'space-between',
     gap: TOKENS.spacing.xs,
   },
-  encabezado: { ...T.labelCategory, fontSize: 11, color: C.textSecondary, flexShrink: 1 },
+  encabezado: { ...T.labelCategory, fontSize: TOKENS.fontSize.xs, color: C.textSecondary, flexShrink: 1 },
   encabezadoSolo: { marginVertical: TOKENS.spacing.sm },
   fila: {
     flexDirection: 'row',

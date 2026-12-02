@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     borderTopColor: C.borderSubtle,
   },
   botonPermiso: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.sm },
-  titulo: { color: C.textPrimary, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  titulo: { color: C.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600', fontVariant: ['tabular-nums'] },
   botonHora: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,
@@ -248,5 +248,5 @@ const styles = StyleSheet.create({
   },
   botonHoraApagado: { opacity: 0.5 },
   botonTexto: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingHorizontal: TOKENS.spacing.sm },
-  textoBoton: { color: C.textSecondary, fontSize: 14, fontWeight: '600' },
+  textoBoton: { color: C.textSecondary, fontSize: TOKENS.fontSize.md, fontWeight: '600' },
 });

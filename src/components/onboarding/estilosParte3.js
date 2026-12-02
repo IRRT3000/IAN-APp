@@ -15,14 +15,14 @@ export const estilosParte3 = {
 
   geminiCalibrationTitle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.9,
   },
 
   geminiCalibrationBody: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12.5,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 18,
   },
 
@@ -69,15 +69,15 @@ export const estilosParte3 = {
 
   celebMainTitle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 23,
-    fontWeight: '900',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     letterSpacing: -0.4,
     textAlign: 'center',
   },
 
   celebSubtitle: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     lineHeight: 19,
     textAlign: 'center',
     paddingHorizontal: 8,
@@ -103,16 +103,16 @@ export const estilosParte3 = {
 
   passportSerialLabel: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1.2,
     marginBottom: TOKENS.spacing.xs,
   },
 
   passportOwnerName: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
   },
 
   passportStatusBadge: {
@@ -129,8 +129,8 @@ export const estilosParte3 = {
 
   passportStatusText: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1,
   },
 
@@ -153,21 +153,21 @@ export const estilosParte3 = {
 
   passportCellLabel: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1,
   },
 
   passportCellValue: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14.5,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
 
   passportCellSub: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontVariant: ['tabular-nums'],
   },
 
@@ -183,8 +183,8 @@ export const estilosParte3 = {
 
   passportFooterText: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1.1,
   },
 
@@ -216,7 +216,7 @@ export const estilosParte3 = {
   errorBannerText: {
     flex: 1,
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
 
@@ -239,7 +239,7 @@ export const estilosParte3 = {
 
   heroSkipText: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
   },
 
@@ -249,8 +249,8 @@ export const estilosParte3 = {
 
   primaryCtaText: {
     color: TOKENS.colors.textInverse,
-    fontSize: 15.5,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
 
@@ -274,7 +274,7 @@ export const estilosParte3 = {
 
   metaNota: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     lineHeight: 20,
   },
 
@@ -317,7 +317,7 @@ export const estilosParte3 = {
 
   metaValorMacro: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 20,
+    fontSize: TOKENS.fontSize.xl,
     lineHeight: 28,
     fontWeight: '700',
   },
@@ -333,8 +333,8 @@ export const estilosParte3 = {
     borderColor: TOKENS.colors.borderControl,
     backgroundColor: TOKENS.colors.canvas,
     color: TOKENS.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },
@@ -345,8 +345,8 @@ export const estilosParte3 = {
     alignSelf: 'auto',
     ...(Platform.OS === 'web' ? { width: 112, minWidth: 0 } : { minWidth: 96 }),
     paddingHorizontal: TOKENS.spacing.sm,
-    fontSize: 28,
-    fontWeight: '900',
+    fontSize: TOKENS.fontSize.xxl,
+    fontWeight: '700',
     textAlign: 'right',
   },
 
@@ -356,7 +356,7 @@ export const estilosParte3 = {
 
   campoPesoObjetivoNota: {
     color: TOKENS.colors.textMuted,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16,
   },
 };

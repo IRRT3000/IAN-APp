@@ -82,7 +82,7 @@ export function columnasCifras({ ancho, escala = 1, valores = [] } = {}) {
   const titulo =
     anchoTextoEstimado('Cambio', { fontSize: TOKENS.typography.label.fontSize, letterSpacing: TOKENS.typography.label.letterSpacing, escala: e, em: 0.58 }) +
     ANCHO_ICONO_CAMBIO;
-  const valor = Math.max(0, ...valores.map((v) => anchoTextoEstimado(v, { fontSize: 16, letterSpacing: -0.3, escala: e, em: 0.58 })));
+  const valor = Math.max(0, ...valores.map((v) => anchoTextoEstimado(v, { fontSize: TOKENS.fontSize.base, letterSpacing: -0.3, escala: e, em: 0.58 })));
   return columnasQueCaben({ ancho, n: 4, minimo: Math.max(titulo, valor) + PADDING_CIFRA * 2 });
 }
 
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   opcionActiva: { backgroundColor: TOKENS.colors.accentWhite, borderColor: TOKENS.colors.accentWhite },
   textoOpcion: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textSecondary, textAlign: 'center' },
   textoOpcionActiva: { color: TOKENS.colors.textInverse },
-  ayuda: { fontSize: 13, color: TOKENS.colors.textSecondary },
+  ayuda: { fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary },
   filaCifras: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   cifra: {
     flexGrow: 1,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.sm,
   },
   cifraTitulo: { ...TOKENS.typography.metricLabel },
-  cifraValor: { ...TOKENS.typography.metricValue, fontSize: 16, marginTop: TOKENS.spacing.xs },
+  cifraValor: { ...TOKENS.typography.metricValue, fontSize: TOKENS.fontSize.base, marginTop: TOKENS.spacing.xs },
   filaCambio: { flexDirection: 'row', alignItems: 'center' },
   grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: HUECO_BARRAS },
   columna: { flex: 1, alignItems: 'center' },
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   fecha: {
     position: 'absolute',
     top: 0,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: ALTO_LINEA_FECHA,
     fontVariant: ['tabular-nums'],
     color: TOKENS.colors.textMuted,

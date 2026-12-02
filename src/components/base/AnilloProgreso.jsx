@@ -5,6 +5,7 @@
  * Spec 104: rol `progressbar` con `aria-valuemin/max/now` y pista en `borderControl` (≥ 3:1).
  * Spec 156 (CA-3): `duracion` (600 la primera vista del día, 300 cuando cambia por un registro) con la misma
  * curva ease-out; `desde` (en las unidades de `valor`) es el valor previo visto: sin él, se llena desde 0.
+ * Spec 166 (CA-3): con valor 0 la pista se dibuja punteada (`2 6`) en `borderControl`.
  */
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -43,6 +44,10 @@ export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64
   }));
 
   const colorTrazo = cumplida ? TOKENS.colors.accent : color || TOKENS.colors.accentWhite;
+  // Spec 166 (CA-3): sin dato (valor 0) la pista va punteada y neutra; el salvia queda para «meta cumplida».
+  // Si viene de un valor previo > 0 (`desde`), la pista sigue sólida mientras el trazo se vacía.
+  // Extremos rectos: con extremos redondeados de `grosor` px los huecos de 6 px se cerrarían.
+  const pistaPunteada = fraccion === 0 && !(Number(valor) > 0) && !(Number(desde) > 0);
   return (
     <View
       style={{ width: tamano, height: tamano }}
@@ -55,7 +60,16 @@ export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64
       aria-hidden={etiqueta ? undefined : true}
     >
       <Svg width={tamano} height={tamano} style={styles.girado}>
-        <Circle cx={tamano / 2} cy={tamano / 2} r={radio} stroke={TOKENS.colors.borderControl} strokeWidth={grosor} fill="none" />
+        <Circle
+          cx={tamano / 2}
+          cy={tamano / 2}
+          r={radio}
+          stroke={TOKENS.colors.borderControl}
+          strokeWidth={grosor}
+          strokeDasharray={pistaPunteada ? '2 6' : undefined}
+          fill="none"
+          testID="anillo-pista"
+        />
         {/* Sin progreso no se pinta el trazo: con extremos redondeados quedaría un punto. */}
         {Number(meta) > 0 && fraccion > 0 ? (
           <CirculoAnimado

@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   },
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 17,
+    fontSize: TOKENS.fontSize.lg,
     fontWeight: '700',
     letterSpacing: -0.3,
   },
@@ -601,8 +601,8 @@ const styles = StyleSheet.create({
   },
   textoBotonCrearPildora: {
     color: TOKENS.colors.textInverse,
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
   },
   barraBusqueda: {
     flexDirection: 'row',
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
   inputBusqueda: {
     flex: 1,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     paddingVertical: 10,
   },
   contenedorFiltros: {
@@ -648,12 +648,12 @@ const styles = StyleSheet.create({
   },
   textoChipFiltro: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   textoChipFiltroActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   listaEjercicios: {
     padding: 16,
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
   },
   nombreEjercicio: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     marginBottom: 4,
   },
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
   },
   grupoMuscular: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   puntoSeparador: {
@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
   },
   implemento: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
   },
   estadoVacio: {
     alignItems: 'center',
@@ -716,7 +716,7 @@ const styles = StyleSheet.create({
   },
   textoVacio: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     marginBottom: 16,
   },
   botonCrearDesdeBusqueda: {
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   },
   textoCrearDesdeBusqueda: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   overlaySubModal: {
@@ -763,12 +763,12 @@ const styles = StyleSheet.create({
   },
   tituloSubModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     fontWeight: '700',
   },
   errorSubModal: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 10,
   },
   inputNombrePersonalizado: {
@@ -777,14 +777,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderControl,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     paddingHorizontal: 12,
     paddingVertical: 12,
     marginBottom: 14,
   },
   etiquetaCampo: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.6,
     marginBottom: 6,
@@ -807,12 +807,12 @@ const styles = StyleSheet.create({
   },
   textoChipOpcion: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   textoChipOpcionActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   botonConfirmarCreacion: {
     backgroundColor: TOKENS.colors.accentWhite,
@@ -824,8 +824,8 @@ const styles = StyleSheet.create({
   },
   textoBotonConfirmar: {
     color: TOKENS.colors.textInverse,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
   },
   contenedorBotonCardio: {
     marginBottom: TOKENS.spacing.md,
@@ -840,7 +840,7 @@ const styles = StyleSheet.create({
     marginBottom: TOKENS.spacing.sm,
   },
   etiquetaRecientes: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0,
     color: TOKENS.colors.textSecondary,
@@ -874,7 +874,7 @@ const styles = StyleSheet.create({
   },
   textoNombreReciente: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     lineHeight: 15,
     letterSpacing: -0.1,

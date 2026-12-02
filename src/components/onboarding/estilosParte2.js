@@ -28,14 +28,14 @@ export const estilosParte2 = {
 
   spinnerValueText: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
 
   spinnerSubNumber: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
@@ -59,15 +59,15 @@ export const estilosParte2 = {
 
   liveAgeLabel: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1,
     marginBottom: 2,
   },
 
   liveAgeSub: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11.5,
+    fontSize: TOKENS.fontSize.xs,
   },
 
   liveAgeBadge: {
@@ -79,8 +79,8 @@ export const estilosParte2 = {
 
   liveAgeValueText: {
     color: TOKENS.colors.textInverse,
-    fontSize: 15,
-    fontWeight: '900',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
 
@@ -105,7 +105,7 @@ export const estilosParte2 = {
 
   instrumentRangeHint: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11.5,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 2,
   },
 
@@ -117,16 +117,16 @@ export const estilosParte2 = {
 
   instrumentBigValue: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 32,
-    fontWeight: '900',
+    fontSize: TOKENS.fontSize.xxl,
+    fontWeight: '700',
     letterSpacing: -0.8,
     fontVariant: ['tabular-nums'],
   },
 
   instrumentUnitText: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1,
   },
 
@@ -161,15 +161,15 @@ export const estilosParte2 = {
 
   stepperPillBtnText: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
 
   stepperPillBtnTextCompact: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12.5,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
 
@@ -201,7 +201,7 @@ export const estilosParte2 = {
 
   anthroMetricLabel: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 1,
     marginBottom: 4,
@@ -209,8 +209,8 @@ export const estilosParte2 = {
 
   anthroMetricVal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.lg,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
 
@@ -238,8 +238,8 @@ export const estilosParte2 = {
   // Spec 112 (I9): línea neutra, sin color de alarma.
   imcClassificationText: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '400',
     flexShrink: 1,
   },
 
@@ -264,8 +264,8 @@ export const estilosParte2 = {
 
   startedTodayButtonText: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     letterSpacing: -0.1,
   },
 
@@ -292,8 +292,8 @@ export const estilosParte2 = {
 
   timelineKickerLabel: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1.1,
   },
 
@@ -309,16 +309,16 @@ export const estilosParte2 = {
 
   timelineBadgePillText: {
     color: TOKENS.colors.textInverse,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.7,
     fontVariant: ['tabular-nums'],
   },
 
   timelineHeroDuration: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '900',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     letterSpacing: -0.5,
     fontVariant: ['tabular-nums'],
     marginTop: 2,
@@ -332,14 +332,14 @@ export const estilosParte2 = {
 
   timelineLevelTitle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11.5,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
 
   timelineLevelDesc: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12.5,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 18,
   },
 
@@ -400,8 +400,8 @@ export const estilosParte2 = {
 
   objectiveTitleText: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.lg,
+    fontWeight: '700',
   },
 
   objectiveTitleTextActive: {
@@ -426,13 +426,13 @@ export const estilosParte2 = {
 
   objectiveSubText: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12.5,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 18,
   },
 
   objectiveSubTextActive: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '500',
+    fontWeight: '400',
   },
 
   geminiCalibrationBox: {

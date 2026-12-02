@@ -750,13 +750,13 @@ const styles = StyleSheet.create({
   },
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     marginTop: 2,
   },
@@ -781,18 +781,18 @@ const styles = StyleSheet.create({
   },
   labelCampo: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   contadorCaracteres: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   textoErrorCampo: {
     color: TOKENS.colors.danger,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   scrollMaterias: {
@@ -819,12 +819,12 @@ const styles = StyleSheet.create({
   },
   textoChipMateria: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   textoChipMateriaActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   botonAgregarMateriaChip: {
     flexDirection: 'row',
@@ -840,7 +840,7 @@ const styles = StyleSheet.create({
   },
   textoBotonAgregarMateria: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   panelNuevaMateriaEnLinea: {
@@ -854,8 +854,8 @@ const styles = StyleSheet.create({
   },
   subtituloNuevaMateria: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.6,
   },
   inputNombreMateria: {
@@ -866,7 +866,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 12,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   filaCategoriaNuevaMateria: {
     flexDirection: 'row',
@@ -895,12 +895,12 @@ const styles = StyleSheet.create({
   },
   textoPastillaCategoria: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoPastillaCategoriaActiva: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   botonConfirmarNuevaMateria: {
     width: 44,
@@ -918,7 +918,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 14,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
   },
   inputConError: {
@@ -945,12 +945,12 @@ const styles = StyleSheet.create({
   },
   textoOpcionComprension: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoOpcionComprensionActiva: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   filaChipsMinutos: {
     flexDirection: 'row',
@@ -994,12 +994,12 @@ const styles = StyleSheet.create({
   },
   textoChipMinutos: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   textoChipMinutosActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   contenedorInputMinutosManual: {
     flexGrow: 1.2,
@@ -1029,7 +1029,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginVertical: -TOKENS.borders.width,
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     padding: 0,
     marginHorizontal: 0,
@@ -1044,7 +1044,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     lineHeight: 20,
   },
   barraAccesoriaTeclado: {
@@ -1067,7 +1067,7 @@ const styles = StyleSheet.create({
   },
   textoBotonDescartarTeclado: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   stickyFooterThumbZone: {
@@ -1094,7 +1094,7 @@ const styles = StyleSheet.create({
   },
   textoBotonPrimarioGuardar: {
     color: TOKENS.colors.textInverse,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
   },
 });

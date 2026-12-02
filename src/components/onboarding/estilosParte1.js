@@ -78,8 +78,8 @@ export const estilosParte1 = {
 
   whitePillBadgeText: {
     color: TOKENS.colors.badgeText,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 1.3,
   },
 
@@ -90,8 +90,8 @@ export const estilosParte1 = {
 
   heroMainTitle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xxl,
+    fontWeight: '700',
     letterSpacing: -0.6,
     textAlign: 'center',
     marginBottom: TOKENS.spacing.ms,
@@ -99,7 +99,7 @@ export const estilosParte1 = {
 
   heroMainSubtitle: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     lineHeight: 21,
     textAlign: 'center',
     paddingHorizontal: TOKENS.spacing.sm,
@@ -137,14 +137,14 @@ export const estilosParte1 = {
 
   heroPilarTitle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     marginBottom: TOKENS.spacing.xs,
   },
 
   heroPilarSub: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12.5,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 18,
   },
 
@@ -192,7 +192,7 @@ export const estilosParte1 = {
 
   headerSkipText: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
   },
 
@@ -202,7 +202,7 @@ export const estilosParte1 = {
 
   wizardStepCategory: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 1.2,
     marginBottom: 2,
@@ -210,8 +210,8 @@ export const estilosParte1 = {
 
   wizardStepCounterText: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
     letterSpacing: 1.4,
     fontVariant: ['tabular-nums'],
   },
@@ -246,35 +246,35 @@ export const estilosParte1 = {
 
   stepKicker: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0,
   },
 
   stepTitle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     letterSpacing: -0.5,
   },
 
   stepSubtitle: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13.5,
+    fontSize: TOKENS.fontSize.sm,
     lineHeight: 19.5,
     marginBottom: 4,
   },
 
   fieldLabel: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0,
   },
 
   fieldSubtleHint: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
@@ -303,7 +303,7 @@ export const estilosParte1 = {
 
   charCountText: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
@@ -327,7 +327,7 @@ export const estilosParte1 = {
   textInputField: {
     flex: 1,
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     fontWeight: '600',
     paddingVertical: TOKENS.spacing.ms,
   },
@@ -385,8 +385,8 @@ export const estilosParte1 = {
 
   sexCardTitle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     marginBottom: 2,
   },
 
@@ -396,8 +396,8 @@ export const estilosParte1 = {
 
   sexCardMeta: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11.5,
-    fontWeight: '500',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '400',
   },
 
   sexCardMetaActive: {
@@ -422,15 +422,15 @@ export const estilosParte1 = {
 
   bioCalibrationTag: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.9,
     marginBottom: 2,
   },
 
   bioCalibrationDesc: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16.5,
   },
 
@@ -454,7 +454,7 @@ export const estilosParte1 = {
 
   spinnerColLabel: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 1.1,
     textAlign: 'center',

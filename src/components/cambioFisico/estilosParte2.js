@@ -19,7 +19,7 @@ export const estilosParte2 = {
 
   textoChipContexto: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
 
@@ -35,19 +35,19 @@ export const estilosParte2 = {
 
   etiquetaVeredicto: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
 
   valorVeredicto: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
   },
 
   escalaVeredicto: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     color: TOKENS.colors.textSecondary,
   },
@@ -76,7 +76,7 @@ export const estilosParte2 = {
 
   etiquetaBloque: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.5,
     marginBottom: 4,
@@ -84,7 +84,7 @@ export const estilosParte2 = {
 
   textoResumenSimple: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16,
   },
 
@@ -105,14 +105,14 @@ export const estilosParte2 = {
 
   etiquetaBalanceDia: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
 
   textoBalanceDia: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16,
   },
 
@@ -126,7 +126,7 @@ export const estilosParte2 = {
 
   textoPuntoClave: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 15,
   },
 
@@ -141,22 +141,22 @@ export const estilosParte2 = {
 
   tituloComparacionResultado: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.5,
     marginBottom: 4,
   },
 
   textoEvolucion: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 15,
     marginBottom: 4,
   },
 
   itemRecomendacion: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 14,
   },
 
@@ -188,7 +188,7 @@ export const estilosParte2 = {
 
   textoBotonComparar: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
 
@@ -201,7 +201,7 @@ export const estilosParte2 = {
 
   textoPrimerRegistro: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
 
@@ -224,14 +224,14 @@ export const estilosParte2 = {
 
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     marginBottom: 2,
   },
 
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 16,
   },
 
@@ -258,8 +258,8 @@ export const estilosParte2 = {
 
   etiquetaInteriorBascula: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
 
@@ -270,21 +270,21 @@ export const estilosParte2 = {
 
   valorPesoCircular: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 30,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xxl,
+    fontWeight: '700',
     letterSpacing: -0.5,
   },
 
   unidadPesoCircular: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     marginLeft: 2,
   },
 
   textoDiferenciaBascula: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
 
@@ -310,7 +310,7 @@ export const estilosParte2 = {
 
   textoBotonPasoPeso: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
 
@@ -320,8 +320,8 @@ export const estilosParte2 = {
 
   etiquetaSeccionModal: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.6,
     marginBottom: 8,
   },
@@ -353,21 +353,21 @@ export const estilosParte2 = {
 
   textoFlechaTiempo: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
 
   valorTiempoDigital: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     marginVertical: 2,
   },
 
   dosPuntosReloj: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     paddingBottom: 4,
   },
 };

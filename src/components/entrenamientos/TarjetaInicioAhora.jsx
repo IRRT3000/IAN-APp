@@ -72,10 +72,10 @@ const styles = StyleSheet.create({
   fila: { paddingVertical: S.xs },
   tituloFila: { ...TOKENS.typography.caption, color: C.textMuted },
   valores: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 2 },
-  valorInicio: { fontSize: 15, color: C.textSecondary, fontVariant: ['tabular-nums'] },
+  valorInicio: { fontSize: TOKENS.fontSize.md, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   flecha: { marginHorizontal: S.xs },
-  valorAhora: { fontSize: 18, fontWeight: '700', color: C.textPrimary, fontVariant: ['tabular-nums'] },
-  diferencia: { fontSize: 13, fontWeight: '600', color: C.textSecondary, marginTop: 2 },
+  valorAhora: { fontSize: TOKENS.fontSize.lg, fontWeight: '700', color: C.textPrimary, fontVariant: ['tabular-nums'] },
+  diferencia: { fontSize: TOKENS.fontSize.sm, fontWeight: '600', color: C.textSecondary, marginTop: 2 },
   diferenciaPositiva: { color: C.accent },
   boton: { marginTop: S.sm },
 });

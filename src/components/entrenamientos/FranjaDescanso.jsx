@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   botonCompacto: { paddingHorizontal: TOKENS.spacing.sm },
   franjaTerminada: { backgroundColor: TOKENS.colors.accentWhite },
   bloqueTexto: { flexDirection: 'row', alignItems: 'center', minHeight: TOKENS.touchTarget.minSize },
-  texto: { fontSize: 16, fontWeight: '700', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
+  texto: { fontSize: TOKENS.fontSize.base, fontWeight: '700', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
   textoTerminado: { color: TOKENS.colors.textInverse },
   acciones: { flexDirection: 'row', gap: TOKENS.spacing.sm },
   boton: {
@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  textoBoton: { fontSize: 13, fontWeight: '700', color: TOKENS.colors.textPrimary },
+  textoBoton: { fontSize: TOKENS.fontSize.sm, fontWeight: '700', color: TOKENS.colors.textPrimary },
 });

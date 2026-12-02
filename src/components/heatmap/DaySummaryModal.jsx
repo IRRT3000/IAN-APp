@@ -368,14 +368,14 @@ const styles = StyleSheet.create({
   },
   fechaTexto: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     marginBottom: 3,
   },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '400',
   },
   botonCerrarCruz: {
     width: 38,
@@ -403,13 +403,13 @@ const styles = StyleSheet.create({
   },
   etiquetaVaso: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0,
   },
   porcentajeVaso: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
   },
   contenedorBarra: {
     height: 6,
@@ -454,18 +454,18 @@ const styles = StyleSheet.create({
   },
   tituloHabito: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     marginBottom: 2,
   },
   detalleHabito: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '400',
   },
   scoreHabito: {
     color: TOKENS.colors.textMuted,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   scoreHabitoPositivo: {
@@ -481,8 +481,8 @@ const styles = StyleSheet.create({
   },
   textoInsignia: {
     color: TOKENS.colors.textInverse,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.5,
   },
   contenedorAcciones: {
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.accentWhite,
   },
   textoBotonAccion: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoDescansoInactivo: {
@@ -537,12 +537,12 @@ const styles = StyleSheet.create({
   },
   textoBotonPrimario: {
     color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
   },
   textoBotonSecundario: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   bloqueSoloLectura: {
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   },
   textoSoloLectura: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     textAlign: 'center',
     fontStyle: 'italic',
   },
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
   },
   textoBotonCerrar: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
 });

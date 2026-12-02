@@ -41,7 +41,7 @@ export const estilosFormulario = StyleSheet.create({
   },
   tituloCabecera: {
     ...TOKENS.typography.title,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
   },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
@@ -53,7 +53,7 @@ export const estilosFormulario = StyleSheet.create({
   },
   etiquetaCampo: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 6,
   },
   inputSimple: {
@@ -64,7 +64,7 @@ export const estilosFormulario = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     paddingHorizontal: TOKENS.spacing.sm + 4,
     minHeight: TOKENS.touchTarget.minSize,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     marginBottom: TOKENS.spacing.md,
   },
   // Spec 073
@@ -87,19 +87,19 @@ export const estilosFormulario = StyleSheet.create({
   },
   etiquetaMacroInput: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 4,
   },
   inputMacro: {
     ...TOKENS.typography.metricValue,
-    fontSize: 18,
+    fontSize: TOKENS.fontSize.lg,
     color: TOKENS.colors.textPrimary,
     padding: 0,
     minHeight: 32,
   },
   textoAyuda: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: TOKENS.spacing.sm,
   },
   bloqueError: {
@@ -112,7 +112,7 @@ export const estilosFormulario = StyleSheet.create({
   },
   textoError: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
   },
   footerAcciones: {
     flexDirection: 'row',
@@ -135,7 +135,7 @@ export const estilosFormulario = StyleSheet.create({
   textoBotonSecundario: {
     color: TOKENS.colors.textPrimary,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   botonPrimario: {
     flex: 1,
@@ -158,7 +158,7 @@ export const estilosFormulario = StyleSheet.create({
   textoBotonPrimario: {
     color: TOKENS.colors.textInverse,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   enlace: {
     minHeight: TOKENS.touchTarget.minSize,
@@ -168,7 +168,7 @@ export const estilosFormulario = StyleSheet.create({
   },
   textoEnlace: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '600',
     textDecorationLine: 'underline',
   },

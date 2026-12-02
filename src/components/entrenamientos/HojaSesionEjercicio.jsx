@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.sm,
   },
   cifraTitulo: { ...T.metricLabel },
-  cifraValor: { ...T.metricValue, fontSize: 18, marginTop: TOKENS.spacing.xs },
+  cifraValor: { ...T.metricValue, fontSize: TOKENS.fontSize.lg, marginTop: TOKENS.spacing.xs },
   seccion: { ...T.labelCategory, marginBottom: TOKENS.spacing.xs },
   filaSerie: {
     flexDirection: 'row',

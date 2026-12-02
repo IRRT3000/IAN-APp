@@ -512,13 +512,13 @@ const styles = StyleSheet.create({
   },
   titulo: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
   subtitulo: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     marginTop: 2,
   },
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   },
   textoBotonCrearNueva: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   cajaFormulario: {
@@ -563,8 +563,8 @@ const styles = StyleSheet.create({
   },
   etiquetaFormulario: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   input: {
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 12,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   filaSelectorCategoria: {
     flexDirection: 'row',
@@ -597,16 +597,16 @@ const styles = StyleSheet.create({
   },
   textoPastillaCategoria: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoPastillaCategoriaActiva: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   textoError: {
     color: TOKENS.colors.danger,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   botonGuardarForm: {
@@ -618,8 +618,8 @@ const styles = StyleSheet.create({
   },
   textoBotonGuardarForm: {
     color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
   },
   bloqueLista: {
     gap: 10,
@@ -643,8 +643,8 @@ const styles = StyleSheet.create({
   textoRecuperar: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   etiquetaLista: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   cajaVacia: {
@@ -659,13 +659,13 @@ const styles = StyleSheet.create({
   },
   textoVacio: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     textAlign: 'center',
   },
   subtextoVacio: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   },
   nombreMateria: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     marginBottom: 4,
   },
@@ -709,13 +709,13 @@ const styles = StyleSheet.create({
   },
   textoBadgeCategoriaItem: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.4,
   },
   textoSesionesMateria: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   accionesMateria: {

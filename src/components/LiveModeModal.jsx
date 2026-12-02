@@ -1167,9 +1167,9 @@ export default function LiveModeModal({
   const hayAjusteTeclado =
     Platform.OS !== 'web' && focoEnSerie && !esEdicion && Boolean(campoActivo) && Boolean(series[campoActivo?.idx]);
   const anchoAjuste = hayAjusteTeclado
-    ? 2 * (2 * 16 + anchoTextoEstimado('+2,5 kg', { fontSize: 14, escala: escalaTexto })) + TOKENS.spacing.sm
+    ? 2 * (2 * 16 + anchoTextoEstimado('+2,5 kg', { fontSize: TOKENS.fontSize.md, escala: escalaTexto })) + TOKENS.spacing.sm
     : 0;
-  const anchoListo = 2 * 14 + 22 + anchoTextoEstimado(TEXTO_LISTO_TECLADO, { fontSize: 12, letterSpacing: 0.1, escala: escalaTexto });
+  const anchoListo = 2 * 14 + 22 + anchoTextoEstimado(TEXTO_LISTO_TECLADO, { fontSize: TOKENS.fontSize.xs, letterSpacing: 0.1, escala: escalaTexto });
   const listoSoloIcono = hayAjusteTeclado && anchoAjuste + TOKENS.spacing.sm + anchoListo > anchoVentana - 2 * 16;
 
   // Spec 031: la barra inferior es absoluta, así que la franja va dentro de ella (o sobre la barra del teclado).
@@ -1690,8 +1690,8 @@ const styles = StyleSheet.create({
   },
   textoBadgeLiveMode: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   botonCalculadoraCabecera: {

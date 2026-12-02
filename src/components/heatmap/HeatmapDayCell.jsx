@@ -177,11 +177,11 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderSubtle,
   },
   textoDia: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoDiaHoy: {
-    fontWeight: '900',
+    fontWeight: '700',
   },
   puntoFoto: {
     width: 4,

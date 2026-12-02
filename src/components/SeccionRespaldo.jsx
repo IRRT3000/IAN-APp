@@ -265,12 +265,12 @@ const styles = StyleSheet.create({
   },
   titulo: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
   },
   descripcion: {
     color: TOKENS.colors.textMuted,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 2,
   },
   casillaPulsada: { opacity: 0.85 },
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   },
   textoCasilla: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
   },
   filaBotones: {
     flexDirection: 'row',
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   textoBoton: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
   },
   textoBotonPrimario: {
