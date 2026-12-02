@@ -1,6 +1,6 @@
 ---
 name: subagente-ui
-description: "Diseñador visual de UI en solo lectura (tokens Dark Luxury OLED, escala 4pt, StyleSheet nativo). Respaldo cuando Antigravity no está disponible: entrega el documento de diseño de una pantalla o componente."
+description: "Diseñador visual de UI en solo lectura (tokens Grafito y salvia, escala 4pt, StyleSheet nativo). Respaldo cuando Antigravity no está disponible: entrega el documento de diseño de una pantalla o componente."
 tools: Read, Grep, Glob, WebFetch
 model: inherit
 ---
