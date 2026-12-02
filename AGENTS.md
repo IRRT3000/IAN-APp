@@ -37,6 +37,12 @@ Objetivo: Registro de entrenamientos de fuerza, análisis nutricional por foto (
 - **Respaldo**: los roles son el reparto por defecto, no un candado. Si uno de los dos se queda sin tokens, el otro asume todos los roles usando los mismos agentes (`.agents/agents/`; en Claude Code, registrados en `.claude/agents/`).
 - **Modo Solo (opcional, Antigravity)**: para que Antigravity haga el ciclo completo él solo, se usa `orquestador` con la skill `equipo-agentes`.
 
+## Disciplina de cambios (reglas 2 y 3 de forrestchang/andrej-karpathy-skills, MIT; aprobado por Ian 2026-12-02)
+- **Lo más simple primero:** nada que el plan no pida; sin abstracciones de un solo uso ni opciones «por si acaso»; si 200 líneas pueden ser 50, reescribir.
+- **Cambios quirúrgicos:** tocar solo los archivos y líneas que pide el plan; no «mejorar» código, comentarios ni formato vecinos; respetar el estilo existente.
+- Borrar solo lo que tus cambios dejaron sin uso (imports, variables, funciones). El código muerto ajeno se anota en `tasks.md`, no se borra.
+- Prueba: cada línea cambiada debe poder rastrearse a un CA-n o a un paso del plan. `revisor-critico` rechaza (`CODIGO_RECHAZADO`) los cambios fuera del plan que no estén justificados como desvío.
+
 ## Agentes (`.agents/agents/`)
 - **`orquestador`** (`EnableWriteTools: false`, `EnableSubagentTools: true`, `EnableMCPTools: false`): Coordina en qué momento actúa cada agente y gestiona la comunicación entre ellos; prohibido leer/escribir código, planificar o usar MCPs.
 - **`planificador`** (`EnableWriteTools: false`, `EnableMCPTools: true`): Diseña la planificación técnica detallada paso a paso en modo solo lectura con apoyo de `context7` y `sequential-thinking`.
