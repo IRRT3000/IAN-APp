@@ -44,6 +44,8 @@ describe('CA-1: Configuración v2', () => {
     await render(<PanelConfiguracionLateral visible onCerrar={onCerrar} perfilUsuario={PERFIL} />);
     await act(async () => {});
     expect(screen.getByRole('header', { name: 'Configuración' })).toBeTruthy();
+    // Spec 251: Sonido, Respaldo y Datos están en «Más opciones».
+    await fireEvent.press(screen.getByRole('button', { name: /^Más opciones:/ }));
     ['Perfil', 'Pantalla', 'Sonido', 'Respaldo', 'Datos'].forEach((s) =>
       expect(screen.getByRole('header', { name: s })).toBeTruthy()
     );
@@ -97,6 +99,7 @@ describe('Spec 075: «Vibraciones»', () => {
     const guardar = jest.spyOn(pref, 'guardarHapticos').mockResolvedValue(false);
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await act(async () => {});
+    await fireEvent.press(screen.getByRole('button', { name: /^Más opciones:/ })); // Spec 251
     const interruptor = screen.getByRole('switch', { name: 'Vibraciones' });
     await act(async () => {
       await fireEvent.press(interruptor); // Spec 105c: la fila es el interruptor

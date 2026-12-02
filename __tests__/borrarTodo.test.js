@@ -157,6 +157,12 @@ describe('CA-8: borrarTodosLosDatos', () => {
   });
 });
 
+// Spec 251: «Borrar todos los datos» vive en «Más opciones», plegado al abrir Configuración.
+const abrirMasOpciones = async () => {
+  if (screen.queryByRole('button', { name: 'Borrar todos los datos' })) return;
+  await fireEvent.press(await screen.findByRole('button', { name: /^Más opciones:/ }));
+};
+
 describe('CA-9: interfaz de «Borrar todos los datos»', () => {
   /** Alert.alert de nativo: guarda cada llamada para pulsar sus botones. */
   const capturarAlertas = () => {
@@ -181,6 +187,7 @@ describe('CA-9: interfaz de «Borrar todos los datos»', () => {
     );
     const onBorrado = jest.fn();
     await render(<SeccionBorrarDatos onBorrado={onBorrado} />);
+    await abrirMasOpciones();
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
 
     expect(alertas).toHaveLength(1);
@@ -220,9 +227,11 @@ describe('CA-9: interfaz de «Borrar todos los datos»', () => {
     const alertas = capturarAlertas();
     const borrar = jest.spyOn(borrarTodo, 'borrarTodosLosDatos');
     await render(<SeccionBorrarDatos onBorrado={jest.fn()} />);
+    await abrirMasOpciones();
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
     await pulsarBoton(alertas[0], 'Cancelar');
     expect(alertas).toHaveLength(1);
+    await abrirMasOpciones();
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
     await pulsarBoton(alertas[1], 'Continuar');
     await pulsarBoton(alertas[2], 'Cancelar');
@@ -235,6 +244,7 @@ describe('CA-9: interfaz de «Borrar todos los datos»', () => {
     jest.spyOn(borrarTodo, 'borrarTodosLosDatos').mockRejectedValue(new Error('disco'));
     const onBorrado = jest.fn();
     await render(<SeccionBorrarDatos onBorrado={onBorrado} />);
+    await abrirMasOpciones();
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
     await pulsarBoton(alertas[0], 'Continuar');
     await pulsarBoton(alertas[1], 'Borrar todo');
@@ -254,6 +264,7 @@ describe('CA-9: interfaz de «Borrar todos los datos»', () => {
       <PanelConfiguracionLateral visible onCerrar={onCerrar} onDatosBorrados={onDatosBorrados} perfilUsuario={null} />
     );
     await act(async () => {});
+    await abrirMasOpciones();
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
     await pulsarBoton(alertas[0], 'Continuar');
     await pulsarBoton(alertas[1], 'Borrar todo');
@@ -297,6 +308,7 @@ describe('CA-10: App tras borrar', () => {
     await fireEvent.press(screen.getAllByRole('tab').find((t) => /Inicio/i.test(t.props.accessibilityLabel || '')));
     await fireEvent.press(await screen.findByRole('button', { name: 'Abrir configuración' }));
     await act(async () => {});
+    await abrirMasOpciones();
     await fireEvent.press(await screen.findByRole('button', { name: 'Borrar todos los datos' }));
     const primera = alertas.at(-1);
     await act(async () => primera.botones.find((b) => b.text === 'Continuar').onPress());
@@ -328,6 +340,7 @@ describe('CA-10: App tras borrar', () => {
     expect(screen.queryByText('Saltar por ahora')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir configuración' }));
     await act(async () => {});
+    await abrirMasOpciones();
     await fireEvent.press(await screen.findByRole('button', { name: 'Borrar todos los datos' }));
     await act(async () => alertas.at(-1).botones.find((b) => b.text === 'Continuar').onPress());
     await act(async () => {

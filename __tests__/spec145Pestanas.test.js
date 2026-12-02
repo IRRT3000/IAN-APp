@@ -173,6 +173,7 @@ describe('barra filtrada (CA-1, CA-2, CA-3, CA-7)', () => {
     const PanelConfiguracionLateral = require('../src/components/PanelConfiguracionLateral').default;
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await esperar();
+    await fireEvent.press(screen.getByRole('button', { name: /^Más opciones:/ })); // Spec 251: Respaldo está en «Más opciones»
     const v = validarRespaldo({
       ...BASE_RESPALDO,
       datos: { [CLAVE_PREFERENCIAS]: JSON.stringify({ pestanasOcultas: ['fisico'] }) },
