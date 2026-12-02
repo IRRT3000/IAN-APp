@@ -3,10 +3,12 @@
  * La acción «+ 250 ml» suma agua aquí mismo con `useSumarVaso` (candado, confirmación y aviso si falla).
  * Spec 152 (CA-1): si la sugerencia trae `progreso` (la de completar el perfil), se ve una barra de avance.
  * Spec 158 (CA-3): «Resumen del día» es un enlace dentro de la tarjeta (`onResumenDia`), no un botón suelto.
+ * Spec 161 (CA-3): sin etiqueta «Siguiente acción»; la sugerencia es el encabezado accesible.
+ * Spec 164 (CA-3): su botón es secundario; la acción principal de Inicio es el «Registrar» fijo.
  */
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { BarraProgreso, Boton, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { BarraProgreso, Boton, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { useSumarVaso } from '../../utils/useSumarVaso';
 
@@ -17,8 +19,9 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
   const alPulsar = accion.id === 'agua' ? sumarVaso : manejadores[accion.id];
   return (
     <Tarjeta>
-      <EncabezadoSeccion etiqueta="Siguiente acción" style={styles.encabezado} />
-      <Text style={styles.texto}>{sugerencia.texto}</Text>
+      <Text style={styles.texto} accessibilityRole="header" aria-level={2} testID="siguiente-accion">
+        {sugerencia.texto}
+      </Text>
       {sugerencia.progreso ? (
         <BarraProgreso
           valor={sugerencia.progreso.hechos}
@@ -29,7 +32,7 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
       ) : null}
       {typeof alPulsar === 'function' ? (
         <Boton
-          variante="primario"
+          variante="secundario"
           tamano="mediano"
           anchoCompleto
           icono={accion.icono}
@@ -54,7 +57,6 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
 }
 
 const styles = StyleSheet.create({
-  encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
   texto: { ...TOKENS.typography.body, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.ms },
   barra: { marginBottom: TOKENS.spacing.ms },
   enlace: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.xs },

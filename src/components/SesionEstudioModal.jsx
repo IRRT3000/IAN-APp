@@ -5,9 +5,9 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import TextoErrorCampo from './base/TextoErrorCampo';
@@ -308,7 +308,7 @@ export default function SesionEstudioModal({
       >
         {/* Cabecera Ergonómica */}
         <View style={styles.cabeceraModal}>
-          <TouchableOpacity
+          <Tocable
             style={styles.botonCerrar}
             onPress={pedirCierre}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -316,7 +316,7 @@ export default function SesionEstudioModal({
             accessibilityLabel="Cerrar formulario de sesión"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
 
           <View style={styles.bloqueTituloModal}>
             <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
@@ -360,7 +360,7 @@ export default function SesionEstudioModal({
               {materiasSelector.map((mat) => {
                 const seleccionada = materiaId === mat.id;
                 return (
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel={`Materia ${mat.nombre}`} aria-checked={seleccionada}
                     key={mat.id}
                     style={[
@@ -368,7 +368,6 @@ export default function SesionEstudioModal({
                       seleccionada && styles.chipMateriaActivo,
                     ]}
                     onPress={() => handleSeleccionarMateria(mat.id)}
-                    activeOpacity={0.75}
                   >
                     <Text
                       style={[
@@ -378,19 +377,18 @@ export default function SesionEstudioModal({
                     >
                       {mat.nombre}
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 );
               })}
               </View>
 
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button" accessibilityLabel="Nueva materia"
                 style={styles.botonAgregarMateriaChip}
                 onPress={() => {
                   vibrarSeleccionBascula();
                   setMostrandoNuevaMateria(!mostrandoNuevaMateria);
                 }}
-                activeOpacity={0.75}
               >
                 <Feather
                   name="plus"
@@ -399,7 +397,7 @@ export default function SesionEstudioModal({
                   style={{ marginRight: 4 }}
                 />
                 <Text style={styles.textoBotonAgregarMateria}>Nueva materia</Text>
-              </TouchableOpacity>
+              </Tocable>
             </ScrollView>
 
             {/* Formulario en línea de creación de materia */}
@@ -421,7 +419,7 @@ export default function SesionEstudioModal({
 
                 <View style={styles.filaCategoriaNuevaMateria}>
                   <View accessibilityRole="radiogroup" accessibilityLabel="Categoría" style={styles.grupoCategoriaNuevaMateria}>
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel="Categoría Escuela" aria-checked={categoriaNuevaMateria === 'Escuela'}
                     style={[
                       styles.pastillaCategoria,
@@ -442,9 +440,9 @@ export default function SesionEstudioModal({
                     >
                       Escuela
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
 
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel="Categoría Personal" aria-checked={categoriaNuevaMateria === 'Personal'}
                     style={[
                       styles.pastillaCategoria,
@@ -465,10 +463,10 @@ export default function SesionEstudioModal({
                     >
                       Personal
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                   </View>
 
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="button" accessibilityLabel="Guardar nueva materia"
                     style={styles.botonConfirmarNuevaMateria}
                     onPress={handleGuardarNuevaMateriaRapida}
@@ -479,7 +477,7 @@ export default function SesionEstudioModal({
                       size={16}
                       color={TOKENS.colors.textInverse}
                     />
-                  </TouchableOpacity>
+                  </Tocable>
                 </View>
 
                 {errorNuevaMateria ? (
@@ -530,7 +528,7 @@ export default function SesionEstudioModal({
               {NIVELES_COMPRENSION.map((niv) => {
                 const activo = comprension === niv;
                 return (
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel={`Comprensión: ${niv}`} aria-checked={activo}
                     key={niv}
                     style={[
@@ -538,7 +536,6 @@ export default function SesionEstudioModal({
                       activo && styles.opcionComprensionActiva,
                     ]}
                     onPress={() => handleSeleccionarComprension(niv)}
-                    activeOpacity={0.8}
                   >
                     <Text
                       style={[
@@ -548,7 +545,7 @@ export default function SesionEstudioModal({
                     >
                       {niv}
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 );
               })}
             </View>
@@ -579,7 +576,7 @@ export default function SesionEstudioModal({
               {MINUTOS_RAPIDOS.map((val) => {
                 const activo = Number(minutos) === val && !minutosManual;
                 return (
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel={`${val} minutos`} aria-checked={activo}
                     key={val}
                     style={[
@@ -597,7 +594,7 @@ export default function SesionEstudioModal({
                     >
                       {val}m
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 );
               })}
               </View>
@@ -666,11 +663,10 @@ export default function SesionEstudioModal({
         {/* Barra Accesoria de Teclado vs Sticky CTA Guardar (Defensa 9) */}
         {tecladoVisible ? (
           <View style={styles.barraAccesoriaTeclado}>
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button" accessibilityLabel="Ocultar teclado"
               style={styles.botonDescartarTeclado}
               onPress={() => Keyboard.dismiss()}
-              activeOpacity={0.8}
             >
               <Feather
                 name="corner-down-left"
@@ -681,7 +677,7 @@ export default function SesionEstudioModal({
               <Text style={styles.textoBotonDescartarTeclado}>
                 Listo / Ocultar teclado
               </Text>
-            </TouchableOpacity>
+            </Tocable>
           </View>
         ) : (
           <View
@@ -690,14 +686,14 @@ export default function SesionEstudioModal({
               { paddingBottom: insets.bottom + 12 },
             ]}
           >
-            <TouchableOpacity
+            <Tocable
               style={[
                 styles.botonPrimarioGuardar,
                 guardando && styles.botonDeshabilitado,
               ]}
               onPress={handleGuardar}
               disabled={guardando}
-              activeOpacity={0.85}
+              estiloDesactivado={false}
               accessibilityRole="button"
               accessibilityLabel={
                 guardando
@@ -720,7 +716,7 @@ export default function SesionEstudioModal({
                     ? 'Actualizar sesión'
                     : 'Guardar sesión'}
               </Text>
-            </TouchableOpacity>
+            </Tocable>
           </View>
         )}
       </KeyboardAvoidingView>
@@ -754,13 +750,13 @@ const styles = StyleSheet.create({
   },
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     marginTop: 2,
   },
@@ -785,18 +781,18 @@ const styles = StyleSheet.create({
   },
   labelCampo: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   contadorCaracteres: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   textoErrorCampo: {
     color: TOKENS.colors.danger,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   scrollMaterias: {
@@ -823,12 +819,12 @@ const styles = StyleSheet.create({
   },
   textoChipMateria: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   textoChipMateriaActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   botonAgregarMateriaChip: {
     flexDirection: 'row',
@@ -844,7 +840,7 @@ const styles = StyleSheet.create({
   },
   textoBotonAgregarMateria: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   panelNuevaMateriaEnLinea: {
@@ -858,8 +854,8 @@ const styles = StyleSheet.create({
   },
   subtituloNuevaMateria: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.6,
   },
   inputNombreMateria: {
@@ -870,7 +866,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 12,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   filaCategoriaNuevaMateria: {
     flexDirection: 'row',
@@ -899,12 +895,12 @@ const styles = StyleSheet.create({
   },
   textoPastillaCategoria: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoPastillaCategoriaActiva: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   botonConfirmarNuevaMateria: {
     width: 44,
@@ -922,7 +918,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 14,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
   },
   inputConError: {
@@ -949,12 +945,12 @@ const styles = StyleSheet.create({
   },
   textoOpcionComprension: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoOpcionComprensionActiva: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   filaChipsMinutos: {
     flexDirection: 'row',
@@ -998,12 +994,12 @@ const styles = StyleSheet.create({
   },
   textoChipMinutos: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   textoChipMinutosActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   contenedorInputMinutosManual: {
     flexGrow: 1.2,
@@ -1033,7 +1029,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginVertical: -TOKENS.borders.width,
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     padding: 0,
     marginHorizontal: 0,
@@ -1048,7 +1044,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     lineHeight: 20,
   },
   barraAccesoriaTeclado: {
@@ -1071,7 +1067,7 @@ const styles = StyleSheet.create({
   },
   textoBotonDescartarTeclado: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   stickyFooterThumbZone: {
@@ -1098,7 +1094,7 @@ const styles = StyleSheet.create({
   },
   textoBotonPrimarioGuardar: {
     color: TOKENS.colors.textInverse,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
   },
 });

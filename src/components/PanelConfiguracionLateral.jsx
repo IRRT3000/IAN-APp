@@ -9,9 +9,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  // De react-native y no de gesture-handler: en web, el de gesture-handler envuelve todo en un
-  // <button> y, con accessibilityRole, el hijo es otro <button> anidado (HTML inválido).
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -72,7 +69,7 @@ import SeccionPantalla from './configuracion/SeccionPantalla';
 import SeccionBorrarDatos from './configuracion/SeccionBorrarDatos';
 import SeccionInforme from './configuracion/SeccionInforme';
 import SeccionAreasDia from './configuracion/SeccionAreasDia';
-import { InterruptorFila, Pulsable } from './base';
+import { InterruptorFila, Pulsable, Tocable } from './base';
 import { cargarPreferenciasPantalla } from '../services/preferenciasPantalla';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 import EncabezadoSeccion from './base/EncabezadoSeccion';
@@ -554,14 +551,13 @@ export default function PanelConfiguracionLateral({
             >
               {/* Cabecera del Panel */}
               <View style={styles.cabeceraDrawer}>
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button" accessibilityLabel="Cerrar configuración"
                   style={styles.botonCerrar}
-                  activeOpacity={0.7}
                   onPress={cerrarDrawer}
                 >
                   <Feather name="arrow-left" size={20} color={TOKENS.colors.textPrimary} />
-                </TouchableOpacity>
+                </Tocable>
                 <Text style={styles.tituloDrawer} accessibilityRole="header" aria-level={2}>Configuración</Text>
               </View>
 
@@ -673,11 +669,10 @@ export default function PanelConfiguracionLateral({
                     </Text>
 
                     {completarPerfilDisponible ? (
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button"
                         accessibilityLabel="Completar perfil"
                         style={styles.botonRecalibrarPasaporte}
-                        activeOpacity={0.85}
                         onPress={() => {
                           vibrarInicioPresionBorrado();
                           onCompletarPerfil();
@@ -692,12 +687,11 @@ export default function PanelConfiguracionLateral({
                         <Text style={styles.textoBotonRecalibrarPasaporte}>
                           Completar perfil
                         </Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     ) : (
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Editar perfil"
                       style={styles.botonRecalibrarPasaporte}
-                      activeOpacity={0.85}
                       onPress={handleRecalibrarPasaporte}
                     >
                       <Feather
@@ -709,16 +703,15 @@ export default function PanelConfiguracionLateral({
                       <Text style={styles.textoBotonRecalibrarPasaporte}>
                         Editar perfil
                       </Text>
-                    </TouchableOpacity>
+                    </Tocable>
                     )}
 
                     {/* Spec 069: recalcular calorías, macros y agua con las preguntas de metas. */}
                     {typeof onRecalcularMetas === 'function' && !completarPerfilDisponible ? (
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button"
                         accessibilityLabel="Recalcular mis metas"
                         style={[styles.botonRecalibrarPasaporte, styles.botonRecalcularMetas]}
-                        activeOpacity={0.85}
                         onPress={() => {
                           vibrarInicioPresionBorrado();
                           onRecalcularMetas();
@@ -726,7 +719,7 @@ export default function PanelConfiguracionLateral({
                       >
                         <Feather name="target" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 8 }} />
                         <Text style={styles.textoBotonRecalibrarPasaporte}>Recalcular mis metas</Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     ) : null}
                   </View>
 
@@ -949,10 +942,9 @@ export default function PanelConfiguracionLateral({
                       />
 
                       <View style={styles.grupoBotonesInput}>
-                        <TouchableOpacity
+                        <Tocable
                           accessibilityRole="button"
                           style={styles.botonIconoInput}
-                          activeOpacity={0.7}
                           onPress={() => setMostrarClave((prev) => !prev)}
                           hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                           accessibilityLabel={
@@ -964,12 +956,11 @@ export default function PanelConfiguracionLateral({
                             size={16}
                             color={TOKENS.colors.textSecondary}
                           />
-                        </TouchableOpacity>
+                        </Tocable>
 
-                        <TouchableOpacity
+                        <Tocable
                           accessibilityRole="button"
                           style={styles.botonIconoInput}
-                          activeOpacity={0.7}
                           onPress={handlePegarPortapapeles}
                           hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
                           accessibilityLabel="Pegar clave desde portapapeles"
@@ -979,7 +970,7 @@ export default function PanelConfiguracionLateral({
                             size={16}
                             color={TOKENS.colors.textSecondary}
                           />
-                        </TouchableOpacity>
+                        </Tocable>
                       </View>
                     </View>
 
@@ -1039,15 +1030,15 @@ export default function PanelConfiguracionLateral({
                     ) : null}
 
                     {/* Botón Principal: Probar y Guardar (54pt Hero) */}
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Probar y guardar clave" aria-busy={validando || undefined}
                       style={[
                         styles.botonGuardar,
                         validando ? styles.botonGuardarDeshabilitado : null,
                       ]}
-                      activeOpacity={0.85}
                       onPress={handleProbarYGuardar}
                       disabled={validando}
+                      estiloDesactivado={false}
                     >
                       {validando ? (
                         <ActivityIndicator size="small" color={TOKENS.colors.textInverse} />
@@ -1064,14 +1055,13 @@ export default function PanelConfiguracionLateral({
                           </Text>
                         </>
                       )}
-                    </TouchableOpacity>
+                    </Tocable>
 
                     {/* Botón Secundario: Eliminar Clave (48pt Tinte Rojo Sutil) */}
                     {tieneClaveConfigurada ? (
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button" accessibilityLabel="Eliminar clave"
                         style={styles.botonEliminar}
-                        activeOpacity={0.8}
                         onPress={handleEliminarClave}
                       >
                         <Feather
@@ -1081,7 +1071,7 @@ export default function PanelConfiguracionLateral({
                           style={{ marginRight: 8 }}
                         />
                         <Text style={styles.textoBotonEliminar}>Eliminar clave</Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     ) : null}
                   </View>
 
@@ -1105,11 +1095,10 @@ export default function PanelConfiguracionLateral({
                     <Text style={styles.descripcionAiStudio}>
                       Google AI Studio da claves gratis para Gemini, con un límite de uso diario.
                     </Text>
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button"
                       accessibilityLabel="Obtener clave gratis en Google AI Studio, se abre en el navegador"
                       style={styles.botonAiStudio}
-                      activeOpacity={0.85}
                       onPress={handleAbrirGoogleAIStudio}
                     >
                       <Text style={styles.textoBotonAiStudio}>
@@ -1121,7 +1110,7 @@ export default function PanelConfiguracionLateral({
                         color={TOKENS.colors.textPrimary}
                         style={{ marginLeft: TOKENS.spacing.sm }}
                       />
-                    </TouchableOpacity>
+                    </Tocable>
                   </View>
 
                   {/* Aviso de Privacidad y Modelo Local-First (Cápsula Blindada de Seguridad) */}
@@ -1165,9 +1154,8 @@ export default function PanelConfiguracionLateral({
                   <SeccionBorrarDatos onBorrado={alBorrarDatos} />
 
                   {/* Créditos: ilustraciones de ejercicios (licencia RepDB free tier) */}
-                  <TouchableOpacity
+                  <Tocable
                     style={styles.botonCreditos}
-                    activeOpacity={0.7}
                     onPress={handleAbrirRepDB}
                     accessibilityRole="button"
                     accessibilityLabel="Ilustraciones: Exercise data by RepDB, repdb.co, se abre en el navegador"
@@ -1181,7 +1169,7 @@ export default function PanelConfiguracionLateral({
                     <Text style={styles.textoCreditos}>
                       Ilustraciones: Exercise data by RepDB (repdb.co)
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 </ScrollView>
               </KeyboardAvoidingView>
             </Animated.View>
@@ -1217,9 +1205,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   textosCabeceraGemini: { flex: 1 },
-  tituloCabeceraGemini: { color: TOKENS.colors.textPrimary, fontSize: 14, fontWeight: '600' },
-  resumenCabeceraGemini: { color: TOKENS.colors.textMuted, fontSize: 12, marginTop: 2 },
-  estadoCabeceraGemini: { color: TOKENS.colors.textSecondary, fontSize: 12, fontWeight: '600', marginTop: TOKENS.spacing.xs },
+  tituloCabeceraGemini: { color: TOKENS.colors.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600' },
+  resumenCabeceraGemini: { color: TOKENS.colors.textMuted, fontSize: TOKENS.fontSize.xs, marginTop: 2 },
+  estadoCabeceraGemini: { color: TOKENS.colors.textSecondary, fontSize: TOKENS.fontSize.xs, fontWeight: '600', marginTop: TOKENS.spacing.xs },
   chevronAbierto: { transform: [{ rotate: '180deg' }] },
   tarjetaSonidos: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -1305,14 +1293,14 @@ const styles = StyleSheet.create({
     marginRight: TOKENS.spacing.ms,
   },
   etiquetaPasaporteDrawer: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.9,
     color: TOKENS.colors.textMuted,
   },
   nombrePasaporteDrawer: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     color: TOKENS.colors.textPrimary,
     marginTop: 1,
   },
@@ -1326,8 +1314,8 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   textoBadgeObjetivoPasaporte: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.5,
     color: TOKENS.colors.textSecondary,
   },
@@ -1351,19 +1339,19 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.borderDefault,
   },
   valorMetricaPasaporte: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
     color: TOKENS.colors.textPrimary,
   },
   etiquetaMetricaPasaporte: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.6,
     color: TOKENS.colors.textMuted,
     marginTop: 2,
   },
   subtextoExperienciaPasaporte: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     color: TOKENS.colors.textSecondary,
     marginBottom: 12,
   },
@@ -1380,8 +1368,8 @@ const styles = StyleSheet.create({
   botonRecalcularMetas: { marginTop: TOKENS.spacing.sm },
   textoBotonRecalibrarPasaporte: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.2,
   },
   tarjetaEstado: {
@@ -1423,8 +1411,8 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.danger,
   },
   textoTituloEstado: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
     color: TOKENS.colors.textPrimary,
     flex: 1,
@@ -1438,8 +1426,8 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
   },
   textoBadgeByok: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.5,
     color: TOKENS.colors.textSecondary,
   },
@@ -1456,7 +1444,7 @@ const styles = StyleSheet.create({
   },
   textoMascaraClave: {
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     color: TOKENS.colors.textPrimary,
     letterSpacing: 1.2,
@@ -1471,13 +1459,13 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   textoMicroBadgeKeystore: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.6,
     color: TOKENS.colors.accent,
   },
   descripcionEstado: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 17,
     color: TOKENS.colors.textSecondary,
   },
@@ -1485,7 +1473,7 @@ const styles = StyleSheet.create({
     marginBottom: TOKENS.spacing.lg,
   },
   etiquetaCampo: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 1.2,
     color: TOKENS.colors.textSecondary,
@@ -1512,7 +1500,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: TOKENS.colors.textPrimary,
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     paddingVertical: TOKENS.spacing.ms,
   },
   grupoBotonesInput: {
@@ -1566,7 +1554,7 @@ const styles = StyleSheet.create({
   },
   textoMensaje: {
     flex: 1,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16,
   },
   textoMensajeExito: {
@@ -1592,8 +1580,8 @@ const styles = StyleSheet.create({
   },
   textoBotonGuardar: {
     color: TOKENS.colors.textInverse,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     letterSpacing: 0.2,
   },
   botonEliminar: {
@@ -1609,7 +1597,7 @@ const styles = StyleSheet.create({
   },
   textoBotonEliminar: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
@@ -1638,20 +1626,19 @@ const styles = StyleSheet.create({
     marginRight: TOKENS.spacing.ms,
   },
   tituloAiStudio: {
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     color: TOKENS.colors.textPrimary,
   },
   subtituloAiStudio: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
-    letterSpacing: 0.5,
+    letterSpacing: 0,
     color: TOKENS.colors.textMuted,
-    textTransform: 'uppercase',
     marginTop: 1,
   },
   descripcionAiStudio: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16,
     color: TOKENS.colors.textSecondary,
     marginBottom: TOKENS.spacing.ms,
@@ -1668,7 +1655,7 @@ const styles = StyleSheet.create({
   },
   textoBotonAiStudio: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   capsulaSeguridad: {
@@ -1705,8 +1692,8 @@ const styles = StyleSheet.create({
   },
   tituloSeguridad: {
     flexShrink: 1,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
     color: TOKENS.colors.textPrimary,
   },
@@ -1720,13 +1707,13 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderStrong,
   },
   textoBadgeHardware: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.5,
     color: TOKENS.colors.textSecondary,
   },
   textoPrivacidad: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 14,
     color: TOKENS.colors.textSecondary,
   },
@@ -1739,7 +1726,7 @@ const styles = StyleSheet.create({
   },
   textoCreditos: {
     flex: 1,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 14,
     color: TOKENS.colors.textMuted,
     textDecorationLine: 'underline',

@@ -5,7 +5,8 @@
  * Al guardar: confirmación y vuelta a la lista; si falla la escritura, alerta y el editor sigue abierto.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text, TextInput } from '../base/Texto';
 import Boton from '../base/Boton';
@@ -41,13 +42,13 @@ const huella = (nombre, ejercicios) => JSON.stringify([String(nombre ?? ''), eje
 /** Botón de icono de 44 pt con `aria-disabled` en los límites. */
 function BotonIcono({ icono, etiqueta, deshabilitado = false, onPress, peligro = false }) {
   return (
-    <TouchableOpacity
+    <Tocable
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
       aria-disabled={deshabilitado}
       disabled={deshabilitado}
+      estiloDesactivado={false}
       onPress={onPress}
-      activeOpacity={0.7}
       style={[styles.botonIcono, deshabilitado && styles.botonIconoDeshabilitado]}
     >
       <Feather
@@ -55,7 +56,7 @@ function BotonIcono({ icono, etiqueta, deshabilitado = false, onPress, peligro =
         size={18}
         color={deshabilitado ? C.textMuted : peligro ? C.danger : C.textPrimary}
       />
-    </TouchableOpacity>
+    </Tocable>
   );
 }
 

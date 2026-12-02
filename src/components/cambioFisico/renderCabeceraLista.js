@@ -2,14 +2,12 @@
  * Render de "renderCabeceraLista". ctx se rellena en el componente antes de renderizar.
  * Extraído sin cambios de CambioFisicoView.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { ActivityIndicator, Image, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, ScrollView, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { MAX_FOTOS_POR_ANALISIS } from './base';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/storage';
-import SelectorSemanal from '../SelectorSemanal';
-import { BannerHistorial, Boton, Chip, EncabezadoSeccion, EntradaSuave, FilaMetricas, Tarjeta } from '../base';
-import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { Boton, Chip, EncabezadoSeccion, EntradaSuave, Esqueleto, FilaMetricas, Tarjeta, Tocable } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
@@ -18,7 +16,7 @@ import { hayPesoRegistrado as hayPesoEnRegistros } from '../../utils/pesoActual'
 import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, diasConFoto, edadInfo, esHoy, fechaHoy, fechaSeleccionada, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, registrosDelDia, setFechaSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, edadInfo, fechaHoy, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, totalChequeos, ultimoPesoConocido } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
   // Spec 105 (RF-d4): sin perfil real ningún objetivo aparece elegido (nunca «Mantenimiento» por defecto).
   // Spec 107 (RF-5): sin perfil completo, solo se marca el objetivo que el usuario eligió aquí.
@@ -26,7 +24,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
     (perfilReal || perfilActivo?.objetivoElegido === true) ? (perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo) : null;
   // Spec 107 (RF-6, D3): en la web no hay cámara; «Galería» ocupa la fila.
   const conCamara = Platform.OS !== 'web';
-  const n = registrosDelDia.length;
+  const n = totalChequeos;
   const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
   const hayPesoRegistrado = hayPesoEnRegistros(listaRegistros, { hoy: fechaHoy });
   // Spec 093 (RF-4): sin alta completa las celdas muestran «—» (nunca el perfil por defecto).
@@ -50,42 +48,18 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
     },
   ];
   const mostrarCompletarPerfil = !perfilReal && typeof onCompletarPerfil === 'function';
+  // Spec 168 (CA-2): la acción de perfil deja la esquina y va en «Tu perfil», con la lógica de la Spec 093.
+  const accionPerfil = mostrarCompletarPerfil
+    ? { texto: 'Completar', etiqueta: 'Completar perfil', onPress: onCompletarPerfil }
+    : typeof onAbrirEdicionPerfil === 'function'
+      ? { texto: 'Editar', etiqueta: 'Editar perfil', onPress: onAbrirEdicionPerfil }
+      : undefined;
   const renderCabeceraLista = () => (
             <View>
-              {/* Selector Semanal Superior (Spec 007; tira v2 en la Spec 038) */}
-              <SelectorSemanal
-                fechaSeleccionada={fechaSeleccionada}
-                onSeleccionarFecha={setFechaSeleccionada}
-                diasConActividad={diasConFoto}
-                navegable
-              />
-
-              {/* Spec 098: en un día pasado se puede anotar o borrar el peso; las fotos siguen siendo de hoy. */}
-              {!esHoy ? (
-                <View>
-                  <BannerHistorial
-                    fecha={fechaSeleccionada}
-                    onVolverHoy={() => setFechaSeleccionada(fechaHoy)}
-                    detalle="Puedes anotar o borrar el peso de este día. Las fotos son solo de hoy."
-                    style={styles.bloqueV2}
-                  />
-                  <Boton
-                    variante="secundario"
-                    tamano="mediano"
-                    icono="edit-3"
-                    texto="Anotar peso"
-                    etiqueta={`Anotar peso del ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`}
-                    deshabilitado={analizando}
-                    onPress={abrirModalPeso}
-                    style={styles.bloqueV2}
-                  />
-                </View>
-              ) : null}
-
-              {/* Spec 042: «Tu perfil» sin cajas internas; la edición está en el encabezado de la pantalla. */}
+              {/* Spec 042: «Tu perfil» sin cajas internas; Spec 168: la edición va en su encabezado. */}
               <EntradaSuave clave="fisico-perfil" indice={0} style={styles.bloqueV2}>
                 <Tarjeta>
-                  <EncabezadoSeccion etiqueta="Tu perfil" style={styles.encabezadoEnTarjetaV2} />
+                  <EncabezadoSeccion etiqueta="Tu perfil" accion={accionPerfil} style={styles.encabezadoEnTarjetaV2} />
                   {/* Spec 068: rejilla 2×2 con valores cortos; el pie se lee dentro de la etiqueta de la celda. */}
                   <FilaMetricas
                     conDivisores={false}
@@ -141,7 +115,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               {/* Spec 032: evolución del peso con todos los registros, no solo los del día elegido. */}
               <GraficaPeso registros={listaRegistros} />
 
-              {esHoy ? (
+              {(
               <Tarjeta style={styles.bloqueV2}>
                 <View style={styles.filaTituloCaptura}>
                   <View style={styles.columnaTituloCaptura}>
@@ -217,27 +191,27 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                               #{index + 1}
                             </Text>
                           </View>
-                          <TouchableOpacity
+                          <Tocable
                             accessibilityRole="button" accessibilityLabel="Quitar esta foto"
                             style={styles.botonQuitarFoto}
                             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                             onPress={() => quitarFotoSeleccionada(foto.idTemp)}
                           >
                             <Feather name="x" size={12} color={TOKENS.colors.textPrimary} />
-                          </TouchableOpacity>
+                          </Tocable>
                         </View>
                       ))}
                     </ScrollView>
   
                     <View style={styles.filaAccionesPreAnalisis}>
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button" accessibilityLabel="Continuar a báscula y hora" aria-busy={analizando || undefined}
                         style={[
                           styles.botonContinuarBascula,
                           analizando && styles.botonDeshabilitado,
                         ]}
-                        activeOpacity={0.85}
                         disabled={analizando}
+                        estiloDesactivado={false}
                         onPress={abrirMenuInteractivoPreAnalisis}
                       >
                         <Feather
@@ -249,23 +223,22 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                         <Text style={[styles.textoBotonContinuarBascula, analizando && styles.textoDeshabilitado]}>
                           Continuar a Báscula y Hora ({fotosSeleccionadas.length})
                         </Text>
-                      </TouchableOpacity>
+                      </Tocable>
   
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button" accessibilityLabel="Quitar todas las fotos seleccionadas"
                         style={styles.botonLimpiarSeleccion}
                         disabled={analizando}
                         onPress={limpiarFotosSeleccionadas}
                       >
                         <Text style={styles.textoLimpiarSeleccion}>Limpiar</Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     </View>
                   </View>
                 ) : null}
   
                 {analizando ? (
                   <View style={styles.contenedorCarga}>
-                    <ActivityIndicator size="large" color={TOKENS.colors.accentWhite} />
                     <Text style={styles.textoCarga}>
                       Analizando cambio físico y balance del día...
                     </Text>
@@ -273,6 +246,10 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                       {textoProgreso ||
                         'Procesando fotografías, perfil biológico y actividad de hoy'}
                     </Text>
+                    {/* Spec 162 (CA-3): la forma del análisis en lugar del spinner grande. */}
+                    <View style={styles.esqueletoCarga}>
+                      <Esqueleto forma="analisis" testID="esqueleto-fisico" />
+                    </View>
                   </View>
                 ) : null}
   
@@ -282,10 +259,10 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                   </Text>
                 ) : null}
               </Tarjeta>
-              ) : null}
+              )}
 
               <EncabezadoSeccion
-                etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)} · ${textoChequeos}`}
+                etiqueta={textoChequeos}
                 style={styles.encabezadoListaV2}
               />
             </View>

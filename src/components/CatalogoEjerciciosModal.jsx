@@ -5,9 +5,9 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -176,7 +176,7 @@ export default function CatalogoEjerciciosModal({
     return (
       <View style={styles.seccionRecientesContenedor}>
         <View style={styles.filaTituloRecientes}>
-          <Text style={styles.etiquetaRecientes}>RECIENTES</Text>
+          <Text style={styles.etiquetaRecientes}>Recientes</Text>
         </View>
 
         <ScrollView
@@ -186,10 +186,9 @@ export default function CatalogoEjerciciosModal({
           keyboardShouldPersistTaps="handled"
         >
           {recientesFiltrados.map((ejercicio) => (
-            <TouchableOpacity
+            <Tocable
               key={`reciente-${ejercicio.id || ejercicio.nombre}`}
               style={styles.miniTarjetaReciente}
-              activeOpacity={0.7}
               onPress={() => {
                 vibrarSeleccionBascula();
                 onSeleccionarEjercicio(ejercicio);
@@ -216,7 +215,7 @@ export default function CatalogoEjerciciosModal({
                   {ejercicio.nombre}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Tocable>
           ))}
         </ScrollView>
       </View>
@@ -282,7 +281,7 @@ export default function CatalogoEjerciciosModal({
     >
       <View style={[styles.contenedorModal, { paddingTop: insets.headerPaddingTop }]}>
         <View style={styles.cabecera}>
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             style={styles.botonCerrar}
             onPress={onCerrar}
@@ -290,13 +289,13 @@ export default function CatalogoEjerciciosModal({
             accessibilityLabel="Cerrar catálogo"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
-          </TouchableOpacity>
+          </Tocable>
 
           <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
             Catálogo de Ejercicios
           </Text>
 
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             style={styles.botonCrearPildora}
             onPress={() => abrirModalCrear()}
@@ -305,7 +304,7 @@ export default function CatalogoEjerciciosModal({
           >
             <Feather name="plus" size={15} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
             <Text style={styles.textoBotonCrearPildora}>Crear</Text>
-          </TouchableOpacity>
+          </Tocable>
         </View>
 
         <View style={styles.barraBusqueda}>
@@ -326,13 +325,13 @@ export default function CatalogoEjerciciosModal({
             autoCorrect={false}
           />
           {busqueda.length > 0 ? (
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button" accessibilityLabel="Borrar búsqueda"
               onPress={() => setBusqueda('')}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <Feather name="x" size={16} color={TOKENS.colors.textMuted} />
-            </TouchableOpacity>
+            </Tocable>
           ) : null}
         </View>
 
@@ -345,7 +344,7 @@ export default function CatalogoEjerciciosModal({
             {GRUPOS_MUSCULARES.map((grupo) => {
               const activo = grupoFiltro === grupo;
               return (
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="radio" accessibilityLabel={`Filtrar por ${grupo}`} aria-checked={activo}
                   key={`filtro-${grupo}`}
                   style={[
@@ -363,7 +362,7 @@ export default function CatalogoEjerciciosModal({
                   >
                     {grupo}
                   </Text>
-                </TouchableOpacity>
+                </Tocable>
               );
             })}
           </ScrollView>
@@ -382,10 +381,9 @@ export default function CatalogoEjerciciosModal({
           renderItem={({ item }) => {
             const iconoFeather = obtenerIconoImplementoFeather(item.implemento);
             return (
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button" accessibilityLabel={`Elegir ${item.nombre}`}
                 style={styles.tarjetaEjercicio}
-                activeOpacity={0.7}
                 onPress={() => {
                   vibrarSeleccionBascula();
                   onSeleccionarEjercicio(item);
@@ -421,7 +419,7 @@ export default function CatalogoEjerciciosModal({
                   size={18}
                   color={TOKENS.colors.textMuted}
                 />
-              </TouchableOpacity>
+              </Tocable>
             );
           }}
           ListEmptyComponent={
@@ -450,10 +448,9 @@ export default function CatalogoEjerciciosModal({
                 ) : null}
               </View>
               {listaFiltrada.length === 0 && busqueda.trim().length > 0 ? (
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button" accessibilityLabel="Crear ejercicio personalizado con esta búsqueda"
                   style={styles.botonCrearDesdeBusqueda}
-                  activeOpacity={0.8}
                   onPress={() => abrirModalCrear(busqueda.trim())}
                 >
                   <Feather
@@ -465,7 +462,7 @@ export default function CatalogoEjerciciosModal({
                   <Text style={styles.textoCrearDesdeBusqueda}>
                     Crear &quot;{busqueda.trim()}&quot; como nuevo ejercicio
                   </Text>
-                </TouchableOpacity>
+                </Tocable>
               ) : null}
             </View>
           }
@@ -492,14 +489,14 @@ export default function CatalogoEjerciciosModal({
                   <Text style={styles.tituloSubModal} accessibilityRole="header" aria-level={2}>
                     Nuevo Ejercicio
                   </Text>
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="button" accessibilityLabel="Cerrar"
                     style={styles.botonCerrarSubModal}
                     onPress={pedirCierreCrear}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Feather name="x" size={18} color={TOKENS.colors.textSecondary} />
-                  </TouchableOpacity>
+                  </Tocable>
                 </View>
 
                 {errorCreacion ? (
@@ -519,7 +516,7 @@ export default function CatalogoEjerciciosModal({
                 <Text style={styles.etiquetaCampo}>GRUPO MUSCULAR</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }} accessibilityRole="radiogroup" accessibilityLabel="Grupo muscular">
                   {GRUPOS_MUSCULARES_REGISTRO.map((g) => (
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="radio" accessibilityLabel={`Grupo muscular ${g}`} aria-checked={nuevoGrupo === g}
                       key={`nuevo-g-${g}`}
                       style={[styles.chipOpcion, nuevoGrupo === g && styles.chipOpcionActivo]}
@@ -529,14 +526,14 @@ export default function CatalogoEjerciciosModal({
                       <Text style={[styles.textoChipOpcion, nuevoGrupo === g && styles.textoChipOpcionActivo]}>
                         {g}
                       </Text>
-                    </TouchableOpacity>
+                    </Tocable>
                   ))}
                 </ScrollView>
 
                 <Text style={styles.etiquetaCampo}>IMPLEMENTO</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }} accessibilityRole="radiogroup" accessibilityLabel="Implemento">
                   {IMPLEMENTOS.map((imp) => (
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="radio" accessibilityLabel={`Implemento ${imp}`} aria-checked={nuevoImplemento === imp}
                       key={`nuevo-imp-${imp}`}
                       style={[styles.chipOpcion, nuevoImplemento === imp && styles.chipOpcionActivo]}
@@ -546,17 +543,17 @@ export default function CatalogoEjerciciosModal({
                       <Text style={[styles.textoChipOpcion, nuevoImplemento === imp && styles.textoChipOpcionActivo]}>
                         {imp}
                       </Text>
-                    </TouchableOpacity>
+                    </Tocable>
                   ))}
                 </ScrollView>
 
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button" accessibilityLabel="Crear ejercicio"
                   style={styles.botonConfirmarCreacion}
                   onPress={manejarCrearPersonalizado}
                 >
                   <Text style={styles.textoBotonConfirmar}>Crear y Seleccionar</Text>
-                </TouchableOpacity>
+                </Tocable>
               </ScrollView>
             </View>
           </KeyboardAvoidingView>
@@ -589,7 +586,7 @@ const styles = StyleSheet.create({
   },
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 17,
+    fontSize: TOKENS.fontSize.lg,
     fontWeight: '700',
     letterSpacing: -0.3,
   },
@@ -604,8 +601,8 @@ const styles = StyleSheet.create({
   },
   textoBotonCrearPildora: {
     color: TOKENS.colors.textInverse,
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
   },
   barraBusqueda: {
     flexDirection: 'row',
@@ -622,7 +619,7 @@ const styles = StyleSheet.create({
   inputBusqueda: {
     flex: 1,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     paddingVertical: 10,
   },
   contenedorFiltros: {
@@ -651,12 +648,12 @@ const styles = StyleSheet.create({
   },
   textoChipFiltro: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   textoChipFiltroActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   listaEjercicios: {
     padding: 16,
@@ -681,7 +678,7 @@ const styles = StyleSheet.create({
   },
   nombreEjercicio: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     marginBottom: 4,
   },
@@ -691,7 +688,7 @@ const styles = StyleSheet.create({
   },
   grupoMuscular: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   puntoSeparador: {
@@ -703,7 +700,7 @@ const styles = StyleSheet.create({
   },
   implemento: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
   },
   estadoVacio: {
     alignItems: 'center',
@@ -719,7 +716,7 @@ const styles = StyleSheet.create({
   },
   textoVacio: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     marginBottom: 16,
   },
   botonCrearDesdeBusqueda: {
@@ -735,7 +732,7 @@ const styles = StyleSheet.create({
   },
   textoCrearDesdeBusqueda: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   overlaySubModal: {
@@ -766,12 +763,12 @@ const styles = StyleSheet.create({
   },
   tituloSubModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     fontWeight: '700',
   },
   errorSubModal: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 10,
   },
   inputNombrePersonalizado: {
@@ -780,14 +777,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderControl,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     paddingHorizontal: 12,
     paddingVertical: 12,
     marginBottom: 14,
   },
   etiquetaCampo: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.6,
     marginBottom: 6,
@@ -810,12 +807,12 @@ const styles = StyleSheet.create({
   },
   textoChipOpcion: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   textoChipOpcionActivo: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   botonConfirmarCreacion: {
     backgroundColor: TOKENS.colors.accentWhite,
@@ -827,8 +824,8 @@ const styles = StyleSheet.create({
   },
   textoBotonConfirmar: {
     color: TOKENS.colors.textInverse,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
   },
   contenedorBotonCardio: {
     marginBottom: TOKENS.spacing.md,
@@ -843,11 +840,10 @@ const styles = StyleSheet.create({
     marginBottom: TOKENS.spacing.sm,
   },
   etiquetaRecientes: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
-    letterSpacing: 1.2,
+    letterSpacing: 0,
     color: TOKENS.colors.textSecondary,
-    textTransform: 'uppercase',
   },
   scrollRecientesContenido: {
     paddingRight: TOKENS.spacing.md,
@@ -878,7 +874,7 @@ const styles = StyleSheet.create({
   },
   textoNombreReciente: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     lineHeight: 15,
     letterSpacing: -0.1,

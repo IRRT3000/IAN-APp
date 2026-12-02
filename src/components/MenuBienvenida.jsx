@@ -493,7 +493,6 @@ export default function MenuBienvenida({
     <View style={styles.raiz}>
     <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? ALTO_BARRA_REGISTRAR : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false}>
       <EncabezadoPantalla
-        grande
         sinInsetSuperior
         titulo={titulo}
         subtitulo={subtitulo}
@@ -531,7 +530,6 @@ export default function MenuBienvenida({
             primera={actividadTotal?.primera ?? null}
             listo={agua.cargado && checkin.cargado}
             onAbrir={onAbrirConstancia ?? onIrAHeatmap}
-            onRegistrar={puedeRegistrar ? () => setHojaRegistroVisible(true) : undefined}
             pie={<MetaSemanalConstancia {...motivacion} />}
           />
         </EntradaSuave>

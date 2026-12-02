@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   texto: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     flex: 1,
   },

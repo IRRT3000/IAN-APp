@@ -109,7 +109,7 @@ describe('CA-3: resumen del día', () => {
       score: 0.88,
       nivelColor: 3,
     });
-    expect(screen.getByText('DÍA COMPLETO')).toBeTruthy();
+    expect(screen.getByText('Día completo')).toBeTruthy();
     expect(screen.getByLabelText('Entreno: 3 ejercicios, aporta 25 %')).toBeTruthy();
     expect(screen.getByLabelText('Comida: 2 de 3 comidas · 1800 kcal, aporta 25 %')).toBeTruthy();
     expect(screen.getByLabelText('Agua: 1,5 L de 3 L, aporta 13 %')).toBeTruthy();

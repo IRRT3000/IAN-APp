@@ -143,7 +143,8 @@ describe('Guardas de toque fantasma', () => {
     expect(onGuardar).not.toHaveBeenCalled();
     ahora += MARGEN_TOQUE_FANTASMA_MS;
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
-    expect(onGuardar).toHaveBeenCalledWith(79.6, expect.any(String));
+    // Spec 168: el tercer argumento es el día elegido (sin `fecha`, ninguno).
+    expect(onGuardar).toHaveBeenCalledWith(79.6, expect.any(String), undefined);
   });
 });
 

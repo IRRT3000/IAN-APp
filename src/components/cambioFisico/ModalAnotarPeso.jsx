@@ -2,7 +2,7 @@
  * Anotar el peso sin fotos ni IA (Spec 047, RF-2). Reutiliza el patrón de modal con teclado de la Spec 029.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import ModalAccesible from '../ModalAccesible';
 import { Boton, Chip, Text, TextInput } from '../base';
 import { TOKENS } from '../../theme/tokens';
@@ -10,7 +10,8 @@ import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
 import { etiquetaMomento } from '../../utils/textosMomento';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
-import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { fechaEncabezado } from '../../utils/etiquetasFecha';
+import { sumarDias } from '../../utils/tendenciaPeso';
 import { PESO_MIN_KG, PESO_MAX_KG, entradaConUnidad, numeroEstricto, traeUnidad } from '../../utils/entradaNumerica';
 import { esToqueDemasiadoPronto } from '../../utils/guardaToqueFantasma';
 
@@ -37,13 +38,27 @@ const aTexto = (kg) => (Number(kg) > 0 ? String(Math.round(Number(kg) * 10) / 10
 export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuardar, fecha, fechaHoy }) {
   const insets = useSafeInsets();
   const [texto, setTexto] = useState(aTexto(pesoInicial));
+  // Spec 168: el día se elige aquí («Hoy / Ayer / Otro día», con los 14 días anteriores); parte de `fecha`.
+  const hoy = fechaHoy || fecha;
+  const ayer = hoy ? sumarDias(hoy, -1) : null;
+  const [fechaElegida, setFechaElegida] = useState(fecha || hoy);
+  const [modoDia, setModoDia] = useState(() =>
+    !fecha || fecha === hoy ? 'hoy' : fecha === ayer ? 'ayer' : 'otro'
+  );
+  const diasAnteriores = hoy ? Array.from({ length: 14 }, (_, i) => sumarDias(hoy, -(i + 1))) : [];
+  const elegirModoDia = (modo) => {
+    setModoDia(modo);
+    if (modo === 'hoy') setFechaElegida(hoy);
+    else if (modo === 'ayer') setFechaElegida(ayer);
+    else if (fechaElegida === hoy || fechaElegida === ayer) setFechaElegida(sumarDias(hoy, -2));
+  };
   // Spec 098: en un día pasado no hay hora real, así que se parte de «En ayunas».
   const esDiaPasado = Boolean(fecha && fechaHoy && fecha !== fechaHoy);
   const [momento, setMomento] = useState(() =>
     esDiaPasado ? 'En ayunas' : obtenerEstadoHoraInicial().momentoDia
   );
   // Spec 096 (M1): se compara con el peso y el momento con los que se abrió (el de la Spec 098 incluido).
-  const [inicial] = useState(() => ({ texto, momento }));
+  const [inicial] = useState(() => ({ texto, momento, fecha: fechaElegida }));
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
@@ -52,7 +67,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
   useEffect(() => {
     abiertaEnRef.current = visible ? Date.now() : null;
   }, [visible]);
-  const hayCambios = texto.trim() !== inicial.texto || momento !== inicial.momento;
+  const hayCambios = texto.trim() !== inicial.texto || momento !== inicial.momento || fechaElegida !== inicial.fecha;
   const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
 
   const guardar = async () => {
@@ -69,7 +84,7 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
     guardandoRef.current = true;
     setGuardando(true);
     try {
-      await onGuardar?.(kg, momento);
+      await onGuardar?.(kg, momento, fechaElegida);
     } finally {
       guardandoRef.current = false;
       setGuardando(false);
@@ -86,9 +101,34 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
               Anotar peso
             </Text>
             <Text style={styles.ayuda}>Sin fotos ni IA. Se suma a tu gráfica de peso.</Text>
-            <Text style={styles.dia}>
-              {`Día: ${esDiaPasado ? etiquetaFechaConAnioSiOtro(fecha, fechaHoy) : 'Hoy'}`}
-            </Text>
+            <Text style={styles.etiqueta}>Día</Text>
+            <View style={styles.filaChips} accessibilityRole="radiogroup" accessibilityLabel="Día del peso">
+              {[
+                ['hoy', 'Hoy'],
+                ['ayer', 'Ayer'],
+                ['otro', 'Otro día'],
+              ].map(([modo, etiqueta]) => (
+                <Chip key={modo} etiqueta={etiqueta} seleccionado={modoDia === modo} onPress={() => elegirModoDia(modo)} />
+              ))}
+            </View>
+            {modoDia === 'otro' ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.scrollDias}
+              >
+                <View style={styles.filaDias} accessibilityRole="radiogroup" accessibilityLabel="Elegir día">
+                  {diasAnteriores.map((dia) => (
+                    <Chip
+                      key={dia}
+                      etiqueta={fechaEncabezado(dia, hoy)}
+                      seleccionado={fechaElegida === dia}
+                      onPress={() => setFechaElegida(dia)}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+            ) : null}
 
             <View style={styles.filaPeso}>
               <TextInput
@@ -171,7 +211,6 @@ const styles = StyleSheet.create({
   },
   titulo: { ...T.title2, color: C.textPrimary },
   ayuda: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
-  dia: { ...T.callout, color: C.textPrimary, marginTop: TOKENS.spacing.xs },
   filaPeso: { flexDirection: 'row', alignItems: 'baseline', marginTop: TOKENS.spacing.lg },
   campoPeso: {
     ...T.metricL,
@@ -190,6 +229,8 @@ const styles = StyleSheet.create({
   textoError: { ...T.callout, color: C.danger, marginTop: TOKENS.spacing.sm },
   etiqueta: { ...T.label, color: C.textMuted, marginTop: TOKENS.spacing.lg, marginBottom: TOKENS.spacing.sm },
   filaChips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm },
+  scrollDias: { marginTop: TOKENS.spacing.sm, flexGrow: 0 },
+  filaDias: { flexDirection: 'row', gap: TOKENS.spacing.sm },
   filaAcciones: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.lg },
   accion: { flex: 1 },
 });

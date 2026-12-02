@@ -18,7 +18,7 @@ import { STORAGE_KEY_META_NUTRICION } from '../src/services/storage';
 import { TOKENS } from '../src/theme/tokens';
 
 const PERFIL = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01', objetivo: 'Mantenimiento' };
-const VACIO_ENTRENOS = 'Aún no hay ejercicios hoy. Pulsa «Empezar ejercicio» para registrar el primero.';
+const VACIO_ENTRENOS = 'Aún no hay ejercicios hoy.';
 const VACIO_COMIDAS = /^Aún no hay comidas hoy\./;
 
 beforeEach(async () => {

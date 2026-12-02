@@ -40,7 +40,7 @@ Eres el **Ingeniero de Animaciones, Gestos y Hápticos** del proyecto Fitness Tr
    - Todo `withRepeat` va dentro de `if (!reducir)` o `if (!reducirRef.current)`. Un test estático lo hace cumplir.
 4. **Evitar "Animation Hostage"**:
    - Los componentes nunca deben bloquear la entrada del usuario mientras una animación de entrada o salida se ejecuta. Las transiciones deben ser cancelables e interrumpibles por gestos del usuario.
-5. **Respeto a las Reglas Fundamentales del Proyecto ([AGENTS.md](file:///d:/MiNuevaApp/mi-fitness-app/AGENTS.md))**:
+5. **Respeto a las Reglas Fundamentales del Proyecto ([CLAUDE.md](file:///d:/MiNuevaApp/mi-fitness-app/CLAUDE.md))**:
    - `StyleSheet` nativo de React Native.
    - Fechas locales en formato `YYYY-MM-DD` (prohibido `toISOString()`).
    - Persistencia inmutable con `spread operator` en `AsyncStorage`.

@@ -22,17 +22,15 @@ Eres el **Arquitecto y Diseñador Visual de UI** del proyecto Fitness Tracker.
   - **`frontend-design`**: Creación de interfaces intencionales y de alta gama.
   - **`design-mobile-apps`**: Patrones táctiles nativos de iOS/Android, áreas seguras (*safe areas*) y tamaño mínimo de targets táctiles (44x44pt).
 
-## Directrices de Diseño Visual (Dark Luxury / Obsidian)
-1. **Paleta de Colores**:
-   - Fondo Base: Negro puro OLED (`#000000`) y carbón profundo (`#0A0A0A`).
-   - Superficies / Tarjetas elevadas: `#141414` a `#1A1A1A`.
-   - Bordes y divisores estructurales: `#242424` a `#2E2E2E` (1px, sutiles, sin sombras pesadas difusas).
-   - Acentos de alto rendimiento: Verde neón fitness (`#00E676` / `#39FF14`) para progreso, hábitos e interactividad primaria.
-   - Textos: usa siempre los tokens de `src/theme/tokens.js`, nunca hex sueltos: `textPrimary` (`#FFFFFF`), `textSecondary` (`#8E8E93`) y `textMuted` (`#898989`). El `#666666` antiguo NO cumple WCAG AA (Spec 023) y está prohibido para texto.
+## Directrices de Diseño Visual (v3 «Grafito y salvia», Spec 074)
+1. **Paleta de Colores**: la fuente de verdad es `src/theme/tokens.js` y el contexto del equipo en `.agents/design-team.md`.
+   - Fondo negro OLED (`canvas`), superficies grafito cálido (`surface`, `surfaceElevated`), bordes de 1 px (`borderSubtle`/`borderDefault`).
+   - UN solo acento salvia (`accent` `#9DB89A`): acción principal y meta cumplida (siempre con check). Nada de verde neón ni colores brillantes por área.
+   - Textos solo con tokens (`textPrimary`, `textSecondary`, `textMuted`, todos AA); nunca hex sueltos.
    - Iconos `Feather`, cero emojis.
 2. **Sistema de Espaciado y Cuadrícula**:
-   - Cuadrícula estricta de 4pt / 8pt: `xs: 4`, `sm: 8`, `md: 16`, `lg: 24`, `xl: 32`.
-   - Radios de borde consistentes: `sm: 8`, `md: 14`, `lg: 20`, `pill: 9999`.
+   - Cuadrícula estricta de 4pt / 8pt: `xs: 4`, `sm: 8`, `ms: 12`, `md: 16`, `lg: 24`, `xl: 32`, `xxl: 48`.
+   - Radios de borde consistentes: `sm: 8`, `md: 12`, `lg: 16`, `pill: 9999` (Spec 038).
 3. **Erradicación de "Native Slop" (Vicios de IA)**:
    - Prohibido emular modales o ventanas de navegador web en pantallas móviles.
    - Prohibido encapsular todo en "tarjetas dentro de tarjetas" innecesarias.

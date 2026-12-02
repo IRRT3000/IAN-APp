@@ -6,17 +6,18 @@
  * - `otroAbajo`: los chips en una fila y «Otro» en la siguiente, a todo el ancho.
  * - `chipsEnVariasFilas`: los chips bajan de línea (cada uno con su ancho mínimo) y «Otro» va debajo.
  */
+import { TOKENS } from '../theme/tokens';
 import { anchoTextoEstimado } from './anchoTexto';
 
 export const HUECO_MINUTOS = 8;
 /** Icono (12 + 4), padding (8 + 8) y borde (1 + 1) de la caja de «Otro». */
 const EXTRA_OTRO = 34;
 /** Ancho mínimo de la caja de «Otro»: lo que se teclea más largo («45,5») a la escala del texto, más su icono. */
-export const anchoMinOtro = (escala = 1) => EXTRA_OTRO + anchoTextoEstimado('45,5', { fontSize: 13, escala });
+export const anchoMinOtro = (escala = 1) => EXTRA_OTRO + anchoTextoEstimado('45,5', { fontSize: TOKENS.fontSize.sm, escala });
 /** Spec 109: el grupo de chips es `flex: 4` frente al `flex: 1,2` de «Otro». */
 const FLEX_GRUPO = 4;
 const FLEX_OTRO = 1.2;
-const FUENTE_CHIP = 13;
+const FUENTE_CHIP = TOKENS.fontSize.sm;
 const PADDING_CHIP = 4;
 
 /** Ancho mínimo de un chip de minutos: su texto más largo («120m») en negrita, más un poco de aire. */

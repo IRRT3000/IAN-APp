@@ -72,7 +72,7 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
     <Tarjeta style={styles.tarjeta}>
       <View testID="tarjeta-plan-repaso">
         <EncabezadoSeccion etiqueta="Plan de repaso" style={styles.encabezado} />
-        <Text style={styles.ayuda}>Qué repasar y cuándo, con lo que estudiaste en los últimos 14 días.</Text>
+        <Text style={styles.ayuda}>Qué repasar, según tus últimos 14 días.</Text>
         {entrada ? (
           <View style={styles.lista} testID="plan-repaso-items">
             {entrada.plan.items.map((item, i) => (

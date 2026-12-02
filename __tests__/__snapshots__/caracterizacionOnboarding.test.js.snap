@@ -179,8 +179,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   {
                     "color": "#000000",
-                    "fontSize": 11,
-                    "fontWeight": "800",
+                    "fontSize": 12,
+                    "fontWeight": "700",
                     "letterSpacing": 1.3,
                   }
                 }
@@ -215,7 +215,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 {
                   "color": "#EDEBE6",
                   "fontSize": 28,
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": -0.6,
                   "marginBottom": 12,
                   "textAlign": "center",
@@ -318,7 +318,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 15,
+                      "fontSize": 14,
                       "fontWeight": "700",
                       "marginBottom": 4,
                     }
@@ -331,7 +331,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 12.5,
+                      "fontSize": 12,
                       "lineHeight": 18,
                     }
                   }
@@ -412,7 +412,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 15,
+                      "fontSize": 14,
                       "fontWeight": "700",
                       "marginBottom": 4,
                     }
@@ -425,7 +425,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 12.5,
+                      "fontSize": 12,
                       "lineHeight": 18,
                     }
                   }
@@ -506,7 +506,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 15,
+                      "fontSize": 14,
                       "fontWeight": "700",
                       "marginBottom": 4,
                     }
@@ -519,7 +519,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 12.5,
+                      "fontSize": 12,
                       "lineHeight": 18,
                     }
                   }
@@ -600,7 +600,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 15,
+                      "fontSize": 14,
                       "fontWeight": "700",
                       "marginBottom": 4,
                     }
@@ -613,7 +613,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 12.5,
+                      "fontSize": 12,
                       "lineHeight": 18,
                     }
                   }
@@ -710,8 +710,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -961,7 +961,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -979,7 +979,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -1329,14 +1329,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  NOMBRE
+                  Nombre
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -1345,8 +1344,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -1358,7 +1357,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -1392,21 +1391,20 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
-                          "letterSpacing": 1.1,
-                          "textTransform": "uppercase",
+                          "letterSpacing": 0,
                         }
                       }
                     >
-                      NOMBRE O ALIAS (OPCIONAL)
+                      Nombre o alias (opcional)
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
                       style={
                         {
                           "color": "#8A8780",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontVariant": [
                             "tabular-nums",
                           ],
@@ -1565,8 +1563,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -1751,7 +1749,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -1769,7 +1767,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -2119,14 +2117,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  SEXO
+                  Sexo
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -2135,8 +2132,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -2148,7 +2145,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -2288,7 +2285,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 16,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                                 "marginBottom": 2,
                               },
                               false,
@@ -2303,8 +2300,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             [
                               {
                                 "color": "#A9A6A0",
-                                "fontSize": 11.5,
-                                "fontWeight": "500",
+                                "fontSize": 12,
+                                "fontWeight": "400",
                               },
                               false,
                             ]
@@ -2437,7 +2434,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 16,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                                 "marginBottom": 2,
                               },
                               false,
@@ -2452,8 +2449,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             [
                               {
                                 "color": "#A9A6A0",
-                                "fontSize": 11.5,
-                                "fontWeight": "500",
+                                "fontSize": 12,
+                                "fontWeight": "400",
                               },
                               false,
                             ]
@@ -2540,8 +2537,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#EDEBE6",
-                          "fontSize": 11,
-                          "fontWeight": "800",
+                          "fontSize": 12,
+                          "fontWeight": "700",
                           "letterSpacing": 0.9,
                           "marginBottom": 2,
                         }
@@ -2648,8 +2645,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -2834,7 +2831,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -2852,7 +2849,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -3202,14 +3199,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  FECHA DE NACIMIENTO
+                  Fecha de nacimiento
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -3218,8 +3214,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -3231,7 +3227,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -3253,14 +3249,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     style={
                       {
                         "color": "#A9A6A0",
-                        "fontSize": 11,
+                        "fontSize": 12,
                         "fontWeight": "700",
-                        "letterSpacing": 1.1,
-                        "textTransform": "uppercase",
+                        "letterSpacing": 0,
                       }
                     }
                   >
-                    FECHA ELEGIDA
+                    Fecha elegida
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
@@ -3305,7 +3300,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
                           "letterSpacing": 1.1,
                           "textAlign": "center",
@@ -3423,11 +3418,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -3542,7 +3537,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
                           "letterSpacing": 1.1,
                           "textAlign": "center",
@@ -3660,11 +3655,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -3682,7 +3677,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#8A8780",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontVariant": [
                               "tabular-nums",
                             ],
@@ -3794,7 +3789,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
                           "letterSpacing": 1.1,
                           "textAlign": "center",
@@ -3912,11 +3907,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -4068,8 +4063,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#EDEBE6",
-                          "fontSize": 11,
-                          "fontWeight": "800",
+                          "fontSize": 12,
+                          "fontWeight": "700",
                           "letterSpacing": 1,
                           "marginBottom": 2,
                         }
@@ -4082,7 +4077,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11.5,
+                          "fontSize": 12,
                         }
                       }
                     >
@@ -4104,11 +4099,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#000000",
-                          "fontSize": 15,
+                          "fontSize": 14,
                           "fontVariant": [
                             "tabular-nums",
                           ],
-                          "fontWeight": "900",
+                          "fontWeight": "700",
                         }
                       }
                     >
@@ -4201,8 +4196,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -4387,7 +4382,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -4405,7 +4400,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -4755,14 +4750,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  ESTATURA Y PESO
+                  Estatura y peso
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -4771,8 +4765,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -4784,7 +4778,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -4825,21 +4819,20 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        ESTATURA TOTAL
+                        Estatura total
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
                           {
                             "color": "#8A8780",
-                            "fontSize": 11.5,
+                            "fontSize": 12,
                             "marginTop": 2,
                           }
                         }
@@ -4875,11 +4868,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -4889,7 +4882,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "auto",
                               "fontSize": 28,
-                              "fontWeight": "900",
+                              "fontWeight": "700",
                               "minWidth": 96,
                               "paddingHorizontal": 8,
                               "textAlign": "right",
@@ -4905,7 +4898,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           {
                             "color": "#A9A6A0",
                             "fontSize": 12,
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                             "letterSpacing": 1,
                           }
                         }
@@ -4993,7 +4986,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5073,7 +5066,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5153,7 +5146,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5233,7 +5226,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5295,21 +5288,20 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        PESO DE HOY
+                        Peso de hoy
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
                           {
                             "color": "#8A8780",
-                            "fontSize": 11.5,
+                            "fontSize": 12,
                             "marginTop": 2,
                           }
                         }
@@ -5345,11 +5337,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -5359,7 +5351,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "auto",
                               "fontSize": 28,
-                              "fontWeight": "900",
+                              "fontWeight": "700",
                               "minWidth": 96,
                               "paddingHorizontal": 8,
                               "textAlign": "right",
@@ -5375,7 +5367,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           {
                             "color": "#A9A6A0",
                             "fontSize": 12,
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                             "letterSpacing": 1,
                           }
                         }
@@ -5459,11 +5451,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             style={
                               {
                                 "color": "#EDEBE6",
-                                "fontSize": 12.5,
+                                "fontSize": 12,
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5539,11 +5531,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             style={
                               {
                                 "color": "#EDEBE6",
-                                "fontSize": 12.5,
+                                "fontSize": 12,
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5619,11 +5611,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             style={
                               {
                                 "color": "#EDEBE6",
-                                "fontSize": 12.5,
+                                "fontSize": 12,
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5699,11 +5691,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             style={
                               {
                                 "color": "#EDEBE6",
-                                "fontSize": 12.5,
+                                "fontSize": 12,
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5779,11 +5771,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             style={
                               {
                                 "color": "#EDEBE6",
-                                "fontSize": 12.5,
+                                "fontSize": 12,
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5859,11 +5851,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             style={
                               {
                                 "color": "#EDEBE6",
-                                "fontSize": 12.5,
+                                "fontSize": 12,
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               }
                             }
                           >
@@ -5907,21 +5899,20 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        PESO OBJETIVO (OPCIONAL)
+                        Peso objetivo (opcional)
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
                           {
                             "color": "#8A8780",
-                            "fontSize": 11.5,
+                            "fontSize": 12,
                             "marginTop": 2,
                           }
                         }
@@ -5957,11 +5948,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -5971,7 +5962,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignSelf": "auto",
                               "fontSize": 28,
-                              "fontWeight": "900",
+                              "fontWeight": "700",
                               "minWidth": 96,
                               "paddingHorizontal": 8,
                               "textAlign": "right",
@@ -5987,7 +5978,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           {
                             "color": "#A9A6A0",
                             "fontSize": 12,
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                             "letterSpacing": 1,
                           }
                         }
@@ -6068,7 +6059,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
                             "letterSpacing": 1,
                             "marginBottom": 4,
@@ -6086,7 +6077,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "fontVariant": [
                               "tabular-nums",
                             ],
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                           }
                         }
                       >
@@ -6115,7 +6106,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
                             "letterSpacing": 1,
                             "marginBottom": 4,
@@ -6133,7 +6124,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "fontVariant": [
                               "tabular-nums",
                             ],
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                           }
                         }
                       >
@@ -6162,7 +6153,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
                             "letterSpacing": 1,
                             "marginBottom": 4,
@@ -6180,7 +6171,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "fontVariant": [
                               "tabular-nums",
                             ],
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                           }
                         }
                       >
@@ -6310,8 +6301,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -6496,7 +6487,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -6514,7 +6505,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -6864,14 +6855,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  EXPERIENCIA
+                  Experiencia
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -6880,8 +6870,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -6893,7 +6883,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -6990,7 +6980,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           {
                             "color": "#EDEBE6",
                             "fontSize": 14,
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                             "letterSpacing": -0.1,
                           },
                           false,
@@ -7107,14 +7097,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     style={
                       {
                         "color": "#A9A6A0",
-                        "fontSize": 11,
+                        "fontSize": 12,
                         "fontWeight": "700",
-                        "letterSpacing": 1.1,
-                        "textTransform": "uppercase",
+                        "letterSpacing": 0,
                       }
                     }
                   >
-                    FECHA DE INICIO
+                    Fecha de inicio
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
@@ -7159,7 +7148,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
                           "letterSpacing": 1.1,
                           "textAlign": "center",
@@ -7277,11 +7266,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -7396,7 +7385,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
                           "letterSpacing": 1.1,
                           "textAlign": "center",
@@ -7514,11 +7503,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -7536,7 +7525,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#8A8780",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontVariant": [
                               "tabular-nums",
                             ],
@@ -7648,7 +7637,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
                           "letterSpacing": 1.1,
                           "textAlign": "center",
@@ -7766,11 +7755,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "borderRadius": 8,
                               "borderWidth": 1,
                               "color": "#EDEBE6",
-                              "fontSize": 20,
+                              "fontSize": 22,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "minHeight": 44,
                               "minWidth": 0,
                               "paddingHorizontal": 4,
@@ -7920,8 +7909,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
-                          "fontWeight": "800",
+                          "fontSize": 12,
+                          "fontWeight": "700",
                           "letterSpacing": 1.1,
                         }
                       }
@@ -7967,11 +7956,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#000000",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontVariant": [
                               "tabular-nums",
                             ],
-                            "fontWeight": "800",
+                            "fontWeight": "700",
                             "letterSpacing": 0.7,
                           }
                         }
@@ -7985,11 +7974,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     style={
                       {
                         "color": "#EDEBE6",
-                        "fontSize": 24,
+                        "fontSize": 22,
                         "fontVariant": [
                           "tabular-nums",
                         ],
-                        "fontWeight": "900",
+                        "fontWeight": "700",
                         "letterSpacing": -0.5,
                         "marginTop": 2,
                       }
@@ -8011,8 +8000,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     style={
                       {
                         "color": "#EDEBE6",
-                        "fontSize": 11.5,
-                        "fontWeight": "800",
+                        "fontSize": 12,
+                        "fontWeight": "700",
                         "letterSpacing": 0.8,
                       }
                     }
@@ -8105,8 +8094,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -8291,7 +8280,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -8309,7 +8298,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -8659,14 +8648,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  OBJETIVO
+                  Objetivo
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -8675,8 +8663,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -8688,7 +8676,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -8854,7 +8842,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                   {
                                     "color": "#EDEBE6",
                                     "fontSize": 17,
-                                    "fontWeight": "800",
+                                    "fontWeight": "700",
                                   },
                                   false,
                                 ]
@@ -8888,7 +8876,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -9030,7 +9018,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                   {
                                     "color": "#EDEBE6",
                                     "fontSize": 17,
-                                    "fontWeight": "800",
+                                    "fontWeight": "700",
                                   },
                                   false,
                                 ]
@@ -9064,7 +9052,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -9206,7 +9194,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                   {
                                     "color": "#EDEBE6",
                                     "fontSize": 17,
-                                    "fontWeight": "800",
+                                    "fontWeight": "700",
                                   },
                                   false,
                                 ]
@@ -9240,7 +9228,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -9382,7 +9370,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                   {
                                     "color": "#EDEBE6",
                                     "fontSize": 17,
-                                    "fontWeight": "800",
+                                    "fontWeight": "700",
                                   },
                                   false,
                                 ]
@@ -9416,7 +9404,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -9513,8 +9501,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -9699,7 +9687,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -9717,7 +9705,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -10067,14 +10055,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  ACTIVIDAD DIARIA
+                  Actividad diaria
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -10083,8 +10070,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -10096,7 +10083,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -10204,7 +10191,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -10236,7 +10223,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -10320,7 +10307,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -10352,7 +10339,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -10436,7 +10423,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -10468,7 +10455,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -10552,7 +10539,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -10584,7 +10571,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -10681,8 +10668,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -10867,7 +10854,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -10885,7 +10872,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -11235,14 +11222,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  ENTRENOS
+                  Entrenos
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -11251,8 +11237,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -11264,7 +11250,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -11377,7 +11363,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -11464,7 +11450,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -11551,7 +11537,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -11638,7 +11624,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -11725,7 +11711,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -11812,7 +11798,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -11899,7 +11885,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -11986,7 +11972,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 "fontVariant": [
                                   "tabular-nums",
                                 ],
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -12083,8 +12069,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -12269,7 +12255,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -12287,7 +12273,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -12637,14 +12623,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  PROTEÍNA
+                  Proteína
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -12653,8 +12638,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -12666,7 +12651,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -12777,7 +12762,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               {
                                 "color": "#000000",
@@ -12836,12 +12821,12 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             {
                               "color": "#000000",
-                              "fontWeight": "500",
+                              "fontWeight": "400",
                             },
                           ]
                         }
@@ -12923,7 +12908,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -12955,7 +12940,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -13039,7 +13024,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -13071,7 +13056,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -13155,7 +13140,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -13187,7 +13172,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 12.5,
+                              "fontSize": 12,
                               "lineHeight": 18,
                             },
                             false,
@@ -13284,8 +13269,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -13470,7 +13455,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -13488,7 +13473,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -13838,14 +13823,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  GRASA CORPORAL · OPCIONAL
+                  Grasa corporal · opcional
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -13854,8 +13838,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -13867,7 +13851,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -13978,7 +13962,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               {
                                 "color": "#000000",
@@ -14106,7 +14090,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               {
                                 "color": "#EDEBE6",
                                 "fontSize": 17,
-                                "fontWeight": "800",
+                                "fontWeight": "700",
                               },
                               false,
                             ]
@@ -14220,8 +14204,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -14406,7 +14390,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -14424,7 +14408,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -14774,14 +14758,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  TU META DIARIA
+                  Tu meta diaria
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -14790,8 +14773,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -14803,7 +14786,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -14867,14 +14850,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        CALORÍAS
+                        Calorías
                       </Text>
                       <View
                         style={
@@ -14890,11 +14872,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           style={
                             {
                               "color": "#EDEBE6",
-                              "fontSize": 32,
+                              "fontSize": 28,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "900",
+                              "fontWeight": "700",
                               "letterSpacing": -0.8,
                             }
                           }
@@ -14907,7 +14889,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "color": "#A9A6A0",
                               "fontSize": 12,
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "letterSpacing": 1,
                             }
                           }
@@ -15118,10 +15100,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 11,
+                              "fontSize": 12,
                               "fontWeight": "700",
-                              "letterSpacing": 1.1,
-                              "textTransform": "uppercase",
+                              "letterSpacing": 0,
                             },
                             {
                               "flexShrink": 1,
@@ -15129,14 +15110,14 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        PROTEÍNA
+                        Proteína
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
                           {
                             "color": "#EDEBE6",
-                            "fontSize": 20,
+                            "fontSize": 22,
                             "fontWeight": "700",
                             "lineHeight": 28,
                           }
@@ -15163,10 +15144,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 11,
+                              "fontSize": 12,
                               "fontWeight": "700",
-                              "letterSpacing": 1.1,
-                              "textTransform": "uppercase",
+                              "letterSpacing": 0,
                             },
                             {
                               "flexShrink": 1,
@@ -15174,14 +15154,14 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        CARBOHIDRATOS
+                        Carbohidratos
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
                           {
                             "color": "#EDEBE6",
-                            "fontSize": 20,
+                            "fontSize": 22,
                             "fontWeight": "700",
                             "lineHeight": 28,
                           }
@@ -15208,10 +15188,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           [
                             {
                               "color": "#A9A6A0",
-                              "fontSize": 11,
+                              "fontSize": 12,
                               "fontWeight": "700",
-                              "letterSpacing": 1.1,
-                              "textTransform": "uppercase",
+                              "letterSpacing": 0,
                             },
                             {
                               "flexShrink": 1,
@@ -15219,14 +15198,14 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        GRASA
+                        Grasa
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
                         style={
                           {
                             "color": "#EDEBE6",
-                            "fontSize": 20,
+                            "fontSize": 22,
                             "fontWeight": "700",
                             "lineHeight": 28,
                           }
@@ -15275,14 +15254,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         style={
                           {
                             "color": "#A9A6A0",
-                            "fontSize": 11,
+                            "fontSize": 12,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        AGUA
+                        Agua
                       </Text>
                       <View
                         style={
@@ -15298,11 +15276,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           style={
                             {
                               "color": "#EDEBE6",
-                              "fontSize": 32,
+                              "fontSize": 28,
                               "fontVariant": [
                                 "tabular-nums",
                               ],
-                              "fontWeight": "900",
+                              "fontWeight": "700",
                               "letterSpacing": -0.8,
                             }
                           }
@@ -15315,7 +15293,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "color": "#A9A6A0",
                               "fontSize": 12,
-                              "fontWeight": "800",
+                              "fontWeight": "700",
                               "letterSpacing": 1,
                             }
                           }
@@ -15518,7 +15496,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     style={
                       {
                         "color": "#A9A6A0",
-                        "fontSize": 12.5,
+                        "fontSize": 12,
                         "lineHeight": 18,
                       }
                     }
@@ -15623,8 +15601,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -15812,8 +15790,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   {
                     "color": "#000000",
-                    "fontSize": 11,
-                    "fontWeight": "800",
+                    "fontSize": 12,
+                    "fontWeight": "700",
                     "letterSpacing": 1.3,
                   }
                 }
@@ -15828,8 +15806,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#EDEBE6",
-                  "fontSize": 23,
-                  "fontWeight": "900",
+                  "fontSize": 22,
+                  "fontWeight": "700",
                   "letterSpacing": -0.4,
                   "textAlign": "center",
                 }
@@ -15887,8 +15865,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#8A8780",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1.2,
                       "marginBottom": 4,
                     }
@@ -15901,8 +15879,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 20,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                     }
                   }
                 >
@@ -15950,8 +15928,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1,
                     }
                   }
@@ -15998,8 +15976,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1,
                     }
                   }
@@ -16011,11 +15989,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 14.5,
+                      "fontSize": 14,
                       "fontVariant": [
                         "tabular-nums",
                       ],
-                      "fontWeight": "800",
+                      "fontWeight": "700",
                     }
                   }
                 >
@@ -16051,8 +16029,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1,
                     }
                   }
@@ -16064,11 +16042,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 14.5,
+                      "fontSize": 14,
                       "fontVariant": [
                         "tabular-nums",
                       ],
-                      "fontWeight": "800",
+                      "fontWeight": "700",
                     }
                   }
                 >
@@ -16079,7 +16057,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#8A8780",
-                      "fontSize": 11,
+                      "fontSize": 12,
                       "fontVariant": [
                         "tabular-nums",
                       ],
@@ -16118,8 +16096,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1,
                     }
                   }
@@ -16131,11 +16109,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 14.5,
+                      "fontSize": 14,
                       "fontVariant": [
                         "tabular-nums",
                       ],
-                      "fontWeight": "800",
+                      "fontWeight": "700",
                     }
                   }
                 >
@@ -16171,8 +16149,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1,
                     }
                   }
@@ -16184,11 +16162,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 14.5,
+                      "fontSize": 14,
                       "fontVariant": [
                         "tabular-nums",
                       ],
-                      "fontWeight": "800",
+                      "fontWeight": "700",
                     }
                   }
                 >
@@ -16224,8 +16202,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1,
                     }
                   }
@@ -16237,11 +16215,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 14.5,
+                      "fontSize": 14,
                       "fontVariant": [
                         "tabular-nums",
                       ],
-                      "fontWeight": "800",
+                      "fontWeight": "700",
                     }
                   }
                 >
@@ -16252,7 +16230,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#8A8780",
-                      "fontSize": 11,
+                      "fontSize": 12,
                       "fontVariant": [
                         "tabular-nums",
                       ],
@@ -16291,8 +16269,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
+                      "fontSize": 12,
+                      "fontWeight": "700",
                       "letterSpacing": 1,
                     }
                   }
@@ -16304,11 +16282,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 14.5,
+                      "fontSize": 14,
                       "fontVariant": [
                         "tabular-nums",
                       ],
-                      "fontWeight": "800",
+                      "fontWeight": "700",
                     }
                   }
                 />
@@ -16353,8 +16331,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 style={
                   {
                     "color": "#A9A6A0",
-                    "fontSize": 11,
-                    "fontWeight": "800",
+                    "fontSize": 12,
+                    "fontWeight": "700",
                     "letterSpacing": 1.1,
                   }
                 }
@@ -16450,8 +16428,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }
@@ -16582,7 +16560,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
               style={
                 {
                   "color": "#8A8780",
-                  "fontSize": 11,
+                  "fontSize": 12,
                   "fontWeight": "700",
                   "letterSpacing": 1.2,
                   "marginBottom": 2,
@@ -16600,7 +16578,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                   "fontVariant": [
                     "tabular-nums",
                   ],
-                  "fontWeight": "800",
+                  "fontWeight": "700",
                   "letterSpacing": 1.4,
                 }
               }
@@ -16797,14 +16775,13 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 11,
-                      "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "fontSize": 12,
+                      "fontWeight": "700",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  NOMBRE
+                  Nombre
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -16813,8 +16790,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                   style={
                     {
                       "color": "#EDEBE6",
-                      "fontSize": 24,
-                      "fontWeight": "800",
+                      "fontSize": 22,
+                      "fontWeight": "700",
                       "letterSpacing": -0.5,
                     }
                   }
@@ -16826,7 +16803,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                   style={
                     {
                       "color": "#A9A6A0",
-                      "fontSize": 13.5,
+                      "fontSize": 13,
                       "lineHeight": 19.5,
                       "marginBottom": 4,
                     }
@@ -16860,21 +16837,20 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                       style={
                         {
                           "color": "#A9A6A0",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontWeight": "700",
-                          "letterSpacing": 1.1,
-                          "textTransform": "uppercase",
+                          "letterSpacing": 0,
                         }
                       }
                     >
-                      NOMBRE O ALIAS (OPCIONAL)
+                      Nombre o alias (opcional)
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
                       style={
                         {
                           "color": "#8A8780",
-                          "fontSize": 11,
+                          "fontSize": 12,
                           "fontVariant": [
                             "tabular-nums",
                           ],
@@ -17094,8 +17070,8 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
               style={
                 {
                   "color": "#000000",
-                  "fontSize": 15.5,
-                  "fontWeight": "800",
+                  "fontSize": 16,
+                  "fontWeight": "700",
                   "letterSpacing": -0.2,
                 }
               }

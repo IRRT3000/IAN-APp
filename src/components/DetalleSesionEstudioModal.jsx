@@ -2,9 +2,9 @@ import React from 'react';
 import {
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text } from './base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -80,7 +80,7 @@ export default function DetalleSesionEstudioModal({
       <View style={[styles.contenedorModal, { paddingTop: insets.top }]}>
         {/* Cabecera */}
         <View style={styles.cabeceraModal}>
-          <TouchableOpacity
+          <Tocable
             style={styles.botonCerrar}
             onPress={onCerrar}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -88,7 +88,7 @@ export default function DetalleSesionEstudioModal({
             accessibilityLabel="Cerrar detalle de sesión"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
           <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Detalle de Sesión</Text>
           <View style={styles.espaciadorCabecera} />
         </View>
@@ -212,10 +212,9 @@ export default function DetalleSesionEstudioModal({
             { paddingBottom: insets.bottom + 12 },
           ]}
         >
-          <TouchableOpacity
+          <Tocable
             style={styles.botonSecundarioEditar}
             onPress={handleIniciarEdicion}
-            activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel="Editar sesión"
           >
@@ -226,7 +225,7 @@ export default function DetalleSesionEstudioModal({
               style={{ marginRight: 6 }}
             />
             <Text style={styles.textoBotonSecundarioEditar}>Editar sesión</Text>
-          </TouchableOpacity>
+          </Tocable>
 
           <BotonBorrar ancho que={`sesión de ${nombreMateria}`} onBorrar={handleEjecutarBorrado} />
         </View>
@@ -258,8 +257,8 @@ const styles = StyleSheet.create({
   },
   tituloModal: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
   espaciadorCabecera: {
@@ -303,8 +302,8 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderDefault,
   },
   textoBadgeCategoriaHero: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.6,
   },
   badgeFechaHero: {
@@ -319,13 +318,13 @@ const styles = StyleSheet.create({
   },
   textoBadgeFechaHero: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   tituloHeroMateria: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xl,
+    fontWeight: '700',
     letterSpacing: -0.4,
   },
   filaMetricasDuales: {
@@ -343,8 +342,8 @@ const styles = StyleSheet.create({
   },
   labelMetrica: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
     marginBottom: 8,
   },
@@ -356,8 +355,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   textoBadgeComprensionDetalle: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.4,
   },
   filaValorDuracion: {
@@ -366,8 +365,8 @@ const styles = StyleSheet.create({
   },
   valorDuracion: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
   },
   tarjetaSeccion: {
     backgroundColor: TOKENS.colors.surface,
@@ -384,14 +383,14 @@ const styles = StyleSheet.create({
   },
   labelSeccion: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
     marginBottom: 8,
   },
   textoTemaDetalle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 15,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
     lineHeight: 22,
   },
@@ -404,7 +403,7 @@ const styles = StyleSheet.create({
   },
   textoApuntesDetalle: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     lineHeight: 22,
   },
   stickyFooterThumbZone: {
@@ -433,7 +432,7 @@ const styles = StyleSheet.create({
   },
   textoBotonSecundarioEditar: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
   },
 });

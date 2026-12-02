@@ -31,7 +31,7 @@ export const estilosParte3 = {
   },
 
   textoChipMomento: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
 
@@ -62,7 +62,7 @@ export const estilosParte3 = {
 
   textoCancelarModal: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
 
@@ -80,8 +80,8 @@ export const estilosParte3 = {
 
   textoConfirmarModal: {
     color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
   },
 
   // Spec 042: cabecera v2 de Físico.
@@ -93,6 +93,14 @@ export const estilosParte3 = {
   subtituloNuevoChequeo: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary, marginTop: 2 },
   botonCapturaV2: { flex: 1 },
   encabezadoListaV2: { marginTop: TOKENS.spacing.sm },
+  // Spec 168 (CA-3): cabecera de cada fecha en la lista de chequeos.
+  encabezadoFechaLista: {
+    ...TOKENS.typography.callout,
+    fontWeight: '600',
+    color: TOKENS.colors.textSecondary,
+    marginTop: TOKENS.spacing.sm,
+    marginBottom: TOKENS.spacing.sm,
+  },
 
   // Spec 047: tarjeta de peso anotado sin fotos.
   botonPesoRapido: { marginTop: TOKENS.spacing.sm },

@@ -1,16 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
+import { Esqueleto, Tocable } from './base';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -198,14 +197,14 @@ export default function ModalAnalisisComida({
               </View>
 
               {estadoModal !== 'analizando' ? (
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button" accessibilityLabel="Cerrar análisis de comida"
                   style={styles.botonCerrar}
                   onPress={pedirCierre}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 >
                   <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-                </TouchableOpacity>
+                </Tocable>
               ) : null}
             </View>
 
@@ -223,15 +222,14 @@ export default function ModalAnalisisComida({
                     <View style={styles.contenedorFoto}>
                       <Image source={{ uri: fotoUri }} style={styles.fotoPrevia} />
                       {typeof onCambiarFoto === 'function' ? (
-                        <TouchableOpacity
+                        <Tocable
                           accessibilityRole="button" accessibilityLabel="Cambiar foto"
                           style={styles.botonCambiarFoto}
                           onPress={onCambiarFoto}
-                          activeOpacity={0.8}
                         >
                           <Feather name="camera" size={14} color={TOKENS.colors.textPrimary} />
                           <Text style={styles.textoCambiarFoto}>Cambiar foto</Text>
-                        </TouchableOpacity>
+                        </Tocable>
                       ) : null}
                     </View>
                   ) : null}
@@ -276,11 +274,14 @@ export default function ModalAnalisisComida({
               {/* ESTADO 2: ANALIZANDO */}
               {estadoModal === 'analizando' ? (
                 <View style={styles.bloqueAnalizando}>
-                  <ActivityIndicator size="large" color={TOKENS.colors.accentWhite} />
                   <Text style={styles.textoAnalizandoTitulo}>
                     Desglosando nutrientes
                   </Text>
                   <Text style={styles.textoAnalizandoProgreso}>{textoProgreso}</Text>
+                  {/* Spec 162 (CA-2): la forma del resultado en lugar del spinner grande. */}
+                  <View style={styles.esqueletoAnalizando}>
+                    <Esqueleto forma="comida" testID="esqueleto-comida" />
+                  </View>
                 </View>
               ) : null}
 
@@ -384,11 +385,10 @@ export default function ModalAnalisisComida({
             {/* Footer Fijo con Acciones Destacadas en Thumb Zone */}
             {estadoModal === 'preparacion' ? (
               <View style={styles.footerAcciones}>
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button" accessibilityLabel="Analizar con IA"
                   style={styles.botonPrimarioLleno}
                   onPress={ejecutarAnalisis}
-                  activeOpacity={0.85}
                 >
                   <Feather
                     name="cpu"
@@ -397,19 +397,18 @@ export default function ModalAnalisisComida({
                     style={{ marginRight: 8 }}
                   />
                   <Text style={styles.textoBotonPrimario}>Analizar con IA</Text>
-                </TouchableOpacity>
+                </Tocable>
               </View>
             ) : null}
 
             {estadoModal === 'revision' ? (
               <View style={styles.footerAcciones}>
                 <View style={styles.thumbZoneAccionesRevision}>
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="button" accessibilityLabel="Descartar análisis" aria-disabled={guardando || undefined}
                     style={styles.botonSecundario}
                     onPress={pedirCierre}
                     disabled={guardando}
-                    activeOpacity={0.8}
                   >
                     <Feather
                       name="trash-2"
@@ -418,14 +417,13 @@ export default function ModalAnalisisComida({
                       style={{ marginRight: 6 }}
                     />
                     <Text style={styles.textoBotonSecundario}>Descartar</Text>
-                  </TouchableOpacity>
+                  </Tocable>
 
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="button" accessibilityLabel="Guardar en mi día" aria-busy={guardando || undefined}
                     style={styles.botonPrimario}
                     onPress={handleConfirmarGuardado}
                     disabled={guardando}
-                    activeOpacity={0.85}
                   >
                     <Feather
                       name="check"
@@ -434,7 +432,7 @@ export default function ModalAnalisisComida({
                       style={{ marginRight: 6 }}
                     />
                     <Text style={styles.textoBotonPrimario}>Guardar en mi día</Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 </View>
               </View>
             ) : null}
@@ -486,7 +484,7 @@ const styles = StyleSheet.create({
   },
   tituloCabecera: {
     ...TOKENS.typography.title,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     marginRight: TOKENS.spacing.sm,
   },
   botonCerrar: {
@@ -529,13 +527,13 @@ const styles = StyleSheet.create({
   },
   textoCambiarFoto: {
     ...TOKENS.typography.subtitle,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     color: TOKENS.colors.textPrimary,
     marginLeft: 5,
   },
   etiquetaCampo: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 6,
   },
   textoAyudaCampo: {
@@ -550,7 +548,7 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radii.md,
     color: TOKENS.colors.textPrimary,
     padding: TOKENS.spacing.sm + 4,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     textAlignVertical: 'top',
     minHeight: 60,
     marginBottom: TOKENS.spacing.sm,
@@ -563,21 +561,25 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     paddingHorizontal: TOKENS.spacing.sm + 4,
     paddingVertical: 8,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   bloqueAnalizando: {
     paddingVertical: TOKENS.spacing.xxl,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  esqueletoAnalizando: {
+    alignSelf: 'stretch',
+    marginTop: TOKENS.spacing.lg,
+  },
   textoAnalizandoTitulo: {
     ...TOKENS.typography.title,
     marginTop: TOKENS.spacing.md,
-    fontSize: 15,
+    fontSize: TOKENS.fontSize.md,
   },
   textoAnalizandoProgreso: {
     ...TOKENS.typography.subtitle,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 6,
     textAlign: 'center',
   },
@@ -593,7 +595,7 @@ const styles = StyleSheet.create({
   },
   textoError: {
     color: TOKENS.colors.danger,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     flex: 1,
   },
   filaMiniaturaNombre: {
@@ -628,12 +630,12 @@ const styles = StyleSheet.create({
   },
   etiquetaMacroInput: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginBottom: 4,
   },
   inputMacro: {
     ...TOKENS.typography.metricValue,
-    fontSize: 18,
+    fontSize: TOKENS.fontSize.lg,
     color: TOKENS.colors.textPrimary,
     padding: 0,
   },
@@ -652,12 +654,12 @@ const styles = StyleSheet.create({
   },
   etiquetaDetalles: {
     ...TOKENS.typography.labelCategory,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
   },
   textoDetalles: {
     ...TOKENS.typography.subtitle,
     color: TOKENS.colors.textPrimary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 17,
   },
   thumbZoneAcciones: {
@@ -682,7 +684,7 @@ const styles = StyleSheet.create({
   textoBotonPrimario: {
     color: TOKENS.colors.textInverse,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   botonSecundario: {
     flex: 0.8,
@@ -700,7 +702,7 @@ const styles = StyleSheet.create({
   textoBotonSecundario: {
     color: TOKENS.colors.danger,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   footerAcciones: {
     paddingTop: TOKENS.spacing.sm,

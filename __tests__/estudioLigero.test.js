@@ -259,10 +259,11 @@ describe('Revisión de la 098: el año aparece si la fecha no es de este año', 
     await screen.unmount();
 
     await render(<ModalAnotarPeso visible fecha="2025-12-31" fechaHoy="2026-01-02" onCerrar={jest.fn()} onGuardar={jest.fn()} />);
-    expect(screen.getByText('Día: miércoles 31 de diciembre de 2025')).toBeTruthy();
+    // Spec 168: el día va en «Otro día», con la fecha legible y el año si es de otro.
+    expect(screen.getByText('Miércoles, 31 de diciembre de 2025')).toBeTruthy();
     await screen.unmount();
 
     await render(<ModalAnotarPeso visible fecha="2026-11-27" fechaHoy="2026-11-29" onCerrar={jest.fn()} onGuardar={jest.fn()} />);
-    expect(screen.getByText('Día: viernes 27 de noviembre')).toBeTruthy();
+    expect(screen.getByText('Viernes, 27 de noviembre')).toBeTruthy();
   });
 });

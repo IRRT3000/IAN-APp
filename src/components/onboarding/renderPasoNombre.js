@@ -15,7 +15,7 @@ export const crearRenderPasoNombre = (ctx) => (...args) => {
   const renderPasoNombre = () => (
       <View style={styles.stepBlocksContainer}>
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>NOMBRE</Text>
+          <Text style={styles.stepKicker}>Nombre</Text>
           <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>¿Cómo te llamas?</Text>
           <Text style={styles.stepSubtitle}>
             Así te saludará la app. Puedes dejarlo en blanco.
@@ -23,7 +23,7 @@ export const crearRenderPasoNombre = (ctx) => (...args) => {
   
           <View style={styles.inputSectionCard}>
             <View style={styles.inputHeaderRow}>
-              <Text style={styles.fieldLabel}>NOMBRE O ALIAS (OPCIONAL)</Text>
+              <Text style={styles.fieldLabel}>Nombre o alias (opcional)</Text>
               <Text style={styles.charCountText}>
                 {`${String(nombre || '').replace(/[\r\n]+/g, ' ').trim().length}/40`}
               </Text>

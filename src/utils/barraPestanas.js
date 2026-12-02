@@ -27,7 +27,7 @@ export const estiloScrollFocoWeb = (altoFijoAbajo) =>
  * Spec 110 (RF-1): tamaño real de la etiqueta de una pestaña y padding horizontal de cada pestaña.
  * `BarraNavegacionInferior` usa estos mismos valores en sus estilos.
  */
-export const ESTILO_ETIQUETA_TAB = { fontSize: 11, lineHeight: 16, fontWeight: '600', letterSpacing: 0.2 };
+export const ESTILO_ETIQUETA_TAB = { fontSize: TOKENS.fontSize.xs, lineHeight: 16, fontWeight: '600', letterSpacing: 0 }; // Spec 165: sin espaciado para que «Nutrición» quepa a 320 px
 export const PADDING_TAB_H = 2;
 /** Spec 110: ancho máximo de la app (`contenedorPrincipal` de App.js); en una ventana más ancha, la barra no pasa de aquí. */
 export const ANCHO_MAX_APP = 540;

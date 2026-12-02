@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from './base/Tocable';
 import { Text } from './base/Texto';
 import Animated, {
   useAnimatedStyle,
@@ -56,8 +57,7 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
 
   return (
     <Animated.View style={[styles.contenedorAnimado, estiloAnimado]}>
-      <TouchableOpacity
-        activeOpacity={0.92}
+      <Tocable
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
@@ -153,7 +153,7 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
             <Text style={styles.textoDato}>{sesion.minutos} min</Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </Tocable>
     </Animated.View>
   );
 });
@@ -183,8 +183,8 @@ const styles = StyleSheet.create({
     marginRight: TOKENS.spacing.sm,
   },
   nombreMateria: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     letterSpacing: -0.2,
     color: TOKENS.colors.textPrimary,
     marginRight: 8,
@@ -210,8 +210,8 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   textoBadgeCategoria: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.5,
   },
   badgeFecha: {
@@ -229,11 +229,11 @@ const styles = StyleSheet.create({
   },
   textoBadgeFecha: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   tema: {
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
     color: TOKENS.colors.textPrimary,
     lineHeight: 19,
@@ -251,8 +251,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   textoBadgeComprension: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.4,
   },
   chipDato: {
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   textoDato: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     color: TOKENS.colors.textPrimary,
   },

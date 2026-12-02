@@ -1,0 +1,5 @@
+- [x] 1. `Esqueleto`: formas `lista` (3 bloques `b` con `alto: 72`) y `comida`; la pieza acepta `alto` opcional.
+- [x] 2. Estudio: `<Esqueleto forma="lista" testID="esqueleto-estudio" />` + texto «Cargando sesiones» solo para el lector (`accessibilityLiveRegion`/`aria-live`); fuera `ActivityIndicator`, `textoCargando`.
+- [x] 3. `ModalAnalisisComida`: esqueleto `comida` debajo del título y el progreso (`testID="esqueleto-comida"`).
+- [x] 4. `renderCabeceraLista`: esqueleto `analisis` debajo de sus textos (`testID="esqueleto-fisico"`, estilo `esqueletoCarga`).
+- [x] 5. Tests: `spec162Esqueletos.test.js` (tres pantallas cargando + test estático de `ActivityIndicator` grande).

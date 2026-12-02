@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import MonthBlock from './MonthBlock';
@@ -60,25 +61,24 @@ export default function MapaCalorAnual({
         </View>
 
         <View style={styles.selectorAnio}>
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button" accessibilityLabel="Año anterior"
             style={styles.botonAnio}
-            activeOpacity={0.7}
             onPress={handlePrevYear}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Feather name="chevron-left" size={16} color={TOKENS.colors.textPrimary} />
-          </TouchableOpacity>
+          </Tocable>
 
           <Text style={styles.textoAnioActual} role="img" accessibilityLabel={`Año ${year}`}>
             {year}
           </Text>
 
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button" accessibilityLabel="Año siguiente" aria-disabled={!puedeAvanzarAnio || undefined}
             style={[styles.botonAnio, !puedeAvanzarAnio && styles.botonAnioDeshabilitado]}
-            activeOpacity={0.7}
             disabled={!puedeAvanzarAnio}
+            estiloDesactivado={false}
             onPress={handleNextYear}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
@@ -87,7 +87,7 @@ export default function MapaCalorAnual({
               size={16}
               color={puedeAvanzarAnio ? TOKENS.colors.textPrimary : TOKENS.colors.textMuted}
             />
-          </TouchableOpacity>
+          </Tocable>
         </View>
       </View>
 
@@ -152,13 +152,13 @@ const styles = StyleSheet.create({
   },
   titulo: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
+    fontSize: TOKENS.fontSize.base,
     fontWeight: '700',
     letterSpacing: -0.3,
   },
   subtitulo: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     marginTop: 2,
   },
   selectorAnio: {
@@ -179,8 +179,8 @@ const styles = StyleSheet.create({
   },
   textoAnioActual: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
     marginHorizontal: 8,
   },
   cuadriculaMeses: {

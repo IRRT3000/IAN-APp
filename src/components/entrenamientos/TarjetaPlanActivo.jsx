@@ -46,7 +46,7 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
           )}. Puedes seguir con una plantilla o repetir el plan.`}
         </Text>
         <View style={styles.acciones}>
-          <Boton variante="primario" icono="list" texto="Ver plantillas" anchoCompleto onPress={onVerPlantillas} />
+          <Boton variante="secundario" icono="list" texto="Ver plantillas" anchoCompleto onPress={onVerPlantillas} />
           <Boton variante="secundario" icono="rotate-ccw" texto="Repetir el plan" anchoCompleto onPress={onRepetir} />
           <Boton variante="fantasma" icono="x" texto="Dejar el plan" anchoCompleto onPress={onDejar} />
         </View>
@@ -67,9 +67,10 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
         <Text style={styles.nota}>{NOTA_DESCANSO_PLAN}</Text>
       )}
       <View style={styles.acciones}>
-        {/* Spec 134 (E5): con la sesión de hoy ya hecha, el botón queda desactivado y su nombre lo dice. */}
+        {/* Spec 134 (E5): con la sesión de hoy ya hecha, el botón queda desactivado y su nombre lo dice.
+            Spec 164 (CA-3): secundario; la acción principal de Entrenos es «Empezar ejercicio». */}
         <Boton
-          variante={resumen.hechaHoy ? 'secundario' : 'primario'}
+          variante="secundario"
           icono="play"
           texto="Empezar sesión"
           etiqueta={`Empezar sesión: ${resumen.rutina?.nombre ?? plan.titulo}${

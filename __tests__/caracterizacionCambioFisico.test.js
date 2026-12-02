@@ -130,11 +130,5 @@ describe('Caracterización CambioFisicoView (Spec 022)', () => {
     unmount();
   });
 
-  test('día pasado en modo solo lectura', async () => {
-    const { toJSON, unmount } = await renderVista({ cambiosExternos: REGISTROS });
-    await fireEvent.press(screen.getByText('20'));
-    await avanzarTiempo();
-    expect(toJSON()).toMatchSnapshot();
-    unmount();
-  });
+  // Spec 168 (CA-3): sin tira de semana ya no hay «día pasado» que elegir; ese caso se retiró.
 });

@@ -1,6 +1,6 @@
 import { cifrasEnTexto } from './textoIA';
 /**
- * Utilidades de Calendario y Fechas Locales Estrictas (Spec 004 / AGENTS.md).
+ * Utilidades de Calendario y Fechas Locales Estrictas (Spec 004 / CLAUDE.md).
  * Prohibido el uso de toISOString() o new Date("YYYY-MM-DD") para evitar desajustes de zona horaria (UTC).
  */
 

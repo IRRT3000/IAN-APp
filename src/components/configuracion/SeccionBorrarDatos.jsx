@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
     marginBottom: 20,
   },
-  descripcion: { color: C.textMuted, fontSize: 12 },
+  descripcion: { color: C.textMuted, fontSize: TOKENS.fontSize.xs },
   boton: {
     flexDirection: 'row',
     alignItems: 'center',

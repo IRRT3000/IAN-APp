@@ -34,6 +34,18 @@
       [role="heading"][tabindex="-1"]:focus {
         outline: none;
       }
+      /* Spec 163 (CA-3): un solo anillo de foco, solo con teclado (borderFocus de los tokens). */
+      [role="button"]:focus-visible,
+      [role="link"]:focus-visible,
+      [role="tab"]:focus-visible,
+      [role="switch"]:focus-visible,
+      [role="checkbox"]:focus-visible,
+      [role="radio"]:focus-visible,
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid #EDEBE6;
+        outline-offset: 2px;
+      }
     </style>
   </head>
 

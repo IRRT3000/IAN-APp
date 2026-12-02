@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Tocable from './base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import Animated, {
@@ -78,14 +79,13 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
 
   return (
     <Animated.View style={[styles.envoltorioCelda, estiloAnimado]} onLayout={(e) => onMedir?.(item.fecha, e)}>
-      <TouchableOpacity
+      <Tocable
         accessibilityRole="radio" accessibilityLabel={etiquetaDiaSelector({ fecha: item.fecha, esHoy: item.esHoy, tieneActividad })} aria-checked={estaSeleccionado}
         style={[
           styles.celda,
           estaSeleccionado && styles.celdaSeleccionada,
           item.esHoy && !estaSeleccionado && styles.celdaHoy,
         ]}
-        activeOpacity={0.85}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
@@ -108,7 +108,7 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
             tieneActividad && (estaSeleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
           ]}
         />
-      </TouchableOpacity>
+      </Tocable>
     </Animated.View>
   );
 });

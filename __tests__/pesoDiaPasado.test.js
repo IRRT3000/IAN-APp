@@ -1,5 +1,5 @@
 /**
- * Anotar o borrar un peso en un día pasado (Spec 098, CA-3 a CA-6).
+ * Anotar o borrar un peso en un día pasado (Spec 098, CA-3 a CA-6; Spec 168: el día se elige en el modal).
  */
 import '../test-utils/setupComponentes';
 import React, { useState } from 'react';
@@ -21,7 +21,7 @@ import {
 import { compararCambioFisicoConGemini } from '../src/services/gemini';
 import { seriePeso } from '../src/utils/evolucionPeso';
 import { sumarDias } from '../src/utils/tendenciaPeso';
-import { etiquetaFecha, etiquetaFechaConAnioSiOtro } from '../src/utils/etiquetasFecha';
+import { fechaEncabezado } from '../src/utils/etiquetasFecha';
 
 jest.mock('../src/services/gemini', () => ({
   ...jest.requireActual('../src/services/gemini'),
@@ -154,35 +154,25 @@ const montar = async (inicial) => {
   await act(async () => {});
 };
 
-const radioDia = (fecha) =>
-  screen.getByRole('radio', { name: new RegExp(`^${etiquetaFecha(fecha, { conAnio: false })}`) });
-
-const irAHace10 = async () => {
-  await fireEvent.press(screen.getByRole('button', { name: 'Semana anterior' }));
-  await fireEvent.press(radioDia(sumarDias(hoy(), -10)));
+// Spec 168: sin tira de semana en Físico; el día se elige en el modal («Hoy / Ayer / Otro día»).
+const anotarEnDia = async (fecha) => {
+  await fireEvent.press(screen.getByRole('button', { name: 'Anotar peso sin fotos' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Otro día' }));
+  await fireEvent.press(screen.getByRole('radio', { name: fechaEncabezado(fecha, hoy()) }));
 };
 
-describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
+describe('CA-4 y CA-5: Físico, peso de hace 10 días', () => {
   it('anota el peso en ese día sin mover el último peso ni el anterior de un chequeo', async () => {
     const hace10 = sumarDias(hoy(), -10);
-    const legible = etiquetaFecha(hace10, { conAnio: false });
     const chequeo = (id, fecha, pesoKg) =>
       peso(id, fecha, pesoKg, { soloPeso: false, cantidadFotos: 1, resumenSimple: 'Ok.', veredicto: 7 });
     await guardarPerfilCompletoUsuario({ ...PERFIL, pesoKgActual: 79 });
     await montar([chequeo('f2', hoy(), 79), chequeo('f1', sumarDias(hoy(), -20), 81)]);
     const pesoPerfilAntes = (await cargarPerfilUsuario()).pesoKgActual;
 
-    await irAHace10();
-    expect(screen.getByText(`Viendo el ${legible}`)).toBeTruthy();
-    expect(screen.getByText('Puedes anotar o borrar el peso de este día. Las fotos son solo de hoy.')).toBeTruthy();
-    expect(screen.queryByText('Nuevas fotos de progreso')).toBeNull();
-    expect(screen.getByText('Sin chequeos este día.')).toBeTruthy();
-
-    // Spec 100 (ajuste de la 098): con el año si el día cae en el año anterior.
-    const conAnio = etiquetaFechaConAnioSiOtro(hace10, hoy());
-    await fireEvent.press(screen.getByRole('button', { name: `Anotar peso del ${conAnio}` }));
-    expect(screen.getByText(`Día: ${conAnio}`)).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'En ayunas' })).toBeChecked();
+    await anotarEnDia(hace10);
+    expect(screen.getByRole('radio', { name: fechaEncabezado(hace10, hoy()) })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'En ayunas' }));
     // Spec 120 (RF-3): 77,5 queda a menos de 5 kg del chequeo anterior (81), así que no pregunta «¿Seguro?».
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '77,5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
@@ -194,8 +184,10 @@ describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
     // Hay un registro posterior: el peso del perfil no cambia.
     expect((await cargarPerfilUsuario()).pesoKgActual).toBe(pesoPerfilAntes);
 
-    // La tarjeta muestra solo el momento y se puede borrar.
-    expect(screen.getByText('En ayunas')).toBeTruthy();
+    // La lista lo muestra bajo su fecha; la tarjeta lleva solo el momento y se puede borrar.
+    expect(screen.getByText(fechaEncabezado(hace10, hoy()))).toBeTruthy();
+    // Ahora se ven todos los chequeos: el momento del peso más el chip de cada chequeo con fotos.
+    expect(screen.getAllByText('En ayunas')).toHaveLength(3);
     expect(screen.queryByText(/AM · En ayunas/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Borrar peso de 77,5 kg' })).toBeTruthy();
 
@@ -203,61 +195,51 @@ describe('CA-4 y CA-5: Físico en un día de hace 10 días', () => {
     const serie = seriePeso(guardados, { hoy: hoy() });
     expect(serie.map((p) => p.fecha)).toEqual([sumarDias(hoy(), -20), hace10, hoy()]);
 
-    // «Volver a hoy» devuelve la tira a la semana actual.
-    await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
-    expect(radioDia(hoy())).toBeChecked();
-    expect(screen.getByRole('button', { name: 'Semana siguiente' })).toBeDisabled();
-
     // CA-5: la celda «Peso» sigue con el de hoy y el anterior del chequeo de hoy es el chequeo con fotos.
     expect(screen.getByLabelText(/^Peso: 79 .*último registro$/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Comparar con el registro anterior' }));
+    const [compararHoy] = screen.getAllByRole('button', { name: 'Comparar con el registro anterior' });
+    await fireEvent.press(compararHoy);
     await act(async () => {});
     expect(compararCambioFisicoConGemini).toHaveBeenCalledWith(
       expect.objectContaining({ registroAnterior: expect.objectContaining({ id: 'f1' }) })
     );
   });
 
-  it('un peso de un día pasado se puede borrar', async () => {
+  it('un peso de un día pasado se ve en la lista y se puede borrar', async () => {
     const hace10 = sumarDias(hoy(), -10);
     await montar([peso('p', hace10, 76)]);
-    await irAHace10();
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar peso de 76 kg' }));
     await waitFor(async () => expect(await cargarCambiosFisicos()).toEqual([]));
   });
 });
 
-describe('CA-6: la fecha se fija al abrir', () => {
+describe('CA-6: el día del peso', () => {
   it('cerrar sin tocar nada no pide confirmación', async () => {
     await montar([]);
-    await irAHace10();
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    await fireEvent.press(screen.getByRole('button', { name: /^Anotar peso del / }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Anotar peso sin fotos' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect(alerta).not.toHaveBeenCalled();
     expect(screen.queryByLabelText('Peso en kilogramos')).toBeNull();
     alerta.mockRestore();
   });
 
-  it('«Volver a hoy» con el modal abierto no cambia el día del guardado', async () => {
-    const hace10 = sumarDias(hoy(), -10);
+  it('«Ayer» guarda en el día anterior y sin hora', async () => {
     await montar([]);
-    await irAHace10();
-    await fireEvent.press(screen.getByRole('button', { name: /^Anotar peso del / }));
-    // El banner sigue montado detrás del modal.
-    await fireEvent.press(screen.getByRole('button', { name: 'Volver a hoy' }));
-    expect(screen.getByText(`Día: ${etiquetaFechaConAnioSiOtro(hace10, hoy())}`)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Anotar peso sin fotos' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Ayer' }));
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '75');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
     await act(async () => {});
     const guardados = await cargarCambiosFisicos();
     expect(guardados).toHaveLength(1);
-    expect(guardados[0]).toMatchObject({ fecha: hace10, hora12h: '' });
+    expect(guardados[0]).toMatchObject({ fecha: sumarDias(hoy(), -1), hora12h: '' });
   });
 
   it('un peso de hoy conserva su hora', async () => {
     await montar([]);
     await fireEvent.press(screen.getByRole('button', { name: 'Anotar peso sin fotos' }));
-    expect(screen.getByText('Día: Hoy')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Hoy' })).toBeChecked();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos'), '75');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar peso' }));
     await act(async () => {});

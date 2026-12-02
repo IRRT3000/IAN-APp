@@ -215,6 +215,6 @@ const styles = StyleSheet.create({
   regionNota: { minHeight: 0 },
   nota: { ...TOKENS.typography.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   atajos: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
-  subtitulo: { color: C.textPrimary, fontSize: 14, fontWeight: '600', marginTop: TOKENS.spacing.lg },
+  subtitulo: { color: C.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600', marginTop: TOKENS.spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
 });

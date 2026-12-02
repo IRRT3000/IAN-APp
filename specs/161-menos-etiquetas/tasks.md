@@ -1,0 +1,2 @@
+- [x] T1 token label (CA-1) · [x] T2 mayúsculas a mano (CA-2; también los textos en MAYÚSCULAS de esos 5 estilos y de «Cifra» en `GraficaPeso`) · [x] T3 Siguiente acción (CA-3; `testID="siguiente-accion"` en la sugerencia) · [x] T4 textos (CA-4) · [x] T5 tests (CA-5; nuevo `spec161Etiquetas.test.js`, snapshots de onboarding y cambio físico regenerados). Capturas a 320/390 px: pendientes (sin navegador en esta sesión).
+- Pendiente fuera del plan: ~89 textos escritos a mano en MAYÚSCULAS en otros estilos (Estudio, Entrenos, modales) no se tocaron; proponer spec aparte.

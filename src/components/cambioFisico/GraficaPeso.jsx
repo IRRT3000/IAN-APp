@@ -3,7 +3,7 @@
  * Spec 081: marca de tendencia por barra, ritmo semanal y fecha estimada de la meta de peso.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
@@ -22,7 +22,7 @@ import {
 } from '../../utils/tendenciaPeso';
 import { cargarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
 import ModalPesoObjetivo from './ModalPesoObjetivo';
-import { Boton } from '../base';
+import { Boton, Tocable } from '../base';
 import { anchoTextoEstimado, escalaCompacta } from '../../utils/anchoTexto';
 import { useEscalaEfectiva } from '../../utils/escalaTexto';
 import {
@@ -74,15 +74,15 @@ export function columnasQueCaben({ ancho, n = 4, minimo, hueco = TOKENS.spacing.
 const PADDING_CIFRA = TOKENS.spacing.sm;
 const ANCHO_ICONO_CAMBIO = 12 + 4;
 /**
- * Spec 110 (RF-4, I5): columnas de las cifras (ACTUAL, CAMBIO, MÍN, MÁX): 4 si cabe el título más largo
- * («CAMBIO» con su icono) y la cifra más larga; si no, 2×2 (o una por fila en pantallas muy estrechas).
+ * Spec 110 (RF-4, I5): columnas de las cifras (Actual, Cambio, Mín, Máx): 4 si cabe el título más largo
+ * («Cambio» con su icono; Spec 161: `em` de minúsculas) y la cifra más larga; si no, 2×2 (o una por fila en pantallas muy estrechas).
  */
 export function columnasCifras({ ancho, escala = 1, valores = [] } = {}) {
   const e = escalaCompacta(escala);
   const titulo =
-    anchoTextoEstimado('CAMBIO', { fontSize: TOKENS.typography.label.fontSize, letterSpacing: TOKENS.typography.label.letterSpacing, escala: e, em: 0.7 }) +
+    anchoTextoEstimado('Cambio', { fontSize: TOKENS.typography.label.fontSize, letterSpacing: TOKENS.typography.label.letterSpacing, escala: e, em: 0.58 }) +
     ANCHO_ICONO_CAMBIO;
-  const valor = Math.max(0, ...valores.map((v) => anchoTextoEstimado(v, { fontSize: 16, letterSpacing: -0.3, escala: e, em: 0.58 })));
+  const valor = Math.max(0, ...valores.map((v) => anchoTextoEstimado(v, { fontSize: TOKENS.fontSize.base, letterSpacing: -0.3, escala: e, em: 0.58 })));
   return columnasQueCaben({ ancho, n: 4, minimo: Math.max(titulo, valor) + PADDING_CIFRA * 2 });
 }
 
@@ -257,7 +257,7 @@ export default function GraficaPeso({ registros, hoy }) {
         {RANGOS_PESO.map((r) => {
           const activa = r.dias === dias;
           return (
-            <TouchableOpacity
+            <Tocable
               key={r.dias}
               accessibilityRole="radio"
               accessibilityLabel={r.nombre}
@@ -268,7 +268,7 @@ export default function GraficaPeso({ registros, hoy }) {
               <Text style={[styles.textoOpcion, activa && styles.textoOpcionActiva]} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                 {r.titulo}
               </Text>
-            </TouchableOpacity>
+            </Tocable>
           );
         })}
       </View>
@@ -282,7 +282,7 @@ export default function GraficaPeso({ registros, hoy }) {
       ) : (
         <>
           <View style={styles.filaCifras}>
-            <Cifra titulo="ACTUAL" nombre="Peso actual" valor={valoresCifras[0]} estiloColumna={columnaCifra} />
+            <Cifra titulo="Actual" nombre="Peso actual" valor={valoresCifras[0]} estiloColumna={columnaCifra} />
             <View
               style={[styles.cifra, columnaCifra]}
               accessible
@@ -294,7 +294,7 @@ export default function GraficaPeso({ registros, hoy }) {
             >
               <View style={styles.filaCambio}>
                 <Text style={styles.cifraTitulo} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-                  CAMBIO
+                  Cambio
                 </Text>
                 <Feather name={iconoCambio} size={12} color={TOKENS.colors.textSecondary} style={{ marginLeft: 4 }} />
               </View>
@@ -302,8 +302,8 @@ export default function GraficaPeso({ registros, hoy }) {
                 {textoCambio}
               </Text>
             </View>
-            <Cifra titulo="MÍN" nombre="Mínimo" valor={valoresCifras[2]} estiloColumna={columnaCifra} />
-            <Cifra titulo="MÁX" nombre="Máximo" valor={valoresCifras[3]} estiloColumna={columnaCifra} />
+            <Cifra titulo="Mín" nombre="Mínimo" valor={valoresCifras[2]} estiloColumna={columnaCifra} />
+            <Cifra titulo="Máx" nombre="Máximo" valor={valoresCifras[3]} estiloColumna={columnaCifra} />
           </View>
 
           <View
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   opcionActiva: { backgroundColor: TOKENS.colors.accentWhite, borderColor: TOKENS.colors.accentWhite },
   textoOpcion: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textSecondary, textAlign: 'center' },
   textoOpcionActiva: { color: TOKENS.colors.textInverse },
-  ayuda: { fontSize: 13, color: TOKENS.colors.textSecondary },
+  ayuda: { fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary },
   filaCifras: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   cifra: {
     flexGrow: 1,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.sm,
   },
   cifraTitulo: { ...TOKENS.typography.metricLabel },
-  cifraValor: { ...TOKENS.typography.metricValue, fontSize: 16, marginTop: TOKENS.spacing.xs },
+  cifraValor: { ...TOKENS.typography.metricValue, fontSize: TOKENS.fontSize.base, marginTop: TOKENS.spacing.xs },
   filaCambio: { flexDirection: 'row', alignItems: 'center' },
   grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: HUECO_BARRAS },
   columna: { flex: 1, alignItems: 'center' },
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   fecha: {
     position: 'absolute',
     top: 0,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: ALTO_LINEA_FECHA,
     fontVariant: ['tabular-nums'],
     color: TOKENS.colors.textMuted,

@@ -1,9 +1,10 @@
 /**
  * Botón de IA común (Spec 115, RF-2). Siempre visible.
- * - Con clave: el `Boton` de siempre con el icono de IA. Con `ocupado` muestra «Analizando…» y no responde;
- *   un candado propio evita el doble toque mientras dura la promesa de `onPress` (CA-4).
- * - Sin clave: aspecto apagado, candado y la nota «Necesita tu clave de Gemini». Sigue siendo enfocable y
- *   pulsable (B1): al tocarlo explica por qué y ofrece «Ir a Configuración»; nunca llama a la IA.
+ * - Con clave: el `Boton` de siempre con el destello de IA (Spec 167, CA-3). Con `ocupado` muestra «Analizando…»
+ *   y no responde; un candado propio evita el doble toque mientras dura la promesa de `onPress` (CA-4).
+ * - Sin clave (Spec 167, CA-1): aspecto de botón secundario con el destello en `accent` y la marca «IA» junto al
+ *   título, sin nota debajo. Sigue siendo enfocable y pulsable (B1): al tocarlo explica por qué y ofrece «Ir a
+ *   Configuración»; nunca llama a la IA. El nombre accesible dice que no está disponible y por qué.
  *   En la web no lleva `disabled` (RNW lo pasaría a un `<button disabled>` sin foco, INC-035) y el
  *   `aria-disabled` se pone en el nodo a mano, porque el Pressable de RNW lo pisa (Spec 118).
  * - Sin saber aún si hay clave (`cargando`): un hueco de la misma altura, sin texto (Spec 054).
@@ -19,25 +20,29 @@ import { Text } from './Texto';
 import Pulsable from './Pulsable';
 import Boton from './Boton';
 import BotonInfo from './BotonInfo';
+import DestelloIA from './DestelloIA';
 import { TOKENS } from '../../theme/tokens';
 import { useClaveIA } from '../../utils/useClaveIA';
-import {
-  NOTA_PRIVACIDAD_IA,
-  NOTA_SIN_CLAVE_IA,
-  avisarSinClaveIA,
-  etiquetaSinClave,
-} from '../../utils/textosIA';
+import { NOTA_PRIVACIDAD_IA, avisarSinClaveIA, etiquetaSinClave } from '../../utils/textosIA';
 import { reclamarAvisoPrivacidadIA } from '../../services/avisoPrivacidadIA';
 import { mostrarAlerta } from '../../utils/alertUtils';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 const ES_WEB = Platform.OS === 'web';
-export const ICONO_IA = 'cpu';
 
 const ALTURAS = {
   grande: TOKENS.touchTarget.ctaHeight,
   mediano: TOKENS.touchTarget.minSize,
+};
+// Spec 167 (CA-1): sin clave, mismo padding y texto que el `Boton` del mismo tamaño.
+const PADDING_H = { grande: 20, mediano: TOKENS.spacing.md };
+const TEXTO_TAMANO = { grande: T.headline, mediano: { ...T.callout, fontWeight: '600' } };
+const ATRIBUTOS_OCULTO = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
 };
 
 // Spec 152: `conEstado` da también `decidido` (ya se sabe si la nota sale entera), para no enseñar el ícono un instante
@@ -77,8 +82,12 @@ export function NotaPrivacidadIA({ apartado, activa = true, style }) {
   ) : null;
 }
 
-function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID, nota = NOTA_SIN_CLAVE_IA, etiquetaCompleta }) {
+// `nota` solo llega en el caso «con clave pero sin datos» (Spec 117): ese conserva el aspecto apagado, el candado y
+// el motivo debajo. Sin nota es el botón sin clave (Spec 167): secundario, destello y marca «IA».
+function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID, nota, etiquetaCompleta }) {
   const ref = useRef(null);
+  const dosLineas = useEscalaEfectiva() > 1.2;
+  const conNota = Boolean(nota);
   // En la web, `aria-disabled` va directo al nodo: el Pressable de RNW 0.21 lo quitaría (INC-035, Spec 118).
   useLayoutEffect(() => {
     if (!ES_WEB) return;
@@ -97,19 +106,38 @@ function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID
       aria-disabled
       onPress={onPress}
       contenedorStyle={anchoCompleto && styles.anchoCompleto}
-      style={({ pressed }) => [
-        styles.sinClave,
-        { minHeight: ALTURAS[tamano] ?? ALTURAS.mediano },
-        pressed && styles.sinClavePulsado,
-      ]}
+      style={({ pressed }) =>
+        conNota
+          ? [styles.sinClave, { minHeight: ALTURAS[tamano] ?? ALTURAS.mediano }, pressed && styles.sinClavePulsado]
+          : [
+              styles.premium,
+              { minHeight: ALTURAS[tamano] ?? ALTURAS.mediano, paddingHorizontal: PADDING_H[tamano] ?? PADDING_H.mediano },
+              pressed && styles.premiumPulsado,
+            ]
+      }
     >
-      <View style={styles.fila}>
-        <Feather name="lock" size={14} color={C.textMuted} />
-        <Text style={styles.textoSinClave}>
-          {texto}
-        </Text>
-      </View>
-      <Text style={styles.notaSinClave}>{nota}</Text>
+      {conNota ? (
+        <>
+          <View style={styles.fila}>
+            <Feather name="lock" size={14} color={C.textMuted} />
+            <Text style={styles.textoSinClave}>{texto}</Text>
+          </View>
+          <Text style={styles.notaSinClave}>{nota}</Text>
+        </>
+      ) : (
+        <View style={styles.fila}>
+          <DestelloIA tamano={16} color={C.accent} />
+          <Text
+            numberOfLines={dosLineas ? 2 : 1}
+            style={[TEXTO_TAMANO[tamano] ?? TEXTO_TAMANO.mediano, styles.textoPremium, dosLineas && styles.textoCentrado]}
+          >
+            {texto}
+          </Text>
+          <Text testID="marca-ia" style={styles.marcaIA} {...ATRIBUTOS_OCULTO}>
+            IA
+          </Text>
+        </View>
+      )}
     </Pulsable>
   );
 }
@@ -225,7 +253,7 @@ export default function BotonIA({
         variante={variante}
         tamano={tamano}
         anchoCompleto={anchoCompleto}
-        icono={ICONO_IA}
+        iconoNodo={<DestelloIA />}
         texto={trabajando ? textoOcupado : texto}
         etiqueta={trabajando ? textoOcupado : etiquetaAccesible ?? texto}
         deshabilitado={trabajando || deshabilitado}
@@ -250,6 +278,19 @@ const styles = StyleSheet.create({
     paddingVertical: TOKENS.spacing.xs,
   },
   sinClavePulsado: { backgroundColor: C.surfaceInteractive },
+  // Spec 167 (CA-1): sin clave, la variante secundaria de `Boton` (mismo fondo, borde, radio y alto).
+  premium: {
+    borderRadius: TOKENS.radii.md,
+    borderWidth: TOKENS.borders.width,
+    borderColor: C.borderStrong,
+    backgroundColor: C.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  premiumPulsado: { backgroundColor: C.surfaceInteractive },
+  textoPremium: { color: C.textPrimary, flexShrink: 1 },
+  textoCentrado: { textAlign: 'center' },
+  marcaIA: { ...T.caption, color: C.accent },
   fila: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm, maxWidth: '100%' },
   textoSinClave: { ...T.callout, fontWeight: '600', color: C.textMuted, flexShrink: 1, textAlign: 'center' },
   notaSinClave: { ...T.caption, color: C.textMuted, textAlign: 'center' },

@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -162,7 +162,7 @@ export default function GestionMateriasModal({
       <View style={[styles.contenedor, { paddingTop: insets.top }]}>
         {/* Cabecera */}
         <View style={styles.cabecera}>
-          <TouchableOpacity
+          <Tocable
             style={styles.botonCerrar}
             onPress={pedirCierre}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -170,7 +170,7 @@ export default function GestionMateriasModal({
             accessibilityLabel="Cerrar modal de gestión de materias"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
 
           <View style={styles.bloqueTitulo}>
             <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de Materias</Text>
@@ -187,18 +187,17 @@ export default function GestionMateriasModal({
         >
           {/* Botón para alternar creación */}
           {!modoCrear && !idMateriaEditando ? (
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button" accessibilityLabel="Crear nueva materia"
               style={styles.botonCrearNueva}
               onPress={() => {
                 vibrarSeleccionBascula();
                 setModoCrear(true);
               }}
-              activeOpacity={0.85}
             >
               <Feather name="plus" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
               <Text style={styles.textoBotonCrearNueva}>Crear nueva materia</Text>
-            </TouchableOpacity>
+            </Tocable>
           ) : null}
 
           {/* Formulario de creación */}
@@ -206,11 +205,11 @@ export default function GestionMateriasModal({
             <View style={styles.cajaFormulario}>
               <View style={styles.filaHeaderForm}>
                 <Text style={styles.etiquetaFormulario}>NUEVA MATERIA</Text>
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button" accessibilityLabel="Cancelar nueva materia"
                   onPress={limpiarFormularioCrear} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                   <Feather name="x" size={16} color={TOKENS.colors.textMuted} />
-                </TouchableOpacity>
+                </Tocable>
               </View>
 
               <TextInput
@@ -226,7 +225,7 @@ export default function GestionMateriasModal({
               <ContadorCaracteres actual={nombreNueva.length} max={MATERIA_MAX} />
 
               <View style={styles.filaSelectorCategoria} accessibilityRole="radiogroup" accessibilityLabel="Categoría">
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="radio" accessibilityLabel="Categoría Escuela" aria-checked={categoriaNueva === 'Escuela'}
                   style={[
                     styles.pastillaCategoria,
@@ -245,9 +244,9 @@ export default function GestionMateriasModal({
                   >
                     Escuela
                   </Text>
-                </TouchableOpacity>
+                </Tocable>
 
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="radio" accessibilityLabel="Categoría Personal" aria-checked={categoriaNueva === 'Personal'}
                   style={[
                     styles.pastillaCategoria,
@@ -266,16 +265,16 @@ export default function GestionMateriasModal({
                   >
                     Personal
                   </Text>
-                </TouchableOpacity>
+                </Tocable>
               </View>
 
               {errorFormulario ? <Text style={styles.textoError}>{errorFormulario}</Text> : null}
 
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button" accessibilityLabel="Guardar materia"
-                style={styles.botonGuardarForm} onPress={handleGuardarNueva} activeOpacity={0.85}>
+                style={styles.botonGuardarForm} onPress={handleGuardarNueva}>
                 <Text style={styles.textoBotonGuardarForm}>Guardar materia</Text>
-              </TouchableOpacity>
+              </Tocable>
             </View>
           ) : null}
 
@@ -305,11 +304,11 @@ export default function GestionMateriasModal({
                     <View key={mat.id} style={styles.cajaFormulario}>
                       <View style={styles.filaHeaderForm}>
                         <Text style={styles.etiquetaFormulario}>EDITAR MATERIA</Text>
-                        <TouchableOpacity
+                        <Tocable
                           accessibilityRole="button" accessibilityLabel="Cancelar edición"
                           onPress={limpiarFormularioEditar}>
                           <Feather name="x" size={16} color={TOKENS.colors.textMuted} />
-                        </TouchableOpacity>
+                        </Tocable>
                       </View>
 
                       <TextInput
@@ -323,7 +322,7 @@ export default function GestionMateriasModal({
                       <ContadorCaracteres actual={(nombreEditando || '').length} max={MATERIA_MAX} />
 
                       <View style={styles.filaSelectorCategoria} accessibilityRole="radiogroup" accessibilityLabel="Categoría">
-                        <TouchableOpacity
+                        <Tocable
                           accessibilityRole="radio" accessibilityLabel="Categoría Escuela" aria-checked={categoriaEditando === 'Escuela'}
                           style={[
                             styles.pastillaCategoria,
@@ -342,9 +341,9 @@ export default function GestionMateriasModal({
                           >
                             Escuela
                           </Text>
-                        </TouchableOpacity>
+                        </Tocable>
 
-                        <TouchableOpacity
+                        <Tocable
                           accessibilityRole="radio" accessibilityLabel="Categoría Personal" aria-checked={categoriaEditando === 'Personal'}
                           style={[
                             styles.pastillaCategoria,
@@ -363,16 +362,16 @@ export default function GestionMateriasModal({
                           >
                             Personal
                           </Text>
-                        </TouchableOpacity>
+                        </Tocable>
                       </View>
 
                       {errorFormulario ? <Text style={styles.textoError}>{errorFormulario}</Text> : null}
 
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button" accessibilityLabel="Guardar cambios de la materia"
                         style={styles.botonGuardarForm} onPress={handleGuardarEditar}>
                         <Text style={styles.textoBotonGuardarForm}>Guardar cambios</Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     </View>
                   );
                 }
@@ -396,7 +395,7 @@ export default function GestionMateriasModal({
                     </View>
 
                     <View style={styles.accionesMateria}>
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button"
                         style={styles.botonAccionMateria}
                         onPress={() => handleIniciarEditar(mat)}
@@ -404,9 +403,9 @@ export default function GestionMateriasModal({
                         accessibilityLabel={`Editar materia ${mat.nombre}`}
                       >
                         <Feather name="edit-2" size={15} color={TOKENS.colors.textSecondary} />
-                      </TouchableOpacity>
+                      </Tocable>
 
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button"
                         style={styles.botonAccionMateria}
                         onPress={() => handleArchivar(mat, true)}
@@ -415,9 +414,9 @@ export default function GestionMateriasModal({
                         accessibilityHint="Deja de salir al registrar; sus sesiones se conservan"
                       >
                         <Feather name="archive" size={15} color={TOKENS.colors.textSecondary} />
-                      </TouchableOpacity>
+                      </Tocable>
 
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button"
                         style={styles.botonAccionMateria}
                         onPress={() => handleBorrar(mat)}
@@ -429,7 +428,7 @@ export default function GestionMateriasModal({
                           size={15}
                           color={totalSesiones > 0 ? TOKENS.colors.textMuted : TOKENS.colors.danger}
                         />
-                      </TouchableOpacity>
+                      </Tocable>
                     </View>
                   </View>
                 );
@@ -440,13 +439,12 @@ export default function GestionMateriasModal({
           {/* Spec 114 (RF-2): archivadas, plegadas; «Recuperar» las devuelve a los selectores. */}
           {archivadas.length > 0 ? (
             <View style={styles.bloqueArchivadas}>
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel={`Archivadas, ${archivadas.length}`}
                 aria-expanded={archivadasAbiertas}
                 style={styles.filaArchivadas}
                 onPress={() => setArchivadasAbiertas((v) => !v)}
-                activeOpacity={0.85}
               >
                 <Text style={styles.etiquetaLista}>{`ARCHIVADAS (${archivadas.length})`}</Text>
                 <Feather
@@ -454,7 +452,7 @@ export default function GestionMateriasModal({
                   size={16}
                   color={TOKENS.colors.textSecondary}
                 />
-              </TouchableOpacity>
+              </Tocable>
               {archivadasAbiertas
                 ? archivadas.map((mat) => {
                     const totalSesiones = conteoPorMateria[mat.id] || 0;
@@ -468,15 +466,14 @@ export default function GestionMateriasModal({
                             {totalSesiones === 1 ? '1 sesión' : `${totalSesiones} sesiones`}
                           </Text>
                         </View>
-                        <TouchableOpacity
+                        <Tocable
                           accessibilityRole="button"
                           accessibilityLabel={`Recuperar materia ${mat.nombre}`}
                           style={styles.botonRecuperar}
                           onPress={() => handleArchivar(mat, false)}
-                          activeOpacity={0.85}
                         >
                           <Text style={styles.textoRecuperar}>Recuperar</Text>
-                        </TouchableOpacity>
+                        </Tocable>
                       </View>
                     );
                   })
@@ -515,13 +512,13 @@ const styles = StyleSheet.create({
   },
   titulo: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
   },
   subtitulo: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     marginTop: 2,
   },
@@ -548,7 +545,7 @@ const styles = StyleSheet.create({
   },
   textoBotonCrearNueva: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
   cajaFormulario: {
@@ -566,8 +563,8 @@ const styles = StyleSheet.create({
   },
   etiquetaFormulario: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   input: {
@@ -578,7 +575,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderControl,
     paddingHorizontal: 12,
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
   },
   filaSelectorCategoria: {
     flexDirection: 'row',
@@ -600,16 +597,16 @@ const styles = StyleSheet.create({
   },
   textoPastillaCategoria: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoPastillaCategoriaActiva: {
     color: TOKENS.colors.textInverse,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   textoError: {
     color: TOKENS.colors.danger,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   botonGuardarForm: {
@@ -621,8 +618,8 @@ const styles = StyleSheet.create({
   },
   textoBotonGuardarForm: {
     color: TOKENS.colors.textInverse,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.sm,
+    fontWeight: '700',
   },
   bloqueLista: {
     gap: 10,
@@ -646,8 +643,8 @@ const styles = StyleSheet.create({
   textoRecuperar: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   etiquetaLista: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   cajaVacia: {
@@ -662,13 +659,13 @@ const styles = StyleSheet.create({
   },
   textoVacio: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     textAlign: 'center',
   },
   subtextoVacio: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -690,7 +687,7 @@ const styles = StyleSheet.create({
   },
   nombreMateria: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     marginBottom: 4,
   },
@@ -712,13 +709,13 @@ const styles = StyleSheet.create({
   },
   textoBadgeCategoriaItem: {
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.4,
   },
   textoSesionesMateria: {
     color: TOKENS.colors.textMuted,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
   },
   accionesMateria: {

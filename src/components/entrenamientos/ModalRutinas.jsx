@@ -4,7 +4,8 @@
  * Atrás o Escape: en el editor, la pregunta de descarte (vuelve a la lista); en la lista, cierra.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
@@ -270,14 +271,14 @@ export default function ModalRutinas({
           <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
             {titulo}
           </Text>
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             accessibilityLabel={enEditor ? 'Volver a rutinas' : 'Cerrar rutinas'}
             style={styles.botonCerrar}
             onPress={alPedirCierre}
           >
             <Feather name={enEditor ? 'arrow-left' : 'x'} size={20} color={C.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
         </View>
 
         <ScrollView

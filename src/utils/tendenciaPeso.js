@@ -1,6 +1,6 @@
 /**
  * Peso de tendencia, ritmo semanal y fecha estimada de meta (Spec 081).
- * Lógica pura: fechas locales YYYY-MM-DD; nunca se convierten a UTC (AGENTS.md).
+ * Lógica pura: fechas locales YYYY-MM-DD; nunca se convierten a UTC (CLAUDE.md).
  */
 import { esFechaValida, NOMBRES_MESES, obtenerFechaLocal } from './dateUtilsLocal';
 

@@ -1,0 +1,6 @@
+- [x] 1. `base/Tocable.jsx` (forwardRef, `activeOpacity` 0.72, desactivado 0.4 sin aplanar `style`; acepta función) y export en `base/index.js`.
+- [x] 2. Codemod (script fuera del repo): 35 archivos de `src/components` pasan a `Tocable`; quitados los 54 `activeOpacity` (incluido `activeOpacity: 0.8` de `NutricionView`). Sin `createAnimatedComponent(TouchableOpacity)`. El comentario sobre gesture-handler de `PanelConfiguracionLateral` pasó a `Tocable.jsx`.
+- [x] 3. `estiloDesactivado={false}` en 14 sitios con estilo propio de desactivado (Configuración, Respaldo ×2, LiveMode, SesionEstudio, ComidaManual ×2, MetaNutricion, EditorRutina, báscula, comparar, continuar a báscula, año siguiente del mapa, celda futura del mapa).
+- [x] 4. `public/index.html`: anillo `:focus-visible` 2 px `#EDEBE6` con 2 px de separación; regla de la Spec 137 intacta.
+- [x] 5. Tests: `Tocable` en `ENVOLTORIOS_TACTILES` y en la regex de `rutinas.test.js`; snapshot de `caracterizacionCambioFisico` regenerado (solo `TouchableOpacity`→`Tocable` y `activeOpacity`→`estiloDesactivado`); nuevo `spec163Tocable.test.js`.
+- Desvío CA-3 (revisión de código): `input`/`textarea` fuera de la regla `:focus-visible`; los navegadores la activan también al tocar con el dedo y los campos ya tienen su borde de foco.

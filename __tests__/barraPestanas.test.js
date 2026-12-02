@@ -27,8 +27,12 @@ describe('pestanasSoloIcono', () => {
     expect(pestanasSoloIcono({ anchoVentana: 390, escala: 1, etiquetas: ETIQUETAS })).toBe(false);
   });
 
-  test('a 360 y 412 px con escala 1 también se ven, y a 320 px con letra normal', () => {
-    [320, 360, 412].forEach((ancho) => expect(pestanasSoloIcono({ anchoVentana: ancho, escala: 1, etiquetas: ETIQUETAS })).toBe(false));
+  test('a 360 y 412 px con escala 1 también se ven', () => {
+    [360, 412].forEach((ancho) => expect(pestanasSoloIcono({ anchoVentana: ancho, escala: 1, etiquetas: ETIQUETAS })).toBe(false));
+  });
+
+  test('Spec 165: con la etiqueta a 12 px y sin espaciado, a 320 px con letra normal se siguen viendo las etiquetas', () => {
+    expect(pestanasSoloIcono({ anchoVentana: 320, escala: 1, etiquetas: ETIQUETAS })).toBe(false);
   });
 
   test('a 320 px con «Más grande» (1,3, con tope 1,2): solo icono', () => {
@@ -109,7 +113,7 @@ describe('BarraNavegacionInferior con el ancho y la letra reales', () => {
   });
 
   test('cambiar a «Más grande» con la barra montada oculta las etiquetas en vivo', async () => {
-    ventana(320, 568);
+    ventana(320, 640);
     await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={jest.fn()} />);
     expect(screen.getByText('Nutrición')).toBeTruthy();
     await act(async () => fijarTamanoTexto('muy_grande'));

@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   },
   tituloMes: {
     color: TOKENS.colors.textPrimary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 1.2,
     marginBottom: 4,
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     paddingLeft: 2,
   },
   tituloMesGrande: {
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     letterSpacing: 1.4,
     marginBottom: 8,
     alignSelf: 'center',
@@ -192,12 +192,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 1.5,
     textAlign: 'center',
     color: TOKENS.colors.textMuted, // Spec 023: antes #555555 (contraste ~2.6)
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
   textoDiaSemanaGrande: {
     marginHorizontal: 3,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     color: TOKENS.colors.textSecondary,
   },

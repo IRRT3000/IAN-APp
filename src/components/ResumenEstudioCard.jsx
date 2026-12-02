@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import { Text } from './base/Texto';
 import BotonIA from './base/BotonIA';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -460,9 +460,8 @@ export default function ResumenEstudioCard({
       {/* Botón Colapsable "Ver análisis detallado" */}
       {resumenDetallado ? (
         <View style={styles.contenedorColapsable}>
-          <TouchableOpacity
+          <Tocable
             style={styles.botonToggleDetalle}
-            activeOpacity={0.85}
             onPress={handleToggleDetalle}
             accessibilityRole="button"
             accessibilityLabel={
@@ -481,7 +480,7 @@ export default function ResumenEstudioCard({
               size={16}
               color={TOKENS.colors.textSecondary}
             />
-          </TouchableOpacity>
+          </Tocable>
 
           {detalleExpandido ? (
             <Animated.View
@@ -559,16 +558,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tituloSinResumen: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.base,
+    fontWeight: '700',
     letterSpacing: -0.2,
     color: TOKENS.colors.textPrimary,
     marginBottom: 2,
   },
   subtituloSinResumen: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16,
-    fontWeight: '500',
+    fontWeight: '400',
     color: TOKENS.colors.textSecondary,
   },
 
@@ -599,20 +598,20 @@ const styles = StyleSheet.create({
     marginRight: 9,
   },
   textoBotonActivo: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.md,
+    fontWeight: '700',
     letterSpacing: -0.2,
     color: TOKENS.colors.textInverse,
   },
   textoBotonDeshabilitado: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     color: TOKENS.colors.textMuted,
     textAlign: 'center',
     flexShrink: 1,
   },
   textoBotonAnalizando: {
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     color: TOKENS.colors.textPrimary,
   },
@@ -633,7 +632,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   textoBannerDesactualizado: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     color: TOKENS.colors.textPrimary,
     flex: 1,
@@ -666,20 +665,20 @@ const styles = StyleSheet.create({
   textoEtiquetaVeredicto: {
     ...TOKENS.typography.labelCategory,
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
   },
   displayPuntaje: {
     flexDirection: 'row',
     alignItems: 'baseline',
   },
   numeroVeredicto: {
-    fontSize: 26,
-    fontWeight: '900',
+    fontSize: TOKENS.fontSize.xxl,
+    fontWeight: '700',
     letterSpacing: -0.5,
     color: TOKENS.colors.textPrimary,
   },
   escalaVeredicto: {
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     color: TOKENS.colors.textSecondary,
   },
@@ -696,9 +695,9 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   textoResumenSimple: {
-    fontSize: 14,
+    fontSize: TOKENS.fontSize.md,
     lineHeight: 20,
-    fontWeight: '500',
+    fontWeight: '400',
     color: TOKENS.colors.textPrimary,
   },
 
@@ -722,8 +721,8 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   textoChipMetricaTiempo: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     color: TOKENS.colors.textPrimary,
   },
   envoltorioMateriasChips: {
@@ -748,7 +747,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   textoChipMateria: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     color: TOKENS.colors.textSecondary,
   },
@@ -771,7 +770,7 @@ const styles = StyleSheet.create({
   tituloSeccion: {
     ...TOKENS.typography.labelCategory,
     color: TOKENS.colors.textSecondary,
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
   },
 
   /* Temas por Repasar */
@@ -794,13 +793,13 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   materiaItemRepaso: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     color: TOKENS.colors.textSecondary,
     marginBottom: 2,
   },
   temaItemRepaso: {
-    fontSize: 13,
+    fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
     color: TOKENS.colors.textPrimary,
     lineHeight: 17,
@@ -812,8 +811,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   textoBadgeComprension: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '700',
     letterSpacing: 0.3,
   },
   bloqueSugerenciaPedagogica: {
@@ -831,9 +830,9 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   textoSugerencia: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 16,
-    fontWeight: '500',
+    fontWeight: '400',
     color: TOKENS.colors.textSecondary,
     flex: 1,
   },
@@ -856,7 +855,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   textoChipDominado: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     color: TOKENS.colors.textPrimary,
   },
@@ -876,9 +875,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   textoPuntoClave: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 18,
-    fontWeight: '500',
+    fontWeight: '400',
     color: TOKENS.colors.textSecondary,
     flex: 1,
   },
@@ -892,9 +891,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   textoRecomendacion: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 18,
-    fontWeight: '500',
+    fontWeight: '400',
     color: TOKENS.colors.textSecondary,
     flex: 1,
   },
@@ -919,7 +918,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   textoBotonToggleDetalle: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     color: TOKENS.colors.textSecondary,
   },
@@ -932,7 +931,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   textoDetalleExpandido: {
-    fontSize: 12,
+    fontSize: TOKENS.fontSize.xs,
     lineHeight: 19,
     fontWeight: '400',
     color: TOKENS.colors.textSecondary,
@@ -958,8 +957,8 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   textoPie: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: TOKENS.fontSize.xs,
+    fontWeight: '400',
     color: TOKENS.colors.textMuted,
   },
   badgeHistorialLectura: {
@@ -973,7 +972,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.borderSubtle,
   },
   textoBadgeHistorialLectura: {
-    fontSize: 11,
+    fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     color: TOKENS.colors.textMuted,
   },
