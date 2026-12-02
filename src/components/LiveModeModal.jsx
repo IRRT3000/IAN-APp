@@ -1301,7 +1301,8 @@ export default function LiveModeModal({
   }
 
   // Spec 105b: con letra grande (escala > 1,2), la nota y «Saltar ejercicio» van debajo de la tabla.
-  const extrasArriba = escalaTexto <= 1.2;
+  // Spec 219: también en pantallas bajas, para que la serie 1 se vea al abrir.
+  const extrasArriba = escalaTexto <= 1.2 && !pantallaBaja;
   const pasosActivos = pasosDeEjercicio({ nombre: ejercicioActivo.nombre });
   const extrasEjercicio = (
     <>
