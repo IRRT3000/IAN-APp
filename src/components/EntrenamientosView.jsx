@@ -57,6 +57,7 @@ import {
   obtenerFechaLocal,
   restaurarEntrenamiento,
 } from '../services/storage';
+import { entrenaDesdeAntes } from '../utils/siguienteAccion';
 import { ofrecerDeshacer } from '../utils/deshacer';
 import { enfocarPorIdDiferido } from '../utils/focoRespaldo';
 import { formatearPesoSerie } from '../utils/formatoNumero';
@@ -239,6 +240,8 @@ export default function EntrenamientosView({
   resumenHabitos = null,
   // Spec 176 (CA-1): «Empezar en casa» de Inicio llega con «Rutinas» abierto (solo cuenta al montar).
   abrirRutinasAlEntrar = false,
+  // Spec 204 (CA-3): con el perfil se sabe si ya entrenaba antes (sin él, como siempre).
+  perfilUsuario = null,
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
@@ -1195,7 +1198,8 @@ export default function EntrenamientosView({
               vistaPrevia={2}
               // Spec 179 (F2): quien nunca ha entrenado ve los planes en casa (secundario; el primario sigue arriba).
               boton={
-                Array.isArray(entrenamientos) && entrenamientos.length === 0
+                // Spec 204 (CA-3): solo a quien no entrenaba antes.
+                Array.isArray(entrenamientos) && entrenamientos.length === 0 && !entrenaDesdeAntes(perfilUsuario, hoyDinamico)
                   ? { icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas }
                   : undefined
               }

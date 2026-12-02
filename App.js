@@ -691,6 +691,7 @@ function AppPrincipal() {
           onAbrirAjustes={abrirAjustes}
           resumenHabitos={resumenReciente ?? resumenAnioActual}
           abrirRutinasAlEntrar={registroPendiente === 'planes'}
+          perfilUsuario={perfilUsuario}
         />
       );
     }

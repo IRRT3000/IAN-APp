@@ -24,7 +24,7 @@ import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaCo
 import { useClaveIA } from '../utils/useClaveIA';
 import { construirContextoConsejo } from '../utils/consejoDiario';
 import { useEstadoConsejoDelDia } from '../utils/useConsejoDelDia';
-import { progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
+import { entrenaDesdeAntes, progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
 import TarjetaCheckin from './inicio/TarjetaCheckin';
@@ -427,6 +427,8 @@ export default function MenuBienvenida({
       estancado: ejercicioEstancadoHoy,
       // Spec 176 (CA-1): sin ningún entreno en el historial, la sugerencia es el plan en casa.
       totalEntrenos: Array.isArray(entrenamientos) ? entrenamientos.length : undefined,
+      // Spec 204: quien ya entrenaba recibe «Registrar entreno» en lugar del plan en casa.
+      entrenaDesdeAntes: entrenaDesdeAntes(perfilUsuario, fechaHoy),
       // Spec 111 (RF-2): «Vas al día» solo con comida anotada y sin pasarse de la meta.
       comidasHoy,
       kcal,
@@ -694,7 +696,7 @@ export default function MenuBienvenida({
                   variante="fantasma"
                   tamano="mediano"
                   icono="refresh-cw"
-                  texto="Otra"
+                  texto="Otra tarjeta"
                   etiqueta="Ver otra tarjeta del día"
                   onPress={dia.otra}
                   style={styles.botonOtra}

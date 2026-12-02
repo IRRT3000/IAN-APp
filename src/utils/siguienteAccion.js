@@ -4,8 +4,19 @@
  */
 import { conNumero, plural } from './plural';
 import { normalizarNombre } from './progresoEjercicio';
+import { diasEntre } from './inicioAhora';
+import { esFechaValida } from './dateUtilsLocal';
 
 export const DIAS_REGRESO = 3;
+// Spec 204: quien empezó a entrenar hace 90 días o más ya entrena (no es su primer entreno).
+export const DIAS_ENTRENA_DESDE_ANTES = 90;
+
+/** Spec 204 (CA-1): alta completa y `fechaInicioEntreno` de hace 90 días o más (fechas locales). */
+export function entrenaDesdeAntes(perfil, hoy) {
+  const inicio = perfil?.fechaInicioEntreno;
+  if (perfil?.onboardingCompletado !== true || !esFechaValida(inicio) || !esFechaValida(hoy)) return false;
+  return diasEntre(inicio, hoy) >= DIAS_ENTRENA_DESDE_ANTES;
+}
 
 const formatearLitros = (ml) => `${String(Math.round(ml / 100) / 10).replace('.', ',')} L`;
 
@@ -60,6 +71,7 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {boolean} [d.caminoHoy] - Spec 143: hoy ya hay una caminata anotada
  * @param {boolean} [d.metasPendientes] - Spec 187: el alta se cerró antes de las preguntas de metas
  * @param {{ ejercicio: string, rutina?: Object }|null} [d.entrenoEnCurso] - Spec 202: borrador de Live Mode
+ * @param {boolean} [d.entrenaDesdeAntes] - Spec 204: ya entrenaba antes de usar la app (ver `entrenaDesdeAntes`)
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -126,6 +138,14 @@ export function siguienteAccion(d, hora) {
   }
   // Spec 176 (CA-1): quien nunca ha entrenado empieza por un plan en casa, sin material (planes de la Spec 125).
   if (activa('entreno') && d.totalEntrenos === 0 && (Number(d.ejerciciosHoy) || 0) === 0) {
+    // Spec 204 (CA-1): quien ya entrenaba no empieza por el plan en casa: anota su próximo entreno.
+    if (d.entrenaDesdeAntes) {
+      return {
+        id: 'primer-registro',
+        texto: 'Anota tu próximo entreno y verás tu progreso aquí.',
+        accion: { id: 'entreno', texto: 'Registrar entreno', icono: 'activity' },
+      };
+    }
     return {
       id: 'primer-entreno',
       texto: '¿Tu primer entreno? Empieza con un plan en casa, sin material.',
