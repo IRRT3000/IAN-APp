@@ -1,5 +1,5 @@
 /**
- * Cápsula «Comida borrada · Deshacer» encima de la barra de pestañas (Spec 094).
+ * Cápsula «Comida borrada · Deshacer» bajo la cabecera de la pantalla (Spec 094; Spec 242: arriba, para no tapar botones).
  * Montada una vez en App (como <ConfirmacionGuardado/>) y oculta en Live Mode.
  *
  * - Dura 5 s; con lector de pantalla, 15 s desde que aparece (`isScreenReaderEnabled` es asíncrono:
@@ -24,13 +24,12 @@ import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { anunciar } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
-import { altoBarraPestanas } from '../../utils/barraPestanas';
 import { enfocarRespaldo } from '../../utils/focoRespaldo';
 
 export const DURACION_DESHACER_MS = 5000;
 export const DURACION_DESHACER_LECTOR_MS = 15000;
 
-export default function AvisoDeshacer({ insetsBottom = 0 }) {
+export default function AvisoDeshacer({ insetsTop = 0 }) {
   const { reducir } = usePreferenciaMovimiento();
   const [aviso, setAviso] = useState(null);
   const avisoRef = useRef(null);
@@ -172,7 +171,7 @@ export default function AvisoDeshacer({ insetsBottom = 0 }) {
       entering={entrada}
       exiting={FadeOut.duration(150)}
       pointerEvents="box-none"
-      style={[styles.capa, { bottom: altoBarraPestanas(insetsBottom) + TOKENS.spacing.md }]}
+      style={[styles.capa, { top: insetsTop + TOKENS.spacing.ms + TOKENS.touchTarget.iconButtonSize + TOKENS.spacing.md }]}
     >
       <View style={styles.capsula}>
         <Feather name="trash-2" size={16} color={TOKENS.colors.textSecondary} />

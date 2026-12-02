@@ -203,9 +203,9 @@ function AppPrincipal() {
 
   // Spec 093 (RF-3): «Saltar por ahora» guarda la marca para no volver a abrir la bienvenida.
   // Si el guardado falla, se cierra igual y no se persiste nada.
-  const saltarOnboarding = useCallback(async () => {
+  const saltarOnboarding = useCallback(async (nombre) => {
     try {
-      const perfil = await marcarOnboardingSaltado();
+      const perfil = await marcarOnboardingSaltado(nombre);
       if (perfil) setPerfilUsuario(perfil);
     } catch (error) {
       console.error('No se pudo guardar «Saltar por ahora»:', error);
@@ -772,7 +772,7 @@ function AppPrincipal() {
         {/* Spec 075: «Comida guardada», «Peso guardado»… encima de la barra (no en Live Mode). */}
         {!enLiveMode ? <ConfirmacionGuardado insetsBottom={insets.bottom} /> : null}
         {/* Spec 094: «Comida borrada · Deshacer» durante 5 s (15 s con lector de pantalla). */}
-        {!enLiveMode ? <AvisoDeshacer insetsBottom={insets.bottom} /> : null}
+        {!enLiveMode ? <AvisoDeshacer insetsTop={insets.top} /> : null}
       </View>
 
       <PanelConfiguracionLateral
