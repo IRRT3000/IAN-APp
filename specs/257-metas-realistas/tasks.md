@@ -10,3 +10,6 @@
 - Proteína con IMC > 25: `metaNutricionalV2` (fórmula 028 con peso de referencia) y `spec144AltaFocoProteina` (Ramón 175 cm y 92,5 kg: 111 → 92 g y 185 → 153 g).
 - `siguienteAccion.test.js`: los casos de proteína llevan `kcal: 1000` para que queden calorías (CA-4).
 - `metaNutricional.test.js` no necesitó cambios.
+
+## Ajustes tras revisión de código
+- [x] `pesoReferencia(perfil, fechaReferencia)`: el tope de IMC 25 solo en adultos (`esMenorDeEdad`); en menores, el peso actual. `detalleMetaNutricional` y `metaPropuesta` pasan su `fechaReferencia`. Test en `spec257.test.js`.

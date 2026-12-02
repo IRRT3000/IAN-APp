@@ -31,10 +31,15 @@ const NORMAL = { ...LUPITA, alturaCm: 170, pesoKgActual: 60 };
 
 describe('CA-1: pesoReferencia', () => {
   test('acota al peso de un IMC de 25 para su estatura', () => {
-    expect(pesoReferencia(LUPITA)).toBeCloseTo(25 * 1.58 ** 2, 5);
+    expect(pesoReferencia(LUPITA, HOY)).toBeCloseTo(25 * 1.58 ** 2, 5);
   });
   test('con IMC menor de 25 es el peso actual', () => {
     expect(pesoReferencia(NORMAL)).toBe(60);
+  });
+  test('en menores de 18 no hay tope: el peso actual', () => {
+    const menor = { ...LUPITA, fechaNacimiento: '2010-01-01' };
+    expect(pesoReferencia(menor, HOY)).toBe(76);
+    expect(pesoReferencia({ ...LUPITA, fechaNacimiento: '2008-12-02' }, HOY)).toBeCloseTo(25 * 1.58 ** 2, 5);
   });
   test('sin estatura válida es el peso actual', () => {
     expect(pesoReferencia({ pesoKgActual: 76 })).toBe(76);

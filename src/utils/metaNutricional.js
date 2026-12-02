@@ -163,13 +163,13 @@ export function aplicarPisoKcal(calorias, { gasto, basal, sexo, menor }) {
 
 /**
  * Spec 257 (CA-1): peso para proteína, grasa mínima y agua: el actual, como mucho el de un IMC de 25
- * para su estatura (solo con estatura de 100 a 250 cm).
+ * para su estatura (solo con estatura de 100 a 250 cm y solo en adultos; en menores, el peso actual).
  */
-export function pesoReferencia(perfil) {
+export function pesoReferencia(perfil, fechaReferencia = new Date()) {
   const p = perfil || {};
   const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
   const altura = Number(p.alturaCm);
-  if (!Number.isFinite(altura) || altura < 100 || altura > 250) return peso;
+  if (!Number.isFinite(altura) || altura < 100 || altura > 250 || esMenorDeEdad(p, fechaReferencia)) return peso;
   return Math.min(peso, 25 * (altura / 100) ** 2);
 }
 
@@ -219,7 +219,7 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
   // Spec 144: proteína prudente para 60+ sedentarios.
   const { proteinas, carbohidratos, grasas } = repartoMacros({
     peso,
-    pesoRef: pesoReferencia(p),
+    pesoRef: pesoReferencia(p, fechaReferencia),
     objetivo,
     preferencia: p.preferenciaProteina,
     calorias,

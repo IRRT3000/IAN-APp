@@ -122,7 +122,7 @@ export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia 
   const macros = repartoMacros({
     peso,
     // Spec 257 (CA-2): proteína y grasa mínima con el peso de referencia.
-    pesoRef: pesoReferencia(perfil),
+    pesoRef: pesoReferencia(perfil, fechaReferencia),
     objetivo,
     preferencia: perfil.preferenciaProteina,
     calorias: kcal,

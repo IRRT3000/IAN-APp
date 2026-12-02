@@ -9,7 +9,7 @@ Ronda de testers del 2026-12-02 (Lupita: 33 años, 158 cm, 76 kg, quiere bajar 8
 - La sugerencia «Te faltan X g de proteína» solo sale si las calorías que le quedan alcanzan para esa proteína y antes de las 21:00; si no, pasa a la siguiente sugerencia.
 
 ## Criterios de aceptación
-- CA-1: `pesoReferencia(perfil)` devuelve el peso actual, acotado a 25 × estatura² (m) cuando hay estatura válida; sin estatura, el peso actual.
+- CA-1: `pesoReferencia(perfil)` devuelve el peso actual, acotado a 25 × estatura² (m) cuando hay estatura válida; sin estatura, el peso actual. Solo en adultos; en menores de 18, el peso actual.
 - CA-2: `repartoMacros` (y por tanto `detalleMetaNutricional` y la revisión semanal) usa `pesoReferencia` para la proteína y el mínimo de grasa. Con el perfil de Lupita (Mujer, 158 cm, 76 kg, Definición, automático) la proteína queda en 125 g ± 1; con un perfil de IMC < 25 no cambia.
 - CA-3: `calcularMetaAgua` usa 30 ml × peso de referencia; con el perfil de Lupita sedentaria y 3 días da 2000 ml.
 - CA-4: `siguienteAccion` muestra la de proteína solo si la hora es < 21 y (no hay meta de kcal o quedan al menos 5 kcal por cada gramo que falta); en otro caso sigue con la siguiente regla.
