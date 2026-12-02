@@ -98,6 +98,7 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
         aria-checked={seleccionado}
         aria-disabled={futuro}
         disabled={futuro}
+        estiloDesactivado={false}
         style={[
           styles.celda,
           seleccionado && styles.celdaSeleccionada,
