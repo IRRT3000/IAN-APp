@@ -211,7 +211,8 @@ export function siguienteAccion(d, hora) {
   }
   return {
     id: 'al-dia',
-    texto: 'Vas al día. Sigue así.',
+    // Spec 226: antes de las 20 h aún queda día.
+    texto: hora >= 20 ? 'Vas al día. Sigue así.' : 'Vas bien por ahora.',
     accion: { id: 'semana', texto: 'Ver tu año', icono: 'calendar' },
   };
 }
