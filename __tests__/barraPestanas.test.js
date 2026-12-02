@@ -7,7 +7,7 @@ import * as RN from 'react-native';
 import { StyleSheet } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 import BarraNavegacionInferior from '../src/components/BarraNavegacionInferior';
-import { anchoIndicadorPestana, pestanasSoloIcono } from '../src/utils/barraPestanas';
+import { anchoIndicadorPestana, escalaEtiquetaPestanas, pestanasSoloIcono } from '../src/utils/barraPestanas';
 import { anchoTextoEstimado } from '../src/utils/anchoTexto';
 import { fijarTamanoTexto } from '../src/utils/estadoPantalla';
 
@@ -79,20 +79,23 @@ describe('pestanasSoloIcono', () => {
 });
 
 describe('BarraNavegacionInferior con el ancho y la letra reales', () => {
-  test('390 px y letra normal: etiquetas visibles, sin numberOfLines ni «…»', async () => {
+  test('390 px y letra normal: etiquetas visibles en una línea (tope = escala efectiva, 1)', async () => {
     ventana(390);
     await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={jest.fn()} />);
     ETIQUETAS.forEach((t) => {
       const texto = screen.getByText(t);
-      expect(texto.props.numberOfLines).toBeUndefined();
+      expect(texto.props.numberOfLines).toBe(1);
+      expect(texto.props.maxFontSizeMultiplier).toBe(1);
     });
   });
 
-  test('320 px con «Más grande»: solo iconos, nombres accesibles intactos e indicador dentro de la pestaña', async () => {
+  test('Spec 243: 320 px con «Más grande»: nombres visibles con un tope que cabe y nombres accesibles intactos', async () => {
     ventana(320, 568);
     fijarTamanoTexto('muy_grande');
     await render(<BarraNavegacionInferior vistaActiva="nutricion" onCambiarVista={jest.fn()} />);
-    ETIQUETAS.forEach((t) => expect(screen.queryByText(t)).toBeNull());
+    const tope = escalaEtiquetaPestanas({ anchoVentana: 320, escala: 2, etiquetas: ETIQUETAS });
+    ETIQUETAS.forEach((t) => expect(screen.getByText(t).props.maxFontSizeMultiplier).toBe(tope));
+    expect(pestanasSoloIcono({ anchoVentana: 320, escala: tope, etiquetas: ETIQUETAS })).toBe(false);
     expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual([
       'Inicio',
       'Entrenos',
@@ -103,20 +106,20 @@ describe('BarraNavegacionInferior con el ancho y la letra reales', () => {
     expect(screen.getByRole('tab', { name: 'Nutrición' })).toBeSelected();
   });
 
-  test('195 px (zoom 200 %): solo iconos y el indicador mide 35', async () => {
+  test('195 px (zoom 200 %): nombres con escala 1 y el indicador mide 35', async () => {
     ventana(195, 422);
     await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={jest.fn()} />);
-    ETIQUETAS.forEach((t) => expect(screen.queryByText(t)).toBeNull());
+    ETIQUETAS.forEach((t) => expect(screen.getByText(t).props.maxFontSizeMultiplier).toBe(1));
     const indicadores = screen.getAllByTestId('indicador-pestana', { includeHiddenElements: true });
     expect(indicadores).toHaveLength(5);
     indicadores.forEach((n) => expect(StyleSheet.flatten(n.props.style).width).toBe(35));
   });
 
-  test('cambiar a «Más grande» con la barra montada oculta las etiquetas en vivo', async () => {
+  test('cambiar a «Más grande» con la barra montada sigue mostrando las etiquetas', async () => {
     ventana(320, 640);
     await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={jest.fn()} />);
     expect(screen.getByText('Nutrición')).toBeTruthy();
     await act(async () => fijarTamanoTexto('muy_grande'));
-    expect(screen.queryByText('Nutrición')).toBeNull();
+    expect(screen.getByText('Nutrición')).toBeTruthy();
   });
 });

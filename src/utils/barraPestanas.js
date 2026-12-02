@@ -50,6 +50,16 @@ export function pestanasSoloIcono({ anchoVentana, escala = 1, etiquetas } = {}) 
   );
 }
 
+/**
+ * Spec 243: la mayor escala (de `compacta` a 1, en pasos de 0,05) con la que caben todas las etiquetas.
+ * La barra siempre pinta el nombre con este tope; si ni con 1 caben, 1.
+ */
+export function escalaEtiquetaPestanas({ anchoVentana, escala = 1, etiquetas } = {}) {
+  let e = escalaCompacta(escala);
+  while (e > 1 && pestanasSoloIcono({ anchoVentana, escala: e, etiquetas })) e = Math.max(1, Math.round((e - 0.05) * 100) / 100);
+  return e;
+}
+
 /** Spec 110 (I3): ancho del indicador de la pestaña activa (56 como mucho, y nunca más que la pestaña − 4). */
 export const anchoIndicadorPestana = (anchoPestana) => {
   const a = Number(anchoPestana);

@@ -12,7 +12,7 @@ import {
   PADDING_TAB_H,
   altoBarraPestanas,
   anchoIndicadorPestana,
-  pestanasSoloIcono,
+  escalaEtiquetaPestanas,
 } from '../utils/barraPestanas';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { TOKENS } from '../theme/tokens';
@@ -49,9 +49,9 @@ function BarraNavegacionInferior({
   // Spec 145: el ancho que de verdad ocupan las pestañas (con pocas, cada una como mucho 120 px).
   const anchoPestanas = pocas ? Math.min(anchoVentana, ANCHO_MAX_PESTANA_POCAS * PESTANAS.length) : anchoVentana;
 
-  // Spec 110 (RF-1): si alguna etiqueta no cabe en su pestaña, todas van solo con icono (el nombre
-  // accesible no cambia). Con el zoom del navegador, el ancho de la ventana en CSS baja y se recalcula.
-  const soloIcono = pestanasSoloIcono({ anchoVentana: anchoPestanas, escala, etiquetas: PESTANAS.map((t) => t.etiqueta) });
+  // Spec 243 (cambia la D1 de la 110): el nombre siempre se ve, con el tope de escala con el que caben todos.
+  // Con el zoom del navegador, el ancho de la ventana en CSS baja y se recalcula.
+  const escalaEtiqueta = escalaEtiquetaPestanas({ anchoVentana: anchoPestanas, escala, etiquetas: PESTANAS.map((t) => t.etiqueta) });
   const anchoIndicador = anchoIndicadorPestana(anchoPestanas / PESTANAS.length);
 
   // Defensa 8: Si la vista activa no es una pestaña visible (ej. heatmap, o una oculta por Spec 145), se resalta 'bienvenida'
@@ -77,7 +77,7 @@ function BarraNavegacionInferior({
         return (
           <Pressable
             key={tab.id}
-            style={({ pressed }) => [styles.botonTab, pocas && styles.botonPocas, soloIcono && styles.botonSoloIcono, pressed && styles.botonPulsado]}
+            style={({ pressed }) => [styles.botonTab, pocas && styles.botonPocas, pressed && styles.botonPulsado]}
             onPress={() => manejarPulsarTab(tab.id)}
             accessibilityRole="tab"
             aria-selected={esActivo}
@@ -87,14 +87,13 @@ function BarraNavegacionInferior({
               {/* Spec 074: la pestaña activa lleva el acento salvia. */}
               <Feather name={tab.icono} size={22} color={esActivo ? C.accent : C.textMuted} />
             </IndicadorPestana>
-            {soloIcono ? null : (
-              <Text
-                maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-                style={[styles.etiquetaTab, esActivo ? styles.etiquetaActiva : styles.etiquetaInactiva]}
-              >
-                {tab.etiqueta}
-              </Text>
-            )}
+            <Text
+              maxFontSizeMultiplier={escalaEtiqueta}
+              numberOfLines={1}
+              style={[styles.etiquetaTab, esActivo ? styles.etiquetaActiva : styles.etiquetaInactiva]}
+            >
+              {tab.etiqueta}
+            </Text>
           </Pressable>
         );
       })}
@@ -145,8 +144,6 @@ const styles = StyleSheet.create({
   // Spec 145: con pocas pestañas, centradas y con ancho máximo.
   barraPocas: { justifyContent: 'center' },
   botonPocas: { maxWidth: ANCHO_MAX_PESTANA_POCAS },
-  // Spec 110: sin etiqueta, el icono queda centrado en la pestaña.
-  botonSoloIcono: { paddingTop: 0 },
   botonPulsado: { opacity: 0.72 },
   indicador: {
     width: 56,
