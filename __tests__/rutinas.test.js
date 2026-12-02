@@ -155,8 +155,8 @@ test('CA-2: las reps de registros antiguos se redondean, no se truncan', () => {
 });
 
 describe('CA-3 plantillas', () => {
-  test('6 plantillas en 3 programas, resueltas contra el catálogo', () => {
-    expect(PLANTILLAS_RUTINA).toHaveLength(6);
+  test('Spec 201: 7 plantillas en 3 programas, resueltas contra el catálogo', () => {
+    expect(PLANTILLAS_RUTINA).toHaveLength(7);
     expect(PROGRAMAS_PLANTILLA).toHaveLength(3);
     expect(PROGRAMAS_PLANTILLA.flatMap((p) => p.plantillas).sort()).toEqual(PLANTILLAS_RUTINA.map((p) => p.id).sort());
     const porId = new Map(CATALOGO_EJERCICIOS_BASE.map((e) => [e.id, e]));
@@ -181,12 +181,20 @@ describe('CA-3 plantillas', () => {
       expect(esRutinaValida(p)).toBe(true);
       expect(p.id.startsWith('plantilla-')).toBe(true);
     });
-    expect(new Set(PLANTILLAS_RUTINA.map((p) => p.id)).size).toBe(6);
-    expect(new Set(PLANTILLAS_RUTINA.map((p) => p.nombre)).size).toBe(6);
+    expect(new Set(PLANTILLAS_RUTINA.map((p) => p.id)).size).toBe(7);
+    expect(new Set(PLANTILLAS_RUTINA.map((p) => p.nombre)).size).toBe(7);
   });
 
   test('nombres literales del RF-3', () => {
     const texto = (id) => PLANTILLAS_RUTINA.find((p) => p.id === id).ejercicios.map((e) => `${e.ejercicio} ${e.repeticiones}`);
+    // Spec 201 (CA-1): todo con mancuernas.
+    expect(texto('plantilla-cuerpo-mancuernas')).toEqual([
+      'Sentadilla con mancuerna al pecho 10',
+      'Press de banca plano con mancuernas 10',
+      'Remo unilateral con mancuerna 10',
+      'Press militar sentado con mancuernas 10',
+      'Zancadas caminando con mancuernas 10',
+    ]);
     expect(texto('plantilla-cuerpo-completo')).toEqual([
       'Sentadilla con mancuerna al pecho 10',
       'Press de banca plano con mancuernas 10',
@@ -230,7 +238,7 @@ describe('CA-3 plantillas', () => {
       'Extensiones de cuádriceps 12',
       'Elevación de talones de pie (Gemelos) 15',
     ]);
-    expect(PLANTILLAS_RUTINA.map((p) => p.nombre)).toEqual(['Cuerpo completo', 'Torso', 'Pierna A', 'Empuje', 'Tirón', 'Pierna B']);
+    expect(PLANTILLAS_RUTINA.map((p) => p.nombre)).toEqual(['Cuerpo completo', 'Cuerpo completo con mancuernas', 'Torso', 'Pierna A', 'Empuje', 'Tirón', 'Pierna B']);
   });
 });
 

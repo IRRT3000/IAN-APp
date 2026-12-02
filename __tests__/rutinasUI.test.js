@@ -117,7 +117,7 @@ describe('CA-7 pantalla', () => {
     expect(screen.queryByRole('header', { name: 'Rutinas' })).toBeNull();
   });
 
-  test('mis rutinas vacía, los 3 programas y las 6 plantillas sin editar ni borrar', async () => {
+  test('mis rutinas vacía, los 3 programas y las 7 plantillas sin editar ni borrar', async () => {
     await montar();
     expect(screen.getByRole('header', { name: 'Mis rutinas' })).toBeTruthy();
     expect(screen.getByText('0 de 20')).toBeTruthy();
