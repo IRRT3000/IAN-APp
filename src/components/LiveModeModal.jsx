@@ -685,8 +685,11 @@ export default function LiveModeModal({
       const meta = objetivo.series[i] ?? objetivo.series[objetivo.series.length - 1];
       return numeroEstricto(s?.peso) >= (Number(meta?.peso) || 0);
     });
+  // Spec 180 (F3): en los planes en casa, un ejercicio corporal no enseña la columna de peso
+  // (se guarda con peso 0); vuelve si alguna serie es asistida, porque ahí se anota la ayuda.
+  const sinColumnaPeso = itemRutina?.plan === true && corporal && !series.some((s) => s?.asistida === true);
   // Spec 139: también en las rutinas normales (con las filas rellenas ya no salen «Repetir» ni «Usar objetivo»).
-  const avisoSubirPeso = Boolean(itemRutina) && !enSegundos && objetivo?.tipo === 'peso' && !filasConObjetivo;
+  const avisoSubirPeso = Boolean(itemRutina) && !enSegundos && !sinColumnaPeso && objetivo?.tipo === 'peso' && !filasConObjetivo;
   const pesoSubida = avisoSubirPeso ? Math.max(...objetivo.series.map((s) => Number(s.peso) || 0)) : 0;
   const subirPesoPlan = () => {
     if (!avisoSubirPeso) return;
@@ -738,7 +741,8 @@ export default function LiveModeModal({
     const previa = ultimaVista?.seriesTodas?.[idx];
     if (!previa) return null;
     const asistidaFila = corporal && filas[idx]?.asistida === true;
-    if (Boolean(previa.asistida) === asistidaFila) return previa;
+    // Spec 180 (F3): sin columna de peso, no se rellena un lastre de la última vez que no se vería.
+    if (Boolean(previa.asistida) === asistidaFila && !sinColumnaPeso) return previa;
     const { peso: _peso, ...sinPeso } = previa;
     return sinPeso;
   };
@@ -1084,7 +1088,9 @@ export default function LiveModeModal({
             esCopiaSinTocar(s) && !String(s?.peso ?? '').trim() ? { ...s, peso: '', repeticiones: '' } : s
           )
         : seriesConReps;
-    const preparadas = prepararSeriesParaGuardar(seriesAGuardar, { corporal });
+    // Spec 180 (F3): sin columna de peso, nada escrito en ella (oculto) se guarda: van con peso 0.
+    const seriesVisibles = sinColumnaPeso ? seriesAGuardar.map((s) => ({ ...s, peso: '' })) : seriesAGuardar;
+    const preparadas = prepararSeriesParaGuardar(seriesVisibles, { corporal });
     if (!preparadas.ok) {
       setSeriesInvalidas(preparadas.invalidas);
       vibrarConfirmacionBorrado();
@@ -1101,7 +1107,7 @@ export default function LiveModeModal({
     guardandoRef.current = true;
     // Spec 134 (E1): las series que «Agregar Serie» rellenó al final y no se tocaron se preguntan antes. Mismo
     // candado: «Cancelar» (o Escape) lo suelta y vuelve a la sesión; las otras dos respuestas siguen con él tomado.
-    const copias = avisoCopiasAlGuardar(seriesAGuardar, preparadas.series, { corporal });
+    const copias = avisoCopiasAlGuardar(seriesVisibles, preparadas.series, { corporal });
     if (copias) {
       mostrarAlerta(copias.titulo, copias.mensaje, [
         {
@@ -1236,7 +1242,8 @@ export default function LiveModeModal({
 
   // Spec 120 (RF-2): con los ± en la barra del teclado, «Listo» se queda solo con el icono si no cabe todo.
   const hayAjusteTeclado =
-    Platform.OS !== 'web' && focoEnSerie && !esEdicion && Boolean(campoActivo) && Boolean(series[campoActivo?.idx]);
+    Platform.OS !== 'web' && focoEnSerie && !esEdicion && Boolean(campoActivo) && Boolean(series[campoActivo?.idx]) &&
+    !(sinColumnaPeso && campoActivo?.campo === 'peso');
   const anchoAjuste = hayAjusteTeclado
     ? 2 * (2 * 16 + anchoTextoEstimado('+2,5 kg', { fontSize: TOKENS.fontSize.md, escala: escalaTexto })) + TOKENS.spacing.sm
     : 0;
@@ -1363,7 +1370,7 @@ export default function LiveModeModal({
           <View style={styles.tablaSeries} testID="tabla-series" onLayout={medirTabla}>
             <View style={styles.filaEncabezadoTabla}>
               <Text style={[styles.textoEncabezado, styles.colSerie]}>Serie</Text>
-              <Text style={[styles.textoEncabezado, styles.colInput]}>Peso (kg)</Text>
+              {sinColumnaPeso ? null : <Text style={[styles.textoEncabezado, styles.colInput]}>Peso (kg)</Text>}
               <Text style={[styles.textoEncabezado, styles.colInput]}>{enSegundos ? 'Seg' : 'Reps'}</Text>
               <View style={styles.colAccion} />
             </View>
@@ -1434,6 +1441,7 @@ export default function LiveModeModal({
                     </Pulsable>
                   )}
 
+                  {sinColumnaPeso ? null : (
                   <View style={styles.colInput}>
                     {/* Spec 121 (RF-3): con la asistida, un «−» visible delante del peso (la ayuda se resta). */}
                     {asistidaFila ? (
@@ -1468,6 +1476,7 @@ export default function LiveModeModal({
                       onAccessibilityAction={esEdicion ? undefined : alAccionCampo(idx, 'peso')}
                     />
                   </View>
+                  )}
 
                   <View style={styles.colInput}>
                     <TextInput
@@ -1518,7 +1527,8 @@ export default function LiveModeModal({
               );
             })}
             {/* Spec 120 (RF-2): en la web no hay barra de teclado; los ± van bajo la tabla tras enfocar un campo. */}
-            {Platform.OS === 'web' && !esEdicion && campoActivo && series[campoActivo.idx] ? (
+            {Platform.OS === 'web' && !esEdicion && campoActivo && series[campoActivo.idx] &&
+            !(sinColumnaPeso && campoActivo.campo === 'peso') ? (
               <BotonesAjusteSerie
                 campo={campoActivo.campo}
                 serie={campoActivo.idx + 1}

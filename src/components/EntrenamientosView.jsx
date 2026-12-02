@@ -1015,6 +1015,20 @@ export default function EntrenamientosView({
               />
             ) : null}
 
+            {/* Spec 139: «Rutina terminada» solo hoy y en el día de hoy (se va sola a medianoche).
+                Spec 180 (F5): va lo primero, para verse entera al salir de Live Mode sin hacer scroll. */}
+            {verResumenRutina ? (
+              <TarjetaResumenRutina
+                resumen={resumenRutinaHoy}
+                onCerrar={cerrarResumenRutina}
+                fecha={fechaSeleccionada}
+                registrosDelDia={entrenamientosFecha}
+                entrenamientos={entrenamientos}
+                onIrAConfiguracion={onAbrirConfiguracion}
+                style={styles.bloque}
+              />
+            ) : null}
+
             {/* Spec 142: con un plan activo, «Hoy toca…» va lo primero (tras el aviso de día pasado). */}
             {resumenPlanHoy ? (
               <View style={styles.bloque}>
@@ -1077,19 +1091,6 @@ export default function EntrenamientosView({
                 ) : null}
               </Tarjeta>
             </EntradaSuave>
-
-            {/* Spec 139: «Rutina terminada» solo hoy y en el día de hoy (se va sola a medianoche). */}
-            {verResumenRutina ? (
-              <TarjetaResumenRutina
-                resumen={resumenRutinaHoy}
-                onCerrar={cerrarResumenRutina}
-                fecha={fechaSeleccionada}
-                registrosDelDia={entrenamientosFecha}
-                entrenamientos={entrenamientos}
-                onIrAConfiguracion={onAbrirConfiguracion}
-                style={styles.bloque}
-              />
-            ) : null}
 
             <Boton
               variante="primario"

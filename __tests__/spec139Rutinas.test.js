@@ -397,6 +397,24 @@ describe('«Rutina terminada» en Entrenos', () => {
     await waitFor(async () => expect(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA)).toBeNull());
   });
 
+  test('Spec 180 (F5): la tarjeta va antes que el resto de la lista de Entrenos', async () => {
+    const resumen = { fecha: HOY, nombre: 'Mía', minutos: 30, ejercicios: 2, series: 4, volumen: 1280, records: [] };
+    await montar({ resumen });
+    // Orden de aparición en el árbol (recorrido en profundidad).
+    const nodos = [];
+    const recorrer = (n) => {
+      nodos.push(n);
+      (n.children ?? []).forEach((h) => typeof h === 'object' && h && recorrer(h));
+    };
+    recorrer(screen.root);
+    const posTarjeta = nodos.indexOf(screen.getByTestId('resumen-rutina'));
+    // Las métricas del día (antes iban por encima de la tarjeta).
+    const metricas = screen.getAllByText(/^(Series|Minutos)$/).map((n) => nodos.indexOf(n));
+    expect(posTarjeta).toBeGreaterThan(-1);
+    expect(metricas.length).toBeGreaterThan(0);
+    metricas.forEach((pos) => expect(posTarjeta).toBeLessThan(pos));
+  });
+
   test('CA-9: sigue tras reiniciar la app; al día siguiente ya no sale y se borra', async () => {
     const resumen = { fecha: HOY, nombre: 'Mía', minutos: 30, ejercicios: 2, series: 4, volumen: 1280, records: [] };
     const vista = await montar({ resumen });
