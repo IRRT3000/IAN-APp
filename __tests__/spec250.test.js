@@ -1,4 +1,5 @@
 /** Spec 250: la IA sin clave, en palabras simples. */
+import '../test-utils/setupComponentes';
 import { MENSAJE_SIN_CLAVE_IA, NOTA_SIN_CLAVE_IA, SUFIJO_ACCESIBLE_SIN_CLAVE, TITULO_SIN_CLAVE_IA, etiquetaSinClave } from '../src/utils/textosIA';
 import { MENSAJE_SIN_CLAVE } from '../src/components/nutricion/useExigirClave';
 

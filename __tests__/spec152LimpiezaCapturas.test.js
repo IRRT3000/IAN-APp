@@ -74,8 +74,8 @@ describe('CA-1: «Completa tu perfil» en un solo lugar, con barra', () => {
 });
 
 describe('CA-2: bienvenida sin número de preguntas', () => {
-  test('el texto es «Unos 2 minutos para ajustar tus metas.»', () => {
-    expect(textoDuracionAlta()).toBe('Unos 2 minutos para ajustar tus metas.');
+  test('el texto es «Menos de 1 minuto para empezar.»', () => {
+    expect(textoDuracionAlta()).toBe('Menos de 1 minuto para empezar.'); // Spec 249
     expect(textoDuracionAlta({ sinEntreno: true })).not.toMatch(/\d+ preguntas/);
   });
 });
