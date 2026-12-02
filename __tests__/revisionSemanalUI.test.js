@@ -106,7 +106,7 @@ it('sin perfil completo: solo el gasto, sin botón ni aviso', async () => {
 it('sin datos: dice lo que falta', async () => {
   storage.cargarCambiosFisicos.mockResolvedValue([]);
   await montar();
-  expect(await screen.findByText('Necesito al menos 4 pesos repartidos en 14 días o más. Llevas 0 pesos.')).toBeTruthy();
+  expect(await screen.findByText('Necesito tu peso de al menos 4 días distintos, con 14 días o más entre el primero y el último. Llevas 0 días con peso.')).toBeTruthy();
   expect(screen.queryByText('Funciona mejor si registras todo lo que comes.')).toBeNull();
 });
 

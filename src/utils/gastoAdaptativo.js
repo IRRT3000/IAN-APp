@@ -173,12 +173,14 @@ export const textoFalta = (entrada) => {
   // Spec 111 (RF-3): la misma regla en todos los casos y, después, cuánto lleva.
   const pesos = entero(e.pesos);
   const dias = entero(e.diasTramo);
-  const base = `Necesito al menos ${MIN_PESOS} pesos repartidos en ${MIN_DIAS_TRAMO} días o más.`;
+  // Spec 183: se cuentan días con peso (varios pesos de un día son uno) y los días entre el primero y el último;
+  // antes decía «Llevas 2 pesos en 1 día» a quien anotó 3 pesos en 2 días.
+  const base = `Necesito tu peso de al menos ${MIN_PESOS} días distintos, con ${MIN_DIAS_TRAMO} días o más entre el primero y el último.`;
   if (pesos === null) return base;
   const llevas =
     pesos >= 2 && dias !== null
-      ? `Llevas ${conNumero(pesos, 'peso', 'pesos')} en ${conNumero(dias, 'día', 'días')}.`
-      : `Llevas ${conNumero(pesos, 'peso', 'pesos')}.`;
+      ? `Llevas ${conNumero(pesos, 'día', 'días')} con peso, con ${conNumero(dias, 'día', 'días')} entre el primero y el último.`
+      : `Llevas ${conNumero(pesos, 'día', 'días')} con peso.`;
   if (pesos >= MIN_PESOS && dias !== null && dias < MIN_DIAS_TRAMO) {
     const faltan = MIN_DIAS_TRAMO - dias;
     return `${base} ${llevas} Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')}.`;
