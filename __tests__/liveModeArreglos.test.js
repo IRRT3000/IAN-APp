@@ -252,6 +252,10 @@ describe('105b — CA-b1 la tabla primero', () => {
 
 describe('105b — CA-b2 pie que crece', () => {
   test('los botones del pie usan altura mínima, no fija', async () => {
+    // Spec 199 (CA-2): el mock de Dimensions de jest trae fontScale 2 (escala 1,4 → pie compacto); aquí, letra normal.
+    const dimensiones = jest
+      .spyOn(require('react-native').Dimensions, 'get')
+      .mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
     await montar();
     const principal = StyleSheet.flatten(screen.getByRole('button', { name: 'Terminar y guardar ejercicio' }).props.style);
     const agregar = StyleSheet.flatten(screen.getByRole('button', { name: 'Agregar serie' }).props.style);
@@ -260,6 +264,7 @@ describe('105b — CA-b2 pie que crece', () => {
       expect(estilo.minHeight).toBeGreaterThanOrEqual(48);
     });
     expect(screen.getByText('Terminar y guardar ejercicio')).toBeTruthy();
+    dimensiones.mockRestore();
   });
 
   test('el contenido deja tanto hueco como mide el pie', async () => {

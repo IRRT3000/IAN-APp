@@ -121,6 +121,10 @@ export function motivoSerieInvalida(s, { corporal = false } = {}) {
 }
 
 export const ALTO_PANTALLA_BAJA = 700;
+// Spec 199 (CA-2): con la letra a 1,3 o más, cabecera y pie compactos aunque la ventana sea alta.
+export const ESCALA_PIE_COMPACTO = 1.3;
+// Spec 199 (CA-1): tiempo durante el que se vuelve a comprobar que la serie en curso se ve (el pie puede crecer).
+export const VENTANA_MOSTRAR_SERIE_MS = 1500;
 
 export default function LiveModeModal({
   visible,
@@ -175,7 +179,8 @@ export default function LiveModeModal({
   const [tecladoVisible, setTecladoVisible] = useState(false);
   // Spec 133: con la ventana baja (< 700 px) la cabecera y la barra fija se compactan. Con el teclado a la vista se
   // conserva el valor de antes (en la web el teclado encoge la ventana y haría saltar la maquetación).
-  const esVentanaBaja = altoVentana < ALTO_PANTALLA_BAJA;
+  const escalaTexto = useEscalaEfectiva();
+  const esVentanaBaja = altoVentana < ALTO_PANTALLA_BAJA || escalaTexto >= ESCALA_PIE_COMPACTO;
   const [pantallaBaja, setPantallaBaja] = useState(esVentanaBaja);
   if (!tecladoVisible && esVentanaBaja !== pantallaBaja) setPantallaBaja(esVentanaBaja);
   const [calculadoraVisible, setCalculadoraVisible] = useState(false);
@@ -189,8 +194,10 @@ export default function LiveModeModal({
   const altoPieRef = useRef(0);
   // Spec 105b, red de seguridad: al abrir, si la primera fila queda bajo el pie, se desplaza una sola vez
   // (sin animación) hasta que se vea. Medidas en refs: no provocan renders.
-  const escalaTexto = useEscalaEfectiva();
   const medidasRef = useRef({ tablaY: null, filaY: null, filaAlto: null, scrollAlto: null });
+  // Spec 199: declaradas antes de las medidas, que las usan.
+  const seriesRef = useRef([]);
+  const scrollYRef = useRef(0);
   const desplazadoRef = useRef(false);
   const comprobarPrimeraFila = useCallback(() => {
     if (desplazadoRef.current) return;
@@ -201,9 +208,56 @@ export default function LiveModeModal({
     const fondoFila = tablaY + filaY + filaAlto;
     const visibleHasta = scrollAlto - pie;
     if (fondoFila > visibleHasta) {
-      scrollRef.current?.scrollTo?.({ y: fondoFila - visibleHasta + TOKENS.spacing.md, animated: false });
+      const y = fondoFila - visibleHasta + TOKENS.spacing.md;
+      scrollYRef.current = y;
+      scrollRef.current?.scrollTo?.({ y, animated: false });
     }
   }, []);
+  // Spec 199 (CA-1): tras marcar una serie o «Agregar serie», la primera fila sin marcar se ve entera sobre el pie.
+  // La marca dura VENTANA_MOSTRAR_SERIE_MS (o hasta que se arrastre la lista) y se recalcula con cada medida nueva,
+  // porque la franja de descanso hace crecer el pie justo después de marcar.
+  const filasMedidasRef = useRef({});
+  const mostrarSiguienteRef = useRef(false);
+  const temporizadorMostrarRef = useRef(null);
+  const intentarMostrarSiguiente = useCallback(() => {
+    if (!mostrarSiguienteRef.current) return;
+    const idx = (seriesRef.current ?? []).findIndex((s) => s?.hecha !== true);
+    if (idx < 0) return;
+    const fila = filasMedidasRef.current[idx];
+    const { tablaY, scrollAlto } = medidasRef.current;
+    const pie = altoPieRef.current;
+    if (!fila || tablaY === null || scrollAlto === null || pie <= 0) return;
+    const arriba = tablaY + fila.y;
+    const abajo = arriba + fila.alto;
+    const altoVisible = scrollAlto - pie;
+    let y = null;
+    if (abajo > scrollYRef.current + altoVisible) y = abajo - altoVisible + TOKENS.spacing.md;
+    else if (arriba < scrollYRef.current) y = Math.max(0, arriba - TOKENS.spacing.md);
+    if (y === null) return;
+    scrollYRef.current = y;
+    scrollRef.current?.scrollTo?.({ y, animated: true });
+  }, []);
+  const pedirMostrarSiguiente = () => {
+    mostrarSiguienteRef.current = true;
+    clearTimeout(temporizadorMostrarRef.current);
+    temporizadorMostrarRef.current = setTimeout(() => {
+      mostrarSiguienteRef.current = false;
+      temporizadorMostrarRef.current = null;
+    }, VENTANA_MOSTRAR_SERIE_MS);
+    intentarMostrarSiguiente();
+  };
+  const dejarDeMostrar = () => {
+    mostrarSiguienteRef.current = false;
+    clearTimeout(temporizadorMostrarRef.current);
+    temporizadorMostrarRef.current = null;
+  };
+  useEffect(() => () => clearTimeout(temporizadorMostrarRef.current), []);
+  const medirFila = (idx) => (e) => {
+    const layout = e?.nativeEvent?.layout;
+    if (!layout) return;
+    filasMedidasRef.current = { ...filasMedidasRef.current, [idx]: { y: layout.y, alto: layout.height } };
+    intentarMostrarSiguiente();
+  };
   const medirPie = useCallback(
     (e) => {
       const alto = Math.round(e?.nativeEvent?.layout?.height ?? 0);
@@ -211,14 +265,16 @@ export default function LiveModeModal({
         altoPieRef.current = alto;
         setAltoPie(alto);
         comprobarPrimeraFila();
+        intentarMostrarSiguiente();
       }
     },
-    [comprobarPrimeraFila]
+    [comprobarPrimeraFila, intentarMostrarSiguiente]
   );
   const medirEn = (clave, valor) => {
     if (typeof valor !== 'number' || !Number.isFinite(valor)) return;
     medidasRef.current = { ...medidasRef.current, [clave]: valor };
     comprobarPrimeraFila();
+    intentarMostrarSiguiente();
   };
   const medirTabla = (e) => medirEn('tablaY', e?.nativeEvent?.layout?.y);
   const medirScroll = (e) => medirEn('scrollAlto', e?.nativeEvent?.layout?.height);
@@ -236,7 +292,6 @@ export default function LiveModeModal({
   // eliminarSerie renumera el conjunto. La espera evita arrancarlo a mitad de tecleo («1» de «12»).
   const filasCompletadasRef = useRef(new Set());
   const esperaFilaRef = useRef(null);
-  const seriesRef = useRef([]);
   const descansoActivoRef = useRef(false);
 
   // Spec 101: ejercicio actual de la rutina (null sin rutina o en edición) y el que viene detrás.
@@ -363,6 +418,9 @@ export default function LiveModeModal({
     desplazadoRef.current = false;
     // Medidas del ejercicio nuevo; el alto del scroll no cambia entre ejercicios.
     medidasRef.current = { ...medidasRef.current, tablaY: null, filaY: null, filaAlto: null };
+    // Spec 199: medidas de filas y marca de la serie en curso, de cero en cada apertura.
+    filasMedidasRef.current = {};
+    dejarDeMostrar();
     // Spec 194: al reanudar, las filas que estaban hechas cuentan como completadas (sin arrancar ningún descanso).
     filasCompletadasRef.current =
       !registroEditando && Array.isArray(draftInicial?.seriesDetalle) && draftInicial.seriesDetalle.length > 0
@@ -382,6 +440,7 @@ export default function LiveModeModal({
 
   // Spec 101, RF-10: al pasar al siguiente ejercicio de la rutina, la pantalla empieza arriba.
   useEffect(() => {
+    scrollYRef.current = 0;
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
     // Spec 105b: con las medidas que ya hay, comprueba si la primera fila se ve (las nuevas lo repiten).
     comprobarPrimeraFila();
@@ -531,8 +590,11 @@ export default function LiveModeModal({
       };
       const actualizadas = [...prev, nuevaSerie];
       persistirDraftInmediato(actualizadas);
+      // Spec 199: la fila nueva ya cuenta al buscar la serie en curso (se mide en su onLayout).
+      seriesRef.current = actualizadas;
       return actualizadas;
     });
+    if (!esEdicion) pedirMostrarSiguiente();
     setErrorValidacion('');
     setSeriesInvalidas({});
   };
@@ -835,6 +897,8 @@ export default function LiveModeModal({
       anunciarError(mensaje);
       return;
     }
+    // Spec 199 (CA-1): la siguiente serie sin marcar se ve sobre el pie (también cuando crezca con el descanso).
+    pedirMostrarSiguiente();
     setSeriesInvalidas((prev) => {
       if (!prev[idx]) return prev;
       const { [idx]: _fila, ...otras } = prev;
@@ -1328,6 +1392,12 @@ export default function LiveModeModal({
           ref={scrollRef}
           testID="scroll-live-mode"
           onLayout={medirScroll}
+          // Spec 199: posición actual (para saber si la serie en curso se ve); arrastrar cancela el desplazamiento.
+          onScroll={(e) => {
+            scrollYRef.current = e?.nativeEvent?.contentOffset?.y ?? scrollYRef.current;
+          }}
+          scrollEventThrottle={16}
+          onScrollBeginDrag={dejarDeMostrar}
           style={styles.scrollContenido}
           contentContainerStyle={[
             styles.scrollInterior,
@@ -1428,8 +1498,11 @@ export default function LiveModeModal({
                 <View
                   key={`serie-${idx}`}
                   style={[styles.filaSerie, hecha ? styles.filaSerieHecha : null]}
-                  onLayout={idx === 0 ? medirPrimeraFila : undefined}
-                  testID={idx === 0 ? 'primera-fila-series' : undefined}
+                  onLayout={(e) => {
+                    if (idx === 0) medirPrimeraFila(e);
+                    medirFila(idx)(e);
+                  }}
+                  testID={idx === 0 ? 'primera-fila-series' : `fila-serie-${idx + 1}`}
                 >
                   {/* Spec 120 (RF-1, M8): fuera de edición el círculo es la casilla «hecha»; ocupa toda la columna
                       (≥ 44 × 44, sin hitSlop para no pisar la fila vecina). */}

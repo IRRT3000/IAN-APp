@@ -1,0 +1,3 @@
+- [x] escala compacta
+- [x] medidas y desplazamiento
+- [x] tests (liveModeArreglos «altura mínima»: el mock de Dimensions de jest trae fontScale 2, que ahora da pie compacto; el test fija letra normal)
