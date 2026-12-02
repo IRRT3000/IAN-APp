@@ -84,6 +84,7 @@ import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { usePantallaBaja } from '../utils/pantallaBaja';
 import {
   BannerHistorial,
   Boton,
@@ -983,8 +984,10 @@ export default function EntrenamientosView({
     }
   };
 
-  return (
-    <View style={styles.contenedor}>
+  // Spec 245: título y semana; fijos arriba salvo en pantalla baja.
+  const pantallaBaja = usePantallaBaja();
+  const cabeceraPantalla = (
+    <>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Entrenos"
@@ -1001,6 +1004,13 @@ export default function EntrenamientosView({
         diasConActividad={diasConEntreno}
         navegable
       />
+    </>
+  );
+
+  return (
+    <View style={styles.contenedor}>
+      {/* Spec 245: en pantalla baja la cabecera va dentro de la lista y se desplaza con ella. */}
+      {pantallaBaja ? null : cabeceraPantalla}
 
       <FlatList
         testID="lista-entrenos"
@@ -1024,6 +1034,7 @@ export default function EntrenamientosView({
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View>
+            {pantallaBaja ? cabeceraPantalla : null}
             {!esHoy ? (
               <BannerHistorial
                 fecha={fechaSeleccionada}
