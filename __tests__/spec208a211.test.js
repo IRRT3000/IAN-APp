@@ -59,7 +59,7 @@ describe('Spec 209', () => {
 
 describe('Spec 210', () => {
   const r = (fecha, pesoKg) => ({ id: fecha, fecha, pesoKg, creadoEn: 1 });
-  const AYUDA = 'Media de tus pesos: suaviza los altibajos de cada día.';
+  const AYUDA = 'Tu peso sin los altibajos de cada día: cambia poco a poco.';
   test('la ayuda sale con la tendencia y no con un solo peso', async () => {
     await render(<GraficaPeso registros={[r('2026-09-15', 80.1), r('2026-11-10', 79), r('2026-11-27', 78.4)]} hoy="2026-11-28" />);
     expect(screen.getByText(AYUDA)).toBeTruthy();

@@ -396,7 +396,7 @@ export default function GraficaPeso({ registros, hoy }) {
             {lineaTendencia.texto}
           </Text>
           {/* Spec 210: por qué no coincide con el cambio de la semana. */}
-          <Text style={styles.ayudaTendencia}>Media de tus pesos: suaviza los altibajos de cada día.</Text>
+          <Text style={styles.ayudaTendencia}>Tu peso sin los altibajos de cada día: cambia poco a poco.</Text>
         </>
       ) : null}
       {tendencia.length < 2 ? null : datoViejo ? (
