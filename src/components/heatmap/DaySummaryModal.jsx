@@ -18,6 +18,7 @@ import { formatearCantidadAgua } from '../../utils/formatoAgua';
 import { TOKENS } from '../../theme/tokens';
 import { textoEntrenoDia } from '../../utils/cardio';
 import { conNumero } from '../../utils/plural';
+import { repartirRedondeo } from '../../utils/repartoPorcentajes';
 import { alPulsarEspacio } from '../../utils/teclaEspacio';
 
 /**
@@ -72,7 +73,7 @@ export default function DaySummaryModal({
   const aguaMl = resumen?.aguaMl || 0;
   const metaAgua = resumen?.metaAgua || contextoHabitos?.metaAgua || 0;
   const minutosEstudio = resumen?.minutosEstudio || 0;
-  const filasAreas = [
+  const filasVisibles = [
     {
       clave: 'entreno',
       icono: !hasWorkout && isRestDay ? 'moon' : 'activity',
@@ -131,9 +132,11 @@ export default function DaySummaryModal({
       valor: areas.sueno ?? null,
     },
   ]
-    .filter((f) => !areasVisibles || areasVisibles.includes(f.clave))
-    .map((f) => {
-    const aporte = f.valor === null ? null : Math.round((f.valor * 100) / areasQueCuentan);
+    .filter((f) => !areasVisibles || areasVisibles.includes(f.clave));
+  // Spec 231: los aportes se reparten para que sumen lo mismo que el total (sin 89 % frente a 90 %).
+  const aportes = repartirRedondeo(filasVisibles.map((f) => (f.valor === null ? null : (f.valor * 100) / areasQueCuentan)));
+  const filasAreas = filasVisibles.map((f, i) => {
+    const aporte = aportes[i];
     return {
       ...f,
       aporte,
