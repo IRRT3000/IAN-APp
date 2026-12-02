@@ -28,9 +28,11 @@ import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
 import {
   ejercicioActivoDeRutina,
   expandirSuperseries,
+  fichaDeRondaAnterior,
   resumenRutina,
   sanearRutinaEnCurso,
   sumarHecho,
+  unirSeriesRonda,
 } from '../utils/rutinas';
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
@@ -48,6 +50,7 @@ import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
 import {
   actualizarEntrenamiento,
+  cargarEntrenamientos,
   cargarCatalogoPersonalizado,
   cargarSesionActivaDraft,
   eliminarEntrenamiento,
@@ -605,6 +608,7 @@ export default function EntrenamientosView({
       indice: 0,
       // Spec 139: hora de inicio y ejercicios hechos para el resumen; viajan en el borrador al reanudar.
       iniciadaEn: Date.now(),
+      empezadaEn: Date.now(), // Spec 246
       hechos: [],
     });
     if (!rc) return;
@@ -786,13 +790,35 @@ export default function EntrenamientosView({
       // Spec 059, RF-1: la lista de antes de guardar, para que el propio registro no cuente.
       const antes = entrenamientos;
 
-      const listaActualizada = await guardarEntrenamiento({
-        ejercicio: datosEjercicio.ejercicio,
-        grupoMuscular: datosEjercicio.grupoMuscular,
-        implemento: datosEjercicio.implemento,
-        seriesDetalle: datosEjercicio.seriesDetalle,
-        fecha: fechaConsolidacion,
-      });
+      // Spec 246: en la ronda 2 o siguientes de una superserie, las series se añaden a la ficha de la ronda anterior.
+      const paso = rutinaEnCurso?.ejercicios?.[rutinaEnCurso.indice];
+      const ficha =
+        paso?.grupo !== undefined && paso.ronda > 1
+          ? fichaDeRondaAnterior(await cargarEntrenamientos(), {
+              ejercicio: datosEjercicio.ejercicio,
+              implemento: datosEjercicio.implemento,
+              fecha: fechaConsolidacion,
+              desde: rutinaEnCurso.empezadaEn,
+            })
+          : null;
+      let listaActualizada = null;
+      if (ficha) {
+        try {
+          listaActualizada = await actualizarEntrenamiento(ficha.id, unirSeriesRonda(ficha.seriesDetalle, datosEjercicio.seriesDetalle));
+        } catch (errorUnir) {
+          console.error('No se pudo unir la ronda a su ficha:', errorUnir);
+        }
+      }
+      const unida = Boolean(listaActualizada);
+      if (!unida) {
+        listaActualizada = await guardarEntrenamiento({
+          ejercicio: datosEjercicio.ejercicio,
+          grupoMuscular: datosEjercicio.grupoMuscular,
+          implemento: datosEjercicio.implemento,
+          seriesDetalle: datosEjercicio.seriesDetalle,
+          fecha: fechaConsolidacion,
+        });
+      }
 
       await eliminarSesionActivaDraft();
 
@@ -806,7 +832,8 @@ export default function EntrenamientosView({
         // Aparte: si avanzar falla, el ejercicio ya está guardado (no se devuelve false, que haría reintentar y duplicar).
         try {
           // Spec 139: la rutina con este ejercicio ya sumado a `hechos` se pasa como parámetro (no del closure).
-          await avanzarRutina(fechaConsolidacion, rutinaConHecho(rutinaEnCurso, datosEjercicio, listaActualizada, record));
+          // Spec 246: con la ronda unida, `hechos` suma solo las series de esta ronda.
+          await avanzarRutina(fechaConsolidacion, rutinaConHecho(rutinaEnCurso, datosEjercicio, unida ? null : listaActualizada, record));
         } catch (errorAvance) {
           console.error('Error al pasar al siguiente ejercicio de la rutina:', errorAvance);
         }
@@ -851,7 +878,7 @@ export default function EntrenamientosView({
       let entradaResumen = null;
       if (conResumen) {
         try {
-          const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, listaActualizada, esRecordFinal);
+          const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, unida ? null : listaActualizada, esRecordFinal);
           entradaResumen = { ...resumenRutina(rcFinal, Date.now()), fecha: fechaConsolidacion };
           // Spec 182: sin entrenos de días anteriores, es la primera sesión («Primera sesión hecha»).
           if (!listaActualizada.some((e) => e?.fecha < fechaConsolidacion)) entradaResumen = { ...entradaResumen, primera: true };

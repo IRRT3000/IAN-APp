@@ -1,0 +1,2 @@
+- [x] 1-4
+- Notas: el foco web tras el último paso unido puede ir a la otra ficha (menor); implemento vacío crea ficha nueva (CA-4).
