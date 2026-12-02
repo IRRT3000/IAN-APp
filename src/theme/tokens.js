@@ -201,3 +201,89 @@ Object.assign(T, {
   metricValue: { ...sinAltura(T.metricM), color: C.textPrimary },
   metricLabel: { ...sinAltura(T.label), color: C.textSecondary },
 });
+
+// Spec 252: paleta «Grafito y salvia claro», mismas claves que `colors` (contrastes medidos en la spec).
+export const PALETA_CLARA = {
+  canvas: '#F4F3EF',
+  surface: '#FFFFFF',
+  surfaceElevated: '#FAF9F6',
+  surfaceInteractive: '#E9E7E2',
+  borderSubtle: '#ECEAE5',
+  borderDefault: '#DEDBD5',
+  borderStrong: '#C9C5BD',
+  borderFocus: '#1A1917',
+  borderControl: '#7D7972',
+  textPrimary: '#1A1917',
+  textSecondary: '#4F4C47',
+  textMuted: '#5F5C56',
+  textInverse: '#FFFFFF',
+  accentWhite: '#1A1917',
+  accentDisabled: '#E9E7E2',
+  danger: '#A8362B',
+  dangerBg: '#FBE8E5',
+  accent: '#4C6B49',
+  onAccent: '#FFFFFF',
+  accentPressed: '#3F5A3D',
+  accentSubtle: '#E1EBDF',
+  trackProgress: '#E9E7E2',
+  scrim: 'rgba(0,0,0,0.4)',
+  dato: {
+    calorias: '#1A1917',
+    proteina: '#7D6A3E',
+    carbohidratos: '#4A6A6F',
+    grasa: '#8C5A47',
+    agua: '#44697E',
+  },
+  grupoMuscular: {
+    Pecho: '#8C5A47',
+    Espalda: '#44697E',
+    Pierna: '#6B6A3F',
+    Hombro: '#7D6A3E',
+    Brazo: '#6E6255',
+    Core: '#4A6A6F',
+    Otro: '#5F5C56',
+  },
+  badgeBg: '#1A1917',
+  badgeText: '#FFFFFF',
+  escalaComprension: {
+    Bien: { bg: '#1A1917', border: '#1A1917', text: '#FFFFFF' },
+    'Más o menos': { bg: '#D9D6CF', border: '#C9C5BD', text: '#1A1917' },
+    'No tanto': { bg: '#ECEAE5', border: '#DEDBD5', text: '#4F4C47' },
+    Nada: { bg: '#F6F5F2', border: '#DEDBD5', text: '#5F5C56' },
+  },
+  heatmap: {
+    level0: { bg: '#FFFFFF', border: '#7D7972', text: '#5F5C56' },
+    level1: { bg: '#E9E7E2', border: '#7D7972', text: '#3A3834' },
+    level2: { bg: '#C9C5BD', border: '#7D7972', text: '#1A1917' },
+    level3: { bg: '#6E6A63', border: '#4F4C47', text: '#FFFFFF' },
+    level4: { bg: '#1A1917', border: '#1A1917', text: '#FFFFFF' },
+    bordeActividad: '#4F4C47',
+  },
+};
+
+let temaActual = 'oscuro';
+
+/** Spec 252: tema activo ('oscuro' o 'claro'). */
+export const temaActivo = () => temaActual;
+
+/**
+ * Spec 252 (CA-4): aplica el tema mutando el mismo objeto `colors` (los `const C = TOKENS.colors`
+ * siguen valiendo) y recalcula los alias de `typography`. Debe llamarse antes de cargar `App`.
+ */
+export const aplicarTema = (tema) => {
+  if (tema !== 'claro') return temaActual;
+  Object.keys(PALETA_CLARA).forEach((clave) => {
+    const valor = PALETA_CLARA[clave];
+    C[clave] = typeof valor === 'object' ? JSON.parse(JSON.stringify(valor)) : valor;
+  });
+  Object.assign(T, {
+    hero: { ...T.hero, color: C.textPrimary },
+    title: { ...T.title, color: C.textPrimary },
+    subtitle: { ...T.subtitle, color: C.textSecondary },
+    labelCategory: { ...T.labelCategory, color: C.textSecondary },
+    metricValue: { ...T.metricValue, color: C.textPrimary },
+    metricLabel: { ...T.metricLabel, color: C.textSecondary },
+  });
+  temaActual = 'claro';
+  return temaActual;
+};

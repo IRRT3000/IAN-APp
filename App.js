@@ -59,7 +59,7 @@ import { horaHabitual } from './src/utils/recordatorios';
 import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
 import { cargarCheckins } from './src/services/checkin';
 import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
-import { TOKENS } from './src/theme/tokens';
+import { TOKENS, temaActivo } from './src/theme/tokens';
 import { marcarFuentesListas } from './src/theme/fuentes';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
@@ -737,7 +737,7 @@ function AppPrincipal() {
 
   return (
     <View style={styles.contenedorRoot}>
-      <StatusBar style="light" />
+      <StatusBar style={temaActivo() === 'claro' ? 'dark' : 'light'} />
       <View
         style={[
           styles.contenedorPrincipal,
