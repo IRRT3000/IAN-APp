@@ -145,6 +145,15 @@ describe('Entrenos: métricas y orden', () => {
     expect(screen.queryByLabelText(/^Minutos: /)).toBeNull();
   });
 
+  test('Spec 192: con pesas, el cardio del día sale tras «Kilos movidos»; sin cardio, no', async () => {
+    await montar([caminata(HOY, 20), conPesas(HOY, 50)]);
+    expect(screen.getByLabelText(/^Kilos movidos: /)).toBeTruthy();
+    expect(screen.getByLabelText('Cardio: 20 min')).toBeTruthy();
+    await screen.rerender(<></>);
+    await montar([conPesas(HOY, 50)]);
+    expect(screen.queryByLabelText(/^Cardio: \d/)).toBeNull();
+  });
+
   test('CA-2 y CA-3: con pesas en la ventana o sin registros, la vista de siempre', async () => {
     await montar([caminata(HOY), conPesas(fecha(10))]);
     expect(screen.getByLabelText(/^Series: /)).toBeTruthy();

@@ -455,6 +455,11 @@ export default function EntrenamientosView({
     () => entrenaSinPesas(entrenamientos, hoyDinamico) && !registrosConPeso(entrenamientosFecha),
     [entrenamientos, hoyDinamico, entrenamientosFecha]
   );
+  // Spec 184 y 192: los minutos de cardio del día, con o sin pesas; con 0 no se muestran.
+  const metricaCardio = useMemo(() => {
+    const minutos = minutosCardio(entrenamientosFecha);
+    return minutos > 0 ? [{ etiqueta: 'Cardio', valor: String(minutos), unidad: 'min' }] : [];
+  }, [entrenamientosFecha]);
 
   // Spec 030: historial por ejercicio calculado una vez para las insignias de récord.
   const indiceHistoriales = useMemo(() => indexarHistoriales(entrenamientos), [entrenamientos]);
@@ -1056,14 +1061,14 @@ export default function EntrenamientosView({
                       ? [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                           // Spec 184: son minutos de cardio; con 0 no se muestran (chocaba con «Tiempo» de la rutina).
-                          ...(minutosCardio(entrenamientosFecha) > 0
-                            ? [{ etiqueta: 'Cardio', valor: String(minutosCardio(entrenamientosFecha)), unidad: 'min' }]
-                            : []),
+                          ...metricaCardio,
                         ]
                       : [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                           { etiqueta: 'Series', valor: String(resumenDia.series) },
                           { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
+                          // Spec 192: el cardio del día también cuenta con pesas.
+                          ...metricaCardio,
                         ]
                   }
                 />
