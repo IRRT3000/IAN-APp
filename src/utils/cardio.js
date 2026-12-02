@@ -12,6 +12,8 @@ export const ACTIVIDADES_CARDIO = [
   { id: 'correr', etiqueta: 'Correr' },
   { id: 'bici', etiqueta: 'Bici' },
   { id: 'nadar', etiqueta: 'Nadar' },
+  // Spec 233
+  { id: 'yoga', etiqueta: 'Yoga o pilates' },
   // Spec 227
   { id: 'futbol', etiqueta: 'Fútbol' },
   // Spec 222: spinning, zumba y otras clases.
@@ -47,6 +49,7 @@ const PALABRAS_CARDIO = [
   ['correr', ['correr', 'trotar', 'carrera']],
   ['bici', ['bici', 'bicicleta', 'ciclismo']],
   ['nadar', ['nadar', 'natacion']],
+  ['yoga', ['yoga', 'pilates']],
   ['futbol', ['futbol', 'soccer', 'futbito']],
   ['clase', ['clase', 'spinning', 'zumba']],
 ];
