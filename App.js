@@ -363,8 +363,11 @@ function AppPrincipal() {
   // Spec 116: tras «Restaurar respaldo», además de releer los datos, Inicio relee la clave de constancia.
   const manejarDatosRestaurados = useCallback(async () => {
     setVersionConstancia((v) => v + 1);
+    // Spec 195: como tras «Borrar todo», la vista se remonta y relee lo restaurado (agua, etc.) y el cronómetro también.
+    recargarCrono();
+    setVersionDatos((v) => v + 1);
     return sincronizarDatos();
-  }, [sincronizarDatos]);
+  }, [sincronizarDatos, recargarCrono]);
 
   useEffect(() => {
     // Spec 064: un fallo inesperado se registra en lugar de quedar como rechazo sin manejar.
