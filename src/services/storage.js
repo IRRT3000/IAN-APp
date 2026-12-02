@@ -1087,6 +1087,12 @@ export const cargarSesionActivaDraft = async () => {
     // Spec 101: la rutina en curso solo se conserva si sigue siendo coherente.
     const { rutina, ...resto } = parsed;
     const rc = sanearRutinaEnCurso(rutina);
+    // Spec 238: una pausa de más de 15 min (app cerrada) no cuenta en el tiempo de la rutina.
+    const pausa = Date.now() - Number(parsed.actualizadoEn);
+    const rutinaSinPausa =
+      rc && Number.isFinite(rc.iniciadaEn) && Number.isFinite(pausa) && pausa > 15 * 60 * 1000
+        ? { ...rc, iniciadaEn: rc.iniciadaEn + pausa }
+        : rc;
     // Spec 121: los opcionales no válidos de cada serie se quitan.
     const corporal = parsed.implemento === 'Corporal';
     return {
@@ -1103,7 +1109,7 @@ export const cargarSesionActivaDraft = async () => {
             };
           })
         : [],
-      ...(rc ? { rutina: rc } : {}),
+      ...(rutinaSinPausa ? { rutina: rutinaSinPausa } : {}),
     };
   } catch (error) {
     console.error('Error al cargar borrador de sesión activa:', error);

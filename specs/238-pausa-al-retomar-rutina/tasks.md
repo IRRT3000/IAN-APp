@@ -1,0 +1,2 @@
+- [x] Paso 1
+- [x] Paso 2
