@@ -102,7 +102,7 @@ describe('Spec 232: sueño en rango sano', () => {
 
 test('Spec 233: «Yoga o pilates» en cardio', () => {
   expect(etiquetaActividad('yoga')).toBe('Yoga o pilates');
-  expect(ACTIVIDADES_CARDIO.map((a) => a.id).slice(-4)).toEqual(['yoga', 'futbol', 'clase', 'otra']);
+  expect(ACTIVIDADES_CARDIO.map((a) => a.id).slice(-5)).toEqual(['yoga', 'futbol', 'baile', 'clase', 'otra']); // Spec 259: baile
   expect(actividadCardioDeBusqueda('Pilates')).toBe('yoga');
   expect(actividadCardioDeBusqueda('yoga suave')).toBe('yoga');
 });

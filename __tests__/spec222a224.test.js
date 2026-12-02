@@ -15,14 +15,15 @@ jest.mock('expo-audio', () => ({
 describe('Spec 222', () => {
   test('CA-1 y CA-2: «Clase dirigida» antes de «Otra» y se encuentra al buscar', () => {
     expect(ACTIVIDADES_CARDIO.map((a) => a.id).slice(-2)).toEqual(['clase', 'otra']);
-    expect(etiquetaActividad('clase')).toBe('Clase dirigida');
-    for (const b of ['Spinning', 'zumba', 'Clase de baile']) expect(actividadCardioDeBusqueda(b)).toBe('clase');
+    // Spec 259: la etiqueta cambia y zumba pasa a «Baile o zumba».
+    expect(etiquetaActividad('clase')).toBe('Clase (spinning, aeróbicos)');
+    for (const b of ['Spinning', 'Clase de baile']) expect(actividadCardioDeBusqueda(b)).toBe('clase');
     expect(actividadCardioDeBusqueda('Nadar')).toBe('nadar');
   });
 
   test('CA-1: el modal la ofrece y entra con ella elegida', async () => {
     await render(<ModalCardio visible fecha={obtenerFechaLocal()} onGuardado={jest.fn()} onCerrar={jest.fn()} actividadInicial="clase" />);
-    expect(screen.getByRole('radio', { name: 'Clase dirigida' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Clase (spinning, aeróbicos)' })).toBeChecked();
   });
 });
 

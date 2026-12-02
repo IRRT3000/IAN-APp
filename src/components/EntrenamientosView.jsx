@@ -46,6 +46,7 @@ import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { fechasEntreno, textoSemana } from '../utils/motivacionEntrenos';
 import { textoVentana, ventanaActividad } from '../utils/constancia';
 import { useCelebracionMetaSemanal } from '../utils/useCelebracionMetaSemanal';
+import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
 import {
@@ -1045,7 +1046,12 @@ export default function EntrenamientosView({
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) =>
           esCardio(item) ? (
-            <TarjetaCardio item={item} onEditar={iniciarEdicion} onBorrar={borrarEntrenamiento} />
+            <TarjetaCardio
+              item={item}
+              pesoKg={perfilCompleto(perfilUsuario) ? perfilUsuario.pesoKgActual ?? perfilUsuario.pesoKgBase : null}
+              onEditar={iniciarEdicion}
+              onBorrar={borrarEntrenamiento}
+            />
           ) : (
           <TarjetaEntrenamientoItem
             item={item}

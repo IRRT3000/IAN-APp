@@ -16,8 +16,10 @@ export const ACTIVIDADES_CARDIO = [
   { id: 'yoga', etiqueta: 'Yoga o pilates' },
   // Spec 227
   { id: 'futbol', etiqueta: 'Fútbol' },
-  // Spec 222: spinning, zumba y otras clases.
-  { id: 'clase', etiqueta: 'Clase dirigida' },
+  // Spec 259 (CA-1): baile y zumba con nombre propio.
+  { id: 'baile', etiqueta: 'Baile o zumba' },
+  // Spec 222: spinning, aeróbicos y otras clases.
+  { id: 'clase', etiqueta: 'Clase (spinning, aeróbicos)' },
   { id: 'otra', etiqueta: 'Otra' },
 ];
 export const ACTIVIDAD_POR_DEFECTO = 'caminar';
@@ -51,7 +53,8 @@ const PALABRAS_CARDIO = [
   ['nadar', ['nadar', 'natacion']],
   ['yoga', ['yoga', 'pilates']],
   ['futbol', ['futbol', 'soccer', 'futbito']],
-  ['clase', ['clase', 'spinning', 'zumba']],
+  ['baile', ['baile', 'bailar', 'zumba', 'danza']],
+  ['clase', ['clase', 'spinning']],
 ];
 
 // Igual que `normalizarNombre` de progresoEjercicio (que importa este archivo: copiarla evita el ciclo).
@@ -151,6 +154,18 @@ export function textoCardioGemini(registro) {
   const nombre = String(registro?.ejercicio ?? '').trim() || 'Cardio';
   const distancia = tieneDistancia(registro) ? `, ${formatearKm(registro.distanciaKm)} km` : '';
   return `${nombre}: ${Number(registro?.minutos) || 0} min${distancia} (cardio)`;
+}
+
+// Spec 259 (CA-2): MET por actividad para estimar las kcal gastadas (solo informativo).
+const MET_CARDIO = { caminar: 3.5, correr: 9.8, bici: 7.5, nadar: 7, yoga: 3, futbol: 7, baile: 6.5, clase: 6.5, otra: 5 };
+
+/** Kcal estimadas de un cardio (MET × peso × horas, redondeado a 10), o null sin peso (30–300 kg) o sin minutos. */
+export function kcalCardio(registro, pesoKg) {
+  const peso = Number(pesoKg);
+  const minutos = Number(registro?.minutos);
+  const met = MET_CARDIO[registro?.actividad];
+  if (!met || !Number.isFinite(peso) || peso < 30 || peso > 300 || !Number.isFinite(minutos) || minutos <= 0) return null;
+  return Math.round((met * peso * minutos) / 60 / 10) * 10;
 }
 
 /** Minutos de cardio de una lista (la de un día, normalmente). */
