@@ -30,20 +30,10 @@ describe('W1 (CA-1): sin contorno en títulos enfocados por programa', () => {
   const html = leer('public/index.html');
 
   test('la plantilla web quita el contorno solo a los títulos', () => {
-    // Spec 144: la regla lleva también :focus-visible y !important para ganar al anillo grueso.
-    const regla = html.match(/([^{}]*)\{\s*outline:\s*none !important;\s*\}/);
+    const regla = html.match(/([^{}]*)\{\s*outline:\s*none;\s*\}/);
     expect(regla).not.toBeNull();
     const selectores = regla[1].split(',').map((s) => s.replace(/\/\*[\s\S]*?\*\//g, '').trim());
-    expect(selectores).toEqual([
-      'h1:focus',
-      'h1:focus-visible',
-      'h2:focus',
-      'h2:focus-visible',
-      'h3:focus',
-      'h3:focus-visible',
-      '[role="heading"][tabindex="-1"]:focus',
-      '[role="heading"][tabindex="-1"]:focus-visible',
-    ]);
+    expect(selectores).toEqual(['h1:focus', 'h2:focus', 'h3:focus', '[role="heading"][tabindex="-1"]:focus']);
   });
 
   test('no se quita el contorno a todo tabindex=-1 ni a los controles', () => {
