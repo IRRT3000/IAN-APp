@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- Los tests que aún pasan `diasConActividad` a EntrenamientosView (avisoRecord, celebracionMeta) no se tocan: la prop se ignora.

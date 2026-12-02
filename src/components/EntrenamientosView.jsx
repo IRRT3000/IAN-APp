@@ -227,7 +227,6 @@ function TarjetaEntrenamientoItem({
 
 export default function EntrenamientosView({
   entrenamientos = [],
-  diasConActividad = [],
   onEntrenamientosActualizados,
   onLiveModeChange,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
@@ -247,6 +246,11 @@ export default function EntrenamientosView({
   const insets = useSafeInsets();
   // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
   const hoyDinamico = useFechaHoy();
+  // Spec 209 (CA-1): en Entrenos, la tira marca solo los días con algún entreno (fuerza o cardio).
+  const diasConEntreno = useMemo(
+    () => [...new Set((Array.isArray(entrenamientos) ? entrenamientos : []).map((e) => e?.fecha).filter(esFechaValida))],
+    [entrenamientos]
+  );
   const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(hoyDinamico);
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
   const [abrirConBusqueda, setAbrirConBusqueda] = useState(false);
@@ -990,7 +994,7 @@ export default function EntrenamientosView({
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
-        diasConActividad={diasConActividad}
+        diasConActividad={diasConEntreno}
         navegable
       />
 

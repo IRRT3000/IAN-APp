@@ -684,7 +684,6 @@ function AppPrincipal() {
         <EntrenamientosView
           cargado={datosEstudioCargados}
           entrenamientos={entrenamientos}
-          diasConActividad={diasConActividad}
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}
           onAbrirConfiguracion={abrirConfiguracionGemini}
