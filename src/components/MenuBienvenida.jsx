@@ -131,6 +131,8 @@ export default function MenuBienvenida({
 }) {
   const areasLeidas = useAreasActivas();
   const areas = Array.isArray(areasActivas) ? areasActivas : areasLeidas.areas;
+  // Spec 254 (revisión): el consejo espera a las áreas reales (App las pasa solo ya cargadas).
+  const areasCargadas = Array.isArray(areasActivas) || areasLeidas.cargado;
   // Spec 034: semana de entrenos frente a la meta. Spec 123: o de estudio o cualquier área (resumen reciente).
   const motivacion = useMotivacionEntrenos({
     entrenamientos,
@@ -524,7 +526,9 @@ export default function MenuBienvenida({
   // Spec 155: `cargando` muestra el esqueleto de la tarjeta mientras llega el consejo.
   const { consejo, cargando: cargandoConsejo } = useEstadoConsejoDelDia({
     // Spec 115: con `claveIA.disponible`, guardar la clave con Inicio montado pide el consejo al momento.
-    habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado && claveIA.disponible),
+    habilitado: Boolean(
+      datosCargados && agua.cargado && motivacion.cargado && checkin.cargado && areasCargadas && claveIA.disponible
+    ),
     fechaHoy,
     franja,
     contexto: contextoConsejo,

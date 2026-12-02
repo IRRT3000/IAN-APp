@@ -230,7 +230,20 @@ export function construirPromptConsejo(c) {
       ? `No repitas el tema de estos consejos recientes: ${recientes.map((r) => `«${r.titulo}» (${r.area})`).join('; ')}.`
       : null,
   ].filter(Boolean);
-  return `Actúa como un entrenador de hábitos sobrio y cercano. Da UN consejo para hoy a partir de estos datos de una app de registro (entreno, comida, agua y estudio).
+  // Spec 254 (revisión, CA-4): la cabecera y el ejemplo de la regla 1 solo nombran áreas activas.
+  const conY = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l.join(''));
+  const deRegistro = ['entreno', 'comida', 'agua', 'estudio'].filter(activa);
+  const ejemplos = [
+    ['agua', 'entreno'],
+    ['estudio', 'descanso'],
+    ['comida', 'entreno'],
+    ['agua', 'comida'],
+    ['descanso', 'entreno'],
+  ]
+    .filter((par) => par.every(activa))
+    .slice(0, 2)
+    .map((par) => par.join(' y '));
+  return `Actúa como un entrenador de hábitos sobrio y cercano. Da UN consejo para hoy a partir de estos datos de una app de registro${deRegistro.length ? ` (${conY(deRegistro)})` : ''}.
 
 ÚLTIMOS 7 DÍAS (sin hoy):
 ${lineas(
@@ -262,7 +275,7 @@ ${lineas(
 )}
 
 REGLAS:
-1. Un solo consejo concreto y accionable para hoy. Si los datos lo permiten, relaciona al menos dos áreas (por ejemplo, agua y entreno, o estudio y descanso).
+1. Un solo consejo concreto y accionable para hoy. Si los datos lo permiten, relaciona al menos dos áreas${ejemplos.length ? ` (por ejemplo, ${ejemplos.join(', o ')})` : ''}.
 2. Usa solo los datos de arriba; no inventes cifras. Si hay pocos datos, da un consejo para empezar a registrar.
 3. Nada médico ni dietas extremas. Sin emojis. No menciones rachas ni días seguidos. Español neutro, en segunda persona.
 4. No aludas a la hora ni al momento del día (nada de «buenos días» ni «esta noche»): el consejo se muestra todo el día.

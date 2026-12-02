@@ -134,6 +134,12 @@ describe('CA-4: sueño, ánimo y áreas activas', () => {
     const prompt = construirPromptConsejo(c);
     expect(prompt).not.toMatch(/Días con estudio|Estudio: |Sueño|Ánimo/);
     expect(prompt).toContain('Habla solo de estas áreas: entreno, comida, agua.');
+    // Revisión de código: ni la cabecera ni el ejemplo de la regla 1 nombran estudio o descanso.
+    const cabeceraYRegla1 = prompt.split('\n').filter((l) => l.startsWith('Actúa') || l.startsWith('1. '));
+    expect(cabeceraYRegla1).toHaveLength(2);
+    expect(cabeceraYRegla1.join(' ')).not.toMatch(/estudio|descanso/i);
+    expect(prompt).toContain('app de registro (entreno, comida y agua)');
+    expect(prompt).toContain('(por ejemplo, agua y entreno, o comida y entreno)');
   });
 });
 
