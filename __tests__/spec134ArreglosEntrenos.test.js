@@ -123,30 +123,30 @@ describe('E1 y E2: utilidades puras', () => {
     const preparadas = prepararSeriesParaGuardar(filas).series;
     const aviso = avisoCopiasAlGuardar(filas, preparadas);
     expect(aviso).toEqual({
-      titulo: '¿Guardar la serie 2?',
-      mensaje: 'La serie 2 (60 kg × 8) la rellenó la app y no la cambiaste.',
-      botonSin: 'Guardar sin ella',
-      botonTodas: 'Guardar 2 series',
+      titulo: '¿Hiciste la serie 2?',
+      mensaje: 'La copió la app de la serie 1 (60 kg × 8).',
+      botonSin: 'Guardar solo la serie 1',
+      botonTodas: 'Sí, guardar 2 series',
       sinCopias: [{ serie: 1, peso: 60, repeticiones: 8 }],
     });
 
     const varias = [fila('50', '10'), fila('50', '10', { copiaAuto: true }), fila('50', '10', { copiaAuto: true })];
     const avisoVarias = avisoCopiasAlGuardar(varias, prepararSeriesParaGuardar(varias).series);
-    expect(avisoVarias.titulo).toBe('¿Guardar las series 2 a 3?');
-    expect(avisoVarias.mensaje).toBe('Las series 2 a 3 (50 kg × 10) las rellenó la app y no las cambiaste.');
-    expect(avisoVarias.botonSin).toBe('Guardar sin ellas');
-    expect(avisoVarias.botonTodas).toBe('Guardar 3 series');
+    expect(avisoVarias.titulo).toBe('¿Hiciste las series 2 y 3?');
+    expect(avisoVarias.mensaje).toBe('Las copió la app de la serie 1 (50 kg × 10).');
+    expect(avisoVarias.botonSin).toBe('Guardar solo la serie 1');
+    expect(avisoVarias.botonTodas).toBe('Sí, guardar 3 series');
     expect(avisoVarias.sinCopias).toHaveLength(1);
   });
 
   test('avisoCopiasAlGuardar: segundos y peso corporal usan el texto de la serie; sin serie útil restante, null', () => {
     const planchas = [fila('', '30', { segundos: true }), fila('', '30', { segundos: true, copiaAuto: true })];
     expect(avisoCopiasAlGuardar(planchas, prepararSeriesParaGuardar(planchas, { corporal: true }).series, { corporal: true }).mensaje).toBe(
-      'La serie 2 (30 s) la rellenó la app y no la cambiaste.'
+      'La copió la app de la serie 1 (30 s).'
     );
     const corporal = [fila('', '12'), fila('', '12', { copiaAuto: true })];
     expect(avisoCopiasAlGuardar(corporal, prepararSeriesParaGuardar(corporal, { corporal: true }).series, { corporal: true }).mensaje).toBe(
-      'La serie 2 (Mi peso × 12) la rellenó la app y no la cambiaste.'
+      'La copió la app de la serie 1 (Mi peso × 12).'
     );
     const soloCopia = [fila('', ''), fila('60', '8', { copiaAuto: true })];
     expect(avisoCopiasAlGuardar(soloCopia, prepararSeriesParaGuardar(soloCopia).series)).toBeNull();
@@ -203,12 +203,12 @@ describe('E1 (CA-1): serie copiada por «Agregar Serie» y sin tocar', () => {
     await agregar();
     await guardar();
     expect(espiaAlerta).toHaveBeenCalledWith(
-      '¿Guardar la serie 2?',
-      'La serie 2 (60 kg × 8) la rellenó la app y no la cambiaste.',
+      '¿Hiciste la serie 2?',
+      'La copió la app de la serie 1 (60 kg × 8).',
       expect.any(Array)
     );
     const botones = espiaAlerta.mock.calls[0][2];
-    expect(botones.map((b) => b.text)).toEqual(['Cancelar', 'Guardar sin ella', 'Guardar 2 series']);
+    expect(botones.map((b) => b.text)).toEqual(['Cancelar', 'Sí, guardar 2 series', 'Guardar solo la serie 1']);
     // Escape ejecuta el botón de estilo «cancel» (DialogoApp, Spec 096).
     expect(botones[0].style).toBe('cancel');
     expect(onTerminar).not.toHaveBeenCalled();
@@ -219,7 +219,7 @@ describe('E1 (CA-1): serie copiada por «Agregar Serie» y sin tocar', () => {
     await escribirSerie1();
     await agregar();
     await guardar();
-    await responderAlerta('Guardar sin ella');
+    await responderAlerta('Guardar solo la serie 1');
     expect(onTerminar).toHaveBeenCalledTimes(1);
     expect(onTerminar.mock.calls[0][0].seriesDetalle).toEqual([{ serie: 1, peso: 60, repeticiones: 8 }]);
   });
@@ -229,7 +229,7 @@ describe('E1 (CA-1): serie copiada por «Agregar Serie» y sin tocar', () => {
     await escribirSerie1();
     await agregar();
     await guardar();
-    await responderAlerta('Guardar 2 series');
+    await responderAlerta('Sí, guardar 2 series');
     const guardadas = onTerminar.mock.calls[0][0].seriesDetalle;
     expect(guardadas).toEqual([
       { serie: 1, peso: 60, repeticiones: 8 },
@@ -255,8 +255,8 @@ describe('E1 (CA-1): serie copiada por «Agregar Serie» y sin tocar', () => {
     await agregar();
     await agregar();
     await guardar();
-    expect(espiaAlerta.mock.calls[0][0]).toBe('¿Guardar las series 2 a 3?');
-    await responderAlerta('Guardar sin ellas');
+    expect(espiaAlerta.mock.calls[0][0]).toBe('¿Hiciste las series 2 y 3?');
+    await responderAlerta('Guardar solo la serie 1');
     expect(onTerminar.mock.calls[0][0].seriesDetalle).toHaveLength(1);
   });
 
@@ -312,7 +312,7 @@ describe('E1 (CA-1): serie copiada por «Agregar Serie» y sin tocar', () => {
     await escribirSerie1();
     await agregar();
     await guardar();
-    expect(espiaAlerta.mock.calls[0][0]).toBe('¿Guardar la serie 2?');
+    expect(espiaAlerta.mock.calls[0][0]).toBe('¿Hiciste la serie 2?');
     expect(onTerminar).not.toHaveBeenCalled();
   });
 

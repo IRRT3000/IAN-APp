@@ -246,9 +246,9 @@ describe('filas rellenas en Live Mode', () => {
     await fireEvent.press(casilla(2));
     await pulsar('Terminar y guardar ejercicio');
     const [titulo, , botones] = ultimaAlerta();
-    expect(titulo).toBe('¿Guardar la serie 3?');
-    expect(botones.map((b) => b.text)).toEqual(['Cancelar', 'Guardar sin ella', 'Guardar 3 series']);
-    await responder('Guardar sin ella');
+    expect(titulo).toBe('¿Hiciste la serie 3?');
+    expect(botones.map((b) => b.text)).toEqual(['Cancelar', 'Sí, guardar 3 series', 'Guardar solo 2 series']);
+    await responder('Guardar solo 2 series');
     await waitFor(async () => expect(await guardados()).toHaveLength(2));
     const nuevo = (await guardados()).find((r) => r.fecha === HOY);
     expect(nuevo.seriesDetalle).toHaveLength(2);

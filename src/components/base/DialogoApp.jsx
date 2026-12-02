@@ -47,7 +47,8 @@ export const VARIANTES_DIALOGO = {
 
 export const varianteDeBoton = (boton) => {
   if (boton?.style === 'destructive') return 'peligro';
-  if (boton?.style === 'cancel') return 'secundario';
+  // Spec 191: `secundario` se ve como secundario sin ser el botón de cancelar (Escape y foco no cambian).
+  if (boton?.style === 'cancel' || boton?.secundario === true) return 'secundario';
   return 'primario';
 };
 

@@ -66,11 +66,17 @@ export function notaDeEjercicio(notas, nombre) {
 export function coincideBusquedaEjercicio(item, busqueda) {
   const texto = normalizarTextoEjercicio(busqueda);
   if (!texto) return true;
+  // Spec 191 (CA-1): «press banca» encuentra «Press de banca»: sin «de/del/con», todas las palabras en un mismo campo.
+  const utiles = texto.split(' ').filter((p) => !['de', 'del', 'con'].includes(p));
+  const palabras = utiles.length > 0 ? utiles : [texto];
   const campos = [
     item?.nombre,
     item?.implemento,
     ...(Array.isArray(item?.sinonimos) ? item.sinonimos : []),
     ...(Array.isArray(item?.nombresAnteriores) ? item.nombresAnteriores : []),
   ];
-  return campos.some((campo) => normalizarTextoEjercicio(campo).includes(texto));
+  return campos.some((campo) => {
+    const normal = normalizarTextoEjercicio(campo);
+    return palabras.every((p) => normal.includes(p));
+  });
 }

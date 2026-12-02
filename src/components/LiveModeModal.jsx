@@ -1118,8 +1118,9 @@ export default function LiveModeModal({
             persistirDraftInmediato(series);
           },
         },
-        { text: copias.botonSin, onPress: () => seguirTrasCopias(copias.sinCopias) },
+        // Spec 191 (CA-3): primero el primario; «Guardar solo…» como secundario.
         { text: copias.botonTodas, onPress: () => seguirTrasCopias(preparadas.series) },
+        { text: copias.botonSin, secundario: true, onPress: () => seguirTrasCopias(copias.sinCopias) },
       ]);
       return;
     }
