@@ -23,6 +23,8 @@ const C = TOKENS.colors;
 export default function InterruptorFila({
   icono,
   titulo,
+  // Spec 237: nombre accesible propio (empieza por el título); sin él, el título.
+  etiqueta,
   descripcion,
   valor,
   onCambiar,
@@ -32,6 +34,7 @@ export default function InterruptorFila({
   nota,
 }) {
   const activo = Boolean(valor);
+  const nombre = etiqueta || titulo;
   const cambiar = () => {
     if (deshabilitado) return;
     onCambiar?.(!activo);
@@ -50,12 +53,12 @@ export default function InterruptorFila({
         accessibilityRole: 'switch',
         'aria-checked': activo,
         ...(deshabilitado ? { 'aria-disabled': true } : {}),
-        accessibilityLabel: titulo,
+        accessibilityLabel: nombre,
         accessibilityHint: pista,
       };
   const propsControl = esWeb
     ? {
-        accessibilityLabel: titulo,
+        accessibilityLabel: nombre,
         ...(deshabilitado ? { disabled: true } : {}),
         onValueChange: alCambiarControl,
         onKeyDown: (e) => {

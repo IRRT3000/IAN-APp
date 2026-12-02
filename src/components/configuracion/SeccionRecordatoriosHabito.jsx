@@ -356,6 +356,7 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
             <InterruptorFila
               icono={habito.icono}
               titulo={habito.etiqueta}
+              etiqueta={`${habito.etiqueta}: recordatorio`}
               descripcion={descripcion}
               valor={encendido}
               onCambiar={(v) => alternar(habito, v)}
