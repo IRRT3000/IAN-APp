@@ -80,10 +80,10 @@ describe('CA-1: objetivo con su nombre claro y el valor guardado intacto', () =>
     expect((await cargarPerfilUsuario()).objetivo).toBe('Definición');
   });
 
-  test('la insignia de Configuración dice «BAJAR DE PESO»', async () => {
+  test('la insignia de Configuración dice «Bajar de peso» (Spec 239: sin mayúsculas)', async () => {
     await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} />);
     await esperar();
-    expect(screen.getByText('BAJAR DE PESO')).toBeTruthy();
+    expect(screen.getByText('Bajar de peso')).toBeTruthy();
     expect(screen.queryByText('DEFINICIÓN')).toBeNull();
   });
 });

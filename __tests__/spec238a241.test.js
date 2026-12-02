@@ -17,7 +17,7 @@ jest.mock('../src/components/CatalogoEjerciciosModal', () => () => null);
 jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
 
 const MIN = 60 * 1000;
-const leer = (r) => fs.readFileSync(path.join(__dirname, '..', r), 'utf8');
+const leer = (r) => fs.readFileSync(path.join(process.cwd(), r), 'utf8');
 
 describe('Spec 238: la pausa no cuenta en la rutina', () => {
   const T = 1_800_000_000_000;
