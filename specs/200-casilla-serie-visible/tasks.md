@@ -1,0 +1,3 @@
+- [x] borde de casilla
+- [x] pista
+- [x] tests

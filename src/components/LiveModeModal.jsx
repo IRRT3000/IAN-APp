@@ -1381,7 +1381,10 @@ export default function LiveModeModal({
           <View style={styles.tablaSeries} testID="tabla-series" onLayout={medirTabla}>
             <View style={styles.filaEncabezadoTabla}>
               <Text style={[styles.textoEncabezado, styles.colSerie]}>Serie</Text>
-              {sinColumnaPeso ? null : <Text style={[styles.textoEncabezado, styles.colInput]}>Peso (kg)</Text>}
+              {sinColumnaPeso ? null : <Text style={[styles.textoEncabezado, styles.colInput]}>
+                  {/* Spec 201 (CA-2): con mancuernas se aclara que el peso es el de cada una. */}
+                  {ejercicioActivo?.implemento === 'Mancuerna' ? 'kg por mancuerna' : 'Peso (kg)'}
+                </Text>}
               <Text style={[styles.textoEncabezado, styles.colInput]}>{enSegundos ? 'Seg' : 'Reps'}</Text>
               <View style={styles.colAccion} />
             </View>
@@ -1401,6 +1404,8 @@ export default function LiveModeModal({
                 <View
                   style={[
                     styles.circuloSerie,
+                    // Spec 200 (CA-1): fuera de edición, el círculo sin marcar se dibuja como casilla.
+                    !esEdicion && !hecha && !esInvalida ? styles.circuloSerieCasilla : null,
                     hecha ? styles.circuloSerieHecha : null,
                     esInvalida ? styles.circuloSerieInvalido : null,
                   ]}
@@ -1548,6 +1553,10 @@ export default function LiveModeModal({
                 style={styles.ajusteWeb}
                 testID="ajuste-serie-web"
               />
+            ) : null}
+            {/* Spec 200 (CA-2): hasta marcar la primera serie, se explica la casilla. */}
+            {!esEdicion && !series.some((s) => s?.hecha === true) ? (
+              <Text style={styles.pistaCasilla}>Toca el número al terminar la serie</Text>
             ) : null}
           </View>
 
@@ -1906,6 +1915,16 @@ const styles = StyleSheet.create({
     minWidth: 44,
     minHeight: 44,
     justifyContent: 'center',
+  },
+  circuloSerieCasilla: {
+    borderWidth: TOKENS.borders.widthFocus,
+    borderColor: TOKENS.colors.borderControl,
+  },
+  pistaCasilla: {
+    ...TOKENS.typography.caption,
+    color: TOKENS.colors.textSecondary,
+    textAlign: 'center',
+    marginTop: TOKENS.spacing.sm,
   },
   circuloSerieHecha: {
     backgroundColor: TOKENS.colors.accent,
