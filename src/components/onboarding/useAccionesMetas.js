@@ -174,6 +174,8 @@ export function useAccionesMetas({
       preferenciaProteina,
       porcentajeGrasa,
       onboardingCompletado: true,
+      // Spec 187: las metas ya no quedan pendientes.
+      metasPendientes: false,
       actualizarPesoActual: false,
     });
     // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto.

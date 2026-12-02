@@ -84,6 +84,8 @@ const ID_TITULO_CHECKIN = 'titulo-checkin-inicio';
  */
 export default function MenuBienvenida({
   fechaHoy,
+  // Spec 187: abre «Recalcular mis metas» desde la Siguiente acción.
+  onRecalcularMetas,
   totalEjerciciosHoy = 0,
   caloriasHoy = 0,
   // Spec 111: número de comidas de hoy; null mientras App no termina de leer los datos.
@@ -419,6 +421,8 @@ export default function MenuBienvenida({
       // Spec 143: invitación a caminar.
       sinEntreno,
       caminoHoy,
+      // Spec 187 (CA-3)
+      metasPendientes: perfilUsuario?.metasPendientes === true,
     },
     new Date().getHours()
   );
@@ -597,6 +601,8 @@ export default function MenuBienvenida({
             planes: puedeRegistrar ? () => onRegistrar('planes') : onIrAFitnessTracker,
             // Spec 143: «Caminé 10 min».
             caminar: caminarDesdeTarjeta,
+            // Spec 187 (CA-3): «Terminar mis metas».
+            metas: onRecalcularMetas,
           }}
           // Spec 158 (CA-3): «Resumen del día» (Spec 117 I7) es un enlace dentro de la tarjeta.
           onResumenDia={() => setResumenDiaVisible(true)}

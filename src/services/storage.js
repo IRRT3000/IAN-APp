@@ -82,6 +82,8 @@ export const PERFIL_USUARIO_BASE = {
   onboardingSaltado: false,
   // Spec 107 (RF-5): el usuario eligió el objetivo en Físico sin alta completa.
   objetivoElegido: false,
+  // Spec 187: alta guardada en el paso 6 sin las preguntas de metas; Inicio invita a terminarlas.
+  metasPendientes: false,
   actualizadoEn: null,
 };
 
@@ -413,6 +415,7 @@ export const cargarPerfilUsuario = async () => {
       onboardingCompletado: Boolean(parsed.onboardingCompletado),
       onboardingSaltado: parsed.onboardingSaltado === true,
       objetivoElegido: parsed.objetivoElegido === true,
+      metasPendientes: parsed.metasPendientes === true,
       actualizadoEn: Number(parsed.actualizadoEn) || null,
     };
   } catch (error) {
@@ -534,6 +537,9 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
       onboardingCompletado: true,
       // Spec 093: completar el alta deja de contar como «saltado».
       onboardingSaltado: false,
+      // Spec 187: solo cambia si se pide; si no, se conserva.
+      metasPendientes:
+        datosPerfil.metasPendientes !== undefined ? datosPerfil.metasPendientes === true : perfilActual.metasPendientes === true,
       actualizadoEn: Date.now(),
     };
 

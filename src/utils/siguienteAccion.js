@@ -57,6 +57,7 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {number} [d.totalEntrenos] - Spec 176: registros de entreno en todo el historial (si falta, no cuenta)
  * @param {boolean} [d.sinEntreno] - Spec 143: el perfil dice que no entrena (0 días a la semana)
  * @param {boolean} [d.caminoHoy] - Spec 143: hoy ya hay una caminata anotada
+ * @param {boolean} [d.metasPendientes] - Spec 187: el alta se cerró antes de las preguntas de metas
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -69,6 +70,14 @@ export function siguienteAccion(d, hora) {
       accion: { id: 'perfil', texto: 'Completar perfil', icono: 'user' },
       // Spec 152 (CA-1): este es el único «Completa tu perfil» de la app, con su barra.
       ...(Number(d.progresoPerfil?.total) > 0 ? { progreso: { hechos: Number(d.progresoPerfil.hechos) || 0, total: Number(d.progresoPerfil.total) } } : {}),
+    };
+  }
+  // Spec 187 (CA-3): un alta cerrada tras el paso 6 invita a terminar las preguntas de metas.
+  if (d.perfilCompleto && d.metasPendientes) {
+    return {
+      id: 'metas',
+      texto: 'Te faltan unas preguntas para afinar tu meta.',
+      accion: { id: 'metas', texto: 'Terminar mis metas', icono: 'sliders' },
     };
   }
   // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin reproches.

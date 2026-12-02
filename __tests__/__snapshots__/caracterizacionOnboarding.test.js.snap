@@ -4,6 +4,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 {
   "actualizarPesoActual": false,
   "diasEntrenoSemana": 3,
+  "metasPendientes": false,
   "nivelActividad": "ligera",
   "onboardingCompletado": true,
   "porcentajeGrasa": null,
@@ -16472,6 +16473,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
   "estaturaCm": 182,
   "fechaInicioEntreno": "2025-11-01",
   "fechaNacimiento": "2010-11-26",
+  "metasPendientes": true,
   "nivelActividad": "ligera",
   "nombre": "",
   "objetivo": "Mantenimiento",

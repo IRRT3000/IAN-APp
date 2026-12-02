@@ -422,6 +422,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
         ? {
             nivelActividad: nivelActividad || NIVEL_ACTIVIDAD_POR_DEFECTO,
             diasEntrenoSemana: Number.isInteger(diasEntrenoSemana) ? diasEntrenoSemana : diasPorDefecto,
+            // Spec 187: hasta guardar las metas, Inicio invita a terminarlas.
+            metasPendientes: true,
           }
         : {}),
     };

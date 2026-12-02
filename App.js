@@ -695,6 +695,7 @@ function AppPrincipal() {
     return (
       <MenuBienvenida
         areasActivas={areasActivas}
+        onRecalcularMetas={abrirRecalculoMetas}
         fechaHoy={fechaHoy}
         totalEjerciciosHoy={entrenamientosDeHoy.length}
         totalDiasActivos={diasConActividad.length}
