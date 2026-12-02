@@ -13,7 +13,7 @@ import * as alertUtils from '../src/utils/alertUtils';
 import * as sonidos from '../src/services/sonidos';
 import { anunciar } from '../src/utils/accesibilidad';
 import { STORAGE_KEY_RUTINAS } from '../src/services/rutinas';
-import { ESPERA_DESCANSO_FILA_MS, textoGuardadoRutina } from '../src/components/LiveModeModal';
+import { textoGuardadoRutina } from '../src/components/LiveModeModal';
 import { textoNuevoRecord } from '../src/components/entrenamientos/FranjaMetaCumplida';
 import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 
@@ -71,11 +71,14 @@ const rellenar = async (n, peso = '60', reps = '8') => {
   }
 };
 const anunciosDescanso = () => anunciar.mock.calls.filter(([t]) => /^Descanso de/.test(String(t))).length;
-// La espera real del descanso de una fila preparada (ESPERA_DESCANSO_FILA_MS) más un margen.
+// Spec 225: ya no hay espera de fila completa; 1 s basta para ver que nada arranca solo.
 const esperarDescanso = () =>
   act(async () => {
-    await new Promise((r) => setTimeout(r, ESPERA_DESCANSO_FILA_MS + 150));
+    await new Promise((r) => setTimeout(r, 1000));
   });
+// Spec 225: marcar anuncia «Serie N hecha. Descanso de …».
+const anunciosConDescanso = () => anunciar.mock.calls.filter(([t]) => /Descanso de/.test(String(t))).length;
+const marcar = (n) => fireEvent.press(screen.getByRole('checkbox', { name: `Serie ${n} hecha` }));
 const borradorGuardado = async () => JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY_SESION_ACTIVA_DRAFT));
 
 let espiaAlerta;
@@ -134,38 +137,49 @@ describe('CA-13 empezar', () => {
     [1, 2, 3].forEach((n) => expect(screen.getByLabelText(`Repeticiones, serie ${n}`).props.value).toBe('8'));
   });
 
-  test('completar una fila preparada arranca el descanso solo cuando la fila queda completa un momento', async () => {
+  // Spec 225 (CA-1 y CA-2): escribir no arranca el descanso; marcar la serie sí.
+  test('completar una fila preparada no arranca el descanso; marcarla sí', async () => {
     await montar();
     await empezar('Empuje');
     anunciar.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '1');
-    // La primera cifra de «12» no lo dispara: aún se está tecleando.
-    expect(anunciosDescanso()).toBe(0);
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '12');
     await esperarDescanso();
-    expect(anunciosDescanso()).toBe(1);
-    expect(anunciar).toHaveBeenCalledWith('Descanso de 90 segundos');
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '10');
-    await esperarDescanso();
-    expect(anunciosDescanso()).toBe(1);
+    expect(anunciosConDescanso()).toBe(0);
+    await marcar(1);
+    expect(anunciar).toHaveBeenCalledWith('Serie 1 hecha. Descanso de 90 segundos');
+    expect(anunciosConDescanso()).toBe(1);
   });
 
-  test('borrar la fila antes de que pase la espera no arranca el descanso', async () => {
+  // Spec 225 (CA-3): marcar otra serie con el descanso en marcha lo reinicia.
+  test('marcar la serie 2 con el descanso en marcha lo vuelve a arrancar', async () => {
     await montar();
     await empezar('Empuje');
-    anunciar.mockClear();
     await rellenar(1);
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '');
-    await esperarDescanso();
-    expect(anunciosDescanso()).toBe(0);
+    await rellenar(2);
+    await marcar(1);
+    anunciar.mockClear();
+    await marcar(2);
+    expect(anunciar).toHaveBeenCalledWith('Serie 2 hecha. Descanso de 90 segundos');
+  });
+
+  // Spec 225 (CA-4) y Spec 194: desmarcar y volver a marcar no reinicia el descanso.
+  test('desmarcar y volver a marcar la misma serie no reinicia el descanso', async () => {
+    await montar();
+    await empezar('Empuje');
+    await rellenar(1);
+    await marcar(1);
+    anunciar.mockClear();
+    await marcar(1);
+    await marcar(1);
+    expect(anunciosConDescanso()).toBe(0);
   });
 
   test('«Agregar serie» no reinicia ni reanuncia el descanso que ya corre', async () => {
     await montar();
     await empezar('Empuje');
     await rellenar(1);
-    await esperarDescanso();
+    await marcar(1);
     anunciar.mockClear();
     await pulsar('Agregar serie');
     expect(anunciosDescanso()).toBe(0);
@@ -175,21 +189,25 @@ describe('CA-13 empezar', () => {
   test('al eliminar una fila, las completadas se renumeran con ella', async () => {
     await montar();
     await empezar('Empuje');
-    // La fila 2 arranca el descanso; se salta para que el siguiente pueda anunciarse.
+    // La fila 2 arranca el descanso al marcarla; se salta para que el siguiente pueda anunciarse.
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 2'), '60');
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 2'), '8');
-    await esperarDescanso();
+    await marcar(2);
     await pulsar('Saltar descanso');
-    anunciar.mockClear();
     // Se quita la fila 1 (vacía): la completada pasa a ser la 1 y la vacía de la antigua 3, la 2.
     // Spec 121 (RF-2): la papelera pasa a «Más opciones de la serie N» › «Eliminar serie».
     await pulsar('Más opciones de la serie 1');
     await pulsar('Eliminar serie 1');
     expect(screen.getByLabelText('Peso en kilogramos, serie 1').props.value).toBe('60');
+    anunciar.mockClear();
+    // La completada (ahora la 1) no vuelve a arrancarlo; la nueva 2 sí.
+    await marcar(1);
+    await marcar(1);
+    expect(anunciosConDescanso()).toBe(0);
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 2'), '60');
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 2'), '8');
-    await esperarDescanso();
-    expect(anunciosDescanso()).toBe(1);
+    await marcar(2);
+    expect(anunciosConDescanso()).toBe(1);
   });
 
   // Spec 139: con las filas rellenas ya no sale «La última vez»; quitar una fila preparada deja las otras igual.

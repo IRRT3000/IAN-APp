@@ -74,7 +74,6 @@ import {
 import {
   motivoValorRaro,
   prepararSeriesParaGuardar,
-  primerMotivoSerie,
   textoErroresSerie,
 } from '../utils/validacionSeries';
 import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
@@ -94,8 +93,6 @@ import {
 const TEXTO_LISTO_TECLADO = 'Listo / Ocultar teclado';
 // Spec 142: marcador del campo de peso vacío en un ejercicio con el propio cuerpo (antes «PC»).
 export const MARCADOR_MI_PESO = 'Mi peso';
-// Spec 101: tiempo que una fila preparada debe seguir completa antes de arrancar el descanso.
-export const ESPERA_DESCANSO_FILA_MS = 800;
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
 const nombreDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} segundos`);
 
@@ -110,14 +107,6 @@ export function textoGuardadoRutina({ enRutina, siguiente, resultado, nombre }) 
     return `Nuevo récord en ${nombre}. Sigue ${nombreCanonicoEjercicio(siguiente.ejercicio)}`;
   }
   return `Ejercicio guardado. Sigue ${nombreCanonicoEjercicio(siguiente.ejercicio)}`;
-}
-
-/**
- * Spec 092: motivo por el que una serie no se puede guardar, o '' si está bien.
- * Spec 105a: sale de `erroresSerie` (validacionSeries) y con `corporal` una fila solo con reps vale.
- */
-export function motivoSerieInvalida(s, { corporal = false } = {}) {
-  return primerMotivoSerie(s, { corporal });
 }
 
 export const ALTO_PANTALLA_BAJA = 700;
@@ -288,10 +277,9 @@ export default function LiveModeModal({
   // Spec 171 (CA-2): series que esperan el autoguardado, para escribirlas ya si la app se va al fondo.
   const seriesPendientesRef = useRef(null);
   const scrollRef = useRef(null);
-  // Spec 101: filas (por índice) que ya arrancaron el descanso al completarse, una vez cada una.
-  // eliminarSerie renumera el conjunto. La espera evita arrancarlo a mitad de tecleo («1» de «12»).
+  // Spec 101: filas (por índice) que ya arrancaron su descanso, una vez cada una. eliminarSerie renumera el conjunto.
+  // Spec 225: el descanso solo arranca al marcar la serie como hecha.
   const filasCompletadasRef = useRef(new Set());
-  const esperaFilaRef = useRef(null);
   const descansoActivoRef = useRef(false);
 
   // Spec 101: ejercicio actual de la rutina (null sin rutina o en edición) y el que viene detrás.
@@ -426,13 +414,9 @@ export default function LiveModeModal({
       !registroEditando && Array.isArray(draftInicial?.seriesDetalle) && draftInicial.seriesDetalle.length > 0
         ? new Set(draftInicial.seriesDetalle.flatMap((s, i) => (s?.hecha === true ? [i] : [])))
         : new Set();
-    if (esperaFilaRef.current) {
-      clearTimeout(esperaFilaRef.current);
-      esperaFilaRef.current = null;
-    }
   }, [visible, ejercicioActivo, draftInicial, registroEditando, itemRutina]);
 
-  // Spec 101: lo último pintado, para que la espera del descanso compruebe la fila tal como quedó.
+  // Spec 101: lo último pintado.
   useEffect(() => {
     seriesRef.current = series;
     descansoActivoRef.current = temporizador.activo;
@@ -494,7 +478,6 @@ export default function LiveModeModal({
       if (autoSaveTimerRef.current) {
         clearTimeout(autoSaveTimerRef.current);
       }
-      if (esperaFilaRef.current) clearTimeout(esperaFilaRef.current);
     };
   }, []);
 
@@ -558,7 +541,7 @@ export default function LiveModeModal({
     if (series.length >= MAX_SERIES) return;
     vibrarSerieAgregada();
     reproducirSonido('serie');
-    // Spec 101: con rutina, si el descanso ya corre (arrancado al completar una fila) no se reinicia ni se reanuncia.
+    // Spec 101: con rutina, si el descanso ya corre (arrancado al marcar una fila, Spec 225) no se reinicia ni se reanuncia.
     // Spec 120: si la última fila se marcó «hecha», su descanso ya corre y «Agregar serie» no lo reinicia.
     const descansoYaCorre =
       descansoActivoRef.current && (Boolean(itemRutina) || series[series.length - 1]?.hecha === true);
@@ -566,10 +549,8 @@ export default function LiveModeModal({
     if (!sinDescanso && duracionDescanso > 0 && !descansoYaCorre && !descansoEnSuperserie) {
       iniciarDescanso(duracionDescanso);
       anunciar(`Descanso de ${duracionDescanso} segundos`);
-    }
-    if (itemRutina) {
-      // La fila nueva ya «arrancó» su descanso al añadirse: completarla después no lo vuelve a arrancar.
-      filasCompletadasRef.current = new Set([...filasCompletadasRef.current, series.length]);
+      // Spec 225: este descanso es el de la última fila; marcarla después no lo vuelve a arrancar.
+      filasCompletadasRef.current = new Set([...filasCompletadasRef.current, series.length - 1]);
     }
     setSeries((prev) => {
       const ultimaSerie = prev.length > 0 ? prev[prev.length - 1] : null;
@@ -605,10 +586,6 @@ export default function LiveModeModal({
     filasCompletadasRef.current = new Set(
       [...filasCompletadasRef.current].filter((i) => i !== indice).map((i) => (i > indice ? i - 1 : i))
     );
-    if (esperaFilaRef.current) {
-      clearTimeout(esperaFilaRef.current);
-      esperaFilaRef.current = null;
-    }
     // Spec 120: el campo activo sigue a su fila; si era la borrada, se olvida.
     setCampoActivo((prev) => {
       if (!prev || series.length <= 1) return prev;
@@ -647,34 +624,6 @@ export default function LiveModeModal({
       const crudo = soloCaracteresNumericos(texto.trim());
       limpio =
         campo === 'peso' && !/[^0-9.,]/.test(crudo) ? limpiarDecimal(crudo, { decimales: 2 }).replace('.', ',') : crudo;
-    }
-    // Spec 101, RF-9: con filas preparadas, completar una fila por primera vez arranca el descanso,
-    // cuando la fila lleva un momento completa (no con la primera cifra de «12»).
-    const fila = series[indice];
-    if (
-      itemRutina &&
-      fila &&
-      !sinDescanso &&
-      !descansoEnSuperserie &&
-      duracionDescanso > 0 &&
-      !filasCompletadasRef.current.has(indice)
-    ) {
-      if (esperaFilaRef.current) {
-        clearTimeout(esperaFilaRef.current);
-        esperaFilaRef.current = null;
-      }
-      if (motivoSerieInvalida({ ...fila, [campo]: limpio }, { corporal }) === '') {
-        const duracion = duracionDescanso;
-        esperaFilaRef.current = setTimeout(() => {
-          esperaFilaRef.current = null;
-          const actual = seriesRef.current[indice];
-          if (!actual || filasCompletadasRef.current.has(indice) || motivoSerieInvalida(actual, { corporal }) !== '') return;
-          filasCompletadasRef.current = new Set([...filasCompletadasRef.current, indice]);
-          if (descansoActivoRef.current) return;
-          iniciarDescanso(duracion);
-          anunciar(`Descanso de ${duracion} segundos`);
-        }, ESPERA_DESCANSO_FILA_MS);
-      }
     }
     setSeries((prev) => {
       const actualizadas = prev.map((item, idx) => {
@@ -926,9 +875,10 @@ export default function LiveModeModal({
     setErrorValidacion('');
     vibrarSerieAgregada();
     reproducirSonido('serie');
-    // Spec 101: la fila ya arrancó su descanso; completarla después no lo vuelve a arrancar.
+    // Spec 225: marcar arranca (o reinicia) el descanso; volver a marcar una fila que ya lo arrancó, no (Spec 194).
+    const yaCompletada = filasCompletadasRef.current.has(idx);
     filasCompletadasRef.current = new Set([...filasCompletadasRef.current, idx]);
-    if (!sinDescanso && !descansoEnSuperserie && duracionDescanso > 0 && !descansoActivoRef.current) {
+    if (!sinDescanso && !descansoEnSuperserie && duracionDescanso > 0 && !yaCompletada) {
       iniciarDescanso(duracionDescanso);
       descansoActivoRef.current = true;
       anunciar(`Serie ${numero} hecha. Descanso de ${duracionDescanso} segundos`);
@@ -939,7 +889,7 @@ export default function LiveModeModal({
 
   /**
    * Spec 120 (RF-2): ±2,5 kg o ±1 rep sobre un campo. Parte de lo escrito o del gris de la última vez (M5) y pasa
-   * por `actualizarCampoSerie`, así hereda la limpieza, el autoguardado y la regla del descanso de la 101.
+   * por `actualizarCampoSerie`, así hereda la limpieza y el autoguardado.
    */
   const ajustarCampo = (idx, campo, signo) => {
     const fila = seriesRef.current[idx];
@@ -982,16 +932,12 @@ export default function LiveModeModal({
   };
   /**
    * Spec 140 (CA-6): con una sola serie, «Eliminar serie» la deja en blanco (peso, reps y opciones). Solo conserva
-   * `segundos`; sin `hecha` ni `copiaAuto`, y se olvidan la fila completada, la espera, el campo activo y sus errores.
+   * `segundos`; sin `hecha` ni `copiaAuto`, y se olvidan la fila completada, el campo activo y sus errores.
    */
   const vaciarUnicaSerie = () => {
     const fila = seriesRef.current[0];
     const vacia = { serie: 1, peso: '', repeticiones: '', ...(fila?.segundos === true ? { segundos: true } : {}) };
     const nuevas = [vacia];
-    if (esperaFilaRef.current) {
-      clearTimeout(esperaFilaRef.current);
-      esperaFilaRef.current = null;
-    }
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;

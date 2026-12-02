@@ -14,7 +14,6 @@ import * as alertUtils from '../src/utils/alertUtils';
 import * as sonidos from '../src/services/sonidos';
 import { anunciar } from '../src/utils/accesibilidad';
 import { STORAGE_KEY_RUTINAS } from '../src/services/rutinas';
-import { ESPERA_DESCANSO_FILA_MS } from '../src/components/LiveModeModal';
 import {
   MAX_PASOS_RUTINA,
   copiarEjercicioRutina,
@@ -259,9 +258,9 @@ describe('en vivo', () => {
     anunciar.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '8');
-    // La regla de la 101 (fila completa un momento) no arranca el descanso dentro de la ronda.
+    // Spec 225: escribir no arranca el descanso (y dentro de la ronda, marcar tampoco).
     await act(async () => {
-      await new Promise((r) => setTimeout(r, ESPERA_DESCANSO_FILA_MS + 150));
+      await new Promise((r) => setTimeout(r, 1000));
     });
     expect(anunciosDescanso()).toBe(0);
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Serie 1 hecha' }));

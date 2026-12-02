@@ -1,0 +1,5 @@
+- [x] implementación
+- [x] tests
+- Nota: el CA-3 se prueba en rutinaLiveMode.test.js (tiene los ayudantes de rutina); 226–228 en spec225a228.test.js.
+- Revisión de código: se borró `motivoSerieInvalida` (y el import `primerMotivoSerie`), que solo usaba el bloque RF-9.
+- Revisión de código: cuando «Agregar serie» arranca el descanso, la última fila cuenta como completada, para que marcarla después no lo reinicie (comportamiento de antes fuera de rutina).
