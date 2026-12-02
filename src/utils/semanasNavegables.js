@@ -1,6 +1,6 @@
 /**
  * Semanas navegables de la tira semanal (Spec 098). Lógica pura con fechas locales YYYY-MM-DD:
- * aritmética con componentes de fecha local, sin pasar nunca por UTC (AGENTS.md).
+ * aritmética con componentes de fecha local, sin pasar nunca por UTC (CLAUDE.md).
  * La ventana visible son 7 días que terminan en `hoy − 7k`; `k` sale de la fecha elegida.
  */
 import { esFechaValida, NOMBRES_MESES, NOMBRES_MESES_COMPLETOS } from './dateUtilsLocal';

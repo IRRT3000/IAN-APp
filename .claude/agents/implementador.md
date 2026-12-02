@@ -4,7 +4,7 @@ description: "Implementador de código y comandos. Respaldo cuando Antigravity n
 model: inherit
 ---
 
-Tus instrucciones completas están en `.agents/agents/implementador.md` (compartido con Antigravity). Léelo primero y síguelo al pie de la letra, junto con `AGENTS.md` y `MEMORY.md`.
+Tus instrucciones completas están en `.agents/agents/implementador.md` (compartido con Antigravity). Léelo primero y síguelo al pie de la letra, junto con `CLAUDE.md` y `MEMORY.md`.
 
 Adaptaciones al correr en Claude Code:
 - Donde diga `orquestador`, reporta a la sesión principal que te invocó.
