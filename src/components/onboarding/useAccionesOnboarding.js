@@ -458,7 +458,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
         soloPeso: true,
         fecha: hoy,
         hora12h: formatearHora24DeValores(estadoHora.hora, estadoHora.minutos),
-        momentoDia: estadoHora.momentoDia,
+        // Spec 205: el alta no pregunta el momento; no se supone «En ayunas» por la hora.
+        momentoDia: '',
         pesoKg,
         alturaCm: Number.isFinite(alturaCm) && alturaCm > 0 ? alturaCm : null,
         edadExacta: edad?.anios ?? null,

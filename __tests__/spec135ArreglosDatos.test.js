@@ -243,7 +243,8 @@ describe('D3 (CA-3): peso de hoy en la revisión semanal y peso del alta', () =>
       fecha: HOY,
       pesoKg: 74,
       hora12h: '05:39',
-      momentoDia: 'En ayunas',
+      // Spec 205: el alta no supone el momento del día.
+      momentoDia: '',
       alturaCm: 182,
       cantidadFotos: 0,
     });

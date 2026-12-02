@@ -43,7 +43,8 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                 <Text style={styles.etiquetaSoloPeso}>Peso anotado</Text>
                 {/* Spec 098: un peso de un día pasado no tiene hora; solo el momento. */}
                 <Text style={styles.fechaTarjeta}>
-                  {item.hora12h ? `${horaParaMostrar(item.hora12h)} · ${etiquetaMomento(item.momentoDia)}` : etiquetaMomento(item.momentoDia)}
+                  {/* Spec 205: sin momento (peso del alta), solo la hora. */}
+                  {[item.hora12h ? horaParaMostrar(item.hora12h) : '', etiquetaMomento(item.momentoDia)].filter(Boolean).join(' · ')}
                 </Text>
               </View>
               <View
