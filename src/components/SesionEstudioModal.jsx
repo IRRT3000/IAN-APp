@@ -477,6 +477,8 @@ export default function SesionEstudioModal({
                       size={16}
                       color={TOKENS.colors.textInverse}
                     />
+                    {/* Spec 223 */}
+                    <Text style={styles.textoConfirmarNuevaMateria}>Añadir</Text>
                   </Tocable>
                 </View>
 
@@ -903,13 +905,18 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   botonConfirmarNuevaMateria: {
-    width: 44,
+    // Spec 223: check y texto «Añadir».
+    minWidth: 44,
+    flexDirection: 'row',
+    gap: TOKENS.spacing.xs,
+    paddingHorizontal: TOKENS.spacing.md,
     height: 40,
     borderRadius: TOKENS.radii.sm,
     backgroundColor: TOKENS.colors.accentWhite,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  textoConfirmarNuevaMateria: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textInverse },
   inputTexto: {
     minHeight: 48,
     backgroundColor: TOKENS.colors.surface,
