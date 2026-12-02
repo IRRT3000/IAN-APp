@@ -74,11 +74,11 @@ export default function TarjetaCheckin({
     guardar({ suenoHoras: siguiente });
   };
 
-  // Spec 198 (CA-2): si ya está uno de los dos, el título dice qué falta (solo si su área está activa).
+  // Spec 198 (CA-2): si ya está uno de los dos, se dice qué falta (solo si su área está activa).
+  // Spec 220: el sueño que falta se dice en su fila («Falta»), no en el título sobre los botones de ánimo.
   const cuenta = (area) => !Array.isArray(areas) || areas.includes(area);
-  let titulo = '¿Cómo estás hoy?';
-  if (animo !== null && sueno === null && cuenta('sueno')) titulo = 'Falta tu sueño de hoy';
-  else if (sueno !== null && animo === null && cuenta('animo')) titulo = 'Falta tu ánimo de hoy';
+  const faltaSueno = animo !== null && sueno === null && cuenta('sueno');
+  const titulo = sueno !== null && animo === null && cuenta('animo') ? 'Falta tu ánimo de hoy' : '¿Cómo estás hoy?';
 
   if (compacta) {
     return (
@@ -139,8 +139,8 @@ export default function TarjetaCheckin({
       </View>
       <View style={styles.filaSueno}>
         <Text style={styles.etiquetaSueno}>Dormiste</Text>
-        <Text style={styles.valorSueno} accessibilityLiveRegion="polite">
-          {sueno === null ? '—' : textoSueno(sueno)}
+        <Text style={faltaSueno ? styles.valorFalta : styles.valorSueno} accessibilityLiveRegion="polite">
+          {faltaSueno ? 'Falta' : sueno === null ? '—' : textoSueno(sueno)}
         </Text>
         {sueno !== null && suenoGuardado === sueno ? <Text style={styles.guardado}>Guardado</Text> : null}
         <BotonPaso
@@ -200,6 +200,8 @@ const styles = StyleSheet.create({
   filaSueno: { flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.md },
   etiquetaSueno: { ...T.callout, color: C.textSecondary, flex: 1 },
   valorSueno: { ...T.headline, color: C.textPrimary, fontVariant: ['tabular-nums'], marginRight: S.xs },
+  // Spec 220
+  valorFalta: { ...T.callout, color: C.textSecondary, marginRight: S.xs },
   guardado: { ...T.caption, color: C.textSecondary },
   filaCompacta: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
   resumen: { ...T.callout, color: C.textPrimary, flex: 1 },

@@ -61,7 +61,8 @@ describe('CA-1: Inicio', () => {
       />
     );
     await vaciar();
-    expect(screen.getByRole('header', { name: 'Falta tu sueño de hoy' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: '¿Cómo estás hoy?' })).toBeTruthy();
+    expect(screen.getByText('Falta')).toBeTruthy(); // Spec 220
     expect(screen.getByRole('button', { name: 'Dormir media hora más' })).toBeTruthy();
   });
 });
@@ -69,7 +70,8 @@ describe('CA-1: Inicio', () => {
 describe('CA-2 y CA-3: tarjeta', () => {
   test('títulos según lo que falta y según las áreas', async () => {
     const { rerender } = await render(<TarjetaCheckin checkinHoy={{ animo: 3 }} onGuardar={jest.fn()} />);
-    expect(screen.getByRole('header', { name: 'Falta tu sueño de hoy' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: '¿Cómo estás hoy?' })).toBeTruthy();
+    expect(screen.getByText('Falta')).toBeTruthy(); // Spec 220
     await rerender(<TarjetaCheckin checkinHoy={{ suenoHoras: 7 }} onGuardar={jest.fn()} />);
     expect(screen.getByRole('header', { name: 'Falta tu ánimo de hoy' })).toBeTruthy();
     await rerender(<TarjetaCheckin checkinHoy={{ animo: 3 }} onGuardar={jest.fn()} areas={['animo']} />);
