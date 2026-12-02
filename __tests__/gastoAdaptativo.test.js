@@ -92,7 +92,7 @@ describe('estimarGasto', () => {
   });
 
   it('textos de lo que falta', () => {
-    expect(textoFalta('peso')).toMatch(/4 días distintos/);
+    expect(textoFalta('peso')).toMatch(/4 días, repartidos en 2 semanas/);
     expect(textoFalta('comidas')).toMatch(/10/);
     expect(textoFalta('datos')).toMatch(/poco realista/);
   });
@@ -216,10 +216,10 @@ describe('Spec 102: lo que falta y el motivo', () => {
 
   it('CA-6: frases exactas de lo que falta', () => {
     expect(textoFalta({ falta: 'peso', pesos: 3, diasTramo: 8 })).toBe(
-      'Necesito tu peso de al menos 4 días distintos, con 14 días o más entre el primero y el último. Llevas 3 días con peso, con 8 días entre el primero y el último.'
+      'Anota tu peso al menos 4 días, repartidos en 2 semanas o más. Llevas 3 días con peso, con 8 días entre el primero y el último.'
     );
     expect(textoFalta({ falta: 'peso', pesos: 7, diasTramo: 6 })).toBe(
-      'Necesito tu peso de al menos 4 días distintos, con 14 días o más entre el primero y el último. Llevas 7 días con peso, con 6 días entre el primero y el último. Te faltan 8 días.'
+      'Anota tu peso al menos 4 días, repartidos en 2 semanas o más. Llevas 7 días con peso, con 6 días entre el primero y el último. Te faltan 8 días.'
     );
     expect(textoFalta({ falta: 'comidas', diasComida: 5, necesarios: 10 })).toBe(
       'Llevas 5 de 10 días con todo lo que comiste registrado (al menos 800 kcal el día). Sigue registrando.'
@@ -249,7 +249,7 @@ describe('Spec 102: lo que falta y el motivo', () => {
       expect(t).not.toMatch(/undefined|NaN|-\d/);
     });
     expect(textoFalta({ falta: 'peso', pesos: 6, diasTramo: 20 })).toBe(
-      'Necesito tu peso de al menos 4 días distintos, con 14 días o más entre el primero y el último. Llevas 6 días con peso, con 20 días entre el primero y el último.'
+      'Anota tu peso al menos 4 días, repartidos en 2 semanas o más. Llevas 6 días con peso, con 20 días entre el primero y el último.'
     );
   });
 
@@ -288,7 +288,7 @@ describe('Spec 102: lo que falta y el motivo', () => {
 });
 
 describe('Spec 111, CA-3: lo que falta de peso, con una sola regla', () => {
-  const REGLA = 'Necesito tu peso de al menos 4 días distintos, con 14 días o más entre el primero y el último.';
+  const REGLA = 'Anota tu peso al menos 4 días, repartidos en 2 semanas o más.';
   const casos = [
     [{ falta: 'peso', pesos: 0, diasTramo: 0 }, `${REGLA} Llevas 0 días con peso.`],
     [{ falta: 'peso', pesos: 1, diasTramo: 0 }, `${REGLA} Llevas 1 día con peso.`],

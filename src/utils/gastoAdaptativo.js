@@ -175,7 +175,8 @@ export const textoFalta = (entrada) => {
   const dias = entero(e.diasTramo);
   // Spec 183: se cuentan días con peso (varios pesos de un día son uno) y los días entre el primero y el último;
   // antes decía «Llevas 2 pesos en 1 día» a quien anotó 3 pesos en 2 días.
-  const base = `Necesito tu peso de al menos ${MIN_PESOS} días distintos, con ${MIN_DIAS_TRAMO} días o más entre el primero y el último.`;
+  // Spec 206 (CA-3): la misma regla en palabras de todos los días (14 días = 2 semanas).
+  const base = `Anota tu peso al menos ${MIN_PESOS} días, repartidos en ${MIN_DIAS_TRAMO / 7} semanas o más.`;
   if (pesos === null) return base;
   const llevas =
     pesos >= 2 && dias !== null

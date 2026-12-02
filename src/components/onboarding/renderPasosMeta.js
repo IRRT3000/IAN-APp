@@ -96,7 +96,7 @@ export const crearRenderPasoDias = (ctx) =>
         estilo={bloque1AnimStyle}
         kicker="Entrenos"
         titulo="¿Cuántos días entrenas a la semana?"
-        subtitulo="Cuenta los días de gimnasio o de deporte."
+        subtitulo="Cuenta los días que entrenas: en casa, en el gimnasio o haciendo deporte."
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
         <View style={styles.metaFilaDias} accessibilityRole="radiogroup" accessibilityLabel="Días de entreno por semana">

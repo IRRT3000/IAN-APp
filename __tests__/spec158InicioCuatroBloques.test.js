@@ -224,6 +224,8 @@ describe('CA-4: nada se pierde', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' }));
     await vaciar();
     expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();
+    // Spec 206 (CA-1): el botón dice qué cambia.
+    expect(screen.getByText('Otra tarjeta')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
     await vaciar();
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
