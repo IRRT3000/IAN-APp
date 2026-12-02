@@ -134,11 +134,14 @@ describe('CA-2: una llamada al día', () => {
 
   test('con caché de hoy no llama; con la de ayer sí', async () => {
     conClave();
-    await AsyncStorage.setItem(STORAGE_KEY_CONSEJO_DIARIO, JSON.stringify({ fecha: HOY, consejo: CONSEJO }));
+    // Spec 254: la caché guarda también la franja del día.
+    await AsyncStorage.setItem(STORAGE_KEY_CONSEJO_DIARIO, JSON.stringify({ fecha: HOY, franja: 'manana', consejo: CONSEJO }));
     const pedir = jest.fn(async () => ({ consejo: { ...CONSEJO, titulo: 'Otro' } }));
-    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, contexto: CONTEXTO, pedir })).resolves.toEqual(CONSEJO);
+    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: CONTEXTO, pedir })).resolves.toEqual(CONSEJO);
     expect(pedir).not.toHaveBeenCalled();
-    await expect(obtenerConsejoDelDia({ fechaHoy: '2026-11-29', contexto: CONTEXTO, pedir })).resolves.toMatchObject({ titulo: 'Otro' });
+    await expect(
+      obtenerConsejoDelDia({ fechaHoy: '2026-11-29', franja: 'manana', contexto: CONTEXTO, pedir })
+    ).resolves.toMatchObject({ titulo: 'Otro' });
     expect(pedir).toHaveBeenCalledTimes(1);
   });
 

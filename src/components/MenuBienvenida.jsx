@@ -22,7 +22,7 @@ import { useSafeInsets } from '../utils/useSafeInsets';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
 import { useClaveIA } from '../utils/useClaveIA';
-import { construirContextoConsejo } from '../utils/consejoDiario';
+import { construirContextoConsejo, franjaDelDia } from '../utils/consejoDiario';
 import { useEstadoConsejoDelDia } from '../utils/useConsejoDelDia';
 import { entrenaDesdeAntes, progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
@@ -509,9 +509,15 @@ export default function MenuBienvenida({
         metas: { kcal: metaKcal, proteinas: metaProteinas, agua: agua.meta, diasSemana: motivacion.meta },
         perfil: perfilUsuario,
         hora: new Date().getHours(),
+        // Spec 254 (CA-3, CA-4): áreas activas, sueño y ánimo de hoy y check-ins para los días de uso.
+        areas,
+        checkinHoy,
+        checkins: checkin.checkins,
       }),
-    [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario]
+    [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario, areas, checkinHoy, checkin.checkins]
   );
+  // Spec 254 (CA-2): franja del día en el render; al abrir Inicio en otra franja se pide un consejo nuevo.
+  const franja = franjaDelDia(new Date().getHours());
   // Spec 115 (B2): sin clave, una tarjeta compacta con el botón de IA apagado en lugar del consejo.
   const claveIA = useClaveIA();
   const sinClaveIA = !claveIA.cargando && !claveIA.disponible;
@@ -520,6 +526,7 @@ export default function MenuBienvenida({
     // Spec 115: con `claveIA.disponible`, guardar la clave con Inicio montado pide el consejo al momento.
     habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado && claveIA.disponible),
     fechaHoy,
+    franja,
     contexto: contextoConsejo,
   });
   // Spec 158 (CA-2): una sola tarjeta del día, estable durante el día (`useTarjetaDelDia`).

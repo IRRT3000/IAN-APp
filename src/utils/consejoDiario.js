@@ -46,6 +46,44 @@ const positivoONull = (v) => {
 };
 const redondear1 = (n) => Math.round(n * 10) / 10;
 
+/** Spec 254 (CA-1): franja del día por hora local: `manana` (<12), `tarde` (<18) o `noche`. */
+export function franjaDelDia(hora) {
+  const h = Number(hora);
+  if (h < 12) return 'manana';
+  if (h < 18) return 'tarde';
+  return 'noche';
+}
+
+const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const aFechaLocal = (f) => {
+  const [y, m, d] = String(f).split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+// Spec 090: un día con solo ánimo o sueño no cuenta como registro del resumen.
+const tieneRegistro = (e) =>
+  Boolean(e) &&
+  (e.hasWorkout || e.isRestDay || num(e.comidasCount) > 0 || num(e.aguaMl) > 0 || num(e.minutosEstudio) > 0);
+const tieneCheckin = (c) => Boolean(c) && typeof c === 'object' && (Number.isInteger(c.animo) || num(c.suenoHoras) > 0);
+
+/**
+ * Spec 254 (CA-3): días previos a hoy desde el primer registro (resumen o check-in), de 0 a 7.
+ * Sin registros previos, 0 (primer día con la app).
+ */
+function calcularDiasUso(fechaHoy, resumenAnual, checkins) {
+  if (!RE_FECHA.test(String(fechaHoy))) return 0;
+  const previas = [
+    ...Object.keys(resumenAnual || {}).filter((f) => tieneRegistro(resumenAnual[f])),
+    ...Object.keys(checkins || {}).filter((f) => tieneCheckin(checkins[f])),
+  ].filter((f) => RE_FECHA.test(f) && f < fechaHoy);
+  if (previas.length === 0) return 0;
+  const primera = previas.reduce((min, f) => (f < min ? f : min));
+  const dias = Math.round((aFechaLocal(fechaHoy) - aFechaLocal(primera)) / 86400000);
+  return Math.max(0, Math.min(7, dias));
+}
+
+// Spec 254 (CA-4): área del consejo → área de `preferenciaAreas` (el sueño se llama `descanso` aquí).
+const AREA_PREFERENCIA = { entreno: 'entreno', comida: 'comida', agua: 'agua', estudio: 'estudio', descanso: 'sueno' };
+
 /** Las 7 fechas locales anteriores a `fechaHoy` (sin incluirla), de la más reciente a la más antigua. */
 export function fechasPrevias(fechaHoy, dias = 7) {
   const [y, m, d] = String(fechaHoy).split('-').map(Number);
@@ -57,8 +95,24 @@ export function fechasPrevias(fechaHoy, dias = 7) {
  * Agregados de los 7 días previos + lo de hoy + metas (RF-4).
  * `hayDatos` es false si no hay nada registrado en la ventana ni hoy: entonces no se pide consejo.
  */
-export function construirContextoConsejo({ fechaHoy, resumenAnual = {}, hoy = {}, metas = {}, perfil = {}, hora = 12 } = {}) {
+export function construirContextoConsejo({
+  fechaHoy,
+  resumenAnual = {},
+  hoy = {},
+  metas = {},
+  perfil = {},
+  hora = 12,
+  areas,
+  checkinHoy,
+  checkins,
+} = {}) {
   const fechas = fechasPrevias(fechaHoy);
+  // Spec 254 (CA-4): sin `areas`, todas activas (como antes).
+  const activa = (area) => !Array.isArray(areas) || areas.includes(area);
+  let sumaSueno = 0;
+  let diasSueno = 0;
+  let sumaAnimo = 0;
+  let diasAnimo = 0;
   let diasEntreno = 0;
   let diasDescanso = 0;
   let comidas = 0;
@@ -73,15 +127,17 @@ export function construirContextoConsejo({ fechaHoy, resumenAnual = {}, hoy = {}
   fechas.forEach((f) => {
     const e = resumenAnual?.[f];
     if (!e) return;
-    // Spec 090: un día con solo ánimo o sueño no cuenta (el consejo no los usa).
-    if (
-      e.hasWorkout ||
-      e.isRestDay ||
-      num(e.comidasCount) > 0 ||
-      num(e.aguaMl) > 0 ||
-      num(e.minutosEstudio) > 0
-    ) {
+    // Spec 090: un día con solo ánimo o sueño no cuenta.
+    if (tieneRegistro(e)) {
       diasConRegistro += 1;
+    }
+    if (num(e.suenoHoras) > 0) {
+      diasSueno += 1;
+      sumaSueno += num(e.suenoHoras);
+    }
+    if (Number.isInteger(e.animo)) {
+      diasAnimo += 1;
+      sumaAnimo += e.animo;
     }
     if (e.hasWorkout) diasEntreno += 1;
     else if (e.isRestDay) diasDescanso += 1;
@@ -108,9 +164,28 @@ export function construirContextoConsejo({ fechaHoy, resumenAnual = {}, hoy = {}
     minutosEstudio: Math.round(num(hoy.minutosEstudio)),
   };
   const hayHoy = Object.values(deHoy).some((v) => v > 0);
+  // Spec 254 (CA-4): sueño y ánimo de hoy y media de la semana, solo con su área activa.
+  const sueno = activa('sueno')
+    ? {
+        hoy: num(checkinHoy?.suenoHoras) > 0 ? redondear1(num(checkinHoy.suenoHoras)) : null,
+        media: diasSueno ? redondear1(sumaSueno / diasSueno) : null,
+        dias: diasSueno,
+      }
+    : null;
+  const animo = activa('animo')
+    ? {
+        hoy: Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null,
+        media: diasAnimo ? redondear1(sumaAnimo / diasAnimo) : null,
+        dias: diasAnimo,
+      }
+    : null;
 
   return {
     hayDatos: diasConRegistro > 0 || hayHoy,
+    diasUso: calcularDiasUso(fechaHoy, resumenAnual, checkins),
+    areasActivas: AREAS_CONSEJO.filter((a) => activa(AREA_PREFERENCIA[a])),
+    sueno,
+    animo,
     semana: {
       diasConRegistro,
       diasEntreno,
@@ -139,23 +214,52 @@ const oNoDefinida = (v, unidad = '') => (v === null || v === undefined ? 'sin me
 /** Prompt del consejo (RF-4, RF-5). No lleva nombre, clave ni texto libre del usuario. */
 export function construirPromptConsejo(c) {
   const s = c.semana;
+  // Spec 254 (CA-4): las líneas de un área apagada no se envían (sin `areasActivas`, todas).
+  const activa = (area) => !Array.isArray(c.areasActivas) || c.areasActivas.includes(area);
+  const lineas = (...l) => l.filter(Boolean).join('\n');
+  const diasUso = Number.isInteger(c.diasUso) ? c.diasUso : 7;
+  const recientes = Array.isArray(c.recientes) ? c.recientes : [];
+  const reglasExtra = [
+    diasUso === 0 ? 'Si es su primer día, no hables de retomar ni de días anteriores.' : null,
+    Array.isArray(c.areasActivas) && c.areasActivas.length > 0
+      ? `Habla solo de estas áreas: ${c.areasActivas.join(', ')}.`
+      : null,
+    'El botón de agua suma 250 ml: no pidas otra cantidad.',
+    'Ten en cuenta lo que ya registró hoy: si ya cumplió algo, no se lo pidas.',
+    recientes.length > 0
+      ? `No repitas el tema de estos consejos recientes: ${recientes.map((r) => `«${r.titulo}» (${r.area})`).join('; ')}.`
+      : null,
+  ].filter(Boolean);
   return `Actúa como un entrenador de hábitos sobrio y cercano. Da UN consejo para hoy a partir de estos datos de una app de registro (entreno, comida, agua y estudio).
 
 ÚLTIMOS 7 DÍAS (sin hoy):
-- Días con algún registro: ${s.diasConRegistro} de 7
-- Días con entreno: ${s.diasEntreno} | Días de descanso marcados: ${s.diasDescanso}
-- Comidas por día (días con comida): ${s.mediaComidasPorDia} | Kcal medias: ${s.mediaKcal}
-- Días con agua: ${s.diasConAgua} | Agua media: ${s.mediaAguaMl} ml
-- Días con estudio: ${s.diasEstudio} | Minutos de estudio: ${s.minutosEstudio}
+${lineas(
+  diasUso === 0 ? '- Hoy es su primer día con la app' : `- Días con algún registro: ${s.diasConRegistro} de ${diasUso}`,
+  activa('entreno') && `- Días con entreno: ${s.diasEntreno} | Días de descanso marcados: ${s.diasDescanso}`,
+  activa('comida') && `- Comidas por día (días con comida): ${s.mediaComidasPorDia} | Kcal medias: ${s.mediaKcal}`,
+  activa('agua') && `- Días con agua: ${s.diasConAgua} | Agua media: ${s.mediaAguaMl} ml`,
+  activa('estudio') && `- Días con estudio: ${s.diasEstudio} | Minutos de estudio: ${s.minutosEstudio}`,
+  c.sueno && `- Sueño medio: ${c.sueno.media ?? 'sin datos'} h (${c.sueno.dias} días con dato)`,
+  c.animo && `- Ánimo medio (1 a 5): ${c.animo.media ?? 'sin datos'} (${c.animo.dias} días con dato)`
+)}
 
 HOY (en curso, hora local ${c.hora}):
-- Ejercicios: ${c.hoy.ejercicios} | Kcal: ${c.hoy.kcal} | Proteína: ${c.hoy.proteinas} g
-- Agua: ${c.hoy.aguaMl} ml | Estudio: ${c.hoy.minutosEstudio} min
+${lineas(
+  activa('entreno') && `- Ejercicios: ${c.hoy.ejercicios}`,
+  activa('comida') && `- Kcal: ${c.hoy.kcal} | Proteína: ${c.hoy.proteinas} g`,
+  activa('agua') && `- Agua: ${c.hoy.aguaMl} ml`,
+  activa('estudio') && `- Estudio: ${c.hoy.minutosEstudio} min`,
+  c.sueno && `- Sueño de anoche: ${c.sueno.hoy ?? 'sin registrar'}${c.sueno.hoy ? ' h' : ''}`,
+  c.animo && `- Ánimo (1 a 5): ${c.animo.hoy ?? 'sin registrar'}`
+)}
 
 METAS:
-- Kcal: ${oNoDefinida(c.metas.kcal)} | Proteína: ${oNoDefinida(c.metas.proteinas, ' g')} | Agua: ${oNoDefinida(c.metas.aguaMl, ' ml')}
-- Días de entreno por semana: ${oNoDefinida(c.metas.diasEntrenoSemana)}
-- Objetivo: ${etiquetaObjetivo(c.objetivo) || 'sin definir'}
+${lineas(
+  activa('comida') && `- Kcal: ${oNoDefinida(c.metas.kcal)} | Proteína: ${oNoDefinida(c.metas.proteinas, ' g')}`,
+  activa('agua') && `- Agua: ${oNoDefinida(c.metas.aguaMl, ' ml')}`,
+  activa('entreno') && `- Días de entreno por semana: ${oNoDefinida(c.metas.diasEntrenoSemana)}`,
+  `- Objetivo: ${etiquetaObjetivo(c.objetivo) || 'sin definir'}`
+)}
 
 REGLAS:
 1. Un solo consejo concreto y accionable para hoy. Si los datos lo permiten, relaciona al menos dos áreas (por ejemplo, agua y entreno, o estudio y descanso).
@@ -166,6 +270,7 @@ REGLAS:
 6. "area": el área principal del consejo (${AREAS_CONSEJO.join(', ')}).
 7. "accion": lo que el usuario puede hacer ahora con un botón (${ACCIONES_VALIDAS.join(', ')}); "semana" abre su resumen del año.
 8. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
+${reglasExtra.map((r, i) => `${i + 9}. ${r}`).join('\n')}
 
 Devuelve solo el objeto JSON del esquema.`;
 }
