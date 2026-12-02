@@ -80,10 +80,11 @@ describe('CA-1: la bienvenida dice cuánto dura y nombra los cuatro pilares', ()
   test('dice cuánto dura sin contar preguntas (Spec 152, CA-2) y «Estudio, sueño y ánimo»', async () => {
     await montar();
     expect([pasosDelFlujo({ objetivo: 'Recomposición' }).length, pasosDelFlujo({ objetivo: 'Volumen' }).length]).toEqual([11, 12]);
-    expect(screen.getByText(/^Unos 2 minutos para ajustar tus metas\./)).toBeTruthy();
+    expect(screen.getByText(/Unos 2 minutos para ajustar tus metas\./)).toBeTruthy(); // Spec 248: tras la frase de qué es IXN
     expect(screen.queryByText(/Son \d+ preguntas/)).toBeNull();
-    expect(screen.getByText('Estudio, sueño y ánimo')).toBeTruthy();
-    expect(screen.getByText('Apunta tus hábitos del día y míralos en tu mapa de calor.')).toBeTruthy();
+    // Spec 248: pilares en lenguaje llano.
+    expect(screen.getByText('Cuida tus hábitos')).toBeTruthy();
+    expect(screen.getByText('Agua, sueño, ánimo y estudio en un mismo mapa.')).toBeTruthy();
   });
 
   test('ningún archivo del onboarding dice «seis preguntas» ni «6 preguntas»', () => {
@@ -333,7 +334,7 @@ describe('CA-7: con un perfil completo se cargan sus valores', () => {
 describe('CA-8 (UI): cada escena tiene su título como encabezado', () => {
   test('del hero a la celebración, getByRole("header") encuentra el título', async () => {
     await montar();
-    expect(screen.getByRole('header', { name: 'Configura tu perfil' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Entrena, come y descansa mejor con IXN' })).toBeTruthy();
     await pulsarTexto('Empezar');
     const titulos = ['¿Cómo te llamas?', '¿Cuál es tu sexo?', '¿Cuándo naciste?', 'Tu estatura y peso', '¿Desde cuándo entrenas?', '¿Cuál es tu objetivo?'];
     for (const titulo of titulos) {

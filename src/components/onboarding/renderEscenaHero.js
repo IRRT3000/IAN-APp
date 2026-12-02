@@ -26,7 +26,7 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
             <Animated.View style={[styles.heroRingOuter, heroRingOuterStyle]} />
             <Animated.View style={[styles.heroRingMiddle, heroRingMidStyle]} />
             <View style={styles.heroRingInner}>
-              <Feather name="cpu" size={24} color={TOKENS.colors.textPrimary} />
+              <Feather name="target" size={24} color={TOKENS.colors.textPrimary} />
             </View>
           </View>
   
@@ -37,9 +37,9 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
           </Animated.View>
   
           <Animated.View style={[styles.heroTitleBlock, heroTitleAnimStyle]}>
-            <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.heroMainTitle}>Configura tu perfil</Text>
+            <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.heroMainTitle}>Entrena, come y descansa mejor con IXN</Text>
             <Text style={styles.heroMainSubtitle}>
-              {`${textoDuracionAlta({ sinEntreno: sinEntrenoFlujo })} Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.`}
+              {`Anota tu día y la IA te dice cómo vas. ${textoDuracionAlta({ sinEntreno: sinEntrenoFlujo })}`}
             </Text>
           </Animated.View>
   

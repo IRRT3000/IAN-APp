@@ -106,31 +106,32 @@ export const MESES_CORTOS = [
   'DIC',
 ];
 
+// Spec 248: lenguaje llano para quien empieza.
 export const PILARES_HERO = [
   {
     id: 'fuerza',
     icono: 'activity',
-    titulo: 'Entreno de Fuerza',
-    subtitulo: 'Registra series y sigue tus récords y tu progreso.',
+    titulo: 'Entrena a tu ritmo',
+    subtitulo: 'En casa o en el gym: anota tus series y mira cómo mejoras.',
   },
   {
     id: 'nutricion',
     icono: 'zap',
-    titulo: 'Nutrición IA',
-    subtitulo: 'Meta de calorías y macros según tu perfil y tu objetivo.',
+    titulo: 'Come con un plan',
+    subtitulo: 'Tu meta de calorías y proteína, y la IA te ayuda a anotar.',
   },
   {
     id: 'analisis',
     icono: 'eye',
-    titulo: 'Análisis Físico IA',
-    subtitulo: 'Peso, fotos y evolución de tu cuerpo.',
+    titulo: 'Mira tu cambio',
+    subtitulo: 'Peso y fotos para ver tu progreso.',
   },
   // Spec 095 (RF-2): cuarto pilar.
   {
     id: 'habitos',
     icono: 'moon',
-    titulo: 'Estudio, sueño y ánimo',
-    subtitulo: 'Apunta tus hábitos del día y míralos en tu mapa de calor.',
+    titulo: 'Cuida tus hábitos',
+    subtitulo: 'Agua, sueño, ánimo y estudio en un mismo mapa.',
   },
 ];
 

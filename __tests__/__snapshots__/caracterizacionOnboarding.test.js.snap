@@ -144,7 +144,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   ]
                 }
               >
-                
+                
               </Text>
             </View>
           </View>
@@ -224,7 +224,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Configura tu perfil
+              Entrena, come y descansa mejor con IXN
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -238,7 +238,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Unos 2 minutos para ajustar tus metas. Con tus respuestas la app calcula tu meta de calorías, tu progreso y tus análisis.
+              Anota tu día y la IA te dice cómo vas. Unos 2 minutos para ajustar tus metas.
             </Text>
           </View>
           <View
@@ -326,7 +326,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Entreno de Fuerza
+                  Entrena a tu ritmo
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -338,7 +338,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Registra series y sigue tus récords y tu progreso.
+                  En casa o en el gym: anota tus series y mira cómo mejoras.
                 </Text>
               </View>
             </View>
@@ -420,7 +420,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Nutrición IA
+                  Come con un plan
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -432,7 +432,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Meta de calorías y macros según tu perfil y tu objetivo.
+                  Tu meta de calorías y proteína, y la IA te ayuda a anotar.
                 </Text>
               </View>
             </View>
@@ -514,7 +514,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Análisis Físico IA
+                  Mira tu cambio
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -526,7 +526,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Peso, fotos y evolución de tu cuerpo.
+                  Peso y fotos para ver tu progreso.
                 </Text>
               </View>
             </View>
@@ -608,7 +608,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Estudio, sueño y ánimo
+                  Cuida tus hábitos
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -620,7 +620,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Apunta tus hábitos del día y míralos en tu mapa de calor.
+                  Agua, sueño, ánimo y estudio en un mismo mapa.
                 </Text>
               </View>
             </View>
