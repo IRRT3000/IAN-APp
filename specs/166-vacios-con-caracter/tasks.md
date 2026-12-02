@@ -1,0 +1,1 @@
+- [ ] Ver plan.md (cada paso numerado es una tarea)
