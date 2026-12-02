@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- Nota: «Usar N kcal» usa setValores y setFactor(null) en vez de cambiarValor, para no reescalar los macros con porción (si no, el aviso volvería).

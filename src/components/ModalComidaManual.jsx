@@ -488,6 +488,22 @@ export default function ModalComidaManual({
                   </View>
                 ))}
               </View>
+              {/* Spec 221: el aviso va pegado a la rejilla, a la vista y con salida. */}
+              {kcalOtras !== null ? (
+                <View style={propios.avisoMacros}>
+                  <Feather name="alert-circle" size={16} color={TOKENS.colors.textPrimary} />
+                  <Text style={propios.textoAvisoMacros}>{`Tus macros suman unas ${kcalOtras} kcal.`}</Text>
+                  <Boton
+                    variante="fantasma"
+                    texto={`Usar ${kcalOtras} kcal`}
+                    etiqueta={`Usar ${kcalOtras} kcal como calorías`}
+                    onPress={() => {
+                      setValores((prev) => ({ ...prev, calorias: String(kcalOtras) }));
+                      setFactor(null);
+                    }}
+                  />
+                </View>
+              ) : null}
               <ListaIngredientes ingredientes={ingredientes} onCambiar={cambiarIngredientes} style={propios.lista} />
               {esEdicion && typeof onGuardarEnMisComidas === 'function' ? (
                 <>
@@ -507,7 +523,6 @@ export default function ModalComidaManual({
                   ) : null}
                 </>
               ) : null}
-              {kcalOtras !== null ? <Text style={styles.textoAyuda}>{`Tus macros suman unas ${kcalOtras} kcal.`}</Text> : null}
               {sinCalorias && kcalMacros > 0 ? (
                 <Text style={styles.textoAyuda}>{`Se guardará con ${kcalMacros} kcal, calculadas con los macros.`}</Text>
               ) : null}
@@ -577,4 +592,6 @@ const propios = StyleSheet.create({
   botonEscanear: { marginBottom: TOKENS.spacing.md },
   filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
+  avisoMacros: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.sm },
+  textoAvisoMacros: { ...TOKENS.typography.callout, color: TOKENS.colors.textPrimary, flexShrink: 1 },
 });
