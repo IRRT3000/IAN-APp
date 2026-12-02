@@ -51,6 +51,7 @@ import { sanearIngredientes, sumarIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
 import { etiquetaObjetivo } from '../utils/textosObjetivo';
+import { textoSemanaIA } from '../utils/resumenSemanaIA';
 
 const GEMINI_API_BASE_URL =
   'https://generativelanguage.googleapis.com/v1beta/models';
@@ -293,7 +294,7 @@ Prioriza la PRECISIÓN por encima de la brevedad en tu razonamiento interno:
 4. Calcula para cada ingrediente sus kilocalorías (kcal), gramos de proteína, de carbohidratos y de grasa con tablas nutricionales estándar (USDA o equivalentes).
 5. Comprueba que las calorías cuadran con los macros (unas 4 kcal/g de proteína, 4 kcal/g de carbohidratos y 9 kcal/g de grasa).
 6. Escribe en "detalles" 1 o 2 oraciones sobre cómo encaja este plato con el objetivo de "${objetivoTexto}" del usuario (sin emojis).
-7. Si en la foto no se ve comida ni bebida (por ejemplo, una captura de pantalla), devuelve "nombre": "No se ve comida en la foto", todas las cifras en 0 y explica en "detalles" que hace falta una foto del plato.
+7. Si en la foto no se ve comida ni bebida (por ejemplo, una captura de pantalla), o es un dibujo, una ilustración o una imagen generada en lugar de una foto real, devuelve "nombre": "No se ve comida en la foto", todas las cifras en 0 y explica en "detalles" que hace falta una foto del plato.
 
 Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adicional) con esta estructura exacta:
 {
@@ -387,6 +388,7 @@ export const construirPromptCambioFisico = (contexto, cantidadFotos) => {
     entrenamientosHoy = [],
     comidasHoy = [],
     historialPesosPrevios = [],
+    semana = null,
   } = contexto || {};
   // Spec 093 (RF-4): sin perfil completo no se mandan sexo, edad, antigüedad, estatura ni peso base.
   const sinPerfil = contexto?.sinPerfil === true;
@@ -465,8 +467,12 @@ REGISTROS DEL DÍA DE HOY (${fechaLegibleIA(fechaHoy)}) EN LA APP:
 ${resumenEntrenos}
 - Comidas y macronutrientes registrados hoy:
 ${resumenComidas}
-
+${semana ? `
+ÚLTIMOS 7 DÍAS (sin hoy):
+${textoSemanaIA(semana)}
+` : ''}
 INSTRUCCIONES DE EVALUACIÓN:
+0. Primero comprueba que las fotos son fotos reales de un cuerpo humano (no un dibujo, una ilustración, una captura de pantalla ni un objeto) y que el cuerpo se distingue. Si no, devuelve "fotoValida": false, explica en "motivoFoto" en una oración qué ves y por qué no sirve, y pon "veredicto": 0.
 1. Analiza de forma conjunta las ${cantidadFotos} fotografía(s) considerando ${
     sinPerfil
       ? ''
@@ -474,7 +480,7 @@ INSTRUCCIONES DE EVALUACIÓN:
   }el peso actual en báscula (${pesoKg} kg), la hora (${hora12h} - ${momentoDia}) y su objetivo actual ("${objetivoTexto}").
 2. Redacta un "resumenSimple" muy claro, directo, motivador y fácil de leer (2 a 3 oraciones concisas) que sintetice cómo se ve su estado físico hoy.
 3. Redacta un "resumenDetallado" técnico y exhaustivo (proporciones musculares, estimación visual de porcentaje graso, simetría de tren superior/inferior/core, postura, hidratación/glucógeno según la hora ${hora12h} y el momento "${momentoDia}"${sinPerfil ? '' : `, y relación peso/altura de ${pesoKg} kg para ${alturaCm} cm`}). Este texto detallado se guardará íntegro en la base de datos local para una futura vista avanzada.
-4. Redacta un "balanceDelDia" breve (1 a 2 oraciones) señalando específicamente lo bueno o lo malo/pendiente del día de hoy tomando en cuenta las comidas (${comidasHoy?.length || 0}) y entrenamientos (${entrenamientosHoy?.length || 0}) registrados hoy frente a su objetivo de "${objetivoTexto}". Si hay 0 comidas o 0 entrenos registrados hoy, menciónalo con naturalidad invitando a registrarlos sin inventar datos.
+4. Redacta un "balanceDelDia" breve (1 a 2 oraciones) que valore la constancia de la semana (últimos 7 días) y lo registrado hoy (${comidasHoy?.length || 0} comidas y ${entrenamientosHoy?.length || 0} entrenamientos) frente a su objetivo de "${objetivoTexto}". Lo que aún no está registrado hoy no es una falta (puede ser temprano): no le pidas que empiece a registrar si la semana muestra registros, y no inventes datos.
 5. Asigna un "veredicto" numérico de 0 a 10 (con hasta 1 decimal, ej. 8.4) que califique de manera realista su estado físico y apego al objetivo considerando ${
     sinPerfil
       ? `su peso (${pesoKg} kg)`
@@ -483,6 +489,8 @@ INSTRUCCIONES DE EVALUACIÓN:
 
 Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adicional) con esta estructura exacta:
 {
+  "fotoValida": true,
+  "motivoFoto": "",
   "resumenSimple": "Resumen general muy simple, directo y claro de su físico hoy.",
   "resumenDetallado": "Análisis técnico completo y profundo por grupos musculares, composición corporal, retención/glucógeno y antropometría.",
   "balanceDelDia": "Breve evaluación de lo bueno o lo pendiente del día según las comidas y entrenamientos registrados hoy.",
@@ -502,13 +510,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adici
  * @param {Object} registroAnterior
  * @param {number} cantidadFotosActuales
  * @param {Object} [perfilUsuario=PERFIL_USUARIO_BASE]
+ * @param {Object|null} [semana] - Spec 255: resumen de los 7 días previos
  * @returns {string}
  */
 const construirPromptComparacionFisica = (
   registroActual,
   registroAnterior,
   cantidadFotosActuales,
-  perfilUsuario = PERFIL_USUARIO_BASE
+  perfilUsuario = PERFIL_USUARIO_BASE,
+  semana = null
 ) => {
   const pesoBaseDefault =
     Number(perfilUsuario?.pesoKgBase) || PERFIL_USUARIO_BASE.pesoKgBase;
@@ -562,7 +572,11 @@ NUEVO REGISTRO ACTUAL:
 - Resumen simple actual: ${registroActual?.resumenSimple || ''}
 - Análisis detallado actual: ${registroActual?.resumenDetallado || ''}
 - Balance del día actual: ${registroActual?.balanceDelDia || ''}
-
+${semana ? `
+ÚLTIMOS 7 DÍAS (sin hoy):
+${textoSemanaIA(semana)}
+Lo que aún no está registrado hoy no es una falta (puede ser temprano).
+` : ''}
 Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adicional) con esta estructura exacta:
 {
   "evolucion": "Explicación clara y directa (2 a 3 oraciones) de los cambios observados entre el registro anterior y el actual (peso, composición visual, tono muscular y condición).",
@@ -762,7 +776,7 @@ const ejecutarLlamadaGemini = async ({
 /**
  * Clasifica un fallo en su clase de reintento (Spec 021, RF-2).
  * @param {GeminiError} error
- * @returns {'SATURACION'|'LIMITE'|'TIMEOUT'|'INCOMPLETA'|'CLAVE'|'PERMISO'|'SEGURIDAD'|'RAZONAMIENTO_NO_SOPORTADO'|'OTRO'}
+ * @returns {'SATURACION'|'LIMITE'|'TIMEOUT'|'INCOMPLETA'|'CLAVE'|'PERMISO'|'SEGURIDAD'|'FOTO_NO_VALIDA'|'RAZONAMIENTO_NO_SOPORTADO'|'OTRO'}
  */
 export const clasificarFallo = (error) => {
   const status = error?.status;
@@ -779,6 +793,7 @@ export const clasificarFallo = (error) => {
   if (status === 'TIMEOUT') return 'TIMEOUT';
   if (['JSON', 'VACIO', 'CORTADO'].includes(status)) return 'INCOMPLETA';
   if (status === 'SEGURIDAD') return 'SEGURIDAD';
+  if (status === 'FOTO_NO_VALIDA') return 'FOTO_NO_VALIDA';
   return 'OTRO';
 };
 
@@ -888,6 +903,8 @@ const ejecutarConFailover = async ({
         return interpretar(humanizarFechasEnRespuesta(json), modelo);
       } catch (error) {
         const clase = clasificarFallo(error);
+        // Spec 255 (CA-1): la foto no sirve; otro modelo no lo arregla y el mensaje sale tal cual.
+        if (clase === 'FOTO_NO_VALIDA') throw error;
 
         if (clase === 'RAZONAMIENTO_NO_SOPORTADO' && usarRazonamiento) {
           modelosSinRazonamiento.add(modelo);
@@ -1159,6 +1176,14 @@ const leerVeredicto = (valor) => {
 
 /** Spec 021, RF-3: sin veredicto válido o sin resumen, la respuesta es incompleta (ya no se inventa 7.5). */
 const interpretarCambioFisico = (resultado, modelo) => {
+  // Spec 255 (CA-1): la IA dice que la imagen no es una foto real de un cuerpo.
+  if (resultado?.fotoValida === false) {
+    const motivo = String(resultado?.motivoFoto || '').trim().slice(0, 160).replace(/[.\s]+$/, '');
+    throw new GeminiError(
+      `Esta foto no sirve para analizar tu físico${motivo ? `: ${motivo}` : ''}. Usa una foto real, de cuerpo entero y con buena luz.`,
+      { status: 'FOTO_NO_VALIDA' }
+    );
+  }
   const veredicto = leerVeredicto(resultado?.veredicto);
   const resumenSimple = String(resultado?.resumenSimple || '').trim();
   if (veredicto === null) throw respuestaIncompleta('veredicto');
@@ -1192,6 +1217,7 @@ export const compararCambioFisicoConGemini = async (
     registroAnterior,
     imagenesActualesBase64 = [],
     perfilUsuario = null,
+    semana = null,
   } = {},
   opciones = {}
 ) => {
@@ -1222,7 +1248,8 @@ export const compararCambioFisicoConGemini = async (
     registroActual,
     registroAnterior,
     fotosLimpias.length,
-    perfilActivo
+    perfilActivo,
+    semana
   );
   return ejecutarConFailover({
     apiKey,

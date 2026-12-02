@@ -243,6 +243,7 @@ describe('useAccionesCambioFisico: mismos servicios con los mismos argumentos', 
       registroAnterior: anterior,
       imagenesActualesBase64: ['QUJD'],
       perfilUsuario: PERFIL,
+      semana: { diasConComida: 0, kcalMedia: 0, diasConEntreno: 0 }, // Spec 255 (CA-5)
     });
     expect(guardar).toHaveBeenCalledWith('r-2', {
       idRegistroAnterior: 'r-1',
