@@ -5,6 +5,7 @@
  */
 import { numeroEstricto } from './entradaNumerica';
 import { formatearDecimal } from './formatoNumero';
+import { nombreCanonicoEjercicio, normalizarTextoEjercicio } from './nombresEjercicio';
 
 export const ACTIVIDADES_CARDIO = [
   { id: 'caminar', etiqueta: 'Caminar' },
@@ -152,7 +153,10 @@ export const textoEjercicios = (n) => (n === 1 ? '1 ejercicio' : `${n} ejercicio
 
 /** «0 ejercicios», «1 ejercicio», «30 min de cardio» o «2 ejercicios y 30 min de cardio». */
 export function textoEntrenoDia(lista) {
-  const fuerza = soloFuerza(lista).length;
+  // Spec 214: cuenta ejercicios distintos, no registros (las rondas de una superserie se guardan por separado).
+  const fuerza = new Set(
+    soloFuerza(lista).map((r, i) => normalizarTextoEjercicio(nombreCanonicoEjercicio(String(r?.ejercicio ?? ''))) || `#${i}`)
+  ).size;
   const minutos = minutosCardio(lista);
   if (minutos <= 0) return textoEjercicios(fuerza);
   const cardio = `${minutos} min de cardio`;
