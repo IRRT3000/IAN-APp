@@ -176,6 +176,8 @@ export function useAccionesMetas({
       onboardingCompletado: true,
       // Spec 187: las metas ya no quedan pendientes.
       metasPendientes: false,
+      // Spec 189
+      metasRespondidas: [],
       actualizarPesoActual: false,
     });
     // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto.

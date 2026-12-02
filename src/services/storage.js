@@ -84,8 +84,15 @@ export const PERFIL_USUARIO_BASE = {
   objetivoElegido: false,
   // Spec 187: alta guardada en el paso 6 sin las preguntas de metas; Inicio invita a terminarlas.
   metasPendientes: false,
+  // Spec 189: preguntas de metas ya respondidas en un alta a medias (las demás salen sin marcar).
+  metasRespondidas: [],
   actualizadoEn: null,
 };
+
+/** Spec 189: lista cerrada de preguntas de metas que se guardan a media alta. */
+const METAS_RESPONDIBLES = ['nivelActividad', 'diasEntrenoSemana'];
+const sanearMetasRespondidas = (v) =>
+  Array.isArray(v) ? METAS_RESPONDIBLES.filter((k) => v.includes(k)) : [];
 
 /** Spec 069 (RF-6): valores admitidos de los datos de metas. */
 export const NIVELES_ACTIVIDAD_VALIDOS = ['sedentaria', 'ligera', 'activa', 'muy_activa'];
@@ -416,6 +423,7 @@ export const cargarPerfilUsuario = async () => {
       onboardingSaltado: parsed.onboardingSaltado === true,
       objetivoElegido: parsed.objetivoElegido === true,
       metasPendientes: parsed.metasPendientes === true,
+      metasRespondidas: sanearMetasRespondidas(parsed.metasRespondidas),
       actualizadoEn: Number(parsed.actualizadoEn) || null,
     };
   } catch (error) {
@@ -540,6 +548,10 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
       // Spec 187: solo cambia si se pide; si no, se conserva.
       metasPendientes:
         datosPerfil.metasPendientes !== undefined ? datosPerfil.metasPendientes === true : perfilActual.metasPendientes === true,
+      // Spec 189: igual que la marca, se conserva si no viene.
+      metasRespondidas: sanearMetasRespondidas(
+        datosPerfil.metasRespondidas !== undefined ? datosPerfil.metasRespondidas : perfilActual.metasRespondidas
+      ),
       actualizadoEn: Date.now(),
     };
 

@@ -5,6 +5,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
   "actualizarPesoActual": false,
   "diasEntrenoSemana": 3,
   "metasPendientes": false,
+  "metasRespondidas": [],
   "nivelActividad": "ligera",
   "onboardingCompletado": true,
   "porcentajeGrasa": null,

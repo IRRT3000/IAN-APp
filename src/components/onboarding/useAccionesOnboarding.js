@@ -546,6 +546,25 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
       return;
     }
 
+    // Spec 189 (CA-1): en un alta nueva, la actividad y los días se guardan al seguir; recargar no los pierde.
+    if (altaNueva && modo !== 'metas' && (escena === PASO_ACTIVIDAD || escena === PASO_DIAS)) {
+      await conCandado(async () => {
+        const guardado = await guardarPerfilCompletoUsuario(
+          escena === PASO_ACTIVIDAD
+            ? { nivelActividad, metasRespondidas: sinEntreno ? ['nivelActividad', 'diasEntrenoSemana'] : ['nivelActividad'], actualizarPesoActual: false }
+            : { nivelActividad, diasEntrenoSemana, metasRespondidas: ['nivelActividad', 'diasEntrenoSemana'], actualizarPesoActual: false }
+        );
+        // Sin abrir y cerrar la app, Inicio también ve la respuesta (no reinicia el asistente: Spec 069).
+        if (guardado?.onboardingCompletado === true) {
+          setPerfilConsolidado(guardado);
+          onPerfilActualizado?.(guardado);
+        }
+        irAlSiguiente();
+        return false;
+      }, 'No se pudo guardar tu respuesta. Inténtalo de nuevo.');
+      return;
+    }
+
     irAlSiguiente();
   };
 
