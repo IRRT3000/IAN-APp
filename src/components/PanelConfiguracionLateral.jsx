@@ -891,7 +891,7 @@ export default function PanelConfiguracionLateral({
                     <Text style={styles.descripcionEstado}>
                       {tieneClaveConfigurada
                         ? (ES_WEB ? 'Tu clave está guardada en este navegador.' : 'Tu clave está guardada en este teléfono.') + ' Los análisis por foto usan tu cuota de Google.'
-                        : 'Añade tu clave de Gemini para analizar comidas por foto y comparar tus fotos de progreso.'}
+                        : 'Activa la IA gratis: toca «Obtener clave gratis en AI Studio», copia la clave y pégala aquí. Sirve para analizar comidas por foto y comparar tus fotos de progreso.'}
                     </Text>
                   </View>
 

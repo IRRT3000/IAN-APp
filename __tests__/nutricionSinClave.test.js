@@ -23,12 +23,12 @@ const PERFIL = {
   objetivo: 'Mantenimiento',
   onboardingCompletado: true,
 };
-const TITULO = 'Falta activar el análisis con IA';
+const TITULO = 'Activa la IA de IXN';
 const MENSAJE =
-  'Para que la IA lea la foto necesitas una clave gratuita de Google (Gemini). Puedes activarla en Configuración o registrar la comida a mano.';
+  'Para que la IA lea la foto, actívala gratis en Configuración: solo necesitas una clave de Google. También puedes registrar la comida a mano.';
 // Spec 115: sin clave, Foto y Galería son botones de IA apagados; su nombre añade el motivo.
-const sinClave = (nombre) => `${nombre}. No disponible: necesita tu clave de Gemini.`;
-const AVISO_FIJO = 'Para analizar fotos con IA necesitas una clave gratuita de Google.';
+const sinClave = (nombre) => `${nombre}. No disponible: activa la IA gratis en Configuración.`;
+const AVISO_FIJO = 'Para analizar fotos con IA, actívala gratis en Configuración.';
 
 let espiaAlerta;
 let espiaClave;

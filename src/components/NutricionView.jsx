@@ -1123,7 +1123,7 @@ export default function NutricionView({
         {esHoy && sinClave ? (
           <View style={styles.bloqueAvisoClave}>
             <Text style={styles.avisoClave}>
-              Para analizar fotos con IA necesitas una clave gratuita de Google.
+              Para analizar fotos con IA, actívala gratis en Configuración.
             </Text>
             <Boton
               variante="fantasma"

@@ -13,7 +13,7 @@ export { RETARDO_TRAS_ALERTA_MS };
 
 export const TITULO_SIN_CLAVE = TITULO_SIN_CLAVE_IA;
 export const MENSAJE_SIN_CLAVE =
-  'Para que la IA lea la foto necesitas una clave gratuita de Google (Gemini). Puedes activarla en Configuración o registrar la comida a mano.';
+  'Para que la IA lea la foto, actívala gratis en Configuración: solo necesitas una clave de Google. También puedes registrar la comida a mano.'; // Spec 250
 
 /**
  * El candado cubre la lectura de la clave y la acción (abrir la cámara o el selector): un segundo toque mientras

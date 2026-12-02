@@ -30,7 +30,7 @@ jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
 
 const HOY = obtenerFechaLocal();
 const CLAVE = 'clave-de-prueba-1234567890';
-const SUFIJO = '. No disponible: necesita tu clave de Gemini.';
+const SUFIJO = '. No disponible: activa la IA gratis en Configuración.';
 const PERFIL = {
   nombre: 'Ian',
   sexo: 'Hombre',

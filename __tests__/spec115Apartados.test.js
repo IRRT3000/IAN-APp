@@ -28,7 +28,7 @@ jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
 
 const HOY = obtenerFechaLocal();
 const CLAVE = 'clave-de-prueba-1234567890';
-const SUFIJO = '. No disponible: necesita tu clave de Gemini.';
+const SUFIJO = '. No disponible: activa la IA gratis en Configuración.';
 const PERFIL = {
   nombre: 'Ian',
   sexo: 'Hombre',
@@ -105,7 +105,7 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
       const boton = await waitFor(() => screen.getByRole('button', { name: `${nombre}${SUFIJO}` }));
       expect(boton.props.accessibilityState?.disabled).toBe(true);
       // Spec 167 (CA-1): sin nota visible; el botón lleva el destello y la marca «IA».
-      expect(screen.queryByText('Necesita tu clave de Gemini')).toBeNull();
+      expect(screen.queryByText('Actívala gratis en Configuración')).toBeNull();
       expect(within(boton).getAllByTestId('destello-ia', { includeHiddenElements: true }).length).toBe(1);
       expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
       await fireEvent.press(boton);
