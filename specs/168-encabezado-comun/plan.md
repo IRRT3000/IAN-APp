@@ -1,0 +1,7 @@
+# Plan — Spec 168
+1. `App.js`: pasar `onAbrirAjustes={abrirConfiguracion}` (sin sección) a `EntrenamientosView`, `NutricionView`, `CambioFisicoView`, `EstudioView` y usarlo en `MenuBienvenida` (que hoy recibe `onAbrirConfiguracion={abrirConfiguracion}` en ~702: mantenerlo y solo quitar `grande`).
+2. Cada vista: `accion={{ icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }}` cuando la prop sea función.
+3. Mover acciones (CA-2): Entrenos `EntrenamientosView.jsx:~1029` (`EncabezadoSeccion` de «Hoy»: añadir `accion`); Nutrición: localizar la sección de Calorías (grep «Calorías» en `nutricion/`) y añadir `accion` «Meta»; Estudio: fila de chips de materias (grep `Todas` en `EstudioView.jsx`), chip «Materias»; Físico: `renderCabeceraLista.js:~88` (`EncabezadoSeccion` «Tu perfil») con `accion`.
+4. Físico (CA-3): quitar `SelectorSemanal` de `renderCabeceraLista.js:~56`; en `CambioFisicoView`/`useEstadoCambioFisico` usar `listaRegistros` ordenada desc. agrupada por fecha en lugar de `registrosDelDia`; `fechaSeleccionada` fija en `fechaHoy`. Revisar con `wc -l` y grep antes de leer.
+5. Tests: buscar los que pulsan los íconos viejos por etiqueta («Buscar en catálogo de ejercicios», «Editar meta diaria», «Abrir gestión de materias», «Editar perfil», «Completar perfil») y apuntarlos a la nueva ubicación; los de Físico por día pasan a la lista agrupada. Nuevo `spec168Encabezado.test.js`.
+6. Revisión visual a 390 y 320 px de las 5 pestañas.
