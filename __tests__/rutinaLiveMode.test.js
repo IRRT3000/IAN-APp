@@ -262,6 +262,34 @@ describe('CA-14 avanzar', () => {
     expect(anunciar).toHaveBeenCalledWith('Ejercicio guardado. Rutina terminada');
   });
 
+  test('Spec 176 (CA-2): al terminar sale la hoja con ejercicios, series, kilos y récords, y «Listo» la cierra', async () => {
+    await montar({ rutinas: [MIA] });
+    await empezar('Mía', false);
+    await rellenar(2);
+    await pulsar('Guardar y seguir: pasar a Curl');
+    await rellenar(2, '20', '12');
+    await pulsar('Terminar y guardar ejercicio');
+    await waitFor(() => expect(screen.getByTestId('hoja-resumen-entreno')).toBeTruthy());
+    expect(screen.getByText('2 ejercicios · 4 series')).toBeTruthy();
+    // 2 × 60 × 8 + 2 × 20 × 12 = 1440.
+    expect(screen.getByText('Kilos movidos: 1440 kg')).toBeTruthy();
+    // Sin historial no hay récord (Spec 059).
+    expect(screen.getByText('Sin récords esta vez.')).toBeTruthy();
+    await pulsar('Listo');
+    expect(screen.queryByTestId('hoja-resumen-entreno')).toBeNull();
+  });
+
+  test('Spec 176: una rutina de un solo ejercicio también muestra la hoja', async () => {
+    const UNO = { id: 'r2', nombre: 'Corta', ejercicios: [ej('Remo')], creadoEn: 1, actualizadoEn: 1 };
+    await montar({ rutinas: [UNO] });
+    await empezar('Corta', false);
+    await rellenar(2);
+    await pulsar('Terminar y guardar ejercicio');
+    await waitFor(() => expect(screen.getByText('1 ejercicio · 2 series')).toBeTruthy());
+    await pulsar('Listo');
+    expect(screen.queryByTestId('hoja-resumen-entreno')).toBeNull();
+  });
+
   test('un récord intermedio se anuncia con el siguiente y su franja sigue tras un ejercicio sin récord', async () => {
     const previo = (id, ejercicio, peso) => ({
       id,
@@ -282,6 +310,8 @@ describe('CA-14 avanzar', () => {
     await rellenar(2, '20', '10');
     await pulsar('Terminar y guardar ejercicio');
     await waitFor(() => expect(screen.queryByText(/^Mía · Ejercicio 2 de 2( ·|$)/)).toBeNull());
+    // Spec 176 (CA-2): la hoja recoge el récord intermedio de la pasada.
+    await waitFor(() => expect(screen.getByText('Récords: Remo')).toBeTruthy());
     expect(screen.getByLabelText(textoNuevoRecord('Remo', 60))).toBeTruthy();
   });
 

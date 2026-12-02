@@ -20,6 +20,8 @@ import ModalRutinas from './entrenamientos/ModalRutinas';
 import TarjetaAnalisisSesion from './entrenamientos/TarjetaAnalisisSesion';
 import TarjetaPlanActivo from './entrenamientos/TarjetaPlanActivo';
 import HojaComoVaPlan from './entrenamientos/HojaComoVaPlan';
+import HojaResumenEntreno from './entrenamientos/HojaResumenEntreno';
+import { RESUMEN_VACIO, sumarAlResumen } from '../utils/resumenEntreno';
 import { cargarPlanCero, dejarPlanCero, empezarPlanCero, marcarSesionHecha } from '../services/planCero';
 import { AVISO_AREA_ENTRENO, asegurarAreaEntreno } from '../services/preferenciaAreas';
 import { esRutinaDePlan, resumenPlan } from '../utils/planCero';
@@ -267,9 +269,12 @@ export default function EntrenamientosView({
   const [actividadCardioInicial, setActividadCardioInicial] = useState(null);
   // Cardio desde el catálogo: se abre cuando el catálogo ya se cerró, para no apilar dos modales (Spec 102).
   const timerCardioRef = useRef(null);
+  // Spec 176: la hoja de resumen también espera a que Live Mode se cierre.
+  const timerResumenRef = useRef(null);
   useEffect(
     () => () => {
       if (timerCardioRef.current) clearTimeout(timerCardioRef.current);
+      if (timerResumenRef.current) clearTimeout(timerResumenRef.current);
     },
     []
   );
@@ -308,6 +313,9 @@ export default function EntrenamientosView({
   const [rutinaEnCurso, setRutinaEnCurso] = useState(null);
   // Spec 101: marca de esta pasada de la rutina; un récord intermedio no lo borra un ejercicio posterior.
   const pasadaRutinaRef = useRef(null);
+  // Spec 176 (CA-2): lo hecho en la pasada de rutina en curso; se muestra al terminarla.
+  const resumenPasadaRef = useRef(RESUMEN_VACIO);
+  const [resumenEntreno, setResumenEntreno] = useState(null);
   // Spec 101, RF-1: con el texto grande, «Rutinas» y «Registrar cardio» van uno debajo del otro.
   // Spec 126 (RF-4): la escala efectiva (sistema × «Más grande» de la app), no solo la del sistema.
   const filaApilada = useEscalaEfectiva() > 1.15;
@@ -392,6 +400,7 @@ export default function EntrenamientosView({
           const itemRc = rc?.ejercicios?.[rc?.indice];
           if (itemRc && normalizarNombre(itemRc.ejercicio) === normalizarNombre(draftGuardado.ejercicio)) {
             pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
+            resumenPasadaRef.current = RESUMEN_VACIO;
             setRutinaEnCurso(rc);
           }
           cambiarEstadoLiveMode(true);
@@ -554,6 +563,7 @@ export default function EntrenamientosView({
     setRegistroEditando(null);
     setDraftSesion(null);
     pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
+    resumenPasadaRef.current = RESUMEN_VACIO;
     setRutinaEnCurso(rc);
     setEjercicioActivo(activo);
     // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
@@ -716,6 +726,7 @@ export default function EntrenamientosView({
       if (rutinaEnCurso && rutinaEnCurso.indice + 1 < rutinaEnCurso.ejercicios.length) {
         guardadoEnRef.current = Date.now();
         const record = comprobarRecord(antes, datosEjercicio, fechaConsolidacion, false);
+        resumenPasadaRef.current = sumarAlResumen(resumenPasadaRef.current, datosEjercicio, record);
         if (typeof onEntrenamientosActualizados === 'function') {
           onEntrenamientosActualizados(listaActualizada);
         }
@@ -763,6 +774,15 @@ export default function EntrenamientosView({
       // «Empezar ejercicio»; si la lista no la montó, se queda ahí.
       const idNuevo = Array.isArray(listaActualizada) ? listaActualizada[0]?.id : null;
       if (idNuevo) enfocarPorIdDiferido(`entreno-${idNuevo}`);
+      if (rutinaTerminada) {
+        const resumen = sumarAlResumen(resumenPasadaRef.current, datosEjercicio, esRecordFinal);
+        resumenPasadaRef.current = RESUMEN_VACIO;
+        if (timerResumenRef.current) clearTimeout(timerResumenRef.current);
+        timerResumenRef.current = setTimeout(() => {
+          timerResumenRef.current = null;
+          setResumenEntreno({ ...resumen, idNuevo });
+        }, RETARDO_TRAS_ALERTA_MS);
+      }
 
       if (typeof onEntrenamientosActualizados === 'function') {
         onEntrenamientosActualizados(listaActualizada);
@@ -1163,6 +1183,18 @@ export default function EntrenamientosView({
           minutosIniciales={minutosCardioIniciales}
           onGuardado={manejarCardioGuardado}
           onCerrar={cerrarCardio}
+        />
+      ) : null}
+
+      {resumenEntreno ? (
+        <HojaResumenEntreno
+          visible
+          resumen={resumenEntreno}
+          onCerrar={() => {
+            // Spec 108 (D1): con la hoja abierta el foco no llegó a la tarjeta nueva; se reintenta al cerrar.
+            if (resumenEntreno.idNuevo) enfocarPorIdDiferido(`entreno-${resumenEntreno.idNuevo}`);
+            setResumenEntreno(null);
+          }}
         />
       ) : null}
 
