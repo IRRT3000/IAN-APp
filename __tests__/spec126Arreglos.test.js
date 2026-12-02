@@ -153,12 +153,14 @@ describe('CA-1: Espacio en las casillas', () => {
 });
 
 describe('CA-4: sin la pregunta de días tras «No entreno»', () => {
-  test('el flujo sin entreno no tiene el paso de días: 9 pasos en Recomposición y 10 en Volumen', () => {
-    expect(pasosDelFlujo({ objetivo: 'Recomposición', sinEntreno: true })).not.toContain(PASO_DIAS);
-    expect(pasosDelFlujo({ objetivo: 'Recomposición', sinEntreno: true })).toHaveLength(9);
-    expect(pasosDelFlujo({ objetivo: 'Volumen', sinEntreno: true })).toHaveLength(10);
-    expect(pasosDelFlujo({ objetivo: 'Recomposición' })).toContain(PASO_DIAS);
-    expect(pasosDelFlujo({ objetivo: 'Recomposición' })).toHaveLength(11);
+  // Spec 249: los días se preguntan en «Terminar mis metas» (con la experiencia), no en el alta corta.
+  test('el flujo sin entreno no tiene el paso de días: 4 pasos en Recomposición y 5 en Volumen', () => {
+    const terminar = (opciones) => pasosDelFlujo({ modo: 'metas', conExperiencia: true, ...opciones });
+    expect(terminar({ objetivo: 'Recomposición', sinEntreno: true })).not.toContain(PASO_DIAS);
+    expect(terminar({ objetivo: 'Recomposición', sinEntreno: true })).toHaveLength(4);
+    expect(terminar({ objetivo: 'Volumen', sinEntreno: true })).toHaveLength(5);
+    expect(terminar({ objetivo: 'Recomposición' })).toContain(PASO_DIAS);
+    expect(terminar({ objetivo: 'Recomposición' })).toHaveLength(6);
     // Spec 152 (CA-2): la bienvenida ya no da el número de preguntas.
     expect(textoDuracionAlta({ sinEntreno: true })).not.toMatch(/preguntas/);
   });

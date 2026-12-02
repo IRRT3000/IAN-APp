@@ -44,7 +44,7 @@ describe('CA-2: encabezado y acción principal', () => {
     expect(screen.queryByText(new RegExp(HOY))).toBeNull();
     expect(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeTruthy();
     expect(screen.getByText('Foto de la comida')).toBeTruthy();
-    expect(screen.queryByText(/necesitas una clave gratuita/)).toBeNull();
+    expect(screen.queryByText(/actívala gratis en Configuración/)).toBeNull();
     // Spec 054: el vacío nombra la acción principal visible.
     expect(screen.getByText('Aún no hay comidas hoy. Pulsa «Foto de la comida» para registrar la primera.')).toBeTruthy();
   });
@@ -52,12 +52,12 @@ describe('CA-2: encabezado y acción principal', () => {
   it('sin clave: «Manual» pasa a principal y se avisa', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue(null);
     await montar();
-    expect(screen.getByText('Para analizar fotos con IA necesitas una clave gratuita de Google.')).toBeTruthy();
+    expect(screen.getByText('Para analizar fotos con IA, actívala gratis en Configuración.')).toBeTruthy();
     // El principal va antes que los secundarios en el árbol.
     const nombres = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
     const iManual = nombres.indexOf('Manual: registrar comida a mano, sin foto');
     // Spec 115: sin clave, «Foto» es el botón de IA apagado (el nombre añade el motivo).
-    const iCamara = nombres.indexOf('Foto de la comida: escanear con la cámara. No disponible: necesita tu clave de Gemini.');
+    const iCamara = nombres.indexOf('Foto de la comida: escanear con la cámara. No disponible: activa la IA gratis en Configuración.');
     expect(iManual).toBeGreaterThanOrEqual(0);
     expect(iManual).toBeLessThan(iCamara);
   });

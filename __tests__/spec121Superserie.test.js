@@ -271,7 +271,7 @@ describe('en vivo', () => {
     expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
   });
 
-  test('recorrer los 7 pasos guarda 7 registros y cierra la sesión', async () => {
+  test('Spec 246: recorrer los 7 pasos guarda una ficha por ejercicio y cierra la sesión', async () => {
     const orden = ['Curl', 'Remo', 'Curl', 'Remo', 'Curl', 'Curl'];
     for (const siguiente of orden) {
       await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '40');
@@ -284,9 +284,9 @@ describe('en vivo', () => {
     await pulsar('Terminar y guardar ejercicio');
     await waitFor(() => expect(screen.queryByText(/Superserie · ronda/)).toBeNull());
     const guardados = await storage.cargarEntrenamientos();
-    expect(guardados).toHaveLength(7);
-    expect(guardados.filter((r) => r.ejercicio === 'Remo')).toHaveLength(3);
-    expect(guardados.filter((r) => r.ejercicio === 'Curl')).toHaveLength(4);
+    expect(guardados).toHaveLength(2);
+    expect(guardados.find((r) => r.ejercicio === 'Remo').seriesDetalle).toHaveLength(3);
+    expect(guardados.find((r) => r.ejercicio === 'Curl').seriesDetalle.map((x) => x.serie)).toEqual([1, 2, 3, 4]);
     expect(await AsyncStorage.getItem(storage.STORAGE_KEY_SESION_ACTIVA_DRAFT)).toBeNull();
   });
 });

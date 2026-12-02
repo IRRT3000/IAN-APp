@@ -108,7 +108,7 @@ describe('CA-5 en pantalla', () => {
     const espia = espiar(gemini, 'explicarProgresoConGemini');
     await montar();
     await vaciar();
-    const boton = screen.getByRole('button', { name: 'Explicar mi progreso con IA. No disponible: necesita tu clave de Gemini.' });
+    const boton = screen.getByRole('button', { name: 'Explicar mi progreso con IA. No disponible: activa la IA gratis en Configuración.' });
     await fireEvent.press(boton);
     await vaciar();
     expect(espia).not.toHaveBeenCalled();

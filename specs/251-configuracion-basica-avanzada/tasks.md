@@ -1,0 +1,2 @@
+- [x] 1-2
+- Nota: en borrarTodo, abrirMasOpciones() no hace nada en los tests que montan solo SeccionBorrarDatos (tiene guarda).

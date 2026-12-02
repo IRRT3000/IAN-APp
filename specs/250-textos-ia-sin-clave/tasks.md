@@ -1,0 +1,3 @@
+- [x] 1-6
+- Fuera de alcance (otra spec): «Gemini no respondió…» en respaldos de error y «Analizando la foto con Gemini…».
+- Nota: el aviso de la foto conserva «También puedes registrar la comida a mano.» del texto anterior.

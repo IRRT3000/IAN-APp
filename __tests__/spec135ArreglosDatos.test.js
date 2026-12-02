@@ -21,7 +21,7 @@ import { estimarGasto, textoFalta } from '../src/utils/gastoAdaptativo';
 import { formatearHora24, formatearHora24DeValores, horaParaMostrar } from '../src/utils/formatoHora';
 import EstudioConCrono from '../test-utils/EstudioConCrono';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
-import { DATOS_ALTA, rellenarYContinuar } from '../test-utils/altaOnboarding';
+import { DATOS_ALTA, pulsarTexto, rellenarPasoActual, rellenarYContinuar } from '../test-utils/altaOnboarding';
 
 jest.mock('../src/components/GestionMateriasModal', () => () => null);
 jest.mock('../src/components/DetalleSesionEstudioModal', () => () => null);
@@ -224,8 +224,10 @@ describe('D3 (CA-3): peso de hoy en la revisión semanal y peso del alta', () =>
   });
 
   const recorrerPerfil = async () => {
-    // Los pasos del perfil hasta «Objetivo» (incluido): al pasarlo se guarda el perfil.
-    await rellenarYContinuar(6, DATOS_ALTA);
+    // Spec 249: los 5 pasos del alta; «Objetivo» es el último y al guardarlo se guarda el perfil.
+    await rellenarYContinuar(4, DATOS_ALTA);
+    await rellenarPasoActual(DATOS_ALTA);
+    await pulsarTexto('Guardar perfil');
   };
 
   test('el alta nueva crea un registro de peso de hoy (solo peso) y avisa a la app', async () => {

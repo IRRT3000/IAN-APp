@@ -73,17 +73,25 @@ const montar = async (props = {}) => {
   return r;
 };
 
+// Spec 249: Objetivo es el último paso del alta corta; su botón es «Guardar perfil».
+const guardarObjetivo = async (datos = DATOS_ALTA) => {
+  await rellenarPasoActual(datos);
+  await pulsarTexto('Guardar perfil');
+};
+
 const valorDe = (etiqueta) => screen.getByLabelText(etiqueta).props.value;
 const invalido = (etiqueta) => screen.getByLabelText(etiqueta).props['aria-invalid'];
 
 describe('CA-1: la bienvenida dice cuánto dura y nombra los cuatro pilares', () => {
   test('dice cuánto dura sin contar preguntas (Spec 152, CA-2) y «Estudio, sueño y ánimo»', async () => {
     await montar();
-    expect([pasosDelFlujo({ objetivo: 'Recomposición' }).length, pasosDelFlujo({ objetivo: 'Volumen' }).length]).toEqual([11, 12]);
-    expect(screen.getByText(/^Unos 2 minutos para ajustar tus metas\./)).toBeTruthy();
+    // Spec 249: el alta corta tiene 5 pasos con cualquier objetivo, y la bienvenida lo dice.
+    expect([pasosDelFlujo({ objetivo: 'Recomposición' }).length, pasosDelFlujo({ objetivo: 'Volumen' }).length]).toEqual([5, 5]);
+    expect(screen.getByText(/Menos de 1 minuto para empezar\./)).toBeTruthy(); // Spec 248: tras la frase de qué es IXN
     expect(screen.queryByText(/Son \d+ preguntas/)).toBeNull();
-    expect(screen.getByText('Estudio, sueño y ánimo')).toBeTruthy();
-    expect(screen.getByText('Apunta tus hábitos del día y míralos en tu mapa de calor.')).toBeTruthy();
+    // Spec 248: pilares en lenguaje llano.
+    expect(screen.getByText('Cuida tus hábitos')).toBeTruthy();
+    expect(screen.getByText('Agua, sueño, ánimo y estudio en un mismo mapa.')).toBeTruthy();
   });
 
   test('ningún archivo del onboarding dice «seis preguntas» ni «6 preguntas»', () => {
@@ -127,10 +135,8 @@ describe('CA-2: sin valores por defecto', () => {
     expect(screen.getByText('— cm')).toBeTruthy();
     await rellenarYContinuar(1, { ...DATOS_ALTA, estatura: '170', peso: '70' });
 
-    // Inicio de entreno
-    ['Día de inicio', 'Mes de inicio', 'Año de inicio'].forEach((e) => expect(valorDe(e)).toBe(''));
-    expect(screen.queryAllByText(DATOS_INVENTADOS)).toHaveLength(0);
-    await rellenarYContinuar(1, { ...DATOS_ALTA, inicio: { dia: '1', mes: '2', anio: '2024' } });
+    // Spec 249: tras las medidas va el objetivo; el inicio de entreno pasa a «Terminar mis metas».
+    expect(screen.queryByText('¿Desde cuándo entrenas?')).toBeNull();
 
     // Objetivo
     ['Volumen', 'Definición', 'Mantenimiento', 'Recomposición'].forEach((o) =>
@@ -147,25 +153,40 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
     await pulsarTexto('Empezar');
     await pulsarTexto('Continuar');
 
+    // Spec 249: sin el paso de experiencia, Objetivo es el Paso 5 y su botón es «Guardar perfil».
     const casos = [
       ['Paso 2', 'Elige tu sexo para poder calcular tus calorías.'],
       ['Paso 3', 'Escribe el día, el mes y el año de nacimiento.'],
       ['Paso 4', 'Escribe tu estatura.'],
-      ['Paso 5', 'Escribe el día, el mes y el año de inicio.'],
-      ['Paso 6', 'Elige tu objetivo para calcular tu meta.'],
+      ['Paso 5', 'Elige tu objetivo para calcular tu meta.'],
     ];
     for (const [paso, mensaje] of casos) {
       expect(screen.getByText(paso)).toBeTruthy();
       anunciarError.mockClear();
-      await pulsarTexto('Continuar');
+      await pulsarTexto(paso === 'Paso 5' ? 'Guardar perfil' : 'Continuar');
       expect(screen.getByText(mensaje)).toBeTruthy();
       expect(screen.getByText(paso)).toBeTruthy();
       expect(anunciarError).toHaveBeenCalledTimes(1);
       expect(anunciarError).toHaveBeenCalledWith(mensaje);
       if (paso === 'Paso 3') expect(invalido('Año de nacimiento')).toBe(true);
       expect(guardado).not.toHaveBeenCalled();
-      if (paso !== 'Paso 6') await rellenarYContinuar(1);
+      if (paso !== 'Paso 5') await rellenarYContinuar(1);
     }
+  });
+
+  // Spec 249: la experiencia se valida ahora en «Terminar mis metas» (su primer paso).
+  test('en «Terminar mis metas», la experiencia vacía muestra su mensaje y lo anuncia una vez', async () => {
+    await montar({ modo: 'metas', perfilInicial: { ...PERFIL_COMPLETO, metasPendientes: true } });
+    expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
+    await escribir('Día de inicio', '');
+    await escribir('Mes de inicio', '');
+    await escribir('Año de inicio', '');
+    anunciarError.mockClear();
+    await pulsarTexto('Continuar');
+    expect(screen.getByText('Escribe el día, el mes y el año de inicio.')).toBeTruthy();
+    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(anunciarError).toHaveBeenCalledTimes(1);
+    expect(guardado).not.toHaveBeenCalled();
   });
 
   test('CA-5 (UI): «aria-invalid» se quita al escribir', async () => {
@@ -235,7 +256,8 @@ describe('CA-4: los datos se teclean', () => {
     expect(valorDe('Peso en kilos')).toBe('82,5');
     await pulsarTexto('Continuar');
 
-    await rellenarYContinuar(2);
+    // Spec 249: tras las medidas solo queda Objetivo; el inicio de entreno se guarda como hoy.
+    await guardarObjetivo();
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(guardado.mock.calls[0][0]).toMatchObject({
       fechaNacimiento: '1958-03-14',
@@ -243,7 +265,8 @@ describe('CA-4: los datos se teclean', () => {
       pesoKgBase: 82.5,
       sexo: 'Hombre',
       objetivo: 'Mantenimiento',
-      fechaInicioEntreno: '2025-11-01',
+      fechaInicioEntreno: '2026-11-23',
+      metasPendientes: true,
     });
   });
 
@@ -270,7 +293,7 @@ describe('CA-6: peso objetivo opcional', () => {
   test('«70» se guarda una vez con guardarPesoObjetivo(70), antes que el perfil', async () => {
     await hastaMedidas();
     await rellenarYContinuar(1, { ...DATOS_ALTA, pesoObjetivo: '70' });
-    await rellenarYContinuar(2);
+    await guardarObjetivo(); // Spec 249: sin el paso de experiencia
     expect(guardarPeso).toHaveBeenCalledTimes(1);
     expect(guardarPeso).toHaveBeenCalledWith(70);
     expect(guardarPeso.mock.invocationCallOrder[0]).toBeLessThan(guardado.mock.invocationCallOrder[0]);
@@ -278,7 +301,9 @@ describe('CA-6: peso objetivo opcional', () => {
 
   test('vacío no la llama', async () => {
     await hastaMedidas();
-    await rellenarYContinuar(3);
+    // Spec 249: medidas y Objetivo (sin el paso de experiencia).
+    await rellenarYContinuar(1);
+    await guardarObjetivo();
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(guardarPeso).not.toHaveBeenCalled();
   });
@@ -296,9 +321,10 @@ describe('CA-6: peso objetivo opcional', () => {
     guardarPeso.mockRejectedValueOnce(new Error('disco lleno'));
     await hastaMedidas();
     await rellenarYContinuar(1, { ...DATOS_ALTA, pesoObjetivo: '70' });
-    await rellenarYContinuar(2);
+    // Spec 249: Objetivo es el Paso 5 (sin el paso de experiencia).
+    await guardarObjetivo();
     expect(screen.getByText('No se pudo guardar el peso objetivo. Inténtalo de nuevo o déjalo vacío.')).toBeTruthy();
-    expect(screen.getByText('Paso 6')).toBeTruthy();
+    expect(screen.getByText('Paso 5')).toBeTruthy();
     expect(guardado).not.toHaveBeenCalled();
   });
 
@@ -333,20 +359,29 @@ describe('CA-7: con un perfil completo se cargan sus valores', () => {
 describe('CA-8 (UI): cada escena tiene su título como encabezado', () => {
   test('del hero a la celebración, getByRole("header") encuentra el título', async () => {
     await montar();
-    expect(screen.getByRole('header', { name: 'Configura tu perfil' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Entrena, come y descansa mejor con IXN' })).toBeTruthy();
     await pulsarTexto('Empezar');
-    const titulos = ['¿Cómo te llamas?', '¿Cuál es tu sexo?', '¿Cuándo naciste?', 'Tu estatura y peso', '¿Desde cuándo entrenas?', '¿Cuál es tu objetivo?'];
+    // Spec 249: el alta corta va de Nombre a Objetivo y sale la celebración.
+    const titulos = ['¿Cómo te llamas?', '¿Cuál es tu sexo?', '¿Cuándo naciste?', 'Tu estatura y peso'];
     for (const titulo of titulos) {
       expect(screen.getByRole('header', { name: titulo })).toBeTruthy();
       await rellenarYContinuar(1);
     }
-    // Preguntas de metas y resumen.
+    expect(screen.getByRole('header', { name: '¿Cuál es tu objetivo?' })).toBeTruthy();
+    await guardarObjetivo();
+    expect(screen.getByRole('header', { name: 'Perfil listo' })).toBeTruthy();
+  });
+
+  // Spec 249: la experiencia, las preguntas de metas y el resumen van en «Terminar mis metas».
+  test('en «Terminar mis metas», de la experiencia al resumen, getByRole("header") encuentra el título', async () => {
+    await montar({ modo: 'metas', perfilInicial: { ...PERFIL_COMPLETO, objetivo: 'Mantenimiento', metasPendientes: true } });
+    expect(screen.getByRole('header', { name: '¿Desde cuándo entrenas?' })).toBeTruthy();
+    await rellenarYContinuar(1);
+    // Preguntas de metas (actividad, días, proteína y grasa).
     for (let i = 0; i < 4; i += 1) {
       expect(screen.getAllByRole('header')).toHaveLength(1);
       await rellenarYContinuar(1);
     }
     expect(screen.getByRole('header', { name: 'Esto es lo que te recomendamos' })).toBeTruthy();
-    await pulsarTexto('Guardar perfil');
-    expect(screen.getByRole('header', { name: 'Perfil listo' })).toBeTruthy();
   });
 });

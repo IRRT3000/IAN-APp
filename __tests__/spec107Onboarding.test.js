@@ -214,8 +214,9 @@ describe('I7: el alta nueva no cambia', () => {
     await fireEvent.press(screen.getByText('Empezar'));
     await avanzarTiempo();
     await fireEvent.changeText(screen.getByLabelText('Nombre o alias, opcional'), 'Nuevo');
-    await fireEvent.press(screen.getByLabelText('Saltar por ahora'));
+    await fireEvent.press(screen.getByLabelText('Terminar el alta más tarde'));
     expect(onSaltar).toHaveBeenCalledTimes(1);
+    expect(onSaltar).toHaveBeenCalledWith('Nuevo'); // Spec 244: el nombre llega al perfil
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 });

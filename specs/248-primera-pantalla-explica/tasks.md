@@ -1,0 +1,1 @@
+- [x] Pasos del plan (icono y subtítulos cubiertos por el snapshot de caracterización)

@@ -91,6 +91,7 @@ import { esAproximado, textoExcesoKcal } from '../utils/textosNutricion';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { usePantallaBaja } from '../utils/pantallaBaja';
 
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
@@ -848,8 +849,33 @@ export default function NutricionView({
     </Tocable>
   );
 
+  // Spec 245: título y semana; fijos arriba salvo en pantalla baja.
+  const pantallaBaja = usePantallaBaja();
+  const cabeceraPantalla = (
+    <>
+      <EncabezadoPantalla
+        sinInsetSuperior
+        titulo="Nutrición"
+        subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
+        accion={
+          typeof onAbrirAjustes === 'function'
+            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+            : undefined
+        }
+      />
+      {/* Spec 141: navegable, para que el lunes se pueda volver al domingo anterior. */}
+      <SelectorSemanal
+        fechaSeleccionada={fechaSeleccionada}
+        onSeleccionarFecha={setFechaSeleccionada}
+        diasConActividad={diasConComida}
+        navegable
+      />
+    </>
+  );
+
   const cabeceraLista = (
     <View>
+      {pantallaBaja ? cabeceraPantalla : null}
       {!esHoy ? (
         <BannerHistorial
           fecha={fechaSeleccionada}
@@ -1097,7 +1123,7 @@ export default function NutricionView({
         {esHoy && sinClave ? (
           <View style={styles.bloqueAvisoClave}>
             <Text style={styles.avisoClave}>
-              Para analizar fotos con IA necesitas una clave gratuita de Google.
+              Para analizar fotos con IA, actívala gratis en Configuración.
             </Text>
             <Boton
               variante="fantasma"
@@ -1164,23 +1190,8 @@ export default function NutricionView({
 
   return (
     <View style={styles.contenedor}>
-      <EncabezadoPantalla
-        sinInsetSuperior
-        titulo="Nutrición"
-        subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
-        accion={
-          typeof onAbrirAjustes === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-            : undefined
-        }
-      />
-      {/* Spec 141: navegable, para que el lunes se pueda volver al domingo anterior. */}
-      <SelectorSemanal
-        fechaSeleccionada={fechaSeleccionada}
-        onSeleccionarFecha={setFechaSeleccionada}
-        diasConActividad={diasConComida}
-        navegable
-      />
+      {/* Spec 245: en pantalla baja la cabecera va dentro de la lista y se desplaza con ella. */}
+      {pantallaBaja ? null : cabeceraPantalla}
 
       <FlatList
         testID="lista-nutricion"

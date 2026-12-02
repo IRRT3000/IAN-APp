@@ -330,7 +330,7 @@ describe('CA-4: «Explicar mi semana»', () => {
     const espia = jest.spyOn(gemini, 'explicarSemanaConGemini');
     await render(inicio(props));
     await vaciar();
-    const boton = screen.getByRole('button', { name: 'Explicar mi semana con IA. No disponible: necesita tu clave de Gemini.' });
+    const boton = screen.getByRole('button', { name: 'Explicar mi semana con IA. No disponible: activa la IA gratis en Configuración.' });
     expect(boton.props.accessibilityState?.disabled).toBe(true);
     await fireEvent.press(boton);
     await vaciar();

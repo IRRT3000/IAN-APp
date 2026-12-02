@@ -43,6 +43,8 @@ export const ULTIMO_PASO = 12;
 export const ESCENA_CELEBRACION = 13;
 
 const PASOS_PERFIL = [PASO_NOMBRE, PASO_SEXO, PASO_NACIMIENTO, PASO_MEDIDAS, PASO_EXPERIENCIA, PASO_OBJETIVO];
+// Spec 249: el alta nueva solo pide lo justo para calcular las metas; lo demás va en «Terminar mis metas».
+const PASOS_ALTA = [PASO_NOMBRE, PASO_SEXO, PASO_NACIMIENTO, PASO_MEDIDAS, PASO_OBJETIVO];
 const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
 
 /**
@@ -54,14 +56,16 @@ const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
  * Spec 123 (RF-5): con `sinEntreno` («No entreno» o Entreno desmarcado) no se pregunta la proteína para fuerza
  * (queda automática). Spec 126 (RF-6): ni los días de entreno (con «No entreno» se guardan 0). La fecha de inicio (`PASO_EXPERIENCIA`) se mantiene en todos los modos.
  */
-export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo, sinEntreno = false } = {}) {
+export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo, sinEntreno = false, conExperiencia = false } = {}) {
   if (modoEdicion && modo !== 'metas') return PASOS_PERFIL;
   // Spec 126 (RF-6): sin entreno tampoco se pregunta cuántos días se entrena.
   const metas = sinEntreno ? [PASO_ACTIVIDAD] : [PASO_ACTIVIDAD, PASO_DIAS];
   if (OBJETIVOS_CON_RITMO.includes(objetivo)) metas.push(PASO_RITMO);
   if (!sinEntreno) metas.push(PASO_PROTEINA);
   metas.push(PASO_GRASA, PASO_RESUMEN);
-  return modo === 'metas' ? metas : [...PASOS_PERFIL, ...metas];
+  // Spec 249: el alta nueva tiene 5 pasos; «Terminar mis metas» (`conExperiencia`) empieza por la experiencia.
+  if (modo === 'metas') return conExperiencia ? [PASO_EXPERIENCIA, ...metas] : metas;
+  return PASOS_ALTA;
 }
 
 /**
@@ -69,7 +73,7 @@ export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo
  * que asustaba; acepta `{ sinEntreno }` por compatibilidad, pero el texto es el mismo en todos los flujos.
  */
 export function textoDuracionAlta() {
-  return 'Unos 2 minutos para ajustar tus metas.';
+  return 'Menos de 1 minuto para empezar.'; // Spec 249
 }
 
 /** Preguntas de metas que se pueden saltar (el resumen no). */
@@ -106,31 +110,32 @@ export const MESES_CORTOS = [
   'DIC',
 ];
 
+// Spec 248: lenguaje llano para quien empieza.
 export const PILARES_HERO = [
   {
     id: 'fuerza',
     icono: 'activity',
-    titulo: 'Entreno de Fuerza',
-    subtitulo: 'Registra series y sigue tus récords y tu progreso.',
+    titulo: 'Entrena a tu ritmo',
+    subtitulo: 'En casa o en el gym: anota tus series y mira cómo mejoras.',
   },
   {
     id: 'nutricion',
     icono: 'zap',
-    titulo: 'Nutrición IA',
-    subtitulo: 'Meta de calorías y macros según tu perfil y tu objetivo.',
+    titulo: 'Come con un plan',
+    subtitulo: 'Tu meta de calorías y proteína, y la IA te ayuda a anotar.',
   },
   {
     id: 'analisis',
     icono: 'eye',
-    titulo: 'Análisis Físico IA',
-    subtitulo: 'Peso, fotos y evolución de tu cuerpo.',
+    titulo: 'Mira tu cambio',
+    subtitulo: 'Peso y fotos para ver tu progreso.',
   },
   // Spec 095 (RF-2): cuarto pilar.
   {
     id: 'habitos',
     icono: 'moon',
-    titulo: 'Estudio, sueño y ánimo',
-    subtitulo: 'Apunta tus hábitos del día y míralos en tu mapa de calor.',
+    titulo: 'Cuida tus hábitos',
+    subtitulo: 'Agua, sueño, ánimo y estudio en un mismo mapa.',
   },
 ];
 

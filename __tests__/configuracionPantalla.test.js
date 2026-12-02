@@ -63,9 +63,11 @@ afterEach(() => {
 });
 
 describe('CA-6: sección «Pantalla»', () => {
-  test('orden de secciones: Perfil, Pantalla, Sonido, Respaldo, Gemini y Datos', async () => {
+  test('Spec 251: orden: Perfil y Pantalla; Sonido, Respaldo y Datos tras «Más opciones»', async () => {
     simularSistema(false);
     await montar();
+    expect(screen.queryByRole('header', { name: 'Sonido' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /^Más opciones:/ }));
     const titulos = screen
       .getAllByRole('header')
       .map((h) => h.props.children)

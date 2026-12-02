@@ -3,7 +3,7 @@
  * Los dos valores viven en `utils/estadoPantalla` y se aplican en vivo a toda la app.
  * Spec 145: «Pestañas visibles», un interruptor por pestaña de la barra (Inicio siempre se ve).
  */
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Chip, InterruptorFila, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
@@ -14,6 +14,8 @@ import { guardarPestanasOcultas } from '../../services/preferenciaPestanas';
 import { usePestanasOcultas } from '../../utils/usePestanasOcultas';
 import { anunciar } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
+import { reloadAppAsync } from 'expo';
+import { guardarTema, leerPreferenciaTema } from '../../services/preferenciaTema';
 
 const C = TOKENS.colors;
 
@@ -38,7 +40,46 @@ export const PESTANAS_CONFIGURABLES = [
 export const NOTA_PESTANAS =
   'Ocultar una pestaña no borra nada. Sus datos siguen guardados y puedes volver a mostrarla aquí.';
 
+// Spec 252: «Tema»; por defecto sigue al sistema.
+export const OPCIONES_TEMA = [
+  { valor: 'sistema', etiqueta: 'Como el sistema' },
+  { valor: 'oscuro', etiqueta: 'Oscuro' },
+  { valor: 'claro', etiqueta: 'Claro' },
+];
+export const NOTA_TEMA = 'La app se vuelve a abrir para aplicar el tema.';
+
 export default function SeccionPantalla() {
+  const [tema, setTema] = useState(null);
+  useEffect(() => {
+    let activo = true;
+    leerPreferenciaTema().then((valor) => {
+      if (activo) setTema(valor);
+    });
+    return () => {
+      activo = false;
+    };
+  }, []);
+  // Spec 252 (CA-5): guarda y reabre la app, porque los estilos se crean al cargar cada pantalla.
+  const cambiando = useRef(false);
+  const cambiarTema = async (valor) => {
+    if (valor === tema || cambiando.current) return;
+    cambiando.current = true;
+    try {
+      await guardarTema(valor);
+    } catch {
+      cambiando.current = false;
+      mostrarAlerta('Error', 'No se pudo cambiar el tema. Inténtalo de nuevo.');
+      return;
+    }
+    setTema(valor);
+    try {
+      await reloadAppAsync('Tema cambiado');
+    } catch {
+      cambiando.current = false;
+      mostrarAlerta('Tema guardado', 'Se verá la próxima vez que abras IXN.');
+    }
+  };
+
   const tamano = useTamanoTexto();
   const quitarAnimaciones = useQuitarAnimaciones();
   const { reducirSistema } = usePreferenciaMovimiento();
@@ -59,7 +100,15 @@ export default function SeccionPantalla() {
 
   return (
     <View style={styles.tarjeta}>
-      <Text style={styles.titulo}>Tamaño de texto</Text>
+      <Text style={styles.titulo}>Tema</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Tema" style={styles.chips}>
+        {OPCIONES_TEMA.map((o) => (
+          <Chip key={o.valor} etiqueta={o.etiqueta} seleccionado={tema === o.valor} onPress={() => cambiarTema(o.valor)} />
+        ))}
+      </View>
+      <Text style={styles.nota}>{NOTA_TEMA}</Text>
+
+      <Text style={[styles.titulo, styles.tituloTamano]}>Tamaño de texto</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel="Tamaño de texto" style={styles.chips}>
         {OPCIONES_TAMANO_TEXTO.map((o) => (
           <Chip
@@ -128,6 +177,7 @@ const styles = StyleSheet.create({
     borderTopColor: C.borderSubtle,
   },
   filaPestana: { marginTop: TOKENS.spacing.sm },
+  tituloTamano: { marginTop: TOKENS.spacing.md },
   titulo: { color: C.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600' },
   nota: { color: C.textMuted, fontSize: TOKENS.fontSize.xs, marginTop: TOKENS.spacing.sm },
 });

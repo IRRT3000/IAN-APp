@@ -181,6 +181,8 @@ export default function PanelConfiguracionLateral({
   const [mensajeEstado, setMensajeEstado] = useState(null);
   // Spec 103 (RF-5): la sección de Gemini se pliega en cada apertura (salvo si se abre para ella).
   const [geminiAbierta, setGeminiAbierta] = useState(seccionInicial === 'gemini');
+  // Spec 251: «Más opciones» empieza plegado en cada apertura.
+  const [masOpciones, setMasOpciones] = useState(false);
   const scrollRef = useRef(null);
   const desplazarAGeminiRef = useRef(false);
 
@@ -274,6 +276,7 @@ export default function PanelConfiguracionLateral({
     if (visible && !visibleAnteriorRef.current) {
       setGeminiAbierta(seccionInicial === 'gemini');
       desplazarAGeminiRef.current = seccionInicial === 'gemini';
+      setMasOpciones(false);
     }
     visibleAnteriorRef.current = visible;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -730,48 +733,6 @@ export default function PanelConfiguracionLateral({
                   <EncabezadoSeccion etiqueta="Pantalla" style={styles.encabezadoSeccionV2} />
                   <SeccionPantalla />
 
-                  {/* Spec 024: sonidos sutiles de la interfaz (activados por defecto) */}
-                  <EncabezadoSeccion etiqueta="Sonido" style={styles.encabezadoSeccionV2} />
-                  <View style={styles.tarjetaSonidos}>
-                    {/* Spec 105c: toda la fila es el interruptor (una sola parada de Tab en la web). */}
-                    <InterruptorFila
-                      icono="volume-2"
-                      titulo="Sonidos de la interfaz"
-                      descripcion="Sonidos breves al guardar, terminar un análisis o borrar. Respetan el modo silencio."
-                      valor={sonidosActivos}
-                      onCambiar={alternarSonidos}
-                    />
-                    <InterruptorFila
-                      icono="smartphone"
-                      titulo="Vibraciones"
-                      descripcion="Toques suaves al pulsar y al guardar. Apágalas si prefieres que el teléfono no vibre."
-                      valor={vibracionesActivas}
-                      onCambiar={alternarVibraciones}
-                      style={styles.filaVibraciones}
-                    />
-                  </View>
-
-                  {/* Spec 121 (RF-5): el RPE queda oculto hasta activarlo aquí. */}
-                  <EncabezadoSeccion etiqueta="Entrenos" style={styles.encabezadoSeccionV2} />
-                  <View style={styles.tarjetaSonidos}>
-                    <InterruptorFila
-                      icono="activity"
-                      titulo="Anotar esfuerzo (RPE)"
-                      descripcion="Añade el esfuerzo de cada serie, del 6 al 10, en «Más opciones» de la serie."
-                      valor={anotarRPE}
-                      onCambiar={alternarAnotarRPE}
-                      testID="interruptor-anotar-rpe"
-                    />
-                    <BotonGlosario
-                      onPress={() => {
-                        setGlosarioEnfoque('rpe');
-                        setGlosarioVisible(true);
-                      }}
-                      etiqueta="¿Qué significa? RPE (esfuerzo)"
-                      style={styles.botonGlosarioRpe}
-                    />
-                  </View>
-
                   {/* Spec 123: qué áreas cuentan en Inicio, el mapa y la meta semanal. */}
                   <EncabezadoSeccion etiqueta="Qué cuenta en tu día" style={styles.encabezadoSeccionV2} />
                   <SeccionAreasDia />
@@ -788,35 +749,6 @@ export default function PanelConfiguracionLateral({
                     />
                   ) : null}
                   <SeccionRecordatoriosHabito onCambio={onCambioRecordatorios} version={versionRecordatoriosUI} />
-
-                  {/* Spec 025: respaldo y restauración de datos */}
-                  <EncabezadoSeccion etiqueta="Respaldo" style={styles.encabezadoSeccionV2} />
-                  <SeccionRespaldo
-                    onDatosRestaurados={onDatosRestaurados}
-                    onRestauradoInterno={async () => {
-                      await cargarPreferenciaSonidos();
-                      // Spec 034: la meta semanal restaurada llega a Inicio y Entrenos.
-                      await recargarMetaSemanal();
-                      // Spec 123: las áreas del día y lo que cuenta la meta, restaurados.
-                      await recargarAreas();
-                      await recargarMetaCuenta();
-                      // Spec 145: las pestañas ocultas restauradas llegan a la barra.
-                      await recargarPestanas();
-                      // Spec 075: la preferencia de vibraciones restaurada.
-                      await cargarHapticos();
-                      // Spec 103: tamaño de texto y «Quitar animaciones» restaurados.
-                      await cargarPreferenciasPantalla();
-                      setSonidosActivosUI(null);
-                      setHapticosUI(null);
-                      // Spec 087: el recordatorio restaurado se reprograma.
-                      setVersionRecordatoriosUI((v) => v + 1);
-                      onCambioRecordatorios?.();
-                    }}
-                  />
-
-                  {/* Spec 119: informe del mes (PDF) y hoja de cálculo (CSV) */}
-                  <EncabezadoSeccion etiqueta="Informe y hoja de cálculo" style={styles.encabezadoSeccionV2} />
-                  <SeccionInforme />
 
                   {/* Spec 103 (RF-5): la sección de Gemini, plegada por defecto */}
                   <View onLayout={alMedirGemini} style={styles.encabezadoSeccionV2}>
@@ -891,7 +823,7 @@ export default function PanelConfiguracionLateral({
                     <Text style={styles.descripcionEstado}>
                       {tieneClaveConfigurada
                         ? (ES_WEB ? 'Tu clave está guardada en este navegador.' : 'Tu clave está guardada en este teléfono.') + ' Los análisis por foto usan tu cuota de Google.'
-                        : 'Añade tu clave de Gemini para analizar comidas por foto y comparar tus fotos de progreso.'}
+                        : 'Activa la IA gratis: toca «Obtener clave gratis en AI Studio», copia la clave y pégala aquí. Sirve para analizar comidas por foto y comparar tus fotos de progreso.'}
                     </Text>
                   </View>
 
@@ -1155,9 +1087,103 @@ export default function PanelConfiguracionLateral({
                     style={styles.botonGlosario}
                   />
 
-                  {/* Spec 103 (RF-6): borrar todos los datos, con doble confirmación */}
-                  <EncabezadoSeccion etiqueta="Datos" style={styles.encabezadoSeccionV2} />
-                  <SeccionBorrarDatos onBorrado={alBorrarDatos} />
+                  {/* Spec 251: lo básico arriba; sonido, esfuerzo, respaldo, informe y borrar datos, plegados aquí. */}
+                  <Pulsable
+                    accessibilityRole="button"
+                    accessibilityLabel="Más opciones: sonido, vibraciones, esfuerzo, respaldo, informe y borrar datos"
+                    aria-expanded={masOpciones}
+                    onPress={() => setMasOpciones((v) => !v)}
+                    style={[styles.cabeceraGemini, styles.encabezadoSeccionV2]}
+                  >
+                    <View style={styles.textosCabeceraGemini}>
+                      <Text style={styles.tituloCabeceraGemini}>Más opciones</Text>
+                      <Text style={styles.resumenCabeceraGemini}>Sonido, esfuerzo, respaldo, informe y borrar datos</Text>
+                    </View>
+                    <Feather
+                      name="chevron-down"
+                      size={20}
+                      color={TOKENS.colors.textSecondary}
+                      style={masOpciones ? styles.chevronAbierto : null}
+                    />
+                  </Pulsable>
+                  {masOpciones ? (
+                    <>
+                    {/* Spec 024: sonidos sutiles de la interfaz (activados por defecto) */}
+                    <EncabezadoSeccion etiqueta="Sonido" style={styles.encabezadoSeccionV2} />
+                    <View style={styles.tarjetaSonidos}>
+                      {/* Spec 105c: toda la fila es el interruptor (una sola parada de Tab en la web). */}
+                      <InterruptorFila
+                        icono="volume-2"
+                        titulo="Sonidos de la interfaz"
+                        descripcion="Sonidos breves al guardar, terminar un análisis o borrar. Respetan el modo silencio."
+                        valor={sonidosActivos}
+                        onCambiar={alternarSonidos}
+                      />
+                      <InterruptorFila
+                        icono="smartphone"
+                        titulo="Vibraciones"
+                        descripcion="Toques suaves al pulsar y al guardar. Apágalas si prefieres que el teléfono no vibre."
+                        valor={vibracionesActivas}
+                        onCambiar={alternarVibraciones}
+                        style={styles.filaVibraciones}
+                      />
+                    </View>
+
+                    {/* Spec 121 (RF-5): el RPE queda oculto hasta activarlo aquí. */}
+                    <EncabezadoSeccion etiqueta="Entrenos" style={styles.encabezadoSeccionV2} />
+                    <View style={styles.tarjetaSonidos}>
+                      <InterruptorFila
+                        icono="activity"
+                        titulo="Anotar esfuerzo (RPE)"
+                        descripcion="Añade el esfuerzo de cada serie, del 6 al 10, en «Más opciones» de la serie."
+                        valor={anotarRPE}
+                        onCambiar={alternarAnotarRPE}
+                        testID="interruptor-anotar-rpe"
+                      />
+                      <BotonGlosario
+                        onPress={() => {
+                          setGlosarioEnfoque('rpe');
+                          setGlosarioVisible(true);
+                        }}
+                        etiqueta="¿Qué significa? RPE (esfuerzo)"
+                        style={styles.botonGlosarioRpe}
+                      />
+                    </View>
+
+                    {/* Spec 025: respaldo y restauración de datos */}
+                    <EncabezadoSeccion etiqueta="Respaldo" style={styles.encabezadoSeccionV2} />
+                    <SeccionRespaldo
+                      onDatosRestaurados={onDatosRestaurados}
+                      onRestauradoInterno={async () => {
+                        await cargarPreferenciaSonidos();
+                        // Spec 034: la meta semanal restaurada llega a Inicio y Entrenos.
+                        await recargarMetaSemanal();
+                        // Spec 123: las áreas del día y lo que cuenta la meta, restaurados.
+                        await recargarAreas();
+                        await recargarMetaCuenta();
+                        // Spec 145: las pestañas ocultas restauradas llegan a la barra.
+                        await recargarPestanas();
+                        // Spec 075: la preferencia de vibraciones restaurada.
+                        await cargarHapticos();
+                        // Spec 103: tamaño de texto y «Quitar animaciones» restaurados.
+                        await cargarPreferenciasPantalla();
+                        setSonidosActivosUI(null);
+                        setHapticosUI(null);
+                        // Spec 087: el recordatorio restaurado se reprograma.
+                        setVersionRecordatoriosUI((v) => v + 1);
+                        onCambioRecordatorios?.();
+                      }}
+                    />
+
+                    {/* Spec 119: informe del mes (PDF) y hoja de cálculo (CSV) */}
+                    <EncabezadoSeccion etiqueta="Informe y hoja de cálculo" style={styles.encabezadoSeccionV2} />
+                    <SeccionInforme />
+
+                    {/* Spec 103 (RF-6): borrar todos los datos, con doble confirmación */}
+                    <EncabezadoSeccion etiqueta="Datos" style={styles.encabezadoSeccionV2} />
+                    <SeccionBorrarDatos onBorrado={alBorrarDatos} />
+                    </>
+                  ) : null}
 
                   {/* Créditos: ilustraciones de ejercicios (licencia RepDB free tier) */}
                   <Tocable

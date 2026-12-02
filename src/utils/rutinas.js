@@ -316,6 +316,8 @@ export function sanearRutinaEnCurso(r) {
     indice: r.indice,
     // Spec 139: campos opcionales del resumen; solo aparecen si existen (sin `undefined`).
     ...(Number.isInteger(r.iniciadaEn) && r.iniciadaEn > 0 ? { iniciadaEn: r.iniciadaEn } : {}),
+    // Spec 246: hora real de inicio (la 238 no la desplaza); sirve para unir las rondas de una superserie.
+    ...(Number.isInteger(r.empezadaEn) && r.empezadaEn > 0 ? { empezadaEn: r.empezadaEn } : {}),
     ...(hechos ? { hechos } : {}),
   };
 }
@@ -451,3 +453,28 @@ export const resumenNombresRutina = (rutina, cuantos = 3) =>
     .join(', ');
 
 export const esPlantilla = (rutina) => typeof rutina?.id === 'string' && rutina.id.startsWith(PREFIJO_PLANTILLA);
+
+/**
+ * Spec 246: la ficha de este ejercicio que ya guardó la rutina en curso (ronda anterior de la superserie):
+ * mismo día, nombre e implemento, creada desde `desde`. La más reciente, o null.
+ */
+export function fichaDeRondaAnterior(lista, { ejercicio, implemento, fecha, desde } = {}) {
+  if (!Array.isArray(lista) || !Number.isFinite(desde)) return null;
+  const clave = normalizarNombre(String(ejercicio ?? ''));
+  const impl = String(implemento ?? '').trim();
+  let mejor = null;
+  lista.forEach((r) => {
+    if (!r || r.tipo === 'cardio' || r.fecha !== fecha || !Array.isArray(r.seriesDetalle)) return;
+    if (normalizarNombre(String(r.ejercicio ?? '')) !== clave || String(r.implemento ?? '').trim() !== impl) return;
+    const creado = Number(r.creadoEn);
+    if (!(creado >= desde)) return;
+    if (!mejor || creado > Number(mejor.creadoEn)) mejor = r;
+  });
+  return mejor;
+}
+
+/** Spec 246: las series de la ficha seguidas de las de esta ronda, numeradas a continuación (copias nuevas). */
+export const unirSeriesRonda = (previas, nuevas) => {
+  const antes = Array.isArray(previas) ? previas : [];
+  return [...antes.map((s) => ({ ...s })), ...(Array.isArray(nuevas) ? nuevas : []).map((s, i) => ({ ...s, serie: antes.length + i + 1 }))];
+};

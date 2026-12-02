@@ -188,7 +188,7 @@ export function siguienteAccion(d, hora) {
   if (activa('comida') && hora >= 12 && metaProt > 0 && prot < metaProt * 0.5) {
     return {
       id: 'proteina',
-      texto: `Te faltan ${Math.round(metaProt - prot)} g de proteína hoy.`,
+      texto: `Te faltan ${Math.round(metaProt - prot)} g de proteína hoy. Por ejemplo: ${ejemploProteina(metaProt - prot)}.`,
       accion: { id: 'comida', texto: 'Registrar comida', icono: 'plus' },
     };
   }
@@ -215,4 +215,14 @@ export function siguienteAccion(d, hora) {
     texto: hora >= 20 ? 'Vas al día. Sigue así.' : 'Vas bien por ahora.',
     accion: { id: 'semana', texto: 'Ver tu año', icono: 'calendar' },
   };
+}
+
+/** Spec 247: la proteína que falta, en comida real. */
+export function ejemploProteina(gramos) {
+  const g = Math.round(Number(gramos) || 0);
+  if (g <= 8) return 'un huevo (6 g)';
+  if (g <= 12) return 'un yogur griego (10 g)';
+  if (g <= 30) return 'una lata de atún (25 g)';
+  const n = Math.round(g / 30);
+  return n === 1 ? 'una pechuga de pollo (30 g)' : `${n} pechugas de pollo (30 g cada una)`;
 }
