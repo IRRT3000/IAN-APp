@@ -3,6 +3,25 @@
  */
 export const TIPOS_COMIDA = ['Desayuno', 'Comida', 'Cena', 'Snack'];
 
+/** Spec 211: orden en el que se muestran las comidas de un día (distinto del orden de los botones). */
+export const ORDEN_MOMENTO_DIA = ['Desayuno', 'Comida', 'Snack', 'Cena'];
+
+/**
+ * Spec 211 (CA-1, CA-2): comidas de un día por momento (`tipo`, exacto) y, dentro de cada uno, de la registrada antes a
+ * la de después. La lista guardada va de la más nueva a la más antigua, así que el índice mayor es el más antiguo.
+ * Sin momento válido, al final. No muta la lista.
+ */
+export function ordenarComidasDelDia(lista) {
+  const posicion = (tipo) => {
+    const i = ORDEN_MOMENTO_DIA.indexOf(tipo);
+    return i < 0 ? ORDEN_MOMENTO_DIA.length : i;
+  };
+  return (Array.isArray(lista) ? lista : [])
+    .map((item, idx) => ({ item, idx }))
+    .sort((a, b) => posicion(a.item?.tipo) - posicion(b.item?.tipo) || b.idx - a.idx)
+    .map(({ item }) => item);
+}
+
 /**
  * Sugerencia por la hora local: 05:00–10:59 Desayuno, 11:00–12:59 Snack, 13:00–16:59 Comida,
  * 17:00–18:59 Snack y 19:00–04:59 Cena.

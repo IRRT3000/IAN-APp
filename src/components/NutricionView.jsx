@@ -43,7 +43,7 @@ import {
 } from '../services/misComidas';
 import { DETALLES_APROXIMADO, escalarPlato } from '../utils/buscarPlatos';
 import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
-import { TIPOS_COMIDA, momentoPorHora } from '../utils/momentoComida';
+import { TIPOS_COMIDA, momentoPorHora, ordenarComidasDelDia } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
@@ -264,7 +264,8 @@ export default function NutricionView({
 
   // Filtrar comidas del día seleccionado
   const comidasDelDia = useMemo(
-    () => listaComidas.filter((item) => item.fecha === fechaSeleccionada),
+    // Spec 211: en el orden del día (Desayuno, Comida, Snack, Cena), no de la más nueva a la más antigua.
+    () => ordenarComidasDelDia(listaComidas.filter((item) => item.fecha === fechaSeleccionada)),
     [listaComidas, fechaSeleccionada]
   );
 
