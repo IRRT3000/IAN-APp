@@ -86,9 +86,10 @@ export default function InterruptorFila({
           {...propsControl}
           value={activo}
           trackColor={{ false: C.borderStrong, true: C.accent }}
-          thumbColor={activo ? C.canvas : C.textSecondary}
+          thumbColor={activo ? C.textPrimary : C.textSecondary}
           // Spec 182: en la web, RN-web pinta el botón encendido con su verde azulado por defecto.
-          activeThumbColor={C.canvas}
+          // Spec 213: encendido, botón claro para que se distinga de apagado.
+          activeThumbColor={C.textPrimary}
           ios_backgroundColor={C.borderStrong}
         />
       </View>

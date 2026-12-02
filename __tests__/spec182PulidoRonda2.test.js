@@ -31,8 +31,8 @@ describe('Spec 182', () => {
     expect(textoResumenRutina({ ...base, primera: true })).toContain('Primera sesión hecha');
   });
 
-  test('interruptor encendido: botón en el color del lienzo también en la web (no el verde azulado de RN-web)', () => {
+  test('Spec 213: interruptor encendido: botón claro también en la web (no el verde azulado de RN-web)', () => {
     const fuente = fs.readFileSync(path.resolve('src/components/base/InterruptorFila.jsx'), 'utf8');
-    expect(fuente).toMatch(/activeThumbColor=\{C\.canvas\}/);
+    expect(fuente).toMatch(/activeThumbColor=\{C\.textPrimary\}/);
   });
 });
