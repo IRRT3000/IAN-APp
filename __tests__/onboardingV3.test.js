@@ -3,6 +3,7 @@
  * CA-2 (validación por paso y cabecera) y CA-3 (saltar sin guardar; no aparece en edición).
  */
 import '../test-utils/setupComponentes';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as storage from '../src/services/storage';
@@ -34,6 +35,11 @@ const montar = async (props = {}) => {
 };
 
 let guardado;
+
+// Spec 181: sin el borrador del alta de un test anterior.
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
 
 beforeEach(() => {
   jest.useFakeTimers({ now: AHORA, doNotFake: ['nextTick', 'queueMicrotask'] });

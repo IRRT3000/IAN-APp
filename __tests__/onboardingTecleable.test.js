@@ -2,6 +2,7 @@
  * Spec 095: onboarding tecleable y sin valores por defecto (CA-1 a CA-4, CA-5 de UI, CA-6, CA-7 y CA-8 de UI).
  */
 import '../test-utils/setupComponentes';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
@@ -41,6 +42,11 @@ const PERFIL_COMPLETO = {
 let guardado;
 let guardarPeso;
 let anunciarError;
+
+// Spec 181: sin el borrador del alta de un test anterior.
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
 
 beforeEach(() => {
   jest.useFakeTimers({ now: AHORA, doNotFake: ['nextTick', 'queueMicrotask'] });
