@@ -598,7 +598,7 @@ export default function NutricionView({
         // Spec 188 (CA-1): el editor parte de una porción real.
         ...(conPorcion ? { porcion: factor } : {}),
       });
-      anunciar(`${plato.nombre} añadida a tu día`);
+      anunciar(`Añadido a tu día: ${plato.nombre}`);
       mostrarConfirmacion('Comida guardada');
       vibrarExito();
       reproducirSonido('exito');
