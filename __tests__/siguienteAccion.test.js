@@ -159,3 +159,28 @@ describe('Spec 202: entreno a medias', () => {
     expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: '  ' } }, 10).id).not.toBe('entreno-en-curso');
   });
 });
+
+describe('Spec 212: contador con superseries', () => {
+  test('cada ejercicio de una superserie cuenta una vez, como en el Live Mode', () => {
+    // A y B en superserie de 2 rondas (A, B, A, B) y luego C suelto: 3 ejercicios.
+    const paso = (ejercicio, extra = {}) => ({ ejercicio, grupoMuscular: 'Pecho', implemento: 'Barra', series: 1, ...extra });
+    const rc = {
+      id: 'r1',
+      nombre: 'Mía',
+      indice: 3,
+      ejercicios: [
+        paso('A', { grupo: 0, ronda: 1, rondas: 2 }),
+        paso('B', { grupo: 0, ronda: 1, rondas: 2 }),
+        paso('A', { grupo: 0, ronda: 2, rondas: 2 }),
+        paso('B', { grupo: 0, ronda: 2, rondas: 2 }),
+        paso('C', { series: 3 }),
+      ],
+    };
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'B', rutina: rc } }, 10).texto).toBe(
+      'Sigue tu entreno: Mía, ejercicio 2 de 3.'
+    );
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'C', rutina: { ...rc, indice: 4 } } }, 10).texto).toBe(
+      'Sigue tu entreno: Mía, ejercicio 3 de 3.'
+    );
+  });
+});

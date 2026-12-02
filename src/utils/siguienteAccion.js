@@ -4,6 +4,7 @@
  */
 import { conNumero, plural } from './plural';
 import { normalizarNombre } from './progresoEjercicio';
+import { posicionOriginalRutina } from './rutinas';
 import { diasEntre } from './inicioAhora';
 import { esFechaValida } from './dateUtilsLocal';
 
@@ -103,10 +104,12 @@ export function siguienteAccion(d, hora) {
     // La misma regla con la que Entrenos reanuda la rutina: su ejercicio actual es el del borrador.
     const conRutina =
       item && String(rc?.nombre ?? '').trim() && normalizarNombre(item.ejercicio) === normalizarNombre(ejercicioEnCurso);
+    // Spec 212: la misma cuenta que el Live Mode (cada ejercicio de una superserie cuenta una vez).
+    const posicion = conRutina ? posicionOriginalRutina(rc) : null;
     return {
       id: 'entreno-en-curso',
       texto: conRutina
-        ? `Sigue tu entreno: ${String(rc.nombre).trim()}, ejercicio ${rc.indice + 1} de ${lista.length}.`
+        ? `Sigue tu entreno: ${String(rc.nombre).trim()}, ejercicio ${posicion.numero} de ${posicion.total}.`
         : `Sigue tu entreno: ${ejercicioEnCurso}.`,
       accion: { id: 'entreno', texto: 'Seguir', icono: 'play' },
     };
