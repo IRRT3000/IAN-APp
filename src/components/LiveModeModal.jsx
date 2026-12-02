@@ -1323,7 +1323,7 @@ export default function LiveModeModal({
     ? 2 * (2 * 16 + anchoTextoEstimado('+2,5 kg', { fontSize: TOKENS.fontSize.md, escala: escalaTexto })) + TOKENS.spacing.sm
     : 0;
   const anchoListo = 2 * 14 + 22 + anchoTextoEstimado(TEXTO_LISTO_TECLADO, { fontSize: TOKENS.fontSize.xs, letterSpacing: 0.1, escala: escalaTexto });
-  const listoSoloIcono = hayAjusteTeclado && anchoAjuste + TOKENS.spacing.sm + anchoListo > anchoVentana - 2 * 16;
+  const listoSoloIcono = hayAjusteTeclado && anchoAjuste + TOKENS.spacing.sm + anchoListo > Math.min(anchoVentana, TOKENS.layout.anchoMaxApp) - 2 * 16;
 
   // Spec 031: la barra inferior es absoluta, así que la franja va dentro de ella (o sobre la barra del teclado).
   const mostrarFranja = !sinDescanso && (temporizador.activo || temporizador.terminado);
@@ -1346,6 +1346,8 @@ export default function LiveModeModal({
       statusBarTranslucent
       onRequestClose={confirmarDescarte}
     >
+      {/* Spec 216: en tableta el contenido queda centrado con el ancho máximo de la app. */}
+      <View style={styles.fondoModal}>
       {/* Spec 035: con edge-to-edge la ventana del Modal no encoge con el teclado. iOS usa `padding`; en Android se suma la altura del teclado. */}
       <KeyboardAvoidingView
         testID="teclado-live-mode"
@@ -1818,6 +1820,7 @@ export default function LiveModeModal({
           />
         ) : null}
       </KeyboardAvoidingView>
+      </View>
     </ModalAccesible>
   );
 }
@@ -1830,9 +1833,13 @@ const styles = StyleSheet.create({
   textoGuiaPlan: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginBottom: TOKENS.spacing.sm },
   avisoSubirPeso: { alignItems: 'flex-start', marginBottom: TOKENS.spacing.md },
   extrasDebajo: { marginBottom: TOKENS.spacing.md },
+  fondoModal: { flex: 1, backgroundColor: TOKENS.colors.canvas },
   contenedorModal: {
     flex: 1,
     backgroundColor: TOKENS.colors.canvas,
+    width: '100%',
+    maxWidth: TOKENS.layout.anchoMaxApp,
+    alignSelf: 'center',
   },
   cabeceraLive: {
     flexDirection: 'row',

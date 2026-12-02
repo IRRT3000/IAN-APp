@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
     paddingBottom: 0,
     width: '100%',
-    maxWidth: 540,
+    maxWidth: TOKENS.layout.anchoMaxApp,
     alignSelf: 'center',
   },
   areaContenido: {
