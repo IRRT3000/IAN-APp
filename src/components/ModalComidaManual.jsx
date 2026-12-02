@@ -14,7 +14,7 @@ import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { LIMITE_NOMBRE_COMIDA, kcalDesdeMacros, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
+import { LIMITE_NOMBRE_COMIDA, kcalDesdeMacros, kcalNoCuadran, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 
 // Spec 071: la lista vive en utils/momentoComida; se reexporta para no romper imports.
@@ -240,6 +240,8 @@ export default function ModalComidaManual({
   const sinCalorias = nombreValido && !hayErrores && !(numeroEstricto(valores.calorias) > 0);
   // Spec 171 (CA-4): sin calorías pero con macros, se guardan las kcal calculadas de los macros.
   const kcalMacros = sinCalorias ? kcalDesdeMacros(valores) : 0;
+  // Spec 208: con kcal escritas, aviso suave si los macros suman otra cosa (no bloquea).
+  const kcalOtras = !sinCalorias && !hayErrores ? kcalNoCuadran(valores) : null;
 
   const cambiarValor = (clave, texto) => {
     const siguientes = { ...valores, [clave]: texto };
@@ -505,6 +507,7 @@ export default function ModalComidaManual({
                   ) : null}
                 </>
               ) : null}
+              {kcalOtras !== null ? <Text style={styles.textoAyuda}>{`Tus macros suman unas ${kcalOtras} kcal.`}</Text> : null}
               {sinCalorias && kcalMacros > 0 ? (
                 <Text style={styles.textoAyuda}>{`Se guardará con ${kcalMacros} kcal, calculadas con los macros.`}</Text>
               ) : null}

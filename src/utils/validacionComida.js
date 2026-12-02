@@ -58,6 +58,22 @@ export function kcalDesdeMacros({ proteinas, carbohidratos, grasas } = {}) {
   return Math.min(KCAL_COMIDA_MAX, Math.round(g(proteinas) * 4 + g(carbohidratos) * 4 + g(grasas) * 9));
 }
 
+/** Spec 208: desvío a partir del cual las kcal escritas y las de los macros «no cuadran» (deben pasarse los dos). */
+export const DESVIO_MACROS_PCT = 0.25;
+export const DESVIO_MACROS_KCAL = 100;
+
+/**
+ * Spec 208 (CA-1): con kcal escritas y algún macro, las kcal de los macros si se alejan más del 25 % y de 100 kcal
+ * de las escritas; si no, null. Solo informa.
+ */
+export function kcalNoCuadran(valores = {}) {
+  const kcal = normalizarNumero(valores.calorias, false);
+  const deMacros = kcalDesdeMacros(valores);
+  if (!(kcal > 0) || !(deMacros > 0)) return null;
+  const desvio = Math.abs(kcal - deMacros);
+  return desvio > kcal * DESVIO_MACROS_PCT && desvio > DESVIO_MACROS_KCAL ? deMacros : null;
+}
+
 export const KCAL_COMIDA_MAX = 10000;
 export const GRAMOS_MACRO_MAX = 1000;
 
