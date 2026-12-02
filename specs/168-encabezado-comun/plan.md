@@ -5,3 +5,16 @@
 4. Físico (CA-3): quitar `SelectorSemanal` de `renderCabeceraLista.js:~56`; en `CambioFisicoView`/`useEstadoCambioFisico` usar `listaRegistros` ordenada desc. agrupada por fecha en lugar de `registrosDelDia`; `fechaSeleccionada` fija en `fechaHoy`. Revisar con `wc -l` y grep antes de leer.
 5. Tests: buscar los que pulsan los íconos viejos por etiqueta («Buscar en catálogo de ejercicios», «Editar meta diaria», «Abrir gestión de materias», «Editar perfil», «Completar perfil») y apuntarlos a la nueva ubicación; los de Físico por día pasan a la lista agrupada. Nuevo `spec168Encabezado.test.js`.
 6. Revisión visual a 390 y 320 px de las 5 pestañas.
+
+## Correcciones tras la revisión del plan y decisión de Ian (2 dic 2026: «Elegir fecha al anotar peso»)
+- **App.js:** `onAbrirAjustes={() => abrirConfiguracion()}` (un `useCallback`), nunca la función directa: `abrirConfiguracion(seccion)` recibiría el evento. `MenuBienvenida` mantiene su `onAbrirConfiguracion` (~702); las vistas no reutilizan `onAbrirConfiguracion` (Gemini).
+- **Entrenos:** `EncabezadoSeccion` de «Hoy» (`EntrenamientosView.jsx:~1027`) ya usa su única `accion` para «Compartir entreno del día». «Catálogo» va como `Chip` pequeño con ícono `search` en la fila de «Rutinas / Registrar cardio» (tercer elemento secundario) o justo debajo; etiqueta accesible «Buscar en catálogo de ejercicios».
+- **Nutrición:** «Meta» en las dos ramas de la tarjeta de Calorías (`NutricionView.jsx:~838-860`, `sinComidasDia` y `Metrica`), etiqueta accesible «Editar meta diaria», `setModalMetaVisible(true)`.
+- **Estudio:** chip «Materias» después del `map` de `PastillaFiltro` (`EstudioView.jsx:~360-380`), `setModalGestionMateriasVisible(true)`, etiqueta «Abrir gestión de materias».
+- **Físico (rutas reales):** `cambioFisico/renderCabeceraLista.js` (tira en `:55-61`, «Tu perfil» en `:~98`) y `cambioFisico/useEstadoCambioFisico.js` (`registrosDelDia :116`, `diasConFoto :109`).
+  - Lista: `CambioFisicoView.jsx:121` pasa de `registrosDelDia` a `listaRegistros` ordenada desc.; las cabeceras de fecha se insertan como ítems `{ tipo: 'fecha', fecha }` en el mismo `data` y `renderItem` decide (sin cambiar `renderizarTarjetaCambio`).
+  - Encabezado «Hoy · N chequeos» (`renderCabeceraLista.js:~291`, `n` en `:29`): pasa a «N chequeos» con el total.
+  - `diasConFoto` sale del contexto si queda sin uso; las ramas `!esHoy` del banner de historial quedan sin uso → se quitan solo las que este cambio deja muertas.
+  - Vacío: una sola frase cuando no hay ningún chequeo.
+- **Peso en días pasados (decisión de Ian):** `ModalAnotarPeso.jsx` (195 líneas) suma una fila de 3 chips «Hoy / Ayer / Otro día» encima del peso; «Otro día» muestra una fila de los 14 días anteriores en un `ScrollView` horizontal (formato `fechaEncabezado`). La fecha elegida llega a `onGuardar` y `CambioFisicoView` la usa en `guardarPesoRapido(kg, momento, fecha)` y en `saltoPesoCorporal`. Por defecto «Hoy». Fechas locales `YYYY-MM-DD`, sin `toISOString`.
+- **Tests:** grepear las etiquetas viejas en `fisicoV2`, `entrenosV2`, `estudioV2`, `nutricionManualUI`, `metaDiariaCompleta`, `inicioV2`, `spec114PequenosPedidos`, `spec107*`, `registrarYSaltar`, `diasPasados` y los de `ModalAnotarPeso`; nuevo `spec168Encabezado.test.js` (esquina = Ajustes en las 5, acciones movidas, Físico agrupado, peso con fecha elegida).
