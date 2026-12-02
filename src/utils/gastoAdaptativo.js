@@ -12,6 +12,7 @@ import {
   aplicarPisoKcal,
   caloriasConObjetivo,
   detalleMetaNutricional,
+  pesoReferencia,
   proteinaPrudente,
   repartoMacros,
 } from './metaNutricional';
@@ -120,6 +121,8 @@ export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia 
   // Spec 144: la revisión semanal usa la misma proteína prudente (60+ sedentario).
   const macros = repartoMacros({
     peso,
+    // Spec 257 (CA-2): proteína y grasa mínima con el peso de referencia.
+    pesoRef: pesoReferencia(perfil),
     objetivo,
     preferencia: perfil.preferenciaProteina,
     calorias: kcal,

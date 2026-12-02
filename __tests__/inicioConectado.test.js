@@ -114,7 +114,7 @@ describe('CA-3: «+ 250 ml» desde la tarjeta', () => {
       await fireEvent.press(boton);
     });
     expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(750);
-    await waitFor(() => expect(screen.getByRole('button', { name: /^Agua: 750 ml de 3 L/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Agua: 750 ml de 2,5 L/ })).toBeTruthy());
   });
 
   test('si falla, avisa y no cambia el agua', async () => {
@@ -126,7 +126,7 @@ describe('CA-3: «+ 250 ml» desde la tarjeta', () => {
       await fireEvent.press(boton);
     });
     expect(alerta).toHaveBeenCalledWith('No se pudo guardar el agua', expect.any(String));
-    expect(screen.getByRole('button', { name: /^Agua: 500 ml de 3 L/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Agua: 500 ml de 2,5 L/ })).toBeTruthy();
   });
 });
 

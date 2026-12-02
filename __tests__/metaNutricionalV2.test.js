@@ -40,7 +40,7 @@ describe('CA-1: caso a mano y límites de adulto', () => {
     expect(d.carbohidratos).toBe(238);
     expect(d.ajuste).toBe(-550);
     expect(d.menor).toBe(false);
-    expect(calcularMetaAgua(ADULTO)).toBe(3000);
+    expect(calcularMetaAgua(ADULTO)).toBe(2500); // Spec 257: 30 ml/kg
   });
 
   test('Katch-McArdle con % de grasa', () => {
@@ -114,7 +114,8 @@ describe('CA-3: un perfil antiguo da los números de la Spec 028', () => {
     const basal = Math.round(10 * p.pesoKgActual + 6.25 * p.alturaCm - 5 * edad + (p.sexo === 'Mujer' ? -161 : 5));
     const gasto = Math.round(basal * 1.55);
     const calorias = Math.round((gasto * (1 + AJUSTE[p.objetivo])) / 10) * 10;
-    const proteinas = Math.round(p.pesoKgActual * 2);
+    // Spec 257: proteína con el peso de referencia (IMC 25 como tope).
+    const proteinas = Math.round(Math.min(p.pesoKgActual, 25 * (p.alturaCm / 100) ** 2) * 2);
     const kcalGrasa = calorias * 0.25;
     return {
       calorias,

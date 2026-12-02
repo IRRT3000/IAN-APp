@@ -161,13 +161,26 @@ export function aplicarPisoKcal(calorias, { gasto, basal, sexo, menor }) {
   return calorias < gasto ? Math.max(calorias, Math.min(piso, gasto)) : calorias;
 }
 
+/**
+ * Spec 257 (CA-1): peso para proteína, grasa mínima y agua: el actual, como mucho el de un IMC de 25
+ * para su estatura (solo con estatura de 100 a 250 cm).
+ */
+export function pesoReferencia(perfil) {
+  const p = perfil || {};
+  const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
+  const altura = Number(p.alturaCm);
+  if (!Number.isFinite(altura) || altura < 100 || altura > 250) return peso;
+  return Math.min(peso, 25 * (altura / 100) ** 2);
+}
+
 /** Macros para unas kcal (Specs 069 y 089): proteína por g/kg, grasa ≥ 25 % y ≥ 0,6 g/kg, el resto carbohidratos. */
-export function repartoMacros({ peso, objetivo, preferencia, calorias, prudente = false }) {
+export function repartoMacros({ peso, pesoRef = peso, objetivo, preferencia, calorias, prudente = false }) {
   // Spec 144: con `prudente`, la preferencia automática (o ausente, de legado) usa 1,2 g/kg; una explícita se respeta.
   const autoOLegado = preferencia === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG;
   const gKg = PROTEINA_G_KG[preferencia] ?? (prudente ? PROTEINA_PRUDENTE_G_KG : autoOLegado);
-  const proteinas = Math.round(peso * gKg);
-  const kcalGrasa = Math.max(calorias * 0.25, 0.6 * peso * 9);
+  // Spec 257 (CA-2): proteína y grasa mínima con el peso de referencia.
+  const proteinas = Math.round(pesoRef * gKg);
+  const kcalGrasa = Math.max(calorias * 0.25, 0.6 * pesoRef * 9);
   const grasas = Math.round(kcalGrasa / 9);
   const carbohidratos = Math.max(0, Math.round((calorias - proteinas * 4 - kcalGrasa) / 4));
   return { proteinas, carbohidratos, grasas };
@@ -206,6 +219,7 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
   // Spec 144: proteína prudente para 60+ sedentarios.
   const { proteinas, carbohidratos, grasas } = repartoMacros({
     peso,
+    pesoRef: pesoReferencia(p),
     objetivo,
     preferencia: p.preferenciaProteina,
     calorias,
@@ -248,15 +262,14 @@ export function resolverMetaAgua(guardada, perfil) {
 }
 
 /**
- * Meta de agua en ml (§3.9): 35 ml/kg + 500 ml × días/7 + extra por actividad, a la opción más cercana.
+ * Meta de agua en ml (§3.9, Spec 257): 30 ml/kg de referencia + 500 ml × días/7 + extra por actividad, a la opción más cercana.
  * @param {Object|null} perfil
  */
 export function calcularMetaAgua(perfil) {
   const p = perfil || {};
-  const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
   const diasUsados = diasValidos(p.diasEntrenoSemana) ?? DIAS_ENTRENO_POR_DEFECTO;
   const extra = p.nivelActividad === 'muy_activa' ? 500 : p.nivelActividad === 'activa' ? 250 : 0;
-  return metaAguaMasCercana(35 * peso + (500 * diasUsados) / 7 + extra);
+  return metaAguaMasCercana(30 * pesoReferencia(p) + (500 * diasUsados) / 7 + extra);
 }
 
 /**

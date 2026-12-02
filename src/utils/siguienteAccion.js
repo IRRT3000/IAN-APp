@@ -185,7 +185,9 @@ export function siguienteAccion(d, hora) {
   }
   const metaProt = Number(d.metaProteinas) || 0;
   const prot = Number(d.proteinas) || 0;
-  if (activa('comida') && hora >= 12 && metaProt > 0 && prot < metaProt * 0.5) {
+  // Spec 257 (CA-4): solo antes de las 21:00 y si las kcal que quedan alcanzan (5 kcal por gramo que falta).
+  const caben = !(metaKcal > 0) || metaKcal - kcal >= (metaProt - prot) * 5;
+  if (activa('comida') && hora >= 12 && hora < 21 && caben && metaProt > 0 && prot < metaProt * 0.5) {
     return {
       id: 'proteina',
       texto: `Te faltan ${Math.round(metaProt - prot)} g de proteína hoy. Por ejemplo: ${ejemploProteina(metaProt - prot)}.`,

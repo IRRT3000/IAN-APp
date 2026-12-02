@@ -14319,7 +14319,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   >
                     <View
-                      accessibilityLabel="Agua: 3,0 litros"
+                      accessibilityLabel="Agua: 2,5 litros"
                       accessible={true}
                       style={
                         {
@@ -14365,7 +14365,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             }
                           }
                         >
-                          3,0 L
+                          2,5 L
                         </Text>
                         <Text
                           maxFontSizeMultiplier={1.4}

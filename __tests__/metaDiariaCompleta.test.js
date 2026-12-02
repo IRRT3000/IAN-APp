@@ -40,10 +40,10 @@ describe('CA-3: Nutrición, un solo bloque', () => {
   test('el agua va dentro de la meta diaria y sin selector propio', async () => {
     await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify({ [HOY]: 500 }));
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
-    expect(await screen.findByText('500 ml de 3 L')).toBeTruthy();
+    expect(await screen.findByText('500 ml de 2,5 L')).toBeTruthy();
     expect(screen.queryByLabelText('Cambiar meta de agua')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: '+ 250 ml: añadir un vaso de agua' }));
-    expect(await screen.findByText('750 ml de 3 L')).toBeTruthy();
+    expect(await screen.findByText('750 ml de 2,5 L')).toBeTruthy();
     await unmount();
   });
 });
@@ -53,7 +53,7 @@ describe('CA-4: editor de la meta diaria', () => {
     const aguaSpy = jest.spyOn(preferenciaMetaAgua, 'guardarMetaAgua');
     const metaSpy = jest.spyOn(storage, 'guardarMetaNutricion');
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
-    await screen.findByText('0 ml de 3 L');
+    await screen.findByText('0 ml de 2,5 L');
     await fireEvent.press(screen.getByRole('button', { name: 'Editar meta diaria' }));
     await fireEvent.press(await screen.findByRole('radio', { name: 'Agua: 2,5 litros' }));
     await act(async () => {
@@ -75,7 +75,7 @@ describe('CA-4: editor de la meta diaria', () => {
       await fireEvent.press(await screen.findByLabelText('Usar meta automática'));
     });
     expect(await preferenciaMetaAgua.cargarMetaAgua()).toBeNull();
-    expect(await screen.findByText('0 ml de 3 L')).toBeTruthy();
+    expect(await screen.findByText('0 ml de 2,5 L')).toBeTruthy();
     await unmount();
   });
 });
@@ -86,7 +86,7 @@ describe('CA-5: Inicio', () => {
     await render(
       <MenuBienvenida fechaHoy={HOY} entrenamientos={[]} resumenAnual={{}} perfilUsuario={PERFIL} onIrAFitnessTracker={jest.fn()} onIrANutricion={jest.fn()} />
     );
-    await waitFor(() => expect(screen.getByLabelText('Agua: 1,25 L de 3 L. Abrir Nutrición')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('Agua: 1,25 L de 2,5 L. Abrir Nutrición')).toBeTruthy());
   });
 
   test('sin perfil completo ni meta propia no inventa una meta', async () => {

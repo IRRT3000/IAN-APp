@@ -153,7 +153,7 @@ describe('CA-5: calorías ajustadas en el resumen', () => {
     const meta = guardarMeta.mock.calls[0][0];
     expect(meta.modo).toBe('manual');
     expect(meta.calorias % 10).toBe(0);
-    expect(guardarAgua).toHaveBeenCalledWith(3500);
+    expect(guardarAgua).toHaveBeenCalledWith(3000);
   });
 
   test('si el guardado del perfil falla, no se guardan ni el agua ni la meta', async () => {

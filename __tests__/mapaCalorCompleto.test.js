@@ -204,7 +204,7 @@ describe('cargarMetasMapaCalor', () => {
     jest.spyOn(storage, 'cargarPerfilUsuario').mockResolvedValue(PERFIL);
     const metas = await cargarMetasMapaCalor();
     expect(metas.metaKcal).toBeGreaterThan(0);
-    expect(metas.metaAgua).toBe(3000);
+    expect(metas.metaAgua).toBe(2500);
   });
 
   test('si falla la lectura devuelve los valores por defecto', async () => {
