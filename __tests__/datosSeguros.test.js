@@ -146,7 +146,7 @@ describe('CA-4: minutos «Otro» del estudio', () => {
 });
 
 describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
-  const montarNutricion = async (calorias, proteinas) => {
+  const montarNutricion = async (calorias, proteinas, grasas = 90) => {
     const { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, obtenerFechaLocal } = jest.requireActual('../src/services/storage');
     const NutricionView = require('../src/components/NutricionView').default;
     await AsyncStorage.setItem(
@@ -156,7 +156,7 @@ describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
     await AsyncStorage.setItem(
       STORAGE_KEY_COMIDAS,
       JSON.stringify([
-        { id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Comida', nombre: 'Pollo', calorias, proteinas, carbohidratos: 100, grasas: 90, uriFoto: '' },
+        { id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Comida', nombre: 'Pollo', calorias, proteinas, carbohidratos: 100, grasas, uriFoto: '' },
       ])
     );
     const perfil = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01', objetivo: 'Mantenimiento', onboardingCompletado: true };
@@ -182,6 +182,13 @@ describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
     // Grasas 90 de 60 (150 %) es un rango: por encima, sin salvia y con su aviso.
     expect(await relleno(/^Grasas: 90 de 60 gramos, por encima de la meta/)).not.toBe(C.accent);
     expect(screen.getByText('Por encima de la meta')).toBeTruthy();
+    await unmount();
+  });
+
+  test('Spec 184: grasa al 97 % (58 de 60) sin check ni salvia; la proteína cumplida sí', async () => {
+    const { unmount } = await montarNutricion(1700, 120, 58);
+    expect(await relleno('Grasas: 58 de 60 gramos')).not.toBe(C.accent);
+    expect(await relleno('Proteínas: 120 de 100 gramos')).toBe(C.accent);
     await unmount();
   });
 

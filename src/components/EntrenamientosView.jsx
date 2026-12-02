@@ -1055,7 +1055,10 @@ export default function EntrenamientosView({
                     sinPesas
                       ? [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
-                          { etiqueta: 'Minutos', valor: String(minutosCardio(entrenamientosFecha)), unidad: 'min' },
+                          // Spec 184: son minutos de cardio; con 0 no se muestran (chocaba con «Tiempo» de la rutina).
+                          ...(minutosCardio(entrenamientosFecha) > 0
+                            ? [{ etiqueta: 'Cardio', valor: String(minutosCardio(entrenamientosFecha)), unidad: 'min' }]
+                            : []),
                         ]
                       : [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },

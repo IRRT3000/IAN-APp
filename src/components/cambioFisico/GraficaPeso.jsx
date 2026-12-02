@@ -236,8 +236,11 @@ export default function GraficaPeso({ registros, hoy }) {
   const anchoFecha = anchoFechaEje(cruzaAnio, escalaTexto);
   const anchoColumna = barras.length > 0 ? (anchoGrafica - HUECO_BARRAS * (barras.length - 1)) / barras.length : 0;
   const altoFilaFecha = Math.ceil(ALTO_LINEA_FECHA * escalaTexto) + 2;
+  // Spec 184: si la fecha cabe en su columna, todas van centradas bajo su barra (también la primera y la última).
   const posicionFecha = (indice) =>
-    indice === 0
+    anchoColumna >= anchoFecha
+      ? { left: (anchoColumna - anchoFecha) / 2 }
+      : indice === 0
       ? styles.fechaInicial
       : indice === ultima
         ? styles.fechaFinal
@@ -459,12 +462,15 @@ const styles = StyleSheet.create({
   grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: HUECO_BARRAS },
   columna: { flex: 1, alignItems: 'center' },
   zonaBarra: { height: ALTURA_MAXIMA, justifyContent: 'flex-end', width: '100%' },
-  barra: { width: '100%', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
+  // Spec 184: con pocas barras no se estiran a bloques de media tarjeta; van centradas en su columna.
+  barra: { width: '100%', maxWidth: TOKENS.spacing.xxl, alignSelf: 'center', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
   barraActual: { backgroundColor: TOKENS.colors.accentWhite },
+  // Spec 184: la marca mide como la barra, no toda la columna.
   marcaTendencia: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    width: '100%',
+    maxWidth: TOKENS.spacing.xxl,
+    alignSelf: 'center',
     height: 2,
     borderRadius: 1,
     backgroundColor: TOKENS.colors.accent,

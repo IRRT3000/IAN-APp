@@ -930,6 +930,8 @@ export default function NutricionView({
               // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
               const estado = estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
               const porEncima = estado === 'por-encima';
+              // Spec 184: solo la proteína (un mínimo) lleva el check; carbos y grasa solo avisan si se pasan.
+              const conCheck = clave === 'proteinas' && estado === 'cumplida';
               // Spec 106 (RF-6): gramos con coma decimal («192,5»).
               const total = formatearDecimal(totalesDia[clave]);
               const meta = formatearDecimal(metaMostrada[clave]);
@@ -941,7 +943,7 @@ export default function NutricionView({
               valor: total,
               unidad: 'g',
               // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
-              cumplida: estado === 'cumplida',
+              cumplida: conCheck,
               pie: (
                 <View>
                   <Text style={styles.metaMacro}>
@@ -952,7 +954,7 @@ export default function NutricionView({
                     meta={metaMostrada[clave]}
                     altura={4}
                     color={TOKENS.colors.dato[tono]}
-                    cumplida={estado === 'cumplida'}
+                    cumplida={conCheck}
                     etiquetaAccesible={
                       sinMeta
                         ? `${etiqueta}: ${total} gramos, sin meta`

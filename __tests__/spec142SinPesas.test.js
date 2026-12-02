@@ -128,13 +128,21 @@ describe('Entrenos: métricas y orden', () => {
     jest.restoreAllMocks();
   });
 
-  test('CA-1: sin pesas se ven «Ejercicios» y «Minutos», sin Series ni Volumen', async () => {
+  test('CA-1: sin pesas se ven «Ejercicios» y «Cardio», sin Series ni Volumen', async () => {
     const lista = [caminata(HOY, 10), corporal(HOY), corporal(HOY), corporal(HOY), corporal(HOY)];
     await montar(lista);
     expect(screen.getByLabelText('Ejercicios: 4')).toBeTruthy();
-    expect(screen.getByLabelText('Minutos: 10 min')).toBeTruthy();
+    // Spec 184: «Minutos» pasa a llamarse «Cardio».
+    expect(screen.getByLabelText('Cardio: 10 min')).toBeTruthy();
     expect(screen.queryByLabelText(/^Series: /)).toBeNull();
     expect(screen.queryByLabelText(/^Kilos movidos: /)).toBeNull();
+  });
+
+  test('Spec 184: sin cardio ese día, no sale «Cardio: 0 min»', async () => {
+    await montar([caminata(fecha(2)), corporal(HOY), corporal(HOY)]);
+    expect(screen.getByLabelText('Ejercicios: 2')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Cardio: \d/)).toBeNull();
+    expect(screen.queryByLabelText(/^Minutos: /)).toBeNull();
   });
 
   test('CA-2 y CA-3: con pesas en la ventana o sin registros, la vista de siempre', async () => {

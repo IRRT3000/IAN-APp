@@ -24,6 +24,17 @@ describe('escalaConRangoMinimo (Spec 173, CA-2)', () => {
 });
 
 describe('GraficaPeso', () => {
+  it('Spec 184: cada barra tiene un ancho máximo y va centrada (2 días no son dos bloques)', async () => {
+    const { TOKENS } = require('../src/theme/tokens');
+    await render(<GraficaPeso registros={[r('2026-11-27', 50.1), r('2026-11-28', 50.4)]} hoy={HOY} />);
+    const estilo = Object.assign({}, ...[].concat(screen.getByTestId('barra-peso-0', { includeHiddenElements: true }).props.style).flat().filter(Boolean));
+    expect(estilo.maxWidth).toBe(TOKENS.spacing.xxl);
+    expect(estilo.alignSelf).toBe('center');
+    const marca = Object.assign({}, ...[].concat(screen.getByTestId('tendencia-peso-0', { includeHiddenElements: true }).props.style).flat().filter(Boolean));
+    expect(marca.maxWidth).toBe(TOKENS.spacing.xxl);
+    expect(marca.left).toBeUndefined();
+  });
+
   it('con 3 pesos en 90 días muestra el resumen accesible; Spec 173: 1,7 kg no llena toda la altura', async () => {
     await render(<GraficaPeso registros={TRES} hoy={HOY} />);
     expect(screen.getByRole('radio', { name: 'Últimos 90 días' })).toBeChecked();
