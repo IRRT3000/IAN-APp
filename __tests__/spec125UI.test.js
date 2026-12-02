@@ -186,7 +186,7 @@ describe('CA-3: tarjeta del plan activo en Entrenos', () => {
   test('semana 2 tras 1 sesión: «Semana 2 de 6 · Hoy toca: Sesión B» y «Empezar sesión» arranca la B', async () => {
     await guardarPlan('cero-casa', haceDias(8), 1, haceDias(7));
     await montarEntrenos();
-    expect(screen.getByText('EMPIEZO DE CERO · SEMANA 2 DE 6')).toBeTruthy();
+    expect(screen.getByText('Empiezo de cero · Semana 2 de 6 del plan')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Hoy toca: Sesión B' })).toBeTruthy();
     expect(screen.getByText('Marca cada serie como hecha para empezar el descanso.')).toBeTruthy();
     await pulsar('Empezar sesión: Casa · Sesión B · Semana 2');

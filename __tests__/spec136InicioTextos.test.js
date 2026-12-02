@@ -144,8 +144,8 @@ describe('CA-2 (I2): plurales y frases', () => {
   });
 
   test('«Semana 1 de 4»; el texto leído no cambia', () => {
-    expect(textoSemana({ dias: 1, meta: 4 })).toEqual({ visible: 'Semana 1 de 4', leido: 'Esta semana: 1 de 4 días' });
-    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: 'Semana 0 de 1', leido: 'Esta semana: 0 de 1 día' });
+    expect(textoSemana({ dias: 1, meta: 4 })).toEqual({ visible: '1 de 4 días esta semana', leido: 'Esta semana: 1 de 4 días' });
+    expect(textoSemana({ dias: 0, meta: 1 })).toEqual({ visible: '0 de 1 día esta semana', leido: 'Esta semana: 0 de 1 día' });
     expect(textoSemana({ dias: 1, meta: 4 }).visible).not.toMatch(/\//);
   });
 });

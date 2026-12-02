@@ -233,17 +233,13 @@ describe('App (CA-4, CA-5)', () => {
     expect(seleccionada(pestana('Entrenos'))).toBe(true);
   });
 
-  test('CA-5: con Estudio oculta, «Registrar» → Estudio abre Estudio sin rebotar y la barra resalta Inicio', async () => {
+  test('CA-5 (cambiado en la Spec 179, R1): con Estudio oculta, «Registrar» ya no ofrece Estudio', async () => {
     await guardarPestanasOcultas(['estudio']);
     await montarApp();
     expect(nombresPestanas()).toEqual(['Inicio', 'Entrenos', 'Nutrición', 'Físico']);
-    expect(screen.queryAllByText(/Nueva sesión/)).toHaveLength(0);
     await fireEvent.press(screen.getByRole('button', { name: 'Registrar algo' }));
     await esperar();
-    await fireEvent.press(screen.getByLabelText('Estudio: registra una sesión. Abrir Estudio'));
-    await esperar(60);
-    // Sigue en Estudio (su barra «Nueva sesión» está montada) y la barra resalta Inicio.
-    expect(screen.queryAllByText(/Nueva sesión/).length).toBeGreaterThan(0);
-    expect(seleccionada(pestana('Inicio'))).toBe(true);
+    expect(screen.queryByLabelText('Estudio: registra una sesión. Abrir Estudio')).toBeNull();
+    expect(screen.getByLabelText('Comida: foto o a mano. Abrir Nutrición')).toBeTruthy();
   });
 });

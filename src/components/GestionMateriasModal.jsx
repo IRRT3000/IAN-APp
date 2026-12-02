@@ -379,13 +379,14 @@ export default function GestionMateriasModal({
                 return (
                   <View key={mat.id} style={styles.tarjetaMateria}>
                     <View style={styles.infoMateria}>
-                      <Text style={styles.nombreMateria} numberOfLines={1}>
+                      {/* Spec 179 (R3): dos líneas para que un nombre largo no quede en «Programación …». */}
+                      <Text style={styles.nombreMateria} numberOfLines={2}>
                         {mat.nombre}
                       </Text>
                       <View style={styles.filaMetaMateria}>
                         <View style={styles.badgeCategoriaItem}>
                           <Text style={styles.textoBadgeCategoriaItem}>
-                            {mat.categoria.toUpperCase()}
+                            {mat.categoria}
                           </Text>
                         </View>
                         <Text style={styles.textoSesionesMateria}>

@@ -1182,6 +1182,12 @@ export default function EntrenamientosView({
               icono="activity"
               frase="Aún no hay ejercicios hoy."
               vistaPrevia={2}
+              // Spec 179 (F2): quien nunca ha entrenado ve los planes en casa (secundario; el primario sigue arriba).
+              boton={
+                Array.isArray(entrenamientos) && entrenamientos.length === 0
+                  ? { icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas }
+                  : undefined
+              }
             />
           ) : (
             <EstadoVacio

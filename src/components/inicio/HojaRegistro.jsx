@@ -23,6 +23,7 @@ import { BotonOtraCantidad } from '../nutricion/TarjetaAgua';
 import CampoOtrosMinutos from './CampoOtrosMinutos';
 import { textoCaminataAnotada } from '../../services/caminata';
 import { AVISO_AREA_ENTRENO } from '../../services/preferenciaAreas';
+import { usePestanasOcultas } from '../../utils/usePestanasOcultas';
 
 // Spec 143: minutos de los botones rápidos de «Caminé».
 export const MINUTOS_CAMINATA_RAPIDOS = [10, 20, 30];
@@ -127,6 +128,9 @@ export default function HojaRegistro({
   };
 
   const [comida, entreno, peso, estudio, checkin] = OPCIONES_REGISTRO;
+  // Spec 179 (R1): una opción que lleva a una pestaña oculta (Spec 145) no se ofrece.
+  const ocultas = usePestanasOcultas();
+  const pestanaVisible = (pestana) => !ocultas.includes(pestana);
   const elegir = (tipo) => () => {
     reiniciar();
     onElegir?.(tipo);
@@ -153,8 +157,8 @@ export default function HojaRegistro({
             </Pressable>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <FilaOpcion opcion={comida} onPress={elegir('comida')} />
-            <FilaOpcion opcion={entreno} onPress={elegir('entreno')} />
+            {pestanaVisible('nutricion') ? <FilaOpcion opcion={comida} onPress={elegir('comida')} /> : null}
+            {pestanaVisible('tracker') ? <FilaOpcion opcion={entreno} onPress={elegir('entreno')} /> : null}
             {mostrarCaminar ? (
               <>
                 <View style={[styles.fila, styles.filaAgua]} testID="fila-caminar">
@@ -198,7 +202,7 @@ export default function HojaRegistro({
                 ) : null}
               </>
             ) : null}
-            <FilaOpcion opcion={peso} onPress={elegir('peso')} />
+            {pestanaVisible('fisico') ? <FilaOpcion opcion={peso} onPress={elegir('peso')} /> : null}
 
             <View style={[styles.fila, styles.filaAgua]} testID="fila-agua">
               <View style={styles.filaAguaTexto}>
@@ -247,7 +251,7 @@ export default function HojaRegistro({
               </Text>
             ) : null}
 
-            <FilaOpcion opcion={estudio} onPress={elegir('estudio')} />
+            {pestanaVisible('estudio') ? <FilaOpcion opcion={estudio} onPress={elegir('estudio')} /> : null}
             <FilaOpcion opcion={checkin} onPress={elegir('checkin')} deshabilitado={!checkinDisponible} />
           </ScrollView>
         </View>

@@ -56,7 +56,7 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
 
   return (
     <View style={styles.tarjeta} testID="tarjeta-plan-activo">
-      <Text style={styles.etiqueta}>{`EMPIEZO DE CERO · SEMANA ${resumen.semana} DE ${SEMANAS_PLAN}`}</Text>
+      <Text style={styles.etiqueta}>{`Empiezo de cero · Semana ${resumen.semana} de ${SEMANAS_PLAN} del plan`}</Text>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
         {textoHoyToca(resumen)}
       </Text>
