@@ -159,7 +159,8 @@ export default function ModalAnalisisComida({
         detalles: detallesIA,
       });
 
-      await onGuardar?.({ ...comidaSaneada, tipo: momento });
+      // Spec 253 (CA-3): también los ingredientes con sus gramos ajustados.
+      await onGuardar?.({ ...comidaSaneada, tipo: momento, ingredientes });
     } finally {
       setGuardando(false);
     }

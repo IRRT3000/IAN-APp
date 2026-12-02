@@ -23,7 +23,7 @@ import SelectorMomento from './nutricion/SelectorMomento';
 import ListaIngredientes from './nutricion/ListaIngredientes';
 import EscanerCodigo from './nutricion/EscanerCodigo';
 import { analizarComidaPorTexto, GeminiError, LIMITE_DESCRIPCION_COMIDA } from '../services/gemini';
-import { aplicarCambioIngredientes } from '../utils/ingredientes';
+import { aplicarCambioIngredientes, ingredientesGuardados } from '../utils/ingredientes';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { vibrarError, vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
@@ -107,10 +107,13 @@ export default function ModalComidaManual({
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
   // Spec 084
-  const [descripcion, setDescripcion] = useState('');
+  // Spec 253 (CA-4): en edición vuelven el texto de «Qué comiste» y los ingredientes guardados.
+  const [descripcion, setDescripcion] = useState(() =>
+    typeof comidaInicial?.textoIA === 'string' ? comidaInicial.textoIA : ''
+  );
   const [calculando, setCalculando] = useState(false);
   const [errorIA, setErrorIA] = useState('');
-  const [ingredientes, setIngredientes] = useState([]);
+  const [ingredientes, setIngredientes] = useState(() => ingredientesGuardados(comidaInicial?.ingredientes));
   const [escaneando, setEscaneando] = useState(false);
   const montadoRef = useRef(true);
   const textoActualRef = useRef('');
@@ -313,6 +316,9 @@ export default function ModalComidaManual({
           grasas: saneado.grasas,
           // Spec 188 (CA-3): la porción elegida; sin ninguna, 1 (la base no se acumula).
           ...(conPorcion ? { porcion: factor ?? 1 } : {}),
+          // Spec 253 (CA-3): ingredientes con sus gramos ajustados y el texto de «Qué comiste».
+          ingredientes,
+          textoIA: descripcion.trim(),
         },
         tipo
       );
@@ -344,7 +350,7 @@ export default function ModalComidaManual({
     nombre.trim() !== inicial.nombre ||
     tipo !== inicial.tipo ||
     CAMPOS_NUMERICOS.some(({ clave }) => valores[clave] !== inicial.valores[clave]) ||
-    descripcion.trim() !== '';
+    descripcion.trim() !== (typeof comidaInicial?.textoIA === 'string' ? comidaInicial.textoIA.trim() : '');
   const pedirCierre = useConfirmarDescarte({ hayCambios, onCerrar });
   const cerrar = escaneando ? () => setEscaneando(false) : pedirCierre;
 

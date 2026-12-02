@@ -453,6 +453,8 @@ export default function NutricionView({
           grasas: comidaNormalizada.grasas,
         },
         detalles: comidaNormalizada.detalles,
+        // Spec 253 (CA-3): ingredientes con los gramos ajustados (storage los sanea).
+        ingredientes: comidaNormalizada.ingredientes,
         uriFoto: uriFotoPersistida,
         fotoUri: uriFotoPersistida,
         fecha: obtenerFechaLocal(),

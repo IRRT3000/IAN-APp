@@ -88,3 +88,28 @@ export function aplicarCambioIngredientes(totalesActuales, anterior, nueva) {
   });
   return resultado;
 }
+
+/**
+ * Spec 253 (CA-3, CA-5): lista guardada en una comida (`nombre`, `gramos`, `gramosBase`, `base`), máx. 15.
+ * Devuelve copias limpias con `id` por índice; lo inválido se omite; si no es array, `[]`.
+ */
+export function ingredientesGuardados(lista) {
+  if (!Array.isArray(lista)) return [];
+  const validos = [];
+  lista.forEach((item) => {
+    if (validos.length >= MAX_INGREDIENTES || !item || typeof item !== 'object') return;
+    const nombre = Array.from(String(item.nombre ?? '').trim()).slice(0, LIMITE_NOMBRE_INGREDIENTE).join('');
+    const gramos = Number(item.gramos);
+    const gramosBase = Number(item.gramosBase);
+    const enRango = (g) => Number.isFinite(g) && g >= GRAMOS_MIN && g <= GRAMOS_MAX;
+    if (!nombre || !enRango(gramos) || !enRango(gramosBase) || !item.base || typeof item.base !== 'object') return;
+    const base = {};
+    for (const campo of CAMPOS) {
+      const v = Number(item.base[campo]);
+      if (typeof item.base[campo] !== 'number' || !Number.isFinite(v) || v < 0) return;
+      base[campo] = v;
+    }
+    validos.push({ id: validos.length, nombre, gramos, gramosBase, base });
+  });
+  return validos;
+}

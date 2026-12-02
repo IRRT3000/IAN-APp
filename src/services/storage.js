@@ -8,6 +8,7 @@ import {
   obtenerNivelColor,
 } from '../utils/waterGlassEngine';
 import { esFechaValida } from '../utils/dateUtilsLocal';
+import { ingredientesGuardados } from '../utils/ingredientes';
 import { PESO_MAX_KG, PESO_MIN_KG } from '../utils/entradaNumerica';
 import { normalizarNombre } from '../utils/progresoEjercicio';
 import { clavesAnterioresEjercicio } from '../utils/nombresEjercicio';
@@ -1224,6 +1225,11 @@ export const cargarComidas = async () => {
  * @param {Object} nuevaComida
  * @returns {Object} Comida normalizada (nuevo objeto)
  */
+// Spec 253: tope del texto de «Qué comiste» (igual que LIMITE_DESCRIPCION_COMIDA de gemini.js, que importa este módulo).
+const LIMITE_TEXTO_IA_COMIDA = 500;
+const textoIAGuardado = (texto) =>
+  Array.from(String(texto).trim()).slice(0, LIMITE_TEXTO_IA_COMIDA).join('');
+
 export const normalizarComidaNueva = (nuevaComida) => {
   const fechaLocal = nuevaComida?.fecha || obtenerFechaLocal(new Date());
 
@@ -1248,6 +1254,9 @@ export const normalizarComidaNueva = (nuevaComida) => {
     Math.round(
       (Number(nuevaComida?.grasas ?? nuevaComida?.macros?.grasas) || 0) * 10
     ) / 10;
+  // Spec 253 (CA-3): ingredientes y texto de «Qué comiste»; vacíos no se guardan.
+  const ingredientes = ingredientesGuardados(nuevaComida?.ingredientes);
+  const textoIA = typeof nuevaComida?.textoIA === 'string' ? textoIAGuardado(nuevaComida.textoIA) : '';
 
   return {
     id:
@@ -1271,6 +1280,8 @@ export const normalizarComidaNueva = (nuevaComida) => {
     fotoUri: uriFotoFinal,
     // Spec 188 (CA-1): porción con la que se añadió (½, 1½ o 2); 1 no se guarda.
     ...([0.5, 1.5, 2].includes(Number(nuevaComida?.porcion)) ? { porcion: Number(nuevaComida.porcion) } : {}),
+    ...(ingredientes.length > 0 ? { ingredientes } : {}),
+    ...(textoIA ? { textoIA } : {}),
   };
 };
 
@@ -1377,9 +1388,17 @@ export const actualizarComida = async (id, cambios = {}) => {
   // Spec 188 (CA-3): si llega `porcion`, se guarda la nueva (½, 1½ o 2) o se quita; si no llega, se conserva.
   const { porcion: porcionOriginal, ...sinPorcion } = original;
   const porcion = cambios?.porcion !== undefined ? Number(cambios.porcion) : porcionOriginal;
+  // Spec 253 (CA-5): si llegan, `ingredientes`/`textoIA` se reemplazan (vacío = quitar la clave); si no, se conservan.
+  const { ingredientes: ingredientesOriginales, textoIA: textoIAOriginal, ...base } = sinPorcion;
+  const ingredientes = Array.isArray(cambios?.ingredientes)
+    ? ingredientesGuardados(cambios.ingredientes)
+    : ingredientesOriginales;
+  const textoIA = typeof cambios?.textoIA === 'string' ? textoIAGuardado(cambios.textoIA) : textoIAOriginal;
   const actualizada = {
-    ...sinPorcion,
+    ...base,
     ...([0.5, 1.5, 2].includes(porcion) ? { porcion } : {}),
+    ...(Array.isArray(ingredientes) && ingredientes.length > 0 ? { ingredientes } : {}),
+    ...(textoIA ? { textoIA } : {}),
     nombre,
     descripcion: nombre,
     tipo: String(cambios?.tipo || original.tipo || 'Comida').trim(),
