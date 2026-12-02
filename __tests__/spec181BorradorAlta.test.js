@@ -156,7 +156,7 @@ describe('en el alta', () => {
     expect(await AsyncStorage.getItem(CLAVE_BORRADOR_ALTA)).toBeNull();
   });
 
-  test('«Saltar» y desmontar: no queda borrador', async () => {
+  test('Spec 244: «Saltar» y desmontar: el borrador se queda para «Seguir donde lo dejé»', async () => {
     const vista = await montar();
     await pulsar('Empezar');
     await escribir('Nombre o alias, opcional', 'Ana');
@@ -170,7 +170,7 @@ describe('en el alta', () => {
     await avanzar();
     await cerrar(vista);
     await avanzar(1000);
-    expect(await AsyncStorage.getItem(CLAVE_BORRADOR_ALTA)).toBeNull();
+    expect(JSON.parse(await AsyncStorage.getItem(CLAVE_BORRADOR_ALTA))?.nombre).toBe('Anita');
   });
 
   test('CA-5: «No entreno» sigue elegido al volver', async () => {

@@ -990,7 +990,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </Text>
           </View>
           <View
-            accessibilityLabel="Saltar por ahora"
+            accessibilityLabel="Terminar el alta más tarde"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -1051,7 +1051,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                Saltar
+                Más tarde
               </Text>
             </View>
           </View>
@@ -1778,7 +1778,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </Text>
           </View>
           <View
-            accessibilityLabel="Saltar por ahora"
+            accessibilityLabel="Terminar el alta más tarde"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -1839,7 +1839,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                Saltar
+                Más tarde
               </Text>
             </View>
           </View>
@@ -2860,7 +2860,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </Text>
           </View>
           <View
-            accessibilityLabel="Saltar por ahora"
+            accessibilityLabel="Terminar el alta más tarde"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -2921,7 +2921,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                Saltar
+                Más tarde
               </Text>
             </View>
           </View>
@@ -4411,7 +4411,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </Text>
           </View>
           <View
-            accessibilityLabel="Saltar por ahora"
+            accessibilityLabel="Terminar el alta más tarde"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -4472,7 +4472,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                Saltar
+                Más tarde
               </Text>
             </View>
           </View>
@@ -6516,7 +6516,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </Text>
           </View>
           <View
-            accessibilityLabel="Saltar por ahora"
+            accessibilityLabel="Terminar el alta más tarde"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -6577,7 +6577,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                Saltar
+                Más tarde
               </Text>
             </View>
           </View>
@@ -8309,7 +8309,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </Text>
           </View>
           <View
-            accessibilityLabel="Saltar por ahora"
+            accessibilityLabel="Terminar el alta más tarde"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -8370,7 +8370,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                Saltar
+                Más tarde
               </Text>
             </View>
           </View>
@@ -14419,7 +14419,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </Text>
           </View>
           <View
-            accessibilityLabel="Saltar por ahora"
+            accessibilityLabel="Terminar el alta más tarde"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -14480,7 +14480,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   }
                 }
               >
-                Saltar
+                Más tarde
               </Text>
             </View>
           </View>

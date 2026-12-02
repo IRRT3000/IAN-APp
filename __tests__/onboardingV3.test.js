@@ -122,7 +122,8 @@ describe('CA-3: «Saltar por ahora»', () => {
     await montar({ onCerrar });
     await presionarTexto('Empezar');
     await presionarTexto('Continuar');
-    await presionarEtiqueta('Saltar por ahora');
+    // Spec 244: en los pasos del alta el enlace dice «Más tarde».
+    await presionarEtiqueta('Terminar el alta más tarde');
     expect(onCerrar).toHaveBeenCalledTimes(1);
     expect(guardado).not.toHaveBeenCalled();
   });

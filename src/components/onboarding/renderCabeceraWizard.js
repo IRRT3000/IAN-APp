@@ -67,12 +67,13 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
               </BotonInteractivo>
             ) : !modoEdicion ? (
               <BotonInteractivo
-                accessibilityLabel={saltaPregunta ? 'Saltar esta pregunta' : 'Saltar por ahora'}
+                // Spec 244: fuera de las metas no se salta la pregunta sino el alta entera, y se puede seguir después.
+                accessibilityLabel={saltaPregunta ? 'Saltar esta pregunta' : 'Terminar el alta más tarde'}
                 onPress={saltaPregunta ? saltarPregunta : saltarOnboarding}
                 scaleDown={0.95}
                 style={styles.headerSkipBtn}
               >
-                <Text style={styles.headerSkipText}>Saltar</Text>
+                <Text style={styles.headerSkipText}>{saltaPregunta ? 'Saltar' : 'Más tarde'}</Text>
               </BotonInteractivo>
             ) : (
               <View style={styles.headerIconSpacer} />

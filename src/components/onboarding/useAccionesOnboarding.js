@@ -605,8 +605,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     if (modoEdicion || !onCerrar) return;
     vibrarSeleccionBascula();
     Keyboard.dismiss();
-    borrarBorrador?.();
-    if (onSaltar) onSaltar();
+    // Spec 244: el borrador se queda («Seguir donde lo dejé») y el nombre escrito llega al perfil.
+    if (onSaltar) onSaltar(sanitizarNombre(nombre));
     else onCerrar();
   };
 

@@ -570,7 +570,7 @@ export const guardarPerfilCompletoUsuario = async (datosPerfil = {}) => {
  * Un perfil ya completado no se toca. Lanza el error si no se pudo escribir.
  * @returns {Promise<Object>} El perfil tal como lo devuelve cargarPerfilUsuario
  */
-export const marcarOnboardingSaltado = async () => {
+export const marcarOnboardingSaltado = async (nombre) => {
   let guardado = {};
   try {
     const parsed = JSON.parse((await AsyncStorage.getItem(STORAGE_KEY_PERFIL)) || 'null');
@@ -581,6 +581,8 @@ export const marcarOnboardingSaltado = async () => {
   if (guardado.onboardingCompletado === true) return cargarPerfilUsuario();
   const nuevo = {
     ...guardado,
+    // Spec 244: el nombre ya escrito en el alta se conserva (si el perfil aún no tiene uno).
+    ...(typeof nombre === 'string' && nombre.trim() && !String(guardado.nombre ?? '').trim() ? { nombre: nombre.trim() } : {}),
     onboardingSaltado: true,
     onboardingCompletado: false,
     actualizadoEn: Date.now(),
