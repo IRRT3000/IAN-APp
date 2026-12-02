@@ -17,7 +17,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Encabezado */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>OBJETIVO</Text>
+          <Text style={styles.stepKicker}>Objetivo</Text>
           <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>¿Cuál es tu objetivo?</Text>
           <Text style={styles.stepSubtitle}>
             Elige tu meta actual. Puedes cambiarla cuando quieras desde Físico o desde

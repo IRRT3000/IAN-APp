@@ -6,10 +6,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import AvisoError from './base/AvisoError';
@@ -1204,7 +1204,7 @@ export default function LiveModeModal({
       >
         {/* Cabecera Ergonómica Despejada */}
         <View style={[styles.cabeceraLive, pantallaBaja ? styles.cabeceraLiveBaja : null]}>
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             style={styles.botonDescartar}
             onPress={confirmarDescarte}
@@ -1212,7 +1212,7 @@ export default function LiveModeModal({
             accessibilityLabel={esEdicion ? 'Descartar cambios' : itemRutina ? 'Salir de la rutina' : 'Descartar sesión activa'}
           >
             <Feather name="x" size={22} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
 
           <View style={styles.badgeLiveMode}>
             <View style={styles.puntoLiveAnimado} />
@@ -1220,7 +1220,7 @@ export default function LiveModeModal({
           </View>
 
           {/* Elemento de balance visual para centrar perfectamente el badge */}
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             style={styles.botonCalculadoraCabecera}
             onPress={() => {
@@ -1231,7 +1231,7 @@ export default function LiveModeModal({
             accessibilityLabel="Abrir calculadora de conversión de peso"
           >
             <Feather name="repeat" size={18} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
         </View>
 
         {/* Contenido scrolleable */}
@@ -1425,7 +1425,7 @@ export default function LiveModeModal({
 
                   {/* Spec 121 (RF-2): el ⋯ sustituye a la papelera (siempre visible); «Eliminar» está en la hoja. */}
                   <View style={styles.colAccion}>
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button"
                       style={styles.botonEliminarFila}
                       onPress={() => {
@@ -1436,7 +1436,7 @@ export default function LiveModeModal({
                       testID={`opciones-serie-${idx}`}
                     >
                       <Feather name="more-horizontal" size={18} color={TOKENS.colors.textSecondary} />
-                    </TouchableOpacity>
+                    </Tocable>
                   </View>
                 </View>
               );
@@ -1500,7 +1500,7 @@ export default function LiveModeModal({
                   .map((segundos) => {
                     const activa = duracionDescanso === segundos;
                     return (
-                      <TouchableOpacity
+                      <Tocable
                         key={`descanso-${segundos}`}
                         accessibilityRole="radio"
                         accessibilityLabel={nombreDuracion(segundos)}
@@ -1513,7 +1513,7 @@ export default function LiveModeModal({
                         >
                           {etiquetaDuracion(segundos)}
                         </Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     );
                   })}
               </View>
@@ -1535,11 +1535,10 @@ export default function LiveModeModal({
                 testID="ajuste-serie-teclado"
               />
             ) : null}
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button" accessibilityLabel="Ocultar teclado"
               style={[styles.botonOcultarTeclado, listoSoloIcono ? styles.botonOcultarSoloIcono : null]}
               onPress={() => Keyboard.dismiss()}
-              activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <Feather
@@ -1549,7 +1548,7 @@ export default function LiveModeModal({
                 style={listoSoloIcono ? null : { marginRight: 6 }}
               />
               {listoSoloIcono ? null : <Text style={styles.textoOcultarTeclado}>{TEXTO_LISTO_TECLADO}</Text>}
-            </TouchableOpacity>
+            </Tocable>
           </View>
         ) : (
           /* Barra Inferior Fija en Thumb-Zone (Ergonomía de una mano) */
@@ -1563,18 +1562,18 @@ export default function LiveModeModal({
             ]}
           >
             {franjaDescanso}
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button"
               accessibilityLabel="Agregar serie"
               accessibilityHint={series.length >= MAX_SERIES ? `Máximo ${MAX_SERIES} series` : undefined}
               aria-disabled={series.length >= MAX_SERIES}
               disabled={series.length >= MAX_SERIES}
+              estiloDesactivado={false}
               style={[
                 styles.botonSecundarioAgregar,
                 pantallaBaja ? styles.botonSecundarioAgregarBajo : null,
                 series.length >= MAX_SERIES && styles.botonDeshabilitado,
               ]}
-              activeOpacity={0.8}
               onPress={agregarSerie}
             >
               <Feather
@@ -1586,9 +1585,9 @@ export default function LiveModeModal({
               <Text style={styles.textoBotonSecundario}>
                 {series.length >= MAX_SERIES ? `Máximo ${MAX_SERIES} series` : 'Agregar Serie'}
               </Text>
-            </TouchableOpacity>
+            </Tocable>
 
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button"
               accessibilityLabel={
                 esEdicion
@@ -1598,7 +1597,6 @@ export default function LiveModeModal({
                     : 'Terminar y guardar ejercicio'
               }
               style={[styles.botonPrimarioTerminar, pantallaBaja ? styles.botonPrimarioTerminarBajo : null]}
-              activeOpacity={0.85}
               onPress={terminarSesion}
             >
               <Feather
@@ -1610,7 +1608,7 @@ export default function LiveModeModal({
               <Text style={[styles.textoBotonPrimario, pantallaBaja ? styles.textoBotonPrimarioBajo : null]}>
                 {esEdicion ? 'Guardar cambios' : siguienteRutina ? 'Guardar y seguir' : 'Terminar y guardar ejercicio'}
               </Text>
-            </TouchableOpacity>
+            </Tocable>
           </View>
         )}
 

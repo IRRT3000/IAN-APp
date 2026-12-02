@@ -12,7 +12,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Boton, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { EncabezadoSeccion, Tarjeta, Text } from '../base';
 import ContadorAnimado from '../base/ContadorAnimado';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 import { claveDelDia, useUltimoValorVisto } from '../../utils/ultimoValorVisto';
@@ -59,7 +59,7 @@ function CeldaHoyAnimada() {
 /**
  * @param {React.ReactNode} [props.pie] - Spec 158: la meta semanal fusionada; va fuera de la zona que abre el mapa.
  */
-export default function TarjetaConstancia({ fechas = [], hoy, primera = null, listo = true, onAbrir, onRegistrar, pie = null }) {
+export default function TarjetaConstancia({ fechas = [], hoy, primera = null, listo = true, onAbrir, pie = null }) {
   const celdas = useMemo(() => celdasConstancia(fechas, hoy, SEMANAS_CONSTANCIA), [fechas, hoy]);
   const cifraVentana = useMemo(() => textoDiasActivosVentana(fechas, hoy, primera), [fechas, hoy, primera]);
   const resumen = useMemo(() => resumenAccesibleConstancia(fechas, hoy, primera), [fechas, hoy, primera]);
@@ -81,10 +81,8 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
       <Tarjeta testID="tarjeta-constancia">
         <View role="region" aria-label={TITULO_CONSTANCIA}>
           <EncabezadoSeccion etiqueta={TITULO_CONSTANCIA} style={styles.encabezado} />
+          {/* Spec 164 (CA-1): sin botón propio; la acción principal es el «Registrar» fijo de abajo. */}
           <Text style={styles.vacio}>{TEXTO_CONSTANCIA_VACIA}</Text>
-          {typeof onRegistrar === 'function' ? (
-            <Boton texto="Registrar" icono="plus" onPress={onRegistrar} style={styles.boton} />
-          ) : null}
         </View>
         {pie}
       </Tarjeta>
@@ -170,7 +168,6 @@ const styles = StyleSheet.create({
   cifra: { ...T.metricM, color: C.textPrimary },
   detalle: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   vacio: { ...T.body, color: C.textPrimary },
-  boton: { marginTop: TOKENS.spacing.md, alignSelf: 'flex-start' },
   mapa: { flexDirection: 'row', gap: HUECO },
   columna: { gap: HUECO },
   celda: { width: LADO_CELDA, height: LADO_CELDA, borderRadius: 3, borderWidth: 1 },

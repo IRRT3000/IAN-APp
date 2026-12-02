@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from './base/Tocable';
 import { Text } from './base/Texto';
 import Animated, {
   useAnimatedStyle,
@@ -56,8 +57,7 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
 
   return (
     <Animated.View style={[styles.contenedorAnimado, estiloAnimado]}>
-      <TouchableOpacity
-        activeOpacity={0.92}
+      <Tocable
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
@@ -153,7 +153,7 @@ const TarjetaSesionEstudio = React.memo(function TarjetaSesionEstudio({
             <Text style={styles.textoDato}>{sesion.minutos} min</Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </Tocable>
     </Animated.View>
   );
 });

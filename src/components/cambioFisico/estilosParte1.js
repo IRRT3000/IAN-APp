@@ -168,6 +168,11 @@ export const estilosParte1 = {
     paddingVertical: 16,
   },
 
+  esqueletoCarga: {
+    alignSelf: 'stretch',
+    marginTop: 12,
+  },
+
   textoCarga: {
     color: TOKENS.colors.textPrimary,
     fontSize: 13,

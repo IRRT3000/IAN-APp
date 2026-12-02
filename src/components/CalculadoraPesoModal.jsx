@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import {
   Keyboard,
   StyleSheet,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -102,7 +102,7 @@ export default function CalculadoraPesoModal({
                   <Text style={styles.subtituloModal}>Báscula en tiempo real</Text>
                 </View>
 
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button"
                   style={styles.botonCerrar}
                   onPress={onCerrar}
@@ -110,19 +110,18 @@ export default function CalculadoraPesoModal({
                   accessibilityLabel="Cerrar calculadora de peso"
                 >
                   <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-                </TouchableOpacity>
+                </Tocable>
               </View>
 
               {/* Selector Pastilla Unificada [ Lbs ➔ Kg | Kg ➔ Lbs ] */}
               <View style={styles.contenedorPastilla} accessibilityRole="radiogroup" accessibilityLabel="Sentido de la conversión">
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="radio" accessibilityLabel="Convertir de libras a kilogramos" aria-checked={esLbsAKg}
                   style={[
                     styles.opcionPastilla,
                     esLbsAKg && styles.opcionPastillaActiva,
                   ]}
                   onPress={() => alternarModo(MODOS_CONVERSION.LBS_A_KG)}
-                  activeOpacity={0.7}
                 >
                   <Text
                     style={[
@@ -132,16 +131,15 @@ export default function CalculadoraPesoModal({
                   >
                     Lbs ➔ Kg
                   </Text>
-                </TouchableOpacity>
+                </Tocable>
 
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="radio" accessibilityLabel="Convertir de kilogramos a libras" aria-checked={!esLbsAKg}
                   style={[
                     styles.opcionPastilla,
                     !esLbsAKg && styles.opcionPastillaActiva,
                   ]}
                   onPress={() => alternarModo(MODOS_CONVERSION.KG_A_LBS)}
-                  activeOpacity={0.7}
                 >
                   <Text
                     style={[
@@ -151,7 +149,7 @@ export default function CalculadoraPesoModal({
                   >
                     Kg ➔ Lbs
                   </Text>
-                </TouchableOpacity>
+                </Tocable>
               </View>
 
               {/* Hero Input Numérico */}
@@ -211,11 +209,10 @@ export default function CalculadoraPesoModal({
               </View>
 
               {/* Botón CTA Listo / Aplicar */}
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button" accessibilityLabel={typeof onAplicar === 'function' ? 'Aplicar valor convertido' : 'Listo, cerrar calculadora'}
                 style={styles.botonAccionPrincipal}
                 onPress={manejarAccionPrincipal}
-                activeOpacity={0.85}
               >
                 <Feather
                   name="check"
@@ -226,7 +223,7 @@ export default function CalculadoraPesoModal({
                 <Text style={styles.textoBotonAccionPrincipal}>
                   {typeof onAplicar === 'function' ? 'Aplicar valor' : 'Listo'}
                 </Text>
-              </TouchableOpacity>
+              </Tocable>
             </View>
           </TouchableWithoutFeedback>
         </View>

@@ -130,7 +130,7 @@ export const TOKENS = {
     body: { fontSize: 16, lineHeight: 24, fontWeight: '400', letterSpacing: 0 },
     callout: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0 },
     caption: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.1 },
-    label: { fontSize: 11, lineHeight: 16, fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase' },
+    label: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0 },
     metricXL: { fontSize: 48, lineHeight: 52, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'] },
     metricL: { fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
     metricM: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3, fontVariant: ['tabular-nums'] },

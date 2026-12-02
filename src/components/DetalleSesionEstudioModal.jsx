@@ -2,9 +2,9 @@ import React from 'react';
 import {
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text } from './base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -80,7 +80,7 @@ export default function DetalleSesionEstudioModal({
       <View style={[styles.contenedorModal, { paddingTop: insets.top }]}>
         {/* Cabecera */}
         <View style={styles.cabeceraModal}>
-          <TouchableOpacity
+          <Tocable
             style={styles.botonCerrar}
             onPress={onCerrar}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -88,7 +88,7 @@ export default function DetalleSesionEstudioModal({
             accessibilityLabel="Cerrar detalle de sesión"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
           <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Detalle de Sesión</Text>
           <View style={styles.espaciadorCabecera} />
         </View>
@@ -212,10 +212,9 @@ export default function DetalleSesionEstudioModal({
             { paddingBottom: insets.bottom + 12 },
           ]}
         >
-          <TouchableOpacity
+          <Tocable
             style={styles.botonSecundarioEditar}
             onPress={handleIniciarEdicion}
-            activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel="Editar sesión"
           >
@@ -226,7 +225,7 @@ export default function DetalleSesionEstudioModal({
               style={{ marginRight: 6 }}
             />
             <Text style={styles.textoBotonSecundarioEditar}>Editar sesión</Text>
-          </TouchableOpacity>
+          </Tocable>
 
           <BotonBorrar ancho que={`sesión de ${nombreMateria}`} onBorrar={handleEjecutarBorrado} />
         </View>

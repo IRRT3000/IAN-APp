@@ -1,10 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text } from './base/Texto';
@@ -17,7 +15,7 @@ import Animated, {
 import { Feather } from '@expo/vector-icons';
 import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
-import { BannerHistorial, Boton, EncabezadoPantalla, EstadoVacio } from './base';
+import { BannerHistorial, Boton, EncabezadoPantalla, Esqueleto, EstadoVacio, Tocable } from './base';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -84,13 +82,12 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
 
   return (
     <Animated.View style={[styles.envoltorioPastilla, estiloAnimado]}>
-      <TouchableOpacity
+      <Tocable
         accessibilityLabel={`Filtrar por ${etiqueta}`}
         style={[styles.pastillaFiltro, esActiva && styles.pastillaFiltroActiva]}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
-        activeOpacity={0.85}
         accessibilityRole="tab"
         aria-selected={esActiva}
         hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
@@ -119,7 +116,7 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
         >
           {etiqueta}
         </Text>
-      </TouchableOpacity>
+      </Tocable>
     </Animated.View>
   );
 });
@@ -387,9 +384,12 @@ export default function EstudioView({
 
       {/* 4. Cuerpo de Sesiones con FadeIn */}
       {!datosCargados ? (
+        // Spec 162 (CA-1): esqueleto con la forma de las tarjetas de sesión; el lector oye «Cargando sesiones».
         <View style={styles.estadoCargando}>
-          <ActivityIndicator size="small" color={TOKENS.colors.accentWhite} />
-          <Text style={styles.textoCargando}>Cargando sesiones de estudio...</Text>
+          <Esqueleto forma="lista" testID="esqueleto-estudio" />
+          <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.soloLector}>
+            Cargando sesiones
+          </Text>
         </View>
       ) : (
         <Animated.View
@@ -421,7 +421,7 @@ export default function EstudioView({
                   materiaFiltro
                     ? 'Aún no hay sesiones de esta materia. Pulsa «Nueva sesión» para registrar una.'
                     : esHoy
-                      ? 'Aún no hay sesiones hoy. Registra la primera o mide la sesión con el cronómetro.'
+                      ? 'Aún no hay sesiones hoy.'
                       : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
                 }
               />
@@ -644,15 +644,16 @@ const styles = StyleSheet.create({
   },
   estadoCargando: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 48,
+    paddingHorizontal: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.sm,
   },
-  textoCargando: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 12,
+  // Texto solo para el lector de pantalla: no ocupa sitio ni se ve.
+  soloLector: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    overflow: 'hidden',
+    color: 'transparent', // sin opacity 0: VoiceOver no lee vistas con opacidad 0 (revisión Spec 162)
   },
   // Spec 093: barra opaca a todo lo ancho, igual que la de «Registrar» de Inicio.
   stickyFooterThumbZone: {

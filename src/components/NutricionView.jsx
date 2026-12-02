@@ -4,7 +4,6 @@ import {
   ScrollView,
   Platform,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text } from './base/Texto';
@@ -24,6 +23,7 @@ import {
   FilaMetricas,
   Metrica,
   Tarjeta,
+  Tocable,
 } from './base';
 import BotonIA, { NotaPrivacidadIA } from './base/BotonIA';
 import { obtenerEstadoClaveIA, releerClaveIA, useClaveIA } from '../utils/useClaveIA';
@@ -836,7 +836,7 @@ export default function NutricionView({
           {sinComidasDia ? (
             <View testID="nutricion-sin-comidas">
               <Text style={styles.etiquetaSinComidas}>Calorías</Text>
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel={etiquetaSinComidas}
                 aria-disabled={deshabilitarCaptura}
@@ -845,7 +845,7 @@ export default function NutricionView({
                 style={styles.accionSinComidas}
               >
                 <Text style={styles.textoSinComidas}>{textoSinComidas}</Text>
-              </TouchableOpacity>
+              </Tocable>
               {sinMeta ? null : (
                 <Text style={styles.textoMetaKcal}>{`Meta: ${metaMostrada.calorias} kcal`}</Text>
               )}
@@ -867,14 +867,14 @@ export default function NutricionView({
             <View style={styles.bloqueSinMeta}>
               <Text style={styles.textoMetaKcal}>Sin meta de calorías</Text>
               {typeof onCompletarPerfil === 'function' ? (
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button"
                   accessibilityLabel="Completar perfil"
                   style={styles.enlaceSinMeta}
                   onPress={onCompletarPerfil}
                 >
                   <Text style={styles.textoEnlaceSinMeta}>Completar perfil</Text>
-                </TouchableOpacity>
+                </Tocable>
               ) : null}
             </View>
           ) : sinComidasDia ? null : (
@@ -1147,12 +1147,11 @@ export default function NutricionView({
           const sinCalorias = esSinCalorias({ calorias: item.calorias, proteinas: prot, carbohidratos: carb, grasas: gras });
           // Solo el cuerpo es táctil: el botón «Borrar» queda fuera para no anidar botones (Spec 028).
           // Spec 051: editable en cualquier día de la tira.
-          const CuerpoTarjeta = TouchableOpacity;
+          const CuerpoTarjeta = Tocable;
           const propsCuerpo = {
             accessibilityRole: 'button',
             accessibilityLabel: sinCalorias ? `Editar ${tituloComida}, sin calorías` : `Editar ${tituloComida}`,
             accessibilityHint: 'Abre el formulario para corregir nombre, tipo, calorías y macros',
-            activeOpacity: 0.8,
             onPress: () => setModalManual({ visible: true, comida: item }),
           };
 

@@ -16,7 +16,7 @@ export const crearRenderPasoSexo = (ctx) => (...args) => {
   const renderPasoSexo = () => (
       <View style={styles.stepBlocksContainer}>
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>SEXO</Text>
+          <Text style={styles.stepKicker}>Sexo</Text>
           <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>¿Cuál es tu sexo?</Text>
           <Text style={styles.stepSubtitle}>
             Lo necesitamos para estimar cuántas calorías gastas.

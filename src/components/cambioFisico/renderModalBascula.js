@@ -5,7 +5,8 @@
 import { Feather } from '@expo/vector-icons';
 import { MOMENTOS_DIA, PASOS_BASCULA } from './base';
 import { etiquetaMomento } from '../../utils/textosMomento';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
@@ -59,16 +60,15 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   {PASOS_BASCULA.map((paso) => {
                     const etiqueta = paso > 0 ? `+${formatearDecimal(paso)}` : formatearDecimal(paso);
                     return (
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button" accessibilityLabel={`Ajustar peso ${etiqueta} kilogramos`}
                         key={etiqueta}
                         style={styles.botonPasoPeso}
                         hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                        activeOpacity={0.8}
                         onPress={() => ajustarPesoBascula(paso)}
                       >
                         <Text style={styles.textoBotonPasoPeso}>{etiqueta}</Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     );
                   })}
                 </View>
@@ -82,45 +82,45 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
   
                 <View style={styles.filaReloj12h}>
                   <View style={styles.columnaControlTiempo}>
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Aumentar hora"
                       style={styles.botonFlechaTiempo} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       onPress={() => ajustarHora12(1)}
                     >
                       <Feather name="chevron-up" size={16} color={TOKENS.colors.textPrimary} />
-                    </TouchableOpacity>
+                    </Tocable>
                     <Text style={styles.valorTiempoDigital} accessibilityLabel={`Hora: ${hora12}`}>
                       {String(hora12).padStart(2, '0')}
                     </Text>
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Disminuir hora"
                       style={styles.botonFlechaTiempo} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       onPress={() => ajustarHora12(-1)}
                     >
                       <Feather name="chevron-down" size={16} color={TOKENS.colors.textPrimary} />
-                    </TouchableOpacity>
+                    </Tocable>
                   </View>
   
                   <Text style={styles.dosPuntosReloj}>:</Text>
   
                   <View style={styles.columnaControlTiempo}>
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Sumar 5 minutos"
                       style={styles.botonFlechaTiempo} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       onPress={() => ajustarMinutos12(5)}
                     >
                       <Text style={styles.textoFlechaTiempo}>+5m</Text>
-                    </TouchableOpacity>
+                    </Tocable>
                     <Text style={styles.valorTiempoDigital}>
                       {String(minutos12).padStart(2, '0')}
                     </Text>
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Restar 5 minutos"
                       style={styles.botonFlechaTiempo} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       onPress={() => ajustarMinutos12(-5)}
                     >
                       <Text style={styles.textoFlechaTiempo}>-5m</Text>
-                    </TouchableOpacity>
+                    </Tocable>
                   </View>
                 </View>
   
@@ -128,7 +128,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   {MOMENTOS_DIA.map((m) => {
                     const activo = momentoDia === m;
                     return (
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="radio" accessibilityLabel={`Momento del día: ${etiquetaMomento(m)}`} aria-checked={activo}
                         key={m}
                         style={[
@@ -152,20 +152,20 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                         >
                           {etiquetaMomento(m)}
                         </Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     );
                   })}
                 </View>
               </View>
   
               <View style={styles.filaBotonesModal}>
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button" accessibilityLabel="Cancelar"
                   style={styles.botonCancelarModal}
                   onPress={() => setModalVisible(false)}
                 >
                   <Text style={styles.textoCancelarModal}>Cancelar</Text>
-                </TouchableOpacity>
+                </Tocable>
   
                 {/* Spec 115: sin clave, el botón de IA común (apagado, explica y ofrece Configuración). */}
                 {/* Mientras no se sabe si hay clave, un hueco de la misma altura (nunca el botón activo). */}
@@ -179,7 +179,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     style={styles.botonIAModal}
                   />
                 ) : (
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="button" accessibilityLabel="Analizar con Gemini" aria-busy={analizando || undefined}
                     aria-disabled={analizando || !pesoAjustado}
                     style={[
@@ -187,12 +187,13 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                       (analizando || !pesoAjustado) && styles.botonDeshabilitado,
                     ]}
                     disabled={analizando || !pesoAjustado}
+                    estiloDesactivado={false}
                     onPress={confirmarYAnalizarCambioFisico}
                   >
                     <Text style={[styles.textoConfirmarModal, (analizando || !pesoAjustado) && styles.textoDeshabilitado]}>
                       Analizar con Gemini
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 )}
               </View>
               <NotaPrivacidadIA apartado="fisico" activa={Boolean(claveIA?.disponible && modalVisible)} />

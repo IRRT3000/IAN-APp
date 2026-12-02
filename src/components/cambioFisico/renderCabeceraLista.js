@@ -2,13 +2,13 @@
  * Render de "renderCabeceraLista". ctx se rellena en el componente antes de renderizar.
  * Extraído sin cambios de CambioFisicoView.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { ActivityIndicator, Image, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, ScrollView, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { MAX_FOTOS_POR_ANALISIS } from './base';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/storage';
 import SelectorSemanal from '../SelectorSemanal';
-import { BannerHistorial, Boton, Chip, EncabezadoSeccion, EntradaSuave, FilaMetricas, Tarjeta } from '../base';
+import { BannerHistorial, Boton, Chip, EncabezadoSeccion, EntradaSuave, Esqueleto, FilaMetricas, Tarjeta, Tocable } from '../base';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
@@ -217,27 +217,27 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                               #{index + 1}
                             </Text>
                           </View>
-                          <TouchableOpacity
+                          <Tocable
                             accessibilityRole="button" accessibilityLabel="Quitar esta foto"
                             style={styles.botonQuitarFoto}
                             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                             onPress={() => quitarFotoSeleccionada(foto.idTemp)}
                           >
                             <Feather name="x" size={12} color={TOKENS.colors.textPrimary} />
-                          </TouchableOpacity>
+                          </Tocable>
                         </View>
                       ))}
                     </ScrollView>
   
                     <View style={styles.filaAccionesPreAnalisis}>
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button" accessibilityLabel="Continuar a báscula y hora" aria-busy={analizando || undefined}
                         style={[
                           styles.botonContinuarBascula,
                           analizando && styles.botonDeshabilitado,
                         ]}
-                        activeOpacity={0.85}
                         disabled={analizando}
+                        estiloDesactivado={false}
                         onPress={abrirMenuInteractivoPreAnalisis}
                       >
                         <Feather
@@ -249,23 +249,22 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                         <Text style={[styles.textoBotonContinuarBascula, analizando && styles.textoDeshabilitado]}>
                           Continuar a Báscula y Hora ({fotosSeleccionadas.length})
                         </Text>
-                      </TouchableOpacity>
+                      </Tocable>
   
-                      <TouchableOpacity
+                      <Tocable
                         accessibilityRole="button" accessibilityLabel="Quitar todas las fotos seleccionadas"
                         style={styles.botonLimpiarSeleccion}
                         disabled={analizando}
                         onPress={limpiarFotosSeleccionadas}
                       >
                         <Text style={styles.textoLimpiarSeleccion}>Limpiar</Text>
-                      </TouchableOpacity>
+                      </Tocable>
                     </View>
                   </View>
                 ) : null}
   
                 {analizando ? (
                   <View style={styles.contenedorCarga}>
-                    <ActivityIndicator size="large" color={TOKENS.colors.accentWhite} />
                     <Text style={styles.textoCarga}>
                       Analizando cambio físico y balance del día...
                     </Text>
@@ -273,6 +272,10 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                       {textoProgreso ||
                         'Procesando fotografías, perfil biológico y actividad de hoy'}
                     </Text>
+                    {/* Spec 162 (CA-3): la forma del análisis en lugar del spinner grande. */}
+                    <View style={styles.esqueletoCarga}>
+                      <Esqueleto forma="analisis" testID="esqueleto-fisico" />
+                    </View>
                   </View>
                 ) : null}
   

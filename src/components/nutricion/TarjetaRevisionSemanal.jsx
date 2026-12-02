@@ -116,7 +116,6 @@ export default function TarjetaRevisionSemanal({ comidas, perfil, metaActiva, fe
       ) : (
         <Text style={styles.detalle}>{textoFalta(estimacion)}</Text>
       )}
-      <Text style={styles.nota}>Funciona mejor si registras todo lo que comes.</Text>
     </View>
   );
 }

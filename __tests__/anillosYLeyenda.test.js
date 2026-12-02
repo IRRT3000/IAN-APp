@@ -398,7 +398,7 @@ describe('CA-11: macros del resumen del alta en filas', () => {
     const estiloCelda = StyleSheet.flatten(celda.props.style);
     expect(estiloCelda.flexDirection).toBe('row');
     expect(estiloCelda.justifyContent).toBe('space-between');
-    expect(within(celda).getByText('CARBOHIDRATOS')).toBeTruthy();
+    expect(within(celda).getByText('Carbohidratos')).toBeTruthy();
     expect(within(celda).getByText('250 g')).toBeTruthy();
     expect(screen.getByLabelText('Proteína: 140 gramos')).toBeTruthy();
     expect(screen.getByLabelText('Grasa: 70 gramos')).toBeTruthy();

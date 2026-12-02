@@ -3,7 +3,8 @@
  * Presentacional: los datos llegan de useMotivacionEntrenos.
  */
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from './base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
@@ -69,7 +70,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, 
         <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
           ESTA SEMANA
         </Text>
-        <TouchableOpacity
+        <Tocable
           accessibilityRole="button"
           accessibilityLabel="Cambiar meta semanal"
           aria-expanded={eligiendo}
@@ -78,7 +79,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, 
           onPress={() => setEligiendo((v) => !v)}
         >
           <Text style={styles.textoBotonMeta}>Cambiar meta</Text>
-        </TouchableOpacity>
+        </Tocable>
       </View>
 
       <View style={styles.filaCifras}>
@@ -144,7 +145,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, 
           {METAS_VALIDAS.map((n) => {
             const activa = n === meta;
             return (
-              <TouchableOpacity
+              <Tocable
                 key={n}
                 accessibilityRole="radio"
                 accessibilityLabel={`${textoDias(n)} por semana`}
@@ -153,7 +154,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, 
                 onPress={() => elegir(n)}
               >
                 <Text style={[styles.textoOpcion, activa && styles.textoOpcionActiva]}>{n}</Text>
-              </TouchableOpacity>
+              </Tocable>
             );
           })}
         </View>

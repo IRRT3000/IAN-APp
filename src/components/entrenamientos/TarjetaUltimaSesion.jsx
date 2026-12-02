@@ -2,7 +2,8 @@
  * Tarjeta «La última vez» de Live Mode (Spec 036, RF-2). Sin lógica: Live Mode decide cuándo se ve.
  */
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
@@ -88,7 +89,7 @@ export default function TarjetaUltimaSesion({
         {estancado ? <Text style={styles.explicacion}>{TEXTO_ESTANCAMIENTO}</Text> : null}
       </View>
       {objetivo && typeof onUsarObjetivo === 'function' ? (
-        <TouchableOpacity
+        <Tocable
           accessibilityRole="button"
           accessibilityLabel={`Usar el objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}
           style={[styles.boton, styles.botonSecundario]}
@@ -97,9 +98,9 @@ export default function TarjetaUltimaSesion({
         >
           <Feather name="trending-up" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
           <Text style={[styles.textoBoton, styles.textoBotonSecundario]}>Usar objetivo</Text>
-        </TouchableOpacity>
+        </Tocable>
       ) : null}
-      <TouchableOpacity
+      <Tocable
         accessibilityRole="button"
         accessibilityLabel={etiquetaRepetir(ultimaSesion)}
         style={styles.boton}
@@ -108,7 +109,7 @@ export default function TarjetaUltimaSesion({
       >
         <Feather name="rotate-ccw" size={16} color={TOKENS.colors.textInverse} style={{ marginRight: 6 }} />
         <Text style={styles.textoBoton}>Repetir</Text>
-      </TouchableOpacity>
+      </Tocable>
     </View>
   );
 }

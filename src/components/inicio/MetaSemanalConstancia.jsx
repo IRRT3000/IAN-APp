@@ -4,7 +4,8 @@
  * (icono de logro en el acento, sin háptico). Presentacional: los datos llegan de useMotivacionEntrenos.
  */
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
@@ -44,7 +45,7 @@ export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMe
         <Text style={styles.linea} accessibilityLabel={leido}>
           {lineaMetaSemanal(semana)}
         </Text>
-        <TouchableOpacity
+        <Tocable
           accessibilityRole="button"
           accessibilityLabel="Cambiar meta semanal"
           aria-expanded={eligiendo}
@@ -53,7 +54,7 @@ export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMe
           onPress={() => setEligiendo((v) => !v)}
         >
           <Text style={styles.textoBotonMeta}>Cambiar meta</Text>
-        </TouchableOpacity>
+        </Tocable>
       </View>
 
       {semana.cumplida ? (
@@ -69,7 +70,7 @@ export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMe
           {METAS_VALIDAS.map((n) => {
             const activa = n === meta;
             return (
-              <TouchableOpacity
+              <Tocable
                 key={n}
                 accessibilityRole="radio"
                 accessibilityLabel={`${textoDias(n)} por semana`}
@@ -78,7 +79,7 @@ export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMe
                 onPress={() => elegir(n)}
               >
                 <Text style={[styles.textoOpcion, activa && styles.textoOpcionActiva]}>{n}</Text>
-              </TouchableOpacity>
+              </Tocable>
             );
           })}
         </View>

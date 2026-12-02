@@ -62,7 +62,7 @@ export const crearRenderPasoActividad = (ctx) =>
       <Encabezado
         refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
-        kicker="ACTIVIDAD DIARIA"
+        kicker="Actividad diaria"
         titulo="¿Cuánto te mueves fuera del gimnasio?"
         subtitulo="Piensa en un día normal, sin contar tus entrenos."
       />
@@ -93,7 +93,7 @@ export const crearRenderPasoDias = (ctx) =>
       <Encabezado
         refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
-        kicker="ENTRENOS"
+        kicker="Entrenos"
         titulo="¿Cuántos días entrenas a la semana?"
         subtitulo="Cuenta los días de gimnasio o de deporte."
       />
@@ -132,7 +132,7 @@ export const crearRenderPasoRitmo = (ctx) =>
       <Encabezado
         refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
-        kicker="RITMO"
+        kicker="Ritmo"
         titulo={objetivo === 'Volumen' ? '¿A qué ritmo quieres subir?' : '¿A qué ritmo quieres bajar?'}
         subtitulo="Un ritmo suave es más fácil de mantener y protege tu músculo."
       />
@@ -165,7 +165,7 @@ export const crearRenderPasoProteina = (ctx) =>
       <Encabezado
         refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
-        kicker="PROTEÍNA"
+        kicker="Proteína"
         titulo="¿Cuánta proteína quieres comer?"
         subtitulo="Todas las opciones están dentro de lo recomendado para quien entrena fuerza."
       />
@@ -197,7 +197,7 @@ export const crearRenderPasoGrasa = (ctx) =>
       <Encabezado
         refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
-        kicker="GRASA CORPORAL · OPCIONAL"
+        kicker="Grasa corporal · opcional"
         titulo="¿Sabes tu porcentaje de grasa?"
         subtitulo="Si lo mediste hace poco (báscula de bioimpedancia, plicómetro), afina el cálculo. Si no, no pasa nada."
       />
@@ -219,7 +219,7 @@ export const crearRenderPasoGrasa = (ctx) =>
         {conocida ? (
           <View style={styles.instrumentCard}>
             <View style={styles.instrumentTopRow}>
-              <Text style={styles.fieldLabel}>GRASA CORPORAL</Text>
+              <Text style={styles.fieldLabel}>Grasa corporal</Text>
               <View style={styles.instrumentReadoutRow}>
                 <Text style={styles.instrumentBigValue}>{porcentajeGrasa}</Text>
                 <Text style={styles.instrumentUnitText}>%</Text>
@@ -287,14 +287,14 @@ export const crearRenderPasoResumen = (ctx) =>
       <Encabezado
         refTitulo={ponerTituloPaso}
         estilo={bloque1AnimStyle}
-        kicker="TU META DIARIA"
+        kicker="Tu meta diaria"
         titulo="Esto es lo que te recomendamos"
         subtitulo={`Gasto estimado ${resumen.gasto} kcal · ${textoObjetivo}. Puedes ajustarlo aquí o más tarde en Nutrición.`}
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
         <View style={styles.instrumentCard}>
           <FilaAjuste
-            etiqueta="CALORÍAS"
+            etiqueta="Calorías"
             leido={`Calorías: ${resumen.calorias} kilocalorías`}
             valor={resumen.calorias}
             unidad="KCAL"
@@ -310,7 +310,7 @@ export const crearRenderPasoResumen = (ctx) =>
               { clave: 'G', nombre: 'Grasa', valor: resumen.grasas },
             ].map((m) => (
               <View key={m.clave} style={styles.metaCeldaMacro} accessible accessibilityLabel={`${m.nombre}: ${m.valor} gramos`}>
-                <Text style={[styles.fieldLabel, styles.metaNombreMacro]}>{m.nombre.toUpperCase()}</Text>
+                <Text style={[styles.fieldLabel, styles.metaNombreMacro]}>{m.nombre}</Text>
                 <Text style={styles.metaValorMacro}>{`${m.valor} g`}</Text>
               </View>
             ))}
@@ -318,7 +318,7 @@ export const crearRenderPasoResumen = (ctx) =>
         </View>
         <View style={styles.instrumentCard}>
           <FilaAjuste
-            etiqueta="AGUA"
+            etiqueta="Agua"
             leido={`Agua: ${formatoMl(resumen.agua).replace(' L', ' litros')}`}
             valor={formatoMl(resumen.agua)}
             unidad=""

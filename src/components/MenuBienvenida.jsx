@@ -531,7 +531,6 @@ export default function MenuBienvenida({
             primera={actividadTotal?.primera ?? null}
             listo={agua.cargado && checkin.cargado}
             onAbrir={onAbrirConstancia ?? onIrAHeatmap}
-            onRegistrar={puedeRegistrar ? () => setHojaRegistroVisible(true) : undefined}
             pie={<MetaSemanalConstancia {...motivacion} />}
           />
         </EntradaSuave>

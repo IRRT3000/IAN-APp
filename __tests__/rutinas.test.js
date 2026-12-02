@@ -346,7 +346,7 @@ describe('CA-18 estático', () => {
 
   test.each(ARCHIVOS.filter((a) => a.endsWith('.jsx')))('%s: todo lo táctil tiene rol y nombre', (relativo) => {
     const texto = fs.readFileSync(path.resolve(relativo), 'utf8');
-    const aperturas = texto.match(/<(TouchableOpacity|Pressable|Pulsable)\b[^>]*>/gs) || [];
+    const aperturas = texto.match(/<(TouchableOpacity|Tocable|Pressable|Pulsable)\b[^>]*>/gs) || [];
     aperturas.forEach((a) => {
       expect(a).toMatch(/accessibilityRole=/);
       expect(a).toMatch(/accessibilityLabel=/);

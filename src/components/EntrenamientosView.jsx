@@ -3,7 +3,6 @@ import {
   FlatList,
   Platform,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text } from './base/Texto';
@@ -84,6 +83,7 @@ import {
   EstadoVacio,
   FilaMetricas,
   Tarjeta,
+  Tocable,
 } from './base';
 import { registrosDelDiaEnOrden } from '../utils/ordenSesionDia';
 import MenuOpcionesRegistro from './entrenamientos/MenuOpcionesRegistro';
@@ -157,18 +157,17 @@ function TarjetaEntrenamientoItem({
 
       <View style={styles.filaAccionesTarjeta}>
         {String(nombreVisible ?? '').trim() && typeof onVerProgreso === 'function' ? (
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             accessibilityLabel={`Ver progreso de ${nombreVisible}`}
             style={styles.botonAccionTarjeta}
-            activeOpacity={0.7}
             onPress={() => onVerProgreso(nombreVisible)}
           >
             <Feather name="trending-up" size={14} color={TOKENS.colors.textPrimary} style={styles.iconoAccionTarjeta} />
             <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
               Ver progreso
             </Text>
-          </TouchableOpacity>
+          </Tocable>
         ) : null}
         <View style={styles.espaciadorAcciones} />
         {/* Spec 051: los días pasados de la tira también se corrigen. Spec 152 (CA-3): Editar y Borrar, en el menú «…». */}
@@ -177,17 +176,16 @@ function TarjetaEntrenamientoItem({
 
       {tieneSeriesDetalle ? (
         <View style={styles.seccionDesglose}>
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button" accessibilityLabel={expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`} aria-expanded={expandido}
             style={styles.botonAlternarDesglose}
-            activeOpacity={0.7}
             onPress={alternarExpandido}
           >
             <Text style={styles.textoAlternarDesglose}>
               {expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`}
             </Text>
             <Feather name={expandido ? 'chevron-up' : 'chevron-down'} size={16} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
 
           {expandido ? (
             <View style={styles.filaChipsSeries}>
@@ -1057,7 +1055,7 @@ export default function EntrenamientosView({
           !cargado ? null : esHoy ? (
             <EstadoVacio
               icono="activity"
-              frase="Aún no hay ejercicios hoy. Pulsa «Empezar ejercicio» para registrar el primero."
+              frase="Aún no hay ejercicios hoy."
             />
           ) : (
             <EstadoVacio

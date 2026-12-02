@@ -3,11 +3,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
   useWindowDimensions,
 } from 'react-native';
+import Tocable from '../base/Tocable';
 import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
@@ -173,7 +173,7 @@ export default function DaySummaryModal({
                   </Text>
                 </View>
 
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button"
                   style={styles.botonCerrarCruz}
                   onPress={onClose}
@@ -181,13 +181,13 @@ export default function DaySummaryModal({
                   accessibilityLabel="Cerrar resumen del día"
                 >
                   <Feather name="x" size={18} color={TOKENS.colors.textPrimary} />
-                </TouchableOpacity>
+                </Tocable>
               </View>
 
               {/* Indicador del Vaso de Agua */}
               <View style={styles.seccionVaso}>
                 <View style={styles.filaVasoHeader}>
-                  <Text style={styles.etiquetaVaso}>DÍA COMPLETO</Text>
+                  <Text style={styles.etiquetaVaso}>Día completo</Text>
                   <Text style={[styles.porcentajeVaso, { color: estiloNivel.tinta }]}>
                     {porcentaje} %
                   </Text>
@@ -294,10 +294,9 @@ export default function DaySummaryModal({
                   </Pressable>
 
                   <View style={styles.filaBotonesAccesos}>
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Ir a entrenar"
                       style={[styles.botonAccesoPequeno, styles.botonPrimario]}
-                      activeOpacity={0.85}
                       onPress={() => {
                         onClose();
                         if (typeof onIrAEntrenos === 'function') onIrAEntrenos();
@@ -305,12 +304,11 @@ export default function DaySummaryModal({
                     >
                       <Feather name="activity" size={14} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
                       <Text style={styles.textoBotonPrimario}>Entrenar</Text>
-                    </TouchableOpacity>
+                    </Tocable>
 
-                    <TouchableOpacity
+                    <Tocable
                       accessibilityRole="button" accessibilityLabel="Ir a registrar comida"
                       style={styles.botonAccesoPequeno}
-                      activeOpacity={0.85}
                       onPress={() => {
                         onClose();
                         if (typeof onIrANutricion === 'function') onIrANutricion();
@@ -318,7 +316,7 @@ export default function DaySummaryModal({
                     >
                       <Feather name="pie-chart" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 4 }} />
                       <Text style={styles.textoBotonSecundario}>Comida</Text>
-                    </TouchableOpacity>
+                    </Tocable>
                   </View>
                 </View>
               ) : (
@@ -329,14 +327,13 @@ export default function DaySummaryModal({
                 </View>
               )}
 
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button" accessibilityLabel="Cerrar"
                 style={styles.botonCerrar}
-                activeOpacity={0.8}
                 onPress={onClose}
               >
                 <Text style={styles.textoBotonCerrar}>Cerrar</Text>
-              </TouchableOpacity>
+              </Tocable>
             </View>
           </TouchableWithoutFeedback>
         </View>
@@ -408,8 +405,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
   },
   porcentajeVaso: {
     fontSize: 15,

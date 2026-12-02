@@ -6,7 +6,8 @@
  * Accesibilidad: rol botón, «Más opciones de {nombre}» y `aria-expanded` (no `accessibilityState`, que la web ignora).
  */
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import BotonBorrar from '../base/BotonBorrar';
@@ -21,24 +22,22 @@ export default function MenuOpcionesRegistro({ nombre, item, onEditar, onBorrar 
   const puedeEditar = typeof onEditar === 'function';
   return (
     <>
-      <TouchableOpacity
+      <Tocable
         accessibilityRole="button"
         accessibilityLabel={nombreVisible ? `Más opciones de ${nombreVisible}` : 'Más opciones'}
         aria-expanded={abierto}
         style={[styles.botonMas, abierto ? styles.botonMasAbierto : null]}
-        activeOpacity={0.7}
         onPress={() => setAbierto((prev) => !prev)}
       >
         <Feather name="more-horizontal" size={18} color={C.textPrimary} />
-      </TouchableOpacity>
+      </Tocable>
       {abierto ? (
         <View style={styles.filaOpciones}>
           {puedeEditar ? (
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button"
               accessibilityLabel={`Editar ${nombreVisible}`}
               style={styles.botonEditar}
-              activeOpacity={0.7}
               onPress={() => {
                 setAbierto(false);
                 onEditar(item);
@@ -48,7 +47,7 @@ export default function MenuOpcionesRegistro({ nombre, item, onEditar, onBorrar 
               <Text style={styles.textoEditar} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                 Editar
               </Text>
-            </TouchableOpacity>
+            </Tocable>
           ) : null}
           <View style={styles.espaciador} />
           <BotonBorrar que={nombreVisible || 'ejercicio'} onBorrar={() => onBorrar?.(item)} />

@@ -133,8 +133,8 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
     // Orden: anillos → constancia → siguiente acción → tarjeta del día.
     expect(screen.getByTestId('anillos-fila')).toBeTruthy();
     expect(posicion('anillos-fila')).toBeLessThan(posicion('tarjeta-constancia'));
-    expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('Siguiente acción'));
-    expect(posicion('Siguiente acción')).toBeLessThan(posicion('boton-consejo-ia'));
+    expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('siguiente-accion'));
+    expect(posicion('siguiente-accion')).toBeLessThan(posicion('boton-consejo-ia'));
     // Una sola tarjeta del día (sin clave: el consejo sin clave), sin check-in a la vez ni «Esta semana» suelta.
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
     expect(screen.queryByTestId('animos')).toBeNull();
@@ -142,7 +142,7 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
     expect(screen.queryByTestId('tarjeta-semana-pasada')).toBeNull();
     // CA-3: «Resumen del día» va dentro de la tarjeta de Siguiente acción y abre la hoja.
     const resumen = screen.getByRole('button', { name: 'Resumen del día' });
-    expect(posicion('Siguiente acción')).toBeLessThan(posicion('Resumen del día'));
+    expect(posicion('siguiente-accion')).toBeLessThan(posicion('Resumen del día'));
     expect(posicion('Resumen del día')).toBeLessThan(posicion('boton-consejo-ia'));
     await fireEvent.press(resumen);
     await vaciar();

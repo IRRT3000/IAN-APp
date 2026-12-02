@@ -107,7 +107,7 @@ it('sin datos: dice lo que falta', async () => {
   storage.cargarCambiosFisicos.mockResolvedValue([]);
   await montar();
   expect(await screen.findByText('Necesito al menos 4 pesos repartidos en 14 días o más. Llevas 0 pesos.')).toBeTruthy();
-  expect(screen.getByText('Funciona mejor si registras todo lo que comes.')).toBeTruthy();
+  expect(screen.queryByText('Funciona mejor si registras todo lo que comes.')).toBeNull();
 });
 
 it('Spec 102, CA-7: con propuesta explica por qué sube y que la cifra se afina', async () => {

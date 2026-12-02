@@ -3,7 +3,8 @@
  * Exporta todos los datos a un archivo y los restaura desde uno, con confirmación y feedback.
  */
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import Tocable from './base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
@@ -179,14 +180,14 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
       </Pressable>
 
       <View style={styles.filaBotones}>
-        <TouchableOpacity
+        <Tocable
           accessibilityRole="button"
           accessibilityLabel="Exportar respaldo"
           aria-busy={ocupado === 'exportar'}
           aria-disabled={ocupado !== null}
           disabled={ocupado !== null}
+          estiloDesactivado={false}
           style={[styles.boton, styles.botonPrimario, ocupado !== null && styles.botonInactivo]}
-          activeOpacity={0.85}
           onPress={exportar}
         >
           {ocupado === 'exportar' ? (
@@ -195,17 +196,17 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
             <Feather name="download" size={14} color={TOKENS.colors.canvas} />
           )}
           <Text style={[styles.textoBoton, styles.textoBotonPrimario]}>Exportar</Text>
-        </TouchableOpacity>
+        </Tocable>
 
-        <TouchableOpacity
+        <Tocable
           accessibilityRole="button"
           accessibilityLabel="Restaurar respaldo"
           accessibilityHint="Reemplaza los datos actuales por los del archivo"
           aria-busy={ocupado === 'restaurar'}
           aria-disabled={ocupado !== null}
           disabled={ocupado !== null}
+          estiloDesactivado={false}
           style={[styles.boton, styles.botonSecundario, ocupado !== null && styles.botonInactivo]}
-          activeOpacity={0.85}
           onPress={restaurar}
         >
           {ocupado === 'restaurar' ? (
@@ -214,7 +215,7 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
             <Feather name="upload" size={14} color={TOKENS.colors.textPrimary} />
           )}
           <Text style={styles.textoBoton}>Restaurar</Text>
-        </TouchableOpacity>
+        </Tocable>
       </View>
 
       {/* Spec 114 (RF-7): desplegable con los pasos para pasar los datos a otro teléfono. */}

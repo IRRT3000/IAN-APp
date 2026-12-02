@@ -27,7 +27,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
       <View style={styles.stepBlocksContainer}>
         {/* Bloque 1: Estatura */}
         <Animated.View style={[styles.stepBlock, bloque1AnimStyle]}>
-          <Text style={styles.stepKicker}>ESTATURA Y PESO</Text>
+          <Text style={styles.stepKicker}>Estatura y peso</Text>
           <Text ref={ponerTituloPaso} accessibilityRole="header" aria-level={2} style={styles.stepTitle}>Tu estatura y peso</Text>
           <Text style={styles.stepSubtitle}>
             Anota tu estatura y tu peso de hoy. Así veremos tu progreso.
@@ -36,7 +36,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
           <View style={styles.instrumentCard}>
             <View style={styles.instrumentTopRow}>
               <View style={styles.instrumentTopRowIzquierda}>
-                <Text style={styles.fieldLabel}>ESTATURA TOTAL</Text>
+                <Text style={styles.fieldLabel}>Estatura total</Text>
                 <Text style={styles.instrumentRangeHint}>Rango: 120 – 230 cm</Text>
               </View>
               <View style={styles.instrumentReadoutRow}>
@@ -81,7 +81,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
           <View style={styles.instrumentCard}>
             <View style={styles.instrumentTopRow}>
               <View style={styles.instrumentTopRowIzquierda}>
-                <Text style={styles.fieldLabel}>PESO DE HOY</Text>
+                <Text style={styles.fieldLabel}>Peso de hoy</Text>
                 <Text style={styles.instrumentRangeHint}>{TEXTO_RANGO_PESO}</Text>
               </View>
               <View style={styles.instrumentReadoutRow}>
@@ -128,7 +128,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
             <View style={styles.instrumentCard}>
               <View style={styles.instrumentTopRow}>
                 <View style={styles.instrumentTopRowIzquierda}>
-                  <Text style={styles.fieldLabel}>PESO OBJETIVO (OPCIONAL)</Text>
+                  <Text style={styles.fieldLabel}>Peso objetivo (opcional)</Text>
                   <Text style={styles.instrumentRangeHint}>{TEXTO_RANGO_PESO}</Text>
                 </View>
                 <View style={styles.instrumentReadoutRow}>

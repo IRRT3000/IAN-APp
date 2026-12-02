@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Text } from '../base/Texto';
 import { PALETA_NIVELES_VASO } from '../../utils/waterGlassEngine';
 import { etiquetaCeldaHeatmap } from '../../utils/etiquetasFecha';
@@ -57,10 +58,10 @@ function HeatmapDayCell({
     : estiloNivel.texto;
 
   return (
-    <TouchableOpacity
+    <Tocable
       accessibilityRole="button" accessibilityLabel={etiquetaCeldaHeatmap({ fecha: fechaStr, nivel: nivelSeguro, esHoy: isToday, esFutura: isFuture })} aria-disabled={isFuture || undefined}
-      activeOpacity={isFuture ? 1 : 0.7}
       disabled={isFuture}
+      estiloDesactivado={false}
       onPress={handlePress}
       // Spec 109 (RF-3): el gestor de teclado web busca los días por fecha y arranca en hoy.
       dataSet={{ fecha: fechaStr, hoy: isToday ? '1' : undefined }}
@@ -123,7 +124,7 @@ function HeatmapDayCell({
           ]}
         />
       ) : null}
-    </TouchableOpacity>
+    </Tocable>
   );
 }
 

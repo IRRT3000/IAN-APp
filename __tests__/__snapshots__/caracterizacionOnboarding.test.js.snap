@@ -1331,12 +1331,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  NOMBRE
+                  Nombre
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -1394,12 +1393,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           "color": "#A9A6A0",
                           "fontSize": 11,
                           "fontWeight": "700",
-                          "letterSpacing": 1.1,
-                          "textTransform": "uppercase",
+                          "letterSpacing": 0,
                         }
                       }
                     >
-                      NOMBRE O ALIAS (OPCIONAL)
+                      Nombre o alias (opcional)
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -2121,12 +2119,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  SEXO
+                  Sexo
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -3204,12 +3201,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  FECHA DE NACIMIENTO
+                  Fecha de nacimiento
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -3255,12 +3251,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "color": "#A9A6A0",
                         "fontSize": 11,
                         "fontWeight": "700",
-                        "letterSpacing": 1.1,
-                        "textTransform": "uppercase",
+                        "letterSpacing": 0,
                       }
                     }
                   >
-                    FECHA ELEGIDA
+                    Fecha elegida
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
@@ -4757,12 +4752,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  ESTATURA Y PESO
+                  Estatura y peso
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -4827,12 +4821,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "color": "#A9A6A0",
                             "fontSize": 11,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        ESTATURA TOTAL
+                        Estatura total
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -5297,12 +5290,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "color": "#A9A6A0",
                             "fontSize": 11,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        PESO DE HOY
+                        Peso de hoy
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -5909,12 +5901,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "color": "#A9A6A0",
                             "fontSize": 11,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        PESO OBJETIVO (OPCIONAL)
+                        Peso objetivo (opcional)
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -6866,12 +6857,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  EXPERIENCIA
+                  Experiencia
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -7109,12 +7099,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "color": "#A9A6A0",
                         "fontSize": 11,
                         "fontWeight": "700",
-                        "letterSpacing": 1.1,
-                        "textTransform": "uppercase",
+                        "letterSpacing": 0,
                       }
                     }
                   >
-                    FECHA DE INICIO
+                    Fecha de inicio
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}
@@ -8661,12 +8650,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  OBJETIVO
+                  Objetivo
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -10069,12 +10057,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  ACTIVIDAD DIARIA
+                  Actividad diaria
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -11237,12 +11224,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  ENTRENOS
+                  Entrenos
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -12639,12 +12625,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  PROTEÍNA
+                  Proteína
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -13840,12 +13825,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  GRASA CORPORAL · OPCIONAL
+                  Grasa corporal · opcional
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -14776,12 +14760,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  TU META DIARIA
+                  Tu meta diaria
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -14869,12 +14852,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "color": "#A9A6A0",
                             "fontSize": 11,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        CALORÍAS
+                        Calorías
                       </Text>
                       <View
                         style={
@@ -15120,8 +15102,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "color": "#A9A6A0",
                               "fontSize": 11,
                               "fontWeight": "700",
-                              "letterSpacing": 1.1,
-                              "textTransform": "uppercase",
+                              "letterSpacing": 0,
                             },
                             {
                               "flexShrink": 1,
@@ -15129,7 +15110,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        PROTEÍNA
+                        Proteína
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -15165,8 +15146,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "color": "#A9A6A0",
                               "fontSize": 11,
                               "fontWeight": "700",
-                              "letterSpacing": 1.1,
-                              "textTransform": "uppercase",
+                              "letterSpacing": 0,
                             },
                             {
                               "flexShrink": 1,
@@ -15174,7 +15154,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        CARBOHIDRATOS
+                        Carbohidratos
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -15210,8 +15190,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "color": "#A9A6A0",
                               "fontSize": 11,
                               "fontWeight": "700",
-                              "letterSpacing": 1.1,
-                              "textTransform": "uppercase",
+                              "letterSpacing": 0,
                             },
                             {
                               "flexShrink": 1,
@@ -15219,7 +15198,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                       >
-                        GRASA
+                        Grasa
                       </Text>
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -15277,12 +15256,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "color": "#A9A6A0",
                             "fontSize": 11,
                             "fontWeight": "700",
-                            "letterSpacing": 1.1,
-                            "textTransform": "uppercase",
+                            "letterSpacing": 0,
                           }
                         }
                       >
-                        AGUA
+                        Agua
                       </Text>
                       <View
                         style={
@@ -16799,12 +16777,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                       "color": "#A9A6A0",
                       "fontSize": 11,
                       "fontWeight": "800",
-                      "letterSpacing": 1.3,
-                      "textTransform": "uppercase",
+                      "letterSpacing": 0,
                     }
                   }
                 >
-                  NOMBRE
+                  Nombre
                 </Text>
                 <Text
                   accessibilityRole="header"
@@ -16862,12 +16839,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                           "color": "#A9A6A0",
                           "fontSize": 11,
                           "fontWeight": "700",
-                          "letterSpacing": 1.1,
-                          "textTransform": "uppercase",
+                          "letterSpacing": 0,
                         }
                       }
                     >
-                      NOMBRE O ALIAS (OPCIONAL)
+                      Nombre o alias (opcional)
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}

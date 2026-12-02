@@ -69,14 +69,12 @@ describe('Spec 150 · tarjeta', () => {
     expect(screen.queryByText(TEXTO_CONSTANCIA_VACIA)).toBeNull();
   });
 
-  it('CA-2: con 0 días activos, estado de inicio con el botón de registrar y sin mapa', async () => {
-    const onRegistrar = jest.fn();
+  it('CA-2 (Spec 164, CA-1): con 0 días activos, solo título y frase, sin botón propio ni mapa', async () => {
     const onAbrir = jest.fn();
-    await render(<TarjetaConstancia fechas={[]} hoy={HOY} onAbrir={onAbrir} onRegistrar={onRegistrar} />);
+    await render(<TarjetaConstancia fechas={[]} hoy={HOY} onAbrir={onAbrir} />);
     expect(screen.getByText(TEXTO_CONSTANCIA_VACIA)).toBeTruthy();
     expect(screen.queryByTestId('mapa-constancia', { includeHiddenElements: true })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar' }));
-    expect(onRegistrar).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button')).toBeNull();
     expect(onAbrir).not.toHaveBeenCalled();
   });
 });

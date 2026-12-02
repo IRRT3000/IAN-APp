@@ -8,11 +8,11 @@
  * - Sin `cerrarConEscape` (INC-035/039/040): el Escape de RNW ya cierra la hoja de arriba.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import { Text, TextInput } from '../base/Texto';
-import { Boton, BotonIA, Pulsable } from '../base';
+import { Boton, BotonIA, Pulsable, Tocable } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { estilosFormulario as styles } from './estilosFormulario';
@@ -216,14 +216,14 @@ export default function HojaBuscarPlato({
               <Text style={styles.tituloCabecera} accessibilityRole="header" aria-level={2}>
                 Buscar plato
               </Text>
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar la búsqueda"
                 style={styles.botonCerrar}
                 onPress={onCerrar}
               >
                 <Feather name="x" size={20} color={C.textSecondary} />
-              </TouchableOpacity>
+              </Tocable>
             </View>
             {editando ? null : (
               <TextInput

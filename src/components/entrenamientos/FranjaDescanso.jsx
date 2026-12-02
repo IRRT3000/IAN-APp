@@ -3,7 +3,8 @@
  * No es región en vivo: los anuncios los hace Live Mode al empezar y al terminar.
  */
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
@@ -41,22 +42,22 @@ export default function FranjaDescanso({ restante, terminado, onSumar, onSaltar,
       </View>
       {terminado ? null : (
         <View style={styles.acciones}>
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             accessibilityLabel="Sumar 15 segundos"
             style={[styles.boton, compacta && styles.botonCompacto]}
             onPress={onSumar}
           >
             <Text style={styles.textoBoton}>+15 s</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Tocable>
+          <Tocable
             accessibilityRole="button"
             accessibilityLabel="Saltar descanso"
             style={[styles.boton, compacta && styles.botonCompacto]}
             onPress={onSaltar}
           >
             <Text style={styles.textoBoton}>Saltar</Text>
-          </TouchableOpacity>
+          </Tocable>
         </View>
       )}
     </View>

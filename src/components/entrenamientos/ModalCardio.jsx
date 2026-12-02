@@ -4,7 +4,8 @@
  * Guarda aquí mismo; si falla, avisa con mostrarAlerta y el modal sigue abierto.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import { Text, TextInput } from '../base/Texto';
@@ -161,14 +162,14 @@ export default function ModalCardio({
           <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
             {titulo}
           </Text>
-          <TouchableOpacity
+          <Tocable
             accessibilityRole="button"
             accessibilityLabel="Cerrar sin guardar"
             style={styles.botonCerrar}
             onPress={cerrar}
           >
             <Feather name="x" size={20} color={C.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
         </View>
 
         <ScrollView

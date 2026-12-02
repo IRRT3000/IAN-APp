@@ -5,7 +5,7 @@
  * Spec 151: tarjeta «Inicio → Ahora» (primer registro frente a la mejor marca) que se puede compartir (`puedeCompartir`).
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import HojaGlosario, { BotonGlosario } from '../base/HojaGlosario';
@@ -26,7 +26,7 @@ import { notaDeEjercicio } from '../../utils/nombresEjercicio';
 import { cargarNotasEjercicio } from '../../services/storage';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
-import { Chip, Pulsable } from '../base';
+import { Chip, Pulsable, Tocable } from '../base';
 import GraficaEjercicio from './GraficaEjercicio';
 import HojaSesionEjercicio from './HojaSesionEjercicio';
 import ExplicacionProgreso from './ExplicacionProgreso';
@@ -183,14 +183,14 @@ export default function ModalProgresoEjercicio({
                 </View>
               ) : null}
             </View>
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button"
               accessibilityLabel="Cerrar progreso"
               style={styles.botonCerrar}
               onPress={onCerrar}
             >
               <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-            </TouchableOpacity>
+            </Tocable>
           </View>
 
           <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContenido} showsVerticalScrollIndicator={false}>
@@ -219,7 +219,7 @@ export default function ModalProgresoEjercicio({
                       {METRICAS.map((m) => {
                         const activa = m.clave === metrica;
                         return (
-                          <TouchableOpacity
+                          <Tocable
                             key={m.clave}
                             accessibilityRole="radio"
                             accessibilityLabel={m.nombre}
@@ -228,7 +228,7 @@ export default function ModalProgresoEjercicio({
                             onPress={() => setMetrica(m.clave)}
                           >
                             <Text style={[styles.textoOpcion, activa && styles.textoOpcionActiva]}>{m.titulo}</Text>
-                          </TouchableOpacity>
+                          </Tocable>
                         );
                       })}
                     </View>

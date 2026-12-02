@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import { Text } from './base/Texto';
 import BotonIA from './base/BotonIA';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -460,9 +460,8 @@ export default function ResumenEstudioCard({
       {/* Botón Colapsable "Ver análisis detallado" */}
       {resumenDetallado ? (
         <View style={styles.contenedorColapsable}>
-          <TouchableOpacity
+          <Tocable
             style={styles.botonToggleDetalle}
-            activeOpacity={0.85}
             onPress={handleToggleDetalle}
             accessibilityRole="button"
             accessibilityLabel={
@@ -481,7 +480,7 @@ export default function ResumenEstudioCard({
               size={16}
               color={TOKENS.colors.textSecondary}
             />
-          </TouchableOpacity>
+          </Tocable>
 
           {detalleExpandido ? (
             <Animated.View

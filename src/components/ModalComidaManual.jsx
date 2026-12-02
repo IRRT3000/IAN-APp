@@ -7,7 +7,8 @@
  * «Guardar en Mis comidas» guarda los valores ya guardados de la comida (M6).
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Tocable from './base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
@@ -289,14 +290,14 @@ export default function ModalComidaManual({
               <Text style={styles.tituloCabecera} accessibilityRole="header" aria-level={2}>
                 {titulo}
               </Text>
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel={escaneando ? 'Cerrar el escáner' : 'Cerrar sin guardar'}
                 style={styles.botonCerrar}
                 onPress={cerrar}
               >
                 <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-              </TouchableOpacity>
+              </Tocable>
             </View>
 
             <ScrollView
@@ -346,18 +347,19 @@ export default function ModalComidaManual({
                     placeholder="Ej. 150 g de pollo, una taza de arroz y ensalada con aceite"
                     placeholderTextColor={TOKENS.colors.textMuted}
                   />
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="button"
                     accessibilityLabel={calculando ? 'Calculando con IA' : 'Calcular calorías y macros con IA'}
                     aria-disabled={!puedeCalcular || undefined}
                     aria-busy={calculando || undefined}
                     disabled={!puedeCalcular}
+                    estiloDesactivado={false}
                     onPress={calcularConIA}
                     style={[styles.botonSecundario, propios.botonIA, !puedeCalcular && propios.botonIAApagado]}
                   >
                     <Feather name="zap" size={16} color={TOKENS.colors.textPrimary} style={propios.iconoIA} />
                     <Text style={styles.textoBotonSecundario}>{calculando ? 'Calculando…' : 'Calcular con IA'}</Text>
-                  </TouchableOpacity>
+                  </Tocable>
                   {errorIA ? (
                     <Text style={propios.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
                       {errorIA}
@@ -427,15 +429,15 @@ export default function ModalComidaManual({
 
             {escaneando ? null : (
             <View style={styles.footerAcciones}>
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel="Cancelar"
                 style={styles.botonSecundario}
                 onPress={pedirCierre}
               >
                 <Text style={styles.textoBotonSecundario}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Tocable>
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel={esEdicion ? 'Guardar cambios' : 'Guardar en mi día'}
                 aria-disabled={deshabilitado || undefined}
@@ -443,6 +445,7 @@ export default function ModalComidaManual({
                 style={[styles.botonPrimario, deshabilitado && styles.botonDeshabilitado]}
                 onPress={guardar}
                 disabled={deshabilitado}
+                estiloDesactivado={false}
               >
                 <Feather
                   name="check"
@@ -453,7 +456,7 @@ export default function ModalComidaManual({
                 <Text style={[styles.textoBotonPrimario, deshabilitado && styles.textoDeshabilitado]}>
                   {esEdicion ? 'Guardar cambios' : 'Guardar'}
                 </Text>
-              </TouchableOpacity>
+              </Tocable>
             </View>
             )}
           </View>

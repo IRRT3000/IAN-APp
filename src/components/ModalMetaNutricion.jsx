@@ -2,7 +2,7 @@
  * Meta diaria de kcal y macros: automática desde el perfil o propia (Spec 028, RF-4).
  */
 import React, { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
@@ -12,7 +12,7 @@ import { LIMITES_META_NUTRICION } from '../services/storage';
 import { anunciarError } from '../utils/accesibilidad';
 import { reescalarMacros } from '../utils/metaNutricional';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
-import { Chip } from './base';
+import { Chip, Tocable } from './base';
 import { METAS_AGUA_ML } from '../utils/metaAgua';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
@@ -189,14 +189,14 @@ export default function ModalMetaNutricion({
               <Text style={styles.tituloCabecera} accessibilityRole="header" aria-level={2}>
                 Meta diaria
               </Text>
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar sin guardar"
                 style={styles.botonCerrar}
                 onPress={pedirCierre}
               >
                 <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-              </TouchableOpacity>
+              </Tocable>
             </View>
 
             <ScrollView
@@ -216,7 +216,7 @@ export default function ModalMetaNutricion({
                 Estimación orientativa, no es consejo médico.
               </Text>
 
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel="Usar meta automática"
                 aria-disabled={guardando || undefined}
@@ -225,10 +225,10 @@ export default function ModalMetaNutricion({
                 disabled={guardando}
               >
                 <Text style={styles.textoEnlace}>Usar meta automática</Text>
-              </TouchableOpacity>
+              </Tocable>
               {/* Spec 069: recalcular con las preguntas de actividad, días, ritmo, proteína y grasa. */}
               {typeof onRecalcular === 'function' ? (
-                <TouchableOpacity
+                <Tocable
                   accessibilityRole="button"
                   accessibilityLabel="Recalcular con preguntas"
                   aria-disabled={guardando || undefined}
@@ -237,7 +237,7 @@ export default function ModalMetaNutricion({
                   disabled={guardando}
                 >
                   <Text style={styles.textoEnlace}>Recalcular con preguntas</Text>
-                </TouchableOpacity>
+                </Tocable>
               ) : null}
 
               {/* Spec 123 (RF-6): las metas que dio el médico van en la meta propia (kcal, macros y agua). */}
@@ -286,15 +286,15 @@ export default function ModalMetaNutricion({
             </ScrollView>
 
             <View style={styles.footerAcciones}>
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel="Cancelar"
                 style={styles.botonSecundario}
                 onPress={pedirCierre}
               >
                 <Text style={styles.textoBotonSecundario}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Tocable>
+              <Tocable
                 accessibilityRole="button"
                 accessibilityLabel="Guardar meta"
                 aria-disabled={guardando || !metaAguaCargada || undefined}
@@ -302,9 +302,10 @@ export default function ModalMetaNutricion({
                 style={[styles.botonPrimario, (guardando || !metaAguaCargada) && styles.botonDeshabilitado]}
                 onPress={guardarPropia}
                 disabled={guardando || !metaAguaCargada}
+                estiloDesactivado={false}
               >
                 <Text style={[styles.textoBotonPrimario, (guardando || !metaAguaCargada) && styles.textoDeshabilitado]}>Guardar meta</Text>
-              </TouchableOpacity>
+              </Tocable>
             </View>
           </View>
         </KeyboardAvoidingView>

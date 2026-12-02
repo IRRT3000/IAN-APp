@@ -248,8 +248,7 @@ export const estilosParte1 = {
     color: TOKENS.colors.textSecondary,
     fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 1.3,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
   },
 
   stepTitle: {
@@ -270,8 +269,7 @@ export const estilosParte1 = {
     color: TOKENS.colors.textSecondary,
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
   },
 
   fieldSubtleHint: {

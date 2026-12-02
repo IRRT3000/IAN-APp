@@ -27,21 +27,27 @@ export const DURACION_PARTE = 200;
 export const PASO_PARTE = 60;
 const ANCHO_BRILLO = 96;
 
-// Forma de cada resultado: g = barra gruesa, f = barra fina (con su ancho), b = bloque.
+// Forma de cada resultado: g = barra gruesa, f = barra fina (con su ancho), b = bloque (con `alto` opcional).
+// Spec 162: `lista` (3 tarjetas de sesión de Estudio) y `comida` (resultado del análisis de comida).
 export const FORMAS_ESQUELETO = {
   analisis: [{ t: 'g' }, { t: 'f', ancho: '92%' }, { t: 'f', ancho: '84%' }, { t: 'f', ancho: '70%' }, { t: 'b' }],
   semana: [{ t: 'f', ancho: '96%' }, { t: 'f', ancho: '88%' }, { t: 'f', ancho: '64%' }, { t: 'b' }],
   consejo: [{ t: 'g', ancho: '60%' }, { t: 'f', ancho: '94%' }, { t: 'f', ancho: '78%' }],
+  lista: [{ t: 'b', alto: 72 }, { t: 'b', alto: 72 }, { t: 'b', alto: 72 }],
+  comida: [{ t: 'g' }, { t: 'f', ancho: '90%' }, { t: 'f', ancho: '80%' }, { t: 'f', ancho: '60%' }],
 };
 
-function Barra({ tipo, ancho, progreso, animar }) {
+function Barra({ tipo, ancho, alto, progreso, animar }) {
   const [anchoReal, setAnchoReal] = useState(0);
   const medir = useCallback((e) => setAnchoReal(e.nativeEvent.layout.width), []);
   const estiloBrillo = useAnimatedStyle(() => ({
     transform: [{ translateX: -ANCHO_BRILLO + progreso.value * (anchoReal + ANCHO_BRILLO) }],
   }));
   return (
-    <View style={[styles[tipo], ancho ? { width: ancho } : null]} onLayout={animar ? medir : undefined}>
+    <View
+      style={[styles[tipo], ancho ? { width: ancho } : null, alto ? { height: alto } : null]}
+      onLayout={animar ? medir : undefined}
+    >
       {animar && anchoReal > 0 ? <Animated.View style={[styles.brillo, estiloBrillo]} /> : null}
     </View>
   );
@@ -72,7 +78,7 @@ export default function Esqueleto({ forma = 'analisis', testID = 'esqueleto-ia' 
       style={styles.contenedor}
     >
       {partes.map((p, i) => (
-        <Barra key={`${p.t}-${i}`} tipo={p.t} ancho={p.ancho} progreso={progreso} animar={!reducir} />
+        <Barra key={`${p.t}-${i}`} tipo={p.t} ancho={p.ancho} alto={p.alto} progreso={progreso} animar={!reducir} />
       ))}
     </View>
   );

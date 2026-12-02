@@ -5,9 +5,9 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Tocable from './base/Tocable';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import TextoErrorCampo from './base/TextoErrorCampo';
@@ -308,7 +308,7 @@ export default function SesionEstudioModal({
       >
         {/* Cabecera Ergonómica */}
         <View style={styles.cabeceraModal}>
-          <TouchableOpacity
+          <Tocable
             style={styles.botonCerrar}
             onPress={pedirCierre}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -316,7 +316,7 @@ export default function SesionEstudioModal({
             accessibilityLabel="Cerrar formulario de sesión"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </TouchableOpacity>
+          </Tocable>
 
           <View style={styles.bloqueTituloModal}>
             <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
@@ -360,7 +360,7 @@ export default function SesionEstudioModal({
               {materiasSelector.map((mat) => {
                 const seleccionada = materiaId === mat.id;
                 return (
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel={`Materia ${mat.nombre}`} aria-checked={seleccionada}
                     key={mat.id}
                     style={[
@@ -368,7 +368,6 @@ export default function SesionEstudioModal({
                       seleccionada && styles.chipMateriaActivo,
                     ]}
                     onPress={() => handleSeleccionarMateria(mat.id)}
-                    activeOpacity={0.75}
                   >
                     <Text
                       style={[
@@ -378,19 +377,18 @@ export default function SesionEstudioModal({
                     >
                       {mat.nombre}
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 );
               })}
               </View>
 
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button" accessibilityLabel="Nueva materia"
                 style={styles.botonAgregarMateriaChip}
                 onPress={() => {
                   vibrarSeleccionBascula();
                   setMostrandoNuevaMateria(!mostrandoNuevaMateria);
                 }}
-                activeOpacity={0.75}
               >
                 <Feather
                   name="plus"
@@ -399,7 +397,7 @@ export default function SesionEstudioModal({
                   style={{ marginRight: 4 }}
                 />
                 <Text style={styles.textoBotonAgregarMateria}>Nueva materia</Text>
-              </TouchableOpacity>
+              </Tocable>
             </ScrollView>
 
             {/* Formulario en línea de creación de materia */}
@@ -421,7 +419,7 @@ export default function SesionEstudioModal({
 
                 <View style={styles.filaCategoriaNuevaMateria}>
                   <View accessibilityRole="radiogroup" accessibilityLabel="Categoría" style={styles.grupoCategoriaNuevaMateria}>
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel="Categoría Escuela" aria-checked={categoriaNuevaMateria === 'Escuela'}
                     style={[
                       styles.pastillaCategoria,
@@ -442,9 +440,9 @@ export default function SesionEstudioModal({
                     >
                       Escuela
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
 
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel="Categoría Personal" aria-checked={categoriaNuevaMateria === 'Personal'}
                     style={[
                       styles.pastillaCategoria,
@@ -465,10 +463,10 @@ export default function SesionEstudioModal({
                     >
                       Personal
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                   </View>
 
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="button" accessibilityLabel="Guardar nueva materia"
                     style={styles.botonConfirmarNuevaMateria}
                     onPress={handleGuardarNuevaMateriaRapida}
@@ -479,7 +477,7 @@ export default function SesionEstudioModal({
                       size={16}
                       color={TOKENS.colors.textInverse}
                     />
-                  </TouchableOpacity>
+                  </Tocable>
                 </View>
 
                 {errorNuevaMateria ? (
@@ -530,7 +528,7 @@ export default function SesionEstudioModal({
               {NIVELES_COMPRENSION.map((niv) => {
                 const activo = comprension === niv;
                 return (
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel={`Comprensión: ${niv}`} aria-checked={activo}
                     key={niv}
                     style={[
@@ -538,7 +536,6 @@ export default function SesionEstudioModal({
                       activo && styles.opcionComprensionActiva,
                     ]}
                     onPress={() => handleSeleccionarComprension(niv)}
-                    activeOpacity={0.8}
                   >
                     <Text
                       style={[
@@ -548,7 +545,7 @@ export default function SesionEstudioModal({
                     >
                       {niv}
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 );
               })}
             </View>
@@ -579,7 +576,7 @@ export default function SesionEstudioModal({
               {MINUTOS_RAPIDOS.map((val) => {
                 const activo = Number(minutos) === val && !minutosManual;
                 return (
-                  <TouchableOpacity
+                  <Tocable
                     accessibilityRole="radio" accessibilityLabel={`${val} minutos`} aria-checked={activo}
                     key={val}
                     style={[
@@ -597,7 +594,7 @@ export default function SesionEstudioModal({
                     >
                       {val}m
                     </Text>
-                  </TouchableOpacity>
+                  </Tocable>
                 );
               })}
               </View>
@@ -666,11 +663,10 @@ export default function SesionEstudioModal({
         {/* Barra Accesoria de Teclado vs Sticky CTA Guardar (Defensa 9) */}
         {tecladoVisible ? (
           <View style={styles.barraAccesoriaTeclado}>
-            <TouchableOpacity
+            <Tocable
               accessibilityRole="button" accessibilityLabel="Ocultar teclado"
               style={styles.botonDescartarTeclado}
               onPress={() => Keyboard.dismiss()}
-              activeOpacity={0.8}
             >
               <Feather
                 name="corner-down-left"
@@ -681,7 +677,7 @@ export default function SesionEstudioModal({
               <Text style={styles.textoBotonDescartarTeclado}>
                 Listo / Ocultar teclado
               </Text>
-            </TouchableOpacity>
+            </Tocable>
           </View>
         ) : (
           <View
@@ -690,14 +686,14 @@ export default function SesionEstudioModal({
               { paddingBottom: insets.bottom + 12 },
             ]}
           >
-            <TouchableOpacity
+            <Tocable
               style={[
                 styles.botonPrimarioGuardar,
                 guardando && styles.botonDeshabilitado,
               ]}
               onPress={handleGuardar}
               disabled={guardando}
-              activeOpacity={0.85}
+              estiloDesactivado={false}
               accessibilityRole="button"
               accessibilityLabel={
                 guardando
@@ -720,7 +716,7 @@ export default function SesionEstudioModal({
                     ? 'Actualizar sesión'
                     : 'Guardar sesión'}
               </Text>
-            </TouchableOpacity>
+            </Tocable>
           </View>
         )}
       </KeyboardAvoidingView>

@@ -2,7 +2,8 @@
  * Render de "renderizarTarjetaCambio". ctx se rellena en el componente antes de renderizar.
  * Extraído sin cambios de CambioFisicoView.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import Tocable from '../base/Tocable';
 import { Text } from '../base/Texto';
 import BotonBorrar from '../base/BotonBorrar';
 import BotonIA from '../base/BotonIA';
@@ -198,14 +199,14 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                 style={styles.botonIAComparar}
               />
             ) : registroAnterior ? (
-              <TouchableOpacity
+              <Tocable
                 accessibilityRole="button" accessibilityLabel="Comparar con el registro anterior"
                 style={[
                   styles.botonComparar,
                   Boolean(comparandoId) && styles.botonDeshabilitado,
                 ]}
-                activeOpacity={0.85}
                 disabled={Boolean(comparandoId) || analizando}
+                estiloDesactivado={false}
                 onPress={() =>
                   manejarComparacionEnUnToque(item, registroAnterior)
                 }
@@ -232,7 +233,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                     </Text>
                   </View>
                 )}
-              </TouchableOpacity>
+              </Tocable>
             ) : (
               <View style={styles.insigniaPrimerRegistro}>
                 <Text style={styles.textoPrimerRegistro}>

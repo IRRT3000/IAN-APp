@@ -5,7 +5,7 @@
  * llega a `onAnadir(momento, factor)`. El factor vuelve a 1 en cada apertura (la `key` del padre la remonta).
  */
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from '../ModalAccesible';
 import { Text } from '../base/Texto';
@@ -13,7 +13,7 @@ import SelectorMomento from './SelectorMomento';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { estilosFormulario as styles } from './estilosFormulario';
-import { Chip } from '../base';
+import { Chip, Tocable } from '../base';
 import { vibrarSeleccionBascula } from '../../services/haptics';
 import { FACTORES_PORCION, escalarPlato, textoFactor } from '../../utils/buscarPlatos';
 
@@ -45,9 +45,9 @@ export default function HojaAnadirReciente({
             <Text style={styles.tituloCabecera} accessibilityRole="header" aria-level={2}>
               Añadir comida
             </Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cerrar sin añadir" style={styles.botonCerrar} onPress={onCancelar}>
+            <Tocable accessibilityRole="button" accessibilityLabel="Cerrar sin añadir" style={styles.botonCerrar} onPress={onCancelar}>
               <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-            </TouchableOpacity>
+            </Tocable>
           </View>
           <View style={styles.scrollContent}>
             <Text style={styles.textoAyuda}>{resumen}</Text>
@@ -75,10 +75,10 @@ export default function HojaAnadirReciente({
             <SelectorMomento valor={momento} onCambiar={setMomento} />
           </View>
           <View style={styles.footerAcciones}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancelar" style={styles.botonSecundario} onPress={onCancelar}>
+            <Tocable accessibilityRole="button" accessibilityLabel="Cancelar" style={styles.botonSecundario} onPress={onCancelar}>
               <Text style={styles.textoBotonSecundario}>Cancelar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Tocable>
+            <Tocable
               accessibilityRole="button"
               accessibilityLabel={`Añadir como ${momento}`}
               style={styles.botonPrimario}
@@ -86,7 +86,7 @@ export default function HojaAnadirReciente({
             >
               <Feather name="plus" size={16} color={TOKENS.colors.textInverse} style={{ marginRight: 6 }} />
               <Text style={styles.textoBotonPrimario}>Añadir</Text>
-            </TouchableOpacity>
+            </Tocable>
           </View>
         </View>
       </View>
