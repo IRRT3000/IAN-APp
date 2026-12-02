@@ -275,6 +275,19 @@ export default function MenuBienvenida({
   );
   const textoDia = textoResumenDia(datosDia);
 
+  // Spec 202 (CA-1) y 217 (va antes de los anillos): ¿hay un entreno a medias? Inicio se monta en cada visita, así que basta leerlo al montar.
+  const [entrenoEnCurso, setEntrenoEnCurso] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    cargarSesionActivaDraft()
+      .then((b) => {
+        if (vivo && String(b?.ejercicio ?? '').trim()) setEntrenoEnCurso({ ejercicio: b.ejercicio, rutina: b.rutina ?? null });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
   const anillos = [
     {
       clave: 'entreno',
@@ -283,9 +296,11 @@ export default function MenuBienvenida({
       valor: ejercicios,
       meta: 1,
       // Spec 104: sin meta numérica; «Hecho» con al menos un registro hoy.
-      cifra: textoCifraAnillo('entreno', { valor: ejercicios }).valor,
+      // Spec 217: con un entreno a medias, «En curso» y sin check.
+      cifra: entrenoEnCurso ? 'En curso' : textoCifraAnillo('entreno', { valor: ejercicios }).valor,
+      cumplida: entrenoEnCurso ? false : undefined,
       listo: datosCargados,
-      etiquetaAccesible: `Entreno: ${textoEntrenoHoy}. Abrir Entrenos`,
+      etiquetaAccesible: `Entreno: ${entrenoEnCurso ? 'en curso, ' : ''}${textoEntrenoHoy}. Abrir Entrenos`,
       onPress: onIrAFitnessTracker,
     },
     {
@@ -393,19 +408,6 @@ export default function MenuBienvenida({
   // Spec 083: el ejercicio reciente que lleva 3 sesiones sin mejorar.
   const ejercicioEstancadoHoy = useMemo(() => ejercicioEstancado(entrenamientos, fechaHoy), [entrenamientos, fechaHoy]);
 
-  // Spec 202 (CA-1): ¿hay un entreno a medias? Inicio se monta en cada visita, así que basta leerlo al montar.
-  const [entrenoEnCurso, setEntrenoEnCurso] = useState(null);
-  useEffect(() => {
-    let vivo = true;
-    cargarSesionActivaDraft()
-      .then((b) => {
-        if (vivo && String(b?.ejercicio ?? '').trim()) setEntrenoEnCurso({ ejercicio: b.ejercicio, rutina: b.rutina ?? null });
-      })
-      .catch(() => {});
-    return () => {
-      vivo = false;
-    };
-  }, []);
   // Spec 152 (CA-1): barra de avance del perfil (solo lo que dio el usuario; ver `progresoPerfil`).
   const hayPesoRegistrado = Array.isArray(cambiosFisicos) && cambiosFisicos.some((c) => Number(c?.pesoKg) > 0);
   const sugerencia = siguienteAccion(
