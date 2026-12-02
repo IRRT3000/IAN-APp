@@ -494,8 +494,17 @@ export default function MenuBienvenida({
 
   // Spec 116 (RF-3): «Tu semana pasada», de lunes a domingo hasta «Saltar» o «Listo». El regreso gana.
   const semanaPasada = useMemo(
-    () => (datosCargados ? datosSemanaPasada({ resumenPorFecha: resumenRec, metaKcal, puntosPeso, hoy: fechaHoy }) : null),
-    [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy]
+    () =>
+      datosCargados
+        ? datosSemanaPasada({
+            resumenPorFecha: resumenRec,
+            metaKcal,
+            puntosPeso,
+            hoy: fechaHoy,
+            primeraActividad: actividadTotal?.primera ?? null,
+          })
+        : null,
+    [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy, actividadTotal]
   );
   // Spec 158: el regreso sigue ganando por la prioridad de la tarjeta del día (una sola a la vez).
   const mostrarSemana =

@@ -75,13 +75,14 @@ describe('CA-2: media semanal en Nutrición', () => {
   it('con comidas en 2 días de esta semana muestra la media correcta', async () => {
     await sembrar([
       comida('a', '2026-11-23', 1800, 120),
-      comida('b', '2026-11-25', 2100, 100),
-      comida('c', '2026-11-25', 300, 20),
+      comida('b', '2026-11-24', 2100, 100),
+      comida('c', '2026-11-24', 300, 20),
+      comida('d', '2026-11-25', 300, 20), // Spec 258: hoy va a medias y no cuenta
       comida('x', '2026-11-22', 9000, 900), // domingo de la semana anterior: no cuenta
     ]);
     await montar();
     expect(
-      screen.getByText('Media de esta semana: 2100 kcal y 120 g de proteína (2 días registrados)')
+      screen.getByText('Media de esta semana: 2100 kcal y 120 g de proteína (2 días completos)')
     ).toBeTruthy();
   });
 
@@ -101,7 +102,7 @@ describe('CA-2: media semanal en Nutrición', () => {
     await montar();
     await elegirDia('2026-11-20');
     expect(
-      screen.getByText('Media de esa semana: 2000 kcal y 110 g de proteína (2 días registrados)')
+      screen.getByText('Media de esa semana: 2000 kcal y 110 g de proteína (2 días completos)')
     ).toBeTruthy();
     expect(screen.queryByText(/^Media de esta semana/)).toBeNull();
   });

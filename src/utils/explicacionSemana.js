@@ -32,6 +32,7 @@ export function construirContextoSemana(datos, objetivo = null, areas) {
   return {
     lunes: datos.lunes,
     diasActivos: datos.diasActivos,
+    diasPosibles: datos.diasPosibles ?? 7,
     kcal: datos.kcal ? { media: datos.kcal.media, meta: datos.kcal.meta, dias: datos.kcal.dias } : null,
     peso: datos.peso ? { cambioKg: datos.peso.cambioKg, pesos: datos.peso.pesos } : null,
     estudioMin: datos.estudioMin ?? null,
@@ -47,7 +48,7 @@ const kg = (v) => `${v > 0 ? '+' : ''}${formatearDecimal(v, { decimales: 1 })} k
 export function construirPromptExplicacionSemana(c) {
   // Spec 256 (CA-4): las áreas apagadas no se nombran.
   const activa = (clave) => !Array.isArray(c.areasActivas) || c.areasActivas.includes(clave);
-  const lineas = [`- Días con algún registro: ${c.diasActivos} de 7.`];
+  const lineas = [`- Días con algún registro: ${c.diasActivos} de ${c.diasPosibles ?? 7}.`];
   if (activa('entreno')) lineas.push(`- Días con entreno: ${c.diasEntreno ?? 0} de ${c.diasPosibles ?? 7}.`);
   if (activa('comida') && c.kcal) {
     lineas.push(

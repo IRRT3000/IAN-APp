@@ -7,6 +7,7 @@
  * Spec 099: solo se cuentan días dentro de una ventana; nunca si fueron consecutivos.
  */
 import { esFechaValida } from './dateUtilsLocal';
+import { UMBRAL_DIA_COMPLETO } from './resumenNutricion';
 import { hayActividad, hayActividadEnAreas } from './actividadDias';
 import { inicioSemana } from './estadisticasEstudio';
 import { diasEntre, serieTendencia, sumarDias } from './tendenciaPeso';
@@ -339,10 +340,11 @@ export const lunesSemanaPasada = (hoy) => sumarDias(inicioSemana(hoy), -7);
 
 /**
  * Datos de la semana pasada (lunes a domingo) o null si no tuvo actividad.
- * @param {{ resumenPorFecha: Object, metaKcal?: number|null, puntosPeso?: Array, hoy: string }} params
+ * @param {{ resumenPorFecha: Object, metaKcal?: number|null, puntosPeso?: Array, hoy: string, primeraActividad?: string|null }} params
  *   `puntosPeso`: de `seriePeso` (todo el historial, ascendente).
+ *   `primeraActividad`: Spec 258, primer día con registro de todo el historial (sin él, `diasPosibles` = 7).
  */
-export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso = [], hoy } = {}) {
+export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso = [], hoy, primeraActividad = null } = {}) {
   if (!esFecha(hoy)) return null;
   const lunes = lunesSemanaPasada(hoy);
   const fechas = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
@@ -350,8 +352,13 @@ export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso
   const diasActivos = fechas.filter((f) => hayActividad(resumen[f])).length;
   if (diasActivos === 0) return null;
 
-  const conComidas = fechas.filter((f) => (Number(resumen[f]?.comidasCount) || 0) > 0);
   const meta = Number(metaKcal) > 0 ? Math.round(Number(metaKcal)) : null;
+  // Spec 258 (CA-3): con meta, un día por debajo del 40 % es un día a medias y no entra en la media.
+  const conComidas = fechas.filter(
+    (f) =>
+      (Number(resumen[f]?.comidasCount) || 0) > 0 &&
+      !(meta && (Number(resumen[f]?.calorias) || 0) < meta * UMBRAL_DIA_COMPLETO)
+  );
   const kcal =
     conComidas.length >= DIAS_MINIMOS_KCAL
       ? {
@@ -373,14 +380,19 @@ export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso
   const estudioMin = Math.round(fechas.reduce((s, f) => s + (Number(resumen[f]?.minutosEstudio) || 0), 0));
   // Spec 256 (CA-4): días con al menos un entreno (mismo criterio que `hayActividad`).
   const diasEntreno = fechas.filter((f) => resumen[f]?.entrenamientos?.length > 0).length;
+  // Spec 258 (CA-3): días de la semana desde el primer registro en la app (7 si empezó antes o no se sabe).
+  const diasPosibles =
+    esFecha(primeraActividad) && primeraActividad > lunes
+      ? Math.max(1, Math.min(7, diasEntre(primeraActividad, domingo) + 1))
+      : 7;
 
-  return { lunes, diasActivos, kcal, peso, estudioMin: estudioMin > 0 ? estudioMin : null, diasEntreno };
+  return { lunes, diasActivos, kcal, peso, estudioMin: estudioMin > 0 ? estudioMin : null, diasEntreno, diasPosibles };
 }
 
 /** Las 1 a 3 líneas visibles de la tarjeta, en el orden de RF-3. */
 export function lineasSemanaPasada(datos) {
   if (!datos) return [];
-  const lineas = [`Activo ${datos.diasActivos} de 7 días`];
+  const lineas = [`Activo ${datos.diasActivos} de ${datos.diasPosibles ?? 7} días`];
   if (datos.kcal) {
     const media = formatearDecimal(datos.kcal.media, { decimales: 0 });
     lineas.push(

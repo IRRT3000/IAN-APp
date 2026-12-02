@@ -29,7 +29,7 @@ import BotonIA, { NotaPrivacidadIA } from './base/BotonIA';
 import { obtenerEstadoClaveIA, releerClaveIA, useClaveIA } from '../utils/useClaveIA';
 import { comidasDelDiaAnterior, comidasRecientes, diaAnterior } from '../utils/comidasRecientes';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
-import { resumenSemanaNutricion } from '../utils/resumenNutricion';
+import { esSinCalorias, resumenSemanaNutricion } from '../utils/resumenNutricion';
 import { inicioSemana } from '../utils/estadisticasEstudio';
 import ModalAnalisisComida from './ModalAnalisisComida';
 import ModalComidaManual from './ModalComidaManual';
@@ -94,10 +94,6 @@ import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { usePantallaBaja } from '../utils/pantallaBaja';
 
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
-
-/** Spec 102: sin kcal ni macros (lo mismo para la tarjeta de la lista y la confirmación al guardar). */
-const esSinCalorias = ({ calorias, proteinas, carbohidratos, grasas }) =>
-  [calorias, proteinas, carbohidratos, grasas].every((v) => !(Number(v) > 0));
 
 export default function NutricionView({
   comidasExternas,
@@ -310,9 +306,10 @@ export default function NutricionView({
   );
 
   // Spec 061: media de la semana (lunes a domingo) del día elegido, sin pasar de hoy.
+  // Spec 258: solo días completos (sin hoy, sin comidas sin calorías ni días bajo el 40 % de la meta).
   const resumenSemana = useMemo(
-    () => resumenSemanaNutricion(listaComidas, fechaSeleccionada, fechaHoy),
-    [listaComidas, fechaSeleccionada, fechaHoy]
+    () => resumenSemanaNutricion(listaComidas, fechaSeleccionada, fechaHoy, { metaKcal: metaMostrada.calorias }),
+    [listaComidas, fechaSeleccionada, fechaHoy, metaMostrada.calorias]
   );
   const esSemanaActual = inicioSemana(fechaSeleccionada) === inicioSemana(fechaHoy);
 
@@ -1016,7 +1013,7 @@ export default function NutricionView({
             <Text style={styles.textoMediaSemana}>
               {`Media de ${esSemanaActual ? 'esta' : 'esa'} semana: ${String(resumenSemana.mediaCalorias)} kcal y ${String(
                 resumenSemana.mediaProteinas
-              )} g de proteína (${resumenSemana.dias} días registrados)`}
+              )} g de proteína (${resumenSemana.dias} días completos)`}
             </Text>
           ) : null}
 
