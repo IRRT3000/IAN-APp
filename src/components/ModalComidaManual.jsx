@@ -25,12 +25,14 @@ import EscanerCodigo from './nutricion/EscanerCodigo';
 import { analizarComidaPorTexto, GeminiError, LIMITE_DESCRIPCION_COMIDA } from '../services/gemini';
 import { aplicarCambioIngredientes } from '../utils/ingredientes';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
-import { vibrarError, vibrarExito } from '../services/haptics';
+import { vibrarError, vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import Boton from './base/Boton';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import { numeroEstricto } from '../utils/entradaNumerica';
 import { mostrarAlerta } from '../utils/alertUtils';
+import { Chip } from './base';
+import { FACTORES_PORCION, escalarPlato, textoFactor } from '../utils/buscarPlatos';
 
 export const AVISO_NO_ES_COMIDA =
   'No entendimos una comida en ese texto. Escribe qué comiste, por ejemplo "2 huevos y una tostada".';
@@ -83,6 +85,16 @@ export default function ModalComidaManual({
     carbohidratos: aTexto(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos),
     grasas: aTexto(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas),
   });
+  // Spec 186: lo anotado es la porción 1; elegir otra o cambiar las kcal escala desde aquí.
+  const [base] = useState(() => ({
+    kcal: Number(comidaInicial?.calorias) || 0,
+    proteinas: Number(comidaInicial?.proteinas ?? comidaInicial?.macros?.proteinas) || 0,
+    carbohidratos: Number(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos) || 0,
+    grasas: Number(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas) || 0,
+  }));
+  const conPorcion = esEdicion && base.kcal > 0;
+  const [factor, setFactor] = useState(1);
+  const [macrosManuales, setMacrosManuales] = useState(false);
   // Spec 096: foto de los valores al abrir para saber si hay cambios sin guardar.
   const [inicial] = useState(() => ({ nombre: nombre.trim(), tipo, valores }));
   const [guardando, setGuardando] = useState(false);
@@ -138,6 +150,8 @@ export default function ModalComidaManual({
       });
       if (!nombre.trim()) setNombre(Array.from(saneado.nombre).slice(0, LIMITE_NOMBRE_COMIDA).join(''));
       setIngredientes(Array.isArray(r?.ingredientes) ? r.ingredientes : []);
+      setFactor(null);
+      setMacrosManuales(true);
       vibrarExito();
       reproducirSonido('exito');
       anunciar(`Calculado: ${saneado.calorias} kilocalorías`);
@@ -204,6 +218,8 @@ export default function ModalComidaManual({
       carbohidratos: String(totales.carbohidratos),
       grasas: String(totales.grasas),
     });
+    setFactor(null);
+    setMacrosManuales(true);
     const cambiado = nueva.find((ing, i) => ing.gramos !== anterior[i]?.gramos);
     if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} gramos. Total: ${totales.calorias} kilocalorías`);
   };
@@ -225,7 +241,45 @@ export default function ModalComidaManual({
       const campo = CAMPOS_NUMERICOS.find((c) => c.clave === clave);
       anunciarError(`${campo?.etiqueta ?? ''}: ${mensaje}`);
     }
-    setValores((prev) => ({ ...prev, [clave]: texto }));
+    if (!conPorcion) {
+      setValores((prev) => ({ ...prev, [clave]: texto }));
+      return;
+    }
+    if (clave !== 'calorias') {
+      setMacrosManuales(true);
+      setValores((prev) => ({ ...prev, [clave]: texto }));
+      return;
+    }
+    // Spec 186 (CA-2): las kcal escalan los macros desde lo anotado mientras no se haya tocado ninguno.
+    const kcal = numeroEstricto(texto);
+    setFactor(FACTORES_PORCION.find((f) => kcal > 0 && Math.round(base.kcal * f) === kcal) ?? null);
+    const r = kcal > 0 && !macrosManuales ? kcal / base.kcal : null;
+    const escalar = (v) => aTexto(Math.round(v * r * 10) / 10);
+    setValores((prev) =>
+      r === null
+        ? { ...prev, calorias: texto }
+        : {
+            ...prev,
+            calorias: texto,
+            proteinas: escalar(base.proteinas),
+            carbohidratos: escalar(base.carbohidratos),
+            grasas: escalar(base.grasas),
+          }
+    );
+  };
+
+  // Spec 186 (CA-1 y CA-3): la porción fija las cuatro cifras a lo anotado × factor.
+  const elegirPorcion = (f) => {
+    vibrarSeleccionBascula();
+    const v = escalarPlato({ kcal: base.kcal, proteinas: base.proteinas, carbohidratos: base.carbohidratos, grasas: base.grasas }, f);
+    setFactor(f);
+    setMacrosManuales(false);
+    setValores({
+      calorias: aTexto(v.calorias),
+      proteinas: aTexto(v.proteinas),
+      carbohidratos: aTexto(v.carbohidratos),
+      grasas: aTexto(v.grasas),
+    });
   };
 
   const guardar = async () => {
@@ -266,6 +320,8 @@ export default function ModalComidaManual({
       grasas: aTexto(v.grasas),
     });
     setIngredientes([]);
+    setFactor(null);
+    setMacrosManuales(true);
     setErrorIA('');
     setEscaneando(false);
     anunciar('Datos del producto añadidos');
@@ -377,6 +433,25 @@ export default function ModalComidaManual({
               <Text style={styles.etiquetaCampo}>Momento del día</Text>
               <SelectorMomento valor={tipo} onCambiar={setTipo} style={styles.selectorMomento} />
 
+              {conPorcion ? (
+                <>
+                  <Text style={styles.etiquetaCampo}>Porción</Text>
+                  <View style={propios.filaPorcion} accessibilityRole="radiogroup" accessibilityLabel="Porción">
+                    {FACTORES_PORCION.map((f) => (
+                      <Chip
+                        key={f}
+                        etiqueta={textoFactor(f)}
+                        etiquetaAccesible={`${textoFactor(f)} ${f === 1 || f === 0.5 ? 'porción' : 'porciones'}`}
+                        seleccionado={factor === f}
+                        onPress={() => elegirPorcion(f)}
+                      />
+                    ))}
+                  </View>
+                  <Text style={styles.textoAyuda}>
+                    Al cambiar las calorías, los macros se ajustan en proporción hasta que edites uno.
+                  </Text>
+                </>
+              ) : null}
               <Text style={styles.etiquetaCampo}>Calorías y macros (opcionales)</Text>
               <View style={styles.gridMacros}>
                 {CAMPOS_NUMERICOS.map((campo) => (
@@ -486,5 +561,6 @@ const propios = StyleSheet.create({
   // Spec 104: el borde lo dibuja la caja de la macro, así que el error la pone en rojo a ella.
   cajaConError: { borderColor: TOKENS.colors.danger },
   botonEscanear: { marginBottom: TOKENS.spacing.md },
+  filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
 });
