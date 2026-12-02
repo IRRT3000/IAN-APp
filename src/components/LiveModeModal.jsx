@@ -884,9 +884,26 @@ export default function LiveModeModal({
       clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;
     }
-    seriesRef.current = resultado.series;
-    setSeries(resultado.series);
-    persistirDraftInmediato(resultado.series);
+    // Spec 218 (CA-1): la fila siguiente que rellenó la app (`copiaAuto`, con reps y sin peso) toma el peso de esta.
+    const siguiente = resultado.marcada ? resultado.series[idx + 1] : null;
+    const pesoHecha = String(resultado.series[idx]?.peso ?? '').trim();
+    const rellenarSiguiente =
+      siguiente &&
+      siguiente.copiaAuto === true &&
+      !siguiente.hecha &&
+      !String(siguiente.peso ?? '').trim() &&
+      String(siguiente.repeticiones ?? '').trim() &&
+      siguiente.segundos !== true &&
+      itemRutina?.segundos !== true &&
+      !corporal &&
+      !sinColumnaPeso &&
+      pesoHecha;
+    const finales = rellenarSiguiente
+      ? resultado.series.map((s, i) => (i === idx + 1 ? { ...s, peso: pesoHecha } : s))
+      : resultado.series;
+    seriesRef.current = finales;
+    setSeries(finales);
+    persistirDraftInmediato(finales);
     if (!resultado.marcada) {
       // M7: lo rellenado se conserva; solo falta completar lo que falta.
       const mensaje = textoErroresSerie(numero, resultado.errores);
@@ -899,6 +916,8 @@ export default function LiveModeModal({
     }
     // Spec 199 (CA-1): la siguiente serie sin marcar se ve sobre el pie (también cuando crezca con el descanso).
     pedirMostrarSiguiente();
+    // Spec 218 (CA-3): los ± dejan la serie hecha y pasan a la siguiente.
+    setCampoActivo((prev) => (prev?.idx === idx ? (finales[idx + 1] ? { ...prev, idx: idx + 1 } : null) : prev));
     setSeriesInvalidas((prev) => {
       if (!prev[idx]) return prev;
       const { [idx]: _fila, ...otras } = prev;
