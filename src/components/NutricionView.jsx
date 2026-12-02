@@ -43,7 +43,7 @@ import {
 } from '../services/misComidas';
 import { DETALLES_APROXIMADO, escalarPlato } from '../utils/buscarPlatos';
 import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
-import { momentoPorHora } from '../utils/momentoComida';
+import { TIPOS_COMIDA, momentoPorHora } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
@@ -253,7 +253,8 @@ export default function NutricionView({
     );
   }, [listaComidas]);
 
-  const recientes = useMemo(() => comidasRecientes(listaComidas, fechaHoy), [listaComidas, fechaHoy]);
+  // Spec 203 (CA-1): macros con un decimal, como se guardaron, para repetir la comida tal cual.
+  const recientes = useMemo(() => comidasRecientes(listaComidas, fechaHoy, { macrosExactas: true }), [listaComidas, fechaHoy]);
   // Spec 140: lo comido en los últimos 180 días para «De tu historial»; solo se calcula con la hoja abierta.
   const historialPlatos = useMemo(
     () =>
@@ -494,7 +495,9 @@ export default function NutricionView({
     if (esToqueDemasiadoPronto(hojaRecienteCerradaEnRef.current)) return;
     vibrarSeleccionBascula();
     // Spec 071: una hoja con el momento del día (sugerido por la hora) en lugar de la alerta.
-    setHojaReciente((h) => ({ visible: true, plato, fecha: fechaSeleccionada, apertura: h.apertura + 1, momento: momentoPorHora() }));
+    // Spec 203 (CA-2): con el momento de la comida original, si lo tiene.
+    const momento = TIPOS_COMIDA.includes(plato.tipo) ? plato.tipo : momentoPorHora();
+    setHojaReciente((h) => ({ visible: true, plato, fecha: fechaSeleccionada, apertura: h.apertura + 1, momento }));
   };
 
   const cerrarHojaReciente = () => {
@@ -1120,7 +1123,8 @@ export default function NutricionView({
                   key={plato.nombre}
                   rol="button"
                   icono="plus"
-                  etiqueta={`${plato.nombre} · ${plato.calorias} kcal`}
+                  // Spec 203 (CA-3): espacio duro para que «kcal» no se separe del número.
+                  etiqueta={`${plato.nombre} · ${plato.calorias}\u00A0kcal`}
                   etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
                   onPress={() => anadirReciente(plato)}
                   lineas={2}
