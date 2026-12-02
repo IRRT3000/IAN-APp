@@ -1,6 +1,12 @@
 // @refresh reset
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { InterTight_400Regular } from '@expo-google-fonts/inter-tight/400Regular';
+import { InterTight_600SemiBold } from '@expo-google-fonts/inter-tight/600SemiBold';
+import { InterTight_700Bold } from '@expo-google-fonts/inter-tight/700Bold';
+import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -53,6 +59,7 @@ import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
 import { cargarCheckins } from './src/services/checkin';
 import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS } from './src/theme/tokens';
+import { marcarFuentesListas } from './src/theme/fuentes';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 import { instalarTecladoGrupos } from './src/utils/tecladoGrupos';
@@ -799,6 +806,18 @@ export default function App() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return undefined;
     return instalarTecladoGrupos(document);
   }, []);
+
+  // Spec 169 (CA-2): solo los 5 pesos usados. Sin pantalla de carga propia: nada hasta que carguen
+  // o fallen; si fallan, la app sigue con la letra del sistema.
+  const [fuentesCargadas, errorFuentes] = useFonts({
+    InterTight_400Regular,
+    InterTight_600SemiBold,
+    InterTight_700Bold,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_700Bold,
+  });
+  if (!fuentesCargadas && !errorFuentes) return null;
+  marcarFuentesListas(fuentesCargadas && !errorFuentes);
 
   return (
     <SafeAreaProvider>

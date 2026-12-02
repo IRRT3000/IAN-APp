@@ -1,1 +1,8 @@
-- [ ] Ver plan.md (cada paso numerado es una tarea)
+- [x] 1. Fuentes instaladas con `npx expo install` (en modo `EXPO_OFFLINE=1`: la API de Expo no responde desde aquí; npm sí). barlow-condensed 0.4.1, inter-tight 0.4.2. `expo-doctor`: 18/20, los 2 fallos son de red.
+- [x] 2. `src/theme/fuentes.js` con `FAMILIAS`, `familiaPara`, `marcarFuentesListas` y `fuentesListas`.
+- [x] 3. `App.js`: `useFonts` (expo-font) con los 5 archivos importados por subruta (el bundle solo lleva esos 5); `return null` hasta cargar o fallar (no hay `expo-splash-screen`).
+- [x] 4. `base/Texto.jsx`: `conFamilia` decide con el estilo sin escalar y luego escala; respeta `fontFamily` propio; un estilo sin tamaño ni peso hereda.
+- [x] 5. `__tests__/spec169Fuente.test.js`. Ningún snapshot cambió: en Jest las fuentes no se marcan listas.
+- [ ] 6. Revisión visual a 390 y 320 px pendiente (sin navegador en esta sesión). Export web correcto con las 5 fuentes en el bundle.
+- Nota: un texto anidado con solo `fontWeight` dentro de un título ≥ 20 px toma Inter Tight (no conoce el tamaño del padre).
+- Revisión de código: CODIGO_APROBADO. Límites conocidos: texto anidado con solo `fontWeight` (o solo `fontSize` < 20 dentro de un padre en negrita) toma la familia por su propio estilo, no la del padre; texto sin `fontSize` ni `fontWeight` queda con la letra del sistema. Revisión visual hecha en web a 390 px (5 pestañas); falta 320 px con «Más grande».
