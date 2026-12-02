@@ -35,7 +35,7 @@ import TarjetaDescubrimientos from './inicio/TarjetaDescubrimientos';
 import { useCheckins } from '../utils/useCheckins';
 import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
-import { estadoMeta } from '../utils/estadoMeta';
+import { estadoMeta, estadoSueno } from '../utils/estadoMeta';
 import { textoEjercicios, textoEntrenoDia } from '../utils/cardio';
 import { textoCifraAnillo } from '../utils/anillosInicio';
 import LeyendaNiveles from './heatmap/LeyendaNiveles';
@@ -374,6 +374,8 @@ export default function MenuBienvenida({
       icono: 'moon',
       valor: suenoHoy ?? 0,
       meta: HORAS_SUENO_AREA,
+      // Spec 232: check solo de 7 a 10 h; con más, anillo lleno sin check.
+      cumplida: estadoSueno(suenoHoy) === 'cumplida',
       cifra: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).valor,
       listo: checkin.cargado,
       metaTexto: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).meta,

@@ -122,7 +122,7 @@ describe('Spec 217: anillo de Entreno «En curso»', () => {
       <MenuBienvenida
         fechaHoy={hoy}
         entrenamientos={[{ id: 'a', ejercicio: 'Press de banca', fecha: hoy, creadoEn: 1, series: 1, repeticiones: 8, peso: 40 }]}
-        ejercicios={1}
+        totalEjerciciosHoy={1}
         resumenAnual={{}}
         perfilUsuario={PERFIL}
         datosCargados
@@ -136,12 +136,13 @@ describe('Spec 217: anillo de Entreno «En curso»', () => {
     await montar();
     expect(screen.getByRole('button', { name: /^Entreno: 1 ejercicio\. Abrir Entrenos/ })).toBeTruthy();
     expect(screen.queryByText('En curso')).toBeNull();
+    expect(within(screen.getByTestId('anillo-celda-entreno', { includeHiddenElements: true })).getByTestId('anillo-cumplido', { includeHiddenElements: true })).toBeTruthy();
   });
   test('CA-1: con borrador, «En curso» y sin check', async () => {
     await guardarDraftReal({ ejercicio: 'Remo', seriesDetalle: [{ serie: 1, peso: '', repeticiones: '' }] });
     await montar();
     expect(screen.getByText('En curso')).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Entreno: en curso, 1 ejercicio/ })).toBeTruthy();
-    expect(within(screen.getByTestId('anillo-celda-entreno')).queryByTestId('anillo-cumplido')).toBeNull();
+    expect(within(screen.getByTestId('anillo-celda-entreno', { includeHiddenElements: true })).queryByTestId('anillo-cumplido', { includeHiddenElements: true })).toBeNull();
   });
 });
