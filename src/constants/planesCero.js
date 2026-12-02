@@ -17,10 +17,12 @@ export const PROGRESION = Object.freeze([
 export const GUIA_PESO_GIMNASIO =
   'Elige un peso con el que puedas hacer todas las repeticiones con buena técnica y te sobren 2.';
 
+// Spec 185: «Detente si…» (antes «Para si…», que se leía como la preposición).
 export const AVISO_PLAN =
-  'Este plan es orientativo y no sustituye a un profesional. Si tienes una lesión, dolor o una enfermedad, consulta antes con tu médico. Para si sientes dolor, mareo o falta de aire.';
+  'Este plan es orientativo y no sustituye a un profesional. Si tienes una lesión, dolor o una enfermedad, consulta antes con tu médico. Detente si sientes dolor, mareo o falta de aire.';
 
-export const NOTA_DESCANSO_PLAN = 'Marca cada serie como hecha para empezar el descanso.';
+// Spec 185: dice dónde se marca (en la ronda 3 no se encontraba la casilla).
+export const NOTA_DESCANSO_PLAN = 'Toca el círculo con el número al terminar cada serie: así empieza el descanso.';
 
 const congelar = (lista) => Object.freeze(lista.map((e) => Object.freeze({ ...e })));
 

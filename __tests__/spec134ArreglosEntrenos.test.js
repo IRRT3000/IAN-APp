@@ -453,7 +453,7 @@ describe('E5 (CA-5): tarjeta del plan con la sesión de hoy hecha', () => {
     const onEmpezarSesion = jest.fn();
     await render(<TarjetaPlanActivo resumen={resumenDe(HOY)} onEmpezarSesion={onEmpezarSesion} />);
     expect(screen.getByText('Hecho por hoy. La siguiente sesión, mañana.')).toBeTruthy();
-    expect(screen.queryByText('Marca cada serie como hecha para empezar el descanso.')).toBeNull();
+    expect(screen.queryByText('Toca el círculo con el número al terminar cada serie: así empieza el descanso.')).toBeNull();
     expect(screen.queryByText(/cuenta a partir de mañana/)).toBeNull();
     const empezar = screen.getByRole('button', { name: /^Empezar sesión: .*Hecho por hoy, la siguiente sesión es mañana$/ });
     expect(empezar).toBeDisabled();
@@ -464,7 +464,7 @@ describe('E5 (CA-5): tarjeta del plan con la sesión de hoy hecha', () => {
   test('sin la sesión de hoy: la nota del descanso y «Empezar sesión» activo, como antes', async () => {
     const onEmpezarSesion = jest.fn();
     await render(<TarjetaPlanActivo resumen={resumenDe(haceDias(2))} onEmpezarSesion={onEmpezarSesion} />);
-    expect(screen.getByText('Marca cada serie como hecha para empezar el descanso.')).toBeTruthy();
+    expect(screen.getByText('Toca el círculo con el número al terminar cada serie: así empieza el descanso.')).toBeTruthy();
     expect(screen.queryByText('Hecho por hoy. La siguiente sesión, mañana.')).toBeNull();
     const empezar = screen.getByRole('button', { name: 'Empezar sesión: Movilidad · Semana 1' });
     expect(empezar).not.toBeDisabled();

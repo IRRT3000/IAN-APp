@@ -188,7 +188,7 @@ describe('CA-3: tarjeta del plan activo en Entrenos', () => {
     await montarEntrenos();
     expect(screen.getByText('Empiezo de cero · Semana 2 de 6 del plan')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Hoy toca: Sesión B' })).toBeTruthy();
-    expect(screen.getByText('Marca cada serie como hecha para empezar el descanso.')).toBeTruthy();
+    expect(screen.getByText('Toca el círculo con el número al terminar cada serie: así empieza el descanso.')).toBeTruthy();
     await pulsar('Empezar sesión: Casa · Sesión B · Semana 2');
     expect(screen.getByText('Sentadilla con peso corporal')).toBeTruthy();
     expect(screen.getByText(/^Casa · Sesión B · Semana 2 · Ejercicio 1 de 4/)).toBeTruthy();
@@ -239,7 +239,7 @@ describe('CA-3: tarjeta del plan activo en Entrenos', () => {
     expect(screen.getByRole('header', { name: 'Sesión de hoy terminada' })).toBeTruthy();
     // Spec 134 (E5): «Hecho por hoy…» sustituye a «La próxima…» y a la nota; el botón queda desactivado.
     expect(screen.getByText('Hecho por hoy. La siguiente sesión, mañana.')).toBeTruthy();
-    expect(screen.queryByText('Marca cada serie como hecha para empezar el descanso.')).toBeNull();
+    expect(screen.queryByText('Toca el círculo con el número al terminar cada serie: así empieza el descanso.')).toBeNull();
     expect(boton('Empezar sesión: Casa · Sesión B · Semana 1. Hecho por hoy, la siguiente sesión es mañana')).toBeDisabled();
     const guardados = JSON.parse(await AsyncStorage.getItem(storage.STORAGE_KEY));
     expect(guardados).toHaveLength(4);
