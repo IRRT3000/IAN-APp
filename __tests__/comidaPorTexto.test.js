@@ -104,7 +104,7 @@ describe('registro manual con IA (CA-3)', () => {
     expect(screen.getByLabelText('Nombre del plato, obligatorio').props.value).toBe('Pollo con arroz');
     await fireEvent.press(screen.getByRole('button', { name: 'Sumar 10 gramos de Arroz' }));
     expect(screen.getByLabelText('Calorías en kilocalorías').props.value).toBe('613');
-    expect(screen.getByLabelText('Carbohidratos en gramos').props.value).toBe('58.8');
+    expect(screen.getByLabelText('Carbohidratos en gramos').props.value).toBe('58,8');
   });
 
   it('«No es una comida» avisa y no toca los campos', async () => {

@@ -591,6 +591,8 @@ export default function NutricionView({
         fotoUri: '',
         fecha: fechaDestino,
         ...(conPorcion && plato.origen === 'comun' ? { detalles: DETALLES_APROXIMADO } : {}),
+        // Spec 188 (CA-1): el editor parte de una porción real.
+        ...(conPorcion ? { porcion: factor } : {}),
       });
       anunciar(`${plato.nombre} añadida a tu día`);
       mostrarConfirmacion('Comida guardada');

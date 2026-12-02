@@ -1242,6 +1242,8 @@ export const normalizarComidaNueva = (nuevaComida) => {
     detalles: String(nuevaComida?.detalles || '').trim(),
     uriFoto: uriFotoFinal,
     fotoUri: uriFotoFinal,
+    // Spec 188 (CA-1): porción con la que se añadió (½, 1½ o 2); 1 no se guarda.
+    ...([0.5, 1.5, 2].includes(Number(nuevaComida?.porcion)) ? { porcion: Number(nuevaComida.porcion) } : {}),
   };
 };
 
@@ -1345,8 +1347,12 @@ export const actualizarComida = async (id, cambios = {}) => {
   const proteinas = redondear1(valorDe('proteinas'));
   const carbohidratos = redondear1(valorDe('carbohidratos'));
   const grasas = redondear1(valorDe('grasas'));
+  // Spec 188 (CA-3): si llega `porcion`, se guarda la nueva (½, 1½ o 2) o se quita; si no llega, se conserva.
+  const { porcion: porcionOriginal, ...sinPorcion } = original;
+  const porcion = cambios?.porcion !== undefined ? Number(cambios.porcion) : porcionOriginal;
   const actualizada = {
-    ...original,
+    ...sinPorcion,
+    ...([0.5, 1.5, 2].includes(porcion) ? { porcion } : {}),
     nombre,
     descripcion: nombre,
     tipo: String(cambios?.tipo || original.tipo || 'Comida').trim(),

@@ -47,7 +47,9 @@ export const textoParaIA = (nombre, descripcion) =>
 
 export { TIPOS_COMIDA };
 
-const aTexto = (v) => (v === undefined || v === null || Number(v) === 0 ? '' : String(v));
+// Spec 188 (CA-5): los decimales se muestran con coma, como en el resto de la app.
+const conComa = (v) => String(v).replace('.', ',');
+const aTexto = (v) => (v === undefined || v === null || Number(v) === 0 ? '' : conComa(v));
 
 const CAMPOS_NUMERICOS = [
   // Spec 112 (RF-6): el placeholder es un ejemplo, no un «0» que parezca un dato.
@@ -85,15 +87,20 @@ export default function ModalComidaManual({
     carbohidratos: aTexto(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos),
     grasas: aTexto(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas),
   });
-  // Spec 186: lo anotado es la porción 1; elegir otra o cambiar las kcal escala desde aquí.
-  const [base] = useState(() => ({
-    kcal: Number(comidaInicial?.calorias) || 0,
-    proteinas: Number(comidaInicial?.proteinas ?? comidaInicial?.macros?.proteinas) || 0,
-    carbohidratos: Number(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos) || 0,
-    grasas: Number(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas) || 0,
-  }));
+  // Spec 186: elegir una porción o cambiar las kcal escala desde una porción.
+  // Spec 188 (CA-2): lo anotado ya trae su porción guardada (1 si no hay); la base es una porción real.
+  const [base] = useState(() => {
+    const porcion = [0.5, 1.5, 2].includes(Number(comidaInicial?.porcion)) ? Number(comidaInicial.porcion) : 1;
+    return {
+      porcion,
+      kcal: (Number(comidaInicial?.calorias) || 0) / porcion,
+      proteinas: (Number(comidaInicial?.proteinas ?? comidaInicial?.macros?.proteinas) || 0) / porcion,
+      carbohidratos: (Number(comidaInicial?.carbohidratos ?? comidaInicial?.macros?.carbohidratos) || 0) / porcion,
+      grasas: (Number(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas) || 0) / porcion,
+    };
+  });
   const conPorcion = esEdicion && base.kcal > 0;
-  const [factor, setFactor] = useState(1);
+  const [factor, setFactor] = useState(base.porcion);
   const [macrosManuales, setMacrosManuales] = useState(false);
   // Spec 096: foto de los valores al abrir para saber si hay cambios sin guardar.
   const [inicial] = useState(() => ({ nombre: nombre.trim(), tipo, valores }));
@@ -143,10 +150,10 @@ export default function ModalComidaManual({
       }
       const saneado = sanearValoresComida({ nombre: r?.nombre, ...r });
       setValores({
-        calorias: String(saneado.calorias),
-        proteinas: String(saneado.proteinas),
-        carbohidratos: String(saneado.carbohidratos),
-        grasas: String(saneado.grasas),
+        calorias: conComa(saneado.calorias),
+        proteinas: conComa(saneado.proteinas),
+        carbohidratos: conComa(saneado.carbohidratos),
+        grasas: conComa(saneado.grasas),
       });
       if (!nombre.trim()) setNombre(Array.from(saneado.nombre).slice(0, LIMITE_NOMBRE_COMIDA).join(''));
       setIngredientes(Array.isArray(r?.ingredientes) ? r.ingredientes : []);
@@ -213,10 +220,10 @@ export default function ModalComidaManual({
     const totales = aplicarCambioIngredientes(valores, anterior, nueva);
     setIngredientes(nueva);
     setValores({
-      calorias: String(totales.calorias),
-      proteinas: String(totales.proteinas),
-      carbohidratos: String(totales.carbohidratos),
-      grasas: String(totales.grasas),
+      calorias: conComa(totales.calorias),
+      proteinas: conComa(totales.proteinas),
+      carbohidratos: conComa(totales.carbohidratos),
+      grasas: conComa(totales.grasas),
     });
     setFactor(null);
     setMacrosManuales(true);
@@ -247,6 +254,8 @@ export default function ModalComidaManual({
     }
     if (clave !== 'calorias') {
       setMacrosManuales(true);
+      // Spec 188: con macros a mano ya no es una porción exacta.
+      setFactor(null);
       setValores((prev) => ({ ...prev, [clave]: texto }));
       return;
     }
@@ -300,6 +309,8 @@ export default function ModalComidaManual({
           proteinas: saneado.proteinas,
           carbohidratos: saneado.carbohidratos,
           grasas: saneado.grasas,
+          // Spec 188 (CA-3): la porción elegida; sin ninguna, 1 (la base no se acumula).
+          ...(conPorcion ? { porcion: factor ?? 1 } : {}),
         },
         tipo
       );

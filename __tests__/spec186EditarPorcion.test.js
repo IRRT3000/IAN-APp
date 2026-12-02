@@ -34,7 +34,7 @@ describe('Spec 186', () => {
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '400');
     expect(screen.getByRole('radio', { name: '1 porción' })).not.toBeChecked();
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '');
-    expect(macros()).toEqual(['18.8', '37.5', '20']);
+    expect(macros()).toEqual(['18,8', '37,5', '20']);
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '320');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(onGuardar).toHaveBeenCalledWith(
