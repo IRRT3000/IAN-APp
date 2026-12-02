@@ -172,7 +172,6 @@ export default function ResumenEstudioCard({
   const resultado = entradaResumen.resultado || {};
   // Spec 106 (RF-7): un resumen viejo guardó «9:05 PM»; se muestra en 24 h.
   const hora12h = horaParaMostrar(entradaResumen.hora12h || '');
-  const modeloUsado = entradaResumen.modeloUsado || '';
   const veredicto =
     typeof resultado.veredicto === 'number' && Number.isFinite(resultado.veredicto)
       ? resultado.veredicto
@@ -495,7 +494,7 @@ export default function ResumenEstudioCard({
         </View>
       ) : null}
 
-      {/* Pie de Página: Hora de generación y modelo */}
+      {/* Pie de Página: Hora de generación (Spec 262 CA-2: sin el nombre del modelo) */}
       <View style={styles.pieTarjeta}>
         <View style={styles.filaPie}>
           <Feather
@@ -505,8 +504,7 @@ export default function ResumenEstudioCard({
             style={styles.iconoPie}
           />
           <Text style={styles.textoPie}>
-            {hora12h ? `Generado a las ${hora12h}` : 'Análisis generado'}{' '}
-            {modeloUsado ? `· ${modeloUsado}` : ''}
+            {hora12h ? `Generado a las ${hora12h}` : 'Análisis generado'}
           </Text>
         </View>
 

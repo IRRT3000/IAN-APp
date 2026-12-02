@@ -3,7 +3,7 @@
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
 import Animated from 'react-native-reanimated';
-import { BotonInteractivo, formatearFechaLegible } from './base';
+import { BotonInteractivo, formatearFechaLegible, PASO_EXPERIENCIA } from './base';
 import { Feather } from '@expo/vector-icons';
 import { ScrollView, View } from 'react-native';
 import { Text } from '../base/Texto';
@@ -14,7 +14,7 @@ import { formatearDecimal } from '../../utils/formatoNumero';
 import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
-  const { sinEntreno = false, celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, ponerTituloPaso, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
+  const { sinEntreno = false, flujo = [], celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, estaturaCm, ponerTituloPaso, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, handleFinalizarCelebracion, insets, modoEdicion, nombre, objetivo, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, sexo } = ctx;
   const renderEscenaCelebracion = () => {
       const nombreSanitizado = String(nombre || '')
         .replace(/[\r\n]+/g, ' ')
@@ -49,6 +49,8 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
       );
       // Spec 106 (RF-6): coma decimal y sin ceros sobrantes.
       const pesoBaseMostrado = pesoBaseNumero > 0 ? formatearDecimal(pesoBaseNumero) : '—';
+      // Spec 262 (CA-8): el alta corta no pregunta la experiencia; sin ese dato la fila no aparece.
+      const experienciaPreguntada = sinEntreno || flujo.includes(PASO_EXPERIENCIA);
   
       return (
         <View style={styles.fullSceneContainer}>
@@ -131,19 +133,21 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
                   </Text>
                 </Animated.View>
   
-                <Animated.View style={[styles.passportCell, pItem5Style]}>
-                  <Text style={styles.passportCellLabel}>Experiencia</Text>
-                  <Text style={styles.passportCellValue}>
-                    {/* Spec 172 (CA-3): con «No entreno», «Empiezas ahora» como en Ajustes. */}
-                    {sinEntreno ? 'Empiezas ahora' : tiempoFinal?.texto || 'Recién iniciado'}
-                  </Text>
-                  {/* Spec 123: con «No entreno» la fecha es la de hoy y no se muestra «Desde …». */}
-                  {sinEntreno ? null : (
-                    <Text style={styles.passportCellSub}>
-                      {`Desde ${formatearFechaLegible(perfilFinal.fechaInicioEntreno)}`}
+                {experienciaPreguntada ? (
+                  <Animated.View style={[styles.passportCell, pItem5Style]}>
+                    <Text style={styles.passportCellLabel}>Experiencia</Text>
+                    <Text style={styles.passportCellValue}>
+                      {/* Spec 172 (CA-3): con «No entreno», «Empiezas ahora» como en Ajustes. */}
+                      {sinEntreno ? 'Empiezas ahora' : tiempoFinal?.texto || 'Recién iniciado'}
                     </Text>
-                  )}
-                </Animated.View>
+                    {/* Spec 123: con «No entreno» la fecha es la de hoy y no se muestra «Desde …». */}
+                    {sinEntreno ? null : (
+                      <Text style={styles.passportCellSub}>
+                        {`Desde ${formatearFechaLegible(perfilFinal.fechaInicioEntreno)}`}
+                      </Text>
+                    )}
+                  </Animated.View>
+                ) : null}
   
                 <Animated.View style={[styles.passportCell, pItem6Style]}>
                   <Text style={styles.passportCellLabel}>Objetivo</Text>

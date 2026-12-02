@@ -23,9 +23,9 @@ const exportar = async () => {
 
 test('web: «Respaldo descargado: archivo»', async () => {
   Platform.OS = 'web';
-  jest.spyOn(respaldo, 'exportarRespaldo').mockResolvedValue({ resumen: {}, fotosOmitidas: 0, nombre: 'respaldo-fitness-2026-12-02.json' });
+  jest.spyOn(respaldo, 'exportarRespaldo').mockResolvedValue({ resumen: {}, fotosOmitidas: 0, nombre: 'respaldo-ixn-2026-12-02.json' });
   await exportar();
-  expect(screen.getByText('Respaldo descargado: respaldo-fitness-2026-12-02.json')).toBeTruthy();
+  expect(screen.getByText('Respaldo descargado: respaldo-ixn-2026-12-02.json')).toBeTruthy();
 });
 
 test('nativo: sin texto nuevo', async () => {

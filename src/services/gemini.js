@@ -960,6 +960,7 @@ const ejecutarConFailover = async ({
           total: modelos.length,
           reintento: reintentosHechos + 1,
           motivo: clase,
+          status: error?.status,
         });
         await esperar(espera);
         reintentosHechos += 1;

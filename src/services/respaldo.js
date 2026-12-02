@@ -553,9 +553,10 @@ export const restaurarRespaldo = async (validado) => {
   avisarCambioHabitos();
 };
 
-export const nombreArchivoRespaldo = () => `respaldo-fitness-${obtenerFechaLocal()}.json`;
+export const nombreArchivoRespaldo = () => `respaldo-ixn-${obtenerFechaLocal()}.json`;
 
-const PREFIJO_RESPALDO = 'respaldo-fitness-';
+// Spec 262 (CA-4): el prefijo viejo sigue en la lista para limpiar los temporales de antes.
+const PREFIJO_RESPALDO = ['respaldo-fitness-', 'respaldo-ixn-'];
 let exportacionesEnCurso = 0;
 
 const borrarSiExiste = (archivo) => {
@@ -567,7 +568,7 @@ const borrarSiExiste = (archivo) => {
 };
 
 /**
- * Spec 086: borra de la caché los respaldos de exportaciones anteriores (`respaldo-fitness-*.json`).
+ * Spec 086: borra de la caché los respaldos de exportaciones anteriores (`respaldo-fitness-*.json` y `respaldo-ixn-*.json`).
  * No hace nada en la web ni mientras haya una exportación en curso, y nunca lanza.
  */
 export const limpiarRespaldosTemporales = () => {
@@ -576,7 +577,12 @@ export const limpiarRespaldosTemporales = () => {
     const { Directory, File, Paths } = cargarFileSystem();
     new Directory(Paths.cache)
       .list()
-      .filter((h) => h instanceof File && h.name.startsWith(PREFIJO_RESPALDO) && h.name.endsWith('.json'))
+      .filter(
+        (h) =>
+          h instanceof File &&
+          PREFIJO_RESPALDO.some((prefijo) => h.name.startsWith(prefijo)) &&
+          h.name.endsWith('.json')
+      )
       .forEach(borrarSiExiste);
   } catch {
     // sin caché que listar: nada que limpiar

@@ -2538,9 +2538,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                2026-11-23
-                 · 
-                08:15
+                lunes 23 de noviembre · 08:15
               </Text>
               <View
                 style={
@@ -3158,9 +3156,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   }
                 }
               >
-                2026-11-23
-                 · 
-                07:00
+                lunes 23 de noviembre · 07:00
               </Text>
               <View
                 style={

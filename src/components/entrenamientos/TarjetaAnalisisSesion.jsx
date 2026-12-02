@@ -7,6 +7,7 @@
  * - Un fallo (también una respuesta que no cumple el esquema) muestra el error y no guarda nada.
  * - Spec 148: con análisis y menú de compartir del sistema (`puedeCompartir`, nunca en la web), «Compartir» abre la
  *   imagen 9:16 del análisis, con la insignia de récord si la sesión lo tiene.
+ * - Spec 262 (CA-5): `conCerrar={false}` quita su «Cerrar» cuando la envuelve una tarjeta que ya tiene el suyo.
  * - Spec 155: mientras se analiza por primera vez, la tarjeta muestra el esqueleto del resultado; al llegar, el
  *   veredicto, las viñetas y la «Próxima vez» entran por partes. Se anuncia «Analizando tu sesión» y «Análisis listo».
  */
@@ -38,6 +39,7 @@ export default function TarjetaAnalisisSesion({
   entrenamientos = [],
   onIrAConfiguracion,
   puedeCompartir = false,
+  conCerrar = true,
 }) {
   // Spec 148: datos de la imagen (se calculan al pulsar «Compartir», no en cada render).
   const [compartiendo, setCompartiendo] = useState(null);
@@ -184,17 +186,19 @@ export default function TarjetaAnalisisSesion({
         ) : null}
       </View>
       <View style={styles.acciones}>
-        <Boton
-          variante="fantasma"
-          texto="Cerrar"
-          etiqueta="Cerrar el análisis de la sesión"
-          onPress={() => {
-            setCerradaEn(fecha);
-            // Al reabrir «Ver análisis» no se repite la entrada por partes.
-            setLlegada((l) => ({ ...l, fecha: null }));
-          }}
-          style={styles.accion}
-        />
+        {conCerrar ? (
+          <Boton
+            variante="fantasma"
+            texto="Cerrar"
+            etiqueta="Cerrar el análisis de la sesión"
+            onPress={() => {
+              setCerradaEn(fecha);
+              // Al reabrir «Ver análisis» no se repite la entrada por partes.
+              setLlegada((l) => ({ ...l, fecha: null }));
+            }}
+            style={styles.accion}
+          />
+        ) : null}
         {puedeCompartir ? (
           <Boton
             variante="secundario"
