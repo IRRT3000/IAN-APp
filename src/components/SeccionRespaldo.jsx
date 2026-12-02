@@ -3,7 +3,7 @@
  * Exporta todos los datos a un archivo y los restaura desde uno, con confirmación y feedback.
  */
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Tocable from './base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
@@ -56,6 +56,8 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
   const [incluirFotos, setIncluirFotos] = useState(false);
   const [ocupado, setOcupado] = useState(null); // 'exportar' | 'restaurar' | null
   const [pasosAbiertos, setPasosAbiertos] = useState(false);
+  // Spec 197 (CA-1): en la web la descarga es silenciosa y Configuración tapa la pastilla de App; se dice aquí.
+  const [descargado, setDescargado] = useState('');
   const enCursoRef = useRef(false);
 
   const empezar = (tipo) => {
@@ -71,8 +73,10 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
 
   const exportar = async () => {
     if (!empezar('exportar')) return;
+    setDescargado('');
     try {
-      const { fotosOmitidas = 0 } = (await exportarRespaldo({ incluirFotos })) || {};
+      const { fotosOmitidas = 0, nombre = '' } = (await exportarRespaldo({ incluirFotos })) || {};
+      if (Platform.OS === 'web' && nombre) setDescargado(`Respaldo descargado: ${nombre}`);
       vibrarExito();
       reproducirSonido('exito');
       anunciar('Respaldo creado');
@@ -120,6 +124,7 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
 
   const restaurar = async () => {
     if (!empezar('restaurar')) return;
+    setDescargado('');
     let validado;
     try {
       validado = await elegirYLeerRespaldo();
@@ -217,6 +222,11 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
           <Text style={styles.textoBoton}>Restaurar</Text>
         </Tocable>
       </View>
+      {descargado ? (
+        <Text style={styles.descargado} accessibilityLiveRegion="polite" aria-live="polite">
+          {descargado}
+        </Text>
+      ) : null}
 
       {/* Spec 114 (RF-7): desplegable con los pasos para pasar los datos a otro teléfono. */}
       <Pressable
@@ -297,6 +307,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.sm,
   },
+  descargado: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary },
   filaBotones: {
     flexDirection: 'row',
     gap: 10,

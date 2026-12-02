@@ -24,6 +24,9 @@ import CampoOtrosMinutos from './CampoOtrosMinutos';
 import { textoCaminataAnotada } from '../../services/caminata';
 import { AVISO_AREA_ENTRENO } from '../../services/preferenciaAreas';
 import { usePestanasOcultas } from '../../utils/usePestanasOcultas';
+import { anunciar, anunciarError } from '../../utils/accesibilidad';
+import { vibrarError, vibrarSeleccionBascula } from '../../services/haptics';
+import { mostrarAlerta } from '../../utils/alertUtils';
 
 // Spec 143: minutos de los botones rápidos de «Caminé».
 export const MINUTOS_CAMINATA_RAPIDOS = [10, 20, 30];
@@ -81,6 +84,10 @@ export default function HojaRegistro({
   const { sumar, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
   // Texto de la última suma («Sumaste 250 ml»); '' sin suma.
   const [sumado, setSumado] = useState('');
+  // Spec 197 (CA-3): deshacer la última suma desde la hoja (la pastilla de App queda bajo el Modal).
+  const [deshacerAgua, setDeshacerAgua] = useState(null);
+  const [cantidadSumada, setCantidadSumada] = useState(0);
+  const deshaciendoRef = useRef(false);
   const [otraAbierta, setOtraAbierta] = useState(false);
   const enTope = aguaMl >= MAX_AGUA_ML;
   // Spec 143: mensaje de la última caminata, campo «Otra cantidad» y candado síncrono (CA-5).
@@ -96,7 +103,30 @@ export default function HojaRegistro({
   const alSumar = async (ml) => {
     const r = await sumar(ml);
     setSumado(r.ok ? r.texto : '');
+    setDeshacerAgua(() => (r.ok && r.deshacer ? r.deshacer : null));
+    setCantidadSumada(r.ok ? r.sumado : 0);
     return r.ok;
+  };
+
+  const alDeshacerAgua = async () => {
+    if (!deshacerAgua || deshaciendoRef.current) return;
+    deshaciendoRef.current = true;
+    try {
+      // false: ya se deshizo desde el aviso de App; solo se limpia el texto.
+      const quitado = await deshacerAgua();
+      setSumado('');
+      setDeshacerAgua(null);
+      if (quitado) {
+        vibrarSeleccionBascula();
+        anunciar(`Quitaste ${formatearCantidadAgua(cantidadSumada)}`);
+      }
+    } catch {
+      vibrarError();
+      anunciarError('No se pudo quitar el agua');
+      mostrarAlerta('No se pudo quitar el agua', 'Inténtalo de nuevo en un momento.');
+    } finally {
+      deshaciendoRef.current = false;
+    }
   };
 
   const alCaminar = async (minutos) => {
@@ -246,9 +276,14 @@ export default function HojaRegistro({
               <CampoOtraCantidadAgua deshabilitado={guardando} onSumar={alSumar} autoFocus />
             ) : null}
             {sumado ? (
-              <Text style={styles.sumado} accessibilityLiveRegion="polite">
-                {sumado}
-              </Text>
+              <View style={styles.filaSumado}>
+                <Text style={styles.sumado} accessibilityLiveRegion="polite">
+                  {sumado}
+                </Text>
+                {deshacerAgua ? (
+                  <Boton variante="fantasma" tamano="pequeno" texto="Deshacer" etiqueta={`Deshacer: ${sumado}`} onPress={alDeshacerAgua} />
+                ) : null}
+              </View>
             ) : null}
 
             {pestanaVisible('estudio') ? <FilaOpcion opcion={estudio} onPress={elegir('estudio')} /> : null}
@@ -308,6 +343,7 @@ const styles = StyleSheet.create({
   textos: { flex: 1 },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   ayuda: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary },
+  filaSumado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
   sumado: {
     ...TOKENS.typography.caption,
     color: TOKENS.colors.textSecondary,

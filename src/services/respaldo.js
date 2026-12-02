@@ -643,7 +643,8 @@ export const exportarRespaldo = async ({ incluirFotos = false } = {}) => {
       exportacionesEnCurso -= 1;
     }
   }
-  return { resumen: comprobado.resumen, fotosOmitidas: omitidas };
+  // Spec 197: el nombre deja que la web confirme en pantalla qué archivo se descargó.
+  return { resumen: comprobado.resumen, fotosOmitidas: omitidas, nombre };
 };
 
 const elegirArchivoWeb = () =>

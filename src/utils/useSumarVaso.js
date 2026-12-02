@@ -12,6 +12,7 @@ import { reproducirSonido } from '../services/sonidos';
 import { anunciar, anunciarError } from './accesibilidad';
 import { mostrarAlerta } from './alertUtils';
 import { mostrarConfirmacion } from './confirmacionGuardado';
+import { confirmarPendiente, ofrecerDeshacer } from './deshacer';
 import { formatearCantidadAgua } from './formatoAgua';
 
 export const ML_VASO = 250;
@@ -56,7 +57,30 @@ export function anuncioAguaSumada(sumado, pedido, nuevo) {
 export function useSumarVaso(fechaHoy, onAguaSumada) {
   const [guardando, setGuardando] = useState(false);
 
-  /** Suma `ml` (positivo). Devuelve `{ ok, sumado, nuevo, texto }`. */
+  /**
+   * Spec 197: deshace una suma, una sola vez (aviso de App u hoja Registrar), con la fecha de esa suma.
+   * Lanza si el candado está ocupado o falla la escritura, para que quien llama avise y no se diga «Quitaste».
+   */
+  const crearDeshacer = (fecha, ml) => {
+    let hecho = false;
+    let idAviso = null;
+    const deshacer = async () => {
+      if (hecho) return false;
+      const r = await sumarAguaConCandado(fecha, -ml);
+      if (!r) throw new Error('Otro guardado de agua está en curso.');
+      hecho = true;
+      onAguaSumada?.(r.nuevo);
+      // Desde la hoja, el aviso de App deja de ofrecerlo (no diría «Quitaste» sin quitar nada).
+      if (idAviso !== null) confirmarPendiente(idAviso);
+      return true;
+    };
+    deshacer.fijarAviso = (id) => {
+      idAviso = id;
+    };
+    return deshacer;
+  };
+
+  /** Suma `ml` (positivo). Devuelve `{ ok, sumado, nuevo, texto, deshacer? }`. */
   const sumar = async (ml) => {
     if (sumandoAhora) return { ok: false };
     setGuardando(true);
@@ -74,9 +98,13 @@ export function useSumarVaso(fechaHoy, onAguaSumada) {
       }
       const texto = textoAguaSumada(sumado, ml, r.nuevo);
       vibrarExito();
-      mostrarConfirmacion('Agua sumada');
+      // Spec 197 (CA-2): «Sumaste 250 ml · Deshacer» en lugar de «Agua sumada».
+      const deshacer = crearDeshacer(fechaHoy, sumado);
+      deshacer.fijarAviso(
+        ofrecerDeshacer({ texto, textoDeshecho: `Quitaste ${formatearCantidadAgua(sumado)}`, onDeshacer: deshacer })
+      );
       anunciar(anuncioAguaSumada(sumado, ml, r.nuevo));
-      return { ok: true, sumado, nuevo: r.nuevo, texto };
+      return { ok: true, sumado, nuevo: r.nuevo, texto, deshacer };
     } catch {
       vibrarError();
       reproducirSonido('error');
