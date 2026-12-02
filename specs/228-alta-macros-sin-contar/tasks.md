@@ -1,0 +1,3 @@
+- [x] implementación
+- [x] tests
+- Snapshot de caracterizacionOnboarding actualizado: solo añade el Text de la nota.

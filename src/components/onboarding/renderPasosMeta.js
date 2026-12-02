@@ -316,6 +316,8 @@ export const crearRenderPasoResumen = (ctx) =>
               </View>
             ))}
           </View>
+          {/* Spec 228 */}
+          <Text style={styles.metaNota}>No hace falta contar gramos: anota lo que comes y IXN los suma por ti.</Text>
           {/* Spec 144: desde 60 años, nota junto a la cifra de proteína. */}
           {resumen.consultarMedico ? <Text style={styles.metaNota}>{TEXTO_CONSULTAR_MEDICO}</Text> : null}
         </View>

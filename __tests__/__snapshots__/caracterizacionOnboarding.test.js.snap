@@ -15217,6 +15217,18 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       </Text>
                     </View>
                   </View>
+                  <Text
+                    maxFontSizeMultiplier={1.4}
+                    style={
+                      {
+                        "color": "#A9A6A0",
+                        "fontSize": 13,
+                        "lineHeight": 20,
+                      }
+                    }
+                  >
+                    No hace falta contar gramos: anota lo que comes y IXN los suma por ti.
+                  </Text>
                 </View>
                 <View
                   style={
