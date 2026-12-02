@@ -16,7 +16,15 @@ export { ETIQUETAS_ANIMO, textoSueno };
 export const SUENO_INICIAL = 7;
 const PASO_SUENO = 0.5;
 
-export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirEdicion = 0, idTitulo, abrirAlMontar = false }) {
+export default function TarjetaCheckin({
+  checkinHoy,
+  fechaHoy,
+  onGuardar,
+  pedirEdicion = 0,
+  idTitulo,
+  abrirAlMontar = false,
+  areas = null,
+}) {
   const animo = Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null;
   const sueno = typeof checkinHoy?.suenoHoras === 'number' ? checkinHoy.suenoHoras : null;
   // Spec 158: si se monta porque se pidió desde los anillos (tarjeta del día), ya sale en edición.
@@ -29,9 +37,12 @@ export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirE
   }
   // Spec 136 (I1): al cambiar de día con la tarjeta abierta, vuelve a plegarse (ajuste durante el render).
   const [fechaVista, setFechaVista] = useState(fechaHoy);
+  // Spec 198 (CA-3): las horas que se guardaron desde esta tarjeta (para el «Guardado» junto al valor).
+  const [suenoGuardado, setSuenoGuardado] = useState(null);
   if (fechaVista !== fechaHoy) {
     setFechaVista(fechaHoy);
     setAbierta(false);
+    setSuenoGuardado(null);
   }
   const compacta = animo !== null && sueno !== null && !abierta;
   // Spec 105g: fila o columna según el ancho medido y la escala efectiva del texto (sin cortar «Muy mal»).
@@ -50,6 +61,7 @@ export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirE
   const guardar = async (cambios) => {
     try {
       await onGuardar(cambios);
+      if ('suenoHoras' in cambios) setSuenoGuardado(cambios.suenoHoras);
     } catch {
       anunciarError('No se pudo guardar. Vuelve a intentarlo.');
       mostrarAlerta('No se pudo guardar', 'Vuelve a intentarlo.');
@@ -61,6 +73,12 @@ export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirE
     const siguiente = sueno === null ? SUENO_INICIAL : Math.min(SUENO_MAX, Math.max(SUENO_MIN, sueno + delta));
     guardar({ suenoHoras: siguiente });
   };
+
+  // Spec 198 (CA-2): si ya está uno de los dos, el título dice qué falta (solo si su área está activa).
+  const cuenta = (area) => !Array.isArray(areas) || areas.includes(area);
+  let titulo = '¿Cómo estás hoy?';
+  if (animo !== null && sueno === null && cuenta('sueno')) titulo = 'Falta tu sueño de hoy';
+  else if (sueno !== null && animo === null && cuenta('animo')) titulo = 'Falta tu ánimo de hoy';
 
   if (compacta) {
     return (
@@ -85,7 +103,7 @@ export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirE
   return (
     <Tarjeta>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2} nativeID={idTitulo}>
-        ¿Cómo estás hoy?
+        {titulo}
       </Text>
       <View
         testID="animos"
@@ -124,6 +142,7 @@ export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirE
         <Text style={styles.valorSueno} accessibilityLiveRegion="polite">
           {sueno === null ? '—' : textoSueno(sueno)}
         </Text>
+        {sueno !== null && suenoGuardado === sueno ? <Text style={styles.guardado}>Guardado</Text> : null}
         <BotonPaso
           icono="minus"
           etiqueta="Dormir media hora menos"
@@ -181,6 +200,7 @@ const styles = StyleSheet.create({
   filaSueno: { flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.md },
   etiquetaSueno: { ...T.callout, color: C.textSecondary, flex: 1 },
   valorSueno: { ...T.headline, color: C.textPrimary, fontVariant: ['tabular-nums'], marginRight: S.xs },
+  guardado: { ...T.caption, color: C.textSecondary },
   filaCompacta: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
   resumen: { ...T.callout, color: C.textPrimary, flex: 1 },
   enlace: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingHorizontal: S.sm, alignSelf: 'flex-end' },

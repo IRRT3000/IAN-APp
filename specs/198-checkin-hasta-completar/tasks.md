@@ -1,0 +1,3 @@
+- [x] pendiente por área en MenuBienvenida
+- [x] títulos y «Guardado» en TarjetaCheckin
+- [x] tests

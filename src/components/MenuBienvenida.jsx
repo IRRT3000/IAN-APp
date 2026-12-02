@@ -503,8 +503,10 @@ export default function MenuBienvenida({
   });
   // Spec 158 (CA-2): una sola tarjeta del día, estable durante el día (`useTarjetaDelDia`).
   const consejoDisponible = Boolean(datosCargados && (sinClaveIA || consejo || cargandoConsejo));
-  const checkinPendiente =
-    checkin.cargado && !hayCheckinRegistrado(checkinHoy) && (areas.includes('animo') || areas.includes('sueno'));
+  // Spec 198: pendiente mientras falte el ánimo o el sueño de un área activa (no basta con uno de los dos).
+  const faltaAnimo = areas.includes('animo') && !Number.isInteger(checkinHoy?.animo);
+  const faltaSueno = areas.includes('sueno') && !(Number(checkinHoy?.suenoHoras) > 0);
+  const checkinPendiente = checkin.cargado && (faltaAnimo || faltaSueno);
   const contextoDia = {
     hoy: fechaHoy,
     regreso: mostrarRegreso,
@@ -651,6 +653,7 @@ export default function MenuBienvenida({
                   pedirEdicion={pedirEdicionCheckin}
                   abrirAlMontar={anulacionCheckin}
                   idTitulo={ID_TITULO_CHECKIN}
+                  areas={areas}
                 />
               ) : null}
               {tarjetaHoy === 'consejo' && sinClaveIA ? (
