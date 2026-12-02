@@ -63,6 +63,7 @@ import HojaComoSeHace from './entrenamientos/HojaComoSeHace';
 import { pasosDeEjercicio } from '../constants/pasosEjercicio';
 import { GUIA_PESO_GIMNASIO } from '../constants/planesCero';
 import BotonesAjusteSerie from './entrenamientos/BotonesAjusteSerie';
+import { enfocarPorEtiquetaDiferido } from '../utils/focoRespaldo';
 import {
   MAX_SERIES,
   entradaConUnidad,
@@ -1298,7 +1299,12 @@ export default function LiveModeModal({
       restante={temporizador.restante}
       terminado={temporizador.terminado}
       onSumar={() => temporizador.sumar(15)}
-      onSaltar={saltarDescanso}
+      onSaltar={() => {
+        saltarDescanso();
+        // Spec 236: el botón desaparece; en la web el foco va a la casilla de la primera serie sin marcar.
+        const pendiente = seriesRef.current.findIndex((s) => s?.hecha !== true);
+        if (pendiente >= 0) enfocarPorEtiquetaDiferido(`Serie ${pendiente + 1} hecha`);
+      }}
       incrustada={!tecladoVisible}
       compacta={pantallaBaja && !tecladoVisible}
     />
@@ -1463,8 +1469,8 @@ export default function LiveModeModal({
                 </View>
               );
               return (
+                <React.Fragment key={`serie-${idx}`}>
                 <View
-                  key={`serie-${idx}`}
                   style={[styles.filaSerie, hecha ? styles.filaSerieHecha : null]}
                   onLayout={(e) => {
                     if (idx === 0) medirPrimeraFila(e);
@@ -1581,20 +1587,30 @@ export default function LiveModeModal({
                     </Tocable>
                   </View>
                 </View>
+                {/* Spec 234: en la web no hay barra de teclado; los ± van justo debajo de la serie del campo enfocado. */}
+                {Platform.OS === 'web' && !esEdicion && campoActivo?.idx === idx ? (
+                  <View style={styles.ajusteWebFila} testID="ajuste-serie-web">
+                    {!sinColumnaPeso ? (
+                      <BotonesAjusteSerie
+                        campo="peso"
+                        serie={idx + 1}
+                        onAjustar={(signo) => ajustarCampo(idx, 'peso', signo)}
+                        estirar
+                        style={styles.ajusteWebGrupo}
+                      />
+                    ) : null}
+                    <BotonesAjusteSerie
+                      campo="repeticiones"
+                      serie={idx + 1}
+                      onAjustar={(signo) => ajustarCampo(idx, 'repeticiones', signo)}
+                      estirar
+                      style={styles.ajusteWebGrupo}
+                    />
+                  </View>
+                ) : null}
+                </React.Fragment>
               );
             })}
-            {/* Spec 120 (RF-2): en la web no hay barra de teclado; los ± van bajo la tabla tras enfocar un campo. */}
-            {Platform.OS === 'web' && !esEdicion && campoActivo && series[campoActivo.idx] &&
-            !(sinColumnaPeso && campoActivo.campo === 'peso') ? (
-              <BotonesAjusteSerie
-                campo={campoActivo.campo}
-                serie={campoActivo.idx + 1}
-                onAjustar={ajustarCampoActivo}
-                estirar
-                style={styles.ajusteWeb}
-                testID="ajuste-serie-web"
-              />
-            ) : null}
             {/* Spec 200 (CA-2): hasta marcar la primera serie, se explica la casilla. */}
             {!esEdicion && !series.some((s) => s?.hecha === true) ? (
               <Text style={styles.pistaCasilla}>Toca el número al terminar la serie</Text>
@@ -1980,7 +1996,8 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.accentSubtle,
     borderRadius: TOKENS.radii.md,
   },
-  ajusteWeb: { marginTop: TOKENS.spacing.sm },
+  ajusteWebFila: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
+  ajusteWebGrupo: { flex: 1 },
   colInput: {
     flex: 1,
     paddingHorizontal: 6,

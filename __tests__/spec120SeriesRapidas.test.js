@@ -294,7 +294,7 @@ describe('CA-2: botones ± y acciones del lector', () => {
     expect(peso(1).props.value).toBe('2,5');
   });
 
-  test('web: los botones salen bajo la tabla tras enfocar un campo', async () => {
+  test('web (Spec 234): los botones salen bajo su serie tras enfocar un campo', async () => {
     Platform.OS = 'web';
     await montar({ ultimaSesion: ULTIMA });
     expect(screen.queryByTestId('ajuste-serie-web')).toBeNull();

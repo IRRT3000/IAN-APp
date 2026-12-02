@@ -26,6 +26,7 @@ import { AVISO_AREA_ENTRENO } from '../../services/preferenciaAreas';
 import { usePestanasOcultas } from '../../utils/usePestanasOcultas';
 import { anunciar, anunciarError } from '../../utils/accesibilidad';
 import { vibrarError, vibrarSeleccionBascula } from '../../services/haptics';
+import { enfocarPorEtiquetaDiferido } from '../../utils/focoRespaldo';
 import { mostrarAlerta } from '../../utils/alertUtils';
 
 // Spec 143: minutos de los botones rápidos de «Caminé».
@@ -119,6 +120,8 @@ export default function HojaRegistro({
       if (quitado) {
         vibrarSeleccionBascula();
         anunciar(`Quitaste ${formatearCantidadAgua(cantidadSumada)}`);
+        // Spec 236: «Deshacer» desaparece; en la web el foco vuelve a «250 ml».
+        enfocarPorEtiquetaDiferido('250 ml: sumar un vaso de agua');
       }
     } catch {
       vibrarError();

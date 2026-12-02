@@ -118,3 +118,21 @@ export function enfocarPorIdDiferido(id, { esperas = [100, 300] } = {}) {
   );
   return () => temporizadores.forEach(clearTimeout);
 }
+
+/**
+ * Spec 236: como `enfocarPorIdDiferido`, pero busca el primer nodo cuyo `aria-label` empieza por `etiqueta`
+ * (la casilla de una serie con tipo añade «, calentamiento»…). Solo en la web; si no aparece, no toca el foco.
+ */
+export function enfocarPorEtiquetaDiferido(etiqueta, { esperas = [100, 300] } = {}) {
+  if (Platform.OS !== 'web' || typeof document === 'undefined' || !etiqueta) return () => {};
+  const valor = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(etiqueta) : etiqueta.replace(/"/g, '\\"');
+  let hecho = false;
+  const temporizadores = esperas.map((ms) =>
+    setTimeout(() => {
+      if (hecho) return;
+      const nodo = document.querySelector(`[aria-label^="${valor}"]`);
+      if (nodo && enfocarNodo(nodo)) hecho = true;
+    }, ms)
+  );
+  return () => temporizadores.forEach(clearTimeout);
+}
