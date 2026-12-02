@@ -134,13 +134,13 @@ describe('Entrenos: métricas y orden', () => {
     expect(screen.getByLabelText('Ejercicios: 4')).toBeTruthy();
     expect(screen.getByLabelText('Minutos: 10 min')).toBeTruthy();
     expect(screen.queryByLabelText(/^Series: /)).toBeNull();
-    expect(screen.queryByLabelText(/^Volumen: /)).toBeNull();
+    expect(screen.queryByLabelText(/^Kilos movidos: /)).toBeNull();
   });
 
   test('CA-2 y CA-3: con pesas en la ventana o sin registros, la vista de siempre', async () => {
     await montar([caminata(HOY), conPesas(fecha(10))]);
     expect(screen.getByLabelText(/^Series: /)).toBeTruthy();
-    expect(screen.getByLabelText(/^Volumen: /)).toBeTruthy();
+    expect(screen.getByLabelText(/^Kilos movidos: /)).toBeTruthy();
     expect(screen.queryByLabelText(/^Minutos: /)).toBeNull();
     screen.unmount();
     await montar([]);

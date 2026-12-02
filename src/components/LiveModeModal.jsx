@@ -1324,7 +1324,7 @@ export default function LiveModeModal({
             <View style={styles.filaBadgesEjercicio}>
               <View style={styles.badgeGrupo}>
                 <Text style={styles.textoBadgeGrupo}>
-                  {ejercicioActivo.grupoMuscular?.toUpperCase()}
+                  {ejercicioActivo.grupoMuscular}
                 </Text>
               </View>
               <View style={styles.badgeImplemento}>
@@ -1659,7 +1659,7 @@ export default function LiveModeModal({
                 style={{ marginRight: 6 }}
               />
               <Text style={styles.textoBotonSecundario}>
-                {series.length >= MAX_SERIES ? `Máximo ${MAX_SERIES} series` : 'Agregar Serie'}
+                {series.length >= MAX_SERIES ? `Máximo ${MAX_SERIES} series` : 'Agregar serie'}
               </Text>
             </Tocable>
 

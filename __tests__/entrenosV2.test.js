@@ -66,7 +66,7 @@ describe('CA-1: lista de hoy', () => {
     expect(screen.getByRole('header', { name: 'Entrenos' })).toBeTruthy();
     expect(screen.getByLabelText('Ejercicios: 2')).toBeTruthy();
     expect(screen.getByLabelText('Series: 5')).toBeTruthy();
-    expect(screen.getByLabelText('Volumen: 1300 kg')).toBeTruthy();
+    expect(screen.getByLabelText('Kilos movidos: 1300 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 2 ejercicios')).toBeTruthy();
     expect(screen.getByText(/^Semana \d de \d$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Empezar ejercicio' })).toBeTruthy();

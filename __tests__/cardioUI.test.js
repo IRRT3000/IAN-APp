@@ -298,7 +298,7 @@ describe('CA-4 (UI): la fuerza queda intacta en Entrenos', () => {
     await montar([cardio('k1', HOY, { actividad: 'otra', ejercicio: 'Remo' }), fuerza('f1', HOY, 'Remo')]);
     expect(screen.getByLabelText('Ejercicios: 1')).toBeTruthy();
     expect(screen.getByLabelText('Series: 2')).toBeTruthy();
-    expect(screen.getByLabelText('Volumen: 1000 kg')).toBeTruthy();
+    expect(screen.getByLabelText('Kilos movidos: 1000 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 1 ejercicio y 30 min de cardio')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Ver progreso de Remo' })).toHaveLength(1);
     expect(screen.queryByLabelText('Nuevo récord personal')).toBeNull();

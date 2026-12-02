@@ -45,7 +45,7 @@ export default function TarjetaResumenRutina({
     ...(Number.isInteger(resumen.minutos)
       ? [{ etiqueta: 'Tiempo', valor: String(resumen.minutos), unidad: 'min' }]
       : []),
-    { etiqueta: 'Ejercicios', valor: String(resumen.ejercicios) },
+    // Spec 178: los ejercicios ya salen en el resumen del día (justo encima) y en el anuncio; con 4 cifras «Ejercicios» se partía a 360 px.
     { etiqueta: 'Series', valor: String(resumen.series) },
     // Spec 176: mismo nombre que en la hoja de la sesión; sin pesas (0 kg) no se muestra.
     ...(resumen.volumen > 0

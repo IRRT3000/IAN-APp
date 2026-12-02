@@ -1044,7 +1044,7 @@ export default function EntrenamientosView({
                       : [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                           { etiqueta: 'Series', valor: String(resumenDia.series) },
-                          { etiqueta: 'Volumen', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
+                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
                         ]
                   }
                 />
