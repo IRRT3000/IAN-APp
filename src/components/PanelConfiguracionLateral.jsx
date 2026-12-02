@@ -603,9 +603,10 @@ export default function PanelConfiguracionLateral({
                         {/* Spec 131: con el alta saltada no hay objetivo elegido; «—» como el resto (Spec 093). */}
                         <Text
                           style={styles.textoBadgeObjetivoPasaporte}
+                          numberOfLines={1}
                           accessibilityLabel={perfilReal ? undefined : 'Objetivo: sin dato'}
                         >
-                          {perfilReal ? String(etiquetaObjetivo(objetivoPasaporte)).toUpperCase() : '—'}
+                          {perfilReal ? String(etiquetaObjetivo(objetivoPasaporte)) : '—'}
                         </Text>
                       </View>
                     </View>
@@ -1317,6 +1318,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     marginLeft: 8,
+    flexShrink: 1, // Spec 239: a 360 px la etiqueta cede y el nombre se ve
+    maxWidth: '45%',
   },
   textoBadgeObjetivoPasaporte: {
     fontSize: TOKENS.fontSize.xs,
