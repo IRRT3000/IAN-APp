@@ -391,9 +391,13 @@ export default function GraficaPeso({ registros, hoy }) {
       )}
 
       {lineaTendencia && tendencia.length >= 2 ? (
-        <Text style={styles.lineaTendencia} accessibilityLabel={lineaTendencia.leido}>
-          {lineaTendencia.texto}
-        </Text>
+        <>
+          <Text style={styles.lineaTendencia} accessibilityLabel={lineaTendencia.leido}>
+            {lineaTendencia.texto}
+          </Text>
+          {/* Spec 210: por qué no coincide con el cambio de la semana. */}
+          <Text style={styles.ayudaTendencia}>Media de tus pesos: suaviza los altibajos de cada día.</Text>
+        </>
       ) : null}
       {tendencia.length < 2 ? null : datoViejo ? (
         <Text style={styles.lineaMeta}>
@@ -491,6 +495,7 @@ const styles = StyleSheet.create({
   rayaLeyenda: { width: TOKENS.spacing.md, height: 2, borderRadius: 1, backgroundColor: TOKENS.colors.accent, marginRight: TOKENS.spacing.xs },
   textoLeyenda: { ...TOKENS.typography.caption, color: TOKENS.colors.textMuted },
   lineaTendencia: { ...TOKENS.typography.callout, color: TOKENS.colors.textPrimary, marginTop: TOKENS.spacing.md },
+  ayudaTendencia: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
   lineaMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
   botonMeta: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.md },
   filaFecha: { width: '100%', marginTop: TOKENS.spacing.xs },
