@@ -33,7 +33,7 @@ import ExplicacionProgreso from './ExplicacionProgreso';
 import TarjetaInicioAhora from './TarjetaInicioAhora';
 import ModalCompartirEntreno from './ModalCompartirEntreno';
 import { calcularInicioAhora } from '../../utils/inicioAhora';
-import { RANGOS_EJERCICIO, RANGO_POR_DEFECTO, puntosGrafica, textoAgrupado } from '../../utils/graficaEjercicio';
+import { RANGOS_EJERCICIO, RANGO_POR_DEFECTO, puntosGrafica, textoAgrupado, unidadMetrica } from '../../utils/graficaEjercicio';
 
 const MAX_SESIONES_LISTA = 30;
 /**
@@ -47,20 +47,24 @@ export const METRICAS = [
   { clave: 'mejor1RM', titulo: '1RM', nombre: '1RM estimado' },
   { clave: 'pesoMaximo', titulo: 'Peso máx', nombre: 'Peso máximo' },
   { clave: 'volumen', titulo: 'Volumen', nombre: 'Volumen' },
+  // Spec 260 (CA-5): peso corporal (mejor serie del día) y tiempo (serie más larga); solo se ofrecen con datos.
+  { clave: 'maxReps', titulo: 'Reps', nombre: 'Repeticiones', soloConDatos: true },
+  { clave: 'maxSegundos', titulo: 'Tiempo', nombre: 'Tiempo', soloConDatos: true },
 ];
 
 const tieneDatos = (historial, clave) => historial.some((d) => d[clave] > 0);
 
 // Spec 106 (RF-2): peso y volumen con hasta 2 decimales; el 1RM estimado sigue con 1.
 // Spec 126 (RF-3): espacio duro entre la cifra y «kg», para que la unidad no baje sola de línea.
-function FichaRecord({ titulo, record, formatear = formatearPesoSerie, apilada = false }) {
-  const valor = record && record.valor > 0 ? `${formatear(record.valor)}\u00A0kg` : '—';
+// Spec 260 (CA-5): `unidad` y `unidadLeida` para las fichas de repeticiones y tiempo.
+function FichaRecord({ titulo, record, formatear = formatearPesoSerie, apilada = false, unidad = 'kg', unidadLeida = 'kilos' }) {
+  const valor = record && record.valor > 0 ? `${formatear(record.valor)}\u00A0${unidad}` : '—';
   const fecha = record && record.valor > 0 ? etiquetaFecha(record.fecha, { conDiaSemana: false }) : '';
   return (
     <View
       style={[styles.ficha, !apilada && styles.fichaEnFila]}
       accessible
-      accessibilityLabel={fecha ? `${titulo}: ${valor.replace(/[\s\u00A0]kg/, ' kilos')}, el ${fecha}` : `${titulo}: sin datos`}
+      accessibilityLabel={fecha ? `${titulo}: ${valor.replace(`\u00A0${unidad}`, ` ${unidadLeida}`)}, el ${fecha}` : `${titulo}: sin datos`}
     >
       <Text style={styles.fichaTitulo}>{titulo}</Text>
       <Text style={styles.fichaValor}>{valor}</Text>
@@ -123,6 +127,11 @@ export default function ModalProgresoEjercicio({
   const primero = puntos[0]?.valor;
   const ultimo = puntos[puntos.length - 1]?.valor;
   const formatearMetrica = metrica === 'mejor1RM' ? formatearKg : formatearPesoSerie;
+  const unidadLeida = unidadMetrica(metrica).leida;
+  const metricasVisibles = METRICAS.filter((m) => !m.soloConDatos || tieneDatos(historial, m.clave));
+  const hayReps = (records?.mejoresReps?.valor ?? 0) > 0;
+  const hayTiempo = (records?.mejorTiempo?.valor ?? 0) > 0;
+  const fichasDePeso = tieneDatos(historial, 'pesoMaximo') || !(hayReps || hayTiempo);
   const agrupado = textoAgrupado(puntos);
   // Spec 030: el mismo resumen en texto; con otro rango dice cuál y, si se agrupa, cómo.
   const periodo =
@@ -133,12 +142,12 @@ export default function ModalProgresoEjercicio({
         }`;
   let resumenGrafica = '';
   if (puntos.length === 1) {
-    resumenGrafica = `${datosMetrica.nombre}: ${formatearMetrica(primero)} kilos en una sesión`;
+    resumenGrafica = `${datosMetrica.nombre}: ${formatearMetrica(primero)} ${unidadLeida} en una sesión`;
   } else if (puntos.length > 1) {
     resumenGrafica = `${datosMetrica.nombre} ${periodo}: ${
       primero === ultimo
-        ? `se mantiene en ${formatearMetrica(primero)} kilos`
-        : `de ${formatearMetrica(primero)} a ${formatearMetrica(ultimo)} kilos`
+        ? `se mantiene en ${formatearMetrica(primero)} ${unidadLeida}`
+        : `de ${formatearMetrica(primero)} a ${formatearMetrica(ultimo)} ${unidadLeida}`
     }`;
   }
   const sesionesLista = [...historial].reverse().slice(0, MAX_SESIONES_LISTA);
@@ -200,9 +209,25 @@ export default function ModalProgresoEjercicio({
               <>
                 {/* Spec 126 (RF-3): con «Más grande» o en pantallas estrechas, una ficha por fila, para que nada se parta. */}
                 <View style={[styles.filaFichas, fichasApiladas && styles.filaFichasApiladas]}>
-                  <FichaRecord titulo="Peso máximo" record={records?.pesoMaximo} apilada={fichasApiladas} />
-                  <FichaRecord titulo="1RM estimado" record={records?.mejor1RM} formatear={formatearKg} apilada={fichasApiladas} />
-                  <FichaRecord titulo="Mejor volumen" record={records?.mejorVolumen} apilada={fichasApiladas} />
+                  {fichasDePeso ? (
+                    <>
+                      <FichaRecord titulo="Peso máximo" record={records?.pesoMaximo} apilada={fichasApiladas} />
+                      <FichaRecord titulo="1RM estimado" record={records?.mejor1RM} formatear={formatearKg} apilada={fichasApiladas} />
+                      <FichaRecord titulo="Mejor volumen" record={records?.mejorVolumen} apilada={fichasApiladas} />
+                    </>
+                  ) : null}
+                  {hayReps ? (
+                    <FichaRecord
+                      titulo="Más repeticiones"
+                      record={records.mejoresReps}
+                      apilada={fichasApiladas}
+                      unidad="reps"
+                      unidadLeida="repeticiones"
+                    />
+                  ) : null}
+                  {hayTiempo ? (
+                    <FichaRecord titulo="Mejor tiempo" record={records.mejorTiempo} apilada={fichasApiladas} unidad="s" unidadLeida="segundos" />
+                  ) : null}
                 </View>
 
                 <TarjetaInicioAhora
@@ -216,7 +241,7 @@ export default function ModalProgresoEjercicio({
                 ) : (
                   <View style={styles.bloqueGrafica}>
                     <View style={styles.selector} accessibilityRole="radiogroup" accessibilityLabel="Métrica de la gráfica">
-                      {METRICAS.map((m) => {
+                      {metricasVisibles.map((m) => {
                         const activa = m.clave === metrica;
                         return (
                           <Tocable

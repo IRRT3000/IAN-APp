@@ -23,6 +23,7 @@ import {
   etiquetaAbrirSesion,
   fechaPunto,
   formatearMetrica,
+  unidadMetrica,
   textoMarca,
   textoPunto,
 } from '../../utils/graficaEjercicio';
@@ -90,7 +91,8 @@ export default function GraficaEjercicio({ puntos = [], metrica = 'mejor1RM', re
 
   const indiceRecord = puntos.findIndex((p) => p.esRecord);
   const ultimo = n > 0 ? puntos[n - 1] : null;
-  const textoUltimo = ultimo ? `${formatear(ultimo.valor)} kg${indiceRecord === n - 1 ? ' · Récord' : ''}` : '';
+  const unidad = unidadMetrica(metrica);
+  const textoUltimo = ultimo ? `${formatear(ultimo.valor)} ${unidad.corta}${indiceRecord === n - 1 ? ' · Récord' : ''}` : '';
   const anchoTextoUltimo = anchoTextoEstimado(textoUltimo, { fontSize: TAM_ETIQUETA, escala: escalaTexto }) + 4;
   const anchoRecord = anchoTextoEstimado('Récord', { fontSize: TAM_ETIQUETA, escala: escalaTexto }) + 4;
   const topEtiqueta = (y) => recortar(y - altoLinea - 6, 0, ALTO_GRAFICA_EJERCICIO - altoLinea);
@@ -305,7 +307,7 @@ export default function GraficaEjercicio({ puntos = [], metrica = 'mejor1RM', re
       {activo !== null && puntos[activo] ? (
         <View style={styles.recorrido} testID="barra-recorrido">
           <Text style={styles.textoActivo}>
-            {textoPunto(puntos[activo], metrica, { hoy }).replace(/ kilos/, ' kg')}
+            {textoPunto(puntos[activo], metrica, { hoy }).replace(` ${unidad.leida}`, ` ${unidad.corta}`)}
           </Text>
           <View style={styles.acciones}>
             <Boton variante="secundario" icono="chevron-left" texto="Anterior" onPress={anterior} style={styles.accion} />

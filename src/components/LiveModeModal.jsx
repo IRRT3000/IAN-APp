@@ -38,6 +38,7 @@ import { reproducirSonido } from '../services/sonidos';
 import { etiquetaCampoSerie, etiquetaFechaConAnioSiOtro } from '../utils/etiquetasFecha';
 import { esFechaValida, obtenerFechaLocal } from '../utils/dateUtilsLocal';
 import { seriesCompletasDeRegistro } from '../utils/progresoEjercicio';
+import { esEjercicioDeTiempo } from '../utils/ejercicioDeTiempo';
 import {
   LETRA_TIPO,
   SIGNO_MENOS,
@@ -374,7 +375,9 @@ export default function LiveModeModal({
       const deRutinaNormal = itemRutina.plan !== true;
       const reps =
         Number.isInteger(itemRutina.repeticiones) && itemRutina.repeticiones > 0 ? String(itemRutina.repeticiones) : '';
-      const conPeso = ejercicioActivo?.implemento !== 'Corporal' && itemRutina.segundos !== true;
+      // Spec 260 (CA-2): un ejercicio de tiempo (plancha) va en segundos aunque el ítem no traiga `segundos`.
+      const deTiempo = itemRutina.segundos === true || esEjercicioDeTiempo(ejercicioActivo?.nombre);
+      const conPeso = ejercicioActivo?.implemento !== 'Corporal' && !deTiempo;
       const previas = conPeso && Array.isArray(ultimaVistaRef.current?.series) ? ultimaVistaRef.current.series : [];
       const filasPlan = Array.from({ length: Math.max(1, Number(itemRutina.series) || 1) }, (_, idx) => {
         const previa = previas[idx] ?? previas[previas.length - 1];
@@ -383,7 +386,7 @@ export default function LiveModeModal({
           peso: previa && Number(previa.peso) > 0 ? pesoATexto(previa.peso) : '',
           repeticiones: reps,
           // Spec 126 (RF-7): la fila de una plancha lleva ya el flag que se guarda con la serie.
-          ...(itemRutina.segundos === true ? { segundos: true } : {}),
+          ...(deTiempo ? { segundos: true } : {}),
           ...(deRutinaNormal ? { copiaAuto: true } : {}),
         };
       });
@@ -396,6 +399,8 @@ export default function LiveModeModal({
           serie: 1,
           peso: '',
           repeticiones: '',
+          // Spec 260 (CA-2): la primera fila de una plancha nace en segundos; «Añadir serie» copia el flag.
+          ...(esEjercicioDeTiempo(ejercicioActivo?.nombre) ? { segundos: true } : {}),
         },
       ]);
     }

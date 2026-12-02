@@ -111,6 +111,8 @@ export function resumirSeries(series) {
     deReps.length > 0 ? elegirMejorSerie(deReps) : enSegundos.find((s) => s.repeticiones === maxSegundos) ?? null;
   return {
     maxSegundos,
+    // Spec 260 (CA-3): la mejor serie de repeticiones sin peso efectivo (peso corporal o asistida).
+    maxReps: deReps.filter((s) => pesoEfectivo(s) === 0).reduce((m, s) => Math.max(m, s.repeticiones), 0),
     pesoMaximo: lista.reduce((m, s) => Math.max(m, s.peso), 0),
     mejor1RM: lista.reduce((m, s) => Math.max(m, estimar1RM(s.peso, s.repeticiones)), 0),
     volumen: lista.reduce((acc, s) => acc + s.peso * s.repeticiones, 0),
@@ -169,6 +171,9 @@ export function recordsEjercicio(historial) {
     pesoMaximo: mejorDe(historial, 'pesoMaximo'),
     mejor1RM: mejorDe(historial, 'mejor1RM'),
     mejorVolumen: mejorDe(historial, 'volumen'),
+    // Spec 260 (CA-3): récords sin peso.
+    mejoresReps: mejorDe(historial, 'maxReps'),
+    mejorTiempo: mejorDe(historial, 'maxSegundos'),
   };
 }
 
@@ -178,10 +183,16 @@ export function registroEsRecord(entrenamientos, registro, indice = null) {
   if (esCardio(registro)) return false;
   if (typeof fecha !== 'string' || !FECHA_VALIDA.test(fecha)) return false;
   const propio = resumirSeries(seriesDeRegistro(registro));
-  if (propio.pesoMaximo <= 0) return false;
   const historial = (indice ?? indexarHistoriales(entrenamientos)).get(normalizarNombre(registro?.ejercicio)) ?? [];
   const anteriores = historial.filter((dia) => dia.fecha < fecha);
   if (anteriores.length === 0) return false;
+  // Spec 260 (CA-4): sin peso, cuenta superar las repeticiones o los segundos de todos los días anteriores. Como el
+  // primer día, el primero con esa marca (sin una anterior mayor que 0) no es récord.
+  if (propio.pesoMaximo <= 0) {
+    const mejorReps = Math.max(...anteriores.map((d) => d.maxReps ?? 0));
+    const mejorSegundos = Math.max(...anteriores.map((d) => d.maxSegundos ?? 0));
+    return (mejorReps > 0 && propio.maxReps > mejorReps) || (mejorSegundos > 0 && propio.maxSegundos > mejorSegundos);
+  }
   const mejorPeso = Math.max(...anteriores.map((d) => d.pesoMaximo));
   const mejor1RM = Math.max(...anteriores.map((d) => d.mejor1RM));
   return propio.pesoMaximo > mejorPeso || propio.mejor1RM > mejor1RM;

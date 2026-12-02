@@ -18,15 +18,20 @@ export const LARGO_CONSEJO_PROGRESO = 160;
 export const MAX_PUNTOS_EXPLICACION = 60;
 const LARGO_NOMBRE_CLAVE = 80;
 
-export const METRICAS_EXPLICACION = Object.freeze(['mejor1RM', 'pesoMaximo', 'volumen']);
+export const METRICAS_EXPLICACION = Object.freeze(['mejor1RM', 'pesoMaximo', 'volumen', 'maxReps', 'maxSegundos']);
 const NOMBRE_METRICA = Object.freeze({
   mejor1RM: '1RM estimado',
   pesoMaximo: 'peso máximo',
   volumen: 'volumen (kg × repeticiones)',
+  // Spec 260 (CA-5): peso corporal y ejercicios por tiempo.
+  maxReps: 'repeticiones (la mejor serie de cada sesión)',
+  maxSegundos: 'tiempo (la serie más larga de cada sesión)',
 });
+/** Spec 260 (CA-5): unidad de cada punto del prompt. */
+const UNIDAD_METRICA = Object.freeze({ maxReps: 'repeticiones', maxSegundos: 'segundos' });
 
 /** Sufijo estricto de la clave en el respaldo (B3): `<nombre sin «:»>:<métrica>:<AAAA-MM-DD>`. */
-export const SUFIJO_EXPLICACION_PROGRESO = /^[^:]{1,80}:(mejor1RM|pesoMaximo|volumen):\d{4}-\d{2}-\d{2}$/;
+export const SUFIJO_EXPLICACION_PROGRESO = /^[^:]{1,80}:(mejor1RM|pesoMaximo|volumen|maxReps|maxSegundos):\d{4}-\d{2}-\d{2}$/;
 
 /** Nombre del ejercicio para la clave: normalizado, sin «:» (cambiados por un espacio) y con 80 caracteres como mucho. */
 export function nombreParaClave(nombre) {
@@ -108,7 +113,8 @@ export function construirContextoProgreso({ nombre, metrica, puntos } = {}) {
 /** Prompt de la explicación. El nombre del ejercicio va entre comillas como dato, no como instrucción. */
 export function construirPromptExplicacionProgreso(c) {
   const nombreMetrica = NOMBRE_METRICA[c.metrica];
-  const lineas = c.puntos.map((p) => `- ${fechaLegibleIA(p.fecha)}: ${formatearDecimal(p.valor, { decimales: 2 })} kg`);
+  const unidad = UNIDAD_METRICA[c.metrica] ?? 'kg';
+  const lineas = c.puntos.map((p) => `- ${fechaLegibleIA(p.fecha)}: ${formatearDecimal(p.valor, { decimales: 2 })} ${unidad}`);
   const grupo =
     c.agrupado === 'semana'
       ? 'Cada punto es la mejor sesión de su semana.'
