@@ -12,6 +12,8 @@ export const ACTIVIDADES_CARDIO = [
   { id: 'correr', etiqueta: 'Correr' },
   { id: 'bici', etiqueta: 'Bici' },
   { id: 'nadar', etiqueta: 'Nadar' },
+  // Spec 222: spinning, zumba y otras clases.
+  { id: 'clase', etiqueta: 'Clase dirigida' },
   { id: 'otra', etiqueta: 'Otra' },
 ];
 export const ACTIVIDAD_POR_DEFECTO = 'caminar';
@@ -43,6 +45,7 @@ const PALABRAS_CARDIO = [
   ['correr', ['correr', 'trotar', 'carrera']],
   ['bici', ['bici', 'bicicleta', 'ciclismo']],
   ['nadar', ['nadar', 'natacion']],
+  ['clase', ['clase', 'spinning', 'zumba']],
 ];
 
 // Igual que `normalizarNombre` de progresoEjercicio (que importa este archivo: copiarla evita el ciclo).
