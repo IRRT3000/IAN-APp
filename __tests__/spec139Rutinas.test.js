@@ -209,10 +209,11 @@ describe('servicio resumenRutina', () => {
 });
 
 describe('filas rellenas en Live Mode', () => {
-  test('CA-1: con sesión previa de 60, 60 y 57,5 kg, las filas son 60/10, 60/10 y 57,5/10 como valores', async () => {
+  // Spec 261 (CA-3): las reps también salen de la última vez (antes, las de la rutina: 10).
+  test('CA-1: con sesión previa de 60/8, 60/8 y 57,5/6, las filas son 60/8, 60/8 y 57,5/6 como valores', async () => {
     await montar({ lista: [previo(BANCA, [[60, 8], [60, 8], [57.5, 6]])], rutinas: [rutina([ej(BANCA)])] });
     await empezar();
-    expect(valores()).toEqual(['60/10', '60/10', '57,5/10']);
+    expect(valores()).toEqual(['60/8', '60/8', '57,5/6']);
     expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Usar objetivo/ })).toBeNull();
@@ -221,7 +222,8 @@ describe('filas rellenas en Live Mode', () => {
   test('con menos series la vez anterior, las que faltan toman el peso de la última', async () => {
     await montar({ lista: [previo(BANCA, [[60, 8], [55, 8]])], rutinas: [rutina([ej(BANCA, 3)])] });
     await empezar();
-    expect(valores()).toEqual(['60/10', '55/10', '55/10']);
+    // Spec 261 (CA-3): y también sus reps.
+    expect(valores()).toEqual(['60/8', '55/8', '55/8']);
   });
 
   test('CA-2: en peso corporal, solo las reps (sin peso)', async () => {
@@ -279,7 +281,8 @@ describe('filas rellenas en Live Mode', () => {
   test('CA-6: con objetivo de peso por doble progresión, «Subir a X kg» cambia el peso de las filas', async () => {
     await montar({ lista: [previo(BANCA, [[60, 12], [60, 12], [60, 12]])], rutinas: [rutina([ej(BANCA)])] });
     await empezar();
-    expect(valores()).toEqual(['60/10', '60/10', '60/10']);
+    // Spec 261 (CA-3): las reps de la última vez (12), no las de la rutina.
+    expect(valores()).toEqual(['60/12', '60/12', '60/12']);
     await pulsar(/^Subir a 62,5 kg/);
     expect(filas().map((f) => f.props.value)).toEqual(['62,5', '62,5', '62,5']);
     expect(screen.queryByTestId('aviso-subir-peso')).toBeNull();

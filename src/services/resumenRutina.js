@@ -1,6 +1,7 @@
 /**
  * Resumen de la rutina terminada (Spec 139): la tarjeta «Rutina terminada» de Entrenos.
- * - Una sola clave (`@fitness_tracker_resumen_rutina_v1`) con `{ fecha, nombre, minutos, ejercicios, series, volumen, records }`.
+ * - Una sola clave (`@fitness_tracker_resumen_rutina_v1`) con `{ fecha, nombre, minutos, ejercicios, series, volumen, records }`
+ *   (Spec 261: más `ids` opcional).
  * - Es del mismo día: Entrenos la borra al montar si la fecha no es hoy. «Borrar todo» la quita por el prefijo.
  * - No se respalda (`respaldo.js` es una lista cerrada y el resumen no vale al día siguiente).
  * - Ninguna función lanza; las escrituras se esperan (sin cola en segundo plano).
@@ -11,6 +12,9 @@ import { esFechaValida } from '../utils/dateUtilsLocal';
 export const CLAVE_RESUMEN_RUTINA = '@fitness_tracker_resumen_rutina_v1';
 
 const esEnteroNoNegativo = (n) => Number.isInteger(n) && n >= 0;
+const MAX_IDS = 50;
+const sonIdsValidos = (ids) =>
+  Array.isArray(ids) && ids.length <= MAX_IDS && ids.every((id) => typeof id === 'string' && id.length > 0);
 
 /** Spec 139: copia válida del resumen guardado, o null. */
 export function sanearResumenRutina(v) {
@@ -31,6 +35,8 @@ export function sanearResumenRutina(v) {
     records: [...v.records],
     // Spec 182: primera sesión de la persona (sin entrenos de días anteriores).
     ...(v.primera === true ? { primera: true } : {}),
+    // Spec 261 (CA-4): ids de los registros de la rutina (opcional; si no son válidos, el resumen va sin ellos).
+    ...(sonIdsValidos(v.ids) ? { ids: [...v.ids] } : {}),
   };
 }
 

@@ -30,6 +30,10 @@ export const TEXTO_META_CUMPLIDA = '¡Meta de la semana cumplida!';
 export const textoNuevoRecord = (ejercicio, peso) =>
   Number(peso) > 0 ? `¡Nuevo récord! ${ejercicio} ${formatearPesoSerie(peso)} kg` : `¡Nuevo récord en ${ejercicio}!`;
 
+/** Spec 261 (CA-5): varios récords en la sesión, «¡Nuevos récords! A y B» o «¡Nuevos récords! A, B y C». */
+export const textoNuevosRecords = (ejercicios) =>
+  `¡Nuevos récords! ${ejercicios.length > 1 ? `${ejercicios.slice(0, -1).join(', ')} y ${ejercicios[ejercicios.length - 1]}` : ejercicios.join('')}`;
+
 /** Spec 154: tiempos de la celebración (los leen los tests). */
 export const CELEBRACION = {
   escalaAnticipacion: 0.96,

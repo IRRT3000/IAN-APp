@@ -11,6 +11,7 @@ import TarjetaAnalisisSesion from './TarjetaAnalisisSesion';
 import { TOKENS } from '../../theme/tokens';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { conNumero } from '../../utils/plural';
+import { cifrasResumenRutina } from '../../utils/rutinas';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -37,7 +38,7 @@ export function textoResumenRutina(resumen) {
 }
 
 export default function TarjetaResumenRutina({
-  resumen,
+  resumen: guardado,
   onCerrar,
   fecha,
   registrosDelDia,
@@ -45,7 +46,9 @@ export default function TarjetaResumenRutina({
   onIrAConfiguracion,
   style,
 }) {
-  if (!resumen) return null;
+  if (!guardado) return null;
+  // Spec 261 (CA-4): series y kilos con los registros de la rutina que siguen existiendo (sin `ids`, lo guardado).
+  const resumen = { ...guardado, ...cifrasResumenRutina(guardado, entrenamientos) };
   const metricas = [
     ...(Number.isInteger(resumen.minutos)
       ? [{ etiqueta: 'Tiempo', valor: String(resumen.minutos), unidad: 'min' }]
@@ -70,6 +73,7 @@ export default function TarjetaResumenRutina({
         registrosDelDia={registrosDelDia}
         entrenamientos={entrenamientos}
         onIrAConfiguracion={onIrAConfiguracion}
+        conCerrar={false}
       />
       <Boton
         variante="fantasma"

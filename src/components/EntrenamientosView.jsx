@@ -29,6 +29,7 @@ import {
   ejercicioActivoDeRutina,
   expandirSuperseries,
   fichaDeRondaAnterior,
+  idsRegistrosRutina,
   resumenRutina,
   sanearRutinaEnCurso,
   sumarHecho,
@@ -41,7 +42,7 @@ import { entrenaSinPesas, registrosConPeso } from '../utils/sinPesas';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
-import FranjaMetaCumplida, { textoNuevoRecord } from './entrenamientos/FranjaMetaCumplida';
+import FranjaMetaCumplida, { textoNuevoRecord, textoNuevosRecords } from './entrenamientos/FranjaMetaCumplida';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { fechasEntreno, textoSemana } from '../utils/motivacionEntrenos';
 import { textoVentana, ventanaActividad } from '../utils/constancia';
@@ -714,7 +715,7 @@ export default function EntrenamientosView({
         // Si la franja no se va a montar (otro día seleccionado), vibra aquí; `vibrarRecord` evita repetirlo.
         const marca = guardadoEnRef.current;
         if (fecha !== fechaVisible) vibrarRecord(marca);
-        setRecordReciente({
+        const nuevo = {
           ejercicio: datosEjercicio.ejercicio,
           // Spec 151: el peso máximo de lo guardado, para «¡Nuevo récord! Sentadilla 70 kg».
           peso: resumirSeries(seriesDeRegistro({ ejercicio: datosEjercicio.ejercicio, seriesDetalle: datosEjercicio.seriesDetalle })).pesoMaximo,
@@ -723,6 +724,13 @@ export default function EntrenamientosView({
           marca,
           fecha,
           ...(pasada ? { pasada } : {}),
+        };
+        // Spec 261 (CA-5): en la misma pasada de la rutina se juntan los ejercicios con récord (sin repetir).
+        setRecordReciente((previo) => {
+          if (!pasada || previo?.pasada !== pasada || previo?.fecha !== fecha) return nuevo;
+          const lista = Array.isArray(previo.ejercicios) ? previo.ejercicios : [previo.ejercicio];
+          const repetido = lista.some((n) => normalizarNombre(n) === normalizarNombre(nuevo.ejercicio));
+          return { ...nuevo, ejercicios: repetido ? lista : [...lista, nuevo.ejercicio] };
         });
       } else {
         // Con rutina en curso se conserva el récord que ya dio esta misma pasada.
@@ -881,6 +889,9 @@ export default function EntrenamientosView({
         try {
           const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, unida ? null : listaActualizada, esRecordFinal);
           entradaResumen = { ...resumenRutina(rcFinal, Date.now()), fecha: fechaConsolidacion };
+          // Spec 261 (CA-4): con los ids, la tarjeta recalcula si luego se edita o borra una serie.
+          const ids = idsRegistrosRutina(listaActualizada, rutinaTerminada, fechaConsolidacion);
+          if (ids.length > 0) entradaResumen = { ...entradaResumen, ids };
           // Spec 182: sin entrenos de días anteriores, es la primera sesión («Primera sesión hecha»).
           if (!listaActualizada.some((e) => e?.fecha < fechaConsolidacion)) entradaResumen = { ...entradaResumen, primera: true };
           setResumenRutinaHoy(entradaResumen);
@@ -1144,9 +1155,13 @@ export default function EntrenamientosView({
                 {recordReciente && recordReciente.fecha === fechaSeleccionada ? (
                   <FranjaMetaCumplida
                     key={recordReciente.marca}
-                    texto={textoNuevoRecord(recordReciente.ejercicio, recordReciente.peso)}
-                    ejercicio={recordReciente.ejercicio}
-                    peso={recordReciente.peso}
+                    texto={
+                      recordReciente.ejercicios?.length > 1
+                        ? textoNuevosRecords(recordReciente.ejercicios)
+                        : textoNuevoRecord(recordReciente.ejercicio, recordReciente.peso)
+                    }
+                    ejercicio={recordReciente.ejercicios?.length > 1 ? undefined : recordReciente.ejercicio}
+                    peso={recordReciente.ejercicios?.length > 1 ? undefined : recordReciente.peso}
                     pesoAnterior={recordReciente.pesoAnterior}
                     onAsentado={() => vibrarRecord(recordReciente.marca)}
                   />

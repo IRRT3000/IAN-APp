@@ -378,13 +378,18 @@ export default function LiveModeModal({
       // Spec 260 (CA-2): un ejercicio de tiempo (plancha) va en segundos aunque el ítem no traiga `segundos`.
       const deTiempo = itemRutina.segundos === true || esEjercicioDeTiempo(ejercicioActivo?.nombre);
       const conPeso = ejercicioActivo?.implemento !== 'Corporal' && !deTiempo;
-      const previas = conPeso && Array.isArray(ultimaVistaRef.current?.series) ? ultimaVistaRef.current.series : [];
+      // Spec 261 (CA-3): la última vez se lee también sin peso (sus reps cuentan en peso corporal y en segundos).
+      const previas = Array.isArray(ultimaVistaRef.current?.series) ? ultimaVistaRef.current.series : [];
+      // Spec 261 (CA-3): en una rutina normal, sin última vez, el peso objetivo del ítem.
+      const pesoObjetivo = deRutinaNormal && typeof itemRutina.pesoKg === 'number' ? pesoATexto(itemRutina.pesoKg) : '';
       const filasPlan = Array.from({ length: Math.max(1, Number(itemRutina.series) || 1) }, (_, idx) => {
         const previa = previas[idx] ?? previas[previas.length - 1];
+        const repsPrevia = Number(previa?.repeticiones);
         return {
           serie: idx + 1,
-          peso: previa && Number(previa.peso) > 0 ? pesoATexto(previa.peso) : '',
-          repeticiones: reps,
+          peso: !conPeso ? '' : previa && Number(previa.peso) > 0 ? pesoATexto(previa.peso) : previa ? '' : pesoObjetivo,
+          // Spec 261 (CA-3): en una rutina normal, primero las reps de la última vez; el plan sigue con las suyas.
+          repeticiones: deRutinaNormal && Number.isInteger(repsPrevia) && repsPrevia > 0 ? String(repsPrevia) : reps,
           // Spec 126 (RF-7): la fila de una plancha lleva ya el flag que se guarda con la serie.
           ...(deTiempo ? { segundos: true } : {}),
           ...(deRutinaNormal ? { copiaAuto: true } : {}),
