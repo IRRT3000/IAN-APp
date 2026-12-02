@@ -25,6 +25,7 @@ import {
   resumenAccesibleConstancia,
   textoDiasActivosSemanas,
   textoDiasActivosVentana,
+  textoVentanaCorta,
   ventanaActividad,
 } from '../../utils/constancia';
 
@@ -63,7 +64,8 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
   const celdas = useMemo(() => celdasConstancia(fechas, hoy, SEMANAS_CONSTANCIA), [fechas, hoy]);
   const cifraVentana = useMemo(() => textoDiasActivosVentana(fechas, hoy, primera), [fechas, hoy, primera]);
   const resumen = useMemo(() => resumenAccesibleConstancia(fechas, hoy, primera), [fechas, hoy, primera]);
-  const activos = useMemo(() => ventanaActividad({ fechas, hoy, primera })?.activos ?? 0, [fechas, hoy, primera]);
+  const ventana = useMemo(() => ventanaActividad({ fechas, hoy, primera }), [fechas, hoy, primera]);
+  const activos = ventana?.activos ?? 0;
   const hoyActivo = celdas.some((c) => c.fecha === hoy && c.activo);
   // Spec 156 (CA-2): se compara con lo último que se vio hoy; la primera vista del día no anima.
   // Sin agua/check-in cargados (`listo` falso) no compara ni guarda y pinta lo último visto hoy.
@@ -108,14 +110,18 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
         <View style={styles.textos}>
           <EncabezadoSeccion etiqueta={TITULO_CONSTANCIA} style={styles.encabezado} />
           {cifraVentana ? (
-            <ContadorAnimado
-              valor={activosMostrados}
-              desde={cifraDesde}
-              duracion={M.cifraMs}
-              formato={(n) => `${n}${cifraVentana.slice(String(activos).length)}`}
-              style={styles.cifra}
-              testID="dias-activos-constancia"
-            />
+            <>
+              <ContadorAnimado
+                valor={activosMostrados}
+                desde={cifraDesde}
+                duracion={M.cifraMs}
+                formato={(n) => `${n}${cifraVentana.slice(String(activos).length)}`}
+                style={styles.cifra}
+                testID="dias-activos-constancia"
+              />
+              {/* Spec 196 (CA-1): de qué días habla la cifra, para no chocar con la meta de la semana. */}
+              <Text style={styles.ventana}>{textoVentanaCorta(ventana)}</Text>
+            </>
           ) : (
             // Spec 182: sin la línea de 8 semanas (repetía la cifra); solo sale como cifra si en 14 días no hubo nada.
             <Text style={styles.cifra}>{textoDiasActivosSemanas(diasActivos)}</Text>
@@ -168,6 +174,7 @@ const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.md },
   textos: { flexShrink: 1 },
   cifra: { ...T.metricM, color: C.textPrimary },
+  ventana: { ...T.caption, color: C.textMuted },
   vacio: { ...T.body, color: C.textPrimary },
   mapa: { flexDirection: 'row', gap: HUECO },
   columna: { gap: HUECO },

@@ -109,6 +109,12 @@ export function textoVentana(v, verbo = 'Activo') {
   return `${verbo} ${v.activos} de los últimos ${conNumero(v.total, 'día', 'días')}`;
 }
 
+/** Spec 196 (CA-1): la ventana de la cifra en corto: «Últimos 14 días» o «Desde tu primer registro». */
+export function textoVentanaCorta(v) {
+  if (!v || !(v.total > 0)) return null;
+  return v.desdeInicio ? 'Desde tu primer registro' : `Últimos ${conNumero(v.total, 'día', 'días')}`;
+}
+
 /** B1: en los primeros 21 días de enero la ventana y la semana pasada también miran diciembre. */
 export const DIAS_ENERO_CON_ANIO_ANTERIOR = 21;
 export const necesitaAnioAnterior = (hoy) =>

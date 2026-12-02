@@ -10,28 +10,34 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { anunciar } from '../../utils/accesibilidad';
-import { METAS_VALIDAS, textoSemana } from '../../utils/motivacionEntrenos';
+import { METAS_VALIDAS } from '../../utils/motivacionEntrenos';
 import { conNumero } from '../../utils/plural';
-import { unidadDiasMeta } from '../../utils/textosMetaSemanal';
 import { textoEstadoSemana } from '../TarjetaMotivacion';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 const textoDias = (n) => conNumero(n, 'día', 'días');
 
-/** «2 de 3 días esta semana», «4 días con estudio esta semana» (meta alcanzada). */
+// Spec 196 (CA-2): con verbo, para no parecer otro «N de M días» junto a la cifra de constancia.
+const verboSemana = (cuenta) => {
+  if (cuenta === 'estudio') return 'Estudiaste';
+  if (cuenta === 'cualquiera') return 'Activo';
+  return 'Entrenaste';
+};
+
+/** «Entrenaste 2 de 3 días esta semana», «Estudiaste 4 días esta semana» (meta alcanzada). */
 export function lineaMetaSemanal(semana) {
   if (!semana) return '';
   const alcanzada = semana.meta > 0 && semana.diasEntrenados >= semana.meta;
+  const verbo = verboSemana(semana.cuenta);
   return alcanzada
-    ? `${semana.diasEntrenados} ${unidadDiasMeta(semana.diasEntrenados, semana.cuenta)} esta semana`
-    : `${semana.diasEntrenados} de ${semana.meta} ${unidadDiasMeta(semana.meta, semana.cuenta)} esta semana`;
+    ? `${verbo} ${textoDias(semana.diasEntrenados)} esta semana`
+    : `${verbo} ${semana.diasEntrenados} de ${textoDias(semana.meta)} esta semana`;
 }
 
 export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMeta }) {
   const [eligiendo, setEligiendo] = useState(false);
   if (!cargado || !semana) return null;
-  const leido = textoSemana({ dias: semana.diasEntrenados, meta: semana.meta, cuenta: semana.cuenta }).leido;
 
   const elegir = (n) => {
     setEligiendo(false);
@@ -42,7 +48,7 @@ export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMe
   return (
     <View style={styles.bloque} testID="meta-semanal-constancia">
       <View style={styles.fila}>
-        <Text style={styles.linea} accessibilityLabel={leido}>
+        <Text style={styles.linea}>
           {lineaMetaSemanal(semana)}
         </Text>
         <Tocable
