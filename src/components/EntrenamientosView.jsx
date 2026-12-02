@@ -459,8 +459,12 @@ export default function EntrenamientosView({
   // Spec 142: quien no ha levantado peso en 28 días ve «Ejercicios» y «Minutos» en vez de «Series» y «Volumen».
   // Revisión: un día del historial con series con peso se ve siempre como siempre (Series y Volumen).
   const sinPesas = useMemo(
-    () => entrenaSinPesas(entrenamientos, hoyDinamico) && !registrosConPeso(entrenamientosFecha),
-    [entrenamientos, hoyDinamico, entrenamientosFecha]
+    // Spec 241: con un plan sin pesas activo (casa o caminar) tampoco hay «Kilos movidos», aunque aún no haya registros.
+    () =>
+      (entrenaSinPesas(entrenamientos, hoyDinamico) ||
+        (planCero?.planId !== 'cero-gimnasio' && resumenPlan(planCero, hoyDinamico)?.terminado === false)) &&
+      !registrosConPeso(entrenamientosFecha),
+    [entrenamientos, hoyDinamico, entrenamientosFecha, planCero]
   );
   // Spec 184 y 192: los minutos de cardio del día, con o sin pesas; con 0 no se muestran.
   const metricaCardio = useMemo(() => {
