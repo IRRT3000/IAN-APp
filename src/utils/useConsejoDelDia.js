@@ -6,7 +6,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { obtenerConsejoDelDia } from '../services/consejoDiario';
 
-export function useConsejoDelDia({ habilitado, fechaHoy, contexto }) {
+/**
+ * Spec 155: además del consejo, `cargando` mientras se pide el del día (para el esqueleto de Inicio).
+ * Una respuesta vacía (sin red) termina la carga con `consejo: null`.
+ */
+export function useEstadoConsejoDelDia({ habilitado, fechaHoy, contexto }) {
   const [estado, setEstado] = useState({ fecha: null, consejo: null });
   const contextoRef = useRef(contexto);
 
@@ -26,5 +30,10 @@ export function useConsejoDelDia({ habilitado, fechaHoy, contexto }) {
     };
   }, [habilitado, fechaHoy]);
 
-  return estado.fecha === fechaHoy ? estado.consejo : null;
+  const resuelto = estado.fecha === fechaHoy;
+  return { consejo: resuelto ? estado.consejo : null, cargando: Boolean(habilitado && fechaHoy && !resuelto) };
+}
+
+export function useConsejoDelDia(args) {
+  return useEstadoConsejoDelDia(args).consejo;
 }

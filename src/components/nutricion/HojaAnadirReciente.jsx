@@ -25,12 +25,14 @@ export default function HojaAnadirReciente({
   momentoSugerido,
   textoDia = '',
   conPorcion = false,
+  factorInicial = 1,
   onCancelar,
   onAnadir,
 }) {
   const insets = useSafeInsets();
   const [momento, setMomento] = useState(momentoSugerido);
-  const [factor, setFactor] = useState(1);
+  // Spec 159 (CA-4): la búsqueda puede traer la porción escrita («2 huevos»).
+  const [factor, setFactor] = useState(() => (FACTORES_PORCION.includes(factorInicial) ? factorInicial : 1));
   if (!plato) return null;
   const aproximado = conPorcion && plato.origen === 'comun';
   const kcal = conPorcion ? escalarPlato(plato, factor).calorias : plato.calorias;

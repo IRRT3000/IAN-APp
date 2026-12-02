@@ -22,9 +22,10 @@ describe('CA-1: textoCifraAnillo', () => {
 
   test('ánimo y sueño, con y sin registro', () => {
     expect(textoCifraAnillo('animo', { valor: 3 })).toEqual({ valor: '3', meta: '/ 5' });
-    expect(textoCifraAnillo('animo', { valor: null })).toEqual({ valor: '–', meta: null });
+    // Spec 160 (CA-2): sin dato invitan a anotarlo; el «–» compartido sigue en Entreno.
+    expect(textoCifraAnillo('animo', { valor: null })).toEqual({ valor: 'Anotar', meta: null });
     expect(textoCifraAnillo('sueno', { valor: 6.5, meta: 7 })).toEqual({ valor: '6,5', meta: '/ 7 h' });
-    expect(textoCifraAnillo('sueno', { valor: null, meta: 7 })).toEqual({ valor: '–', meta: null });
+    expect(textoCifraAnillo('sueno', { valor: null, meta: 7 })).toEqual({ valor: 'Anotar', meta: null });
   });
 
   test('entreno: «Hecho» o «–», sin meta', () => {

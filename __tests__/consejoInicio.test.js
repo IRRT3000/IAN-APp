@@ -45,13 +45,13 @@ afterEach(() => {
 });
 
 test('sin consejo, Inicio no muestra la tarjeta', async () => {
-  jest.spyOn(hook, 'useConsejoDelDia').mockReturnValue(null);
+  jest.spyOn(hook, 'useEstadoConsejoDelDia').mockReturnValue({ consejo: null, cargando: false });
   await montar();
   expect(screen.queryByText('Consejo del día')).toBeNull();
 });
 
 test('se habilita solo con los datos cargados', async () => {
-  const espia = jest.spyOn(hook, 'useConsejoDelDia').mockReturnValue(null);
+  const espia = jest.spyOn(hook, 'useEstadoConsejoDelDia').mockReturnValue({ consejo: null, cargando: false });
   await montar({ datosCargados: false });
   expect(espia.mock.calls.every(([args]) => args.habilitado === false)).toBe(true);
   await montar({ datosCargados: true });
@@ -59,12 +59,14 @@ test('se habilita solo con los datos cargados', async () => {
 });
 
 test('comida y estudio van por onRegistrar; sin él, a su pestaña', async () => {
-  const espia = jest.spyOn(hook, 'useConsejoDelDia').mockReturnValue(consejoCon('comida'));
+  // Spec 158: con el check-in de hoy ya registrado, la tarjeta del día es el consejo (el check-in pendiente gana).
+  await AsyncStorage.setItem('@fitness_tracker_checkin_v1', JSON.stringify({ [obtenerFechaLocal()]: { animo: 4, suenoHoras: 7 } }));
+  const espia = jest.spyOn(hook, 'useEstadoConsejoDelDia').mockReturnValue({ consejo: consejoCon('comida'), cargando: false });
   const h = await montar();
   await fireEvent.press(screen.getByRole('button', { name: 'Registrar comida' }));
   expect(h.onRegistrar).toHaveBeenCalledWith('comida');
 
-  espia.mockReturnValue(consejoCon('estudio'));
+  espia.mockReturnValue({ consejo: consejoCon('estudio'), cargando: false });
   const h2 = await montar({ onRegistrar: undefined });
   await fireEvent.press(screen.getByRole('button', { name: 'Registrar estudio' }));
   expect(h2.onIrAEstudio).toHaveBeenCalled();

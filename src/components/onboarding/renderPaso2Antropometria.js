@@ -42,6 +42,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
               <View style={styles.instrumentReadoutRow}>
                 <CampoNumeroAlta
                   grande
+                  unidad
                   accessibilityLabel="Estatura en centímetros"
                   valor={estaturaCm}
                   onCambiar={(v) => cambiarCampo('estaturaCm', v)}
@@ -87,6 +88,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                 <CampoNumeroAlta
                   grande
                   decimales={1}
+                  unidad
                   accessibilityLabel="Peso en kilos"
                   valor={pesoInicialKg}
                   onCambiar={(v) => cambiarCampo('pesoInicialKg', v)}
@@ -133,6 +135,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                   <CampoNumeroAlta
                     grande
                     decimales={1}
+                    unidad
                     accessibilityLabel="Peso objetivo en kilos, opcional"
                     valor={pesoObjetivoKg}
                     onCambiar={(v) => cambiarCampo('pesoObjetivoKg', v)}

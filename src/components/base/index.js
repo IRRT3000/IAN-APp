@@ -21,3 +21,4 @@ export { default as AvisoError } from './AvisoError';
 export { default as TextoErrorCampo } from './TextoErrorCampo';
 export { default as BotonIA } from './BotonIA';
 export { default as BotonInfo } from './BotonInfo';
+export { default as Esqueleto, ParteEntrada } from './Esqueleto';

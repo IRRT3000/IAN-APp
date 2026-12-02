@@ -49,12 +49,17 @@ describe('Live Mode', () => {
 
   test('CA-1, CA-2 y CA-4: lo tecleado se filtra', async () => {
     await montar();
+    // Spec 159: con letras se interpreta entero; lo que no se entiende deja el campo como estaba.
     await fireEvent.changeText(peso(), 'a1b2,5x😀');
+    expect(peso().props.value).toBe('');
+    await fireEvent.changeText(peso(), '12,5😀');
     expect(peso().props.value).toBe('12,5');
     await fireEvent.changeText(peso(), '82.5');
     expect(peso().props.value).toBe('82,5');
     await fireEvent.changeText(peso(), '72,555');
     expect(peso().props.value).toBe('72,55');
+    await fireEvent.changeText(reps(), '12🔥');
+    expect(reps().props.value).toBe('12');
     await fireEvent.changeText(reps(), '1e2');
     expect(reps().props.value).toBe('12');
     await fireEvent.changeText(reps(), '🔥');

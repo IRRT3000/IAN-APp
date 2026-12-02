@@ -47,9 +47,11 @@ import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
 const ANCHO_MIN_BARRA_EN_FILA = 312;
 
 
+// Spec 157 (CA-1): mismo resorte que `Pulsable`, sin rebote (antes damping 15 / stiffness 250, ~540 ms).
 const CONFIG_RESORTE = {
-  damping: 15,
-  stiffness: 250,
+  damping: 20,
+  stiffness: 300,
+  overshootClamping: true,
 };
 
 /**

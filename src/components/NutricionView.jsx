@@ -520,6 +520,8 @@ export default function NutricionView({
         apertura: h.apertura + 1,
         momento: momentoPorHora(),
         conPorcion: true,
+        // Spec 159 (CA-4): «2 huevos» en la búsqueda abre la hoja con 2 porciones.
+        factor: resultado.factorInicial ?? 1,
       }))
     );
   };
@@ -810,6 +812,13 @@ export default function NutricionView({
       ? [{ ...botonFoto, texto: 'Foto' }, botonGaleria]
       : [botonGaleria, botonManual];
   const reservarSecundarios = esHoy && claveDesconocida;
+  // Spec 160 (CA-1/CA-3): sin comidas en el día (no «totales en 0»: una comida manual de 0 kcal cuenta), en vez
+  // de «0 kcal» y tres macros en 0, una línea que invita a registrar y lleva a la misma acción que el botón principal.
+  const sinComidasDia = comidasDelDia.length === 0;
+  const textoSinComidas = esHoy ? 'Registra tu primera comida de hoy' : 'Sin comidas este día';
+  const etiquetaSinComidas = esHoy
+    ? 'Registrar tu primera comida de hoy'
+    : `Sin comidas este día. ${principal.etiqueta}`;
 
   const cabeceraLista = (
     <View>
@@ -824,6 +833,24 @@ export default function NutricionView({
 
       <EntradaSuave clave="nutricion-resumen" indice={0} style={styles.bloque}>
         <Tarjeta>
+          {sinComidasDia ? (
+            <View testID="nutricion-sin-comidas">
+              <Text style={styles.etiquetaSinComidas}>Calorías</Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={etiquetaSinComidas}
+                aria-disabled={deshabilitarCaptura}
+                disabled={deshabilitarCaptura}
+                onPress={principal.onPress}
+                style={styles.accionSinComidas}
+              >
+                <Text style={styles.textoSinComidas}>{textoSinComidas}</Text>
+              </TouchableOpacity>
+              {sinMeta ? null : (
+                <Text style={styles.textoMetaKcal}>{`Meta: ${metaMostrada.calorias} kcal`}</Text>
+              )}
+            </View>
+          ) : (
           <Metrica
             tamano="XL"
             etiqueta="Calorías"
@@ -834,6 +861,7 @@ export default function NutricionView({
             cumplida={estadoKcal === 'cumplida' && !textoExceso}
             animar
           />
+          )}
           {sinMeta ? (
             // Spec 152 (CA-1): «Completa tu perfil» vive solo en la Siguiente acción de Inicio; aquí, un enlace pequeño.
             <View style={styles.bloqueSinMeta}>
@@ -849,9 +877,11 @@ export default function NutricionView({
                 </TouchableOpacity>
               ) : null}
             </View>
-          ) : (
+          ) : sinComidasDia ? null : (
             <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaMostrada.calorias} kcal`}</Text>
           )}
+          {sinComidasDia ? null : (
+            <>
           <BarraProgreso
             valor={totalesDia.calorias}
             meta={metaMostrada.calorias}
@@ -909,6 +939,8 @@ export default function NutricionView({
               };
             })}
           />
+            </>
+          )}
 
           {resumenSemana.dias >= 2 ? (
             <Text style={styles.textoMediaSemana}>
@@ -1234,6 +1266,7 @@ export default function NutricionView({
         plato={hojaReciente.plato}
         momentoSugerido={hojaReciente.momento}
         conPorcion={Boolean(hojaReciente.conPorcion)}
+        factorInicial={hojaReciente.factor}
         textoDia={
           hojaReciente.fecha && hojaReciente.fecha !== obtenerFechaLocal()
             ? ` · el ${etiquetaFechaConAnioSiOtro(hojaReciente.fecha, obtenerFechaLocal())}`
@@ -1258,6 +1291,10 @@ const styles = StyleSheet.create({
   bloqueSinMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: TOKENS.spacing.ms },
   enlaceSinMeta: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center' },
   textoEnlaceSinMeta: { ...T.callout, color: C.textSecondary, fontWeight: '600', textDecorationLine: 'underline' },
+  // Spec 160 (CA-1): estado sin comidas del día.
+  etiquetaSinComidas: { ...T.label, color: C.textSecondary },
+  accionSinComidas: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', marginTop: TOKENS.spacing.xs },
+  textoSinComidas: { ...T.headline, color: C.textPrimary },
   textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
   barraKcal: { marginTop: TOKENS.spacing.sm },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },

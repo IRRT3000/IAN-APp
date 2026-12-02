@@ -1,0 +1,4 @@
+- [x] T1 `utils/entradaNumerica.js` (`traeUnidad`, `entradaConUnidad`, `interpretarPeso/Reps/Segundos`) y uso en Live Mode, Anotar peso y alta (maxLength 10). EditorRutina no tiene campos de peso ni reps: sin cambios.
+- [x] T2 Fechas: retirado (CA-3 fuera tras la revisión).
+- [x] T3 Comida: `utils/cantidadPlato.js` en `HojaBuscarPlato` (factor por `factorInicial` hasta `HojaAnadirReciente`).
+- [x] T4 Tests `__tests__/spec159CamposPostel.test.js`.

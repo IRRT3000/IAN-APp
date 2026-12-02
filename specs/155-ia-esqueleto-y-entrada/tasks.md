@@ -1,0 +1,3 @@
+- [x] T1 Componente `base/Esqueleto.jsx` (barras con brillo en Reanimated, tokens del tema).
+- [x] T2 `TarjetaAnalisisSesion.jsx`, la tarjeta de «Explicar mi semana» (`TarjetaSemanaPasada`) y 
+- [x] T3 Tests `__tests__/spec155Esqueleto.test.js`.

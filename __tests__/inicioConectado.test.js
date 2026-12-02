@@ -36,7 +36,7 @@ const montar = async (props = {}) => {
     onAbrirEdicionPerfil: jest.fn(),
   };
   await render(
-    <MenuBienvenida fechaHoy={obtenerFechaLocal()} entrenamientos={[]} resumenAnual={{}} perfilUsuario={PERFIL} {...h} {...props} />
+    <MenuBienvenida fechaHoy={obtenerFechaLocal()} datosCargados entrenamientos={[]} resumenAnual={{}} perfilUsuario={PERFIL} {...h} {...props} />
   );
   await act(async () => {});
   return h;
@@ -51,10 +51,12 @@ afterEach(() => {
 });
 
 describe('Spec 090, CA-5: anillos de ánimo y sueño', () => {
-  test('sin registro dicen «sin registrar»; con registro, sus cifras; tocar abre la tarjeta en edición', async () => {
+  test('sin registro invitan a anotar (Spec 160); con registro, sus cifras; tocar abre la tarjeta en edición', async () => {
     await montar();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Ánimo: sin registrar. Registrar ánimo y sueño' })).toBeTruthy());
-    expect(screen.getByRole('button', { name: 'Sueño: sin registrar. Registrar ánimo y sueño' })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Anotar ánimo' })).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'Anotar sueño' })).toBeTruthy();
+    expect(within(screen.getByTestId('anillo-celda-animo')).getByText('Anotar')).toBeTruthy();
+    expect(within(screen.getByTestId('anillo-celda-sueno')).getByText('Anotar')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));
     expect(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' })).toBeTruthy();
@@ -88,7 +90,8 @@ describe('CA-2: anillos tocables', () => {
     expect(h.onIrAEstudio).toHaveBeenCalled();
     // Entreno (2 ≥ 1) y calorías (2100 ≥ 2000) cumplidos: dos checks.
     expect(screen.getAllByTestId('anillo-cumplido', { includeHiddenElements: true })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: /Abrir|Registrar ánimo y sueño$/ }).filter((b) => /^(Entreno|Calorías|Agua|Estudio|Ánimo|Sueño):/.test(b.props.accessibilityLabel ?? ''))).toHaveLength(6);
+    // Spec 160: ánimo y sueño sin dato se leen «Anotar ánimo» y «Anotar sueño»; siguen siendo 6 anillos.
+    expect(screen.getAllByRole('button', { name: /Abrir|Registrar ánimo y sueño$|^Anotar (ánimo|sueño)$/ }).filter((b) => /^(Entreno|Calorías|Agua|Estudio|Ánimo|Sueño):|^Anotar (ánimo|sueño)$/.test(b.props.accessibilityLabel ?? ''))).toHaveLength(6);
     expect(screen.queryByText('HOY')).toBeNull();
   });
 });

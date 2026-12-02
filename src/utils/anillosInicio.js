@@ -31,6 +31,9 @@ const numero = (v) => {
 };
 const conComa = (n) => String(n).replace('.', ',');
 const VACIO = { valor: '–', meta: null };
+// Spec 160 (CA-2): ánimo y sueño sin dato invitan a anotarlos (la cifra va apagada; el resto sigue con «–»).
+export const TEXTO_ANOTAR = 'Anotar';
+const ANOTAR = { valor: TEXTO_ANOTAR, meta: null };
 
 /**
  * Texto de la cifra de un anillo (RF-1): el valor y, aparte, «/ meta» (o `null` si no hay meta). Sin espacio
@@ -49,13 +52,13 @@ export function textoCifraAnillo(clave, { valor, meta } = {}) {
     case 'estudio':
       return { valor: String(Math.round(numero(valor))), meta: m > 0 ? `/ ${m} min` : null };
     case 'animo':
-      if (valor === null || valor === undefined) return VACIO;
+      if (valor === null || valor === undefined) return ANOTAR;
       return { valor: String(valor), meta: '/ 5' };
     case 'sueno':
-      if (valor === null || valor === undefined) return VACIO;
+      if (valor === null || valor === undefined) return ANOTAR;
       return { valor: conComa(valor), meta: `/ ${conComa(m > 0 ? m : HORAS_SUENO_AREA)} h` };
     case 'entreno':
-      return { valor: numero(valor) > 0 ? 'Hecho' : '–', meta: null };
+      return numero(valor) > 0 ? { valor: 'Hecho', meta: null } : VACIO;
     default:
       return { valor: String(valor ?? '–'), meta: m > 0 ? `/ ${m}` : null };
   }

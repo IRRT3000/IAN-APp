@@ -17,6 +17,7 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { estilosFormulario as styles } from './estilosFormulario';
 import { buscarPlatos } from '../../utils/buscarPlatos';
+import { factorParaPlato, separarCantidadYPlato } from '../../utils/cantidadPlato';
 import { quitarDeMisComidas, restaurarEnMisComidas } from '../../services/misComidas';
 import { anunciar } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -87,7 +88,13 @@ export default function HojaBuscarPlato({
   }, [visible]);
 
   const consulta = texto.trim();
-  const resultados = useMemo(() => buscarPlatos(consulta, { misComidas }), [consulta, misComidas]);
+  // Spec 159 (CA-4): «2 huevos» o «200 g pollo» busca por el nombre y lleva la porción a la hoja siguiente.
+  const separado = useMemo(() => separarCantidadYPlato(consulta), [consulta]);
+  const resultados = useMemo(() => buscarPlatos(separado.nombre, { misComidas }), [separado, misComidas]);
+  const elegir = (resultado) => {
+    const factor = factorParaPlato(separado, resultado);
+    onElegir?.(factor === 1 ? resultado : { ...resultado, factorInicial: factor });
+  };
   const mias = resultados.filter((r) => r.origen === 'mias');
   const comunes = resultados.filter((r) => r.origen === 'comun');
   const hayMisComidas = misComidas.length > 0;
@@ -246,7 +253,7 @@ export default function HojaBuscarPlato({
                     <View style={propios.seccion}>
                       {tituloMias}
                       {mias.map((r) => (
-                        <FilaResultado key={`m-${r.id}`} resultado={r} onPress={onElegir} />
+                        <FilaResultado key={`m-${r.id}`} resultado={r} onPress={elegir} />
                       ))}
                     </View>
                   ) : null}
@@ -256,7 +263,7 @@ export default function HojaBuscarPlato({
                         {consulta ? 'Platos comunes' : 'Platos frecuentes'}
                       </Text>
                       {comunes.map((r) => (
-                        <FilaResultado key={`c-${r.id}`} resultado={r} onPress={onElegir} />
+                        <FilaResultado key={`c-${r.id}`} resultado={r} onPress={elegir} />
                       ))}
                     </View>
                   ) : null}

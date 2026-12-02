@@ -3,10 +3,12 @@
  * - 1 a 3 datos de la semana anterior y una sugerencia local de una línea.
  * - «Explicar mi semana con IA» (`BotonIA`; sin clave, apagado y sin llamadas). La respuesta se guarda por semana.
  * - «Saltar» (o «Listo» con la explicación ya leída) la oculta hasta la semana siguiente.
+ * - Spec 155: mientras se explica, esqueleto del resultado; al llegar, la explicación entra por partes. Se anuncia
+ *   «Preparando la explicación de tu semana» y «Explicación lista».
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Boton, BotonIA, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { explicarSemana } from '../../services/constancia';
 import { GeminiError } from '../../services/gemini';
@@ -30,6 +32,8 @@ export default function TarjetaSemanaPasada({
   onIrAConfiguracion,
 }) {
   const [ocupado, setOcupado] = useState(false);
+  // Spec 155 (CA-2): solo la explicación recién llegada entra por partes.
+  const [recienLlegada, setRecienLlegada] = useState(false);
   const montadoRef = useRef(true);
   useEffect(
     () => () => {
@@ -42,13 +46,15 @@ export default function TarjetaSemanaPasada({
 
   const explicar = async () => {
     setOcupado(true);
+    anunciar('Preparando la explicación de tu semana');
     try {
       const entrada = await explicarSemana({ lunes, datos, objetivo });
       if (!montadoRef.current || !entrada) return;
+      setRecienLlegada(true);
       onExplicada?.(lunes, entrada);
       vibrarExito();
       reproducirSonido('exito');
-      anunciar('Explicación de tu semana lista');
+      anunciar('Explicación lista');
     } catch (error) {
       if (!montadoRef.current) return;
       vibrarError();
@@ -79,9 +85,17 @@ export default function TarjetaSemanaPasada({
 
         {explicacion ? (
           <View style={styles.explicacion} testID="explicacion-semana">
-            <Text style={styles.textoExplicacion}>{explicacion.explicacion}</Text>
-            <Text style={styles.etiquetaIdea}>Para esta semana</Text>
-            <Text style={styles.sugerencia}>{explicacion.sugerencia}</Text>
+            <ParteEntrada indice={0} animar={recienLlegada}>
+              <Text style={styles.textoExplicacion}>{explicacion.explicacion}</Text>
+            </ParteEntrada>
+            <ParteEntrada indice={1} animar={recienLlegada}>
+              <Text style={styles.etiquetaIdea}>Para esta semana</Text>
+              <Text style={styles.sugerencia}>{explicacion.sugerencia}</Text>
+            </ParteEntrada>
+          </View>
+        ) : ocupado ? (
+          <View style={styles.explicacion} aria-busy testID="explicacion-semana-cargando">
+            <Esqueleto forma="semana" />
           </View>
         ) : null}
 

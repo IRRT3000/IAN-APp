@@ -28,6 +28,9 @@ import { coincideBusquedaEjercicio, nombreCanonicoEjercicio } from '../utils/nom
 import { normalizarNombre } from '../utils/progresoEjercicio';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
+// Spec 157 (CA-2): los chips miden 36 de alto; 4 arriba y abajo llevan el área de toque a 44 sin cambiar su aspecto.
+const SLOP_CHIP = { top: 4, bottom: 4, left: 0, right: 0 };
+
 const obtenerIconoImplementoFeather = (implemento) => {
   switch (implemento) {
     case 'Barra':
@@ -349,6 +352,7 @@ export default function CatalogoEjerciciosModal({
                     styles.chipFiltro,
                     activo && styles.chipFiltroActivo,
                   ]}
+                  hitSlop={SLOP_CHIP}
                   onPress={() => seleccionarFiltro(grupo)}
                 >
                   <Text
@@ -519,6 +523,7 @@ export default function CatalogoEjerciciosModal({
                       accessibilityRole="radio" accessibilityLabel={`Grupo muscular ${g}`} aria-checked={nuevoGrupo === g}
                       key={`nuevo-g-${g}`}
                       style={[styles.chipOpcion, nuevoGrupo === g && styles.chipOpcionActivo]}
+                      hitSlop={SLOP_CHIP}
                       onPress={() => setNuevoGrupo(g)}
                     >
                       <Text style={[styles.textoChipOpcion, nuevoGrupo === g && styles.textoChipOpcionActivo]}>
@@ -535,6 +540,7 @@ export default function CatalogoEjerciciosModal({
                       accessibilityRole="radio" accessibilityLabel={`Implemento ${imp}`} aria-checked={nuevoImplemento === imp}
                       key={`nuevo-imp-${imp}`}
                       style={[styles.chipOpcion, nuevoImplemento === imp && styles.chipOpcionActivo]}
+                      hitSlop={SLOP_CHIP}
                       onPress={() => setNuevoImplemento(imp)}
                     >
                       <Text style={[styles.textoChipOpcion, nuevoImplemento === imp && styles.textoChipOpcionActivo]}>
@@ -636,6 +642,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     minHeight: 36,
+    minWidth: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
   },
   chipFiltroActivo: {
@@ -794,6 +801,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
     minHeight: 36,
+    minWidth: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
   },
   chipOpcionActivo: {

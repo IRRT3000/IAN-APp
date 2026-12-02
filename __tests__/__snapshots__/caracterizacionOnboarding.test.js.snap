@@ -4860,7 +4860,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         accessibilityLabel="Estatura en centímetros"
                         keyboardType="number-pad"
                         maxFontSizeMultiplier={1.4}
-                        maxLength={3}
+                        maxLength={10}
                         onChangeText={[Function]}
                         placeholder="—"
                         placeholderTextColor="#8A8780"
@@ -5330,7 +5330,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         accessibilityLabel="Peso en kilos"
                         keyboardType="decimal-pad"
                         maxFontSizeMultiplier={1.4}
-                        maxLength={5}
+                        maxLength={10}
                         onChangeText={[Function]}
                         placeholder="—"
                         placeholderTextColor="#8A8780"
@@ -5942,7 +5942,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         accessibilityLabel="Peso objetivo en kilos, opcional"
                         keyboardType="decimal-pad"
                         maxFontSizeMultiplier={1.4}
-                        maxLength={5}
+                        maxLength={10}
                         onChangeText={[Function]}
                         placeholder="—"
                         placeholderTextColor="#8A8780"

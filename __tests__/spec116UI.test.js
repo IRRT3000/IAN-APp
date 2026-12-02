@@ -66,9 +66,23 @@ const vaciar = async () => {
 };
 const conClave = () => jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue(CLAVE);
 
+// Spec 158: sin Ánimo ni Sueño en las áreas no hay check-in pendiente, que ganaría la tarjeta del día.
+const AREAS_SIN_CHECKIN = ['entreno', 'comida', 'agua', 'estudio'];
+// Spec 158: la ventana vive en «Tu constancia» (cifra y resumen accesible), ya no en una línea aparte.
+const ventana = (texto) => screen.getByLabelText(new RegExp(`^Tu constancia\\. ${texto}[,.]`));
+// Spec 158: con otra tarjeta del día delante, «Otra» lleva hasta la que se busca.
+const irATarjeta = async (testID) => {
+  for (let i = 0; i < 5 && !screen.queryByTestId(testID); i += 1) {
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    await vaciar();
+  }
+  return screen.getByTestId(testID);
+};
+
 const inicio = (props = {}) => (
   <MenuBienvenida
     fechaHoy={LUNES}
+    areasActivas={AREAS_SIN_CHECKIN}
     entrenamientos={[]}
     resumenAnual={{}}
     perfilUsuario={PERFIL}
@@ -86,20 +100,20 @@ describe('CA-1: ventana móvil', () => {
     const fechas = [1, 2, 3, 5, 6, 8, 10, 12, 13].map((d) => sumarDias(LUNES, -d));
     await render(inicio({ resumenAnual: resumenCon(fechas), actividadTotal: { total: 40, primera: '2026-01-10', hoyContado: false } }));
     await vaciar();
-    expect(screen.getByTestId('linea-ventana-actividad').props.children).toBe('Activo 9 de los últimos 14 días');
+    expect(ventana('Activo 9 de los últimos 14 días')).toBeTruthy();
   });
 
   test('Inicio: historial corto, «Activo 3 de 5 días desde que empezaste»', async () => {
     const fechas = [sumarDias(LUNES, -4), sumarDias(LUNES, -2), sumarDias(LUNES, -1)];
     await render(inicio({ resumenAnual: resumenCon(fechas), actividadTotal: { total: 3, primera: fechas[0], hoyContado: false } }));
     await vaciar();
-    expect(screen.getByText('Activo 3 de 5 días desde que empezaste')).toBeTruthy();
+    expect(ventana('Activo 3 de 5 días desde que empezaste')).toBeTruthy();
   });
 
   test('Inicio: con 0 días no aparece', async () => {
     await render(inicio({ resumenAnual: resumenCon([sumarDias(LUNES, -40)]) }));
     await vaciar();
-    expect(screen.queryByTestId('linea-ventana-actividad')).toBeNull();
+    expect(screen.queryByLabelText(/^Tu constancia\. Activo/)).toBeNull();
   });
 
   test('Inicio, 5 de enero: cuenta diciembre con `resumenReciente`', async () => {
@@ -114,7 +128,7 @@ describe('CA-1: ventana móvil', () => {
       })
     );
     await vaciar();
-    expect(screen.getByText('Activo 5 de los últimos 14 días')).toBeTruthy();
+    expect(ventana('Activo 5 de los últimos 14 días')).toBeTruthy();
   });
 
   test('Entrenos: solo los días con entreno', async () => {
@@ -157,6 +171,22 @@ describe('CA-2: «Bienvenido de vuelta»', () => {
     await render(inicio(propsRegreso));
     await vaciar();
     expect(screen.queryByTestId('tarjeta-regreso')).toBeNull();
+  });
+
+  test('«Gracias» sin check-in pendiente pasa a la prioridad del día, no al check-in', async () => {
+    // Sin Ánimo ni Sueño en las áreas no hay check-in pendiente (un check-in de hoy ya quitaría el regreso).
+    await render(inicio(propsRegreso));
+    await vaciar();
+    expect(screen.getByTestId('tarjeta-regreso')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Gracias, cerrar lo que ya lograste' }));
+    await vaciar();
+    expect(screen.queryByTestId('tarjeta-regreso')).toBeNull();
+    expect(screen.queryByTestId('animos')).toBeNull();
+    const sustituta =
+      screen.queryByTestId('tarjeta-semana-pasada') ??
+      screen.queryByTestId('boton-consejo-ia') ??
+      screen.queryByTestId('tarjeta-descubrimientos');
+    expect(sustituta).toBeTruthy();
   });
 
   test('un regreso nuevo (otra última actividad) la vuelve a mostrar', async () => {
@@ -234,7 +264,9 @@ describe('CA-3: «Tu semana pasada»', () => {
   test('el miércoles, sin haberla saltado, sí aparece', async () => {
     await render(inicio({ ...props, fechaHoy: MIERCOLES, resumenAnual: resumenCon([...semanaPasada, LUNES]) }));
     await vaciar();
-    expect(screen.getByTestId('tarjeta-semana-pasada')).toBeTruthy();
+    // Spec 158: de miércoles a domingo la semana pasada no tiene prioridad, pero sigue a mano con «Otra».
+    expect(screen.queryByTestId('tarjeta-semana-pasada')).toBeNull();
+    expect(await irATarjeta('tarjeta-semana-pasada')).toBeTruthy();
   });
 
   test('sin actividad la semana pasada no sale', async () => {

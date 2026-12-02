@@ -3,7 +3,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import DaySummaryModal from './heatmap/DaySummaryModal';
 import MonthBlock from './heatmap/MonthBlock';
 import { TOKENS } from '../theme/tokens';
-import TarjetaMotivacion from './TarjetaMotivacion';
+import MetaSemanalConstancia from './inicio/MetaSemanalConstancia';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { useAguaHoy } from '../utils/useAguaHoy';
@@ -12,6 +12,7 @@ import { estadoAgua } from '../utils/formatoAgua';
 import { MAX_AGUA_ML } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
+import { useTarjetaDelDia } from '../utils/useTarjetaDelDia';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaConstancia from './inicio/TarjetaConstancia';
 import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
@@ -22,7 +23,7 @@ import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
 import { useClaveIA } from '../utils/useClaveIA';
 import { construirContextoConsejo } from '../utils/consejoDiario';
-import { useConsejoDelDia } from '../utils/useConsejoDelDia';
+import { useEstadoConsejoDelDia } from '../utils/useConsejoDelDia';
 import { progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
 import { ejercicioEstancado } from '../utils/objetivoSerie';
@@ -59,10 +60,8 @@ import {
   logrosRegreso,
   minutosEstudioMes,
   sugerenciaSemana,
-  textoVentana,
   ultimaActividadAntesDe,
   ultimoRecord,
-  ventanaActividad,
 } from '../utils/constancia';
 
 const MESES = [
@@ -142,7 +141,10 @@ export default function MenuBienvenida({
   const [pedirEdicionCheckin, setPedirEdicionCheckin] = useState(0);
   // Spec 103: con «Quitar animaciones» (o el sistema) el salto es directo.
   const { reducir } = usePreferenciaMovimiento();
+  // Spec 158: el check-in vive en la tarjeta del día; pedirlo lo pone ahí (anulación de la sesión) sin mirar la prioridad.
+  const [anulacionCheckin, setAnulacionCheckin] = useState(false);
   const irACheckin = () => {
+    setAnulacionCheckin(true);
     scrollRef.current?.scrollTo?.({ y: Math.max(0, yCheckinRef.current - TOKENS.spacing.md), animated: !reducir });
     setPedirEdicionCheckin((n) => n + 1);
   };
@@ -243,6 +245,7 @@ export default function MenuBienvenida({
       meta: 1,
       // Spec 104: sin meta numérica; «Hecho» con al menos un registro hoy.
       cifra: textoCifraAnillo('entreno', { valor: ejercicios }).valor,
+      listo: datosCargados,
       etiquetaAccesible: `Entreno: ${textoEntrenoHoy}. Abrir Entrenos`,
       onPress: onIrAFitnessTracker,
     },
@@ -256,6 +259,7 @@ export default function MenuBienvenida({
       // Spec 092: en rango (90–110 %) cuenta como cumplida; por encima, sin check.
       cumplida: estadoKcal === 'cumplida',
       cifra: kcal,
+      listo: datosCargados,
       metaTexto: textoCifraAnillo('calorias', { valor: kcal, meta: metaKcal }).meta,
       etiquetaAccesible: metaKcal
         ? `Calorías: ${kcal} de ${metaKcal} kilocalorías${
@@ -274,6 +278,7 @@ export default function MenuBienvenida({
       cumplida: estadoAgua({ ml: agua.ml, meta: agua.meta, tope: MAX_AGUA_ML }) === 'cumplida',
       // Spec 104: el trazo va en blanco cálido (el azul daría 2,2:1 sobre la pista).
       cifra: formatearCantidadAgua(agua.ml),
+      listo: agua.cargado,
       metaTexto: textoCifraAnillo('agua', { valor: agua.ml, meta: agua.meta }).meta,
       etiquetaAccesible: agua.meta
         ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}. Abrir Nutrición`
@@ -287,6 +292,7 @@ export default function MenuBienvenida({
       valor: minutos,
       meta: metaEstudioMin,
       cifra: minutos,
+      listo: datosCargados,
       metaTexto: textoCifraAnillo('estudio', { valor: minutos, meta: metaEstudioMin }).meta,
       etiquetaAccesible: `Estudio: ${minutos} de ${metaEstudioMin} minutos. Abrir Estudio`,
       onPress: onIrAEstudio,
@@ -298,10 +304,14 @@ export default function MenuBienvenida({
       valor: animoHoy ?? 0,
       meta: 5,
       cifra: textoCifraAnillo('animo', { valor: animoHoy }).valor,
+      listo: checkin.cargado,
       metaTexto: textoCifraAnillo('animo', { valor: animoHoy }).meta,
-      etiquetaAccesible: `Ánimo: ${
-        animoHoy === null ? 'sin registrar' : `${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}`
-      }. Registrar ánimo y sueño`,
+      // Spec 160 (CA-2/CA-3): sin dato, «Anotar» apagado y se lee como acción.
+      cifraApagada: animoHoy === null,
+      etiquetaAccesible:
+        animoHoy === null
+          ? 'Anotar ánimo'
+          : `Ánimo: ${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}. Registrar ánimo y sueño`,
       onPress: irACheckin,
     },
     {
@@ -311,8 +321,13 @@ export default function MenuBienvenida({
       valor: suenoHoy ?? 0,
       meta: HORAS_SUENO_AREA,
       cifra: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).valor,
+      listo: checkin.cargado,
       metaTexto: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).meta,
-      etiquetaAccesible: `Sueño: ${suenoHoy === null ? 'sin registrar' : textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
+      cifraApagada: suenoHoy === null,
+      etiquetaAccesible:
+        suenoHoy === null
+          ? 'Anotar sueño'
+          : `Sueño: ${textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
       onPress: irACheckin,
     },
   ];
@@ -386,10 +401,8 @@ export default function MenuBienvenida({
     if (hoyActivoAreas) fechas.push(fechaHoy);
     return fechas;
   }, [datosCargados, resumenRec, fechaHoy, hoyActivoAreas, areas]);
-  const lineaVentana = useMemo(() => {
-    if (!fechasActivas) return null;
-    return textoVentana(ventanaActividad({ fechas: fechasActivas, hoy: fechaHoy, primera: actividadTotal?.primera ?? null }), 'Activo');
-  }, [fechasActivas, fechaHoy, actividadTotal]);
+  // Spec 158: la ventana («Activo 9 de los últimos 14 días») ya no se repite en otra tarjeta: la dice «Tu constancia»
+  // (cifra y resumen accesible, de las mismas `fechasActivas`).
 
   // Spec 116 (RF-2): «Bienvenido de vuelta» cuando Siguiente acción da el regreso, con hasta 2 logros reales.
   const constancia = useConstancia(versionConstancia);
@@ -415,8 +428,9 @@ export default function MenuBienvenida({
     () => (datosCargados ? datosSemanaPasada({ resumenPorFecha: resumenRec, metaKcal, puntosPeso, hoy: fechaHoy }) : null),
     [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy]
   );
+  // Spec 158: el regreso sigue ganando por la prioridad de la tarjeta del día (una sola a la vez).
   const mostrarSemana =
-    !mostrarRegreso && constancia.cargado && semanaPasada !== null && constancia.semanaSaltada !== semanaPasada.lunes;
+    constancia.cargado && semanaPasada !== null && constancia.semanaSaltada !== semanaPasada.lunes;
 
   // Spec 079: consejo del día (una llamada al día; sin clave o sin red no aparece).
   const contextoConsejo = useMemo(
@@ -434,12 +448,42 @@ export default function MenuBienvenida({
   // Spec 115 (B2): sin clave, una tarjeta compacta con el botón de IA apagado en lugar del consejo.
   const claveIA = useClaveIA();
   const sinClaveIA = !claveIA.cargando && !claveIA.disponible;
-  const consejo = useConsejoDelDia({
+  // Spec 155: `cargando` muestra el esqueleto de la tarjeta mientras llega el consejo.
+  const { consejo, cargando: cargandoConsejo } = useEstadoConsejoDelDia({
     // Spec 115: con `claveIA.disponible`, guardar la clave con Inicio montado pide el consejo al momento.
     habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado && claveIA.disponible),
     fechaHoy,
     contexto: contextoConsejo,
   });
+  // Spec 158 (CA-2): una sola tarjeta del día, estable durante el día (`useTarjetaDelDia`).
+  const consejoDisponible = Boolean(datosCargados && (sinClaveIA || consejo || cargandoConsejo));
+  const checkinPendiente =
+    checkin.cargado && !hayCheckinRegistrado(checkinHoy) && (areas.includes('animo') || areas.includes('sueno'));
+  const contextoDia = {
+    hoy: fechaHoy,
+    regreso: mostrarRegreso,
+    checkinPendiente,
+    semanaPasada: mostrarSemana,
+    consejo: consejoDisponible,
+    descubrimientos: Boolean(descubrimientos?.lista.length),
+  };
+  const dia = useTarjetaDelDia({
+    hoy: fechaHoy,
+    listo: Boolean(
+      datosCargados && checkin.cargado && constancia.cargado && motivacion.cargado && agua.cargado && !claveIA.cargando
+    ),
+    contexto: contextoDia,
+    disponibles: [
+      mostrarRegreso && 'regreso',
+      checkin.cargado && 'checkin',
+      mostrarSemana && 'semana',
+      consejoDisponible && 'consejo',
+      contextoDia.descubrimientos && 'descubrimientos',
+    ].filter(Boolean),
+    anulacion: anulacionCheckin,
+    quitarAnulacion: () => setAnulacionCheckin(false),
+  });
+  const tarjetaHoy = anulacionCheckin && checkin.cargado ? 'checkin' : dia.visible;
   const irARegistro = (tipo, alternativa) => () => {
     if (puedeRegistrar) onRegistrar(tipo);
     else alternativa?.();
@@ -485,8 +529,10 @@ export default function MenuBienvenida({
             fechas={fechasActivas}
             hoy={fechaHoy}
             primera={actividadTotal?.primera ?? null}
+            listo={agua.cargado && checkin.cargado}
             onAbrir={onAbrirConstancia ?? onIrAHeatmap}
             onRegistrar={puedeRegistrar ? () => setHojaRegistroVisible(true) : undefined}
+            pie={<MetaSemanalConstancia {...motivacion} />}
           />
         </EntradaSuave>
       ) : null}
@@ -494,7 +540,6 @@ export default function MenuBienvenida({
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
         {/* Sin la meta semanal ni los datos de App cargados no se decide (evita mostrar «Vas al día» un instante). */}
         {motivacion.cargado && datosCargados ? (
-        <>
         <TarjetaSiguienteAccion
           sugerencia={sugerencia}
           fechaHoy={fechaHoy}
@@ -509,90 +554,87 @@ export default function MenuBienvenida({
             estudio: onIrAEstudio,
             checkin: irACheckin,
           }}
+          // Spec 158 (CA-3): «Resumen del día» (Spec 117 I7) es un enlace dentro de la tarjeta.
+          onResumenDia={() => setResumenDiaVisible(true)}
         />
-        {/* Spec 117 (I7): secundario, a ancho completo, debajo de la Siguiente acción. */}
-        <Boton
-          variante="secundario"
-          icono="file-text"
-          texto="Resumen del día"
-          etiqueta="Resumen del día"
-          onPress={() => setResumenDiaVisible(true)}
-          anchoCompleto
-          style={styles.botonResumenDia}
-        />
-        </>
         ) : null}
       </EntradaSuave>
 
-      {mostrarRegreso ? (
-        <EntradaSuave clave="inicio-regreso" indice={2} style={styles.bloque}>
-          <TarjetaRegreso logros={logros} onGracias={() => constancia.gracias(ultimaActividad)} />
-        </EntradaSuave>
-      ) : null}
-
-      {mostrarSemana ? (
-        <EntradaSuave clave="inicio-semana-pasada" indice={2} style={styles.bloque}>
-          <TarjetaSemanaPasada
-            datos={semanaPasada}
-            lineas={lineasSemanaPasada(semanaPasada)}
-            sugerencia={sugerenciaSemana(semanaPasada)}
-            explicacion={constancia.explicaciones[semanaPasada.lunes] ?? null}
-            objetivo={perfilUsuario?.objetivo ?? null}
-            onSaltar={constancia.saltar}
-            onExplicada={constancia.fijarExplicacion}
-            onIrAConfiguracion={onAbrirConfiguracionIA ?? onAbrirConfiguracion}
-          />
-        </EntradaSuave>
-      ) : null}
-
+      {/* Spec 158 (CA-1, CA-2): bloque 4, una sola tarjeta del día (la elige `useTarjetaDelDia`). */}
       {checkin.cargado ? (
         <View
           onLayout={(e) => {
             yCheckinRef.current = e.nativeEvent.layout.y;
           }}
         >
-          <EntradaSuave clave="inicio-checkin" indice={2} style={styles.bloque}>
-            <TarjetaCheckin
-              checkinHoy={checkinHoy}
-              fechaHoy={fechaHoy}
-              onGuardar={checkin.guardar}
-              pedirEdicion={pedirEdicionCheckin}
-              idTitulo={ID_TITULO_CHECKIN}
+          {!dia.listo && !anulacionCheckin ? (
+            <View
+              testID="reserva-tarjeta-del-dia"
+              style={[styles.bloque, styles.reservaDia]}
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
             />
-          </EntradaSuave>
+          ) : null}
+          {tarjetaHoy ? (
+            <EntradaSuave clave={`inicio-dia-${tarjetaHoy}`} indice={2} style={styles.bloque}>
+              {tarjetaHoy === 'regreso' ? (
+                <TarjetaRegreso logros={logros} onGracias={() => constancia.gracias(ultimaActividad)} />
+              ) : null}
+              {tarjetaHoy === 'semana' ? (
+                <TarjetaSemanaPasada
+                  datos={semanaPasada}
+                  lineas={lineasSemanaPasada(semanaPasada)}
+                  sugerencia={sugerenciaSemana(semanaPasada)}
+                  explicacion={constancia.explicaciones[semanaPasada.lunes] ?? null}
+                  objetivo={perfilUsuario?.objetivo ?? null}
+                  onSaltar={constancia.saltar}
+                  onExplicada={constancia.fijarExplicacion}
+                  onIrAConfiguracion={onAbrirConfiguracionIA ?? onAbrirConfiguracion}
+                />
+              ) : null}
+              {tarjetaHoy === 'checkin' ? (
+                <TarjetaCheckin
+                  checkinHoy={checkinHoy}
+                  fechaHoy={fechaHoy}
+                  onGuardar={checkin.guardar}
+                  pedirEdicion={pedirEdicionCheckin}
+                  abrirAlMontar={anulacionCheckin}
+                  idTitulo={ID_TITULO_CHECKIN}
+                />
+              ) : null}
+              {tarjetaHoy === 'consejo' && sinClaveIA ? (
+                <TarjetaConsejoSinClave onIrAConfiguracion={onAbrirConfiguracionIA ?? onAbrirConfiguracion} />
+              ) : null}
+              {tarjetaHoy === 'consejo' && !sinClaveIA ? (
+                <TarjetaConsejoDelDia
+                  consejo={consejo}
+                  cargando={cargandoConsejo}
+                  fechaHoy={fechaHoy}
+                  onAguaSumada={agua.fijarMl}
+                  manejadores={{
+                    entreno: onIrAFitnessTracker,
+                    comida: irARegistro('comida', onIrANutricion),
+                    estudio: irARegistro('estudio', onIrAEstudio),
+                    semana: onIrAHeatmap,
+                  }}
+                />
+              ) : null}
+              {tarjetaHoy === 'descubrimientos' ? <TarjetaDescubrimientos descubrimientos={descubrimientos} /> : null}
+              {dia.hayOtra ? (
+                <Boton
+                  variante="fantasma"
+                  tamano="mediano"
+                  icono="refresh-cw"
+                  texto="Otra"
+                  etiqueta="Ver otra tarjeta del día"
+                  onPress={dia.otra}
+                  style={styles.botonOtra}
+                />
+              ) : null}
+            </EntradaSuave>
+          ) : null}
         </View>
-      ) : null}
-
-      {datosCargados && sinClaveIA ? (
-        <EntradaSuave clave="inicio-consejo-sin-clave" indice={2} style={styles.bloque}>
-          <TarjetaConsejoSinClave onIrAConfiguracion={onAbrirConfiguracionIA ?? onAbrirConfiguracion} />
-        </EntradaSuave>
-      ) : null}
-
-      {consejo && !sinClaveIA ? (
-        <EntradaSuave clave="inicio-consejo" indice={2} style={styles.bloque}>
-          <TarjetaConsejoDelDia
-            consejo={consejo}
-            fechaHoy={fechaHoy}
-            onAguaSumada={agua.fijarMl}
-            manejadores={{
-              entreno: onIrAFitnessTracker,
-              comida: irARegistro('comida', onIrANutricion),
-              estudio: irARegistro('estudio', onIrAEstudio),
-              semana: onIrAHeatmap,
-            }}
-          />
-        </EntradaSuave>
-      ) : null}
-
-      <EntradaSuave clave="inicio-semana" indice={3}>
-        <TarjetaMotivacion {...motivacion} lineaVentana={lineaVentana} />
-      </EntradaSuave>
-
-      {descubrimientos?.lista.length ? (
-        <EntradaSuave clave="inicio-descubrimientos" indice={4} style={styles.bloqueSuperior}>
-          <TarjetaDescubrimientos descubrimientos={descubrimientos} />
-        </EntradaSuave>
       ) : null}
 
       <EncabezadoSeccion
@@ -681,9 +723,11 @@ const styles = StyleSheet.create({
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
-  bloqueSuperior: { marginTop: TOKENS.layout.cardGap },
   encabezadoMes: { marginTop: TOKENS.spacing.sm },
   leyendaMes: { marginTop: TOKENS.spacing.ms },
   botonGlosario: { alignSelf: 'center', marginTop: TOKENS.spacing.xs },
-  botonResumenDia: { marginTop: TOKENS.spacing.sm },
+  // Spec 158: «Otra» pequeño, a la derecha, debajo de la tarjeta del día (44 de alto).
+  botonOtra: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.xs },
+  // Mientras se decide la tarjeta del día se reserva su alto (sin salto al llegar los datos).
+  reservaDia: { minHeight: 160 },
 });

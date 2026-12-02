@@ -1,0 +1,4 @@
+- [x] T1 `inicio/TarjetaConstancia.jsx`
+- [x] T2 `base/AnilloProgreso.jsx` / `inicio/AnillosDelDia.jsx`
+- [x] T3 Último valor mostrado en un `Map` de módulo (`utils/ultimoValorVisto.js`, clave con la fecha local; no AsyncStorage).
+- [x] T4 Tests `__tests__/spec156CifrasVivas.test.js`.

@@ -16,10 +16,11 @@ export { ETIQUETAS_ANIMO, textoSueno };
 export const SUENO_INICIAL = 7;
 const PASO_SUENO = 0.5;
 
-export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirEdicion = 0, idTitulo }) {
+export default function TarjetaCheckin({ checkinHoy, fechaHoy, onGuardar, pedirEdicion = 0, idTitulo, abrirAlMontar = false }) {
   const animo = Number.isInteger(checkinHoy?.animo) ? checkinHoy.animo : null;
   const sueno = typeof checkinHoy?.suenoHoras === 'number' ? checkinHoy.suenoHoras : null;
-  const [abierta, setAbierta] = useState(false);
+  // Spec 158: si se monta porque se pidió desde los anillos (tarjeta del día), ya sale en edición.
+  const [abierta, setAbierta] = useState(Boolean(abrirAlMontar));
   // Un toque en los anillos sube el contador: se abre la edición (ajuste durante el render, sin efecto).
   const [pedidoVisto, setPedidoVisto] = useState(pedirEdicion);
   if (pedidoVisto !== pedirEdicion) {

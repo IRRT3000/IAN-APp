@@ -3,6 +3,8 @@
  * (`useAnimatedProps`); con «reducir movimiento» salta al valor. Al cumplir la meta pasa a salvia
  * y muestra un check (no depende solo del color). Sin meta, solo la pista.
  * Spec 104: rol `progressbar` con `aria-valuemin/max/now` y pista en `borderControl` (≥ 3:1).
+ * Spec 156 (CA-3): `duracion` (600 la primera vista del día, 300 cuando cambia por un registro) con la misma
+ * curva ease-out; `desde` (en las unidades de `valor`) es el valor previo visto: sin él, se llena desde 0.
  */
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -22,7 +24,7 @@ export const fraccionAnillo = (valor, meta) => {
 
 // Spec 104: dentro de un botón que ya dice valor y meta (Inicio) el anillo va oculto al lector y a axe;
 // usado suelto, `etiqueta` le da nombre al progressbar.
-export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64, grosor = 6, cumplida: cumplidaExterna, etiqueta, children }) {
+export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64, grosor = 6, cumplida: cumplidaExterna, etiqueta, duracion = 600, desde, children }) {
   const { reducir } = usePreferenciaMovimiento();
   const fraccion = fraccionAnillo(valor, meta);
   // Spec 092: `cumplida` desde fuera (p. ej. calorías en rango); sin ella, valor ≥ meta.
@@ -30,11 +32,11 @@ export default function AnilloProgreso({ valor = 0, meta = 0, color, tamano = 64
     typeof cumplidaExterna === 'boolean' ? cumplidaExterna : Number(meta) > 0 && Number(valor) >= Number(meta);
   const radio = (tamano - grosor) / 2;
   const circunferencia = 2 * Math.PI * radio;
-  const progreso = useSharedValue(reducir ? fraccion : 0);
+  const progreso = useSharedValue(reducir ? fraccion : desde === undefined ? 0 : fraccionAnillo(desde, meta));
 
   useEffect(() => {
-    progreso.set(reducir ? fraccion : withTiming(fraccion, { duration: 600, easing: Easing.out(Easing.cubic) }));
-  }, [fraccion, reducir, progreso]);
+    progreso.set(reducir ? fraccion : withTiming(fraccion, { duration: duracion, easing: Easing.out(Easing.cubic) }));
+  }, [fraccion, reducir, progreso, duracion]);
 
   const propsAnimadas = useAnimatedProps(() => ({
     strokeDashoffset: circunferencia * (1 - progreso.value),

@@ -40,3 +40,75 @@ export function soloCaracteresNumericos(texto) {
     .replace(/[\u2212\u2013\u2014]/g, '-')
     .replace(/[^0-9.,-]/g, '');
 }
+
+/*
+ * Spec 159 (ley de Postel): lo pegado o dictado con unidad se entiende entero. El separador se resuelve antes de
+ * quitar letras, así «72.5kg» da «72,5» y nunca «725». Sin letras, cada campo sigue con el filtro de la Spec 138.
+ */
+const MENOS = /[−–—]/g;
+const PATRON_PESO = /^(-?\d+(?:[.,]\d+)?)\s*(?:kg|kgs|kilos?|kilogramos?)?\.?$/;
+const PATRON_REPS = /^(?:x\s*)?(-?\d+(?:[.,]\d+)?)\s*(?:x|reps?|repeticion|repeticiones)?\.?$/;
+const PATRON_SEGUNDOS = /^(-?\d+(?:[.,]\d+)?)\s*(?:s|seg|segs|segundos?|sec|")?\.?$/;
+
+/** true si el texto trae letras o comillas de segundos: entonces se interpreta entero en vez de filtrarse. */
+export const traeUnidad = (texto) => /[a-zA-ZÀ-ÿ"″]/.test(String(texto ?? ''));
+
+const normalizarUnidad = (texto) =>
+  String(texto ?? '')
+    .replace(MENOS, '-')
+    .replace(/″/g, '"')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^-\s+/, '-');
+
+/** Texto del número que acompaña a la unidad («72.5 KG» → «72,5»); null si no se reconoce la forma. */
+function numeroConUnidad(texto, patron) {
+  const m = normalizarUnidad(texto).match(patron);
+  return m ? m[1].replace('.', ',') : null;
+}
+
+/**
+ * Lo que un campo debe mostrar al recibir texto con unidad: el número limpio (con coma) o null si no se entiende
+ * (el campo se queda como estaba). Los decimales del peso se recortan con `limpiarDecimal`; en reps y segundos
+ * se dejan para que la validación de la Spec 105a siga avisando de «12,5». Solo tiene sentido con `traeUnidad`.
+ */
+export function entradaConUnidad(texto, tipo, { decimales = 1 } = {}) {
+  const patron = tipo === 'peso' ? PATRON_PESO : tipo === 'segundos' ? PATRON_SEGUNDOS : PATRON_REPS;
+  const numero = numeroConUnidad(texto, patron);
+  if (numero === null) return null;
+  if (tipo !== 'peso') return numero;
+  const negativo = numero.startsWith('-');
+  // Sin decimales se corta la parte decimal («175,5 cm» → «175», nunca «1755»).
+  const limpio = decimales > 0 ? limpiarDecimal(numero, { decimales }).replace('.', ',') : numero.split(',')[0].replace('-', '');
+  return negativo ? `-${limpio}` : limpio;
+}
+
+const enRango = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
+
+/** «72.5kg», «72,5 kg», « 72 » → 72.5 / 72. null si no se entiende o sale de 0 < n ≤ `max`. */
+export function interpretarPeso(texto, { decimales = 1, min = 0, max = PESO_SERIE_MAX } = {}) {
+  const numero = numeroConUnidad(texto, PATRON_PESO);
+  if (numero === null) return null;
+  const factor = 10 ** decimales;
+  const n = Math.round(numeroEstricto(numero) * factor) / factor;
+  return n > min && enRango(n, min, max) ? n : null;
+}
+
+/** «10 reps», «10 repeticiones», «x10», «10x» → 10. null si no es un entero de 1 a REPS_MAX. */
+export function interpretarReps(texto) {
+  const numero = numeroConUnidad(texto, PATRON_REPS);
+  if (numero === null) return null;
+  const n = numeroEstricto(numero);
+  return Number.isInteger(n) && enRango(n, 1, REPS_MAX) ? n : null;
+}
+
+/** «40 s», «40seg», «40 segundos» → 40. null si no es un entero de 1 a `max`. */
+export function interpretarSegundos(texto, { max = 3600 } = {}) {
+  const numero = numeroConUnidad(texto, PATRON_SEGUNDOS);
+  if (numero === null) return null;
+  const n = numeroEstricto(numero);
+  return Number.isInteger(n) && enRango(n, 1, max) ? n : null;
+}
