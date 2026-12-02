@@ -134,7 +134,7 @@ describe('NutricionView sin IA', () => {
     expect(screen.queryByText(/Meta cumplida/)).toBeNull();
   });
 
-  test('Spec 111, CA-1: dentro del margen dice «Meta cumplida (+124 kcal)» y nunca «sobre la meta»', async () => {
+  test('Spec 111, CA-1: dentro del margen dice «En tu rango (+124 kcal)» y nunca «sobre la meta»', async () => {
     await AsyncStorage.setItem(
       STORAGE_KEY_META_NUTRICION,
       JSON.stringify({ modo: 'manual', calorias: 2000, proteinas: 10, carbohidratos: 10, grasas: 10 })
@@ -144,10 +144,10 @@ describe('NutricionView sin IA', () => {
       JSON.stringify([{ id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Cena', nombre: 'Pasta', calorias: 2124, uriFoto: '' }])
     );
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    expect(await screen.findByText('Meta cumplida (+124 kcal)')).toBeTruthy();
+    expect(await screen.findByText('En tu rango (+124 kcal)')).toBeTruthy();
     expect(screen.queryByText(/sobre la meta/)).toBeNull();
     expect(
-      screen.getByRole('progressbar', { name: 'Calorías: 2124 de 2000 kilocalorías, Meta cumplida (+124 kcal)' })
+      screen.getByRole('progressbar', { name: 'Calorías: 2124 de 2000 kilocalorías, En tu rango (+124 kcal)' })
     ).toBeTruthy();
   });
 

@@ -86,8 +86,8 @@ describe('CA-4: plural y conNumero', () => {
 });
 
 describe('CA-1: textoExcesoKcal', () => {
-  test('dentro del margen: «Meta cumplida (+124 kcal)»', () => {
-    expect(textoExcesoKcal({ kcal: 2124, meta: 2000, estado: 'cumplida' })).toBe('Meta cumplida (+124 kcal)');
+  test('dentro del margen: «En tu rango (+124 kcal)»', () => {
+    expect(textoExcesoKcal({ kcal: 2124, meta: 2000, estado: 'cumplida' })).toBe('En tu rango (+124 kcal)');
   });
   test('fuera del margen: solo «+500 kcal sobre la meta»', () => {
     expect(textoExcesoKcal({ kcal: 2500, meta: 2000, estado: 'por-encima' })).toBe('+500 kcal sobre la meta');

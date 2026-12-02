@@ -9,7 +9,7 @@ import { DETALLES_APROXIMADO } from './buscarPlatos';
 /**
  * @param {{ kcal: number, meta: number, estado: 'sin-meta'|'en-curso'|'cumplida'|'por-encima' }} datos
  *   `estado` es el de `estadoMeta(kcal, meta, 'rango')`.
- * @returns {string|null} «Meta cumplida (+124 kcal)», «+500 kcal sobre la meta» o null.
+ * @returns {string|null} «En tu rango (+124 kcal)» (Spec 190), «+500 kcal sobre la meta» o null.
  */
 export function textoExcesoKcal({ kcal, meta, estado } = {}) {
   const c = Number(kcal);
@@ -17,7 +17,7 @@ export function textoExcesoKcal({ kcal, meta, estado } = {}) {
   if (!Number.isFinite(c) || !Number.isFinite(m) || m <= 0) return null;
   const exceso = Math.round(c - m);
   if (estado === 'cumplida' && exceso > 0) {
-    return `Meta cumplida (+${formatearDecimal(exceso, { decimales: 0 })} kcal)`;
+    return `En tu rango (+${formatearDecimal(exceso, { decimales: 0 })} kcal)`;
   }
   if (estado === 'por-encima' && exceso > 0) {
     return `+${formatearDecimal(exceso, { decimales: 0 })} kcal sobre la meta`;

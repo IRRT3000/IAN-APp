@@ -1,7 +1,7 @@
 /**
  * «¿Qué significa?» (Spec 114, RF-6): términos de la app en lenguaje llano, para quien empieza.
  * Cada término es un elemento que existe en la app con ese nombre (comprobado al escribirlo):
- * la tendencia de peso se llama «Peso promedio» desde la Spec 112.
+ * la tendencia de peso se llama «Tendencia» desde la Spec 190 (antes «Peso promedio», Spec 112).
  * `clave` sirve de `enfoque` para abrir la hoja ya desplazada a ese término.
  */
 import { PALETA_NIVELES_VASO } from '../utils/waterGlassEngine';
@@ -93,9 +93,9 @@ export const GLOSARIO = Object.freeze([
   },
   {
     clave: 'peso-promedio',
-    termino: 'Peso promedio (tendencia)',
+    termino: 'Tendencia de peso',
     explicacion:
-      'Tu peso sube y baja cada día por el agua y la comida. El promedio suaviza esos saltos y muestra hacia dónde vas.',
+      'Tu peso sube y baja cada día por el agua y la comida. La tendencia suaviza esos saltos y muestra hacia dónde vas.',
   },
   {
     clave: 'mapa',

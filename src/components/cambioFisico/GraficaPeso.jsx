@@ -117,10 +117,10 @@ export function textoResumenPeso(resumen, frase) {
   )} ${resumen.cambio < 0 ? 'menos' : 'más'}`;
 }
 
-/** Línea de tendencia: «Peso promedio: 78,4 kg · −0,4 kg por semana» y su lectura accesible. */
+/** Línea de tendencia: «Tendencia: 78,4 kg · −0,4 kg por semana» y su lectura accesible (Spec 190). */
 export function textoTendencia(tendenciaKg, ritmo) {
-  const base = `Peso promedio: ${formatearKg(tendenciaKg)} kg`;
-  const leidoBase = `Peso promedio: ${formatearKg(tendenciaKg)} kilos`;
+  const base = `Tendencia: ${formatearKg(tendenciaKg)} kg`;
+  const leidoBase = `Tendencia: ${formatearKg(tendenciaKg)} kilos`;
   if (ritmo === null || ritmo === undefined) return { texto: base, leido: leidoBase };
   if (ritmo === 0 || formatearRitmo(ritmo) === '0') {
     return { texto: `${base} · 0 kg por semana`, leido: `${leidoBase}, sin cambio por semana` };
@@ -375,6 +375,18 @@ export default function GraficaPeso({ registros, hoy }) {
               </View>
             ))}
           </View>
+          {/* Spec 190 (CA-3): qué es la raya; el lector ya la tiene en el resumen. */}
+          {tendenciaPorFecha.size > 0 ? (
+            <View
+              style={styles.leyenda}
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <View style={styles.rayaLeyenda} />
+              <Text style={styles.textoLeyenda}>Tendencia</Text>
+            </View>
+          ) : null}
         </>
       )}
 
@@ -475,6 +487,9 @@ const styles = StyleSheet.create({
     borderRadius: 1,
     backgroundColor: TOKENS.colors.accent,
   },
+  leyenda: { flexDirection: 'row', alignItems: 'center', marginTop: TOKENS.spacing.sm },
+  rayaLeyenda: { width: TOKENS.spacing.md, height: 2, borderRadius: 1, backgroundColor: TOKENS.colors.accent, marginRight: TOKENS.spacing.xs },
+  textoLeyenda: { ...TOKENS.typography.caption, color: TOKENS.colors.textMuted },
   lineaTendencia: { ...TOKENS.typography.callout, color: TOKENS.colors.textPrimary, marginTop: TOKENS.spacing.md },
   lineaMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
   botonMeta: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.md },

@@ -887,6 +887,8 @@ export default function NutricionView({
             etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
             // Spec 111: si el texto bajo la barra ya dice «Meta cumplida (+X kcal)», el check no se repite.
             cumplida={estadoKcal === 'cumplida' && !textoExceso}
+            // Spec 190: las kcal tienen un rango; «cumplida» sonaba a «ya está».
+            textoCumplida="En tu rango"
             animar
           />
           {enlaceMeta}
