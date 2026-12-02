@@ -417,6 +417,54 @@ describe('CA-16 reanudar', () => {
   });
 });
 
+describe('Spec 194: la marca «hecha» vuelve al reanudar', () => {
+  const borrador = {
+    idEjercicio: 'r1-0',
+    ejercicio: 'Remo',
+    grupoMuscular: 'Pecho',
+    implemento: 'Barra',
+    seriesDetalle: [
+      { serie: 1, peso: '50', repeticiones: '10', hecha: true },
+      { serie: 2, peso: '50', repeticiones: '10' },
+    ],
+    iniciadoEn: 1,
+    fecha: HOY,
+    rutina: { id: 'r1', nombre: 'Mía', ejercicios: [ej('Remo', 2), ej('Curl', 3)], indice: 0 },
+  };
+  const casilla = (n) => screen.getByRole('checkbox', { name: `Serie ${n} hecha` });
+
+  test('CA-2 y CA-3: la fila sigue marcada, no arranca descanso y editarla tampoco lo arranca', async () => {
+    await montar({ borrador });
+    expect(casilla(1)).toBeChecked();
+    expect(casilla(2)).not.toBeChecked();
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(0);
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '52,5');
+    await esperarDescanso();
+    expect(anunciosDescanso()).toBe(0);
+    expect(casilla(1)).toBeChecked();
+  });
+
+  test('CA-4: desmarcar guarda el borrador sin la marca; CA-6: saltar pregunta con la fila hecha', async () => {
+    await montar({ borrador });
+    await pulsar('Saltar Remo');
+    expect(espiaAlerta).toHaveBeenCalledWith('Saltar ejercicio', expect.anything(), expect.anything());
+    await fireEvent.press(casilla(1));
+    await vaciar();
+    expect(casilla(1)).not.toBeChecked();
+    const b = await borradorGuardado();
+    expect(b.seriesDetalle.some((x) => 'hecha' in x)).toBe(false);
+  });
+
+  test('CA-5: al guardar, el entreno no lleva `hecha`', async () => {
+    await montar({ borrador });
+    await pulsar('Guardar y seguir: pasar a Curl');
+    await waitFor(async () => expect(await storage.cargarEntrenamientos()).toHaveLength(1));
+    const [registro] = await storage.cargarEntrenamientos();
+    expect(JSON.stringify(registro)).not.toMatch(/hecha/);
+  });
+});
+
 describe('textoGuardadoRutina', () => {
   test('anuncio de récord y siguiente en uno solo', () => {
     expect(textoGuardadoRutina({ enRutina: false })).toBe('Ejercicio guardado');

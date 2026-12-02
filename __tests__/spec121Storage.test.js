@@ -119,7 +119,7 @@ describe('CA-1 y CA-2: guardar y editar', () => {
 });
 
 describe('borrador', () => {
-  test('conserva tipo, RPE y asistida al reanudar, nunca `hecha`', async () => {
+  test('conserva tipo, RPE y asistida al reanudar; Spec 194: también `hecha: true`', async () => {
     await guardarSesionActivaDraft({
       ejercicio: 'Dominadas',
       implemento: 'Corporal',
@@ -130,9 +130,19 @@ describe('borrador', () => {
     });
     const b = await cargarSesionActivaDraft();
     expect(b.seriesDetalle).toEqual([
-      { serie: 1, peso: '', repeticiones: '10', tipo: 'calentamiento' },
+      { serie: 1, peso: '', repeticiones: '10', tipo: 'calentamiento', hecha: true },
       { serie: 2, peso: '20', repeticiones: '8', rpe: 8, asistida: true },
     ]);
+  });
+
+  test('Spec 194: al cargar, `hecha` solo vuelve si es exactamente true', async () => {
+    await AsyncStorage.setItem(
+      STORAGE_KEY_SESION_ACTIVA_DRAFT,
+      JSON.stringify({ ejercicio: 'Remo', implemento: 'Barra', seriesDetalle: [{ serie: 1, peso: '50', repeticiones: '8', hecha: 'si' }, { serie: 2, peso: '50', repeticiones: '8', hecha: true }] })
+    );
+    const b = await cargarSesionActivaDraft();
+    expect(b.seriesDetalle[0]).not.toHaveProperty('hecha');
+    expect(b.seriesDetalle[1].hecha).toBe(true);
   });
 
   test('al cargar un borrador se quitan los opcionales no válidos', async () => {

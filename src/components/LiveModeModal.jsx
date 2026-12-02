@@ -363,7 +363,11 @@ export default function LiveModeModal({
     desplazadoRef.current = false;
     // Medidas del ejercicio nuevo; el alto del scroll no cambia entre ejercicios.
     medidasRef.current = { ...medidasRef.current, tablaY: null, filaY: null, filaAlto: null };
-    filasCompletadasRef.current = new Set();
+    // Spec 194: al reanudar, las filas que estaban hechas cuentan como completadas (sin arrancar ningún descanso).
+    filasCompletadasRef.current =
+      !registroEditando && Array.isArray(draftInicial?.seriesDetalle) && draftInicial.seriesDetalle.length > 0
+        ? new Set(draftInicial.seriesDetalle.flatMap((s, i) => (s?.hecha === true ? [i] : [])))
+        : new Set();
     if (esperaFilaRef.current) {
       clearTimeout(esperaFilaRef.current);
       esperaFilaRef.current = null;
@@ -789,6 +793,12 @@ export default function LiveModeModal({
       const nuevas = actuales.map((s, i) => (i === idx ? { ...s, hecha: false } : s));
       seriesRef.current = nuevas;
       setSeries(nuevas);
+      // Spec 194: el borrador guarda la marca, así que desmarcar también se guarda al momento.
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+      persistirDraftInmediato(nuevas);
       vibrarSeleccionBascula();
       anunciar(`Serie ${numero} sin marcar`);
       return;

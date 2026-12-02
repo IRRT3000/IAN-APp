@@ -3,7 +3,7 @@
  * - `rellenarSerie`: completa los campos vacíos de una fila con lo de la última vez (o las reps de la rutina).
  * - `ajustarValor`: los botones ± (2,5 kg o 1 rep) con topes.
  * - `marcarHecha`: la casilla «hecha»; solo marca si la fila queda válida.
- * La marca `hecha` vive solo en la pantalla: `prepararSeriesParaGuardar` y el borrador la descartan.
+ * La marca `hecha` vive en la pantalla y en el borrador (Spec 194); `prepararSeriesParaGuardar` la descarta.
  */
 import { PESO_SERIE_MAX, REPS_MAX, numeroEstricto } from './entradaNumerica';
 import { pesoATexto } from './formatoNumero';
