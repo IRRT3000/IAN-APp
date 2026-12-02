@@ -113,6 +113,8 @@ export default function NutricionView({
   // Spec 102: «Ir a Configuración» abre el panel; la versión sube al cerrarlo para releer la clave.
   onAbrirConfiguracion,
   versionConfiguracion = 0,
+  // Spec 168: el engranaje de la esquina abre Ajustes.
+  onAbrirAjustes,
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
@@ -819,6 +821,18 @@ export default function NutricionView({
   const etiquetaSinComidas = esHoy
     ? 'Registrar tu primera comida de hoy'
     : `Sin comidas este día. ${principal.etiqueta}`;
+  // Spec 168 (CA-2): «Meta» deja la esquina y va junto a las calorías, en las dos ramas de la tarjeta.
+  const enlaceMeta = (
+    <Tocable
+      accessibilityRole="button"
+      accessibilityLabel="Editar meta diaria"
+      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+      onPress={() => setModalMetaVisible(true)}
+      style={styles.enlaceMeta}
+    >
+      <Text style={styles.textoEnlaceMeta}>Meta</Text>
+    </Tocable>
+  );
 
   const cabeceraLista = (
     <View>
@@ -835,7 +849,10 @@ export default function NutricionView({
         <Tarjeta>
           {sinComidasDia ? (
             <View testID="nutricion-sin-comidas">
-              <Text style={styles.etiquetaSinComidas}>Calorías</Text>
+              <View style={styles.filaCalorias}>
+                <Text style={styles.etiquetaSinComidas}>Calorías</Text>
+                {enlaceMeta}
+              </View>
               <Tocable
                 accessibilityRole="button"
                 accessibilityLabel={etiquetaSinComidas}
@@ -851,6 +868,7 @@ export default function NutricionView({
               )}
             </View>
           ) : (
+          <View style={styles.filaCalorias}>
           <Metrica
             tamano="XL"
             etiqueta="Calorías"
@@ -861,6 +879,8 @@ export default function NutricionView({
             cumplida={estadoKcal === 'cumplida' && !textoExceso}
             animar
           />
+          {enlaceMeta}
+          </View>
           )}
           {sinMeta ? (
             // Spec 152 (CA-1): «Completa tu perfil» vive solo en la Siguiente acción de Inicio; aquí, un enlace pequeño.
@@ -1121,7 +1141,11 @@ export default function NutricionView({
         sinInsetSuperior
         titulo="Nutrición"
         subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
-        accion={{ icono: 'sliders', etiqueta: 'Editar meta diaria', onPress: () => setModalMetaVisible(true) }}
+        accion={
+          typeof onAbrirAjustes === 'function'
+            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+            : undefined
+        }
       />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
@@ -1293,6 +1317,9 @@ const styles = StyleSheet.create({
   textoEnlaceSinMeta: { ...T.callout, color: C.textSecondary, fontWeight: '600', textDecorationLine: 'underline' },
   // Spec 160 (CA-1): estado sin comidas del día.
   etiquetaSinComidas: { ...T.label, color: C.textSecondary },
+  filaCalorias: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  enlaceMeta: { marginLeft: TOKENS.spacing.ms },
+  textoEnlaceMeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   accionSinComidas: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', marginTop: TOKENS.spacing.xs },
   textoSinComidas: { ...T.headline, color: C.textPrimary },
   textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },

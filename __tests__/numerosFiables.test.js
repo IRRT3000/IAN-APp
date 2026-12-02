@@ -89,7 +89,8 @@ describe('CA-1: «Anotar peso» no quita el signo', () => {
     expect(screen.getByText('El peso debe estar entre 20 y 300 kg.')).toBeTruthy();
     expect(onGuardar).not.toHaveBeenCalled();
     await escribirYGuardar('72,5');
-    expect(onGuardar).toHaveBeenCalledWith(72.5, expect.any(String));
+    // Spec 168: el tercer argumento es el día elegido (sin `fecha`, ninguno).
+    expect(onGuardar).toHaveBeenCalledWith(72.5, expect.any(String), undefined);
   });
 
   it('parsearPeso separa el formato del rango', () => {

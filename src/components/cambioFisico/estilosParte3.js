@@ -93,6 +93,14 @@ export const estilosParte3 = {
   subtituloNuevoChequeo: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary, marginTop: 2 },
   botonCapturaV2: { flex: 1 },
   encabezadoListaV2: { marginTop: TOKENS.spacing.sm },
+  // Spec 168 (CA-3): cabecera de cada fecha en la lista de chequeos.
+  encabezadoFechaLista: {
+    ...TOKENS.typography.callout,
+    fontWeight: '600',
+    color: TOKENS.colors.textSecondary,
+    marginTop: TOKENS.spacing.sm,
+    marginBottom: TOKENS.spacing.sm,
+  },
 
   // Spec 047: tarjeta de peso anotado sin fotos.
   botonPesoRapido: { marginTop: TOKENS.spacing.sm },

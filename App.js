@@ -110,6 +110,8 @@ function AppPrincipal() {
     setPanelConfiguracionVisible(true);
   }, []);
   const abrirConfiguracionGemini = useCallback(() => abrirConfiguracion('gemini'), [abrirConfiguracion]);
+  // Spec 168: el engranaje de cada pestaña abre Ajustes sin sección (no reenvía el evento).
+  const abrirAjustes = useCallback(() => abrirConfiguracion(), [abrirConfiguracion]);
   const cerrarConfiguracion = useCallback(() => {
     setPanelConfiguracionVisible(false);
     setSeccionConfiguracion(null);
@@ -604,6 +606,7 @@ function AppPrincipal() {
           metaEstudioMin={metaEstudioMin}
           onCambiarMetaEstudio={cambiarMetaEstudio}
           onAbrirConfiguracion={abrirConfiguracionGemini}
+          onAbrirAjustes={abrirAjustes}
         />
       );
     }
@@ -640,6 +643,7 @@ function AppPrincipal() {
           onCompletarPerfil={abrirAltaCompleta}
           abrirAlEntrar={registroPendiente === 'peso'}
           onAbrirConfiguracion={abrirConfiguracionGemini}
+          onAbrirAjustes={abrirAjustes}
         />
       );
     }
@@ -657,6 +661,7 @@ function AppPrincipal() {
           onCompletarPerfil={abrirAltaCompleta}
           abrirAlEntrar={registroPendiente === 'comida'}
           onAbrirConfiguracion={abrirConfiguracionGemini}
+          onAbrirAjustes={abrirAjustes}
           versionConfiguracion={versionConfiguracion}
         />
       );
@@ -671,6 +676,7 @@ function AppPrincipal() {
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}
           onAbrirConfiguracion={abrirConfiguracionGemini}
+          onAbrirAjustes={abrirAjustes}
           resumenHabitos={resumenReciente ?? resumenAnioActual}
         />
       );

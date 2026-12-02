@@ -77,6 +77,7 @@ import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import {
   BannerHistorial,
   Boton,
+  Chip,
   EncabezadoPantalla,
   EncabezadoSeccion,
   EntradaSuave,
@@ -223,6 +224,8 @@ export default function EntrenamientosView({
   cargado = true,
   // Spec 115: «Ir a Configuración» desde «Analizar mi sesión» sin clave.
   onAbrirConfiguracion,
+  // Spec 168: el engranaje de la esquina abre Ajustes.
+  onAbrirAjustes,
   // Spec 123 (B4): resumen por fecha (el reciente de la 116) para la meta que cuenta estudio o cualquier área.
   resumenHabitos = null,
 }) {
@@ -878,14 +881,11 @@ export default function EntrenamientosView({
         sinInsetSuperior
         titulo="Entrenos"
         subtitulo={fechaEncabezado(fechaSeleccionada, hoyDinamico)}
-        accion={{
-          icono: 'search',
-          etiqueta: 'Buscar en catálogo de ejercicios',
-          onPress: () => {
-            vibrarSeleccionBascula();
-            abrirCatalogoConModo(true);
-          },
-        }}
+        accion={
+          typeof onAbrirAjustes === 'function'
+            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+            : undefined
+        }
       />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
@@ -1007,6 +1007,18 @@ export default function EntrenamientosView({
                 style={filaApilada ? null : styles.botonFila}
               />
             </View>
+            {/* Spec 168 (CA-2): el catálogo en modo búsqueda deja la esquina y va junto a los secundarios. */}
+            <Chip
+              rol="button"
+              icono="search"
+              etiqueta="Catálogo"
+              etiquetaAccesible="Buscar en catálogo de ejercicios"
+              onPress={() => {
+                vibrarSeleccionBascula();
+                abrirCatalogoConModo(true);
+              }}
+              style={styles.chipCatalogo}
+            />
 
             {resumenPlanHoy ? (
               <View style={styles.bloque}>
@@ -1183,6 +1195,7 @@ const styles = StyleSheet.create({
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.ms, marginBottom: TOKENS.layout.cardGap },
   filaSecundariosApilada: { flexDirection: 'column', gap: TOKENS.spacing.sm },
   botonFila: { flex: 1 },
+  chipCatalogo: { alignSelf: 'flex-start', marginBottom: TOKENS.layout.cardGap },
   filaMotivacion: {
     flexDirection: 'row',
     alignItems: 'center',

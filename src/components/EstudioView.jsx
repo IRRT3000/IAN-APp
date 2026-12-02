@@ -136,6 +136,8 @@ export default function EstudioView({
   onCambiarMetaEstudio,
   // Spec 115: «Ir a Configuración» desde el botón de IA sin clave.
   onAbrirConfiguracion,
+  // Spec 168: el engranaje de la esquina abre Ajustes.
+  onAbrirAjustes,
 }) {
   const insets = useSafeInsets();
 
@@ -308,14 +310,11 @@ export default function EstudioView({
         sinInsetSuperior
         titulo="Estudio"
         subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada, fechaHoy)}
-        accion={{
-          icono: 'sliders',
-          etiqueta: 'Abrir gestión de materias',
-          onPress: () => {
-            vibrarSeleccionBascula();
-            setModalGestionMateriasVisible(true);
-          },
-        }}
+        accion={
+          typeof onAbrirAjustes === 'function'
+            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+            : undefined
+        }
       />
 
       {/* 2. Selector Semanal (Visible en modo por día) */}
@@ -379,6 +378,23 @@ export default function EstudioView({
               onPress={() => setMateriaFiltro(mat.id)}
             />
           ))}
+
+          {/* Spec 168 (CA-2): la gestión de materias deja la esquina y cierra la fila de materias. */}
+          <Tocable
+            accessibilityRole="button"
+            accessibilityLabel="Abrir gestión de materias"
+            hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
+            style={styles.pastillaFiltro}
+            onPress={() => {
+              vibrarSeleccionBascula();
+              setModalGestionMateriasVisible(true);
+            }}
+          >
+            <Feather name="sliders" size={12} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
+            <Text style={styles.textoPastillaFiltro} numberOfLines={1}>
+              Materias
+            </Text>
+          </Tocable>
         </ScrollView>
       </View>
 

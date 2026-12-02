@@ -11,7 +11,7 @@ import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../../utils/useFechaHoy'
 export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario }) {
   // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
   const fechaHoy = useFechaHoy();
-  const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(fechaHoy);
+  const [fechaSeleccionada] = useFechaSeleccionadaDeHoy(fechaHoy);
 
   const [registrosInternos, setRegistrosInternos] = useState([]);
 
@@ -47,7 +47,6 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
 
   const fotosBase64PorRegistroRef = useRef({});
 
-  const esHoy = fechaSeleccionada === fechaHoy;
 
   const listaRegistros = Array.isArray(cambiosExternos)
     ? cambiosExternos
@@ -105,18 +104,21 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
 
   const sexoPerfil = perfilReal ? perfilActivo?.sexo || PERFIL_USUARIO_BASE.sexo : null;
 
-  // Extraer días con registros fotográficos para los puntos de actividad del selector semanal
-  const diasConFoto = useMemo(() => {
-    return Array.from(
-      new Set(listaRegistros.map((item) => item.fecha).filter(Boolean))
-    );
+  // Spec 168 (CA-3): sin tira de semana, todos los chequeos del más reciente al más antiguo (orden estable dentro
+  // del día) con un ítem `{ tipo: 'fecha' }` delante de cada fecha.
+  const { itemsLista, totalChequeos } = useMemo(() => {
+    const ordenados = listaRegistros
+      .filter((item) => item?.fecha)
+      .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
+    const items = [];
+    ordenados.forEach((item, i) => {
+      if (i === 0 || ordenados[i - 1].fecha !== item.fecha) {
+        items.push({ tipo: 'fecha', id: `fecha-${item.fecha}`, fecha: item.fecha });
+      }
+      items.push(item);
+    });
+    return { itemsLista: items, totalChequeos: ordenados.length };
   }, [listaRegistros]);
-
-  // Filtrar registros correspondientes exclusivamente a la fecha seleccionada
-  const registrosDelDia = useMemo(
-    () => listaRegistros.filter((item) => item.fecha === fechaSeleccionada),
-    [listaRegistros, fechaSeleccionada]
-  );
 
   const sincronizarDatosLocales = useCallback(async () => {
     const [guardados, perfilCargado] = await Promise.all([
@@ -141,5 +143,5 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     [listaRegistros, perfilActivo, perfilReal, fechaHoy]
   );
 
-  return { fechaSeleccionada, setFechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, esHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, diasConFoto, registrosDelDia, sincronizarDatosLocales, ultimoPesoConocido };
+  return { fechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsLista, totalChequeos, sincronizarDatosLocales, ultimoPesoConocido };
 }

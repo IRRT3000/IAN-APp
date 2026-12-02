@@ -15,7 +15,7 @@ const C = TOKENS.colors;
 /**
  * `volver` ({ etiqueta, onPress }) pone un botón de volver a la izquierda del título (pantallas internas).
  */
-export default function EncabezadoPantalla({ titulo, subtitulo, accion, volver, grande = false, sinInsetSuperior = false, style }) {
+export default function EncabezadoPantalla({ titulo, subtitulo, accion, volver, sinInsetSuperior = false, style }) {
   const insets = useSafeInsets();
   return (
     <View style={[styles.contenedor, { paddingTop: (sinInsetSuperior ? 0 : insets.top) + TOKENS.spacing.ms }, style]}>
@@ -34,7 +34,7 @@ export default function EncabezadoPantalla({ titulo, subtitulo, accion, volver, 
         <Text
           accessibilityRole="header" aria-level={1}
           numberOfLines={2}
-          style={[grande ? TOKENS.typography.display : TOKENS.typography.title1, styles.titulo]}
+          style={[TOKENS.typography.title1, styles.titulo]}
         >
           {titulo}
         </Text>
