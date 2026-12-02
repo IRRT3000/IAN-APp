@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
   },
   textos: { flex: 1 },
-  nota: { color: C.textSecondary, fontSize: 13, marginBottom: TOKENS.spacing.sm },
+  nota: { color: C.textSecondary, fontSize: TOKENS.fontSize.sm, marginBottom: TOKENS.spacing.sm },
   bloqueDescanso: {
     marginTop: TOKENS.spacing.md,
     paddingTop: TOKENS.spacing.md,

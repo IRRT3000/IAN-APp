@@ -64,7 +64,6 @@ import { marcarFuentesListas } from './src/theme/fuentes';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
 import { instalarTecladoGrupos } from './src/utils/tecladoGrupos';
-import { useAnilloFocoWeb } from './src/utils/anilloFocoWeb';
 import { useCronometroEstudio } from './src/utils/useCronometroEstudio';
 import { META_ESTUDIO_POR_DEFECTO } from './src/utils/metaEstudio';
 import { contarDiasConActividadTotal, necesitaAnioAnterior } from './src/utils/constancia';
@@ -831,8 +830,6 @@ export default function App() {
     return instalarTecladoGrupos(document);
   }, []);
 
-  // Spec 144: anillo de foco de teclado de 2 px (3 px con «Más grande»). Solo web.
-  useAnilloFocoWeb();
   // Spec 169 (CA-2): solo los 5 pesos usados. Sin pantalla de carga propia: nada hasta que carguen
   // o fallen; si fallan, la app sigue con la letra del sistema.
   const [fuentesCargadas, errorFuentes] = useFonts({

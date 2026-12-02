@@ -27,17 +27,12 @@
         flex: 1;
       }
       /* Spec 137 (W1): los títulos reciben el foco por programa (tabindex="-1") al abrir pantallas y diálogos;
-         sin el anillo del navegador. Los controles conservan su foco de teclado.
-         Spec 144: con !important y :focus-visible para ganar al anillo grueso de utils/anilloFocoWeb.js. */
+         sin el anillo del navegador. Los controles conservan su foco de teclado. */
       h1:focus,
-      h1:focus-visible,
       h2:focus,
-      h2:focus-visible,
       h3:focus,
-      h3:focus-visible,
-      [role="heading"][tabindex="-1"]:focus,
-      [role="heading"][tabindex="-1"]:focus-visible {
-        outline: none !important;
+      [role="heading"][tabindex="-1"]:focus {
+        outline: none;
       }
       /* Spec 163 (CA-3): un solo anillo de foco, solo con teclado (borderFocus de los tokens). */
       [role="button"]:focus-visible,

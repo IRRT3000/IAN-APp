@@ -1,12 +1,9 @@
 /**
- * Spec 144: fecha de nacimiento que salta sola, año medio, anillo de foco más grueso en la web y proteína
- * prudente para 60+ sedentarios (CA-1 a CA-9).
+ * Spec 144: fecha de nacimiento que salta sola, año medio y proteína prudente para 60+ sedentarios (CA-1 a CA-3, CA-5 a CA-9).
+ * El anillo de foco (CA-4) se retiró al integrar: lo cubre la Spec 163.
  */
 import '../test-utils/setupComponentes';
-import fs from 'fs';
-import path from 'path';
 import React from 'react';
-import { Platform } from 'react-native';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import { crearRenderPasoNacimiento } from '../src/components/onboarding/renderPasoNacimiento';
 import { EDAD_REFERENCIA, useAccionesOnboarding } from '../src/components/onboarding/useAccionesOnboarding';
@@ -20,16 +17,7 @@ import {
   repartoMacros,
 } from '../src/utils/metaNutricional';
 import { metaPropuesta } from '../src/utils/gastoAdaptativo';
-import {
-  GROSOR_FOCO_GRANDE,
-  GROSOR_FOCO_NORMAL,
-  ID_ESTILO_ANILLO_FOCO,
-  cssAnilloFoco,
-  useAnilloFocoWeb,
-} from '../src/utils/anilloFocoWeb';
-import { __reiniciarPantallaParaTests, fijarTamanoTexto } from '../src/utils/estadoPantalla';
 import ModalMetaNutricion from '../src/components/ModalMetaNutricion';
-import { TOKENS } from '../src/theme/tokens';
 
 // Fecha fija: 30/11/2026 (fechas locales, sin UTC).
 const HOY = new Date(2026, 10, 30, 12, 0, 0);
@@ -251,81 +239,4 @@ describe('año medio (CA-3)', () => {
   });
 });
 
-describe('anillo de foco web (CA-4)', () => {
-  const crearDocumento = () => {
-    const nodos = {};
-    const head = {
-      hijos: [],
-      appendChild(n) {
-        this.hijos.push(n);
-        n.parentNode = this;
-        nodos[n.id] = n;
-      },
-      removeChild(n) {
-        this.hijos = this.hijos.filter((h) => h !== n);
-        delete nodos[n.id];
-        n.parentNode = null;
-      },
-    };
-    return {
-      head,
-      getElementById: (id) => nodos[id] ?? null,
-      createElement: () => ({ id: '', textContent: '', parentNode: null }),
-    };
-  };
-  let osOriginal;
-  let docOriginal;
-  beforeEach(() => {
-    osOriginal = Platform.OS;
-    docOriginal = global.document;
-    __reiniciarPantallaParaTests();
-  });
-  afterEach(() => {
-    Platform.OS = osOriginal;
-    global.document = docOriginal;
-    __reiniciarPantallaParaTests();
-  });
-
-  test('regla CSS: 2 px o 3 px, blanco cálido, separada 2 px y con !important', () => {
-    expect(GROSOR_FOCO_NORMAL).toBe(2);
-    expect(GROSOR_FOCO_GRANDE).toBe(3);
-    const css = cssAnilloFoco(2);
-    expect(css).toContain(':focus-visible');
-    expect(css).toContain(`outline: 2px solid ${TOKENS.colors.accentWhite} !important`);
-    expect(css).toContain('outline-offset: 2px !important');
-  });
-
-  test('botón: 2 px con letra normal y 3 px con «Más grande»; se limpia al desmontar', async () => {
-    Platform.OS = 'web';
-    global.document = crearDocumento();
-    const { unmount } = await renderHook(() => useAnilloFocoWeb());
-    const estilo = global.document.getElementById(ID_ESTILO_ANILLO_FOCO);
-    expect(estilo.textContent).toContain('outline: 2px solid');
-    await act(async () => fijarTamanoTexto('muy_grande'));
-    expect(global.document.getElementById(ID_ESTILO_ANILLO_FOCO).textContent).toContain('outline: 3px solid');
-    await act(async () => fijarTamanoTexto('grande'));
-    expect(global.document.getElementById(ID_ESTILO_ANILLO_FOCO).textContent).toContain('outline: 2px solid');
-    await unmount();
-    expect(global.document.getElementById(ID_ESTILO_ANILLO_FOCO)).toBeNull();
-  });
-
-  test('en nativo no toca el documento', async () => {
-    Platform.OS = 'ios';
-    global.document = crearDocumento();
-    await renderHook(() => useAnilloFocoWeb());
-    expect(global.document.getElementById(ID_ESTILO_ANILLO_FOCO)).toBeNull();
-  });
-
-  test('título: la regla de public/index.html gana al anillo (más específica y con !important)', () => {
-    const html = fs.readFileSync(path.join(process.cwd(), 'public', 'index.html'), 'utf8');
-    ['h1:focus-visible', 'h2:focus-visible', 'h3:focus-visible', '[role="heading"][tabindex="-1"]:focus-visible'].forEach(
-      (sel) => expect(html).toContain(sel)
-    );
-    expect(html).toMatch(/\[role="heading"\]\[tabindex="-1"\]:focus-visible\s*\{\s*outline: none !important;/);
-  });
-
-  test('App.js monta el anillo una vez', () => {
-    const app = fs.readFileSync(path.join(process.cwd(), 'App.js'), 'utf8');
-    expect(app.match(/useAnilloFocoWeb\(\)/g)).toHaveLength(1);
-  });
-});
+// CA-4 (anillo de foco) se retiró al integrar: la Spec 163 ya da un solo anillo de foco con teclado.
