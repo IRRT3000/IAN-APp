@@ -50,7 +50,7 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, borrarBorrador, areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, borrarBorrador, areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, metasPendientes = false, metasRespondidasPrevias, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
@@ -548,12 +548,18 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     }
 
     // Spec 189 (CA-1): en un alta nueva, la actividad y los días se guardan al seguir; recargar no los pierde.
-    if (altaNueva && modo !== 'metas' && (escena === PASO_ACTIVIDAD || escena === PASO_DIAS)) {
+    // Spec 230: también en «Terminar mis metas» (modo metas con metas pendientes), sumando a lo ya respondido.
+    const guardaAlSeguir = (altaNueva && modo !== 'metas') || (modo === 'metas' && metasPendientes);
+    if (guardaAlSeguir && (escena === PASO_ACTIVIDAD || escena === PASO_DIAS)) {
+      const claves =
+        escena === PASO_ACTIVIDAD && !sinEntreno ? ['nivelActividad'] : ['nivelActividad', 'diasEntrenoSemana'];
+      const previas = modo === 'metas' && Array.isArray(metasRespondidasPrevias) ? metasRespondidasPrevias : [];
+      const metasRespondidas = [...new Set([...previas, ...claves])];
       await conCandado(async () => {
         const guardado = await guardarPerfilCompletoUsuario(
           escena === PASO_ACTIVIDAD
-            ? { nivelActividad, metasRespondidas: sinEntreno ? ['nivelActividad', 'diasEntrenoSemana'] : ['nivelActividad'], actualizarPesoActual: false }
-            : { nivelActividad, diasEntrenoSemana, metasRespondidas: ['nivelActividad', 'diasEntrenoSemana'], actualizarPesoActual: false }
+            ? { nivelActividad, metasRespondidas, actualizarPesoActual: false }
+            : { nivelActividad, diasEntrenoSemana, metasRespondidas, actualizarPesoActual: false }
         );
         // Sin abrir y cerrar la app, Inicio también ve la respuesta (no reinicia el asistente: Spec 069).
         if (guardado?.onboardingCompletado === true) {
