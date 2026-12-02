@@ -1,7 +1,7 @@
 /**
  * «¿Qué significa?» (Spec 114, RF-6): términos de la app en lenguaje llano, para quien empieza.
  * Cada término es un elemento que existe en la app con ese nombre (comprobado al escribirlo):
- * la tendencia de peso se llama «Peso promedio» desde la Spec 112 y el número de las pestañas no es rojo.
+ * la tendencia de peso se llama «Peso promedio» desde la Spec 112.
  * `clave` sirve de `enfoque` para abrir la hoja ya desplazada a ese término.
  */
 import { PALETA_NIVELES_VASO } from '../utils/waterGlassEngine';
@@ -101,10 +101,5 @@ export const GLOSARIO = Object.freeze([
     clave: 'mapa',
     termino: 'Colores del mapa',
     explicacion: `Cada cuadro es un día. Cuanto más claro, más completaste ese día. Niveles del 0 al 4: ${NIVELES}.`,
-  },
-  {
-    clave: 'pestanas',
-    termino: 'Número en las pestañas',
-    explicacion: 'Cuántas cosas registraste hoy en esa sección. Por ejemplo, un 2 en Nutrición son 2 comidas.',
   },
 ]);

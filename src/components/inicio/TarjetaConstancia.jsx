@@ -116,8 +116,10 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
               style={styles.cifra}
               testID="dias-activos-constancia"
             />
-          ) : null}
-          <Text style={styles.detalle}>{textoDiasActivosSemanas(diasActivos)}</Text>
+          ) : (
+            // Spec 182: sin la línea de 8 semanas (repetía la cifra); solo sale como cifra si en 14 días no hubo nada.
+            <Text style={styles.cifra}>{textoDiasActivosSemanas(diasActivos)}</Text>
+          )}
         </View>
         <View
           style={styles.mapa}
@@ -166,7 +168,6 @@ const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.md },
   textos: { flexShrink: 1 },
   cifra: { ...T.metricM, color: C.textPrimary },
-  detalle: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   vacio: { ...T.body, color: C.textPrimary },
   mapa: { flexDirection: 'row', gap: HUECO },
   columna: { gap: HUECO },

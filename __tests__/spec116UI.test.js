@@ -103,11 +103,11 @@ describe('CA-1: ventana móvil', () => {
     expect(ventana('Activo 9 de los últimos 14 días')).toBeTruthy();
   });
 
-  test('Inicio: historial corto, «Activo 3 de 5 días desde que empezaste»', async () => {
+  test('Inicio: historial corto, «Activo 3 de 5 días desde tu primer registro»', async () => {
     const fechas = [sumarDias(LUNES, -4), sumarDias(LUNES, -2), sumarDias(LUNES, -1)];
     await render(inicio({ resumenAnual: resumenCon(fechas), actividadTotal: { total: 3, primera: fechas[0], hoyContado: false } }));
     await vaciar();
-    expect(ventana('Activo 3 de 5 días desde que empezaste')).toBeTruthy();
+    expect(ventana('Activo 3 de 5 días desde tu primer registro')).toBeTruthy();
   });
 
   test('Inicio: con 0 días no aparece', async () => {
@@ -136,7 +136,7 @@ describe('CA-1: ventana móvil', () => {
     const e = (fecha, id) => ({ id, ejercicio: 'Sentadilla', fecha, creadoEn: 1, series: 1, repeticiones: 5, pesoMaximo: 60, seriesDetalle: [{ peso: 60, repeticiones: 5 }] });
     await render(<EntrenamientosView entrenamientos={[e(hoy, 'a'), e(sumarDias(hoy, -3), 'b'), e(sumarDias(hoy, -3), 'c')]} />);
     await vaciar();
-    expect(screen.getByTestId('linea-ventana-entrenos').props.children).toBe('Entrenaste 2 de 4 días desde que empezaste');
+    expect(screen.getByTestId('linea-ventana-entrenos').props.children).toBe('Entrenaste 2 de 4 días desde tu primer registro');
   });
 });
 

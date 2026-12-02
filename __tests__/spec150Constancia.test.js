@@ -58,7 +58,8 @@ describe('Spec 150 · tarjeta', () => {
     const onAbrir = jest.fn();
     await render(<TarjetaConstancia fechas={dias(HOY, 5)} hoy={HOY} primera="2026-01-01" onAbrir={onAbrir} />);
     expect(screen.getByTestId('dias-activos-constancia')).toHaveTextContent(/5 de 14\sdías activos/);
-    expect(screen.getByText(/5\sdías activos en 8\ssemanas/)).toBeTruthy();
+    // Spec 182: la línea «N días activos en 8 semanas» ya no se ve (solo en el nombre accesible).
+    expect(screen.queryByText(/días activos en 8\ssemanas/)).toBeNull();
     expect(screen.getByTestId('mapa-constancia', { includeHiddenElements: true })).toBeTruthy();
     const tarjeta = screen.getByTestId('tarjeta-constancia');
     expect(tarjeta.props.accessibilityLabel).toBe(
@@ -76,5 +77,11 @@ describe('Spec 150 · tarjeta', () => {
     expect(screen.queryByTestId('mapa-constancia', { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(onAbrir).not.toHaveBeenCalled();
+  });
+
+  it('Spec 182: con actividad en 8 semanas pero no en 14 días, la cifra es la de 8 semanas', async () => {
+    await render(<TarjetaConstancia fechas={[sumarDias(HOY, -20), sumarDias(HOY, -30)]} hoy={HOY} primera="2026-01-01" />);
+    expect(screen.queryByTestId('dias-activos-constancia')).toBeNull();
+    expect(screen.getByText(/2\sdías activos en 8\ssemanas/)).toBeTruthy();
   });
 });

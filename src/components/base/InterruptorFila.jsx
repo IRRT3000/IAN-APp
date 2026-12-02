@@ -87,6 +87,8 @@ export default function InterruptorFila({
           value={activo}
           trackColor={{ false: C.borderStrong, true: C.accent }}
           thumbColor={activo ? C.canvas : C.textSecondary}
+          // Spec 182: en la web, RN-web pinta el botón encendido con su verde azulado por defecto.
+          activeThumbColor={C.canvas}
           ios_backgroundColor={C.borderStrong}
         />
       </View>

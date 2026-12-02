@@ -29,6 +29,8 @@ export function sanearResumenRutina(v) {
     series: v.series,
     volumen: v.volumen,
     records: [...v.records],
+    // Spec 182: primera sesión de la persona (sin entrenos de días anteriores).
+    ...(v.primera === true ? { primera: true } : {}),
   };
 }
 

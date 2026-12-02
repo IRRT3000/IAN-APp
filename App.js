@@ -508,11 +508,6 @@ function AppPrincipal() {
     [sesionesEstudio, fechaHoy]
   );
 
-  const cambiosFisicosDeHoy = useMemo(
-    () => cambiosFisicos.filter((item) => item.fecha === fechaHoy),
-    [cambiosFisicos, fechaHoy]
-  );
-
   const minutosEstudioHoy = useMemo(
     () =>
       sesionesEstudioDeHoy.reduce((total, s) => {
@@ -767,10 +762,6 @@ function AppPrincipal() {
           <BarraNavegacionInferior
             vistaActiva={vistaActiva}
             onCambiarVista={navegar}
-            contadorHoy={entrenamientosDeHoy.length}
-            contadorComidasHoy={comidasDeHoy.length}
-            contadorFisicoHoy={cambiosFisicosDeHoy.length}
-            contadorEstudioHoy={sesionesEstudioDeHoy.length}
             ocultas={pestanasOcultas}
           />
         ) : null}

@@ -15,9 +15,14 @@ import { conNumero } from '../../utils/plural';
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 
-/** Spec 139: línea de récords («Récords: Press banca, Remo» o «Sin récords hoy»). */
-export const textoRecordsRutina = (records) =>
-  Array.isArray(records) && records.length > 0 ? `Récords: ${records.join(', ')}` : 'Sin récords hoy';
+/**
+ * Spec 139: línea de récords («Récords: Press banca, Remo» o «Sin récords hoy»).
+ * Spec 182: en la primera sesión no hay con qué comparar: «Primera sesión hecha».
+ */
+export const textoRecordsRutina = (records, primera = false) => {
+  if (Array.isArray(records) && records.length > 0) return `Récords: ${records.join(', ')}`;
+  return primera ? 'Primera sesión hecha' : 'Sin récords hoy';
+};
 
 /** Spec 139 (CA-11): texto del lector de pantalla con todo el resumen. */
 export function textoResumenRutina(resumen) {
@@ -27,7 +32,7 @@ export function textoResumenRutina(resumen) {
   partes.push(conNumero(resumen.ejercicios, 'ejercicio', 'ejercicios'));
   partes.push(conNumero(resumen.series, 'serie', 'series'));
   if (resumen.volumen > 0) partes.push(`kilos movidos ${formatearPesoSerie(resumen.volumen)} kg`);
-  partes.push(textoRecordsRutina(resumen.records));
+  partes.push(textoRecordsRutina(resumen.records, resumen.primera === true));
   return partes.join('. ');
 }
 
@@ -58,7 +63,7 @@ export default function TarjetaResumenRutina({
         <EncabezadoSeccion etiqueta="Rutina terminada" style={styles.encabezado} />
         <Text style={styles.nombre}>{resumen.nombre}</Text>
         <FilaMetricas items={metricas} />
-        <Text style={styles.records}>{textoRecordsRutina(resumen.records)}</Text>
+        <Text style={styles.records}>{textoRecordsRutina(resumen.records, resumen.primera === true)}</Text>
       </View>
       <TarjetaAnalisisSesion
         fecha={fecha}

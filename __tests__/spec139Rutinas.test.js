@@ -389,12 +389,20 @@ describe('«Rutina terminada» en Entrenos', () => {
   });
 
   test('sin récords: «Sin récords hoy»; «Cerrar» la quita y el análisis vuelve al pie', async () => {
-    await hacerRutina();
+    // Con un entreno de otro día y sin récords (Spec 182: sin historial sería la primera sesión).
+    await hacerRutina({ lista: [previo('Sentadilla', [[100, 5]])] });
     expect(screen.getByText('Sin récords hoy')).toBeTruthy();
     await pulsar('Cerrar el resumen de la rutina');
     expect(screen.queryByTestId('resumen-rutina')).toBeNull();
     await waitFor(() => expect(screen.getAllByTestId('boton-analizar-sesion')).toHaveLength(1));
     await waitFor(async () => expect(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA)).toBeNull());
+  });
+
+  test('Spec 182: sin entrenos de otros días, «Primera sesión hecha» (y se guarda)', async () => {
+    await hacerRutina();
+    expect(screen.getByText('Primera sesión hecha')).toBeTruthy();
+    expect(screen.queryByText('Sin récords hoy')).toBeNull();
+    await waitFor(async () => expect(JSON.parse(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA)).primera).toBe(true));
   });
 
   test('Spec 180 (F5): la tarjeta va antes que el resto de la lista de Entrenos', async () => {

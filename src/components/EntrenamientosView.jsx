@@ -836,6 +836,8 @@ export default function EntrenamientosView({
         try {
           const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, listaActualizada, esRecordFinal);
           entradaResumen = { ...resumenRutina(rcFinal, Date.now()), fecha: fechaConsolidacion };
+          // Spec 182: sin entrenos de días anteriores, es la primera sesión («Primera sesión hecha»).
+          if (!listaActualizada.some((e) => e?.fecha < fechaConsolidacion)) entradaResumen = { ...entradaResumen, primera: true };
           setResumenRutinaHoy(entradaResumen);
           anunciar(textoResumenRutina(entradaResumen));
         } catch (errorResumen) {
