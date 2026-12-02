@@ -1625,7 +1625,7 @@ export default function LiveModeModal({
               <Feather
                 name="check"
                 size={18}
-                color={TOKENS.colors.textInverse}
+                color={TOKENS.colors.onAccent}
                 style={{ marginRight: 8 }}
               />
               <Text style={[styles.textoBotonPrimario, pantallaBaja ? styles.textoBotonPrimarioBajo : null]}>
@@ -1913,9 +1913,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // Spec 177: un solo acento (salvia) en toda la app.
   opcionDescansoActiva: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent,
+    borderColor: TOKENS.colors.accent,
   },
   textoOpcionDescanso: {
     ...TOKENS.typography.callout,
@@ -1923,7 +1924,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   textoOpcionDescansoActiva: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.onAccent,
   },
   barraAccesoriaTeclado: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -2006,12 +2007,12 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.ctaHeight,
     paddingVertical: TOKENS.spacing.sm,
     paddingHorizontal: TOKENS.spacing.md,
-    backgroundColor: TOKENS.colors.accentWhite,
+    backgroundColor: TOKENS.colors.accent,
     borderRadius: TOKENS.radii.md,
   },
   textoBotonPrimario: {
     ...TOKENS.typography.headline,
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.onAccent,
     flexShrink: 1,
     textAlign: 'center',
   },
