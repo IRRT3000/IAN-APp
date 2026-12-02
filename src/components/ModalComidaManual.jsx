@@ -14,7 +14,7 @@ import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { LIMITE_NOMBRE_COMIDA, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
+import { LIMITE_NOMBRE_COMIDA, kcalDesdeMacros, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 
 // Spec 071: la lista vive en utils/momentoComida; se reexporta para no romper imports.
@@ -215,6 +215,8 @@ export default function ModalComidaManual({
   const deshabilitado = !nombreValido || guardando || hayErrores;
   // Spec 102: una comida sin calorías se puede guardar, pero se avisa (no se anuncia: no es un error).
   const sinCalorias = nombreValido && !hayErrores && !(numeroEstricto(valores.calorias) > 0);
+  // Spec 171 (CA-4): sin calorías pero con macros, se guardan las kcal calculadas de los macros.
+  const kcalMacros = sinCalorias ? kcalDesdeMacros(valores) : 0;
 
   const cambiarValor = (clave, texto) => {
     const siguientes = { ...valores, [clave]: texto };
@@ -232,7 +234,11 @@ export default function ModalComidaManual({
     guardandoRef.current = true;
     setGuardando(true);
     try {
-      const saneado = sanearValoresComida({ nombre: nombre.trim(), ...valores });
+      const saneado = sanearValoresComida({
+        nombre: nombre.trim(),
+        ...valores,
+        ...(kcalMacros > 0 ? { calorias: kcalMacros } : {}),
+      });
       await onGuardar?.(
         {
           nombre: saneado.nombre,
@@ -413,7 +419,10 @@ export default function ModalComidaManual({
                   ) : null}
                 </>
               ) : null}
-              {sinCalorias ? (
+              {sinCalorias && kcalMacros > 0 ? (
+                <Text style={styles.textoAyuda}>{`Se guardará con ${kcalMacros} kcal, calculadas con los macros.`}</Text>
+              ) : null}
+              {sinCalorias && !(kcalMacros > 0) ? (
                 <Text style={styles.textoAyuda}>
                   {conIA
                     ? 'Sin calorías, esta comida no sumará a tu meta. Puedes añadirlas después tocando la comida o usar «Calcular con IA».'

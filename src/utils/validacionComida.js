@@ -49,6 +49,15 @@ export function sanearValoresComida({
   };
 }
 
+/**
+ * Spec 171 (CA-4): kcal estimadas desde los macros (4 por g de proteína y carbohidrato, 9 por g de grasa).
+ * Con valores no válidos o negativos cuenta 0.
+ */
+export function kcalDesdeMacros({ proteinas, carbohidratos, grasas } = {}) {
+  const g = (v) => normalizarNumero(v, false);
+  return Math.min(KCAL_COMIDA_MAX, Math.round(g(proteinas) * 4 + g(carbohidratos) * 4 + g(grasas) * 9));
+}
+
 export const KCAL_COMIDA_MAX = 10000;
 export const GRAMOS_MACRO_MAX = 1000;
 

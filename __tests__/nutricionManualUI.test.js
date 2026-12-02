@@ -213,14 +213,17 @@ describe('Spec 102: comida sin calorías', () => {
     expect(espia).toHaveBeenCalledWith('Comida guardada, sin calorías');
   });
 
-  test('0 kcal con proteína: confirmación normal, igual que la lista (que muestra sus macros)', async () => {
+  test('Spec 171 (CA-4): sin kcal pero con proteína, guarda las kcal de los macros y lo avisa', async () => {
     const espia = jest.spyOn(confirmacion, 'mostrarConfirmacion');
     await render(<NutricionView perfilUsuario={PERFIL} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Claras');
     await fireEvent.changeText(screen.getByLabelText('Proteínas en gramos'), '5');
+    expect(screen.getByText('Se guardará con 20 kcal, calculadas con los macros.')).toBeTruthy();
+    expect(screen.queryByText(AVISO)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
     await waitFor(async () => expect((await cargarComidas()).length).toBe(1));
+    expect((await cargarComidas())[0].calorias).toBe(20);
     expect(espia).toHaveBeenCalledWith('Comida guardada');
     expect(await screen.findByRole('button', { name: 'Editar Claras' })).toBeTruthy();
   });

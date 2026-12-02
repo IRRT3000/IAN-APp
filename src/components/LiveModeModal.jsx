@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AppState,
   BackHandler,
   Keyboard,
   KeyboardAvoidingView,
@@ -82,6 +83,7 @@ import { formatearPesoSerie, pesoATexto } from '../utils/formatoNumero';
 import { anchoTextoEstimado } from '../utils/anchoTexto';
 import { manejarEspacio } from '../utils/teclaEspacio';
 import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
+import { esToqueDemasiadoPronto } from '../utils/guardaToqueFantasma';
 import {
   DURACIONES_DESCANSO,
   cargarDescansoSegundos,
@@ -144,6 +146,8 @@ export default function LiveModeModal({
   const registroPasado = Boolean(fechaRegistroValida) && fechaRegistroValida !== obtenerFechaLocal();
   const sinDescanso = esEdicion || registroPasado;
   const guardandoRef = useRef(false);
+  // Spec 171 (CA-1): hora del último guardado; un segundo toque pegado al primero no guarda otra vez.
+  const ultimoGuardadoRef = useRef(0);
   const eligioDuracionRef = useRef(false);
   const [duracionDescanso, setDuracionDescanso] = useState(null);
   const temporizador = useTemporizadorDescanso({
@@ -223,6 +227,8 @@ export default function LiveModeModal({
     comprobarPrimeraFila();
   };
   const autoSaveTimerRef = useRef(null);
+  // Spec 171 (CA-2): series que esperan el autoguardado, para escribirlas ya si la app se va al fondo.
+  const seriesPendientesRef = useRef(null);
   const scrollRef = useRef(null);
   // Spec 101: filas (por índice) que ya arrancaron el descanso al completarse, una vez cada una.
   // eliminarSerie renumera el conjunto. La espera evita arrancarlo a mitad de tecleo («1» de «12»).
@@ -461,12 +467,26 @@ export default function LiveModeModal({
         clearTimeout(autoSaveTimerRef.current);
       }
       if (esEdicion) return;
+      seriesPendientesRef.current = nuevasSeries;
       autoSaveTimerRef.current = setTimeout(() => {
+        autoSaveTimerRef.current = null;
         persistirDraftInmediato(nuevasSeries);
       }, 350);
     },
     [persistirDraftInmediato, esEdicion]
   );
+
+  // Spec 171 (CA-2): si la app pasa al fondo o la pestaña se oculta (también al recargar), el borrador
+  // pendiente se escribe ya en vez de esperar los 350 ms.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active' || !autoSaveTimerRef.current) return;
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+      persistirDraftInmediato(seriesPendientesRef.current);
+    });
+    return () => sub?.remove?.();
+  }, [persistirDraftInmediato]);
 
   const agregarSerie = () => {
     // Spec 092: tope antes de cualquier efecto (vibración, sonido o descanso).
@@ -917,6 +937,7 @@ export default function LiveModeModal({
           onPress: async () => {
             try {
               if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+              autoSaveTimerRef.current = null;
               saltarDescanso();
               await eliminarSesionActivaDraft();
               if (typeof onDescartarEjercicio === 'function') {
@@ -986,9 +1007,10 @@ export default function LiveModeModal({
   }, [visible]);
 
   const terminarSesion = async () => {
-    if (guardandoRef.current) return;
+    if (guardandoRef.current || esToqueDemasiadoPronto(ultimoGuardadoRef.current)) return;
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
     }
 
     if (!series || series.length === 0) {
@@ -1104,6 +1126,7 @@ export default function LiveModeModal({
       guardandoRef.current = false;
     }
     if (guardado) {
+      ultimoGuardadoRef.current = Date.now();
       // Spec 121 (revisión): al cerrar una ronda de superserie, el descanso que arrancó sigue en la ronda siguiente.
       const descansoSigue =
         itemRutina?.grupo !== undefined && itemRutina?.descansoTras === true && siguienteAlGuardar?.grupo === itemRutina.grupo;

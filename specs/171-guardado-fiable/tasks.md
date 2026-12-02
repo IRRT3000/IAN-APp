@@ -1,0 +1,6 @@
+- [x] Guarda de doble toque
+- [x] Borrador al pasar al fondo
+- [x] Estancamiento con mejora reciente
+- [x] Kcal desde macros
+- [x] Tests
+- Nota: el script de Nico perdía la primera tecla al escribir sin foco (efecto de Playwright, no de la app).
