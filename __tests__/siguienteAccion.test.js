@@ -135,3 +135,27 @@ describe('Spec 176 (CA-1): primer entreno', () => {
     expect(siguienteAccion({ ...base, totalEntrenos: 0, areas: ['comida'] }, 10).id).not.toBe('primer-entreno');
   });
 });
+
+describe('Spec 202: entreno a medias', () => {
+  const rc = { id: 'r1', nombre: 'Cuerpo completo', indice: 1, ejercicios: [{ ejercicio: 'Sentadilla' }, { ejercicio: 'Press de banca' }, { ejercicio: 'Remo' }] };
+  test('con rutina coherente dice el ejercicio N de M; el botón «Seguir» abre Entrenos', () => {
+    const r = siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'press de banca', rutina: rc } }, 10);
+    expect(r).toEqual({
+      id: 'entreno-en-curso',
+      texto: 'Sigue tu entreno: Cuerpo completo, ejercicio 2 de 3.',
+      accion: { id: 'entreno', texto: 'Seguir', icono: 'play' },
+    });
+  });
+  test('sin rutina, o con una rutina que no cuadra, solo el ejercicio', () => {
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'Curl' } }, 10).texto).toBe('Sigue tu entreno: Curl.');
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'Curl', rutina: rc } }, 10).texto).toBe('Sigue tu entreno: Curl.');
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: 'Remo', rutina: { ...rc, indice: 7 } } }, 10).texto).toBe('Sigue tu entreno: Remo.');
+  });
+  test('perfil y metas van antes; el regreso queda detrás; sin ejercicio no cuenta', () => {
+    const e = { ejercicio: 'Curl' };
+    expect(siguienteAccion({ ...BASE, perfilCompleto: false, hayMeta: false, entrenoEnCurso: e }, 10).id).toBe('perfil');
+    expect(siguienteAccion({ ...BASE, perfilCompleto: true, metasPendientes: true, entrenoEnCurso: e }, 10).id).toBe('metas');
+    expect(siguienteAccion({ ...BASE, hoyHayActividad: false, diasSinActividad: 5, entrenoEnCurso: e }, 10).id).toBe('entreno-en-curso');
+    expect(siguienteAccion({ ...BASE, entrenoEnCurso: { ejercicio: '  ' } }, 10).id).not.toBe('entreno-en-curso');
+  });
+});

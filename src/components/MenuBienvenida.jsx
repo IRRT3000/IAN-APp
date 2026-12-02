@@ -9,7 +9,7 @@ import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricio
 import { useAguaHoy } from '../utils/useAguaHoy';
 import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { estadoAgua } from '../utils/formatoAgua';
-import { MAX_AGUA_ML } from '../services/storage';
+import { MAX_AGUA_ML, cargarSesionActivaDraft } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import { useTarjetaDelDia } from '../utils/useTarjetaDelDia';
@@ -393,6 +393,19 @@ export default function MenuBienvenida({
   // Spec 083: el ejercicio reciente que lleva 3 sesiones sin mejorar.
   const ejercicioEstancadoHoy = useMemo(() => ejercicioEstancado(entrenamientos, fechaHoy), [entrenamientos, fechaHoy]);
 
+  // Spec 202 (CA-1): ¿hay un entreno a medias? Inicio se monta en cada visita, así que basta leerlo al montar.
+  const [entrenoEnCurso, setEntrenoEnCurso] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    cargarSesionActivaDraft()
+      .then((b) => {
+        if (vivo && String(b?.ejercicio ?? '').trim()) setEntrenoEnCurso({ ejercicio: b.ejercicio, rutina: b.rutina ?? null });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
   // Spec 152 (CA-1): barra de avance del perfil (solo lo que dio el usuario; ver `progresoPerfil`).
   const hayPesoRegistrado = Array.isArray(cambiosFisicos) && cambiosFisicos.some((c) => Number(c?.pesoKg) > 0);
   const sugerencia = siguienteAccion(
@@ -423,6 +436,8 @@ export default function MenuBienvenida({
       caminoHoy,
       // Spec 187 (CA-3)
       metasPendientes: perfilUsuario?.metasPendientes === true,
+      // Spec 202: entreno a medias.
+      entrenoEnCurso,
     },
     new Date().getHours()
   );

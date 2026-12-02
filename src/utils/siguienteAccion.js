@@ -3,6 +3,7 @@
  * Función pura: recibe la hora (0–23) en lugar de leer el reloj.
  */
 import { conNumero, plural } from './plural';
+import { normalizarNombre } from './progresoEjercicio';
 
 export const DIAS_REGRESO = 3;
 
@@ -58,6 +59,7 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {boolean} [d.sinEntreno] - Spec 143: el perfil dice que no entrena (0 días a la semana)
  * @param {boolean} [d.caminoHoy] - Spec 143: hoy ya hay una caminata anotada
  * @param {boolean} [d.metasPendientes] - Spec 187: el alta se cerró antes de las preguntas de metas
+ * @param {{ ejercicio: string, rutina?: Object }|null} [d.entrenoEnCurso] - Spec 202: borrador de Live Mode
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -78,6 +80,23 @@ export function siguienteAccion(d, hora) {
       id: 'metas',
       texto: 'Te faltan unas preguntas para afinar tu meta.',
       accion: { id: 'metas', texto: 'Terminar mis metas', icono: 'sliders' },
+    };
+  }
+  // Spec 202 (CA-1, CA-2): un entreno a medias (borrador de Live Mode) va antes que todo lo demás.
+  const ejercicioEnCurso = String(d.entrenoEnCurso?.ejercicio ?? '').trim();
+  if (ejercicioEnCurso) {
+    const rc = d.entrenoEnCurso.rutina;
+    const lista = Array.isArray(rc?.ejercicios) ? rc.ejercicios : [];
+    const item = Number.isInteger(rc?.indice) ? lista[rc.indice] : undefined;
+    // La misma regla con la que Entrenos reanuda la rutina: su ejercicio actual es el del borrador.
+    const conRutina =
+      item && String(rc?.nombre ?? '').trim() && normalizarNombre(item.ejercicio) === normalizarNombre(ejercicioEnCurso);
+    return {
+      id: 'entreno-en-curso',
+      texto: conRutina
+        ? `Sigue tu entreno: ${String(rc.nombre).trim()}, ejercicio ${rc.indice + 1} de ${lista.length}.`
+        : `Sigue tu entreno: ${ejercicioEnCurso}.`,
+      accion: { id: 'entreno', texto: 'Seguir', icono: 'play' },
     };
   }
   // Spec 082, RF-4: recibir bien al que vuelve tras 3 días o más, sin reproches.
