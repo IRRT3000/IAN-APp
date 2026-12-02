@@ -37,7 +37,7 @@ describe('siguienteAccion', () => {
   test('3: proteína desde las 12:00 si va por debajo de la mitad', () => {
     const datos = { ...BASE, proteinas: 40 };
     expect(siguienteAccion(datos, 11).id).toBe('al-dia');
-    expect(siguienteAccion(datos, 12)).toMatchObject({ id: 'proteina', texto: 'Te faltan 80 g de proteína hoy.' });
+    expect(siguienteAccion(datos, 12)).toMatchObject({ id: 'proteina', texto: 'Te faltan 80 g de proteína hoy. Por ejemplo: 3 pechugas de pollo (30 g cada una).' }); // Spec 247
     // Justo en la mitad ya no se sugiere.
     expect(siguienteAccion({ ...BASE, proteinas: 60 }, 14).id).toBe('al-dia');
     // Sin meta de proteína se salta.

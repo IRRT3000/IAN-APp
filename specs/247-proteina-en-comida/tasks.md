@@ -1,0 +1,2 @@
+- [x] Pasos del plan
+- Nota: se usa un plural local (N=1 → «una pechuga de pollo (30 g)», por la revisión del plan) en vez de conNumero.
