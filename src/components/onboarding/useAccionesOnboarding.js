@@ -227,7 +227,7 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
     const siguiente = flujoSinEntreno[flujoSinEntreno.indexOf(escena) + 1];
     if (siguiente === undefined) return;
     vibrarInicioPresionBorrado();
-    transicionarAEscena(siguiente, 1, `Paso ${flujoSinEntreno.indexOf(siguiente) + 1} de ${flujoSinEntreno.length}`);
+    transicionarAEscena(siguiente, 1, `Paso ${flujoSinEntreno.indexOf(siguiente) + 1}`);
   };
 
   // Ajustadores del inicio de entreno: con el campo vacío, el primer toque pone el de hoy.
@@ -370,7 +370,8 @@ export function useAccionesOnboarding({ areasPreviasRef = { current: null }, dia
 
   // Spec 069: el orden de los pasos sale de `flujo` (pasosDelFlujo), que depende del modo y del objetivo.
   const indiceActual = flujo.indexOf(escena);
-  const anuncioDe = (destino) => `Paso ${flujo.indexOf(destino) + 1} de ${flujo.length}`;
+  // Spec 172 (CA-2): sin el total, que cambia según las respuestas.
+  const anuncioDe = (destino) => `Paso ${flujo.indexOf(destino) + 1}`;
   const irA = (destino, direccion) => transicionarAEscena(destino, direccion, anuncioDe(destino));
   const irAlSiguiente = () => {
     const siguiente = flujo[indiceActual + 1];

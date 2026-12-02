@@ -255,7 +255,7 @@ export default function DaySummaryModal({
                   {hasPhoto ? (
                     <View style={styles.badgeInsignia}>
                       <Feather name="award" size={10} color={TOKENS.colors.textInverse} style={{ marginRight: 3 }} />
-                      <Text style={styles.textoInsignia}>INSIGNIA</Text>
+                      <Text style={styles.textoInsignia}>Insignia</Text>
                     </View>
                   ) : (
                     <Text style={styles.scoreHabito}>Opcional</Text>

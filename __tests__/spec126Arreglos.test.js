@@ -362,7 +362,7 @@ describe('CA-5 (revisión): ejercicio mixto y edición', () => {
     );
     await screen.findByLabelText('Peso en kilogramos, serie 1');
     await act(async () => {});
-    expect(screen.getByText('REPS')).toBeTruthy();
+    expect(screen.getByText('Reps')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(onTerminar.mock.calls[0][0].seriesDetalle).toEqual([
       { serie: 1, peso: 60, repeticiones: 8 },

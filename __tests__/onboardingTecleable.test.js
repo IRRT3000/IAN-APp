@@ -142,11 +142,11 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
     await pulsarTexto('Continuar');
 
     const casos = [
-      ['PASO 2 / 11', 'Elige tu sexo para poder calcular tus calorías.'],
-      ['PASO 3 / 11', 'Escribe el día, el mes y el año de nacimiento.'],
-      ['PASO 4 / 11', 'Escribe tu estatura.'],
-      ['PASO 5 / 11', 'Escribe el día, el mes y el año de inicio.'],
-      ['PASO 6 / 11', 'Elige tu objetivo para calcular tu meta.'],
+      ['Paso 2', 'Elige tu sexo para poder calcular tus calorías.'],
+      ['Paso 3', 'Escribe el día, el mes y el año de nacimiento.'],
+      ['Paso 4', 'Escribe tu estatura.'],
+      ['Paso 5', 'Escribe el día, el mes y el año de inicio.'],
+      ['Paso 6', 'Elige tu objetivo para calcular tu meta.'],
     ];
     for (const [paso, mensaje] of casos) {
       expect(screen.getByText(paso)).toBeTruthy();
@@ -156,9 +156,9 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
       expect(screen.getByText(paso)).toBeTruthy();
       expect(anunciarError).toHaveBeenCalledTimes(1);
       expect(anunciarError).toHaveBeenCalledWith(mensaje);
-      if (paso === 'PASO 3 / 11') expect(invalido('Año de nacimiento')).toBe(true);
+      if (paso === 'Paso 3') expect(invalido('Año de nacimiento')).toBe(true);
       expect(guardado).not.toHaveBeenCalled();
-      if (paso !== 'PASO 6 / 11') await rellenarYContinuar(1);
+      if (paso !== 'Paso 6') await rellenarYContinuar(1);
     }
   });
 
@@ -186,7 +186,7 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
     await pulsarTexto('Continuar');
     expect(screen.getByText('Abril tiene 30 días.')).toBeTruthy();
     expect(invalido('Día de nacimiento')).toBe(true);
-    expect(screen.getByText('PASO 3 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 3')).toBeTruthy();
   });
 
   test('una estatura fuera de rango no avanza y dice el rango', async () => {
@@ -199,7 +199,7 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
     await pulsarTexto('Continuar');
     expect(screen.getByText('La estatura va de 120 a 230 cm.')).toBeTruthy();
     expect(invalido('Estatura en centímetros')).toBe(true);
-    expect(screen.getByText('PASO 4 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 4')).toBeTruthy();
   });
 });
 
@@ -283,7 +283,7 @@ describe('CA-6: peso objetivo opcional', () => {
     await pulsarTexto('Continuar');
     expect(screen.getByText('El peso objetivo va de 20 a 300 kg.')).toBeTruthy();
     expect(invalido('Peso objetivo en kilos, opcional')).toBe(true);
-    expect(screen.getByText('PASO 4 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 4')).toBeTruthy();
   });
 
   test('si falla, sale el error, no se guarda el perfil y no se avanza', async () => {
@@ -292,7 +292,7 @@ describe('CA-6: peso objetivo opcional', () => {
     await rellenarYContinuar(1, { ...DATOS_ALTA, pesoObjetivo: '70' });
     await rellenarYContinuar(2);
     expect(screen.getByText('No se pudo guardar el peso objetivo. Inténtalo de nuevo o déjalo vacío.')).toBeTruthy();
-    expect(screen.getByText('PASO 6 / 11')).toBeTruthy();
+    expect(screen.getByText('Paso 6')).toBeTruthy();
     expect(guardado).not.toHaveBeenCalled();
   });
 
@@ -309,7 +309,7 @@ describe('CA-6: peso objetivo opcional', () => {
 describe('CA-7: con un perfil completo se cargan sus valores', () => {
   test('modoEdicion muestra 1995, 165 y «60,5»', async () => {
     await montar({ modoEdicion: true, perfilInicial: PERFIL_COMPLETO });
-    expect(screen.getByText('PASO 1 / 6')).toBeTruthy();
+    expect(screen.getByText('Paso 1')).toBeTruthy();
     await pulsarTexto('Continuar');
     expect(screen.getByLabelText('Seleccionar Mujer')).toBeChecked();
     await pulsarTexto('Continuar');
@@ -341,6 +341,6 @@ describe('CA-8 (UI): cada escena tiene su título como encabezado', () => {
     }
     expect(screen.getByRole('header', { name: 'Esto es lo que te recomendamos' })).toBeTruthy();
     await pulsarTexto('Guardar perfil');
-    expect(screen.getByRole('header', { name: 'PERFIL LISTO' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Perfil listo' })).toBeTruthy();
   });
 });

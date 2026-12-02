@@ -143,7 +143,7 @@ const rellenarYGuardar = async ({ actividad = 'Correr', minutos = '30', distanci
 describe('CA-5: crear', () => {
   test('hoy: botón, modal con «Caminar» marcado, guardado con la fecha de hoy y tarjeta', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     expect(screen.getByRole('header', { name: 'Registrar cardio' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Caminar' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Correr' })).not.toBeChecked();
@@ -169,7 +169,7 @@ describe('CA-5: crear', () => {
     await montar([]);
     await fireEvent.press(screen.getAllByRole('radio')[5]);
     const legible = etiquetaFecha(ayer(), { conAnio: false });
-    await fireEvent.press(screen.getByRole('button', { name: `Registrar cardio el ${legible}` }));
+    await fireEvent.press(screen.getByRole('button', { name: `Cardio: registrar el ${legible}` }));
     expect(screen.getByLabelText(`Día: ${legible}`)).toBeTruthy();
     await rellenarYGuardar({ actividad: 'Bici', minutos: '45', distancia: '' });
     const guardados = await storage.cargarEntrenamientos();
@@ -179,7 +179,7 @@ describe('CA-5: crear', () => {
 
   test('«Otra» pide el nombre y lo usa en la tarjeta', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Otra' }));
     await fireEvent.changeText(screen.getByLabelText('Minutos, obligatorio'), '20');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
@@ -194,7 +194,7 @@ describe('CA-5: crear', () => {
 
   test('si falla el guardado: mostrarAlerta y el modal sigue abierto', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('lleno'));
     await rellenarYGuardar();
     expect(espiaAlerta).toHaveBeenCalledWith('Error al guardar', 'lleno', expect.any(Array));
@@ -222,7 +222,7 @@ describe('Spec 105 (CA-f3): desde la búsqueda del catálogo', () => {
     // Abrir cardio después de forma normal vuelve a «Caminar».
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     await vaciar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     expect(screen.getByRole('radio', { name: 'Caminar' })).toBeChecked();
   });
 });
@@ -230,7 +230,7 @@ describe('Spec 105 (CA-f3): desde la búsqueda del catálogo', () => {
 describe('CA-6: error', () => {
   test('«12,5» en minutos muestra el error, lo anuncia y no escribe', async () => {
     await montar([]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Registrar cardio' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cardio: registrar' }));
     const espiaSet = jest.spyOn(AsyncStorage, 'setItem');
     espiaSet.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Minutos, obligatorio'), '12,5');

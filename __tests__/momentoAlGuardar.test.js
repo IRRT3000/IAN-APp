@@ -68,7 +68,7 @@ describe('CA-3: foto, momento en la revisión', () => {
 
     await fireEvent.press(screen.getByLabelText('Analizar con IA'));
     await act(async () => {});
-    expect(screen.getByText('MOMENTO DEL DÍA')).toBeTruthy();
+    expect(screen.getByText('Momento del día')).toBeTruthy();
     expect(marcado('Cena')).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'Momento del día: Snack' }));
     await act(async () => {

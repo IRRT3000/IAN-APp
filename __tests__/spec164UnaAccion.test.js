@@ -52,8 +52,8 @@ describe('Spec 164, CA-3: un primario por pestaña', () => {
     expect(conteo[pestana].filter((b) => b.tipo === 'fijo')).toHaveLength(1);
   });
 
-  test('primarios condicionales solo donde excluyen al otro (Físico: Galería es primaria si no hay Cámara)', () => {
+  test('sin primarios condicionales (Spec 174: en Físico el primario es «Anotar peso»; Cámara y Galería, secundarias)', () => {
     const condicionales = Object.entries(conteo).flatMap(([p, bs]) => bs.filter((b) => b.tipo === 'condicional').map((b) => `${p}:${b.texto}`));
-    expect(condicionales).toEqual(['Fisico:Galería']);
+    expect(condicionales).toEqual([]);
   });
 });

@@ -164,7 +164,7 @@ export default function ModalProgresoEjercicio({
         <View style={styles.tarjeta}>
           <View style={styles.cabecera}>
             <View style={styles.cabeceraTextos}>
-              <Text style={styles.etiquetaCabecera}>PROGRESO</Text>
+              <Text style={styles.etiquetaCabecera}>Progreso</Text>
               <Text style={styles.titulo} accessibilityRole="header" aria-level={2} numberOfLines={2}>
                 {nombreEjercicio || 'Ejercicio'}
               </Text>
@@ -278,7 +278,7 @@ export default function ModalProgresoEjercicio({
                   </View>
                 )}
 
-                <Text style={styles.etiquetaSeccion}>SESIONES</Text>
+                <Text style={styles.etiquetaSeccion}>Sesiones</Text>
                 {sesionesLista.map((dia) => {
                   const mejor = dia.mejorSerie;
                   const rm = mejor ? estimar1RM(mejor.peso, mejor.repeticiones) : 0;

@@ -1,0 +1,6 @@
+- [x] Calendario
+- [x] Contador del alta
+- [x] Empiezas ahora
+- [x] Bajar de peso
+- [x] Textos cortados a 360
+- [x] Tests y snapshots

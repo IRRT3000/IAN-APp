@@ -109,7 +109,7 @@ describe('CA-7 pantalla', () => {
     const abrir = boton('Rutinas: abrir la lista');
     const estilo = StyleSheet.flatten(typeof abrir.props.style === 'function' ? abrir.props.style({ pressed: false }) : abrir.props.style);
     expect(estilo.minHeight).toBeGreaterThanOrEqual(44);
-    expect(boton('Registrar cardio')).toBeTruthy();
+    expect(boton('Cardio: registrar')).toBeTruthy();
     await fireEvent.press(abrir);
     await vaciar();
     expect(screen.getByRole('header', { name: 'Rutinas' })).toBeTruthy();

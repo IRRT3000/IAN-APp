@@ -45,7 +45,7 @@ export default function HojaOpcionesSerie({
             {`Serie ${numero}`}
           </Text>
           <ScrollView style={styles.scroll} contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
-            <Text style={styles.etiqueta}>TIPO DE SERIE</Text>
+            <Text style={styles.etiqueta}>Tipo de serie</Text>
             <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de serie" style={styles.grupoTipos}>
               {OPCIONES_TIPO.map((tipo) => {
                 const elegido = tipoActual === tipo;
@@ -73,7 +73,7 @@ export default function HojaOpcionesSerie({
 
             {anotarRPE ? (
               <>
-                <Text style={[styles.etiqueta, styles.etiquetaSeccion]}>ESFUERZO (RPE)</Text>
+                <Text style={[styles.etiqueta, styles.etiquetaSeccion]}>Esfuerzo (RPE)</Text>
                 <View accessibilityRole="radiogroup" accessibilityLabel="Esfuerzo (RPE)" style={styles.grupoRpe}>
                   <Chip
                     etiqueta="Sin RPE"

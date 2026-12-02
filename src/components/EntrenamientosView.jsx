@@ -228,6 +228,8 @@ export default function EntrenamientosView({
   onAbrirAjustes,
   // Spec 123 (B4): resumen por fecha (el reciente de la 116) para la meta que cuenta estudio o cualquier área.
   resumenHabitos = null,
+  // Spec 176 (CA-1): «Empezar en casa» de Inicio llega con «Rutinas» abierto (solo cuenta al montar).
+  abrirRutinasAlEntrar = false,
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
@@ -301,7 +303,7 @@ export default function EntrenamientosView({
     };
   }, []);
   // Spec 101: pantalla de rutinas y rutina en curso en Live Mode ({ id, nombre, ejercicios, indice } o null).
-  const [rutinasVisible, setRutinasVisible] = useState(false);
+  const [rutinasVisible, setRutinasVisible] = useState(() => Boolean(abrirRutinasAlEntrar));
   const [aperturaRutinas, setAperturaRutinas] = useState(0);
   const [rutinaEnCurso, setRutinaEnCurso] = useState(null);
   // Spec 101: marca de esta pasada de la rutina; un récord intermedio no lo borra un ejercicio posterior.
@@ -994,11 +996,12 @@ export default function EntrenamientosView({
                 variante="secundario"
                 anchoCompleto
                 icono="clock"
-                texto="Registrar cardio"
+                texto="Cardio"
+                // Spec 172 (CA-5): el nombre accesible empieza por el texto visible («Cardio»).
                 etiqueta={
                   esHoy
-                    ? 'Registrar cardio'
-                    : `Registrar cardio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
+                    ? 'Cardio: registrar'
+                    : `Cardio: registrar el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
                 }
                 onPress={() => {
                   vibrarSeleccionBascula();

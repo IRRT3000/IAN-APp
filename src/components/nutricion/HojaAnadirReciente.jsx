@@ -54,7 +54,7 @@ export default function HojaAnadirReciente({
             {conPorcion ? (
               <>
                 {aproximado ? <Text style={propios.nota}>{`Valor aproximado · ${plato.porcion}`}</Text> : null}
-                <Text style={styles.etiquetaCampo}>PORCIÓN</Text>
+                <Text style={styles.etiquetaCampo}>Porción</Text>
                 <View style={propios.fila} accessibilityRole="radiogroup" accessibilityLabel="Porción">
                   {FACTORES_PORCION.map((f) => (
                     <Chip
@@ -71,7 +71,7 @@ export default function HojaAnadirReciente({
                 </View>
               </>
             ) : null}
-            <Text style={styles.etiquetaCampo}>MOMENTO DEL DÍA</Text>
+            <Text style={styles.etiquetaCampo}>Momento del día</Text>
             <SelectorMomento valor={momento} onCambiar={setMomento} />
           </View>
           <View style={styles.footerAcciones}>

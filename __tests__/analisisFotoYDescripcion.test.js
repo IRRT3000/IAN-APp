@@ -128,7 +128,7 @@ describe('CA-4: textos y foto sin comida', () => {
     jest.spyOn(gemini, 'analizarComidaConGemini').mockResolvedValue({ nombre: 'Manzana', calorias: 95, proteinas: 0.5, carbohidratos: 25, grasas: 0.3, detalles: '' });
     const { unmount } = await renderModal();
     expect(screen.getByText('Analizar comida')).toBeTruthy();
-    expect(screen.getByText('DETALLES (OPCIONAL)')).toBeTruthy();
+    expect(screen.getByText('Detalles (opcional)')).toBeTruthy();
     expect(screen.queryByText('Análisis Contextual')).toBeNull();
     await fireEvent.press(screen.getByLabelText('Analizar con IA'));
     await act(async () => {});

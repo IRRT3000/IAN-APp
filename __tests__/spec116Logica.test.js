@@ -335,7 +335,7 @@ describe('CA-4: validación de «Explicar mi semana»', () => {
     expect(prompt).toContain('4 de 7');
     expect(prompt).toContain('1900 kcal');
     expect(prompt).toContain('-0,4 kg');
-    expect(prompt).toContain('Perder grasa');
+    expect(prompt).toContain('Bajar de peso');
     expect(prompt).not.toMatch(/Definición/);
     expect(construirContextoSemana(null)).toBeNull();
     expect(construirContextoSemana({ lunes: 'x', diasActivos: 1 }, '<script>').objetivo).toBeNull();

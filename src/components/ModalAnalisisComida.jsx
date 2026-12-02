@@ -235,7 +235,7 @@ export default function ModalAnalisisComida({
                   ) : null}
 
                   <Text style={styles.etiquetaCampo}>
-                    DETALLES (OPCIONAL)
+                    Detalles (opcional)
                   </Text>
                   <Text style={styles.textoAyudaCampo}>
                     La IA mira la foto y usa estos detalles para afinar cantidades e ingredientes que no se ven.
@@ -293,7 +293,7 @@ export default function ModalAnalisisComida({
                       <Image source={{ uri: fotoUri }} style={styles.fotoMiniatura} />
                     ) : null}
                     <View style={styles.columnaNombrePlato}>
-                      <Text style={styles.etiquetaCampo}>NOMBRE DEL PLATO</Text>
+                      <Text style={styles.etiquetaCampo}>Nombre del plato</Text>
                       <TextInput
                         accessibilityLabel="Nombre del plato"
                         style={styles.inputSimple}
@@ -306,12 +306,12 @@ export default function ModalAnalisisComida({
                   </View>
 
                   <Text style={[styles.etiquetaCampo, { marginTop: 16 }]}>
-                    MACROS ESTIMADOS (PUEDES CORREGIRLOS)
+                    Macros estimados (puedes corregirlos)
                   </Text>
 
                   <View style={styles.gridMacros}>
                     <View style={styles.cajaMacro}>
-                      <Text style={styles.etiquetaMacroInput}>CALORÍAS (KCAL)</Text>
+                      <Text style={styles.etiquetaMacroInput}>Calorías (kcal)</Text>
                       <TextInput
                         accessibilityLabel="Calorías en kilocalorías"
                         style={styles.inputMacro}
@@ -321,7 +321,7 @@ export default function ModalAnalisisComida({
                       />
                     </View>
                     <View style={styles.cajaMacro}>
-                      <Text style={styles.etiquetaMacroInput}>PROTEÍNAS (G)</Text>
+                      <Text style={styles.etiquetaMacroInput}>Proteínas (g)</Text>
                       <TextInput
                         accessibilityLabel="Proteínas en gramos"
                         style={styles.inputMacro}
@@ -331,7 +331,7 @@ export default function ModalAnalisisComida({
                       />
                     </View>
                     <View style={styles.cajaMacro}>
-                      <Text style={styles.etiquetaMacroInput}>CARBOHIDR. (G)</Text>
+                      <Text style={styles.etiquetaMacroInput}>Carbohidr. (g)</Text>
                       <TextInput
                         accessibilityLabel="Carbohidratos en gramos"
                         style={styles.inputMacro}
@@ -341,7 +341,7 @@ export default function ModalAnalisisComida({
                       />
                     </View>
                     <View style={styles.cajaMacro}>
-                      <Text style={styles.etiquetaMacroInput}>GRASAS (G)</Text>
+                      <Text style={styles.etiquetaMacroInput}>Grasas (g)</Text>
                       <TextInput
                         accessibilityLabel="Grasas en gramos"
                         style={styles.inputMacro}
@@ -368,7 +368,7 @@ export default function ModalAnalisisComida({
                           style={{ marginRight: 6 }}
                         />
                         <Text style={styles.etiquetaDetalles}>
-                          CÓMO ENCAJA CON TU OBJETIVO
+                          Cómo encaja con tu objetivo
                         </Text>
                       </View>
                       <Text style={styles.textoDetalles}>{detallesIA}</Text>
@@ -376,7 +376,7 @@ export default function ModalAnalisisComida({
                   ) : null}
 
                   {/* Spec 071: el momento del día se elige aquí, al guardar (sugerido por la hora). */}
-                  <Text style={[styles.etiquetaCampo, { marginTop: 16 }]}>MOMENTO DEL DÍA</Text>
+                  <Text style={[styles.etiquetaCampo, { marginTop: 16 }]}>Momento del día</Text>
                   <SelectorMomento valor={momento} onCambiar={setMomento} />
                 </View>
               ) : null}

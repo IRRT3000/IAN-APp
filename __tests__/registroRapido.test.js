@@ -51,6 +51,9 @@ describe('CA-4: navegación con la marca del formulario', () => {
     expect(destinoDeRegistro(undefined)).toBeNull();
   });
 
+  test('Spec 176 (CA-1): «planes» va a Entrenos con la marca de abrir Rutinas', () => {
+    expect(registrarRapido(ESTADO_NAVEGACION_INICIAL, 'planes')).toEqual({ vista: 'tracker', formulario: 'planes' });
+  });
   test('registrarRapido marca y navegarA borra la marca', () => {
     const conMarca = registrarRapido(ESTADO_NAVEGACION_INICIAL, 'estudio');
     expect(conMarca).toEqual({ vista: 'estudio', formulario: 'estudio' });

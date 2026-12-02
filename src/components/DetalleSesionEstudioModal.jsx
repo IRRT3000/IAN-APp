@@ -25,7 +25,7 @@ const COMPRENSION_SIN_INDICAR = {
   bg: TOKENS.colors.surfaceElevated,
   border: TOKENS.colors.borderSubtle,
   text: TOKENS.colors.textMuted,
-  label: 'SIN INDICAR',
+  label: 'Sin indicar',
 };
 
 export default function DetalleSesionEstudioModal({
@@ -144,7 +144,7 @@ export default function DetalleSesionEstudioModal({
           {/* Bloque Métricas (Comprensión & Duración) */}
           <View style={styles.filaMetricasDuales}>
             <View style={styles.tarjetaMetrica}>
-              <Text style={styles.labelMetrica}>COMPRENSIÓN</Text>
+              <Text style={styles.labelMetrica}>Comprensión</Text>
               <View
                 style={[
                   styles.badgeComprensionDetalle,
@@ -166,7 +166,7 @@ export default function DetalleSesionEstudioModal({
             </View>
 
             <View style={styles.tarjetaMetrica}>
-              <Text style={styles.labelMetrica}>DURACIÓN</Text>
+              <Text style={styles.labelMetrica}>Duración</Text>
               <View style={styles.filaValorDuracion}>
                 <Feather
                   name="clock"
@@ -181,7 +181,7 @@ export default function DetalleSesionEstudioModal({
 
           {/* Bloque Tema */}
           <View style={styles.tarjetaSeccion}>
-            <Text style={styles.labelSeccion}>TEMA ESTUDIADO</Text>
+            <Text style={styles.labelSeccion}>Tema estudiado</Text>
             <Text style={styles.textoTemaDetalle}>{sesion.tema}</Text>
           </View>
 
@@ -189,7 +189,7 @@ export default function DetalleSesionEstudioModal({
           {hayApuntes ? (
           <View style={styles.tarjetaSeccion}>
             <View style={styles.filaCabeceraSeccion}>
-              <Text style={styles.labelSeccion}>APUNTES Y NOTAS</Text>
+              <Text style={styles.labelSeccion}>Apuntes y notas</Text>
               <Feather
                 name="file-text"
                 size={12}

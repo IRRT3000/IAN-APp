@@ -72,7 +72,7 @@ describe('CA-d3: objetivo con Deshacer', () => {
     });
     expect((await cargarPerfilUsuario()).objetivo).toBe('Definición');
     expect(onPerfil).toHaveBeenLastCalledWith(expect.objectContaining({ objetivo: 'Definición' }));
-    expect(screen.getByRole('radio', { name: 'Objetivo Perder grasa' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' })).toBeChecked();
   });
 
   it('tocar el objetivo ya elegido no guarda ni ofrece deshacer', async () => {
@@ -80,7 +80,7 @@ describe('CA-d3: objetivo con Deshacer', () => {
     const onPerfil = await montar();
     const setItem = AsyncStorage.setItem;
     setItem.mockClear();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Perder grasa' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' }));
     await act(async () => {});
     expect(ofrecer).not.toHaveBeenCalled();
     expect(onPerfil).not.toHaveBeenCalled();
@@ -111,7 +111,7 @@ describe('Spec 105 (revisión): texto, fallo y señal sin perfil', () => {
     expect(ofrecer).not.toHaveBeenCalled();
     expect(onPerfil).not.toHaveBeenCalled();
     expect(alerta).toHaveBeenCalledWith('No se pudo cambiar el objetivo', expect.any(String));
-    expect(screen.getByRole('radio', { name: 'Objetivo Perder grasa' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' })).toBeChecked();
   });
 
   it('sin perfil real, el cambio se anuncia', async () => {

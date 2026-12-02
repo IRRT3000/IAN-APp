@@ -1239,7 +1239,7 @@ export default function LiveModeModal({
 
           <View style={styles.badgeLiveMode}>
             <View style={styles.puntoLiveAnimado} />
-            <Text style={styles.textoBadgeLiveMode}>{esEdicion ? 'EDITANDO' : 'EN CURSO'}</Text>
+            <Text style={styles.textoBadgeLiveMode}>{esEdicion ? 'Editando' : 'En curso'}</Text>
           </View>
 
           {/* Elemento de balance visual para centrar perfectamente el badge */}
@@ -1314,9 +1314,9 @@ export default function LiveModeModal({
           {/* Tabla de Series. Spec 105b: va antes que «La última vez» para que las filas se vean al abrir. */}
           <View style={styles.tablaSeries} testID="tabla-series" onLayout={medirTabla}>
             <View style={styles.filaEncabezadoTabla}>
-              <Text style={[styles.textoEncabezado, styles.colSerie]}>SERIE</Text>
-              <Text style={[styles.textoEncabezado, styles.colInput]}>PESO (KG)</Text>
-              <Text style={[styles.textoEncabezado, styles.colInput]}>{enSegundos ? 'SEG' : 'REPS'}</Text>
+              <Text style={[styles.textoEncabezado, styles.colSerie]}>Serie</Text>
+              <Text style={[styles.textoEncabezado, styles.colInput]}>Peso (kg)</Text>
+              <Text style={[styles.textoEncabezado, styles.colInput]}>{enSegundos ? 'Seg' : 'Reps'}</Text>
               <View style={styles.colAccion} />
             </View>
 
@@ -1512,7 +1512,7 @@ export default function LiveModeModal({
 
           {!sinDescanso ? (
             <View style={styles.bloqueDescanso}>
-              <Text style={styles.etiquetaDescanso}>DESCANSO ENTRE SERIES</Text>
+              <Text style={styles.etiquetaDescanso}>Descanso entre series</Text>
               <View
                 style={styles.filaDescanso}
                 accessibilityRole="radiogroup"

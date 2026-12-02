@@ -100,7 +100,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
             </View>
   
             <View style={styles.circuloVeredicto}>
-              <Text style={styles.etiquetaVeredicto}>VEREDICTO</Text>
+              <Text style={styles.etiquetaVeredicto}>Veredicto</Text>
               <Text style={styles.valorVeredicto}>
                 {formatearDecimal(item.veredicto)}
                 <Text style={styles.escalaVeredicto}>/10</Text>
@@ -127,7 +127,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
           ) : null}
   
           <View style={styles.bloqueResumenSimple}>
-            <Text style={styles.etiquetaBloque}>RESUMEN GENERAL</Text>
+            <Text style={styles.etiquetaBloque}>Resumen general</Text>
             <Text style={styles.textoResumenSimple}>{item.resumenSimple}</Text>
           </View>
   
@@ -141,7 +141,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                   style={{ marginRight: 6 }}
                 />
                 <Text style={styles.etiquetaBalanceDia}>
-                  BALANCE DEL DÍA
+                  Balance del día
                 </Text>
               </View>
               <Text style={styles.textoBalanceDia}>{item.balanceDelDia}</Text>

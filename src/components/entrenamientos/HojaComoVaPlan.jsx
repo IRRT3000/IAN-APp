@@ -49,7 +49,7 @@ export default function HojaComoVaPlan({ visible, resumen, onCerrar }) {
                       : `${conNumero(resumen.semanasRestantes, 'semana', 'semanas')} más después de esta`
                   }`}
             </Text>
-            <Text style={styles.etiqueta}>PROGRESIÓN</Text>
+            <Text style={styles.etiqueta}>Progresión</Text>
             {lineasProgresion(plan).map((linea) => (
               <Text key={linea} style={styles.linea}>
                 {linea}

@@ -588,7 +588,7 @@ export default function PanelConfiguracionLateral({
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.etiquetaPasaporteDrawer}>
-                          TU PERFIL
+                          Tu perfil
                         </Text>
                         <Text
                           style={styles.nombrePasaporteDrawer}
@@ -619,7 +619,7 @@ export default function PanelConfiguracionLateral({
                           {perfilReal ? `${alturaPasaporte} cm` : '—'}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
-                          ESTATURA
+                          Estatura
                         </Text>
                       </View>
                       <View style={styles.divisorVerticalPasaporte} />
@@ -637,7 +637,7 @@ export default function PanelConfiguracionLateral({
                           {pesoActualPasaporte === null ? '—' : `${formatearDecimal(pesoActualPasaporte)} kg`}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
-                          PESO
+                          Peso
                         </Text>
                         {piePesoPasaporte ? (
                           <Text style={styles.etiquetaMetricaPasaporte}>{piePesoPasaporte}</Text>
@@ -654,7 +654,7 @@ export default function PanelConfiguracionLateral({
                           {perfilReal ? edadPasaporte.texto : '—'}
                         </Text>
                         <Text style={styles.etiquetaMetricaPasaporte}>
-                          EDAD
+                          Edad
                         </Text>
                       </View>
                     </View>
@@ -859,10 +859,10 @@ export default function PanelConfiguracionLateral({
                         />
                       </View>
                       <Text style={styles.textoTituloEstado}>
-                        {tieneClaveConfigurada ? 'CLAVE CONECTADA' : 'SIN CLAVE'}
+                        {tieneClaveConfigurada ? 'Clave conectada' : 'Sin clave'}
                       </Text>
                       <View style={styles.badgeByok}>
-                        <Text style={styles.textoBadgeByok}>PERSONAL</Text>
+                        <Text style={styles.textoBadgeByok}>Personal</Text>
                       </View>
                     </View>
 
@@ -877,7 +877,7 @@ export default function PanelConfiguracionLateral({
                         />
                         <Text style={styles.textoMascaraClave}>{mascaraClave}</Text>
                         <View style={styles.microBadgeKeystore}>
-                          <Text style={styles.textoMicroBadgeKeystore}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
+                          <Text style={styles.textoMicroBadgeKeystore}>{ES_WEB ? 'En este navegador' : 'Cifrada'}</Text>
                         </View>
                       </View>
                     ) : null}
@@ -891,7 +891,7 @@ export default function PanelConfiguracionLateral({
 
                   {/* Formulario de Configuración de Clave (Security Input Suite) */}
                   <View style={styles.seccionFormulario}>
-                    <Text style={styles.etiquetaCampo}>CLAVE DE GEMINI</Text>
+                    <Text style={styles.etiquetaCampo}>Clave de Gemini</Text>
 
                     <View
                       style={[
@@ -1124,9 +1124,9 @@ export default function PanelConfiguracionLateral({
                     </View>
                     <View style={{ flex: 1 }}>
                       <View style={styles.filaEncabezadoSeguridad} testID="fila-seguridad">
-                        <Text style={styles.tituloSeguridad}>{ES_WEB ? 'ALMACENAMIENTO LOCAL' : 'ALMACENAMIENTO SEGURO LOCAL'}</Text>
+                        <Text style={styles.tituloSeguridad}>{ES_WEB ? 'Almacenamiento local' : 'Almacenamiento seguro local'}</Text>
                         <View style={styles.badgeHardware}>
-                          <Text style={styles.textoBadgeHardware}>{ES_WEB ? 'EN ESTE NAVEGADOR' : 'CIFRADA'}</Text>
+                          <Text style={styles.textoBadgeHardware}>{ES_WEB ? 'En este navegador' : 'Cifrada'}</Text>
                         </View>
                       </View>
                       <Text style={styles.textoPrivacidad}>

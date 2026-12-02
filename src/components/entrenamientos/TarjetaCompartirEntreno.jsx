@@ -74,7 +74,7 @@ const TarjetaCompartirEntreno = forwardRef(function TarjetaCompartirEntreno(
     >
       <View style={styles.cabecera}>
         <Text style={styles.marca}>{NOMBRE_APP}</Text>
-        <Text style={styles.etiqueta}>ENTRENO</Text>
+        <Text style={styles.etiqueta}>Entreno</Text>
       </View>
       <Text style={styles.fecha} numberOfLines={1}>
         {fechaTarjeta(fecha)}

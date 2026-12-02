@@ -34,7 +34,7 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
   if (terminado) {
     return (
       <View style={styles.tarjeta} testID="tarjeta-plan-activo">
-        <Text style={styles.etiqueta}>EMPIEZO DE CERO</Text>
+        <Text style={styles.etiqueta}>Empiezo de cero</Text>
         <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
           ¡Terminaste el plan!
         </Text>

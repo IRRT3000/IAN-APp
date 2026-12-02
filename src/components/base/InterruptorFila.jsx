@@ -85,7 +85,7 @@ export default function InterruptorFila({
         <Switch
           {...propsControl}
           value={activo}
-          trackColor={{ false: C.borderStrong, true: C.textPrimary }}
+          trackColor={{ false: C.borderStrong, true: C.accent }}
           thumbColor={activo ? C.canvas : C.textSecondary}
           ios_backgroundColor={C.borderStrong}
         />

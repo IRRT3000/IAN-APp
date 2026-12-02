@@ -92,7 +92,7 @@ describe('TarjetaMotivacion', () => {
 
   it('no se muestra mientras no ha cargado', async () => {
     await render(<TarjetaMotivacion {...props([], 3)} cargado={false} />);
-    expect(screen.queryByText('ESTA SEMANA')).toBeNull();
+    expect(screen.queryByText('Esta semana')).toBeNull();
     expect(screen.getByTestId('reserva-tarjeta-motivacion', { includeHiddenElements: true })).toBeTruthy();
   });
 });

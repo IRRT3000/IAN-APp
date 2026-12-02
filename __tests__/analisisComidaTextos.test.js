@@ -45,6 +45,6 @@ test('muestra el progreso en lenguaje llano y la revisión con «MACROS ESTIMADO
 
   resolver({ nombre: 'Manzana', calorias: 95, proteinas: 0.5, carbohidratos: 25, grasas: 0.3, detalles: '' });
   await pulsado;
-  expect(screen.getByText('MACROS ESTIMADOS (PUEDES CORREGIRLOS)')).toBeTruthy();
+  expect(screen.getByText('Macros estimados (puedes corregirlos)')).toBeTruthy();
   expect(screen.queryByText(/MACRONUTRIENTES/)).toBeNull();
 });

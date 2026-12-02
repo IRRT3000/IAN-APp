@@ -38,9 +38,9 @@ test('dice «EN ESTE NAVEGADOR» y nunca «CIFRADA»', async () => {
   await act(async () => {});
   // Spec 103: la sección de Gemini empieza plegada.
   await fireEvent.press(screen.getByRole('button', { name: /^Clave de Gemini\./ }));
-  expect(screen.getByText('ALMACENAMIENTO LOCAL')).toBeTruthy();
-  expect(screen.getByText('EN ESTE NAVEGADOR')).toBeTruthy();
+  expect(screen.getByText('Almacenamiento local')).toBeTruthy();
+  expect(screen.getByText('En este navegador')).toBeTruthy();
   expect(screen.getByText(/^Tu clave se guarda solo en este navegador/)).toBeTruthy();
-  expect(screen.queryByText('CIFRADA')).toBeNull();
-  expect(screen.queryByText('ALMACENAMIENTO SEGURO LOCAL')).toBeNull();
+  expect(screen.queryByText('Cifrada')).toBeNull();
+  expect(screen.queryByText('Almacenamiento seguro local')).toBeNull();
 });

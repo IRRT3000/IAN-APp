@@ -44,6 +44,17 @@ export const MAX_BARRAS_PESO = 24;
 const ALTURA_MAXIMA = 120;
 const ALTURA_MINIMA = 12;
 
+/**
+ * Spec 173 (CA-2): la escala abarca al menos 4 kg, centrada en los datos, para que medio kilo no parezca
+ * un salto enorme (antes 57,5 → 58 iba de la barra mínima a la máxima).
+ */
+export const RANGO_MIN_ESCALA_KG = 4;
+export function escalaConRangoMinimo(min, max) {
+  if (max - min >= RANGO_MIN_ESCALA_KG) return { min, max };
+  const centro = (min + max) / 2;
+  return { min: centro - RANGO_MIN_ESCALA_KG / 2, max: centro + RANGO_MIN_ESCALA_KG / 2 };
+}
+
 export const alturaBarra = (peso, minimo, maximo) =>
   maximo === minimo
     ? Math.round((ALTURA_MINIMA + ALTURA_MAXIMA) / 2)
@@ -202,7 +213,7 @@ export default function GraficaPeso({ registros, hoy }) {
       const t = tendenciaPorFecha.get(p.fecha);
       return t ? [p.pesoKg, t.tendenciaKg] : [p.pesoKg];
     });
-    return valores.length > 0 ? { min: Math.min(...valores), max: Math.max(...valores) } : { min: 0, max: 0 };
+    return valores.length > 0 ? escalaConRangoMinimo(Math.min(...valores), Math.max(...valores)) : { min: 0, max: 0 };
   }, [barras, tendenciaPorFecha]);
 
   // Si el usuario guarda antes de que termine la carga, la carga tardía no pisa la meta nueva.
@@ -250,7 +261,7 @@ export default function GraficaPeso({ registros, hoy }) {
   return (
     <View testID="tarjeta-grafica-peso" style={styles.tarjeta} onLayout={alMedirTarjeta}>
       <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
-        EVOLUCIÓN DEL PESO
+        Evolución del peso
       </Text>
 
       <View style={styles.selector} accessibilityRole="radiogroup" accessibilityLabel="Rango de la gráfica de peso">

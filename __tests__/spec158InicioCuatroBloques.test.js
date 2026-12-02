@@ -138,7 +138,7 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
     // Una sola tarjeta del día (sin clave: el consejo sin clave), sin check-in a la vez ni «Esta semana» suelta.
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
     expect(screen.queryByTestId('animos')).toBeNull();
-    expect(screen.queryByText('ESTA SEMANA')).toBeNull();
+    expect(screen.queryByText('Esta semana')).toBeNull();
     expect(screen.queryByTestId('tarjeta-semana-pasada')).toBeNull();
     // CA-3: «Resumen del día» va dentro de la tarjeta de Siguiente acción y abre la hoja.
     const resumen = screen.getByRole('button', { name: 'Resumen del día' });

@@ -165,6 +165,6 @@ describe('revisión de la foto (CA-4)', () => {
     await montarFoto();
     await fireEvent.press(screen.getByRole('button', { name: /analizar/i }));
     await waitFor(() => expect(screen.getByLabelText('Proteínas en gramos').props.value).toBe('52'));
-    expect(screen.queryByText('INGREDIENTES (AJUSTA LOS GRAMOS)')).toBeNull();
+    expect(screen.queryByText('Ingredientes (ajusta los gramos)')).toBeNull();
   });
 });

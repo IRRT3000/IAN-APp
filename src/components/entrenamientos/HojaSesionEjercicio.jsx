@@ -24,7 +24,6 @@ import {
 } from '../../utils/progresoEjercicio';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { nombreTipo, textoRpe, textoSerie } from '../../utils/tipoSerie';
-import { NOMBRE_METRICA_PUNTO } from '../../utils/graficaEjercicio';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -70,9 +69,9 @@ export default function HojaSesionEjercicio({ visible, fecha, nombreEjercicio, e
   const fechaTexto = fecha ? etiquetaFechaConAnioSiOtro(fecha, hoy, { conDiaSemana: true }) : '';
   const titulo = fechaTexto ? `Sesión del ${fechaTexto}` : 'Sesión';
   const cifras = [
-    { titulo: '1RM ESTIMADO', nombre: '1RM estimado', valor: calculo.mejor1RM > 0 ? formatearKg(calculo.mejor1RM) : null },
-    { titulo: 'PESO MÁXIMO', nombre: 'Peso máximo', valor: calculo.pesoMaximo > 0 ? formatearPesoSerie(calculo.pesoMaximo) : null },
-    { titulo: 'VOLUMEN', nombre: NOMBRE_METRICA_PUNTO.volumen, valor: calculo.volumen > 0 ? formatearPesoSerie(calculo.volumen) : null },
+    { titulo: '1RM estimado', nombre: '1RM estimado', valor: calculo.mejor1RM > 0 ? formatearKg(calculo.mejor1RM) : null },
+    { titulo: 'Peso máximo', nombre: 'Peso máximo', valor: calculo.pesoMaximo > 0 ? formatearPesoSerie(calculo.pesoMaximo) : null },
+    { titulo: 'Kilos movidos', nombre: 'Kilos movidos', valor: calculo.volumen > 0 ? formatearPesoSerie(calculo.volumen) : null },
   ];
 
   return (
@@ -113,7 +112,7 @@ export default function HojaSesionEjercicio({ visible, fecha, nombreEjercicio, e
                 </View>
               ))}
             </View>
-            <Text style={styles.seccion}>SERIES</Text>
+            <Text style={styles.seccion}>Series</Text>
             {filas.length === 0 ? (
               <Text style={styles.ayuda}>No hay series guardadas en este día.</Text>
             ) : (

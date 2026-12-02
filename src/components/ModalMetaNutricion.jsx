@@ -23,10 +23,10 @@ const litrosLeidos = (ml) => `${String(ml / 1000).replace('.', ',')} litros`;
 export const TEXTO_METAS_MEDICO = '¿Tu médico te dio metas? Escríbelas aquí';
 
 const CAMPOS = [
-  { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Meta de calorías en kilocalorías' },
-  { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Meta de proteínas en gramos' },
-  { clave: 'carbohidratos', titulo: 'CARBOHIDR. (G)', etiqueta: 'Meta de carbohidratos en gramos' },
-  { clave: 'grasas', titulo: 'GRASAS (G)', etiqueta: 'Meta de grasas en gramos' },
+  { clave: 'calorias', titulo: 'Calorías (kcal)', etiqueta: 'Meta de calorías en kilocalorías' },
+  { clave: 'proteinas', titulo: 'Proteínas (g)', etiqueta: 'Meta de proteínas en gramos' },
+  { clave: 'carbohidratos', titulo: 'Carbohidr. (g)', etiqueta: 'Meta de carbohidratos en gramos' },
+  { clave: 'grasas', titulo: 'Grasas (g)', etiqueta: 'Meta de grasas en gramos' },
 ];
 
 const aNumero = (texto) => Number(String(texto ?? '').replace(',', '.').trim());
@@ -244,7 +244,7 @@ export default function ModalMetaNutricion({
               <Text style={styles.textoAyuda} testID="linea-metas-medico">
                 {TEXTO_METAS_MEDICO}
               </Text>
-              <Text style={styles.etiquetaCampo}>META PROPIA</Text>
+              <Text style={styles.etiquetaCampo}>Meta propia</Text>
               <View style={styles.gridMacros}>
                 {CAMPOS.map((campo) => (
                   <View key={campo.clave} style={styles.cajaMacro}>
@@ -260,7 +260,7 @@ export default function ModalMetaNutricion({
                 ))}
               </View>
 
-              <Text style={styles.etiquetaCampo}>AGUA</Text>
+              <Text style={styles.etiquetaCampo}>Agua</Text>
               <View style={styles.filaAgua} accessibilityRole="radiogroup" accessibilityLabel="Meta de agua">
                 <Chip
                   etiqueta={`Automática (${litros(metaAguaAutomatica)})`}

@@ -244,7 +244,7 @@ export default function ResumenEstudioCard({
               style={{ marginRight: 5 }}
             />
             <Text style={styles.textoEtiquetaVeredicto}>
-              ANÁLISIS PEDAGÓGICO
+              Análisis pedagógico
             </Text>
           </View>
           <View style={styles.displayPuntaje}>
@@ -316,7 +316,7 @@ export default function ResumenEstudioCard({
               color={TOKENS.colors.textSecondary}
               style={styles.iconoTituloSeccion}
             />
-            <Text style={styles.tituloSeccion}>TEMAS POR REPASAR</Text>
+            <Text style={styles.tituloSeccion}>Temas por repasar</Text>
           </View>
 
           {temasPorRepasar.map((item, idx) => {
@@ -388,7 +388,7 @@ export default function ResumenEstudioCard({
               color={TOKENS.colors.textSecondary}
               style={styles.iconoTituloSeccion}
             />
-            <Text style={styles.tituloSeccion}>TEMAS DOMINADOS</Text>
+            <Text style={styles.tituloSeccion}>Temas dominados</Text>
           </View>
           <View style={styles.envoltorioChipsDominados}>
             {temasDominados.map((tema, idx) => (
@@ -418,7 +418,7 @@ export default function ResumenEstudioCard({
               color={TOKENS.colors.textSecondary}
               style={styles.iconoTituloSeccion}
             />
-            <Text style={styles.tituloSeccion}>PUNTOS CLAVE</Text>
+            <Text style={styles.tituloSeccion}>Puntos clave</Text>
           </View>
           {puntosClave.map((pto, idx) => (
             <View key={`punto-${idx}`} style={styles.filaPuntoClave}>
@@ -440,7 +440,7 @@ export default function ResumenEstudioCard({
               style={styles.iconoTituloSeccion}
             />
             <Text style={styles.tituloSeccion}>
-              RECOMENDACIONES PARA MAÑANA
+              Recomendaciones para mañana
             </Text>
           </View>
           {recomendacionesManana.map((rec, idx) => (

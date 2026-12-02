@@ -49,10 +49,10 @@ const aTexto = (v) => (v === undefined || v === null || Number(v) === 0 ? '' : S
 
 const CAMPOS_NUMERICOS = [
   // Spec 112 (RF-6): el placeholder es un ejemplo, no un «0» que parezca un dato.
-  { clave: 'calorias', titulo: 'CALORÍAS (KCAL)', etiqueta: 'Calorías en kilocalorías', teclado: 'number-pad', ejemplo: 'Ej. 450' },
-  { clave: 'proteinas', titulo: 'PROTEÍNAS (G)', etiqueta: 'Proteínas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 25' },
-  { clave: 'carbohidratos', titulo: 'CARBOHIDR. (G)', etiqueta: 'Carbohidratos en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 50' },
-  { clave: 'grasas', titulo: 'GRASAS (G)', etiqueta: 'Grasas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 15' },
+  { clave: 'calorias', titulo: 'Calorías (kcal)', etiqueta: 'Calorías en kilocalorías', teclado: 'number-pad', ejemplo: 'Ej. 450' },
+  { clave: 'proteinas', titulo: 'Proteínas (g)', etiqueta: 'Proteínas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 25' },
+  { clave: 'carbohidratos', titulo: 'Carbohidr. (g)', etiqueta: 'Carbohidratos en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 50' },
+  { clave: 'grasas', titulo: 'Grasas (g)', etiqueta: 'Grasas en gramos', teclado: 'decimal-pad', ejemplo: 'Ej. 15' },
 ];
 
 export default function ModalComidaManual({
@@ -329,7 +329,7 @@ export default function ModalComidaManual({
                   style={propios.botonEscanear}
                 />
               ) : null}
-              <Text style={styles.etiquetaCampo}>NOMBRE DEL PLATO</Text>
+              <Text style={styles.etiquetaCampo}>Nombre del plato</Text>
               <TextInput
                 accessibilityLabel="Nombre del plato, obligatorio"
                 style={styles.inputSimple}
@@ -342,7 +342,7 @@ export default function ModalComidaManual({
 
               {conIA ? (
                 <>
-                  <Text style={styles.etiquetaCampo}>QUÉ COMISTE (OPCIONAL)</Text>
+                  <Text style={styles.etiquetaCampo}>Qué comiste (opcional)</Text>
                   <TextInput
                     accessibilityLabel="Qué comiste, para calcular con IA"
                     style={[styles.inputSimple, propios.multilinea]}
@@ -374,10 +374,10 @@ export default function ModalComidaManual({
                 </>
               ) : null}
 
-              <Text style={styles.etiquetaCampo}>MOMENTO DEL DÍA</Text>
+              <Text style={styles.etiquetaCampo}>Momento del día</Text>
               <SelectorMomento valor={tipo} onCambiar={setTipo} style={styles.selectorMomento} />
 
-              <Text style={styles.etiquetaCampo}>CALORÍAS Y MACROS (OPCIONALES)</Text>
+              <Text style={styles.etiquetaCampo}>Calorías y macros (opcionales)</Text>
               <View style={styles.gridMacros}>
                 {CAMPOS_NUMERICOS.map((campo) => (
                   <View key={campo.clave} style={[styles.cajaMacro, erroresCampos[campo.clave] && propios.cajaConError]}>

@@ -269,7 +269,7 @@ describe('en vivo', () => {
     expect(screen.getByRole('checkbox', { name: 'Serie 1 hecha' })).toBeChecked();
     expect(anunciosDescanso()).toBe(0);
     expect(anunciar).toHaveBeenCalledWith('Serie 1 hecha');
-    expect(screen.queryByText(/^Descanso /, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
   });
 
   test('recorrer los 7 pasos guarda 7 registros y cierra la sesión', async () => {

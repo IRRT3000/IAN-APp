@@ -678,6 +678,7 @@ function AppPrincipal() {
           onAbrirConfiguracion={abrirConfiguracionGemini}
           onAbrirAjustes={abrirAjustes}
           resumenHabitos={resumenReciente ?? resumenAnioActual}
+          abrirRutinasAlEntrar={registroPendiente === 'planes'}
         />
       );
     }

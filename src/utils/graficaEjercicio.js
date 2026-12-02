@@ -112,10 +112,11 @@ export function textoAgrupado(puntos) {
   return p.meses > 1 ? `Mejor sesión de cada ${p.meses} meses` : 'Mejor sesión de cada mes';
 }
 
-const PASOS_BASE = [1, 2, 2.5, 5];
+// Spec 173 (CA-1): con 3 y 4, datos de 40 a 113 van de 40 a 120 (antes de 0 a 200, la línea quedaba aplastada).
+const PASOS_BASE = [1, 2, 2.5, 3, 4, 5];
 const limpiar = (n) => Math.round(n * 1e6) / 1e6;
 
-/** Pasos «bonitos» {1, 2, 2,5, 5} × 10ⁿ en orden creciente, desde 0,01 hasta 10⁹. */
+/** Pasos «bonitos» {1, 2, 2,5, 3, 4, 5} × 10ⁿ en orden creciente, desde 0,01 hasta 10⁹. */
 const pasosBonitos = (() => {
   const lista = [];
   for (let e = -2; e <= 9; e += 1) PASOS_BASE.forEach((b) => lista.push(limpiar(b * 10 ** e)));
@@ -124,7 +125,7 @@ const pasosBonitos = (() => {
 
 /**
  * Escala del eje Y con 3 marcas (RF-1, B2).
- * - Paso: el menor de {1, 2, 2,5, 5} × 10ⁿ con el que `min`, `min + paso` y `min + 2·paso` (con
+ * - Paso: el menor de {1, 2, 2,5, 3, 4, 5} × 10ⁿ con el que `min`, `min + paso` y `min + 2·paso` (con
  *   `min = floor(vmin / paso) · paso`) cubren el máximo y `2·paso ≥ rangoMinimo`.
  * - Un solo valor (o todos iguales): la marca central es el múltiplo del paso más cercano y las otras dos quedan
  *   a un paso; nunca por debajo de 0.

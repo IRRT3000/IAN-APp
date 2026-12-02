@@ -161,7 +161,7 @@ describe('CA-2: Live Mode con fechaRegistro de otro día', () => {
     await montar(ayer());
     expect(screen.getByText(`Registrando el ${legibleAyer()}`)).toBeTruthy();
     await act(() => jest.advanceTimersByTime(100));
-    expect(screen.queryByText('DESCANSO ENTRE SERIES')).toBeNull();
+    expect(screen.queryByText('Descanso entre series')).toBeNull();
     expect(screen.queryByRole('radio', { name: '90 segundos' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
     await act(() => jest.advanceTimersByTime(2000));

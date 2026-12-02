@@ -68,10 +68,10 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
           </View>
 
           <View style={styles.dateSpinnersGrid}>
-            {columna({ clave: 'diaNac', etiqueta: 'DÍA', nombreCampo: 'día', valor: diaNac, maxLength: 2, placeholder: PLACEHOLDER_FECHA.dia, ajustar: ajustarDiaNacimiento })}
+            {columna({ clave: 'diaNac', etiqueta: 'Día', nombreCampo: 'día', valor: diaNac, maxLength: 2, placeholder: PLACEHOLDER_FECHA.dia, ajustar: ajustarDiaNacimiento })}
             {columna({
               clave: 'mesNac',
-              etiqueta: 'MES',
+              etiqueta: 'Mes',
               nombreCampo: 'mes',
               placeholder: PLACEHOLDER_FECHA.mes,
               valor: mesNac,
@@ -79,7 +79,7 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
               ajustar: ajustarMesNacimiento,
               sub: MESES_CORTOS[mesNac - 1] || '—',
             })}
-            {columna({ clave: 'anioNac', etiqueta: 'AÑO', nombreCampo: 'año', valor: anioNac, maxLength: 4, placeholder: PLACEHOLDER_FECHA.anio, ajustar: ajustarAnioNacimiento })}
+            {columna({ clave: 'anioNac', etiqueta: 'Año', nombreCampo: 'año', valor: anioNac, maxLength: 4, placeholder: PLACEHOLDER_FECHA.anio, ajustar: ajustarAnioNacimiento })}
           </View>
 
         </Animated.View>
@@ -87,7 +87,7 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
         <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
           <Animated.View style={[styles.liveAgePanel, edadBadgeAnimStyle]}>
             <View style={styles.liveAgeLeft}>
-              <Text style={styles.liveAgeLabel}>TU EDAD</Text>
+              <Text style={styles.liveAgeLabel}>Tu edad</Text>
               <Text style={styles.liveAgeSub}>
                 Se actualiza automáticamente cada cumpleaños
               </Text>

@@ -178,7 +178,7 @@ export default function ModalCardio({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.etiqueta}>ACTIVIDAD</Text>
+          <Text style={styles.etiqueta}>Actividad</Text>
           <View ref={refActividad} accessibilityRole="radiogroup" accessibilityLabel="Actividad" style={styles.filaChips}>
             {ACTIVIDADES_CARDIO.map((a) => (
               <Chip
@@ -197,7 +197,7 @@ export default function ModalCardio({
 
           {form.actividad === 'otra' ? (
             <View style={styles.campo}>
-              <Text style={styles.etiqueta}>NOMBRE DE LA ACTIVIDAD</Text>
+              <Text style={styles.etiqueta}>Nombre de la actividad</Text>
               <TextInput
                 ref={refNombre}
                 accessibilityLabel="Nombre de la actividad, obligatorio"
@@ -219,7 +219,7 @@ export default function ModalCardio({
           ) : null}
 
           <View style={styles.campo}>
-            <Text style={styles.etiqueta}>MINUTOS</Text>
+            <Text style={styles.etiqueta}>Minutos</Text>
             <TextInput
               ref={refMinutos}
               accessibilityLabel="Minutos, obligatorio"
@@ -239,7 +239,7 @@ export default function ModalCardio({
           </View>
 
           <View style={styles.campo}>
-            <Text style={styles.etiqueta}>DISTANCIA (KM, OPCIONAL)</Text>
+            <Text style={styles.etiqueta}>Distancia (km, opcional)</Text>
             <TextInput
               ref={refDistancia}
               accessibilityLabel="Distancia en kilómetros, opcional"

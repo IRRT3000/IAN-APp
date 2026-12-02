@@ -121,3 +121,17 @@ describe('Spec 111, CA-2: comida pendiente y kcal altas', () => {
   });
 });
 
+
+describe('Spec 176 (CA-1): primer entreno', () => {
+  const base = { perfilCompleto: true, hayMeta: true, ejerciciosHoy: 0, diasEntrenadosSemana: 0, metaSemanal: 3 };
+  it('sin entrenos en el historial sugiere el plan en casa', () => {
+    const s = siguienteAccion({ ...base, totalEntrenos: 0 }, 10);
+    expect(s.id).toBe('primer-entreno');
+    expect(s.accion).toEqual({ id: 'planes', texto: 'Empezar en casa', icono: 'home' });
+  });
+  it('con historial, o sin el dato, sigue la regla de siempre; con Entreno desmarcado, nunca', () => {
+    expect(siguienteAccion({ ...base, totalEntrenos: 4 }, 10).id).toBe('entreno');
+    expect(siguienteAccion(base, 10).id).toBe('entreno');
+    expect(siguienteAccion({ ...base, totalEntrenos: 0, areas: ['comida'] }, 10).id).not.toBe('primer-entreno');
+  });
+});

@@ -4,7 +4,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import GraficaPeso, { MAX_BARRAS_PESO, barraLlevaFecha, pasoEtiquetas } from '../src/components/cambioFisico/GraficaPeso';
+import GraficaPeso, { MAX_BARRAS_PESO, barraLlevaFecha, escalaConRangoMinimo, pasoEtiquetas } from '../src/components/cambioFisico/GraficaPeso';
 
 const HOY = '2026-11-28';
 const r = (fecha, pesoKg) => ({ id: fecha, fecha, pesoKg, creadoEn: 1 });
@@ -16,15 +16,23 @@ const alto = (testID) => {
   return Object.assign({}, ...estilo.filter(Boolean)).height;
 };
 
+describe('escalaConRangoMinimo (Spec 173, CA-2)', () => {
+  it('amplía un rango menor de 4 kg alrededor del centro y deja igual uno mayor', () => {
+    expect(escalaConRangoMinimo(57.5, 58)).toEqual({ min: 55.75, max: 59.75 });
+    expect(escalaConRangoMinimo(70, 80)).toEqual({ min: 70, max: 80 });
+  });
+});
+
 describe('GraficaPeso', () => {
-  it('con 3 pesos en 90 días muestra el resumen accesible y las alturas extremas', async () => {
+  it('con 3 pesos en 90 días muestra el resumen accesible; Spec 173: 1,7 kg no llena toda la altura', async () => {
     await render(<GraficaPeso registros={TRES} hoy={HOY} />);
     expect(screen.getByRole('radio', { name: 'Últimos 90 días' })).toBeChecked();
     expect(screen.getByRole('image').props.accessibilityLabel.split('. Peso promedio')[0]).toBe(
       'Peso en los últimos 90 días: de 80,1 a 78,4 kilos, 1,7 menos'
     );
-    expect(alto('barra-peso-0')).toBe(120);
-    expect(alto('barra-peso-2')).toBe(12);
+    expect(alto('barra-peso-0')).toBeGreaterThan(alto('barra-peso-2'));
+    expect(alto('barra-peso-0')).toBeLessThan(120);
+    expect(alto('barra-peso-2')).toBeGreaterThan(12);
     expect(screen.getByText('−1,7 kg')).toBeTruthy();
   });
 

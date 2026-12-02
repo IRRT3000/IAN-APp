@@ -131,10 +131,10 @@ describe('CA-1: «Editar perfil»', () => {
     await fireEvent.changeText(screen.getByLabelText('Nombre o alias, opcional'), 'Otra');
     await fireEvent.press(screen.getByText('Continuar'));
     await avanzarTiempo();
-    expect(screen.getByText('PASO 2 / 6')).toBeTruthy();
+    expect(screen.getByText('Paso 2')).toBeTruthy();
     await requestClose();
     await avanzarTiempo();
-    expect(screen.getByText('PASO 1 / 6')).toBeTruthy();
+    expect(screen.getByText('Paso 1')).toBeTruthy();
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 

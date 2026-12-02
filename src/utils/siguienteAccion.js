@@ -54,6 +54,7 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {number} [d.metaKcal] - Spec 111: meta de kcal de hoy (0 o ausente = sin meta)
  * @param {string[]} [d.areas] - Spec 123: áreas marcadas; ninguna regla sugiere un área desmarcada (ausente = las seis)
  * @param {{ hechos: number, total: number }} [d.progresoPerfil] - Spec 152: barra de la sugerencia «perfil»
+ * @param {number} [d.totalEntrenos] - Spec 176: registros de entreno en todo el historial (si falta, no cuenta)
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -82,6 +83,14 @@ export function siguienteAccion(d, hora) {
       id: 'regreso',
       texto: 'Qué bueno verte de nuevo. Empieza con algo pequeño: un vaso de agua ya cuenta.',
       accion: { id: 'agua', texto: '+ 250 ml', icono: 'droplet' },
+    };
+  }
+  // Spec 176 (CA-1): quien nunca ha entrenado empieza por un plan en casa, sin material (planes de la Spec 125).
+  if (activa('entreno') && d.totalEntrenos === 0 && (Number(d.ejerciciosHoy) || 0) === 0) {
+    return {
+      id: 'primer-entreno',
+      texto: '¿Tu primer entreno? Empieza con un plan en casa, sin material.',
+      accion: { id: 'planes', texto: 'Empezar en casa', icono: 'home' },
     };
   }
   const meta = Number(d.metaSemanal) || 0;

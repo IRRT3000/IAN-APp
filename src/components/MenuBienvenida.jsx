@@ -373,6 +373,8 @@ export default function MenuBienvenida({
       hoyHayActividad,
       diasSinActividad: diasSinActividadHoy,
       estancado: ejercicioEstancadoHoy,
+      // Spec 176 (CA-1): sin ningún entreno en el historial, la sugerencia es el plan en casa.
+      totalEntrenos: Array.isArray(entrenamientos) ? entrenamientos.length : undefined,
       // Spec 111 (RF-2): «Vas al día» solo con comida anotada y sin pasarse de la meta.
       comidasHoy,
       kcal,
@@ -551,6 +553,8 @@ export default function MenuBienvenida({
             // Spec 123: acciones del regreso cuando Agua está desmarcada.
             estudio: onIrAEstudio,
             checkin: irACheckin,
+            // Spec 176 (CA-1): abre Entrenos con «Rutinas» (y sus planes «Empiezo de cero») ya abierto.
+            planes: puedeRegistrar ? () => onRegistrar('planes') : onIrAFitnessTracker,
           }}
           // Spec 158 (CA-3): «Resumen del día» (Spec 117 I7) es un enlace dentro de la tarjeta.
           onResumenDia={() => setResumenDiaVisible(true)}

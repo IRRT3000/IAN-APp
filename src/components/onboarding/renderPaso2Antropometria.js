@@ -50,7 +50,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                   invalido={Boolean(erroresCampos?.estaturaCm)}
                   refEntrada={guardarRef('estaturaCm')}
                 />
-                <Text style={styles.instrumentUnitText}>CM</Text>
+                <Text style={styles.instrumentUnitText}>cm</Text>
               </View>
             </View>
 
@@ -96,7 +96,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                   invalido={Boolean(erroresCampos?.pesoInicialKg)}
                   refEntrada={guardarRef('pesoInicialKg')}
                 />
-                <Text style={styles.instrumentUnitText}>KG</Text>
+                <Text style={styles.instrumentUnitText}>kg</Text>
               </View>
             </View>
 
@@ -143,7 +143,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                     invalido={Boolean(erroresCampos?.pesoObjetivoKg)}
                     refEntrada={guardarRef('pesoObjetivoKg')}
                   />
-                  <Text style={styles.instrumentUnitText}>KG</Text>
+                  <Text style={styles.instrumentUnitText}>kg</Text>
                 </View>
               </View>
               <Text style={styles.campoPesoObjetivoNota}>
@@ -160,12 +160,12 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
           <View style={styles.anthropometryLiveCard}>
             <View style={styles.anthroMetricsRow}>
               <View style={styles.anthroMetricCol}>
-                <Text style={styles.anthroMetricLabel}>ESTATURA</Text>
+                <Text style={styles.anthroMetricLabel}>Estatura</Text>
                 <Text style={styles.anthroMetricVal}>{`${conDato(estaturaCm)} cm`}</Text>
               </View>
               <View style={styles.anthroDivider} />
               <View style={styles.anthroMetricCol}>
-                <Text style={styles.anthroMetricLabel}>PESO DE HOY</Text>
+                <Text style={styles.anthroMetricLabel}>Peso de hoy</Text>
                 <Text style={styles.anthroMetricVal}>
                   {`${conUnDecimal(pesoInicialKg)} kg`}
                 </Text>

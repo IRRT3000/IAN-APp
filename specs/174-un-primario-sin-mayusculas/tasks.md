@@ -1,0 +1,6 @@
+- [x] 107 textos a frase normal
+- [x] Primarios: Físico, Estudio, interruptores
+- [x] Kilos movidos
+- [x] Tests y snapshots
+- Pendiente para Ian: botones crema de Live Mode.
+- Nota: algunos estilos de esas etiquetas conservan letterSpacing pensado para mayúsculas.

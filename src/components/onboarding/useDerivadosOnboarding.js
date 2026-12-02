@@ -152,20 +152,20 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
     const mesesTotales = resumenTiempoEntreno.mesesTotales ?? 0;
     if (mesesTotales < 6) {
       return {
-        nivel: 'PRINCIPIANTE',
+        nivel: 'Principiante',
         detalle:
           'Al empezar, lo importante es la técnica y subir de forma gradual.',
       };
     }
     if (mesesTotales < 24) {
       return {
-        nivel: 'INTERMEDIO',
+        nivel: 'Intermedio',
         detalle:
           'Ya tienes base: el volumen semanal y la proteína marcan la diferencia.',
       };
     }
     return {
-      nivel: 'AVANZADO',
+      nivel: 'Avanzado',
       detalle:
         'Con experiencia, los avances vienen de planificar bien y ajustar los detalles.',
     };

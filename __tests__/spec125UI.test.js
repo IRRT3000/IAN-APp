@@ -299,15 +299,15 @@ describe('B3: filas ya rellenas, «Subir a X kg» y segundos', () => {
     expect(screen.queryByTestId('aviso-subir-peso')).toBeNull();
   });
 
-  test('plancha: cabecera «SEG», campos «Segundos de la serie N», placeholder «seg» y sin objetivo', async () => {
+  test('plancha: cabecera «Seg», campos «Segundos de la serie N», placeholder «seg» y sin objetivo', async () => {
     await guardarPlan('cero-casa', HOY);
     await montarEntrenos([sesion('Plancha isométrica abdominal', haceDias(2), 2, 0, 20)]);
     await pulsar('Empezar sesión: Casa · Sesión A · Semana 1');
     await pulsar('Saltar Sentadilla con peso corporal');
     await pulsar('Saltar Flexiones en la pared');
     await pulsar('Saltar Puente de glúteo en el suelo');
-    expect(screen.getByText('SEG')).toBeTruthy();
-    expect(screen.queryByText('REPS')).toBeNull();
+    expect(screen.getByText('Seg')).toBeTruthy();
+    expect(screen.queryByText('Reps')).toBeNull();
     const campo = screen.getByLabelText('Segundos de la serie 1');
     expect(campo.props.value).toBe('20');
     expect(campo.props.placeholder).toBe('seg');
@@ -361,7 +361,7 @@ describe('CA-4: caminar y movilidad', () => {
     // Abrir y cerrar otro cardio después no vuelve a arrancar nada.
     await pulsar('Salir de la rutina');
     await responderAlerta('Salir');
-    await pulsar('Registrar cardio');
+    await pulsar('Cardio: registrar');
     await pulsar('Cerrar sin guardar');
     await act(async () => {
       await new Promise((r) => setTimeout(r, 300));

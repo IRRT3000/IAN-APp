@@ -297,7 +297,7 @@ export const crearRenderPasoResumen = (ctx) =>
             etiqueta="Calorías"
             leido={`Calorías: ${resumen.calorias} kilocalorías`}
             valor={resumen.calorias}
-            unidad="KCAL"
+            unidad="kcal"
             etiquetaMenos="Bajar 50 kilocalorías"
             etiquetaMas="Subir 50 kilocalorías"
             onMenos={() => ajustarKcalResumen(-1)}

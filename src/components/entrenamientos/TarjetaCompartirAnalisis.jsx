@@ -68,7 +68,7 @@ const TarjetaCompartirAnalisis = forwardRef(function TarjetaCompartirAnalisis({ 
       accessibilityLabel={etiquetaTarjetaAnalisis(c)}
       testID="tarjeta-compartir-analisis"
     >
-      <Text style={styles.etiqueta}>ANÁLISIS DE LA SESIÓN</Text>
+      <Text style={styles.etiqueta}>Análisis de la sesión</Text>
       <Text style={styles.titulo} numberOfLines={2}>
         {c.titulo}
       </Text>

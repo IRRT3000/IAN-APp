@@ -48,10 +48,10 @@ describe('EstadisticasEstudioCard', () => {
 
   it('aparece aunque hoy no haya sesiones y desaparece sin sesiones válidas', async () => {
     await montar([s('2026-11-20', 45)]);
-    expect(screen.getByText('ESTADÍSTICAS')).toBeTruthy();
+    expect(screen.getByText('Estadísticas')).toBeTruthy();
     screen.unmount();
     await montar([s(HOY, 0), s('2026-12-01', 30)]);
-    expect(screen.queryByText('ESTADÍSTICAS')).toBeNull();
+    expect(screen.queryByText('Estadísticas')).toBeNull();
   });
 
   it('no usa accessibilityState', () => {

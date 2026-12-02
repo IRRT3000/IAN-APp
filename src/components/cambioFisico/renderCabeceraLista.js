@@ -132,7 +132,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                 <View style={styles.filaBotonesCaptura}>
                   {conCamara ? (
                     <Boton
-                      variante="primario"
+                      variante="secundario"
                       tamano="mediano"
                       icono="camera"
                       texto="Cámara"
@@ -143,7 +143,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     />
                   ) : null}
                   <Boton
-                    variante={conCamara ? 'secundario' : 'primario'}
+                    variante="secundario"
                     tamano="mediano"
                     icono="image"
                     texto="Galería"
@@ -154,9 +154,10 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                   />
                 </View>
 
-                {/* Spec 047: el peso también se puede anotar sin fotos ni IA. */}
+                {/* Spec 047: el peso también se puede anotar sin fotos ni IA. Spec 174 (CA-2): es la acción
+                    principal de Físico (la más frecuente); las fotos van como secundarias. */}
                 <Boton
-                  variante="fantasma"
+                  variante="primario"
                   tamano="mediano"
                   icono="edit-3"
                   texto="Anotar peso"

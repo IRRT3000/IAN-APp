@@ -42,7 +42,7 @@ import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
  * Spec 105g: ancho mínimo de la barra para «Nueva sesión» y «Cronómetro» con texto en una fila. Por debajo
  * (y con la letra al 100 %), «Cronómetro» pasa a botón de solo icono en la misma fila; con letra más grande, se apilan.
  */
-const ANCHO_MIN_BARRA_EN_FILA = 312;
+const ANCHO_MIN_BARRA_EN_FILA = 340;
 
 
 // Spec 157 (CA-1): mismo resorte que `Pulsable`, sin rebote (antes damping 15 / stiffness 250, ~540 ms).

@@ -102,8 +102,8 @@ describe('CA-3: formulario', () => {
     screen.getAllByRole('radio', { name: /^Comprensión: / }).forEach((r) => {
       expect(r).not.toBeChecked();
     });
-    expect(screen.getByText('NIVEL DE COMPRENSIÓN (OPCIONAL)')).toBeTruthy();
-    expect(screen.getByText('APUNTES (OPCIONAL)')).toBeTruthy();
+    expect(screen.getByText('Nivel de comprensión (opcional)')).toBeTruthy();
+    expect(screen.getByText('Apuntes (opcional)')).toBeTruthy();
     expect(screen.getByLabelText('Nivel de comprensión, opcional').props.accessibilityRole).toBe('radiogroup');
     await fireEvent.changeText(screen.getByLabelText('Tema estudiado'), 'Derivadas');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar sesión de estudio' }));
@@ -158,8 +158,8 @@ describe('CA-4: tarjeta y detalle sin comprensión ni apuntes', () => {
 
   test('el detalle muestra «SIN INDICAR» y no la sección de apuntes', async () => {
     await render(<DetalleSesionEstudioModal visible sesion={sesion} materia={MATERIAS[0]} onCerrar={jest.fn()} />);
-    expect(screen.getByText('SIN INDICAR')).toBeTruthy();
-    expect(screen.queryByText('APUNTES Y NOTAS')).toBeNull();
+    expect(screen.getByText('Sin indicar')).toBeTruthy();
+    expect(screen.queryByText('Apuntes y notas')).toBeNull();
     expect(screen.queryByText(/undefined|null/)).toBeNull();
   });
 });

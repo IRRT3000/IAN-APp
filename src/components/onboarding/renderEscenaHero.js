@@ -32,7 +32,7 @@ export const crearRenderEscenaHero = (ctx) => (...args) => {
   
           <Animated.View style={[styles.badgeWrapCenter, heroBadgeAnimStyle]}>
             <View style={styles.whitePillBadge}>
-              <Text style={styles.whitePillBadgeText}>BIENVENIDA</Text>
+              <Text style={styles.whitePillBadgeText}>Bienvenida</Text>
             </View>
           </Animated.View>
   
