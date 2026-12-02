@@ -43,6 +43,8 @@ export const ULTIMO_PASO = 12;
 export const ESCENA_CELEBRACION = 13;
 
 const PASOS_PERFIL = [PASO_NOMBRE, PASO_SEXO, PASO_NACIMIENTO, PASO_MEDIDAS, PASO_EXPERIENCIA, PASO_OBJETIVO];
+// Spec 249: el alta nueva solo pide lo justo para calcular las metas; lo demás va en «Terminar mis metas».
+const PASOS_ALTA = [PASO_NOMBRE, PASO_SEXO, PASO_NACIMIENTO, PASO_MEDIDAS, PASO_OBJETIVO];
 const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
 
 /**
@@ -54,14 +56,16 @@ const OBJETIVOS_CON_RITMO = ['Definición', 'Volumen'];
  * Spec 123 (RF-5): con `sinEntreno` («No entreno» o Entreno desmarcado) no se pregunta la proteína para fuerza
  * (queda automática). Spec 126 (RF-6): ni los días de entreno (con «No entreno» se guardan 0). La fecha de inicio (`PASO_EXPERIENCIA`) se mantiene en todos los modos.
  */
-export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo, sinEntreno = false } = {}) {
+export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo, sinEntreno = false, conExperiencia = false } = {}) {
   if (modoEdicion && modo !== 'metas') return PASOS_PERFIL;
   // Spec 126 (RF-6): sin entreno tampoco se pregunta cuántos días se entrena.
   const metas = sinEntreno ? [PASO_ACTIVIDAD] : [PASO_ACTIVIDAD, PASO_DIAS];
   if (OBJETIVOS_CON_RITMO.includes(objetivo)) metas.push(PASO_RITMO);
   if (!sinEntreno) metas.push(PASO_PROTEINA);
   metas.push(PASO_GRASA, PASO_RESUMEN);
-  return modo === 'metas' ? metas : [...PASOS_PERFIL, ...metas];
+  // Spec 249: el alta nueva tiene 5 pasos; «Terminar mis metas» (`conExperiencia`) empieza por la experiencia.
+  if (modo === 'metas') return conExperiencia ? [PASO_EXPERIENCIA, ...metas] : metas;
+  return PASOS_ALTA;
 }
 
 /**
@@ -69,7 +73,7 @@ export function pasosDelFlujo({ modo = 'completo', modoEdicion = false, objetivo
  * que asustaba; acepta `{ sinEntreno }` por compatibilidad, pero el texto es el mismo en todos los flujos.
  */
 export function textoDuracionAlta() {
-  return 'Unos 2 minutos para ajustar tus metas.';
+  return 'Menos de 1 minuto para empezar.'; // Spec 249
 }
 
 /** Preguntas de metas que se pueden saltar (el resumen no). */

@@ -7,6 +7,8 @@
  * Spec 095: los pasos del perfil se abren vacíos (nada elegido por defecto), así que cada escena se
  * fotografía al llegar y después se rellena con los datos del antiguo perfil por defecto: el
  * snapshot del perfil enviado NO cambia. La bienvenida suma el cuarto pilar y la duración real.
+ * Spec 249: el alta corta acaba en Objetivo; el perfil enviado cambia (fecha de inicio = hoy y metas
+ * pendientes) y el resto de escenas se fotografía en «Terminar mis metas».
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
@@ -45,7 +47,9 @@ afterEach(() => {
 });
 
 describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
-  test('modo alta: recorre las 6 escenas y guarda el mismo perfil', async () => {
+  // Spec 249: el alta corta acaba en Objetivo (guarda el perfil con metas pendientes y sale la celebración);
+  // la experiencia, las preguntas de metas y el resumen se recorren en «Terminar mis metas».
+  test('modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto', async () => {
     const guardado = jest
       .spyOn(storage, 'guardarPerfilCompletoUsuario')
       .mockImplementation(async (perfil) => ({ ...perfil, id: 'perfil-prueba' }));
@@ -82,23 +86,35 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
     await rellenarPasoActual();
 
     await presionarTexto('Continuar');
-    expect(toJSON()).toMatchSnapshot('escena 5 - experiencia');
-    sinJerga(toJSON());
-    await rellenarPasoActual();
-
-    await presionarTexto('Continuar');
     expect(toJSON()).toMatchSnapshot('escena 6 - objetivo');
     sinJerga(toJSON());
     await rellenarPasoActual();
 
-    await presionarTexto('Continuar');
+    await presionarTexto('Guardar perfil');
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(guardado.mock.calls[0][0]).toMatchSnapshot('perfil enviado a guardarPerfilCompletoUsuario');
+    expect(guardado.mock.calls[0][0]).toMatchObject({ metasPendientes: true, fechaInicioEntreno: '2026-11-23' });
     expect(onPerfilActualizado).toHaveBeenCalledTimes(1);
-    expect(toJSON()).toMatchSnapshot('escena 7 - actividad');
+    expect(toJSON()).toMatchSnapshot('escena 13 - celebracion');
     sinJerga(toJSON());
+    await unmount();
 
-    // Spec 105 (RF-e2): actividad y días ya no vienen elegidos en el primer alta; se eligen los de antes.
+    // «Terminar mis metas» con el perfil recién guardado: empieza por la experiencia.
+    const perfilGuardado = { ...guardado.mock.calls[0][0], id: 'perfil-prueba' };
+    const onCompletado = jest.fn();
+    const metas = await render(
+      <OnboardingBienvenidaModal visible modo="metas" perfilInicial={perfilGuardado} onCompletado={onCompletado} />
+    );
+    await avanzarTiempo();
+    expect(metas.toJSON()).toMatchSnapshot('escena 5 - experiencia');
+    sinJerga(metas.toJSON());
+    await rellenarPasoActual();
+
+    await presionarTexto('Continuar');
+    expect(metas.toJSON()).toMatchSnapshot('escena 7 - actividad');
+    sinJerga(metas.toJSON());
+
+    // Spec 105 (RF-e2) y Spec 189: actividad y días no vienen elegidos; se eligen los de antes.
     const eleccion = { 'escena 8 - dias': 'Actividad Ligera', 'escena 10 - proteina': '3 días' };
     for (const nombre of ['escena 8 - dias', 'escena 10 - proteina', 'escena 11 - grasa', 'escena 12 - resumen']) {
       if (eleccion[nombre]) {
@@ -106,21 +122,19 @@ describe('Caracterización OnboardingBienvenidaModal (Spec 022)', () => {
         await avanzarTiempo();
       }
       await presionarTexto('Continuar');
-      expect(toJSON()).toMatchSnapshot(nombre);
-      sinJerga(toJSON());
+      expect(metas.toJSON()).toMatchSnapshot(nombre);
+      sinJerga(metas.toJSON());
     }
 
-    await presionarTexto('Guardar perfil');
-    // Spec 189: actividad y días se guardan también al seguir (llamadas 2 y 3); la última son las metas.
-    expect(guardado).toHaveBeenCalledTimes(4);
-    expect(guardado.mock.calls[3][0]).toMatchSnapshot('datos de metas enviados a guardarPerfilCompletoUsuario');
+    await presionarTexto('Guardar metas');
+    // Spec 249 y 189: la experiencia, la actividad y los días se guardan al seguir (llamadas 2 a 4); la última son las metas.
+    expect(guardado).toHaveBeenCalledTimes(5);
+    expect(guardado.mock.calls[4][0]).toMatchSnapshot('datos de metas enviados a guardarPerfilCompletoUsuario');
     expect(guardarAgua).toHaveBeenCalledTimes(1);
     expect(guardarMeta).toHaveBeenCalledWith({ modo: 'auto' });
-    expect(onPerfilActualizado).toHaveBeenCalledTimes(2);
-    expect(toJSON()).toMatchSnapshot('escena 13 - celebracion');
-    sinJerga(toJSON());
+    expect(onCompletado).toHaveBeenCalledTimes(1);
 
-    unmount();
+    metas.unmount();
   });
 
   test('modo edición: arranca en la escena 1 con el perfil existente', async () => {

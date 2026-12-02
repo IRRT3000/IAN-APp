@@ -191,20 +191,37 @@ describe('CA-2: menores de 18', () => {
 });
 
 describe('CA-4: primer onboarding', () => {
-  test('con Definición hay 12 pasos y la cabecera «Saltar» salta solo la pregunta', async () => {
+  // Spec 249: el alta corta acaba en Objetivo (5 pasos); las metas y «Saltar» pasan a «Terminar mis metas».
+  test('con Definición el alta tiene 5 pasos y guarda al pasar Objetivo', async () => {
     const onCerrar = jest.fn();
     await render(<OnboardingBienvenidaModal visible onCerrar={onCerrar} />);
     await avanzarTiempo();
     await presionarTexto('Empezar');
     // Spec 095: cada paso del perfil se rellena (nada viene elegido).
-    await rellenarYContinuar(5, { ...DATOS_ALTA, objetivo: 'Definición' });
+    await rellenarYContinuar(4, { ...DATOS_ALTA, objetivo: 'Definición' });
     await presionarEtiqueta('Objetivo Bajar de peso');
-    expect(screen.getByText('Paso 6')).toBeTruthy();
+    expect(screen.getByText('Paso 5')).toBeTruthy();
+    await presionarTexto('Guardar perfil');
+    expect(guardado).toHaveBeenCalledTimes(1);
+    expect(guardado.mock.calls[0][0].metasPendientes).toBe(true);
+    expect(screen.getByText('Perfil listo')).toBeTruthy();
+    expect(onCerrar).not.toHaveBeenCalled();
+  });
+
+  // Spec 249: «Terminar mis metas» con Definición: experiencia + 6 preguntas; «Saltar» salta solo la pregunta.
+  test('«Terminar mis metas» con Definición tiene 7 pasos y «Saltar» salta solo la pregunta', async () => {
+    const onCerrar = jest.fn();
+    await montarMetas({ ...PERFIL_ADULTO, metasPendientes: true }, { onCerrar });
+    expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
+    expect(screen.getByText('Paso 1')).toBeTruthy();
     await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Paso 7')).toBeTruthy();
+    expect(screen.getByText('Paso 2')).toBeTruthy();
     await presionarEtiqueta('Saltar esta pregunta');
     expect(onCerrar).not.toHaveBeenCalled();
-    expect(screen.getByText('Paso 8')).toBeTruthy();
+    expect(screen.getByText('Paso 3')).toBeTruthy();
+    for (let i = 0; i < 4; i += 1) await presionarTexto('Continuar');
+    expect(screen.getByText('Paso 7')).toBeTruthy();
+    expect(screen.getByText('Esto es lo que te recomendamos')).toBeTruthy();
   });
 });

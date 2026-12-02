@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: datos de metas enviados a guardarPerfilCompletoUsuario 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: datos de metas enviados a guardarPerfilCompletoUsuario 1`] = `
 {
   "actualizarPesoActual": false,
   "diasEntrenoSemana": 3,
@@ -14,7 +14,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 }
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 0 - bienvenida 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 0 - bienvenida 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -238,7 +238,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Anota tu día y la IA te dice cómo vas. Unos 2 minutos para ajustar tus metas.
+              Anota tu día y la IA te dice cómo vas. Menos de 1 minuto para empezar.
             </Text>
           </View>
           <View
@@ -814,7 +814,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 1 - nombre 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 1 - nombre 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -1064,120 +1064,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -1602,7 +1488,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 2 - sexo 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 2 - sexo 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -1852,120 +1738,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -2684,7 +2456,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 3 - nacimiento 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 3 - nacimiento 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -2934,120 +2706,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -4235,7 +3893,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 4 - estatura y peso 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 4 - estatura y peso 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -4485,120 +4143,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -6340,7 +5884,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 5 - experiencia 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 5 - experiencia 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -6397,86 +5941,15 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
           }
         >
           <View
-            accessibilityLabel="Atrás"
-            accessibilityRole="button"
-            accessibilityState={
+            style={
               {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": false,
-                "expanded": undefined,
-                "selected": undefined,
+                "height": 44,
+                "width": 44,
               }
             }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-          >
-            <View
-              style={
-                [
-                  {
-                    "alignItems": "center",
-                    "backgroundColor": "#121211",
-                    "borderColor": "#2B2A27",
-                    "borderRadius": 12,
-                    "borderWidth": 1,
-                    "height": 44,
-                    "justifyContent": "center",
-                    "width": 44,
-                  },
-                  {
-                    "transform": [
-                      {
-                        "scale": 1,
-                      },
-                    ],
-                  },
-                ]
-              }
-            >
-              <Text
-                allowFontScaling={false}
-                selectable={false}
-                style={
-                  [
-                    {
-                      "color": "#EDEBE6",
-                      "fontSize": 20,
-                    },
-                    undefined,
-                    {
-                      "fontFamily": "feather",
-                      "fontStyle": "normal",
-                      "fontWeight": "normal",
-                    },
-                    {},
-                  ]
-                }
-              >
-                
-              </Text>
-            </View>
-          </View>
+          />
           <View
-            accessibilityLabel="Paso 5"
+            accessibilityLabel="Paso 1"
             accessible={true}
             style={
               {
@@ -6496,7 +5969,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Primeros pasos
+              Tus metas
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -6512,7 +5985,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 5
+              Paso 1
             </Text>
           </View>
           <View
@@ -6590,101 +6063,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -6942,7 +6320,10 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "minHeight": 50,
                             "paddingHorizontal": 16,
                           },
-                          false,
+                          {
+                            "backgroundColor": "#EDEBE6",
+                            "borderColor": "#EDEBE6",
+                          },
                         ],
                         {
                           "transform": [
@@ -6960,7 +6341,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         [
                           {
-                            "color": "#EDEBE6",
+                            "color": "#000000",
                             "fontSize": 18,
                           },
                           undefined,
@@ -6973,7 +6354,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         ]
                       }
                     >
-                      
+                      
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -6985,7 +6366,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "fontWeight": "700",
                             "letterSpacing": -0.1,
                           },
-                          false,
+                          {
+                            "color": "#000000",
+                          },
                         ]
                       }
                     >
@@ -7120,7 +6503,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    --/--/----
+                    23/11/2026
                   </Text>
                 </View>
                 <View
@@ -7283,7 +6666,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             false,
                           ]
                         }
-                        value=""
+                        value="23"
                       />
                     </View>
                     <View
@@ -7520,7 +6903,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             false,
                           ]
                         }
-                        value=""
+                        value="11"
                       />
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -7535,7 +6918,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        —
+                        NOV
                       </Text>
                     </View>
                     <View
@@ -7772,7 +7155,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             false,
                           ]
                         }
-                        value=""
+                        value="2026"
                       />
                     </View>
                     <View
@@ -7967,7 +7350,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        INICIO: --/--/----
+                        INICIO: 23/11/2026
                       </Text>
                     </View>
                   </View>
@@ -7986,7 +7369,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    —
+                    Recién iniciado
                   </Text>
                   <View
                     style={
@@ -8008,7 +7391,19 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    —
+                    Principiante
+                  </Text>
+                  <Text
+                    maxFontSizeMultiplier={1.4}
+                    style={
+                      {
+                        "color": "#A9A6A0",
+                        "fontSize": 12,
+                        "lineHeight": 18,
+                      }
+                    }
+                  >
+                    Al empezar, lo importante es la técnica y subir de forma gradual.
                   </Text>
                 </View>
               </View>
@@ -8133,7 +7528,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 6 - objetivo 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 6 - objetivo 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -8269,7 +7664,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 6"
+            accessibilityLabel="Paso 5"
             accessible={true}
             style={
               {
@@ -8305,7 +7700,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 6
+              Paso 5
             </Text>
           </View>
           <View
@@ -8383,120 +7778,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -9441,7 +8722,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
         }
       >
         <View
-          accessibilityLabel="Continuar"
+          accessibilityLabel="Guardar perfil"
           accessibilityRole="button"
           accessibilityState={
             {
@@ -9509,7 +8790,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Continuar
+              Guardar perfil
             </Text>
             <Text
               allowFontScaling={false}
@@ -9530,7 +8811,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 ]
               }
             >
-              
+              
             </Text>
           </View>
         </View>
@@ -9540,7 +8821,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 7 - actividad 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 7 - actividad 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -9676,7 +8957,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 7"
+            accessibilityLabel="Paso 2"
             accessible={true}
             style={
               {
@@ -9696,7 +8977,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Primeros pasos
+              Tus metas
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -9712,7 +8993,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 7
+              Paso 2
             </Text>
           </View>
           <View
@@ -9790,101 +9071,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -10585,6 +9771,71 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     </View>
                   </View>
                 </View>
+                <View
+                  accessibilityLabel="Saltar esta pregunta"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "minHeight": 44,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      style={
+                        {
+                          "color": "#A9A6A0",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                        }
+                      }
+                    >
+                      Saltar esta pregunta
+                    </Text>
+                  </View>
+                </View>
               </View>
             </View>
           </View>
@@ -10707,7 +9958,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 8 - dias 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 8 - dias 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -10843,7 +10094,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 8"
+            accessibilityLabel="Paso 3"
             accessible={true}
             style={
               {
@@ -10863,7 +10114,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Primeros pasos
+              Tus metas
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -10879,7 +10130,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 8
+              Paso 3
             </Text>
           </View>
           <View
@@ -10957,101 +10208,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -11986,6 +11142,71 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     </View>
                   </View>
                 </View>
+                <View
+                  accessibilityLabel="Saltar esta pregunta"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "minHeight": 44,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      style={
+                        {
+                          "color": "#A9A6A0",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                        }
+                      }
+                    >
+                      Saltar esta pregunta
+                    </Text>
+                  </View>
+                </View>
               </View>
             </View>
           </View>
@@ -12108,7 +11329,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 10 - proteina 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 10 - proteina 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -12244,7 +11465,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 9"
+            accessibilityLabel="Paso 4"
             accessible={true}
             style={
               {
@@ -12264,7 +11485,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Primeros pasos
+              Tus metas
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -12280,7 +11501,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 9
+              Paso 4
             </Text>
           </View>
           <View
@@ -12358,101 +11579,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -13186,6 +12312,71 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     </View>
                   </View>
                 </View>
+                <View
+                  accessibilityLabel="Saltar esta pregunta"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "minHeight": 44,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      style={
+                        {
+                          "color": "#A9A6A0",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                        }
+                      }
+                    >
+                      Saltar esta pregunta
+                    </Text>
+                  </View>
+                </View>
               </View>
             </View>
           </View>
@@ -13308,7 +12499,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 11 - grasa 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 11 - grasa 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -13444,7 +12635,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 10"
+            accessibilityLabel="Paso 5"
             accessible={true}
             style={
               {
@@ -13464,7 +12655,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Primeros pasos
+              Tus metas
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -13480,7 +12671,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 10
+              Paso 5
             </Text>
           </View>
           <View
@@ -13558,101 +12749,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -14121,6 +13217,71 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     </View>
                   </View>
                 </View>
+                <View
+                  accessibilityLabel="Saltar esta pregunta"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                >
+                  <View
+                    style={
+                      [
+                        {
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "minHeight": 44,
+                        },
+                        {
+                          "transform": [
+                            {
+                              "scale": 1,
+                            },
+                          ],
+                        },
+                      ]
+                    }
+                  >
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      style={
+                        {
+                          "color": "#A9A6A0",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                        }
+                      }
+                    >
+                      Saltar esta pregunta
+                    </Text>
+                  </View>
+                </View>
               </View>
             </View>
           </View>
@@ -14243,7 +13404,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 12 - resumen 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 12 - resumen 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -14379,7 +13540,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 11"
+            accessibilityLabel="Paso 6"
             accessible={true}
             style={
               {
@@ -14399,7 +13560,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Primeros pasos
+              Tus metas
             </Text>
             <Text
               maxFontSizeMultiplier={1.4}
@@ -14415,7 +13576,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 11
+              Paso 6
             </Text>
           </View>
           <View
@@ -14493,101 +13654,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           }
         >
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
-          <View
-            style={
-              [
-                {
-                  "borderRadius": 999,
-                  "flex": 1,
-                  "height": 4,
-                },
-                {
-                  "backgroundColor": undefined,
-                  "transform": [
-                    {
-                      "scaleY": undefined,
-                    },
-                  ],
-                },
-              ]
-            }
-          />
           <View
             style={
               [
@@ -15553,7 +14619,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
         }
       >
         <View
-          accessibilityLabel="Guardar perfil"
+          accessibilityLabel="Guardar metas"
           accessibilityRole="button"
           accessibilityState={
             {
@@ -15621,7 +14687,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Guardar perfil
+              Guardar metas
             </Text>
             <Text
               allowFontScaling={false}
@@ -15652,7 +14718,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: escena 13 - celebracion 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: escena 13 - celebracion 1`] = `
 <Modal
   animationType="fade"
   onRequestClose={[Function]}
@@ -16011,7 +15077,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Atleta · undefined
+                  Atleta · Hombre
                 </Text>
               </View>
               <View
@@ -16078,7 +15144,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  --/--/----
+                  26/11/2010
                 </Text>
               </View>
               <View
@@ -16237,7 +15303,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  1 año y 22 días
+                  Recién iniciado
                 </Text>
                 <Text
                   maxFontSizeMultiplier={1.4}
@@ -16251,7 +15317,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Desde --/--/----
+                  Desde 23/11/2026
                 </Text>
               </View>
               <View
@@ -16303,7 +15369,9 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       "fontWeight": "700",
                     }
                   }
-                />
+                >
+                  Mantener mi peso
+                </Text>
               </View>
             </View>
             <View
@@ -16479,12 +15547,12 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
 </Modal>
 `;
 
-exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 6 escenas y guarda el mismo perfil: perfil enviado a guardarPerfilCompletoUsuario 1`] = `
+exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorre las 5 escenas, guarda el perfil y «Terminar mis metas» recorre el resto: perfil enviado a guardarPerfilCompletoUsuario 1`] = `
 {
   "alturaCm": 182,
   "diasEntrenoSemana": 3,
   "estaturaCm": 182,
-  "fechaInicioEntreno": "2025-11-01",
+  "fechaInicioEntreno": "2026-11-23",
   "fechaNacimiento": "2010-11-26",
   "metasPendientes": true,
   "nivelActividad": "ligera",

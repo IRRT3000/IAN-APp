@@ -224,7 +224,7 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
       .then(() => guardarAreas([...AREAS_SALUD]))
       .catch(avisarErrorAreas);
     // Spec 126 (RF-6): el flujo sin entreno ya no tiene ni proteína ni días; el «Paso x de n» sale de él.
-    const flujoSinEntreno = pasosDelFlujo({ modo, modoEdicion, objetivo, sinEntreno: true });
+    const flujoSinEntreno = pasosDelFlujo({ modo, modoEdicion, objetivo, sinEntreno: true, conExperiencia: modo === 'metas' && metasPendientes });
     const siguiente = flujoSinEntreno[flujoSinEntreno.indexOf(escena) + 1];
     if (siguiente === undefined) return;
     vibrarInicioPresionBorrado();
@@ -382,9 +382,12 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
   };
 
   /** Guarda los 6 datos del perfil (como antes de la Spec 069). Lanza si no se pudo. */
+  // Spec 249: sin el paso de experiencia (alta corta), el inicio de entreno es hoy.
+  const fechaInicioGuardada = flujo.includes(PASO_EXPERIENCIA) ? fechaInicioEntrenoEfectiva : obtenerFechaLocal();
+
   const guardarPerfilBase = async () => {
     // Spec 095 (revisión): nunca se guarda un perfil con datos vacíos; si no, el guardado rellenaría valores inventados.
-    const faltaDato = [sexo, fechaNacimientoYYYYMMDD, estaturaCm, pesoInicialKg, fechaInicioEntrenoEfectiva, objetivo].some(
+    const faltaDato = [sexo, fechaNacimientoYYYYMMDD, estaturaCm, pesoInicialKg, fechaInicioGuardada, objetivo].some(
       (v) => v === null || v === undefined || v === ''
     );
     if (faltaDato) throw new Error('Faltan datos del perfil.');
@@ -411,7 +414,7 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
       estaturaCm: alturaRedondeada,
       pesoKgBase: pesoRedondeado,
       pesoInicialKg: pesoRedondeado,
-      fechaInicioEntreno: fechaInicioEntrenoEfectiva,
+      fechaInicioEntreno: fechaInicioGuardada,
       objetivo,
       onboardingCompletado: true,
       // Spec 105 (105e.2): este guardado ya marca el perfil como completo, antes de las preguntas de metas.
@@ -503,7 +506,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
       vibrarToqueComparacion();
       // Spec 181: con borrador, «Seguir donde lo dejé» rellena los campos y va al paso donde se quedó.
       const pasoBorrador = hayBorrador && reanudarBorrador ? await reanudarBorrador() : null;
-      irA(pasoBorrador ?? flujo[0], 1);
+      // Spec 249: un borrador viejo guardado en un paso que ya no existe sigue en Objetivo.
+      irA(pasoBorrador == null ? flujo[0] : flujo.includes(pasoBorrador) ? pasoBorrador : PASO_OBJETIVO, 1);
       return;
     }
 
@@ -526,6 +530,19 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
         irAlSiguiente();
         return false;
       }, 'No se pudo guardar el perfil. Inténtalo de nuevo.');
+      return;
+    }
+
+    // Spec 249: en «Terminar mis metas» tras el alta corta, la experiencia se guarda al seguir.
+    if (modo === 'metas' && metasPendientes && escena === PASO_EXPERIENCIA) {
+      await conCandado(async () => {
+        const guardado = await guardarPerfilCompletoUsuario({ fechaInicioEntreno: fechaInicioEntrenoEfectiva, actualizarPesoActual: false });
+        // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto.
+        if (guardado?.fechaInicioEntreno !== fechaInicioEntrenoEfectiva) throw new Error('No se pudo guardar.');
+        onPerfilActualizado?.(guardado);
+        irAlSiguiente();
+        return false;
+      }, 'No se pudo guardar. Inténtalo de nuevo.');
       return;
     }
 
@@ -624,7 +641,7 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
       estaturaCm: alturaRedondeada,
       pesoKgBase: pesoRedondeado,
       pesoInicialKg: pesoRedondeado,
-      fechaInicioEntreno: fechaInicioEntrenoEfectiva,
+      fechaInicioEntreno: fechaInicioGuardada,
       objetivo,
       onboardingCompletado: true,
     };

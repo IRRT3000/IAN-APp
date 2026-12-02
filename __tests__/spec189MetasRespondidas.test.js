@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as storage from '../src/services/storage';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
-import { avanzarTiempo, pulsarEtiqueta, pulsarTexto, rellenarYContinuar } from '../test-utils/altaOnboarding';
+import { avanzarTiempo, pulsarEtiqueta, pulsarTexto } from '../test-utils/altaOnboarding';
 
 const AHORA = new Date(2026, 11, 2, 10, 0, 0);
 const PERFIL = {
@@ -39,12 +39,15 @@ describe('CA-4: storage', () => {
   });
 });
 
-describe('CA-1: alta nueva', () => {
+// Spec 249: el alta corta ya no pregunta la actividad; se responde en «Terminar mis metas» (tras la experiencia).
+describe('CA-1: «Terminar mis metas» tras el alta corta', () => {
   test('Continuar en actividad guarda «sedentaria»; un doble toque avanza una sola vez', async () => {
-    await render(<OnboardingBienvenidaModal visible onCerrar={jest.fn()} />);
+    const perfilInicial = { ...PERFIL, nivelActividad: 'ligera' };
+    await storage.guardarPerfilCompletoUsuario(perfilInicial);
+    await render(<OnboardingBienvenidaModal visible modo="metas" perfilInicial={perfilInicial} onCerrar={jest.fn()} />);
     await avanzarTiempo();
-    await pulsarTexto('Empezar');
-    await rellenarYContinuar(6);
+    expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
+    await pulsarTexto('Continuar');
     expect(screen.getByText('¿Cuánto te mueves fuera del gimnasio?')).toBeTruthy();
     await pulsarEtiqueta('Actividad Sedentaria');
     const boton = screen.getByText('Continuar');
@@ -67,6 +70,8 @@ describe('CA-2 y CA-3: «Terminar mis metas»', () => {
       <OnboardingBienvenidaModal visible modo="metas" perfilInicial={{ ...PERFIL, metasRespondidas: ['nivelActividad'] }} onCerrar={jest.fn()} />
     );
     await avanzarTiempo();
+    // Spec 249: con metas pendientes se empieza por «¿Desde cuándo entrenas?».
+    await pulsarTexto('Continuar');
     expect(screen.getByLabelText('Actividad Sedentaria')).toBeChecked();
     await pulsarTexto('Continuar');
     expect(screen.getByText('¿Cuántos días entrenas a la semana?')).toBeTruthy();

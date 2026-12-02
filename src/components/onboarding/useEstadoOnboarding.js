@@ -2,7 +2,7 @@
  * Estado del formulario, valores animados, efectos de entrada y transición entre escenas.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
-import { EASE_OUT_STRONG, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PRIMER_PASO, PRIMER_PASO_METAS, SPRING_ELASTIC, SPRING_SCENE, SPRING_SNAPPY, ULTIMO_PASO, obtenerMaxDiasMes } from './base';
+import { EASE_OUT_STRONG, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCIA, PRIMER_PASO, PRIMER_PASO_METAS, SPRING_ELASTIC, SPRING_SCENE, SPRING_SNAPPY, ULTIMO_PASO, obtenerMaxDiasMes } from './base';
 import { cargarMetaSemanal } from '../../services/preferenciaMetaSemanal';
 import { cargarMetaAgua } from '../../services/preferenciaMetaAgua';
 import { DIAS_ENTRENO_POR_DEFECTO, NIVEL_ACTIVIDAD_POR_DEFECTO } from '../../utils/metaNutricional';
@@ -32,7 +32,15 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
   // 1 = Nombre, 2 = Sexo, 3 = Fecha de nacimiento (Spec 050: una pregunta por pantalla)
   // 4 = Estatura y peso, 5 = Experiencia, 6 = Objetivo
   // 7–11 = Preguntas de metas, 12 = Resumen (Spec 069), 13 = Celebración
-  const escenaDeEntrada = modo === 'metas' ? PRIMER_PASO_METAS : modoEdicion ? PRIMER_PASO : ESCENA_BIENVENIDA;
+  // Spec 249: con metas pendientes (alta corta), «Terminar mis metas» empieza por la experiencia.
+  const escenaDeEntrada =
+    modo === 'metas'
+      ? perfilInicial?.metasPendientes === true
+        ? PASO_EXPERIENCIA
+        : PRIMER_PASO_METAS
+      : modoEdicion
+        ? PRIMER_PASO
+        : ESCENA_BIENVENIDA;
   const [escena, setEscena] = useState(escenaDeEntrada);
 
   // Estados del formulario biométrico

@@ -63,7 +63,8 @@ function OnboardingBienvenidaModal({
   // Spec 123 (RF-5): sin Entreno (por «No entreno» o desmarcado en Configuración) no se pregunta la proteína.
   const entrenoDesmarcado = Array.isArray(areasActivas) && !areasActivas.includes('entreno');
   const sinEntrenoFlujo = sinEntreno || entrenoDesmarcado;
-  const flujo = pasosDelFlujo({ modo, modoEdicion, objetivo, sinEntreno: sinEntrenoFlujo });
+  // Spec 249: «Terminar mis metas» tras un alta corta también pregunta desde cuándo entrenas.
+  const flujo = pasosDelFlujo({ modo, modoEdicion, objetivo, sinEntreno: sinEntrenoFlujo, conExperiencia: modo === 'metas' && perfilInicial?.metasPendientes === true });
   // Spec 095 (RF-6): el peso objetivo solo se pregunta en el alta completa.
   const mostrarPesoObjetivo = !modoEdicion && modo !== 'metas';
   // Spec 181: borrador del alta nueva (pasos Nombre a Objetivo).

@@ -1,0 +1,3 @@
+- [x] 1-4
+- Ya pasaba antes (no se arregla aquí): con «No entreno», al seguir en Actividad se marca `diasEntrenoSemana` como respondido, pero no se guardan los 0 días (useAccionesOnboarding ~566-576).
+- Sin camino tras la 249 (se dejan, no se borran por cambio quirúrgico): el `irAlSiguiente` tras Objetivo en el alta y `altaNueva && modo !== 'metas'` en guardaAlSeguir.

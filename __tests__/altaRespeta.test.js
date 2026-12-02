@@ -10,7 +10,7 @@ import { CLAVE_PREFERENCIAS } from '../src/services/sonidos';
 import { cargarMetaSemanal, recargarMetaSemanal } from '../src/services/preferenciaMetaSemanal';
 import { STORAGE_KEY_PERFIL, cargarPerfilUsuario } from '../src/services/storage';
 import * as accesibilidad from '../src/utils/accesibilidad';
-import { avanzarTiempo, escribir, pulsarEtiqueta, pulsarTexto, rellenarYContinuar } from '../test-utils/altaOnboarding';
+import { avanzarTiempo, escribir, pulsarEtiqueta, pulsarTexto, rellenarPasoActual, rellenarYContinuar } from '../test-utils/altaOnboarding';
 
 const AHORA = new Date(2026, 10, 28, 10, 0, 0);
 
@@ -46,11 +46,21 @@ const montarAlta = async () => {
   await pulsarTexto('Empezar');
 };
 
-/** Primer alta hasta el paso de actividad (Mantenimiento: sin paso de ritmo). */
+/**
+ * Spec 249: el alta corta acaba en Objetivo; la actividad se pregunta en «Terminar mis metas»
+ * (modo metas con metas pendientes, que empieza por la experiencia). Mantenimiento: sin paso de ritmo.
+ */
 const irAActividad = async () => {
   await montarAlta();
   await pulsarTexto('Continuar'); // nombre (opcional)
-  await rellenarYContinuar(5);
+  await rellenarYContinuar(3);
+  await rellenarPasoActual();
+  await pulsarTexto('Guardar perfil');
+  await screen.unmount();
+  const perfil = await cargarPerfilUsuario();
+  await render(<OnboardingBienvenidaModal visible modo="metas" perfilInicial={perfil} onCerrar={jest.fn()} />);
+  await avanzarTiempo();
+  await pulsarTexto('Continuar'); // ¿Desde cuándo entrenas?
   expect(screen.getByText('¿Cuánto te mueves fuera del gimnasio?')).toBeTruthy();
 };
 
@@ -66,7 +76,8 @@ const DIAS = [0, 1, 2, 3, 4, 5, 6, 7].map((d) => (d === 1 ? '1 día' : `${d} dí
 const ningunaMarcada = (etiquetas) => etiquetas.forEach((e) => expect(screen.getByLabelText(e)).not.toBeChecked());
 
 /** Desde el paso de días hasta guardar las metas (proteína, grasa y resumen). */
-const terminarDesdeDias = async (boton = 'Guardar perfil') => {
+// Spec 249: las metas del alta se guardan ahora en «Terminar mis metas» («Guardar metas»).
+const terminarDesdeDias = async (boton = 'Guardar metas') => {
   await pulsarTexto('Continuar');
   await pulsarTexto('Continuar');
   await pulsarTexto('Continuar');
@@ -95,7 +106,7 @@ describe('CA-e1: la meta semanal sale del alta', () => {
     await pulsarEtiqueta('Saltar esta pregunta');
     await pulsarTexto('Continuar');
     await pulsarTexto('Continuar');
-    await pulsarTexto('Guardar perfil');
+    await pulsarTexto('Guardar metas'); // Spec 249
     expect(await cargarMetaSemanal()).toBe(4);
   });
 

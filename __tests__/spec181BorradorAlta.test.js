@@ -20,7 +20,7 @@ import { esClavePermitida } from '../src/services/respaldo';
 import { PREFIJO_CLAVES_APP } from '../src/services/borrarTodo';
 import { pasoParaReanudar } from '../src/utils/reanudarAlta';
 import { PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO } from '../src/components/onboarding/base';
-import { escribir, rellenarYContinuar } from '../test-utils/altaOnboarding';
+import { escribir, rellenarPasoActual, rellenarYContinuar } from '../test-utils/altaOnboarding';
 
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
 const HOY = '2026-11-23';
@@ -146,11 +146,14 @@ describe('en el alta', () => {
     expect(screen.getByLabelText('Nombre o alias, opcional').props.value).toBe('Ana');
   });
 
+  // Spec 249: el alta corta tiene 4 pasos tras el nombre y Objetivo es el último («Guardar perfil»).
   test('CA-3: pasar Objetivo borra el borrador (también lo pendiente)', async () => {
     await montar();
     await pulsar('Empezar');
     await pulsar('Continuar');
-    await rellenarYContinuar(5);
+    await rellenarYContinuar(3);
+    await rellenarPasoActual();
+    await pulsar('Guardar perfil');
     await avanzar(1000);
     expect(screen.queryByText('¿Cuál es tu objetivo?')).toBeNull();
     expect(await AsyncStorage.getItem(CLAVE_BORRADOR_ALTA)).toBeNull();
@@ -173,23 +176,12 @@ describe('en el alta', () => {
     expect(JSON.parse(await AsyncStorage.getItem(CLAVE_BORRADOR_ALTA))?.nombre).toBe('Anita');
   });
 
-  test('CA-5: «No entreno» sigue elegido al volver', async () => {
-    const vista = await montar();
-    await pulsar('Empezar');
-    await pulsar('Continuar');
-    await rellenarYContinuar(3);
-    expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('No entreno: solo quiero cuidar mi salud'));
-    await avanzar(500);
-    expect((await leer()).sinEntreno).toBe(true);
-    await cerrar(vista);
-
-    await reabrir(vista);
+  // Spec 249 (CA-5): «¿Desde cuándo entrenas?» ya no está en el alta; un borrador guardado ahí sigue en Objetivo.
+  test('CA-5: un borrador guardado en «Desde cuándo entrenas» se reanuda en Objetivo', async () => {
+    await guardarBorradorAlta({ ...COMPLETO, escena: PASO_EXPERIENCIA, sinEntreno: true });
+    await montar();
     await pulsar('Seguir donde lo dejé');
     expect(screen.getByText('¿Cuál es tu objetivo?')).toBeTruthy();
-    // Sin entreno, tras Objetivo y Actividad no se pregunta por los días.
-    await rellenarYContinuar(2);
-    expect(screen.queryByText('¿Cuántos días entrenas a la semana?')).toBeNull();
-    expect(screen.queryByText('¿Cuánto te mueves fuera del gimnasio?')).toBeNull();
+    expect(screen.queryByText('¿Desde cuándo entrenas?')).toBeNull();
   });
 });
