@@ -12,7 +12,7 @@ import { useClaveIA, releerClaveIA } from '../src/utils/useClaveIA';
 import { suscribirCambioClave } from '../src/utils/eventoClaveIA';
 import {
   ESQUEMA_ANALISIS_SESION,
-  LARGO_VEREDICTO_SESION,
+  LARGO_RESUMEN_SESION,
   PREFIJO_ANALISIS_SESION,
   construirContextoSesion,
   construirPromptAnalisisSesion,
@@ -172,9 +172,10 @@ describe('RF-4: contexto y prompt de la sesión', () => {
 
 describe('RF-4: validador del esquema', () => {
   const nombres = ['Sentadilla', 'Press banca'];
-  test('recorta el veredicto (Spec 149: 90 caracteres) y deja 3 puntos', () => {
+  // Spec 264 (CA-4): la validación tolera hasta el límite de lectura (240).
+  test('recorta el veredicto (Spec 264: 240 caracteres) y deja 3 puntos', () => {
     const v = validarAnalisisSesion({ ...ANALISIS_OK, resumen: 'a'.repeat(400), puntos: ['1', '2', '3', '4'] }, nombres);
-    expect(v.resumen.length).toBe(LARGO_VEREDICTO_SESION);
+    expect(v.resumen.length).toBe(LARGO_RESUMEN_SESION);
     expect(v.puntos).toEqual(['1', '2', '3']);
   });
   test('una sugerencia de un ejercicio que no se envió es null', () => {

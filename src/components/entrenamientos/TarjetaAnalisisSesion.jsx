@@ -16,12 +16,7 @@ import { StyleSheet, View } from 'react-native';
 import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
-import {
-  firmaSesion,
-  LARGO_PUNTO_CORTO_SESION,
-  LARGO_VEREDICTO_SESION,
-  recortarTextoSesion,
-} from '../../utils/analisisSesion';
+import { firmaSesion } from '../../utils/analisisSesion';
 import { soloFuerza } from '../../utils/cardio';
 import { datosSesionParaCompartir } from '../../utils/tarjetaCompartir';
 import ModalCompartirEntreno from './ModalCompartirEntreno';
@@ -158,7 +153,7 @@ export default function TarjetaAnalisisSesion({
         <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
         <ParteEntrada key={`v-${llegada.n}`} indice={0} animar={animar}>
           <Text style={styles.resumen} testID="analisis-sesion-veredicto">
-            {recortarTextoSesion(resumen, LARGO_VEREDICTO_SESION)}
+            {resumen}
           </Text>
         </ParteEntrada>
         {puntos.map((p, i) => (
@@ -166,7 +161,7 @@ export default function TarjetaAnalisisSesion({
             <Text style={styles.vineta} aria-hidden>
               ·
             </Text>
-            <Text style={styles.punto}>{recortarTextoSesion(p, LARGO_PUNTO_CORTO_SESION)}</Text>
+            <Text style={styles.punto}>{p}</Text>
           </ParteEntrada>
         ))}
         {sugerencia ? (

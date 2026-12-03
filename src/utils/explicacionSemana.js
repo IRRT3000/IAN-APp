@@ -4,7 +4,7 @@
  * usuario, nombres, notas ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
-import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA, recortarTextoIA } from './textoIA';
 import { etiquetaObjetivo } from './textosObjetivo';
 import { LARGO_EXPLICACION_SEMANA, LARGO_SUGERENCIA_SEMANA } from './constancia';
 
@@ -79,11 +79,6 @@ REGLAS:
 Devuelve solo el objeto JSON del esquema.`;
 }
 
-const recortar = (v, max) => {
-  const limpio = v.replace(/\s+/g, ' ').trim();
-  return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
-};
-
 /**
  * Valida y normaliza la respuesta. Corta a 300/140 caracteres (como la Spec 115) y devuelve null solo si
  * falta un campo, está vacío o no es texto.
@@ -91,8 +86,8 @@ const recortar = (v, max) => {
 export function validarExplicacionSemana(json) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
   if (typeof json.explicacion !== 'string' || typeof json.sugerencia !== 'string') return null;
-  const explicacion = recortar(json.explicacion, LARGO_EXPLICACION_SEMANA);
-  const sugerencia = recortar(json.sugerencia, LARGO_SUGERENCIA_SEMANA);
+  const explicacion = recortarTextoIA(json.explicacion, LARGO_EXPLICACION_SEMANA);
+  const sugerencia = recortarTextoIA(json.sugerencia, LARGO_SUGERENCIA_SEMANA);
   if (!explicacion || !sugerencia) return null;
   return { explicacion, sugerencia };
 }

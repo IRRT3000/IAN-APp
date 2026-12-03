@@ -5,7 +5,7 @@
  * otros datos del usuario ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
-import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA, recortarTextoIA } from './textoIA';
 import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { normalizarNombre } from './progresoEjercicio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
@@ -144,17 +144,12 @@ REGLAS:
 Devuelve solo el objeto JSON del esquema.`;
 }
 
-const recortar = (v, max) => {
-  const limpio = v.replace(/\s+/g, ' ').trim();
-  return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
-};
-
 /** Valida y normaliza la respuesta: corta a 240/160 caracteres y devuelve null si falta un campo o está vacío. */
 export function validarExplicacionProgreso(json) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
   if (typeof json.resumen !== 'string' || typeof json.consejo !== 'string') return null;
-  const resumen = recortar(humanizarFechasISO(json.resumen), LARGO_RESUMEN_PROGRESO);
-  const consejo = recortar(humanizarFechasISO(json.consejo), LARGO_CONSEJO_PROGRESO);
+  const resumen = recortarTextoIA(humanizarFechasISO(json.resumen), LARGO_RESUMEN_PROGRESO);
+  const consejo = recortarTextoIA(humanizarFechasISO(json.consejo), LARGO_CONSEJO_PROGRESO);
   if (!resumen || !consejo) return null;
   return { resumen, consejo };
 }

@@ -4,9 +4,9 @@
  * fotos ni texto libre del usuario.
  */
 import { obtenerFechaLocal } from './dateUtilsLocal';
-import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
+import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA, recortarTextoIA } from './textoIA';
 import { etiquetaObjetivo } from './textosObjetivo';
-import { ETIQUETAS_ANIMO } from './textosCheckin';
+import { FRASES_ANIMO_IA, REGLA_ANIMO_CON_PALABRAS } from './textosCheckin';
 
 /** Copia de `OBJETIVOS_PERFIL_VALIDOS` (storage.js); un test vigila que coincidan. Así nunca sale texto libre. */
 export const OBJETIVOS_CONSEJO = ['Mantenimiento', 'Volumen', 'Definición', 'Recomposición'];
@@ -238,8 +238,8 @@ export function construirContextoConsejo({
 }
 
 const oNoDefinida = (v, unidad = '') => (v === null || v === undefined ? 'sin meta' : `${v}${unidad}`);
-// Spec 263 (CA-6): el ánimo en palabras («muy mal» … «muy bien»), nunca como número.
-const palabraAnimo = (n) => ETIQUETAS_ANIMO[Math.round(n) - 1]?.toLowerCase();
+// Spec 263 (CA-6): el ánimo en palabras, nunca como número. Spec 264 (CA-5): como frase hecha («te sentiste bien»).
+const fraseAnimo = (n) => FRASES_ANIMO_IA[Math.min(5, Math.max(1, Math.round(n))) - 1];
 
 /** Spec 263 (CA-7): la línea de la meta semanal según lo que cuenta; sin línea si su área está apagada. */
 function lineaMetaSemanal(c, activa) {
@@ -263,6 +263,7 @@ function reglasSpec263(c, recientes) {
     areas.includes('agua') && !c.aguaBaja ? 'El agua va al día para la hora: no la propongas como tema principal.' : null,
     animoHoy === 1 || animoHoy === 2 ? 'Su ánimo de hoy es bajo: tenlo en cuenta y propón algo suave y alcanzable.' : null,
     c.animo ? 'No escribas el ánimo como número.' : null,
+    c.animo ? REGLA_ANIMO_CON_PALABRAS : null,
     c.metaCuenta === 'estudio' ? 'Su meta semanal es de estudio: no le pidas que entrene ni que registre un entreno.' : null,
     'Si el área es descanso, "accion" no puede ser entreno.',
   ];
@@ -312,7 +313,7 @@ ${lineas(
   activa('estudio') && `- Días con estudio: ${s.diasEstudio} | Minutos de estudio: ${s.minutosEstudio}`,
   c.sueno && `- Sueño medio: ${c.sueno.media ?? 'sin datos'} h (${c.sueno.dias} días con dato)`,
   c.animo &&
-    `- Ánimo medio: ${c.animo.media != null ? palabraAnimo(c.animo.media) : 'sin datos'} (${c.animo.dias} días con dato)`
+    `- Ánimo de la semana: ${c.animo.media != null ? `en general ${fraseAnimo(c.animo.media)}` : 'sin datos'} (${c.animo.dias} días con dato)`
 )}
 
 HOY (en curso, hora local ${c.hora}):
@@ -322,7 +323,7 @@ ${lineas(
   activa('agua') && `- Agua: ${c.hoy.aguaMl} ml`,
   activa('estudio') && `- Estudio: ${c.hoy.minutosEstudio} min`,
   c.sueno && `- Sueño de anoche: ${c.sueno.hoy ?? 'sin registrar'}${c.sueno.hoy ? ' h' : ''}`,
-  c.animo && `- Ánimo de hoy: ${c.animo.hoy != null ? palabraAnimo(c.animo.hoy) : 'sin registrar'}`
+  c.animo && `- Ánimo de hoy: ${c.animo.hoy != null ? fraseAnimo(c.animo.hoy) : 'sin registrar'}`
 )}
 
 METAS:
@@ -347,17 +348,11 @@ ${reglasExtra.map((r, i) => `${i + 9}. ${r}`).join('\n')}
 Devuelve solo el objeto JSON del esquema.`;
 }
 
-const texto = (v, max) => {
-  if (typeof v !== 'string') return '';
-  const limpio = v.replace(/\s+/g, ' ').trim();
-  return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
-};
-
 /** Valida y normaliza la respuesta (RF-5). Devuelve `null` si no sirve. */
 export function validarConsejo(json) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-  const titulo = texto(json.titulo, LARGO_TITULO);
-  const consejo = texto(json.consejo, LARGO_CONSEJO);
+  const titulo = recortarTextoIA(json.titulo, LARGO_TITULO);
+  const consejo = recortarTextoIA(json.consejo, LARGO_CONSEJO);
   const area = AREAS_CONSEJO.includes(json.area) ? json.area : null;
   const accion = ACCIONES_VALIDAS.includes(json.accion) ? json.accion : null;
   if (!titulo || !consejo || !area || !accion) return null;

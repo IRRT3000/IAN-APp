@@ -52,7 +52,7 @@ import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
 import { etiquetaObjetivo } from '../utils/textosObjetivo';
 import { textoSemanaIA } from '../utils/resumenSemanaIA';
-import { REGLA_ORTOGRAFIA } from '../utils/textoIA';
+import { REGLA_ORTOGRAFIA, conTildes } from '../utils/textoIA';
 
 const GEMINI_API_BASE_URL =
   'https://generativelanguage.googleapis.com/v1beta/models';
@@ -997,11 +997,12 @@ const interpretarComida = (resultado, modelo, tipoComida) => {
     throw respuestaIncompleta('calorías');
   }
 
-  const nombreFinal = String(
+  // Spec 264 (CA-2): la red general no toca la clave `nombre`, así que las tildes del plato se corrigen aquí.
+  const nombreFinal = conTildes(String(
     resultado?.nombre || resultado?.nombrePlatillo || resultado?.descripcion || `${tipoComida} analizada`
-  ).trim();
+  ).trim());
   // Spec 084: opcionales; sin ingredientes válidos la lista queda vacía.
-  const ingredientes = sanearIngredientes(resultado?.ingredientes);
+  const ingredientes = sanearIngredientes(resultado?.ingredientes).map((i) => ({ ...i, nombre: conTildes(i.nombre) }));
   // Spec 253 (CA-1): con ingredientes, el total es su suma (la calcula la app, no la IA).
   const suma = ingredientes.length > 0 ? sumarIngredientes(ingredientes) : null;
   const proteinas = suma ? suma.proteinas : redondear1(resultado?.proteinas ?? resultado?.macros?.proteinas);

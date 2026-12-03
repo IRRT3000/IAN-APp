@@ -167,8 +167,9 @@ describe('CA-6: ánimo en palabras', () => {
       checkinHoy: { animo: 2 },
     });
     const prompt = construirPromptConsejo(c);
-    expect(prompt).toContain('Ánimo medio: bien (2 días con dato)');
-    expect(prompt).toContain('Ánimo de hoy: mal');
+    // Spec 264 (CA-5): el ánimo va como frase hecha.
+    expect(prompt).toContain('Ánimo de la semana: en general te sentiste bien (2 días con dato)');
+    expect(prompt).toContain('Ánimo de hoy: te sentiste mal');
     expect(prompt).not.toContain('(1 a 5)');
     expect(prompt).not.toMatch(/Ánimo[^\n]*: \d/);
     expect(prompt).toContain('Su ánimo de hoy es bajo: tenlo en cuenta y propón algo suave y alcanzable.');
@@ -177,7 +178,7 @@ describe('CA-6: ánimo en palabras', () => {
 
   test('con ánimo normal no se añade la regla del ánimo bajo', () => {
     const prompt = construirPromptConsejo(contexto({ checkinHoy: { animo: 3 } }));
-    expect(prompt).toContain('Ánimo de hoy: normal');
+    expect(prompt).toContain('Ánimo de hoy: te sentiste normal');
     expect(prompt).not.toContain('Su ánimo de hoy es bajo');
   });
 });

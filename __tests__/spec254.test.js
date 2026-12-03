@@ -121,10 +121,10 @@ describe('CA-4: sueño, ánimo y áreas activas', () => {
     expect(c.animo).toEqual({ hoy: 5, media: 3, dias: 2 });
     const prompt = construirPromptConsejo(c);
     expect(prompt).toContain('Sueño medio: 7.5 h (2 días con dato)');
-    // Spec 263 (CA-6, CA-12): el ánimo va en palabras.
-    expect(prompt).toContain('Ánimo medio: normal (2 días con dato)');
+    // Spec 263 (CA-6, CA-12): el ánimo va en palabras. Spec 264 (CA-5): como frase hecha.
+    expect(prompt).toContain('Ánimo de la semana: en general te sentiste normal (2 días con dato)');
     expect(prompt).toContain('Sueño de anoche: 6.5 h');
-    expect(prompt).toContain('Ánimo de hoy: muy bien');
+    expect(prompt).toContain('Ánimo de hoy: te sentiste muy bien');
   });
 
   test('un área apagada (incluido estudio) no sale y el prompt limita las áreas', () => {

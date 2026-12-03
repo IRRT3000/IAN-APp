@@ -5,7 +5,7 @@
  * (que necesita apuntes de hoy y mira 7 días): este no usa apuntes y dice cuándo repasar.
  */
 import { esFechaValida } from './dateUtilsLocal';
-import { REGLA_ORTOGRAFIA } from './textoIA';
+import { REGLA_ORTOGRAFIA, recortarTextoIA } from './textoIA';
 import { diasEntre, sumarDias } from './tendenciaPeso';
 
 export const PREFIJO_PLAN_REPASO = '@fitness_tracker_plan_repaso_v1:';
@@ -147,13 +147,6 @@ REGLAS:
 Devuelve solo el objeto JSON del esquema.`;
 }
 
-/** Corte por puntos de código (no parte emojis), igual que mide `esTextoHasta`. */
-const recortar = (v, max) => {
-  const limpio = v.replace(/\s+/g, ' ').trim();
-  const puntos = Array.from(limpio);
-  return puntos.length > max ? `${puntos.slice(0, max - 1).join('').trimEnd()}…` : limpio;
-};
-
 /**
  * Valida y normaliza la respuesta (I6). Compara contra los valores ya limpiados tal como se enviaron: la
  * pareja materia y tema debe estar en `temas`; si no, el elemento se descarta. Un `cuando` fuera de la lista
@@ -175,7 +168,7 @@ export function validarPlanRepaso(json, temas = []) {
     const enviado = enviados.get(clave);
     if (!enviado || vistos.has(clave)) return;
     if (!CUANDO_REPASO.includes(item.cuando)) return;
-    const motivo = recortar(item.motivo, LARGO_MOTIVO_REPASO);
+    const motivo = recortarTextoIA(item.motivo, LARGO_MOTIVO_REPASO);
     if (!motivo) return;
     vistos.add(clave);
     items.push({ materia: enviado.materia, tema: enviado.tema, cuando: item.cuando, motivo });
