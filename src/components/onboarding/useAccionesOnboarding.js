@@ -9,6 +9,7 @@ import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, calcularEdadExacta, cal
 import { obtenerEstadoHoraInicial } from '../cambioFisico/base';
 import { formatearHora24DeValores } from '../../utils/formatoHora';
 import { guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
+import { cargarMetaCuenta, guardarMetaSemanal } from '../../services/preferenciaMetaSemanal';
 import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes, pasosDelFlujo } from './base';
 import { AREAS_SALUD, TODAS_LAS_AREAS, cargarAreas, guardarAreas } from '../../services/preferenciaAreas';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -332,7 +333,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     }
     if (escena === PASO_MEDIDAS) {
       const medidas = validarMedidasAlta({
-        estaturaCm,
+        // Spec 277 (CA-7): la estatura admite un decimal; se valida redondeada, como se guarda.
+        estaturaCm: redondearEntero(estaturaCm) ?? estaturaCm,
         pesoKg: pesoInicialKg,
         pesoObjetivoKg: mostrarPesoObjetivo ? pesoObjetivoKg : null,
       });
@@ -589,6 +591,14 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
         if (guardado?.onboardingCompletado === true) {
           setPerfilConsolidado(guardado);
           onPerfilActualizado?.(guardado);
+        }
+        // Spec 277 (CA-5): los días elegidos pasan a ser la meta semanal al seguir (mismo bloque que «Guardar metas»).
+        if (escena === PASO_DIAS && diasElegidos && Number.isInteger(diasEntrenoSemana) && (await cargarMetaCuenta()) === 'entreno') {
+          try {
+            await guardarMetaSemanal(Math.max(1, diasEntrenoSemana));
+          } catch {
+            anunciarError('No se pudo guardar la meta semanal.');
+          }
         }
         irAlSiguiente();
         return false;

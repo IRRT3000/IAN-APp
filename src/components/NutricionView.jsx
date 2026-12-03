@@ -255,7 +255,7 @@ export default function NutricionView({
   // Spec 140: lo comido en los últimos 180 días para «De tu historial»; solo se calcula con la hoja abierta.
   const historialPlatos = useMemo(
     () =>
-      buscar.visible ? comidasRecientes(listaComidas, fechaHoy, { dias: 180, max: 500, macrosExactas: true }) : [],
+      buscar.visible ? comidasRecientes(listaComidas, fechaHoy, { dias: 180, max: 500, macrosExactas: true, contarVeces: true }) : [],
     [buscar.visible, listaComidas, fechaHoy]
   );
 

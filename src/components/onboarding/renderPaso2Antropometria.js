@@ -46,7 +46,8 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                   accessibilityLabel="Estatura en centímetros"
                   valor={estaturaCm}
                   onCambiar={(v) => cambiarCampo('estaturaCm', v)}
-                  maxLength={3}
+                  maxLength={5}
+                  decimales={1}
                   invalido={Boolean(erroresCampos?.estaturaCm)}
                   refEntrada={guardarRef('estaturaCm')}
                 />

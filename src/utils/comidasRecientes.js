@@ -21,9 +21,10 @@ const inicioVentana = (hoy, dias) => {
  * del más reciente al más antiguo. Ignora nombres vacíos y calorías no válidas.
  * Spec 140: con `macrosExactas`, los macros van con 1 decimal (como se guardan) en vez de redondeados a entero.
  * Spec 203: `tipo` (momento del día) solo si es uno válido.
- * @returns {Array<{ nombre, calorias, proteinas, carbohidratos, grasas, fecha, tipo? }>}
+ * Spec 276: con `contarVeces`, cada plato lleva `veces` (cuántas comidas con ese nombre hay en la ventana).
+ * @returns {Array<{ nombre, calorias, proteinas, carbohidratos, grasas, fecha, tipo?, veces? }>}
  */
-export function comidasRecientes(comidas, hoy, { dias = 30, max = 8, macrosExactas = false } = {}) {
+export function comidasRecientes(comidas, hoy, { dias = 30, max = 8, macrosExactas = false, contarVeces = false } = {}) {
   if (!Array.isArray(comidas) || !esFechaValida(hoy)) return [];
   const desde = inicioVentana(hoy, dias);
   const candidatas = comidas
@@ -42,6 +43,13 @@ export function comidasRecientes(comidas, hoy, { dias = 30, max = 8, macrosExact
       return tb - ta || b.idx - a.idx;
     });
 
+  const veces = new Map();
+  if (contarVeces) {
+    for (const { item } of candidatas) {
+      const clave = normalizarNombre(String(item.nombre || item.descripcion).trim());
+      veces.set(clave, (veces.get(clave) ?? 0) + 1);
+    }
+  }
   const vistos = new Set();
   const resultado = [];
   for (const { item } of candidatas) {
@@ -58,6 +66,7 @@ export function comidasRecientes(comidas, hoy, { dias = 30, max = 8, macrosExact
       grasas: leerMacro(item, 'grasas'),
       fecha: item.fecha,
       ...(TIPOS_COMIDA.includes(item.tipo) ? { tipo: item.tipo } : {}),
+      ...(contarVeces ? { veces: veces.get(clave) } : {}),
     });
     if (resultado.length >= max) break;
   }

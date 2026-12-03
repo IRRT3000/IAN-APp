@@ -4382,7 +4382,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     >
                       <TextInput
                         accessibilityLabel="Estatura en centímetros"
-                        keyboardType="number-pad"
+                        keyboardType="decimal-pad"
                         maxFontSizeMultiplier={1.4}
                         maxLength={10}
                         onChangeText={[Function]}

@@ -345,6 +345,7 @@ export const lunesSemanaPasada = (hoy) => sumarDias(inicioSemana(hoy), -7);
  *   `primeraActividad`: Spec 258, primer día con registro de todo el historial (sin él, `diasPosibles` = 7).
  *   Spec 265: `metaAgua` (ml), `entrenamientos` (historial completo, para los récords) y `metaDiasEstudio` (meta
  *   semanal en días cuando cuenta estudio). Sin ellos, sus campos quedan en null (o 0 en `records`).
+ *   Spec 277: `metaDiasEntreno` (meta semanal en días cuando cuenta entrenos); sin ella, `metaEntreno` es null.
  */
 export function datosSemanaPasada({
   resumenPorFecha,
@@ -355,6 +356,7 @@ export function datosSemanaPasada({
   metaAgua = null,
   entrenamientos = null,
   metaDiasEstudio = null,
+  metaDiasEntreno = null,
 } = {}) {
   if (!esFecha(hoy)) return null;
   const lunes = lunesSemanaPasada(hoy);
@@ -430,6 +432,8 @@ export function datosSemanaPasada({
       : null;
   // Spec 256 (CA-4): días con al menos un entreno (mismo criterio que `hayActividad`).
   const diasEntreno = fechas.filter((f) => resumen[f]?.entrenamientos?.length > 0).length;
+  // Spec 277 (CA-1): meta semanal en días de entreno.
+  const metaEntreno = Number(metaDiasEntreno) > 0 ? { meta: Number(metaDiasEntreno), dias: diasEntreno } : null;
   // Spec 258 (CA-3): días de la semana desde el primer registro en la app (7 si empezó antes o no se sabe).
   const diasPosibles =
     esFecha(primeraActividad) && primeraActividad > lunes
@@ -450,6 +454,7 @@ export function datosSemanaPasada({
     minutosCardio: cardioMin > 0 ? cardioMin : null,
     records,
     metaEstudio,
+    metaEntreno,
   };
 }
 
@@ -457,6 +462,15 @@ export function datosSemanaPasada({
 export function lineasSemanaPasada(datos) {
   if (!datos) return [];
   const lineas = [`Activo ${datos.diasActivos} de ${datos.diasPosibles ?? 7} días`];
+  // Spec 277 (CA-2): la meta semanal de entreno, también con 0 días.
+  if (datos.metaEntreno) {
+    const { dias, meta } = datos.metaEntreno;
+    lineas.push(
+      dias >= meta
+        ? `Meta de entreno cumplida: ${conNumero(dias, 'día', 'días')} con entreno`
+        : `Entrenaste ${dias} de ${conNumero(meta, 'día', 'días')} de tu meta`
+    );
+  }
   // Spec 265 (CA-6): la meta semanal de estudio, sin línea con 0 días.
   if (datos.metaEstudio?.dias > 0) {
     const { dias, meta } = datos.metaEstudio;
@@ -488,7 +502,12 @@ export function sugerenciaSemana(datos) {
   if (!datos) return null;
   // Spec 265 (CA-1): con todos los días posibles cubiertos no se piden más días.
   const posibles = datos.diasPosibles ?? 7;
-  if (datos.diasActivos <= 2 && datos.diasActivos < posibles) return 'Esta semana, prueba con 3 días: un vaso de agua anotado ya cuenta.';
+  // Spec 277 (CA-3): con meta de entreno, se apunta a esa meta y no a «3 días» de cualquier registro.
+  if (datos.metaEntreno) {
+    if (datos.metaEntreno.dias < datos.metaEntreno.meta)
+      return `Esta semana, apunta a tus ${conNumero(datos.metaEntreno.meta, 'día', 'días')} de entreno.`;
+  } else if (datos.diasActivos <= 2 && datos.diasActivos < posibles)
+    return 'Esta semana, prueba con 3 días: un vaso de agua anotado ya cuenta.';
   if (datos.kcal?.meta) {
     const r = datos.kcal.media / datos.kcal.meta;
     // Spec 265 (CA-2): «anotar cada comida» solo si hubo días activos sin comidas completas.

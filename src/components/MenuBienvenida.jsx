@@ -512,6 +512,8 @@ export default function MenuBienvenida({
             metaAgua: agua.meta,
             entrenamientos,
             metaDiasEstudio: motivacion.cuenta === 'estudio' ? motivacion.meta : null,
+            // Spec 277 (CA-4): la meta semanal de entreno.
+            metaDiasEntreno: motivacion.cuenta === 'entreno' ? motivacion.meta : null,
           })
         : null,
     [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy, actividadTotal, agua.meta, entrenamientos, motivacion.cuenta, motivacion.meta]

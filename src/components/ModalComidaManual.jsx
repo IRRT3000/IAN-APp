@@ -14,7 +14,7 @@ import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
-import { LIMITE_NOMBRE_COMIDA, kcalDesdeMacros, kcalNoCuadran, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
+import { LIMITE_NOMBRE_COMIDA, kcalDesdeMacros, kcalNoCuadran, macrosImposibles, sanearValoresComida, validarCamposComida } from '../utils/validacionComida';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 
 // Spec 071: la lista vive en utils/momentoComida; se reexporta para no romper imports.
@@ -89,7 +89,7 @@ export default function ModalComidaManual({
   });
   // Spec 186: elegir una porción o cambiar las kcal escala desde una porción.
   // Spec 188 (CA-2): lo anotado ya trae su porción guardada (1 si no hay); la base es una porción real.
-  const [base] = useState(() => {
+  const [base, setBase] = useState(() => {
     const porcion = [0.5, 1.5, 2].includes(Number(comidaInicial?.porcion)) ? Number(comidaInicial.porcion) : 1;
     return {
       porcion,
@@ -99,8 +99,11 @@ export default function ModalComidaManual({
       grasas: (Number(comidaInicial?.grasas ?? comidaInicial?.macros?.grasas) || 0) / porcion,
     };
   });
-  const conPorcion = esEdicion && base.kcal > 0;
+  // Spec 276: depende solo de la comida con que se abrió (una base nueva con 0 kcal no oculta las porciones).
+  const [conPorcion] = useState(() => esEdicion && base.kcal > 0);
   const [factor, setFactor] = useState(base.porcion);
+  // Spec 276 (CA-1): escala con que se calcularon los campos en pantalla, para volver a una porción desde ahí.
+  const [ultimaPorcion, setUltimaPorcion] = useState(base.porcion);
   const [macrosManuales, setMacrosManuales] = useState(false);
   // Spec 096: foto de los valores al abrir para saber si hay cambios sin guardar.
   const [inicial] = useState(() => ({ nombre: nombre.trim(), tipo, valores }));
@@ -267,8 +270,9 @@ export default function ModalComidaManual({
     // Spec 186 (CA-2): las kcal escalan los macros desde lo anotado mientras no se haya tocado ninguno.
     const kcal = numeroEstricto(texto);
     setFactor(FACTORES_PORCION.find((f) => kcal > 0 && Math.round(base.kcal * f) === kcal) ?? null);
-    const r = kcal > 0 && !macrosManuales ? kcal / base.kcal : null;
+    const r = kcal > 0 && !macrosManuales && base.kcal > 0 ? kcal / base.kcal : null;
     const escalar = (v) => aTexto(Math.round(v * r * 10) / 10);
+    if (r !== null) setUltimaPorcion(r);
     setValores((prev) =>
       r === null
         ? { ...prev, calorias: texto }
@@ -283,10 +287,27 @@ export default function ModalComidaManual({
   };
 
   // Spec 186 (CA-1 y CA-3): la porción fija las cuatro cifras a lo anotado × factor.
+  // Spec 276 (CA-1): con macros a mano, lo que hay en pantalla pasa a ser la base de la porción en uso.
   const elegirPorcion = (f) => {
     vibrarSeleccionBascula();
-    const v = escalarPlato({ kcal: base.kcal, proteinas: base.proteinas, carbohidratos: base.carbohidratos, grasas: base.grasas }, f);
+    let desde = base;
+    if (macrosManuales) {
+      const n = (t) => {
+        const v = numeroEstricto(t);
+        return Number.isNaN(v) ? 0 : v;
+      };
+      desde = {
+        ...base,
+        kcal: n(valores.calorias) / ultimaPorcion,
+        proteinas: n(valores.proteinas) / ultimaPorcion,
+        carbohidratos: n(valores.carbohidratos) / ultimaPorcion,
+        grasas: n(valores.grasas) / ultimaPorcion,
+      };
+      setBase(desde);
+    }
+    const v = escalarPlato({ kcal: desde.kcal, proteinas: desde.proteinas, carbohidratos: desde.carbohidratos, grasas: desde.grasas }, f);
     setFactor(f);
+    setUltimaPorcion(f);
     setMacrosManuales(false);
     setValores({
       calorias: aTexto(v.calorias),
@@ -299,12 +320,37 @@ export default function ModalComidaManual({
   const guardar = async () => {
     if (deshabilitado || guardandoRef.current) return;
     if (Object.keys(validarCamposComida(valores)).length > 0) return;
+    // Spec 276 (CA-4): con un desvío de ×2 o más se pregunta antes de guardar; el candado se toma ya.
+    const imposibles = macrosImposibles(valores);
+    if (imposibles !== null) {
+      guardandoRef.current = true;
+      mostrarAlerta(
+        'Las calorías no cuadran',
+        `Escribiste ${String(valores.calorias).trim()} kcal, pero tus macros suman unas ${imposibles} kcal.`,
+        [
+          {
+            text: 'Revisar',
+            style: 'cancel',
+            onPress: () => {
+              guardandoRef.current = false;
+            },
+          },
+          { text: `Usar ${imposibles} kcal`, onPress: () => guardarCon({ ...valores, calorias: String(imposibles) }) },
+          { text: 'Guardar igual', onPress: () => guardarCon(valores) },
+        ]
+      );
+      return;
+    }
+    await guardarCon(valores);
+  };
+
+  const guardarCon = async (valoresAGuardar) => {
     guardandoRef.current = true;
     setGuardando(true);
     try {
       const saneado = sanearValoresComida({
         nombre: nombre.trim(),
-        ...valores,
+        ...valoresAGuardar,
         ...(kcalMacros > 0 ? { calorias: kcalMacros } : {}),
       });
       await onGuardar?.(
