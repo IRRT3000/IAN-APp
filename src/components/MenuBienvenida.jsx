@@ -48,6 +48,8 @@ import TarjetaSemanaPasada from './inicio/TarjetaSemanaPasada';
 import HojaResumenDia from './inicio/HojaResumenDia';
 import { datosResumenDia, textoResumenDia } from '../utils/resumenDia';
 import { useAreasActivas } from '../utils/useAreasActivas';
+import { usePestanasOcultas } from '../utils/usePestanasOcultas';
+import { firmaExplicacionSemana } from '../utils/explicacionSemana';
 import { useConstancia } from '../utils/useConstancia';
 import { seriePeso } from '../utils/evolucionPeso';
 import { diasEntre } from '../utils/tendenciaPeso';
@@ -130,6 +132,8 @@ export default function MenuBienvenida({
   onEntrenamientosActualizados,
 }) {
   const areasLeidas = useAreasActivas();
+  // Spec 265 (CA-7): la explicación de la semana depende de si Físico se ve.
+  const pestanasOcultas = usePestanasOcultas();
   const areas = Array.isArray(areasActivas) ? areasActivas : areasLeidas.areas;
   // Spec 254 (revisión): el consejo espera a las áreas reales (App las pasa solo ya cargadas).
   const areasCargadas = Array.isArray(areasActivas) || areasLeidas.cargado;
@@ -504,9 +508,13 @@ export default function MenuBienvenida({
             puntosPeso,
             hoy: fechaHoy,
             primeraActividad: actividadTotal?.primera ?? null,
+            // Spec 265 (CA-5, CA-6): agua frente a su meta, récords y la meta semanal de estudio.
+            metaAgua: agua.meta,
+            entrenamientos,
+            metaDiasEstudio: motivacion.cuenta === 'estudio' ? motivacion.meta : null,
           })
         : null,
-    [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy, actividadTotal]
+    [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy, actividadTotal, agua.meta, entrenamientos, motivacion.cuenta, motivacion.meta]
   );
   // Spec 158: el regreso sigue ganando por la prioridad de la tarjeta del día (una sola a la vez).
   const mostrarSemana =
@@ -700,7 +708,13 @@ export default function MenuBienvenida({
                   datos={semanaPasada}
                   lineas={lineasSemanaPasada(semanaPasada)}
                   sugerencia={sugerenciaSemana(semanaPasada)}
-                  explicacion={constancia.explicaciones[semanaPasada.lunes] ?? null}
+                  explicacion={
+                    // Spec 265 (CA-7): solo la pedida con las áreas y la visibilidad de Físico actuales.
+                    constancia.explicaciones[semanaPasada.lunes]?.firma ===
+                    firmaExplicacionSemana(areas, !pestanasOcultas.includes('fisico'))
+                      ? constancia.explicaciones[semanaPasada.lunes]
+                      : null
+                  }
                   objetivo={perfilUsuario?.objetivo ?? null}
                   onSaltar={constancia.saltar}
                   onExplicada={constancia.fijarExplicacion}

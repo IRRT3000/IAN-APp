@@ -14,6 +14,7 @@ import MenuBienvenida from '../src/components/MenuBienvenida';
 import EntrenamientosView from '../src/components/EntrenamientosView';
 import { obtenerFechaLocal, STORAGE_KEY_META_NUTRICION } from '../src/services/storage';
 import { CLAVE_CONSTANCIA, __reiniciarConstanciaParaTests } from '../src/services/constancia';
+import { guardarAreas } from '../src/services/preferenciaAreas';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 
 const SecureStore = require('expo-secure-store');
@@ -294,6 +295,8 @@ describe('CA-4: «Explicar mi semana»', () => {
   test('con clave: muestra la explicación y la guarda para esa semana', async () => {
     conClave();
     const espia = jest.spyOn(gemini, 'explicarSemanaConGemini').mockResolvedValue({ explicacion: EXPLICACION, modeloUsado: 'm' });
+    // Spec 265 (CA-7): las áreas guardadas, las mismas que recibe Inicio, firman la explicación.
+    await guardarAreas(AREAS_SIN_CHECKIN);
     const vista = await render(inicio(props));
     await vaciar();
     await fireEvent.press(screen.getByRole('button', { name: 'Explicar mi semana con IA' }));
@@ -302,7 +305,10 @@ describe('CA-4: «Explicar mi semana»', () => {
     expect(screen.getByText(EXPLICACION.sugerencia)).toBeTruthy();
     expect(espia).toHaveBeenCalledTimes(1);
     expect(espia.mock.calls[0][0]).toMatchObject({ lunes: '2026-11-23', diasActivos: 4, objetivo: 'Definición' });
-    expect(JSON.parse(await AsyncStorage.getItem(CLAVE_CONSTANCIA)).explicaciones['2026-11-23']).toEqual(EXPLICACION);
+    expect(JSON.parse(await AsyncStorage.getItem(CLAVE_CONSTANCIA)).explicaciones['2026-11-23']).toEqual({
+      ...EXPLICACION,
+      firma: 'entreno,comida,agua,estudio|fisico',
+    });
     await vista.unmount();
 
     await render(inicio(props));
