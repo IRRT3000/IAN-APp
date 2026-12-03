@@ -6,3 +6,5 @@
 - [ ] `__tests__/spec287CabeceraEncogible.test.js`
 - [ ] Tests y snapshots actualizados a propósito (anotar aquí)
 - [ ] `npm run gate`
+- [ ] Anotar: el hook `usePantallaBaja` queda sin usos (código muerto ajeno, no se borra)
+- Revisión del plan, ronda 1: CA-5 corregido (LiveModeModal usa las constantes, no el hook), Estudio sin `key` de remontaje + `reiniciar`, estado de carga de Estudio explícito.
