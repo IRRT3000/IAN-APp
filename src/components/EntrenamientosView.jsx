@@ -82,7 +82,13 @@ import {
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
 import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
-import { sugerenciaVigente } from '../utils/progresionSugerida';
+import {
+  decidirProgresion,
+  objetivoDesdeProgresion,
+  sugerenciaVigente,
+  tratarComoMenor,
+} from '../utils/progresionSugerida';
+import { cargarRutinas } from '../services/rutinas';
 import { cargarProgresionesPendientes } from '../services/progresionPendiente';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
@@ -552,6 +558,36 @@ export default function EntrenamientosView({
         : null,
     [registroEditando, fechaRegistro, hoyDinamico, enPasoSuperserie, pendientes, nombreActivo, ultimaSesion]
   );
+  // Spec 275 (CA-2): rutinas para la regla de la 271, leídas al montar y al abrir Live Mode (null hasta la primera
+  // lectura; las relecturas conservan la lista anterior). El objetivo de Live Mode sale de esa misma regla.
+  const [rutinasGuardadas, setRutinasGuardadas] = useState(null);
+  const rutinasPedidasRef = useRef(false);
+  useEffect(() => {
+    if (!liveModeVisible && rutinasPedidasRef.current) return undefined;
+    rutinasPedidasRef.current = true;
+    let vigente = true;
+    cargarRutinas().then((lista) => {
+      if (vigente) setRutinasGuardadas(lista);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [liveModeVisible]);
+  const objetivoProgresion = useMemo(() => {
+    if (!fuenteLiveMode || registroEditando || (esFechaValida(fechaRegistro) && fechaRegistro !== hoyDinamico)) {
+      return undefined;
+    }
+    if (rutinasGuardadas === null) return null;
+    return objetivoDesdeProgresion(
+      decidirProgresion({
+        entrenamientos: fuenteLiveMode,
+        nombre: nombreActivo,
+        rutinas: rutinasGuardadas,
+        menor: tratarComoMenor(perfilUsuario),
+      }),
+      ultimaSesion
+    );
+  }, [fuenteLiveMode, registroEditando, fechaRegistro, hoyDinamico, rutinasGuardadas, nombreActivo, perfilUsuario, ultimaSesion]);
   // Spec 083: estancamiento del ejercicio activo con la misma fuente.
   const estancado = useMemo(
     () => (fuenteLiveMode ? detectarEstancamiento(historialEjercicio(fuenteLiveMode, nombreActivo)) : null),
@@ -1357,6 +1393,7 @@ export default function EntrenamientosView({
         rutinaEnCurso={registroEditando ? null : rutinaEnCurso}
         onSaltarEjercicio={manejarSaltarEjercicio}
         sugerencia={registroEditando ? null : sugerencia}
+        objetivoProgresion={registroEditando ? undefined : objetivoProgresion}
       />
 
       {progresoDe ? (

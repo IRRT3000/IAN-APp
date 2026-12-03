@@ -312,6 +312,20 @@ export function textoProgresion(decision) {
   return { titulo, porque };
 }
 
+/**
+ * Spec 275 (CA-1): el «Objetivo de hoy» de Live Mode desde la decisión de la regla. `undefined` si no hay decisión
+ * utilizable (el llamador usa la Spec 083), `null` con `repetir` y, si no, `{ tipo, series, explicacion }` nuevos.
+ */
+export function objetivoDesdeProgresion(decision, ultimaSesion) {
+  if (!decision || decision.tipo === 'pocosDatos' || decision.basadaEn !== ultimaSesion?.fecha) return undefined;
+  if (decision.tipo === 'repetir') return null;
+  return {
+    tipo: decision.tipo === 'subirPeso' ? 'peso' : decision.tipo === 'descarga' ? 'descarga' : 'reps',
+    series: decision.series.map(({ peso, repeticiones }) => ({ peso, repeticiones })),
+    explicacion: textoProgresion(decision).porque,
+  };
+}
+
 // Spec 273 (CA-1 y CA-2): la sugerencia que se guarda con «Usar en mi próxima sesión».
 const TIPOS_PENDIENTE = Object.freeze(['subirPeso', 'subirReps', 'repetir', 'descarga']);
 const MODOS_PENDIENTE = Object.freeze(['carga', 'corporal', 'tiempo']);
@@ -366,12 +380,13 @@ export function textoSeriesSugerencia(entrada) {
 /**
  * CA-5: filas de Live Mode con la sugerencia: peso con coma (vacío en peso corporal y tiempo), repeticiones o segundos,
  * `segundos: true` en tiempo y `copiaAuto: true` en cada fila (son de la app, como las de una rutina).
+ * Spec 275 (CA-5): con `conPeso` (el ejercicio tiene columna de peso), el peso corporal se precarga con «0».
  */
-export function filasDeSugerencia(entrada) {
+export function filasDeSugerencia(entrada, { conPeso = false } = {}) {
   const series = Array.isArray(entrada?.series) ? entrada.series : [];
   return series.map((s, i) => ({
     serie: i + 1,
-    peso: entrada.modo === 'carga' ? pesoATexto(s.peso) : '',
+    peso: entrada.modo === 'carga' ? pesoATexto(s.peso) : entrada.modo === 'corporal' && conPeso ? '0' : '',
     repeticiones: String(s.repeticiones),
     ...(entrada.modo === 'tiempo' ? { segundos: true } : {}),
     copiaAuto: true,
@@ -384,14 +399,28 @@ export function todasSugerenciaSinTocar(filas) {
 }
 
 /** CA-12: ¿las filas (de un borrador) son las de la sugerencia, todas sin tocar? Compara peso y repeticiones. */
-export function filasSonSugerencia(filas, entrada) {
+export function filasSonSugerencia(filas, entrada, { conPeso = false } = {}) {
   if (!entrada || !todasSugerenciaSinTocar(filas)) return false;
-  const esperadas = filasDeSugerencia(entrada);
+  const esperadas = filasDeSugerencia(entrada, { conPeso });
   return (
     filas.length === esperadas.length &&
     filas.every(
       (f, i) =>
         String(f?.peso ?? '') === esperadas[i].peso && String(f?.repeticiones ?? '') === esperadas[i].repeticiones
     )
+  );
+}
+
+/**
+ * Spec 275 (CA-6 y CA-7): ¿la persona cambió las filas que cargó la app (número de filas, peso o repeticiones como
+ * texto)? Sin filas cargadas (`cargadas` null), false.
+ */
+export function filasCambiadas(filas, cargadas) {
+  if (!Array.isArray(cargadas)) return false;
+  if (!Array.isArray(filas) || filas.length !== cargadas.length) return true;
+  return filas.some(
+    (f, i) =>
+      String(f?.peso ?? '') !== String(cargadas[i]?.peso ?? '') ||
+      String(f?.repeticiones ?? '') !== String(cargadas[i]?.repeticiones ?? '')
   );
 }

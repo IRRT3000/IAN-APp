@@ -53,9 +53,14 @@ export const TEXTO_ESTANCAMIENTO =
 const seriesVisibles = (ultimaSesion) =>
   Array.isArray(ultimaSesion?.seriesTodas) ? ultimaSesion.seriesTodas : ultimaSesion?.series ?? [];
 
+// Spec 275 (CA-8): la sesión de hoy se llama «hoy».
+const fechaTarjeta = (fecha) =>
+  fecha === obtenerFechaLocal() ? 'hoy' : etiquetaFechaConAnioSiOtro(fecha, obtenerFechaLocal());
+
 export function etiquetaRepetir(ultimaSesion) {
   const n = seriesVisibles(ultimaSesion).length;
-  const fecha = etiquetaFechaConAnioSiOtro(ultimaSesion?.fecha, obtenerFechaLocal());
+  const fecha = fechaTarjeta(ultimaSesion?.fecha);
+  if (fecha === 'hoy') return n === 1 ? 'Repetir la serie de hoy' : `Repetir las ${n} series de hoy`;
   return n === 1 ? `Repetir la serie del ${fecha}` : `Repetir las ${n} series del ${fecha}`;
 }
 
@@ -69,7 +74,7 @@ export default function TarjetaUltimaSesion({
 }) {
   const todas = seriesVisibles(ultimaSesion);
   if (!todas.length) return null;
-  const fecha = etiquetaFechaConAnioSiOtro(ultimaSesion.fecha, obtenerFechaLocal());
+  const fecha = fechaTarjeta(ultimaSesion.fecha);
   return (
     <View style={styles.tarjeta}>
       <View style={styles.bloqueTexto}>
@@ -83,7 +88,7 @@ export default function TarjetaUltimaSesion({
         {objetivo ? (
           <View style={styles.bloqueObjetivo}>
             <Text style={styles.objetivo}>{`Objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}</Text>
-            <Text style={styles.explicacion}>{explicacionObjetivo(objetivo)}</Text>
+            <Text style={styles.explicacion}>{objetivo.explicacion ?? explicacionObjetivo(objetivo)}</Text>
           </View>
         ) : null}
         {estancado ? <Text style={styles.explicacion}>{TEXTO_ESTANCAMIENTO}</Text> : null}

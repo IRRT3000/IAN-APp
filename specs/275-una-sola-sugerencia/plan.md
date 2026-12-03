@@ -77,3 +77,37 @@ Archivos grandes: `LiveModeModal.jsx` (2251 líneas) y `EntrenamientosView.jsx` 
 - **Dos reglas en convivencia:** con menos de 3 sesiones sigue la de la 083 y desde la tercera manda la de la 271. Es lo mismo que ya muestra la tarjeta («Necesito más sesiones»), así que no hay contradicción visible.
 - **Lint del compilador de React (INC-046/047):** `volverASugerencia` y `usarUltimaVez` se declaran después de `repetirUltimaSesion`; el estado nuevo se pone dentro del efecto de preparación con el mismo patrón que `setSugerenciaCargada`.
 - **Barra inferior absoluta (INC-017):** el aviso sigue dentro del scroll, encima de la tabla.
+- **Borradores anteriores al cambio (CA-5):** un borrador de un ejercicio con barra y sugerencia corporal guardado antes tiene peso «» y pierde el aviso al reabrir (ver C3). Aceptado.
+
+## Correcciones tras la revisión
+Sustituyen a lo dicho arriba donde choquen. La spec se actualizó en CA-2, CA-3 y CA-9.
+
+### C1 (bloqueante): «1:30» tecleado tecla a tecla (CA-9; sustituye al §9, primer punto, y al §4, primer punto)
+El campo es controlado y llega un `onChangeText` por tecla: «1», «1:», «1:3», «1:30». El texto intermedio se conserva en el campo y solo se convierte cuando está completo o al salir.
+- `src/utils/entradaNumerica.js` (275a), dos exportaciones:
+  - `segundosDesdeMinutos(texto, { alCerrar = false } = {})`: sobre el texto recortado, estricta con `/^(\d{1,3}):([0-5]\d)$/`; con `alCerrar`, `/^(\d{1,3}):([0-5]?\d)?$/` (cero, uno o dos dígitos; «1:» = 60, «1:3» = 63). Devuelve `String(min * 60 + seg)` si es mayor que 0; si no, null.
+  - `minutosEnCurso(texto)`: `/^\d{1,3}:[0-5]?$/.test(texto.trim())`. Es el texto que aún puede acabar en un «M:SS» válido.
+- `actualizarCampoSerie` (LiveModeModal.jsx:650-668), antes de `traeUnidad`: si `campo === 'repeticiones'`, la fila es de segundos y el texto contiene «:»: `const s = segundosDesdeMinutos(texto); if (s !== null) limpio = s; else if (minutosEnCurso(texto)) limpio = texto.trim(); else return;` y se salta el resto de la limpieza (que quitaría «:»). Secuencia: «1» → «1»; «1:» → «1:» (en curso); «1:3» → «1:3» (en curso); «1:30» → «90». «1:7» se rechaza y el campo sigue en «1:».
+- Nueva función local `cerrarMinutos(idx)`, declarada tras `actualizarCampoSerie`: si la fila es de segundos y `minutosEnCurso(fila.repeticiones)`, `const s = segundosDesdeMinutos(fila.repeticiones, { alCerrar: true }); if (s !== null) actualizarCampoSerie(idx, 'repeticiones', s);`. Se llama en el `onBlur` del campo de reps (línea ~1638: `onBlur={() => { setFocoEnSerie(false); cerrarMinutos(idx); }}`).
+- `terminarSesion` (línea ~1163, al construir `seriesEnUnidad`): cada fila en segundos con `minutosEnCurso(s.repeticiones)` pasa por `segundosDesdeMinutos(…, { alCerrar: true })` (si da null, se deja y la Spec 105a la marca como hoy: «las repeticiones son números enteros»). Así «Seg» con un intermedio al guardar nunca guarda 130 ni 13: guarda 60 o 63, o avisa. En la web el `onBlur` ya llega antes del toque; esto cubre el móvil y un borrador restaurado con «1:».
+- `ajustarCampo` con un texto en curso parte del valor convertido con `alCerrar: true` (si es null, del gris como hoy).
+- Nota: el teclado `number-pad` de iOS y Android no tiene «:»; el caso real es la web, pegar o dictar. Por eso se acepta el texto en curso también por pegado (un solo evento «1:» queda igual).
+- Tests: en `spec275.test.js`, los ejemplos de ambas funciones del CA-9. En `spec275LiveMode.test.js`, en la plancha, cuatro `fireChangeText` seguidos («1», «1:», «1:3», «1:30») → el campo muestra «90»; «1», «1:» y `fireEvent(campo, 'blur')` → «60»; «1», «1:», «1:3» y «Terminar» → se guarda 63; «1:7» tras «1:» → el campo sigue en «1:».
+
+### C2: `filasCargadasRef` también en la rama del borrador (§8)
+En el efecto de preparación (LiveModeModal.jsx:~384-391), cuando `filasSonSugerencia(draftInicial.seriesDetalle, sugerenciaUsable, { conPeso: !corporal })` da true, `filasCargadasRef.current = draftInicial.seriesDetalle.map((s) => ({ ...s }))` (las mismas filas que se ponen en `setSeries`). Con false, null. Así, al reabrir con el aviso de vuelta, «Usar lo de la última vez» pregunta si luego se tocan las filas. Test: borrador con la sugerencia sin tocar → reabrir → tocar una fila → «Usar lo de la última vez» pregunta.
+
+### C3: borradores antiguos de ejercicio con barra y sugerencia corporal (Riesgos, CA-5)
+Se añade a Riesgos: un borrador guardado antes de este cambio, de un ejercicio con columna de peso y sugerencia corporal, tiene filas con peso «» y ya no coincide con `filasSonSugerencia(…, { conPeso: true })`, así que pierde el aviso de la sugerencia al reabrir. Caso raro (solo borradores abiertos durante la actualización) y aceptable: las filas se conservan y se pueden guardar o cambiar a mano.
+
+### C4: rutinas sin leer en la primera apertura (§2, CA-2)
+`rutinasGuardadas` empieza en `null` (no `[]`). Mientras sea `null`, `objetivoProgresion` vale `null` (sin «Objetivo de hoy»), así nunca se calcula con reps de la última sesión en vez de las de la rutina ni cambia de valor a la vista: como mucho aparece un instante después. Las relecturas al abrir Live Mode no vuelven a `null` (se conserva la lista anterior hasta que llega la nueva). El test de `EntrenamientosView` espera a la lectura (`waitFor`) antes de comprobar la prop.
+
+### C5: descarga y estancamiento (CA-3)
+Con `objetivo?.tipo === 'descarga'`, Live Mode pasa `estancado={esEdicion || objetivo?.tipo === 'descarga' ? null : estancado}` a `TarjetaUltimaSesion` (LiveModeModal.jsx:~1720). `TarjetaUltimaSesion.jsx:89` no cambia. Test en `spec275LiveMode`: con objetivo de descarga y `estancado` no nulo, no aparece `TEXTO_ESTANCAMIENTO` y sí la explicación de la descarga.
+
+### C6: `accionesCampo` con índice (§9, tercer punto)
+`accionesCampo(campo)` (línea ~1026) pasa a `accionesCampo(campo, idx)`; las dos llamadas de las líneas ~1609 (peso) y ~1639 (reps) pasan `idx`, que ya está en ámbito (es el mismo que reciben `alAccionCampo(idx, …)` en las líneas ~1610 y ~1640; `alAccionCampo` en la línea ~1035 no cambia). Unidad: `campo === 'peso' ? '2,5 kg' : enSeg ? '5 s' : '1 rep'`, con `enSeg` = `series[idx]?.segundos === true || itemRutina?.segundos === true`.
+
+### C7: números de línea
+Coinciden en general, pero las dos llamadas a la sugerencia del efecto de preparación están hoy en las líneas 391 (`filasSonSugerencia`) y 395 (`filasDeSugerencia`), no en 385 y 389. Al implementar se vuelve a localizar cada punto con `grep` antes de editar (LiveModeModal tiene 2251 líneas).

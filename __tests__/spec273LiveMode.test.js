@@ -246,12 +246,13 @@ describe('CA-5 y CA-6: abrir con sugerencia', () => {
 });
 
 describe('CA-7: «Usar lo de la última vez»', () => {
-  test('carga la última vez, quita el aviso, anuncia y no borra la sugerencia guardada', async () => {
+  // Spec 275 (CA-7): el aviso ya no se quita; cambia a «Cargaste las series de la última vez.».
+  test('carga la última vez, cambia el aviso, anuncia y no borra la sugerencia guardada', async () => {
     await AsyncStorage.setItem(STORAGE_KEY_PROGRESION_PENDIENTE, JSON.stringify({ 'press de banca': SUG }));
     await montar({ sugerencia: SUG, ultimaSesion: ULTIMA });
     await pulsar('Usar lo de la última vez');
     expect(valores()).toEqual(['80/8', '80/8', '77,5/7']);
-    expect(screen.queryByTestId('aviso-sugerencia')).toBeNull();
+    expect(screen.getByText('Cargaste las series de la última vez.')).toBeTruthy();
     expect(anunciar).toHaveBeenCalledWith('Series de la última vez cargadas');
     expect((await cargarSesionActivaDraft())?.seriesDetalle?.map((s) => s.repeticiones)).toEqual(['8', '8', '7']);
     expect(await AsyncStorage.getItem(STORAGE_KEY_PROGRESION_PENDIENTE)).not.toBeNull();
