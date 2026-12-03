@@ -613,7 +613,6 @@ export default function MenuBienvenida({
   // Spec 198: pendiente mientras falte el ánimo o el sueño de un área activa (no basta con uno de los dos).
   const faltaAnimo = areas.includes('animo') && !Number.isInteger(checkinHoy?.animo);
   const faltaSueno = areas.includes('sueno') && !(Number(checkinHoy?.suenoHoras) > 0);
-  const checkinPendiente = checkin.cargado && (faltaAnimo || faltaSueno);
   // Spec 294 (CA-2): «Hoy te falta», con los mismos datos y manejadores que los anillos.
   const pendientes = pendientesDeHoy({
     areas,
@@ -633,7 +632,8 @@ export default function MenuBienvenida({
   const contextoDia = {
     hoy: fechaHoy,
     regreso: mostrarRegreso,
-    checkinPendiente,
+    // Spec 301 (CA-1): el check-in ya no sale solo por estar pendiente; se pide desde «Hoy te falta» o su anillo.
+    checkinPendiente: false,
     semanaPasada: mostrarSemana,
     consejo: consejoDisponible,
     descubrimientos: Boolean(descubrimientos?.lista.length),
@@ -646,7 +646,7 @@ export default function MenuBienvenida({
     contexto: contextoDia,
     disponibles: [
       mostrarRegreso && 'regreso',
-      checkin.cargado && 'checkin',
+      anulacionCheckin && checkin.cargado && 'checkin',
       mostrarSemana && 'semana',
       consejoDisponible && 'consejo',
       contextoDia.descubrimientos && 'descubrimientos',

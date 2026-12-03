@@ -160,13 +160,15 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
 });
 
 describe('CA-2: estable durante el día', () => {
-  test('con el check-in pendiente sale el check-in; registrarlo no lo cambia en la visita y la siguiente vuelve a la prioridad', async () => {
+  test('pedido desde «Hoy te falta», el check-in sale; registrarlo no lo cambia en la visita y la siguiente vuelve a la prioridad', async () => {
     // El check-in se guarda en la fecha real del toque: Inicio va en esa misma fecha.
     const hoy = obtenerFechaLocal();
     const vista = await render(inicio({ fechaHoy: hoy }));
     await vaciar();
+    // Spec 301 (CA-1): pendiente ya no sale solo; se pide desde «Hoy te falta».
+    expect(screen.queryByTestId('animos')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Falta ánimo: anotar ánimo y sueño' }));
     expect(screen.getByTestId('animos')).toBeTruthy();
-    expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();
     await fireEvent.press(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));
     await vaciar();

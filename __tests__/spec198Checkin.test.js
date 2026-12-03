@@ -61,6 +61,9 @@ describe('CA-1: Inicio', () => {
       />
     );
     await vaciar();
+    // Spec 301 (CA-2): la tarjeta ya no sale sola; se abre desde la fila «Falta sueño» de «Hoy te falta».
+    expect(screen.queryByRole('header', { name: '¿Cómo estás hoy?' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Falta sueño: anotar ánimo y sueño' }));
     expect(screen.getByRole('header', { name: '¿Cómo estás hoy?' })).toBeTruthy();
     expect(screen.getByText('Falta')).toBeTruthy(); // Spec 220
     expect(screen.getByRole('button', { name: 'Dormir media hora más' })).toBeTruthy();

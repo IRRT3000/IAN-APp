@@ -283,6 +283,8 @@ describe('CA-6: orden nuevo', () => {
       inicio({ resumenAnual: { [MIERCOLES]: { fecha: MIERCOLES, comidasCount: 2, calorias: 1500, entrenamientos: [] } } })
     );
     await vaciar();
+    // Spec 301 (CA-2): el check-in solo sale al pedirlo desde «Hoy te falta».
+    await fireEvent.press(screen.getByRole('button', { name: 'Falta ánimo: anotar ánimo y sueño' }));
     const textos = JSON.stringify(screen.toJSON());
     const posicion = (t) => textos.indexOf(t);
     ['anillos-fila', 'siguiente-accion', 'hoy-te-falta', 'tarjeta-constancia'].forEach((id) =>
