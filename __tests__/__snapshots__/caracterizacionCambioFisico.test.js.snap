@@ -17,32 +17,34 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
       />
     }
     ListFooterComponent={
-      <Seccion
-        titulo="Perfil"
-      >
-        <FilaLista
-          onPress={[Function]}
-          titulo="Objetivo"
-          valor="Perder grasa y ganar músculo"
-        />
-        <FilaLista
-          onPress={[Function]}
-          titulo="Meta de peso"
-          ultima={false}
-          valor="Sin meta"
-        />
-        <React.Fragment>
+      <React.Fragment>
+        <Seccion
+          titulo="Perfil"
+        >
           <FilaLista
-            titulo="Estatura"
-            valor="178 cm"
+            onPress={[Function]}
+            titulo="Objetivo"
+            valor="Perder grasa y ganar músculo"
           />
           <FilaLista
-            titulo="Edad y experiencia"
-            ultima={true}
-            valor="30 años · 2 años"
+            onPress={[Function]}
+            titulo="Meta de peso"
+            ultima={false}
+            valor="Sin meta"
           />
-        </React.Fragment>
-      </Seccion>
+          <React.Fragment>
+            <FilaLista
+              titulo="Estatura"
+              valor="178 cm"
+            />
+            <FilaLista
+              titulo="Edad y experiencia"
+              ultima={true}
+              valor="30 años · 2 años"
+            />
+          </React.Fragment>
+        </Seccion>
+      </React.Fragment>
     }
     ListHeaderComponent={
       <React.Fragment>
@@ -263,6 +265,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           "r-2",
           "r-1",
         },
+        "verTodoHistorial": false,
       }
     }
     getItem={[Function]}
@@ -2294,32 +2297,34 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
       />
     }
     ListFooterComponent={
-      <Seccion
-        titulo="Perfil"
-      >
-        <FilaLista
-          onPress={[Function]}
-          titulo="Objetivo"
-          valor="Perder grasa y ganar músculo"
-        />
-        <FilaLista
-          onPress={[Function]}
-          titulo="Meta de peso"
-          ultima={false}
-          valor="Sin meta"
-        />
-        <React.Fragment>
+      <React.Fragment>
+        <Seccion
+          titulo="Perfil"
+        >
           <FilaLista
-            titulo="Estatura"
-            valor="178 cm"
+            onPress={[Function]}
+            titulo="Objetivo"
+            valor="Perder grasa y ganar músculo"
           />
           <FilaLista
-            titulo="Edad y experiencia"
-            ultima={true}
-            valor="30 años · 2 años"
+            onPress={[Function]}
+            titulo="Meta de peso"
+            ultima={false}
+            valor="Sin meta"
           />
-        </React.Fragment>
-      </Seccion>
+          <React.Fragment>
+            <FilaLista
+              titulo="Estatura"
+              valor="178 cm"
+            />
+            <FilaLista
+              titulo="Edad y experiencia"
+              ultima={true}
+              valor="30 años · 2 años"
+            />
+          </React.Fragment>
+        </Seccion>
+      </React.Fragment>
     }
     ListHeaderComponent={
       <React.Fragment>
@@ -2615,6 +2620,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           "disponible": true,
         },
         "expandidos": Set {},
+        "verTodoHistorial": false,
       }
     }
     getItem={[Function]}
@@ -5268,32 +5274,34 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
       />
     }
     ListFooterComponent={
-      <Seccion
-        titulo="Perfil"
-      >
-        <FilaLista
-          onPress={[Function]}
-          titulo="Objetivo"
-          valor="Perder grasa y ganar músculo"
-        />
-        <FilaLista
-          onPress={[Function]}
-          titulo="Meta de peso"
-          ultima={false}
-          valor="Sin meta"
-        />
-        <React.Fragment>
+      <React.Fragment>
+        <Seccion
+          titulo="Perfil"
+        >
           <FilaLista
-            titulo="Estatura"
-            valor="178 cm"
+            onPress={[Function]}
+            titulo="Objetivo"
+            valor="Perder grasa y ganar músculo"
           />
           <FilaLista
-            titulo="Edad y experiencia"
-            ultima={true}
-            valor="30 años · 2 años"
+            onPress={[Function]}
+            titulo="Meta de peso"
+            ultima={false}
+            valor="Sin meta"
           />
-        </React.Fragment>
-      </Seccion>
+          <React.Fragment>
+            <FilaLista
+              titulo="Estatura"
+              valor="178 cm"
+            />
+            <FilaLista
+              titulo="Edad y experiencia"
+              ultima={true}
+              valor="30 años · 2 años"
+            />
+          </React.Fragment>
+        </Seccion>
+      </React.Fragment>
     }
     ListHeaderComponent={
       <React.Fragment>
@@ -5385,6 +5393,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           "disponible": true,
         },
         "expandidos": Set {},
+        "verTodoHistorial": false,
       }
     }
     getItem={[Function]}

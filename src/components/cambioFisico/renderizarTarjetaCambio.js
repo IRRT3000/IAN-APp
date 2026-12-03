@@ -81,6 +81,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
             <BotonBorrar
               que={`peso de ${formatearDecimal(item.pesoKg)} kg`}
               onBorrar={() => borrarRegistro(registro)}
+              soloIcono
             />
           </View>
         );

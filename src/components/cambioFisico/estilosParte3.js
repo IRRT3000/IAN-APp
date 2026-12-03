@@ -128,4 +128,14 @@ export const estilosParte3 = {
   notaHistorial: { ...TOKENS.typography.metricM, color: TOKENS.colors.textPrimary },
   escalaNotaHistorial: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary },
   detalleChequeo: { paddingTop: TOKENS.spacing.sm },
+  // Spec 298 (CA-1): fila «Ver todo el historial» / «Ver menos».
+  filaVerTodo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.ms,
+    minHeight: TOKENS.touchTarget.minHeight,
+    paddingVertical: TOKENS.spacing.sm,
+  },
+  filaVerTodoPulsada: { backgroundColor: TOKENS.colors.surfaceInteractive },
+  textoVerTodo: { ...TOKENS.typography.body, flex: 1, color: TOKENS.colors.textPrimary },
 };

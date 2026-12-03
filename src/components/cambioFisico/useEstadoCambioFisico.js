@@ -8,6 +8,9 @@ import { perfilCompleto } from '../../utils/useMetaNutricionActiva';
 import { pesoActualConocido } from '../../utils/pesoActual';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../../utils/useFechaHoy';
 
+// Spec 298 (CA-1): filas del historial que se ven antes de «Ver todo el historial».
+export const FILAS_HISTORIAL_CORTO = 5;
+
 export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario }) {
   // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
   const fechaHoy = useFechaHoy();
@@ -114,6 +117,12 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     return { itemsLista: items, totalChequeos: ordenados.length };
   }, [listaRegistros]);
 
+  // Spec 298 (CA-1): solo `data` de la lista usa `itemsVisibles`; gráfica, fotos y totales siguen con la lista completa.
+  // No se guarda: cada visita empieza corta.
+  const [verTodoHistorial, setVerTodoHistorial] = useState(false);
+  const alternarVerTodoHistorial = useCallback(() => setVerTodoHistorial((v) => !v), []);
+  const itemsVisibles = verTodoHistorial ? itemsLista : itemsLista.slice(0, FILAS_HISTORIAL_CORTO);
+
   // Spec 290 (CA-7): chequeos abiertos en el historial (Set nuevo en cada cambio).
   const [expandidos, setExpandidos] = useState(() => new Set());
   const alternarExpandido = useCallback((id) => {
@@ -148,5 +157,5 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     [listaRegistros, perfilActivo, perfilReal, fechaHoy]
   );
 
-  return { fechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsLista, totalChequeos, expandidos, alternarExpandido, sincronizarDatosLocales, ultimoPesoConocido };
+  return { fechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsLista, totalChequeos, itemsVisibles, verTodoHistorial, alternarVerTodoHistorial, expandidos, alternarExpandido, sincronizarDatosLocales, ultimoPesoConocido };
 }
