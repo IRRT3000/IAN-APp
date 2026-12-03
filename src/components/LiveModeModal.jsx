@@ -1555,18 +1555,9 @@ export default function LiveModeModal({
         >
           {/* Tarjeta del Ejercicio */}
           <View style={styles.tarjetaEjercicioActivo}>
-            <View style={styles.filaBadgesEjercicio}>
-              <View style={styles.badgeGrupo}>
-                <Text style={styles.textoBadgeGrupo}>
-                  {ejercicioActivo.grupoMuscular}
-                </Text>
-              </View>
-              <View style={styles.badgeImplemento}>
-                <Text style={styles.textoBadgeImplemento}>
-                  {ejercicioActivo.implemento}
-                </Text>
-              </View>
-            </View>
+            <Text style={styles.subtituloEjercicio}>
+              {[ejercicioActivo.grupoMuscular, ejercicioActivo.implemento].filter(Boolean).join(' · ')}
+            </Text>
             <Text style={styles.nombreEjercicio} accessibilityRole="header" aria-level={2}>
               {nombreCanonicoEjercicio(ejercicioActivo.nombre)}
             </Text>
@@ -1662,7 +1653,7 @@ export default function LiveModeModal({
               return (
                 <React.Fragment key={`serie-${idx}`}>
                 <View
-                  style={[styles.filaSerie, hecha ? styles.filaSerieHecha : null]}
+                  style={styles.filaSerie}
                   onLayout={(e) => {
                     if (idx === 0) medirPrimeraFila(e);
                     medirFila(idx)(e);
@@ -1710,6 +1701,7 @@ export default function LiveModeModal({
                       style={[
                         styles.inputSerie,
                         marcadorMiPeso ? styles.inputMarcadorMiPeso : null,
+                        focoEnSerie && campoActivo?.idx === idx && campoActivo?.campo === 'peso' ? styles.inputSerieFoco : null,
                         erroresFila?.peso ? styles.inputSerieInvalido : null,
                       ]}
                       maxFontSizeMultiplier={marcadorMiPeso ? TOKENS.escalaTexto.compacta : undefined}
@@ -1741,6 +1733,7 @@ export default function LiveModeModal({
                       }
                       style={[
                         styles.inputSerie,
+                        focoEnSerie && campoActivo?.idx === idx && campoActivo?.campo === 'repeticiones' ? styles.inputSerieFoco : null,
                         erroresFila?.repeticiones ? styles.inputSerieInvalido : null,
                       ]}
                       aria-invalid={Boolean(erroresFila?.repeticiones)}
@@ -2038,12 +2031,7 @@ const styles = StyleSheet.create({
   badgeLiveMode: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: TOKENS.radii.pill,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
   },
   puntoLiveAnimado: {
     width: 6,
@@ -2053,7 +2041,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   textoBadgeLiveMode: {
-    color: TOKENS.colors.textPrimary,
+    color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
     letterSpacing: 0.8,
@@ -2071,41 +2059,12 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   tarjetaEjercicioActivo: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
   },
-  filaBadgesEjercicio: {
-    flexDirection: 'row',
-    marginBottom: 8,
-  },
-  badgeGrupo: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  textoBadgeGrupo: {
-    ...TOKENS.typography.label,
-    color: TOKENS.colors.textSecondary,
-  },
-  badgeImplemento: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-  textoBadgeImplemento: {
+  subtituloEjercicio: {
     ...TOKENS.typography.caption,
-    color: TOKENS.colors.textSecondary,
+    color: TOKENS.colors.textMuted,
+    marginBottom: TOKENS.spacing.xs,
   },
   nombreEjercicio: {
     ...TOKENS.typography.title2,
@@ -2117,12 +2076,7 @@ const styles = StyleSheet.create({
     marginTop: TOKENS.spacing.xs,
   },
   tablaSeries: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.lg,
-    padding: TOKENS.spacing.ms,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
   },
   filaEncabezadoTabla: {
     flexDirection: 'row',
@@ -2141,6 +2095,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: TOKENS.spacing.xs,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderDefault,
   },
   colSerie: {
     width: 44,
@@ -2188,10 +2144,6 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.accent,
     borderColor: TOKENS.colors.accent,
   },
-  filaSerieHecha: {
-    backgroundColor: TOKENS.colors.accentSubtle,
-    borderRadius: TOKENS.radii.md,
-  },
   ajusteWebFila: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
   ajusteWebGrupo: { flex: 1 },
   colInput: {
@@ -2216,10 +2168,8 @@ const styles = StyleSheet.create({
   },
   // Spec 040: números grandes y tabulares (metricM; metricL no cabe en tres columnas al 130 %).
   inputSerie: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderControl,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.typography.metricM.fontSize,
     fontWeight: TOKENS.typography.metricM.fontWeight,
@@ -2233,9 +2183,11 @@ const styles = StyleSheet.create({
     fontSize: TOKENS.typography.callout.fontSize,
     fontWeight: '600',
   },
+  inputSerieFoco: {
+    borderBottomColor: TOKENS.colors.accent,
+  },
   inputSerieInvalido: {
-    borderColor: TOKENS.colors.danger,
-    backgroundColor: TOKENS.colors.dangerBg,
+    borderBottomColor: TOKENS.colors.danger,
   },
   colAccion: {
     width: 40,
@@ -2263,17 +2215,14 @@ const styles = StyleSheet.create({
   opcionDescanso: {
     minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    backgroundColor: TOKENS.colors.surfaceElevated,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
   // Spec 177: un solo acento (salvia) en toda la app.
   opcionDescansoActiva: {
-    backgroundColor: TOKENS.colors.accent,
-    borderColor: TOKENS.colors.accent,
+    borderBottomColor: TOKENS.colors.accent,
   },
   textoOpcionDescanso: {
     ...TOKENS.typography.callout,
@@ -2281,7 +2230,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   textoOpcionDescansoActiva: {
-    color: TOKENS.colors.onAccent,
+    color: TOKENS.colors.textPrimary,
   },
   barraAccesoriaTeclado: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -2345,10 +2294,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: TOKENS.spacing.sm,
     paddingHorizontal: TOKENS.spacing.md,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
   },
   textoBotonSecundario: {
     ...TOKENS.typography.callout,

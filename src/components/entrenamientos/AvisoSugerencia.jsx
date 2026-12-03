@@ -35,9 +35,9 @@ const styles = StyleSheet.create({
   caja: {
     alignItems: 'flex-start',
     marginBottom: TOKENS.spacing.md,
-    backgroundColor: C.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.ms,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: C.borderStrong,
+    paddingLeft: TOKENS.spacing.md,
   },
   texto: { ...T.callout, color: C.textSecondary },
   boton: { marginTop: TOKENS.spacing.sm },

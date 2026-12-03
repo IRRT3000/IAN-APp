@@ -97,12 +97,12 @@ export default function TarjetaUltimaSesion({
         <Tocable
           accessibilityRole="button"
           accessibilityLabel={`Usar el objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}
-          style={[styles.boton, styles.botonSecundario]}
+          style={styles.boton}
           onPress={onUsarObjetivo}
           hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
         >
           <Feather name="trending-up" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
-          <Text style={[styles.textoBoton, styles.textoBotonSecundario]}>Usar objetivo</Text>
+          <Text style={styles.textoBoton}>Usar objetivo</Text>
         </Tocable>
       ) : null}
       <Tocable
@@ -112,7 +112,7 @@ export default function TarjetaUltimaSesion({
         onPress={onRepetir}
         hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
       >
-        <Feather name="rotate-ccw" size={16} color={TOKENS.colors.textInverse} style={{ marginRight: 6 }} />
+        <Feather name="rotate-ccw" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
         <Text style={styles.textoBoton}>Repetir</Text>
       </Tocable>
     </View>
@@ -125,11 +125,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: TOKENS.spacing.sm,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: TOKENS.spacing.md,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
+    paddingLeft: TOKENS.spacing.md,
     marginBottom: TOKENS.layout.cardGap,
   },
   bloqueTexto: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
@@ -143,17 +141,9 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     minWidth: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.pill,
-    backgroundColor: TOKENS.colors.accentWhite,
   },
-  textoBoton: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textInverse },
+  textoBoton: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textPrimary },
   bloqueObjetivo: { marginTop: TOKENS.spacing.sm },
   objetivo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
   explicacion: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
-  botonSecundario: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: TOKENS.borders.width,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  textoBotonSecundario: { color: TOKENS.colors.textPrimary },
 });
