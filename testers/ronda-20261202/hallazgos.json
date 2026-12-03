@@ -5,12 +5,13 @@
     "tipo": "bug",
     "gravedad": "molesto",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: con sugerencia corporal y columna de peso, filas con 0 kg (decisión conservadora previa). CA-5.",
     "spec": "275-una-sola-sugerencia",
     "testers": [],
     "pasos": "Ejercicio en modo corporal con implemento ≠ Corporal y todas las series a 0 kg → Live Mode → terminar sin tocar → sale «al menos 1 serie». Decisión conservadora previa: precargar 0 kg en ese caso.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "a5c67d1"
   },
   {
     "id": "R3-2",
@@ -36,7 +37,7 @@
     "tipo": "bug",
     "gravedad": "molesto",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: el «Objetivo de hoy» de Live Mode sale de la regla de la Spec 271 cuando hay decisión. CA-1 a CA-4.",
     "spec": "275-una-sola-sugerencia",
     "testers": [
@@ -44,7 +45,8 @@
       "Diego"
     ],
     "pasos": "Banca 70×8,8,8 → Ver progreso: «Mantén 70 kg y busca 9 en la primera serie»; Empezar ejercicio → banca: «Objetivo de hoy: 70×9·70×9·70×9». Capturas Andres 09, Diego 11/13.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "a5c67d1"
   },
   {
     "id": "R3-4",
@@ -52,7 +54,7 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: pregunta antes de pisar cambios y botón «Volver a la sugerencia». CA-6, CA-7.",
     "spec": "275-una-sola-sugerencia",
     "testers": [
@@ -60,7 +62,8 @@
       "Nico"
     ],
     "pasos": "«Usar en mi próxima sesión» → empezar rutina (precarga sugerencia) → cambiar serie 1 → «Usar lo de la última vez»: carga lo anterior, borra el cambio y no se recupera la sugerencia. Capturas Andres 07, Nico 09.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "a5c67d1"
   },
   {
     "id": "R3-5",
@@ -68,7 +71,7 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla el aviso (umbral de 50 kcal); calcular con la tendencia queda como propuesta 9. CA-6.",
     "spec": "274-metas-menores-y-pesajes",
     "testers": [
@@ -77,7 +80,8 @@
       "Nico"
     ],
     "pasos": "Anotar peso días seguidos (72,8 → 72,6 → 73,0): «Tu meta se ajustó a 2950 kcal…», vuelve a 2940 y a 2950.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "3654637"
   },
   {
     "id": "R3-6",
@@ -85,7 +89,7 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "media",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Verificado. La tarjeta usa la meta de entreno y deja el tono de principiante. CA-1 a CA-4.",
     "spec": "277-constancia-con-tu-meta",
     "testers": [
@@ -93,7 +97,8 @@
       "Diego"
     ],
     "pasos": "Meta 5 o 6 días de entreno → Inicio → Otra tarjeta → «Tu semana pasada»: «Activo 2 de 7 días. Esta semana, prueba con 3 días…». Captura Diego 06.",
-    "necesitaVerificar": true
+    "necesitaVerificar": true,
+    "commit": "84f040b"
   },
   {
     "id": "R3-7",
@@ -117,14 +122,15 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: «La última vez · hoy». CA-8.",
     "spec": "275-una-sola-sugerencia",
     "testers": [
       "Andres"
     ],
     "pasos": "Hacer banca en la rutina del jueves → mismo día «Empezar ejercicio» → banca. Captura Andres 09.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "a5c67d1"
   },
   {
     "id": "R3-9",
@@ -132,14 +138,15 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: «Mi peso» en progreso, repeticiones en la tarjeta sin peso y «Primera vez con estos ejercicios». CA-4 a CA-6.",
     "spec": "278-plan-y-textos-de-entreno",
     "testers": [
       "Andres"
     ],
     "pasos": "Dominadas con peso corporal y primera sesión de Pierna; comparar lista del día, Progreso y tarjeta de fin. Captura Andres 05.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "27959b5"
   },
   {
     "id": "R3-10",
@@ -147,14 +154,15 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "media",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Verificado. Fechas centradas bajo su punto y recortadas al borde. CA-11.",
     "spec": "275-una-sola-sugerencia",
     "testers": [
       "Andres"
     ],
     "pasos": "Progreso de press banca con varias sesiones; mirar eje X. Captura Andres 08.",
-    "necesitaVerificar": true
+    "necesitaVerificar": true,
+    "commit": "a5c67d1"
   },
   {
     "id": "R3-11",
@@ -208,14 +216,15 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "media",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Verificado. Sin texto, «Lo que más comes» con los platos repetidos del historial. CA-5 a CA-7.",
     "spec": "276-comidas-editar-y-avisar",
     "testers": [
       "Diego"
     ],
     "pasos": "Añadir «Avena con leche» 3 mañanas → Buscar plato: la avena no sale arriba. Captura Diego 07.",
-    "necesitaVerificar": true
+    "necesitaVerificar": true,
+    "commit": "84f040b"
   },
   {
     "id": "R3-15",
@@ -253,14 +262,15 @@
     "tipo": "bug",
     "gravedad": "molesto",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: la porción escala desde lo corregido en pantalla. CA-1, CA-2.",
     "spec": "276-comidas-editar-y-avisar",
     "testers": [
       "Nico"
     ],
     "pasos": "Guardar «Torta de milanesa» 650 kcal P30 → abrir → P45 y 710 kcal → tocar porción «1»: vuelve a 650/30. Captura Nico 11.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "84f040b"
   },
   {
     "id": "R3-18",
@@ -268,14 +278,15 @@
     "tipo": "bug",
     "gravedad": "molesto",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: pregunta al guardar con macros imposibles (desvío ×2), al crear y al editar. CA-3, CA-4.",
     "spec": "276-comidas-editar-y-avisar",
     "testers": [
       "Nico"
     ],
     "pasos": "Registrar → Comida manual: 100 kcal, P500, C30, G12,5 → Guardar: sin aviso; Nutrición «Proteína 500 / 159 g · Meta cumplida». Captura Nico 04.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "84f040b"
   },
   {
     "id": "R3-19",
@@ -283,14 +294,15 @@
     "tipo": "bug",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Verificado. La estatura admite un decimal. CA-7.",
     "spec": "277-constancia-con-tu-meta",
     "testers": [
       "Nico"
     ],
     "pasos": "Primeros pasos → paso 4 → escribir 175.5 en estatura.",
-    "necesitaVerificar": true
+    "necesitaVerificar": true,
+    "commit": "84f040b"
   },
   {
     "id": "R3-20",
@@ -298,14 +310,15 @@
     "tipo": "bug",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: «1:30» = 90 s y botones «±5 s» en filas de segundos. CA-9, CA-10.",
     "spec": "275-una-sola-sugerencia",
     "testers": [
       "Nico"
     ],
     "pasos": "Entreno en vivo → Plancha isométrica → «Seg» = 1:30 → marcar serie: guarda 130. Captura Nico 06.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "a5c67d1"
   },
   {
     "id": "R3-21",
@@ -313,14 +326,15 @@
     "tipo": "bug",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Verificado. La meta semanal se guarda al pulsar Continuar en el paso de días. CA-5, CA-6.",
     "spec": "277-constancia-con-tu-meta",
     "testers": [
       "Nico"
     ],
     "pasos": "Tus metas → paso 3 → elegir 7 → Guardar → Inicio/Entrenos «Tu constancia».",
-    "necesitaVerificar": true
+    "necesitaVerificar": true,
+    "commit": "84f040b"
   },
   {
     "id": "R3-22",
@@ -433,14 +447,15 @@
     "tipo": "bug",
     "gravedad": "bloqueante",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Bloqueante. Mínimo de meta propia para menores (90 % del gasto) y línea de aviso. CA-1 a CA-4.",
     "spec": "274-metas-menores-y-pesajes",
     "testers": [
       "Sofia"
     ],
     "pasos": "Perfil 17 años 52 kg → Nutrición → Editar meta diaria → Meta propia 1000 kcal → Guardar: «Meta guardada». Captura Sofia 07.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "3654637"
   },
   {
     "id": "R3-30",
@@ -448,14 +463,15 @@
     "tipo": "ux",
     "gravedad": "molesto",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: pregunta con el aviso de menor antes de «Bajar de peso». La subida de proteína sigue la tabla de la Spec 267. CA-5.",
     "spec": "274-metas-menores-y-pesajes",
     "testers": [
       "Sofia"
     ],
     "pasos": "Perfil 17 años IMC 20,8 → Físico → Objetivo → «Bajar de peso»: solo toast con Deshacer; meta 1650 kcal y P83. Captura Sofia 06.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "3654637"
   },
   {
     "id": "R3-31",
@@ -478,14 +494,15 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "en-spec",
+    "estado": "arreglado",
     "decision": "Se arregla: «Mañana descansa» y «Hoy toca descansar» al día siguiente de una sesión. CA-1 a CA-3.",
     "spec": "278-plan-y-textos-de-entreno",
     "testers": [
       "Sofia"
     ],
     "pasos": "Terminar la Sesión A el lunes → mirar la tarjeta del plan y volver el martes. Captura Sofia 04.",
-    "necesitaVerificar": false
+    "necesitaVerificar": false,
+    "commit": "27959b5"
   },
   {
     "id": "R3-33",

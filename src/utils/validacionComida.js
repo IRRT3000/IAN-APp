@@ -82,7 +82,9 @@ export function macrosImposibles(valores = {}) {
   const deMacros = kcalNoCuadran(valores);
   if (deMacros === null) return null;
   const kcal = normalizarNumero(valores.calorias, false);
-  return deMacros >= 2 * kcal || deMacros <= kcal / 2 ? deMacros : null;
+  // Con algún macro sin escribir es normal que sumen menos: «la mitad o menos» solo cuenta con los tres escritos.
+  const completos = ['proteinas', 'carbohidratos', 'grasas'].every((k) => String(valores[k] ?? '').trim() !== '');
+  return deMacros >= 2 * kcal || (completos && deMacros <= kcal / 2) ? deMacros : null;
 }
 
 export const KCAL_COMIDA_MAX = 10000;
