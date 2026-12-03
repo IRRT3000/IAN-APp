@@ -81,6 +81,13 @@ import {
 } from '../utils/validacionSeries';
 import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
 import { avisoCopiasAlGuardar, esCopiaSinTocar, rellenarRepsObjetivo, sinCopiaAuto } from '../utils/copiaSerie';
+import {
+  filasDeSugerencia,
+  filasSonSugerencia,
+  textoSeriesSugerencia,
+  todasSugerenciaSinTocar,
+} from '../utils/progresionSugerida';
+import AvisoSugerencia from './entrenamientos/AvisoSugerencia';
 import { formatearPesoSerie, pesoATexto } from '../utils/formatoNumero';
 import { anchoTextoEstimado } from '../utils/anchoTexto';
 import { manejarEspacio } from '../utils/teclaEspacio';
@@ -132,6 +139,8 @@ export default function LiveModeModal({
   onSaltarEjercicio,
   // Spec 105a: mejor peso anterior de este ejercicio (sin el registro en edición) para el «¿Seguro?».
   pesoMaximoPrevio = null,
+  // Spec 273b (CA-4): sugerencia guardada de «Mi próxima sesión» (null: todo como antes).
+  sugerencia = null,
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
@@ -323,6 +332,13 @@ export default function LiveModeModal({
   // Spec 125: las filas tal como las preparó el plan; saltar sin tocarlas no pregunta (no lo escribió el usuario).
   // Spec 139: también las de cualquier rutina (rellenas igual que en el plan).
   const filasPlanRef = useRef(null);
+  // Spec 273b: la sugerencia se lee por un ref en el efecto que crea las filas (sus dependencias no cambian).
+  const sugerenciaRef = useRef(null);
+  useEffect(() => {
+    sugerenciaRef.current = sugerencia;
+  });
+  // Spec 273b (CA-6): las filas que se ven son las de la sugerencia (aviso arriba de la tabla).
+  const [sugerenciaCargada, setSugerenciaCargada] = useState(false);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -344,6 +360,10 @@ export default function LiveModeModal({
     if (!visible || !ejercicioActivo) {
       return;
     }
+    // Spec 273b (CA-5): fuera del plan y de una superserie.
+    const sugerenciaUsable =
+      sugerenciaRef.current && itemRutina?.plan !== true && itemRutina?.grupo === undefined ? sugerenciaRef.current : null;
+    let conSugerencia = false;
 
     if (registroEditando) {
       // Spec 031: en edición se cargan las series guardadas y nunca el borrador.
@@ -367,6 +387,15 @@ export default function LiveModeModal({
     ) {
       filasPlanRef.current = null;
       setSeries(draftInicial.seriesDetalle.map((s) => ({ ...s })));
+      // Spec 273b (CA-10 y CA-12): el borrador gana; si sus filas son la sugerencia sin tocar, el aviso vuelve.
+      conSugerencia = filasSonSugerencia(draftInicial.seriesDetalle, sugerenciaUsable);
+    } else if (sugerenciaUsable) {
+      // Spec 273b (CA-5): filas de la app con la sugerencia (mandan sobre la última vez y las series del ítem).
+      // Saltar sin tocarlas no pregunta, como con las filas de una rutina (Spec 125/139).
+      const filasSugerencia = filasDeSugerencia(sugerenciaUsable);
+      filasPlanRef.current = filasSugerencia;
+      setSeries(filasSugerencia);
+      conSugerencia = true;
     } else if (itemRutina) {
       // Spec 125 (B3): filas del plan ya rellenas con las reps (o segundos) de la semana. En el gimnasio, el peso de
       // la última vez (si lo hay); en peso corporal y en segundos, sin peso.
@@ -409,6 +438,7 @@ export default function LiveModeModal({
         },
       ]);
     }
+    setSugerenciaCargada(conSugerencia);
     setErrorValidacion('');
     setSeriesInvalidas({});
     setCampoActivo(null);
@@ -692,6 +722,12 @@ export default function LiveModeModal({
     vibrarSeleccionBascula();
     anunciar('Series de la última vez cargadas');
   };
+  // Spec 273b (CA-7): deja las filas de la última vez y quita el aviso; la sugerencia guardada no se borra.
+  const usarUltimaVez = () => {
+    filasPlanRef.current = null;
+    repetirUltimaSesion();
+    setSugerenciaCargada(false);
+  };
 
   // Spec 083: objetivo de hoy por doble progresión; «Usar objetivo» lo carga como «Repetir».
   // Spec 125: en los ejercicios de segundos (planchas del plan) no hay objetivo.
@@ -715,7 +751,9 @@ export default function LiveModeModal({
   // (se guarda con peso 0); vuelve si alguna serie es asistida, porque ahí se anota la ayuda.
   const sinColumnaPeso = itemRutina?.plan === true && corporal && !series.some((s) => s?.asistida === true);
   // Spec 139: también en las rutinas normales (con las filas rellenas ya no salen «Repetir» ni «Usar objetivo»).
-  const avisoSubirPeso = Boolean(itemRutina) && !enSegundos && !sinColumnaPeso && objetivo?.tipo === 'peso' && !filasConObjetivo;
+  // Spec 273b (CA-6): con la sugerencia a la vista, sin «Subir a X kg» (una sola propuesta).
+  const avisoSubirPeso =
+    Boolean(itemRutina) && !enSegundos && !sinColumnaPeso && objetivo?.tipo === 'peso' && !filasConObjetivo && !sugerenciaCargada;
   const pesoSubida = avisoSubirPeso ? Math.max(...objetivo.series.map((s) => Number(s.peso) || 0)) : 0;
   const subirPesoPlan = () => {
     if (!avisoSubirPeso) return;
@@ -1155,6 +1193,21 @@ export default function LiveModeModal({
     // Spec 105a (D3): un valor raro se confirma antes. El candado se toma ya, para que un doble toque no
     // abra dos diálogos; «Revisar» lo suelta y «Guardar igual» guarda con él tomado.
     guardandoRef.current = true;
+    // Spec 273b (CA-8): si todas las filas son la sugerencia sin tocar ni marcar, se pregunta antes (mismo candado).
+    if (sugerenciaCargada && todasSugerenciaSinTocar(seriesVisibles)) {
+      mostrarAlerta('¿Hiciste la sugerencia tal cual?', 'Las series las puso la app y no marcaste ninguna como hecha.', [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+          onPress: () => {
+            guardandoRef.current = false;
+            persistirDraftInmediato(series);
+          },
+        },
+        { text: 'Sí, guardar', onPress: () => seguirTrasCopias(preparadas.series) },
+      ]);
+      return;
+    }
     // Spec 134 (E1): las series que «Agregar Serie» rellenó al final y no se tocaron se preguntan antes. Mismo
     // candado: «Cancelar» (o Escape) lo suelta y vuelve a la sesión; las otras dos respuestas siguen con él tomado.
     const copias = avisoCopiasAlGuardar(seriesVisibles, preparadas.series, { corporal });
@@ -1430,6 +1483,14 @@ export default function LiveModeModal({
 
           {/* Spec 108 (RF-1): bloque con rol de alerta en la web; la key nueva lo vuelve a anunciar. */}
           <AvisoError key={`error-${intentoError}`} mensaje={errorValidacion} testID="error-live-mode" />
+
+          {/* Spec 273b (CA-6): aviso de la sugerencia, dentro del scroll y encima de la tabla (INC-017). */}
+          {sugerenciaCargada && sugerencia ? (
+            <AvisoSugerencia
+              texto={`Sugerencia de tu próxima sesión: ${textoSeriesSugerencia(sugerencia)}. Puedes cambiar cualquier dato.`}
+              onUsarUltimaVez={ultimaVista?.seriesTodas?.length ? usarUltimaVez : null}
+            />
+          ) : null}
 
           {/* Tabla de Series. Spec 105b: va antes que «La última vez» para que las filas se vean al abrir. */}
           <View style={styles.tablaSeries} testID="tabla-series" onLayout={medirTabla}>

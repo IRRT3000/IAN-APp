@@ -9,12 +9,13 @@ import { esEjercicioDeTiempo } from './ejercicioDeTiempo';
 import { esMenorDeEdad } from './metaNutricional';
 import { partesFechaISO } from './validacionAlta';
 import { detectarEstancamiento } from './objetivoSerie';
-import { formatearPesoSerie } from './formatoNumero';
+import { formatearPesoSerie, pesoATexto } from './formatoNumero';
 import { conNumero } from './plural';
 import { normalizarNombre, resumirSeries, seriesCompletasDeRegistro, seriesDeRegistro } from './progresoEjercicio';
 import { FACTOR_PESO_RARO, PESO_PREVIO_MIN_COMPARAR, PESO_RARO_KG, REPS_RARAS } from './validacionSeries';
 import { MAX_SERIES, PESO_SERIE_MAX, REPS_MAX } from './entradaNumerica';
 import { nombreParaClave } from './explicacionProgreso';
+import { esCopiaSinTocar } from './copiaSerie';
 
 export const SESIONES_MINIMAS = 3;
 export const SESIONES_PARA_SUBIR = 2;
@@ -347,4 +348,50 @@ export function sugerenciaVigente(pendientes, nombre, ultimaSesion) {
   if (!Object.prototype.hasOwnProperty.call(pendientes, clave)) return null;
   const entrada = pendientes[clave];
   return esPendienteValida(entrada) && entrada.basadaEn === ultimaSesion.fecha ? entrada : null;
+}
+
+// Spec 273b (CA-5, CA-6, CA-8 y CA-12): la sugerencia en Live Mode.
+/** CA-6: «82,5 kg × 8, 8, 8», «11, 11, 10 repeticiones» o «45, 45, 45 s» (con pesos distintos, «80 kg × 8, 77,5 kg × 7»). */
+export function textoSeriesSugerencia(entrada) {
+  const series = Array.isArray(entrada?.series) ? entrada.series : [];
+  const reps = series.map((s) => s.repeticiones).join(', ');
+  if (entrada?.modo === 'tiempo') return series.map((s) => seg(s.repeticiones)).join(', ');
+  if (entrada?.modo !== 'carga') return `${reps} repeticiones`;
+  const mismoPeso = series.every((s) => s.peso === series[0]?.peso);
+  return mismoPeso
+    ? `${kg(series[0]?.peso ?? 0)} × ${reps}`
+    : series.map((s) => `${kg(s.peso)} × ${s.repeticiones}`).join(', ');
+}
+
+/**
+ * CA-5: filas de Live Mode con la sugerencia: peso con coma (vacío en peso corporal y tiempo), repeticiones o segundos,
+ * `segundos: true` en tiempo y `copiaAuto: true` en cada fila (son de la app, como las de una rutina).
+ */
+export function filasDeSugerencia(entrada) {
+  const series = Array.isArray(entrada?.series) ? entrada.series : [];
+  return series.map((s, i) => ({
+    serie: i + 1,
+    peso: entrada.modo === 'carga' ? pesoATexto(s.peso) : '',
+    repeticiones: String(s.repeticiones),
+    ...(entrada.modo === 'tiempo' ? { segundos: true } : {}),
+    copiaAuto: true,
+  }));
+}
+
+/** CA-8: ¿todas las filas (al menos una) son de la app sin tocar ni marcar como hechas? */
+export function todasSugerenciaSinTocar(filas) {
+  return Array.isArray(filas) && filas.length > 0 && filas.every(esCopiaSinTocar);
+}
+
+/** CA-12: ¿las filas (de un borrador) son las de la sugerencia, todas sin tocar? Compara peso y repeticiones. */
+export function filasSonSugerencia(filas, entrada) {
+  if (!entrada || !todasSugerenciaSinTocar(filas)) return false;
+  const esperadas = filasDeSugerencia(entrada);
+  return (
+    filas.length === esperadas.length &&
+    filas.every(
+      (f, i) =>
+        String(f?.peso ?? '') === esperadas[i].peso && String(f?.repeticiones ?? '') === esperadas[i].repeticiones
+    )
+  );
 }
