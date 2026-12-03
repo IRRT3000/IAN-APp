@@ -224,6 +224,22 @@ export function repartoMacros({
   return { proteinas, carbohidratos, grasas };
 }
 
+/** Spec 283 (CA-2): macros del perfil para unas kcal dadas, con la misma regla que la meta automática. */
+export function macrosParaKcal(perfil, calorias, fechaReferencia = new Date()) {
+  const p = perfil || {};
+  const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
+  const objetivo = OBJETIVOS_PERFIL_VALIDOS.includes(p.objetivo) ? p.objetivo : 'Mantenimiento';
+  return repartoMacros({
+    peso,
+    pesoRef: pesoReferencia(p, fechaReferencia),
+    objetivo,
+    preferencia: p.preferenciaProteina,
+    calorias,
+    prudente: proteinaPrudente(p, fechaReferencia),
+    sinPesas: sinPesas(p),
+  });
+}
+
 /**
  * Meta con el detalle del cálculo (para el resumen del onboarding).
  * @param {Object|null} perfil
@@ -255,15 +271,7 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
 
   // 6-8. Macros.
   // Spec 144: proteína prudente para 60+ sedentarios.
-  const { proteinas, carbohidratos, grasas } = repartoMacros({
-    peso,
-    pesoRef: pesoReferencia(p, fechaReferencia),
-    objetivo,
-    preferencia: p.preferenciaProteina,
-    calorias,
-    prudente: proteinaPrudente(p, fechaReferencia),
-    sinPesas: sinPesas(p),
-  });
+  const { proteinas, carbohidratos, grasas } = macrosParaKcal(p, calorias, fechaReferencia);
 
   return {
     calorias,

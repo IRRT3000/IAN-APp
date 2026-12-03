@@ -51,7 +51,7 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, borrarBorrador, areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, metasPendientes = false, metasRespondidasPrevias, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, borrarBorrador, areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, metasPendientes = false, metasRespondidasPrevias, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoPerfilInicial, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
@@ -396,6 +396,10 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     const nombreSanitizado = sanitizarNombre(nombre);
     const alturaRedondeada = redondearEntero(estaturaCm);
     const pesoRedondeado = redondear1(pesoInicialKg);
+    // Spec 283 (CA-5): en «Editar perfil» el campo es «Peso de hoy»: el peso del alta no cambia, y sin tocar
+    // el campo tampoco el actual.
+    const enEdicion = modoEdicion && !altaNueva;
+    const pesoSinTocar = enEdicion && redondear1(pesoPerfilInicial) === pesoRedondeado;
 
     // Spec 095 (RF-6, M1): primero el peso objetivo (si lo hay); si falla, no se guarda nada.
     if (mostrarPesoObjetivo && typeof pesoObjetivoKg === 'number') {
@@ -414,8 +418,9 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
       fechaNacimiento: fechaNacimientoYYYYMMDD,
       alturaCm: alturaRedondeada,
       estaturaCm: alturaRedondeada,
-      pesoKgBase: pesoRedondeado,
-      pesoInicialKg: pesoRedondeado,
+      ...(enEdicion
+        ? (pesoSinTocar ? { actualizarPesoActual: false } : { pesoKgActual: pesoRedondeado })
+        : { pesoKgBase: pesoRedondeado, pesoInicialKg: pesoRedondeado }),
       fechaInicioEntreno: fechaInicioGuardada,
       objetivo,
       onboardingCompletado: true,

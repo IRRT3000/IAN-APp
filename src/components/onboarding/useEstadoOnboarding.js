@@ -60,6 +60,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
   const [estaturaCm, setEstaturaCm] = useState(null);
 
   const [pesoInicialKg, setPesoInicialKg] = useState(null);
+  // Spec 283 (CA-5): peso con que se rellenó el campo, para saber al guardar si se tocó.
+  const [pesoPerfilInicial, setPesoPerfilInicial] = useState(null);
 
   const [anioInicio, setAnioInicio] = useState(null);
 
@@ -324,7 +326,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       inicialEstatura = Number.isFinite(est) && est >= 120 && est <= 230 ? Math.round(est) : null;
       setEstaturaCm(inicialEstatura);
 
-      const peso = Number(base.pesoKgBase ?? base.pesoKgActual ?? base.pesoInicialKg);
+      // Spec 283 (CA-5): en «Editar perfil» el campo es «Peso de hoy» (el peso actual del perfil).
+      const peso = Number(modoEdicion ? (base.pesoKgActual ?? base.pesoKgBase ?? base.pesoInicialKg) : (base.pesoKgBase ?? base.pesoKgActual ?? base.pesoInicialKg));
       inicialPeso =
         Number.isFinite(peso) && peso >= PESO_MIN_KG && peso <= PESO_MAX_KG ? Number(peso.toFixed(1)) : null;
       setPesoInicialKg(inicialPeso);
@@ -420,6 +423,7 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       setInstantanea(texto);
     };
     fijarInstantanea(inicial);
+    setPesoPerfilInicial(inicialPeso);
     // Una carga que llega tarde solo mueve la foto si el usuario aún no tocó nada.
     const actualizarSiSinTocar = (cambios) => {
       const actuales = camposActualesRef.current;
@@ -621,5 +625,5 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
     [sceneTranslateX, sceneScale, sceneOpacity]
   );
 
-  return { areasPreviasRef, diasPreviosRef, sinEntreno, setSinEntreno, hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
+  return { areasPreviasRef, diasPreviosRef, sinEntreno, setSinEntreno, hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, setEscena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, pesoPerfilInicial, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, registrarCampo, ponerTituloPaso, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, dispararCascadaBloques, transicionarAEscena };
 }

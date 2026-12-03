@@ -11,8 +11,8 @@ import { METAS_AGUA_ML } from '../../utils/metaAgua';
 import {
   calcularMetaAgua,
   detalleMetaNutricional,
+  macrosParaKcal,
   NIVEL_ACTIVIDAD_POR_DEFECTO,
-  reescalarMacros,
   ritmoPorDefecto,
   ritmosPermitidos,
 } from '../../utils/metaNutricional';
@@ -86,10 +86,11 @@ export function useAccionesMetas({
     ? Math.max(detalleMeta.calorias, Math.floor((detalleMeta.gasto * 1.1) / 10) * 10)
     : LIMITES_META_NUTRICION.calorias.max;
   const kcalResumen = Math.min(kcalMax, Math.max(kcalMin, detalleMeta.calorias + ajusteKcal));
+  // Spec 283 (CA-3): al cambiar las kcal, la proteína y la grasa siguen su regla.
   const macrosResumen =
     kcalResumen === detalleMeta.calorias
       ? { proteinas: detalleMeta.proteinas, carbohidratos: detalleMeta.carbohidratos, grasas: detalleMeta.grasas }
-      : reescalarMacros(detalleMeta, kcalResumen);
+      : macrosParaKcal(perfilBorrador, kcalResumen);
   const aguaResumen = aguaElegidaMl ?? aguaCalculada;
   const resumen = {
     calorias: kcalResumen,
