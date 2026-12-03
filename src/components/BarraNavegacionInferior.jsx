@@ -13,6 +13,7 @@ import {
   altoBarraPestanas,
   anchoIndicadorPestana,
   escalaEtiquetaPestanas,
+  useVentanaBaja,
 } from '../utils/barraPestanas';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { TOKENS } from '../theme/tokens';
@@ -32,6 +33,8 @@ function BarraNavegacionInferior({
   // Spec 110: la app no pasa de 540 px de ancho (`contenedorPrincipal`), y la barra tampoco.
   const anchoVentana = Math.min(useWindowDimensions().width, ANCHO_MAX_APP);
   const escala = Math.min(useEscalaEfectiva(), TOKENS.escalaTexto.compacta);
+  // Spec 269 (CA-9): en la web con poco alto, pestañas de 44 px solo con icono (el nombre accesible no cambia).
+  const baja = useVentanaBaja();
 
   // 5 Pestañas oficiales con iconografía Feather exclusiva (CERO EMOJIS)
   const TODAS = [
@@ -70,14 +73,14 @@ function BarraNavegacionInferior({
     <View
       accessibilityRole="tablist"
       aria-orientation="horizontal"
-      style={[styles.barra, pocas && styles.barraPocas, { paddingBottom: altoBarraPestanas(insets.bottom) - TOKENS.touchTarget.barHeight }]}
+      style={[styles.barra, pocas && styles.barraPocas, { paddingBottom: altoBarraPestanas(insets.bottom, baja) - (baja ? TOKENS.touchTarget.minSize : TOKENS.touchTarget.barHeight) }]}
     >
       {PESTANAS.map((tab) => {
         const esActivo = vistaResaltada === tab.id;
         return (
           <Pressable
             key={tab.id}
-            style={({ pressed }) => [styles.botonTab, pocas && styles.botonPocas, pressed && styles.botonPulsado]}
+            style={({ pressed }) => [styles.botonTab, baja && styles.botonTabBajo, pocas && styles.botonPocas, pressed && styles.botonPulsado]}
             onPress={() => manejarPulsarTab(tab.id)}
             accessibilityRole="tab"
             aria-selected={esActivo}
@@ -87,13 +90,15 @@ function BarraNavegacionInferior({
               {/* Spec 074: la pestaña activa lleva el acento salvia. */}
               <Feather name={tab.icono} size={22} color={esActivo ? C.accent : C.textMuted} />
             </IndicadorPestana>
-            <Text
-              maxFontSizeMultiplier={escalaEtiqueta}
-              numberOfLines={1}
-              style={[styles.etiquetaTab, esActivo ? styles.etiquetaActiva : styles.etiquetaInactiva]}
-            >
-              {tab.etiqueta}
-            </Text>
+            {baja ? null : (
+              <Text
+                maxFontSizeMultiplier={escalaEtiqueta}
+                numberOfLines={1}
+                style={[styles.etiquetaTab, esActivo ? styles.etiquetaActiva : styles.etiquetaInactiva]}
+              >
+                {tab.etiqueta}
+              </Text>
+            )}
           </Pressable>
         );
       })}
@@ -141,6 +146,7 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingHorizontal: PADDING_TAB_H,
   },
+  botonTabBajo: { minHeight: TOKENS.touchTarget.minSize, paddingTop: 0 },
   // Spec 145: con pocas pestañas, centradas y con ancho máximo.
   barraPocas: { justifyContent: 'center' },
   botonPocas: { maxWidth: ANCHO_MAX_PESTANA_POCAS },

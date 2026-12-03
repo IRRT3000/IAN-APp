@@ -20,6 +20,10 @@ const LARGO_MATERIA = 80;
 const LARGO_TEMA = 120;
 const LARGO_FIRMA = 400;
 export const SIN_INDICAR = 'sin indicar';
+/** Spec 269 (CA-8): minutos sugeridos por elemento. */
+export const MIN_MINUTOS_REPASO = 5;
+export const MAX_MINUTOS_REPASO = 120;
+const esMinutosRepaso = (v) => Number.isInteger(v) && v >= MIN_MINUTOS_REPASO && v <= MAX_MINUTOS_REPASO;
 
 /** Esquema de respuesta en el formato OpenAPI de Gemini. */
 export const ESQUEMA_PLAN_REPASO = Object.freeze({
@@ -33,10 +37,11 @@ export const ESQUEMA_PLAN_REPASO = Object.freeze({
           materia: { type: 'STRING' },
           tema: { type: 'STRING' },
           cuando: { type: 'STRING', enum: [...CUANDO_REPASO] },
+          minutos: { type: 'INTEGER' },
           motivo: { type: 'STRING' },
         },
-        required: ['materia', 'tema', 'cuando', 'motivo'],
-        propertyOrdering: ['materia', 'tema', 'cuando', 'motivo'],
+        required: ['materia', 'tema', 'cuando', 'minutos', 'motivo'],
+        propertyOrdering: ['materia', 'tema', 'cuando', 'minutos', 'motivo'],
       },
     },
   },
@@ -122,12 +127,19 @@ export function contextoRepaso(sesiones, hoy, materias = []) {
   };
 }
 
+/** Spec 269 (CA-6): «estudiado hoy», «estudiado ayer» o «estudiado hace N días» (nunca «hace 0 días»). */
+const textoUltimaVez = (diasDesde) => {
+  if (diasDesde <= 0) return 'estudiado hoy';
+  if (diasDesde === 1) return 'estudiado ayer';
+  return `estudiado hace ${diasDesde} días`;
+};
+
 /** Prompt del plan. La comprensión `null` viaja como «sin indicar» y no cuenta como baja (I5). */
 export function construirPromptPlanRepaso(c) {
   const lineas = c.temas
     .map(
       (t, i) =>
-        `${i + 1}. Materia "${t.materia}", tema "${t.tema}": ${t.sesiones} ${t.sesiones === 1 ? 'sesión' : 'sesiones'}, ${t.minutos} min, último repaso hace ${t.diasDesde} ${t.diasDesde === 1 ? 'día' : 'días'}, comprensión: ${t.comprension ?? SIN_INDICAR}.`
+        `${i + 1}. Materia "${t.materia}", tema "${t.tema}": ${t.sesiones} ${t.sesiones === 1 ? 'sesión' : 'sesiones'}, ${t.minutos} min, ${textoUltimaVez(t.diasDesde)}, comprensión: ${t.comprension ?? SIN_INDICAR}.`
     )
     .join('\n');
   return `Actúa como un tutor de estudio sobrio y cercano. Arma un plan de repaso corto con los temas que esta persona estudió en los últimos ${DIAS_VENTANA_REPASO} días.
@@ -140,9 +152,11 @@ REGLAS:
 2. «${SIN_INDICAR}» significa que no lo marcó: no lo trates como comprensión baja.
 3. Usa solo materias y temas de la lista, escritos exactamente como aparecen entre comillas. No inventes temas.
 4. "items": de 1 a ${MAX_ITEMS_REPASO} elementos, sin repetir tema.
-5. "cuando": exactamente uno de ${CUANDO_REPASO.map((c2) => `"${c2}"`).join(', ')}.
-6. "motivo": por qué repasarlo, máximo ${LARGO_MOTIVO_REPASO} caracteres. Sin emojis, español neutro, en segunda persona, sin reproches.
-7. ${REGLA_ORTOGRAFIA}
+5. Los temas de la misma materia que son partes del mismo tema (por ejemplo «Krebs 1.ª parte» y «Krebs 2.ª parte») son un solo tema: un único elemento, con el nombre exacto de la parte más reciente y contando los días desde esa parte.
+6. "cuando": exactamente uno de ${CUANDO_REPASO.map((c2) => `"${c2}"`).join(', ')}.
+7. "minutos": minutos sugeridos para repasar ese tema, entero de ${MIN_MINUTOS_REPASO} a ${MAX_MINUTOS_REPASO}.
+8. "motivo": por qué repasarlo, máximo ${LARGO_MOTIVO_REPASO} caracteres. Sin emojis, español neutro, en segunda persona, sin reproches.
+9. ${REGLA_ORTOGRAFIA}
 
 Devuelve solo el objeto JSON del esquema.`;
 }
@@ -171,7 +185,13 @@ export function validarPlanRepaso(json, temas = []) {
     const motivo = recortarTextoIA(item.motivo, LARGO_MOTIVO_REPASO);
     if (!motivo) return;
     vistos.add(clave);
-    items.push({ materia: enviado.materia, tema: enviado.tema, cuando: item.cuando, motivo });
+    items.push({
+      materia: enviado.materia,
+      tema: enviado.tema,
+      cuando: item.cuando,
+      motivo,
+      ...(esMinutosRepaso(item.minutos) ? { minutos: item.minutos } : {}),
+    });
   });
   const cortados = items.slice(0, MAX_ITEMS_REPASO);
   return cortados.length ? { items: cortados } : null;
@@ -202,6 +222,7 @@ export function esPlanRepasoValido(entrada, clave) {
       esTextoHasta(i.materia, LARGO_MATERIA) &&
       esTextoHasta(i.tema, LARGO_TEMA) &&
       CUANDO_REPASO.includes(i.cuando) &&
-      esTextoHasta(i.motivo, LARGO_MOTIVO_REPASO)
+      esTextoHasta(i.motivo, LARGO_MOTIVO_REPASO) &&
+      (i.minutos === undefined || esMinutosRepaso(i.minutos))
   );
 }

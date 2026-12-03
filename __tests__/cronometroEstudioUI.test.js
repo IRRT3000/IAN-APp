@@ -82,8 +82,11 @@ const leerClave = async () => {
   return crudo === null ? null : JSON.parse(crudo);
 };
 const boton = (nombre) => screen.getByRole('button', { name: nombre });
+// Spec 269 (CA-1): con materias, «Cronómetro» abre la hoja de materia y «Empezar» arranca.
 const iniciar = async () => {
   await fireEvent.press(boton('Cronómetro de estudio: iniciar'));
+  await avanzar(0);
+  await fireEvent.press(boton('Empezar el cronómetro'));
   await avanzar(0);
 };
 
@@ -117,6 +120,7 @@ describe('CA-7: persistencia', () => {
       fechaInicio: obtenerFechaLocal(INICIO),
       desdeMs: INICIO.getTime(),
       acumuladoMs: 0,
+      materiaId: 'm1',
     });
     expect(screen.getByText('00:00')).toBeTruthy();
   });

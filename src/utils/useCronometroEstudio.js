@@ -139,9 +139,9 @@ export function useCronometroEstudio() {
     return () => sub?.remove?.();
   }, [revisar]);
 
-  const iniciar = useCallback(async () => {
+  const iniciar = useCallback(async (materiaId = null) => {
     if (estadoRef.current) return;
-    const e = iniciarCronometro(Date.now());
+    const e = iniciarCronometro(Date.now(), materiaId);
     fijar(e);
     vibrarSeleccionBascula();
     anunciar('Cronómetro en marcha');
@@ -191,6 +191,7 @@ export function useCronometroEstudio() {
     return {
       minutos: minutosDeCronometro(transcurridoMs(p, t)),
       fecha: p.fechaInicio > hoy ? hoy : p.fechaInicio,
+      materiaId: p.materiaId ?? null,
     };
   }, [fijar, persistir]);
 

@@ -8,15 +8,20 @@ import { StyleSheet, View } from 'react-native';
 import Boton from '../base/Boton';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, paddingBarraAccion, useVentanaBaja } from '../../utils/barraPestanas';
 
 /** Alto de la barra: botón grande más su padding vertical (sin contar el borde de 1 px). */
 export const ALTO_BARRA_REGISTRAR = ALTO_BARRA_ACCION_FIJA;
 
 export default function BotonRegistrar({ onPress }) {
   const insets = useSafeInsets();
+  // Spec 269 (CA-9): con pestañas compactas, la barra queda pegada a ellas y con menos padding.
+  const baja = useVentanaBaja();
   return (
-    <View testID="barra-registrar" style={[styles.barra, { bottom: altoBarraPestanas(insets.bottom) }]}>
+    <View
+      testID="barra-registrar"
+      style={[styles.barra, { bottom: altoBarraPestanas(insets.bottom, baja), paddingVertical: paddingBarraAccion(baja) }]}
+    >
       <Boton
         variante="primario"
         tamano="grande"
