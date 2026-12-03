@@ -21,7 +21,7 @@ import {
 import { compararCambioFisicoConGemini } from '../src/services/gemini';
 import { seriePeso } from '../src/utils/evolucionPeso';
 import { sumarDias } from '../src/utils/tendenciaPeso';
-import { fechaEncabezado } from '../src/utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../src/utils/etiquetasFecha';
 
 jest.mock('../src/services/gemini', () => ({
   ...jest.requireActual('../src/services/gemini'),
@@ -184,10 +184,11 @@ describe('CA-4 y CA-5: Físico, peso de hace 10 días', () => {
     // Hay un registro posterior: el peso del perfil no cambia.
     expect((await cargarPerfilUsuario()).pesoKgActual).toBe(pesoPerfilAntes);
 
-    // La lista lo muestra bajo su fecha; la tarjeta lleva solo el momento y se puede borrar.
-    expect(screen.getByText(fechaEncabezado(hace10, hoy()))).toBeTruthy();
-    // Ahora se ven todos los chequeos: el momento del peso más el chip de cada chequeo con fotos.
-    expect(screen.getAllByText('En ayunas')).toHaveLength(3);
+    // La lista lo muestra con su fecha; la fila lleva solo el momento y se puede borrar.
+    // Spec 290 (CA-7): la fecha va en la columna izquierda y las filas de chequeo no llevan el momento.
+    expect(screen.getByLabelText(etiquetaFechaConAnioSiOtro(hace10, hoy()))).toBeTruthy();
+    expect(screen.getAllByText(/En ayunas/)).toHaveLength(1);
+    expect(screen.getByText('Peso · En ayunas')).toBeTruthy();
     expect(screen.queryByText(/AM · En ayunas/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Borrar peso de 77,5 kg' })).toBeTruthy();
 
@@ -195,8 +196,10 @@ describe('CA-4 y CA-5: Físico, peso de hace 10 días', () => {
     const serie = seriePeso(guardados, { hoy: hoy() });
     expect(serie.map((p) => p.fecha)).toEqual([sumarDias(hoy(), -20), hace10, hoy()]);
 
-    // CA-5: la celda «Peso» sigue con el de hoy y el anterior del chequeo de hoy es el chequeo con fotos.
-    expect(screen.getByLabelText(/^Peso: 79 .*último registro$/)).toBeTruthy();
+    // CA-5: la cifra sigue con el peso de hoy (Spec 290: la celda «Peso» pasó a la cifra principal) y el
+    // anterior del chequeo de hoy es el chequeo con fotos (su «Comparar» está en el detalle de la fila).
+    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toMatch(/Hoy pesaste 79 kg$/);
+    await fireEvent.press(screen.getByRole('button', { name: /, 79 kg, / }));
     const [compararHoy] = screen.getAllByRole('button', { name: 'Comparar con el registro anterior' });
     await fireEvent.press(compararHoy);
     await act(async () => {});

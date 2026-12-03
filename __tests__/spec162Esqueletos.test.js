@@ -16,6 +16,7 @@ import { FORMAS_ESQUELETO } from '../src/components/base/Esqueleto';
 import * as gemini from '../src/services/gemini';
 import * as sonidos from '../src/services/sonidos';
 import { PERFIL_USUARIO_BASE } from '../src/services/storage';
+import * as alertUtils from '../src/utils/alertUtils';
 
 jest.mock('../src/components/SesionEstudioModal', () => () => null);
 jest.mock('../src/components/GestionMateriasModal', () => () => null);
@@ -129,9 +130,13 @@ describe('Spec 162', () => {
       />,
     );
     await act(async () => {});
+    // Spec 290 (CA-6): «Nuevas» pregunta Cámara o Galería en el teléfono.
+    const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir fotos, hasta 10' }));
+      await alerta.mock.calls[0][2].find((b) => b.text === 'Galería').onPress();
     });
+    alerta.mockRestore();
     await fireEvent.press(await screen.findByRole('button', { name: 'Continuar a báscula y hora' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ajustar peso +1 kilogramos' }));
     const pulsado = fireEvent.press(screen.getByRole('button', { name: 'Analizar con Gemini' }));

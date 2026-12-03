@@ -113,8 +113,11 @@ describe('CA-3: lista y comparación', () => {
     ];
     await AsyncStorage.setItem(STORAGE_KEY_CAMBIOS_FISICOS, JSON.stringify(lista));
     await montar(lista);
-    expect(screen.getByText('Peso anotado')).toBeTruthy();
+    // Spec 290 (CA-7): la fila del peso dice «Peso · hora · momento»; el detalle de cada chequeo se abre al tocarlo.
+    expect(screen.getByText('Peso · 08:00 · En ayunas')).toBeTruthy();
     expect(screen.getByLabelText('Peso: 79,6 kilogramos')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /, 79,2 kg, / }));
+    await fireEvent.press(screen.getByRole('button', { name: /, 80,1 kg, / }));
     // Solo el chequeo con fotos más reciente tiene anterior con fotos; el peso suelto no ofrece comparar.
     expect(screen.getAllByText('Comparar con registro anterior')).toHaveLength(1);
     expect(screen.getAllByText('Primer registro base')).toHaveLength(1);

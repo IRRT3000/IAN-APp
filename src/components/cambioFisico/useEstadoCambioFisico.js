@@ -105,20 +105,25 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
   const sexoPerfil = perfilReal ? perfilActivo?.sexo || PERFIL_USUARIO_BASE.sexo : null;
 
   // Spec 168 (CA-3): sin tira de semana, todos los chequeos del más reciente al más antiguo (orden estable dentro
-  // del día) con un ítem `{ tipo: 'fecha' }` delante de cada fecha.
+  // del día). Spec 290 (CA-7): sin ítems de fecha; cada ítem dice si es el primero de su día.
   const { itemsLista, totalChequeos } = useMemo(() => {
     const ordenados = listaRegistros
       .filter((item) => item?.fecha)
       .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
-    const items = [];
-    ordenados.forEach((item, i) => {
-      if (i === 0 || ordenados[i - 1].fecha !== item.fecha) {
-        items.push({ tipo: 'fecha', id: `fecha-${item.fecha}`, fecha: item.fecha });
-      }
-      items.push(item);
-    });
+    const items = ordenados.map((item, i) => ({ ...item, primeroDelDia: i === 0 || ordenados[i - 1].fecha !== item.fecha }));
     return { itemsLista: items, totalChequeos: ordenados.length };
   }, [listaRegistros]);
+
+  // Spec 290 (CA-7): chequeos abiertos en el historial (Set nuevo en cada cambio).
+  const [expandidos, setExpandidos] = useState(() => new Set());
+  const alternarExpandido = useCallback((id) => {
+    setExpandidos((previos) => {
+      const siguientes = new Set(previos);
+      if (siguientes.has(id)) siguientes.delete(id);
+      else siguientes.add(id);
+      return siguientes;
+    });
+  }, []);
 
   const sincronizarDatosLocales = useCallback(async () => {
     const [guardados, perfilCargado] = await Promise.all([
@@ -143,5 +148,5 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     [listaRegistros, perfilActivo, perfilReal, fechaHoy]
   );
 
-  return { fechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsLista, totalChequeos, sincronizarDatosLocales, ultimoPesoConocido };
+  return { fechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsLista, totalChequeos, expandidos, alternarExpandido, sincronizarDatosLocales, ultimoPesoConocido };
 }

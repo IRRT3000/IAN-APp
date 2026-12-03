@@ -6,153 +6,85 @@ import { Image, Platform, ScrollView, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { MAX_FOTOS_POR_ANALISIS } from './base';
-import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE } from '../../services/storage';
-import { Boton, Chip, EncabezadoSeccion, EntradaSuave, Esqueleto, FilaMetricas, Tarjeta, Tocable } from '../base';
+import { Esqueleto, Pulsable, Seccion, Tocable } from '../base';
+import FotoPersistida from '../FotoPersistida';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import GraficaPeso from './GraficaPeso';
-import { etiquetaPerfil, textoEdadCorto, textoEntrenoCorto, textoPesoCorto } from '../../utils/textosPerfil';
-import { hayPesoRegistrado as hayPesoEnRegistros } from '../../utils/pesoActual';
-import { etiquetaObjetivo } from '../../utils/textosObjetivo';
+import { mostrarAlerta } from '../../utils/alertUtils';
+import { conNumero } from '../../utils/plural';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { fechaCortaConAnio } from '../../utils/tendenciaPeso';
+
+// Spec 290 (CA-6): como mucho 8 miniaturas de chequeos en la tira.
+const MAX_MINIATURAS = 8;
+
+// «16 nov»; de otro año, «16 nov 2025».
+const fechaCortaFoto = (fecha, fechaHoy) => {
+  const texto = fechaCortaConAnio(fecha);
+  return String(fecha).slice(0, 4) === String(fechaHoy).slice(0, 4) ? texto.slice(0, texto.lastIndexOf(' ')) : texto;
+};
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, edadInfo, fechaHoy, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, pesoObjetivo, quitarFotoSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, totalChequeos, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, analizando, avisoLimiteFotos, claveIA, fechaHoy, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, pesoObjetivo, quitarFotoSeleccionada, textoProgreso, totalChequeos } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
-  // Spec 105 (RF-d4): sin perfil real ningún objetivo aparece elegido (nunca «Mantenimiento» por defecto).
-  // Spec 107 (RF-5): sin perfil completo, solo se marca el objetivo que el usuario eligió aquí.
-  const objetivoActivo =
-    (perfilReal || perfilActivo?.objetivoElegido === true) ? (perfilActivo?.objetivo || PERFIL_USUARIO_BASE.objetivo) : null;
-  // Spec 107 (RF-6, D3): en la web no hay cámara; «Galería» ocupa la fila.
+  // Spec 107 (RF-6, D3): en la web no hay cámara; «Nuevas» abre la galería.
   const conCamara = Platform.OS !== 'web';
-  const n = totalChequeos;
-  const textoChequeos = n === 1 ? '1 chequeo' : `${n} chequeos`;
-  const hayPesoRegistrado = hayPesoEnRegistros(listaRegistros, { hoy: fechaHoy });
-  // Spec 093 (RF-4): sin alta completa las celdas muestran «—» (nunca el perfil por defecto).
-  const SIN_DATO = { valor: '—', unidad: '' };
-  const celdasPerfil = [
-    edadInfo
-      ? { clave: 'edad', etiqueta: 'Edad', dato: textoEdadCorto(edadInfo.anios), pie: `Nac. ${edadInfo.fechaNacimiento}`, pieLeido: `fecha de nacimiento ${edadInfo.fechaNacimiento}` }
-      : { clave: 'edad', etiqueta: 'Edad', dato: SIN_DATO, pie: '', pieLeido: '' },
-    tiempoEntrenoInfo
-      ? { clave: 'entreno', etiqueta: 'Experiencia', dato: textoEntrenoCorto(tiempoEntrenoInfo), pie: `Desde ${tiempoEntrenoInfo.fechaInicio}`, pieLeido: `desde el ${tiempoEntrenoInfo.fechaInicio}` }
-      : { clave: 'entreno', etiqueta: 'Experiencia', dato: SIN_DATO, pie: '', pieLeido: '' },
-    alturaCmPerfil !== null && alturaCmPerfil !== undefined
-      ? { clave: 'estatura', etiqueta: 'Estatura', dato: { valor: String(alturaCmPerfil), unidad: 'cm' }, pie: sexoPerfil, pieLeido: sexoPerfil }
-      : { clave: 'estatura', etiqueta: 'Estatura', dato: SIN_DATO, pie: '', pieLeido: '' },
-    {
-      clave: 'peso',
-      etiqueta: 'Peso',
-      dato: ultimoPesoConocido === null ? SIN_DATO : { valor: textoPesoCorto(ultimoPesoConocido), unidad: 'kg' },
-      pie: ultimoPesoConocido === null ? '' : hayPesoRegistrado ? 'Último registro' : perfilReal ? 'Del perfil' : '',
-      pieLeido: ultimoPesoConocido === null ? '' : hayPesoRegistrado ? 'último registro' : perfilReal ? 'del perfil' : '',
-    },
-  ];
-  const mostrarCompletarPerfil = !perfilReal && typeof onCompletarPerfil === 'function';
-  // Spec 168 (CA-2): la acción de perfil deja la esquina y va en «Tu perfil», con la lógica de la Spec 093.
-  const accionPerfil = mostrarCompletarPerfil
-    ? { texto: 'Completar', etiqueta: 'Completar perfil', onPress: onCompletarPerfil }
-    : typeof onAbrirEdicionPerfil === 'function'
-      ? { texto: 'Editar', etiqueta: 'Editar perfil', onPress: onAbrirEdicionPerfil }
+  const abrirNuevas = () => {
+    if (!conCamara) {
+      abrirGaleria();
+      return;
+    }
+    mostrarAlerta('Nuevas fotos', '', [
+      { text: 'Cámara', onPress: abrirCamara },
+      { text: 'Galería', onPress: abrirGaleria },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+  };
+  // Spec 290 (CA-6): chequeos con fotos, del más nuevo al más viejo (la lista ya viene así).
+  const chequeos = listaRegistros.filter((r) => !r.soloPeso);
+  const conFoto = chequeos.filter((r) => Array.isArray(r.urisFotos) && r.urisFotos.some(Boolean)).slice(0, MAX_MINIATURAS);
+  // «Comparar» = el de la fila del chequeo más reciente con su anterior (renderizarTarjetaCambio), solo con clave.
+  const accionComparar =
+    chequeos.length >= 2 && claveIA?.disponible === true && !analizando
+      ? {
+          texto: 'Comparar',
+          etiqueta: 'Comparar las fotos más recientes con las anteriores',
+          onPress: () => manejarComparacionEnUnToque(chequeos[0], chequeos[1]),
+        }
       : undefined;
   const renderCabeceraLista = () => (
             <View>
-              {/* Spec 042: «Tu perfil» sin cajas internas; Spec 168: la edición va en su encabezado. */}
-              <EntradaSuave clave="fisico-perfil" indice={0} style={styles.bloqueV2}>
-                <Tarjeta>
-                  <EncabezadoSeccion etiqueta="Tu perfil" accion={accionPerfil} style={styles.encabezadoEnTarjetaV2} />
-                  {/* Spec 068: rejilla 2×2 con valores cortos; el pie se lee dentro de la etiqueta de la celda. */}
-                  <FilaMetricas
-                    conDivisores={false}
-                    columnas={2}
-                    items={celdasPerfil.map((celda) => ({
-                      clave: celda.clave,
-                      etiqueta: celda.etiqueta,
-                      valor: celda.dato.valor,
-                      unidad: celda.dato.unidad,
-                      etiquetaAccesible: etiquetaPerfil(celda.etiqueta, celda.dato, celda.pieLeido),
-                      pie: (
-                        <Text
-                          style={styles.subvalorBio}
-                          numberOfLines={2}
-                          accessibilityElementsHidden
-                          importantForAccessibility="no-hide-descendants"
-                        >
-                          {celda.pie}
-                        </Text>
-                      ),
-                    }))}
-                    tamano="M"
-                    style={styles.filaPerfilV2}
-                  />
-
-                  {mostrarCompletarPerfil ? (
-                    <Boton
-                      variante="secundario"
-                      tamano="mediano"
-                      icono="user-plus"
-                      texto="Completar perfil"
-                      onPress={onCompletarPerfil}
-                    />
-                  ) : null}
-
-                  <Text style={styles.etiquetaObjetivo}>Objetivo</Text>
-                  <View style={styles.filaObjetivos} accessibilityRole="radiogroup" accessibilityLabel="Objetivo">
-                    {OBJETIVOS_PERFIL_VALIDOS.map((obj) => (
-                      <Chip
-                        key={obj}
-                        etiqueta={etiquetaObjetivo(obj)}
-                        etiquetaAccesible={`Objetivo ${etiquetaObjetivo(obj)}`}
-                        seleccionado={objetivoActivo === obj}
-                        onPress={() => cambiarObjetivo(obj)}
-                        // Spec 126 (RF-2): el envoltorio animado del chip no pasa del ancho de la fila; el texto baja de línea.
-                        style={styles.chipObjetivo}
-                      />
-                    ))}
-                  </View>
-                </Tarjeta>
-              </EntradaSuave>
-
               {/* Spec 032: evolución del peso con todos los registros, no solo los del día elegido. */}
               <GraficaPeso registros={listaRegistros} pesoObjetivo={pesoObjetivo} />
 
-              {(
-              <Tarjeta style={styles.bloqueV2}>
-                <View style={styles.filaTituloCaptura}>
-                  <View style={styles.columnaTituloCaptura}>
-                    <Text style={styles.tituloNuevoChequeo} accessibilityRole="header" aria-level={2}>Nuevas fotos de progreso</Text>
-                    <Text style={styles.subtituloNuevoChequeo}>Elige de 1 a 10 fotos</Text>
-                  </View>
-                  <View style={styles.insigniaContadorFotos}>
-                    <Text style={styles.textoContadorFotos} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-                      {fotosSeleccionadas.length}/{MAX_FOTOS_POR_ANALISIS} fotos
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.filaBotonesCaptura}>
-                  {conCamara ? (
-                    <Boton
-                      variante="secundario"
-                      tamano="mediano"
-                      icono="camera"
-                      texto="Cámara"
-                      etiqueta="Cámara: tomar foto"
-                      deshabilitado={limiteAlcanzado}
-                      onPress={abrirCamara}
-                      style={styles.botonCapturaV2}
-                    />
-                  ) : null}
-                  <Boton
-                    variante="secundario"
-                    tamano="mediano"
-                    icono="image"
-                    texto="Galería"
-                    etiqueta="Galería: elegir fotos, hasta 10"
-                    deshabilitado={limiteAlcanzado}
-                    onPress={abrirGaleria}
-                    style={styles.botonCapturaV2}
-                  />
-                </View>
+              <Seccion titulo="Fotos" accion={accionComparar}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiraFotos}>
+                  <Pulsable
+                    accessibilityRole="button"
+                    accessibilityLabel="Nuevas fotos de progreso"
+                    aria-disabled={limiteAlcanzado || undefined}
+                    disabled={limiteAlcanzado}
+                    onPress={abrirNuevas}
+                    style={[styles.casillaNuevas, limiteAlcanzado && styles.casillaNuevasDeshabilitada]}
+                  >
+                    <Feather name="plus" size={22} color={limiteAlcanzado ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary} />
+                    <Text style={[styles.textoCasillaNuevas, limiteAlcanzado && styles.textoDeshabilitado]}>Nuevas</Text>
+                  </Pulsable>
+                  {conFoto.map((registro) => (
+                    <View
+                      key={`miniatura-${registro.id}`}
+                      accessible
+                      accessibilityLabel={`Fotos del ${etiquetaFechaConAnioSiOtro(registro.fecha, fechaHoy, { conDiaSemana: false })}`}
+                      style={styles.celdaMiniatura}
+                    >
+                      <FotoPersistida uri={registro.urisFotos.find(Boolean)} style={styles.miniaturaTira} />
+                      <Text style={styles.fechaMiniatura} numberOfLines={1}>
+                        {fechaCortaFoto(registro.fecha, fechaHoy)}
+                      </Text>
+                    </View>
+                  ))}
+                </ScrollView>
 
                 {avisoLimiteFotos ? (
                   <Text style={styles.textoAvisoLimite}>{avisoLimiteFotos}</Text>
@@ -160,6 +92,9 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
   
                 {fotosSeleccionadas.length > 0 ? (
                   <View style={styles.contenedorPreviaFotos}>
+                    <Text style={styles.textoContadorFotos} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                      {fotosSeleccionadas.length}/{MAX_FOTOS_POR_ANALISIS} fotos
+                    </Text>
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
@@ -182,7 +117,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                           <Tocable
                             accessibilityRole="button" accessibilityLabel="Quitar esta foto"
                             style={styles.botonQuitarFoto}
-                            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                            hitSlop={TOKENS.hitSlop.textoCompacto}
                             onPress={() => quitarFotoSeleccionada(foto.idTemp)}
                           >
                             <Feather name="x" size={12} color={TOKENS.colors.textPrimary} />
@@ -206,7 +141,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                           name="sliders"
                           size={16}
                           color={analizando ? TOKENS.colors.textMuted : TOKENS.colors.textInverse}
-                          style={{ marginRight: 6 }}
+                          style={styles.iconoContinuarBascula}
                         />
                         <Text style={[styles.textoBotonContinuarBascula, analizando && styles.textoDeshabilitado]}>
                           Continuar a Báscula y Hora ({fotosSeleccionadas.length})
@@ -246,13 +181,10 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     {mensajeError}
                   </Text>
                 ) : null}
-              </Tarjeta>
-              )}
+              </Seccion>
 
-              <EncabezadoSeccion
-                etiqueta={textoChequeos}
-                style={styles.encabezadoListaV2}
-              />
+              {/* Spec 290 (CA-7): el historial en filas; la cuenta va en el nombre del encabezado. */}
+              <Seccion titulo="Historial" etiquetaAccesible={`Historial, ${conNumero(totalChequeos, 'registro', 'registros')}`} />
             </View>
     );
   return renderCabeceraLista(...args);

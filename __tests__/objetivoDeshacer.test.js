@@ -10,6 +10,7 @@ import * as storage from '../src/services/storage';
 import * as deshacer from '../src/utils/deshacer';
 import * as alertUtils from '../src/utils/alertUtils';
 import * as accesibilidad from '../src/utils/accesibilidad';
+import { RETARDO_TRAS_ALERTA_MS } from '../src/utils/textosIA';
 
 const { STORAGE_KEY_PERFIL, cargarPerfilUsuario } = storage;
 
@@ -48,6 +49,16 @@ const montar = async (perfil = PERFIL, onPerfil = jest.fn()) => {
   return onPerfil;
 };
 
+// Spec 290 (CA-8): el objetivo se elige en la hoja de la fila «Objetivo» del perfil; se aplica tras cerrarla.
+const elegirObjetivo = async (nombre) => {
+  await fireEvent.press(screen.getByRole('button', { name: /^Objetivo, / }));
+  await fireEvent.press(screen.getByRole('radio', { name: nombre }));
+  await act(async () => {
+    await new Promise((resolver) => setTimeout(resolver, RETARDO_TRAS_ALERTA_MS + 10));
+  });
+};
+const filaObjetivo = (valor) => screen.getByRole('button', { name: `Objetivo, ${valor}` });
+
 beforeEach(async () => {
   await AsyncStorage.clear();
   deshacer.reiniciarDeshacerParaTests();
@@ -60,19 +71,18 @@ describe('CA-d3: objetivo con Deshacer', () => {
   it('cambiar a Volumen guarda y ofrece deshacer; deshacer vuelve a Definición', async () => {
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     const onPerfil = await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
-    await act(async () => {});
+    await elegirObjetivo('Ganar músculo');
     expect((await cargarPerfilUsuario()).objetivo).toBe('Volumen');
     expect(ofrecer).toHaveBeenCalledTimes(1);
     expect(ofrecer.mock.calls[0][0].texto).toContain('Ganar músculo');
-    expect(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' })).toBeChecked();
+    expect(filaObjetivo('Ganar músculo')).toBeTruthy();
 
     await act(async () => {
       await deshacer.deshacerPendiente(ofrecer.mock.results[0].value);
     });
     expect((await cargarPerfilUsuario()).objetivo).toBe('Definición');
     expect(onPerfil).toHaveBeenLastCalledWith(expect.objectContaining({ objetivo: 'Definición' }));
-    expect(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' })).toBeChecked();
+    expect(filaObjetivo('Bajar de peso')).toBeTruthy();
   });
 
   it('tocar el objetivo ya elegido no guarda ni ofrece deshacer', async () => {
@@ -80,8 +90,7 @@ describe('CA-d3: objetivo con Deshacer', () => {
     const onPerfil = await montar();
     const setItem = AsyncStorage.setItem;
     setItem.mockClear();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' }));
-    await act(async () => {});
+    await elegirObjetivo('Bajar de peso');
     expect(ofrecer).not.toHaveBeenCalled();
     expect(onPerfil).not.toHaveBeenCalled();
     expect(setItem).not.toHaveBeenCalledWith(STORAGE_KEY_PERFIL, expect.anything());
@@ -96,8 +105,7 @@ describe('Spec 105 (revisión): texto, fallo y señal sin perfil', () => {
     );
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
-    await act(async () => {});
+    await elegirObjetivo('Ganar músculo');
     expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Ganar músculo');
   });
 
@@ -106,28 +114,27 @@ describe('Spec 105 (revisión): texto, fallo y señal sin perfil', () => {
     const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
     jest.spyOn(storage, 'actualizarObjetivoPerfil').mockResolvedValue({ ...storage.PERFIL_USUARIO_BASE });
     const onPerfil = await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
-    await act(async () => {});
+    await elegirObjetivo('Ganar músculo');
     expect(ofrecer).not.toHaveBeenCalled();
     expect(onPerfil).not.toHaveBeenCalled();
     expect(alerta).toHaveBeenCalledWith('No se pudo cambiar el objetivo', expect.any(String));
-    expect(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' })).toBeChecked();
+    expect(filaObjetivo('Bajar de peso')).toBeTruthy();
   });
 
   it('sin perfil real, el cambio se anuncia', async () => {
     const anunciar = jest.spyOn(accesibilidad, 'anunciar').mockImplementation(() => {});
     await montar({ objetivo: 'Mantenimiento', onboardingSaltado: true, onboardingCompletado: false });
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
-    await act(async () => {});
+    await elegirObjetivo('Ganar músculo');
     expect(anunciar).toHaveBeenCalledWith('Objetivo Ganar músculo guardado');
   });
 });
 
 describe('CA-d4: sin perfil real', () => {
-  it('ningún chip de objetivo aparece marcado', async () => {
+  it('ningún objetivo aparece marcado (fila «Sin elegir» y hoja sin marca)', async () => {
     await montar({ objetivo: 'Mantenimiento', onboardingSaltado: true, onboardingCompletado: false });
-    const chips = screen.getAllByRole('radio').filter((r) => /^Objetivo /.test(r.props.accessibilityLabel || ''));
-    expect(chips.length).toBeGreaterThan(0);
+    await fireEvent.press(filaObjetivo('Sin elegir'));
+    const chips = screen.getAllByRole('radio');
+    expect(chips).toHaveLength(4);
     chips.forEach((c) => expect(c).not.toBeChecked());
   });
 });

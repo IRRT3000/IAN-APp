@@ -179,6 +179,8 @@ export const TOKENS = {
     anchoMaxApp: 540,
     /** Spec 290: alto de la gráfica de línea del peso en Físico. */
     graficaAlto: 140,
+    /** Spec 290: casilla y miniaturas de la tira de fotos de Físico. */
+    miniaturaFoto: { ancho: 86, alto: 114 },
   },
 
   borders: {

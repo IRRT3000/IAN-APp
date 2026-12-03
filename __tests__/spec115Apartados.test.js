@@ -48,6 +48,8 @@ const FISICO = [
   { id: 'r-2', fecha: HOY, hora12h: '8:15', momentoDia: 'En ayunas', pesoKg: 79.2, urisFotos: [], cantidadFotos: 1, resumenSimple: 'Hoy.', veredicto: 8, puntosClave: [], comparacionAnterior: null },
   { id: 'r-1', fecha: HOY, hora12h: '7:00', momentoDia: 'En ayunas', pesoKg: 80.1, urisFotos: [], cantidadFotos: 1, resumenSimple: 'Antes.', veredicto: 7, puntosClave: [], comparacionAnterior: null },
 ];
+// Spec 290 (CA-7): «Comparar» está en el detalle del chequeo, que se abre tocando su fila.
+const abrirChequeoReciente = () => fireEvent.press(screen.getByRole('button', { name: /, 79,2 kg, / }));
 const ANALISIS = {
   resumen: 'Buena sesión de pierna.',
   puntos: ['Mantienes 80 kg.', 'La segunda serie bajó una rep.'],
@@ -102,6 +104,7 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
       const onConf = jest.fn();
       await render(crear(onConf));
       await vaciar();
+      if (apartado === 'Físico') await abrirChequeoReciente();
       const boton = await waitFor(() => screen.getByRole('button', { name: `${nombre}${SUFIJO}` }));
       expect(boton.props.accessibilityState?.disabled).toBe(true);
       // Spec 167 (CA-1): sin nota visible; el botón lleva el destello y la marca «IA».
@@ -134,7 +137,10 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
     });
     await render(<CambioFisicoView cambiosExternos={[]} perfilExterno={PERFIL} perfilUsuario={PERFIL} onAbrirConfiguracion={jest.fn()} />);
     await vaciar();
-    await fireEvent.press(screen.getByText('Galería'));
+    // Spec 290 (CA-6): «Nuevas» pregunta Cámara o Galería en el teléfono.
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
+    await act(async () => espiaAlerta.mock.calls[0][2].find((b) => b.text === 'Galería').onPress());
+    espiaAlerta.mockClear();
     await vaciar();
     await fireEvent.press(screen.getByText(/Continuar a Báscula y Hora/));
     await vaciar();
@@ -283,6 +289,7 @@ describe('CA-3 y CA-4: Analizar mi sesión', () => {
     const espia = jest.spyOn(gemini, 'compararCambioFisicoConGemini').mockImplementation(() => new Promise(() => {}));
     await render(<CambioFisicoView cambiosExternos={FISICO} perfilExterno={PERFIL} perfilUsuario={PERFIL} />);
     await vaciar();
+    await abrirChequeoReciente();
     const boton = screen.getByRole('button', { name: 'Comparar con el registro anterior' });
     // Dos toques en el mismo instante (mismo render). Se llama al manejador del nodo y no a `fireEvent.press`, que
     // esperaría la promesa de la comparación (aquí no termina nunca).
@@ -299,7 +306,8 @@ describe('CA-3 y CA-4: Analizar mi sesión', () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockImplementation(() => new Promise(() => {}));
     await render(<CambioFisicoView cambiosExternos={FISICO} perfilExterno={PERFIL} perfilUsuario={PERFIL} />);
     await act(async () => {});
-    expect(screen.queryByRole('button', { name: /^Comparar con/ })).toBeNull();
+    await abrirChequeoReciente();
+    expect(screen.queryByRole('button', { name: /^Comparar/ })).toBeNull();
   });
 
   test('un día sin fuerza no muestra el botón', async () => {

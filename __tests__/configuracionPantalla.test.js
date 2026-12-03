@@ -190,7 +190,8 @@ describe('CA-12: experiencia de 0 días', () => {
     expect(screen.getByText(/^Experiencia entrenando: .+ \(desde 01\/02\/2024\)$/)).toBeTruthy();
   });
 
-  test('Físico muestra la tarjeta «Experiencia» con «Empiezas»', async () => {
+  // Spec 290 (CA-8): la tarjeta pasa a la fila «Edad y experiencia» del perfil.
+  test('Físico muestra la fila «Edad y experiencia» con «Empiezas»', async () => {
     simularSistema(false);
     await render(
       <CambioFisicoView
@@ -205,8 +206,8 @@ describe('CA-12: experiencia de 0 días', () => {
       />
     );
     await act(async () => {});
-    expect(screen.getByText('Experiencia')).toBeTruthy();
-    expect(screen.getByText('Empiezas')).toBeTruthy();
+    expect(screen.getByText('Edad y experiencia')).toBeTruthy();
+    expect(screen.getByText(/^\d+ años · Empiezas$/)).toBeTruthy();
     expect(screen.queryByText('Entrenando')).toBeNull();
   });
 });

@@ -7,10 +7,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { TOKENS } from '../../theme/tokens';
 
-export default function EncabezadoSeccion({ etiqueta, accion, style }) {
+export default function EncabezadoSeccion({ etiqueta, etiquetaAccesible, accion, style }) {
   return (
     <View style={[styles.fila, style]}>
-      <Text accessibilityRole="header" aria-level={2} style={styles.etiqueta} numberOfLines={2}>
+      <Text accessibilityRole="header" aria-level={2} accessibilityLabel={etiquetaAccesible} style={styles.etiqueta} numberOfLines={2}>
         {etiqueta}
       </Text>
       {accion ? (
