@@ -1,6 +1,7 @@
 /**
  * Spec 294: Inicio sin cajas («Anillos y frase»). Parte A: frase sin caja (CA-1), «Hoy te falta» (CA-2),
- * constancia y meta semanal sin caja (CA-3) y orden nuevo (CA-6).
+ * constancia y meta semanal sin caja (CA-3) y orden nuevo (CA-6). Parte B: tarjetas del día (CA-4) y mes (CA-5)
+ * sin caja.
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
@@ -12,6 +13,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import MenuBienvenida from '../src/components/MenuBienvenida';
 import TarjetaConstancia from '../src/components/inicio/TarjetaConstancia';
 import MetaSemanalConstancia from '../src/components/inicio/MetaSemanalConstancia';
+import TarjetaConsejoDelDia from '../src/components/inicio/TarjetaConsejoDelDia';
+import TarjetaCheckin from '../src/components/inicio/TarjetaCheckin';
 import * as storage from '../src/services/storage';
 import { STORAGE_KEY_META_NUTRICION, STORAGE_KEY_SESION_ACTIVA_DRAFT } from '../src/services/storage';
 import * as planCeroServicio from '../src/services/planCero';
@@ -289,5 +292,91 @@ describe('CA-6: orden nuevo', () => {
     expect(posicion('siguiente-accion')).toBeLessThan(posicion('hoy-te-falta'));
     expect(posicion('hoy-te-falta')).toBeLessThan(posicion('tarjeta-constancia'));
     expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('animos'));
+  });
+});
+
+// Parte B: tarjeta del día (CA-4) y mes (CA-5).
+const ARCHIVOS_DIA = [
+  'src/components/inicio/TarjetaConsejoDelDia.jsx',
+  'src/components/inicio/TarjetaCheckin.jsx',
+  'src/components/inicio/TarjetaRegreso.jsx',
+  'src/components/inicio/TarjetaSemanaPasada.jsx',
+  'src/components/inicio/TarjetaDescubrimientos.jsx',
+];
+
+describe('CA-4: tarjetas del día sin caja', () => {
+  test('ninguna usa Tarjeta ni fondo de caja', () => {
+    ARCHIVOS_DIA.forEach((rel) => {
+      const fuente = leer(rel);
+      expect(fuente).not.toMatch(/<Tarjeta\b/);
+      expect(fuente).not.toMatch(/import \{[^}]*\bTarjeta\b[^}]*\} from '\.\.\/base'/);
+      expect(fuente).not.toMatch(/backgroundColor/);
+    });
+  });
+
+  test('el consejo de IA lleva «✦ Consejo del día»', async () => {
+    await render(
+      <TarjetaConsejoDelDia
+        consejo={{ area: 'entreno', accion: 'entreno', titulo: 'Toca moverse', consejo: 'Haz 20 minutos.' }}
+        fechaHoy={JUEVES}
+        manejadores={{ entreno: jest.fn() }}
+      />
+    );
+    const tarjeta = screen.getByTestId('consejo-del-dia');
+    expect(within(tarjeta).getByTestId('destello-ia', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(tarjeta).getByText('Consejo del día')).toBeTruthy();
+  });
+
+  test('ánimo 1–5 sin fondo ni borde; el elegido con raya de 2 px accent', async () => {
+    await render(<TarjetaCheckin checkinHoy={{ animo: 4 }} fechaHoy={JUEVES} onGuardar={jest.fn()} />);
+    const radios = within(screen.getByTestId('animos')).getAllByRole('radio');
+    expect(radios).toHaveLength(5);
+    radios.forEach((r) => {
+      const e = StyleSheet.flatten(r.props.style);
+      expect(e.backgroundColor).toBeUndefined();
+      expect(e.borderWidth).toBeUndefined();
+      expect(e.borderRadius).toBeUndefined();
+      expect(e.borderBottomWidth).toBe(TOKENS.borders.widthFocus);
+    });
+    const elegido = screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' });
+    expect(StyleSheet.flatten(elegido.props.style).borderBottomColor).toBe(TOKENS.colors.accent);
+    const otro = screen.getByRole('radio', { name: /^Ánimo: 3 de 5/ });
+    expect(StyleSheet.flatten(otro.props.style).borderBottomColor).toBe('transparent');
+    expect(screen.getByText('Dormiste')).toBeTruthy();
+  });
+});
+
+describe('CA-5: el mes de Inicio sin caja', () => {
+  const MonthBlockReal = jest.requireActual('../src/components/heatmap/MonthBlock').default;
+  const estiloRaiz = async (props) => {
+    await render(<MonthBlockReal year={2026} monthIndex={11} fechaHoy={JUEVES} {...props} />);
+    return StyleSheet.flatten(screen.toJSON().props.style);
+  };
+
+  test('con anchoCompleto no tiene fondo ni borde exterior', async () => {
+    const e = await estiloRaiz({ anchoCompleto: true, tamanoGrande: true });
+    expect(e.backgroundColor).toBe('transparent');
+    expect(e.borderWidth).toBe(0);
+    expect(e.paddingVertical).toBe(TOKENS.spacing.ms);
+    expect(e.paddingHorizontal).toBe(TOKENS.spacing.sm);
+  });
+
+  test('sin anchoCompleto no cambia', async () => {
+    const e = await estiloRaiz({});
+    expect(e.backgroundColor).toBe(TOKENS.colors.surface);
+    expect(e.borderWidth).toBe(1);
+    expect(e.borderColor).toBe(TOKENS.colors.borderDefault);
+  });
+});
+
+describe('CA-7: sin hex ni números sueltos en lo tocado (Parte B)', () => {
+  test('los estilos nuevos usan tokens', () => {
+    const consejo = leer('src/components/inicio/TarjetaConsejoDelDia.jsx');
+    expect(consejo).toMatch(/encabezadoIA: \{[^}]*TOKENS\.spacing\.xs[^}]*\}/);
+    expect(consejo).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
+    const mes = leer('src/components/heatmap/MonthBlock.jsx');
+    const completo = mes.match(/contenedorMesCompleto: \{[^}]*\}/)[0];
+    expect(completo).not.toMatch(/: [1-9]\d*(\.\d+)?,/);
+    expect(completo).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
   });
 });

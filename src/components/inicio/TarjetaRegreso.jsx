@@ -5,7 +5,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Boton, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { Boton, EncabezadoSeccion, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 
 const C = TOKENS.colors;
@@ -15,24 +15,22 @@ export const TITULO_REGRESO = 'Esto ya lo lograste';
 export default function TarjetaRegreso({ logros = [], onGracias }) {
   if (!Array.isArray(logros) || logros.length === 0) return null;
   return (
-    <Tarjeta>
-      <View role="region" aria-label={TITULO_REGRESO} testID="tarjeta-regreso">
-        <EncabezadoSeccion etiqueta={`${TITULO_REGRESO}:`} style={styles.encabezado} />
-        {logros.map((logro) => (
-          <View key={logro} style={styles.fila}>
-            <Feather name="check" size={16} color={C.textSecondary} style={styles.icono} aria-hidden />
-            <Text style={styles.logro}>{logro}</Text>
-          </View>
-        ))}
-        <Boton
-          variante="fantasma"
-          texto="Gracias"
-          etiqueta="Gracias, cerrar lo que ya lograste"
-          onPress={onGracias}
-          style={styles.boton}
-        />
-      </View>
-    </Tarjeta>
+    <View role="region" aria-label={TITULO_REGRESO} testID="tarjeta-regreso">
+      <EncabezadoSeccion etiqueta={`${TITULO_REGRESO}:`} style={styles.encabezado} />
+      {logros.map((logro) => (
+        <View key={logro} style={styles.fila}>
+          <Feather name="check" size={16} color={C.textSecondary} style={styles.icono} aria-hidden />
+          <Text style={styles.logro}>{logro}</Text>
+        </View>
+      ))}
+      <Boton
+        variante="fantasma"
+        texto="Gracias"
+        etiqueta="Gracias, cerrar lo que ya lograste"
+        onPress={onGracias}
+        style={styles.boton}
+      />
+    </View>
   );
 }
 

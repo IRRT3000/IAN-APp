@@ -153,14 +153,14 @@ const styles = StyleSheet.create({
     width: '48.5%',
     alignItems: 'center',
   },
+  // Spec 294 (CA-5): en Inicio, sin fondo ni borde exterior (anula los de `contenedorMes`).
   contenedorMesCompleto: {
     width: '100%',
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 8,
+    paddingVertical: TOKENS.spacing.ms,
+    paddingHorizontal: TOKENS.spacing.sm,
     marginVertical: 0,
-    backgroundColor: TOKENS.colors.surface,
-    borderColor: TOKENS.colors.borderDefault,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   tituloMes: {
     color: TOKENS.colors.textPrimary,

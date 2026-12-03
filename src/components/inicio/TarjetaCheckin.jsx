@@ -1,10 +1,11 @@
 /**
  * «¿Cómo estás hoy?»: ánimo (1–5) y horas de sueño en 2 toques (Spec 088, RF-2). Guarda al momento.
  * Spec 090: `pedirEdicion` (contador) la abre desde los anillos de Inicio.
+ * Spec 294 (CA-4): sin caja; el ánimo 1–5 son opciones de texto y la elegida lleva raya salvia.
  */
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BotonPaso, Pulsable, Tarjeta, Text } from '../base';
+import { BotonPaso, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { anunciarError } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -82,7 +83,7 @@ export default function TarjetaCheckin({
 
   if (compacta) {
     return (
-      <Tarjeta>
+      <View>
         <View style={styles.filaCompacta}>
           <Text style={styles.resumen} numberOfLines={2}>
             {`Hoy: ${ETIQUETAS_ANIMO[animo - 1]} · ${textoSueno(sueno)} de sueño`}
@@ -96,12 +97,12 @@ export default function TarjetaCheckin({
             <Text style={styles.textoEnlace}>Cambiar</Text>
           </Pulsable>
         </View>
-      </Tarjeta>
+      </View>
     );
   }
 
   return (
-    <Tarjeta>
+    <View>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2} nativeID={idTitulo}>
         {titulo}
       </Text>
@@ -161,7 +162,7 @@ export default function TarjetaCheckin({
           <Text style={styles.textoEnlace}>Listo</Text>
         </Pulsable>
       ) : null}
-    </Tarjeta>
+    </View>
   );
 }
 
@@ -174,12 +175,11 @@ const styles = StyleSheet.create({
   animos: { flexDirection: 'row', gap: S.xs },
   animosColumna: { flexDirection: 'column' },
   celdaAnimo: { flex: 1 },
+  // Spec 294 (CA-4): la inactiva lleva la raya transparente para no saltar al elegir.
   animo: {
     minHeight: TOKENS.touchTarget.minSize + S.md,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderDefault,
-    backgroundColor: C.surfaceElevated,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: S.xs,
@@ -192,11 +192,11 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: S.ms,
   },
-  animoElegido: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
+  animoElegido: { borderBottomColor: C.accent },
   numeroAnimo: { ...T.headline, color: C.textPrimary },
   etiquetaAnimo: { ...T.caption, color: C.textSecondary },
   etiquetaAnimoFila: { textAlign: 'center' },
-  textoElegido: { color: C.textInverse },
+  textoElegido: { color: C.textPrimary },
   filaSueno: { flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.md },
   etiquetaSueno: { ...T.callout, color: C.textSecondary, flex: 1 },
   valorSueno: { ...T.headline, color: C.textPrimary, fontVariant: ['tabular-nums'], marginRight: S.xs },

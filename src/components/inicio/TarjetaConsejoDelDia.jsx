@@ -5,16 +5,30 @@
  * nada) y entonces anuncia «Preparando tu consejo»; al llegar, «Consejo listo» y entrada por partes, solo si el
  * esqueleto llegó a verse. El consejo ya guardado del día llega antes: en cada visita a Inicio aparece de una vez.
  * Spec 270: sin botón si repite el de la siguiente acción (`accionVecina`).
+ * Spec 294 (CA-4): sin caja; el consejo de IA lleva la línea «✦ Consejo del día».
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
+import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Text } from '../base';
+import DestelloIA from '../base/DestelloIA';
 import { anunciar } from '../../utils/accesibilidad';
 import { TOKENS } from '../../theme/tokens';
 import { ACCIONES_CONSEJO } from '../../utils/consejoDiario';
 import { useSumarVaso } from '../../utils/useSumarVaso';
 
 export const ESPERA_ANUNCIO_CONSEJO = 400;
+
+// Spec 294 (CA-4): «✦ Consejo del día» (este sí es IA).
+function EncabezadoConsejo() {
+  return (
+    <View style={styles.encabezadoIA}>
+      <DestelloIA />
+      <Text style={styles.etiquetaIA} accessibilityRole="header" aria-level={2}>
+        Consejo del día
+      </Text>
+    </View>
+  );
+}
 
 export default function TarjetaConsejoDelDia({
   consejo,
@@ -49,21 +63,19 @@ export default function TarjetaConsejoDelDia({
   if (esperando) {
     if (!vioCarga) return null;
     return (
-      <Tarjeta>
-        <View aria-busy testID="consejo-del-dia-cargando">
-          <EncabezadoSeccion etiqueta="Consejo del día" style={styles.encabezado} />
-          <Esqueleto forma="consejo" />
-        </View>
-      </Tarjeta>
+      <View aria-busy testID="consejo-del-dia-cargando">
+        <EncabezadoConsejo />
+        <Esqueleto forma="consejo" />
+      </View>
     );
   }
   // Spec 263 (CA-10): sin red se dice en vez de desaparecer.
   if (sinConexion) {
     return (
-      <Tarjeta>
-        <EncabezadoSeccion etiqueta="Consejo del día" style={styles.encabezado} />
+      <View>
+        <EncabezadoConsejo />
         <Text style={styles.texto}>Sin conexión: el consejo llegará cuando vuelvas a tener internet</Text>
-      </Tarjeta>
+      </View>
     );
   }
   if (!consejo) return null;
@@ -73,9 +85,9 @@ export default function TarjetaConsejoDelDia({
   const alPulsar = consejo.accion === 'agua' ? sumarVaso : manejadores[consejo.accion];
 
   return (
-    <Tarjeta>
+    <View>
       <View accessible accessibilityRole="summary" accessibilityLabel={`Consejo del día. ${consejo.titulo}. ${consejo.consejo}`} testID="consejo-del-dia">
-        <EncabezadoSeccion etiqueta="Consejo del día" style={styles.encabezado} />
+        <EncabezadoConsejo />
         <ParteEntrada indice={0} animar={vioCarga}>
           <Text style={styles.titulo}>{consejo.titulo}</Text>
         </ParteEntrada>
@@ -95,7 +107,7 @@ export default function TarjetaConsejoDelDia({
           onPress={alPulsar}
         />
       ) : null}
-    </Tarjeta>
+    </View>
   );
 }
 
@@ -105,7 +117,7 @@ export default function TarjetaConsejoDelDia({
  */
 export function TarjetaConsejoSinClave({ onIrAConfiguracion }) {
   return (
-    <Tarjeta>
+    <View>
       <EncabezadoSeccion etiqueta="Consejo del día" style={styles.encabezado} />
       <BotonIA
         texto="Consejo del día con IA"
@@ -115,12 +127,14 @@ export function TarjetaConsejoSinClave({ onIrAConfiguracion }) {
         onIrAConfiguracion={onIrAConfiguracion}
         testID="boton-consejo-ia"
       />
-    </Tarjeta>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
+  encabezadoIA: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.xs, marginBottom: TOKENS.spacing.sm },
+  etiquetaIA: { ...TOKENS.typography.caption, color: TOKENS.colors.accent },
   titulo: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.xs },
   texto: { ...TOKENS.typography.body, color: TOKENS.colors.textSecondary, marginBottom: TOKENS.spacing.ms },
 });

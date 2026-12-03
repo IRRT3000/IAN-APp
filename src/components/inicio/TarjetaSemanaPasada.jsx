@@ -8,7 +8,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
+import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { explicarSemana } from '../../services/constancia';
 import { GeminiError } from '../../services/gemini';
@@ -73,56 +73,54 @@ export default function TarjetaSemanaPasada({
   };
 
   return (
-    <Tarjeta>
-      <View role="region" aria-label={TITULO_SEMANA_PASADA} testID="tarjeta-semana-pasada">
-        <EncabezadoSeccion etiqueta={TITULO_SEMANA_PASADA} style={styles.encabezado} />
-        {lineas.map((linea) => (
-          <Text key={linea} style={styles.dato}>
-            {linea}
-          </Text>
-        ))}
-        {sugerencia ? <Text style={styles.sugerencia}>{sugerencia}</Text> : null}
+    <View role="region" aria-label={TITULO_SEMANA_PASADA} testID="tarjeta-semana-pasada">
+      <EncabezadoSeccion etiqueta={TITULO_SEMANA_PASADA} style={styles.encabezado} />
+      {lineas.map((linea) => (
+        <Text key={linea} style={styles.dato}>
+          {linea}
+        </Text>
+      ))}
+      {sugerencia ? <Text style={styles.sugerencia}>{sugerencia}</Text> : null}
 
-        {explicacion ? (
-          <View style={styles.explicacion} testID="explicacion-semana">
-            <ParteEntrada indice={0} animar={recienLlegada}>
-              <Text style={styles.textoExplicacion}>{explicacion.explicacion}</Text>
-            </ParteEntrada>
-            <ParteEntrada indice={1} animar={recienLlegada}>
-              <Text style={styles.etiquetaIdea}>Para esta semana</Text>
-              <Text style={styles.sugerencia}>{explicacion.sugerencia}</Text>
-            </ParteEntrada>
-          </View>
-        ) : ocupado ? (
-          <View style={styles.explicacion} aria-busy testID="explicacion-semana-cargando">
-            <Esqueleto forma="semana" />
-          </View>
-        ) : null}
-
-        <View style={styles.acciones}>
-          {explicacion ? null : (
-            <BotonIA
-              texto="Explicar mi semana"
-              etiquetaAccesible="Explicar mi semana con IA"
-              variante="secundario"
-              apartado="inicio"
-              ocupado={ocupado}
-              onPress={explicar}
-              onIrAConfiguracion={onIrAConfiguracion}
-              style={styles.accion}
-              testID="boton-explicar-semana"
-            />
-          )}
-          <Boton
-            variante="fantasma"
-            texto={explicacion ? 'Listo' : 'Saltar'}
-            etiqueta={explicacion ? 'Listo, ocultar tu semana pasada' : 'Saltar tu semana pasada'}
-            onPress={() => onSaltar?.(lunes)}
-            style={styles.accion}
-          />
+      {explicacion ? (
+        <View style={styles.explicacion} testID="explicacion-semana">
+          <ParteEntrada indice={0} animar={recienLlegada}>
+            <Text style={styles.textoExplicacion}>{explicacion.explicacion}</Text>
+          </ParteEntrada>
+          <ParteEntrada indice={1} animar={recienLlegada}>
+            <Text style={styles.etiquetaIdea}>Para esta semana</Text>
+            <Text style={styles.sugerencia}>{explicacion.sugerencia}</Text>
+          </ParteEntrada>
         </View>
+      ) : ocupado ? (
+        <View style={styles.explicacion} aria-busy testID="explicacion-semana-cargando">
+          <Esqueleto forma="semana" />
+        </View>
+      ) : null}
+
+      <View style={styles.acciones}>
+        {explicacion ? null : (
+          <BotonIA
+            texto="Explicar mi semana"
+            etiquetaAccesible="Explicar mi semana con IA"
+            variante="secundario"
+            apartado="inicio"
+            ocupado={ocupado}
+            onPress={explicar}
+            onIrAConfiguracion={onIrAConfiguracion}
+            style={styles.accion}
+            testID="boton-explicar-semana"
+          />
+        )}
+        <Boton
+          variante="fantasma"
+          texto={explicacion ? 'Listo' : 'Saltar'}
+          etiqueta={explicacion ? 'Listo, ocultar tu semana pasada' : 'Saltar tu semana pasada'}
+          onPress={() => onSaltar?.(lunes)}
+          style={styles.accion}
+        />
       </View>
-    </Tarjeta>
+    </View>
   );
 }
 
