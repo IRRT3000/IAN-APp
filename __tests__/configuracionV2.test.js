@@ -83,13 +83,12 @@ describe('Spec 058: la clave de Gemini sin jerga', () => {
   });
 });
 
-describe('Spec 069: «Recalcular mis metas»', () => {
-  it('llama a onRecalcularMetas', async () => {
-    const onRecalcularMetas = jest.fn();
-    await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} onRecalcularMetas={onRecalcularMetas} />);
+// Spec 285 (CA-4): «Recalcular mis metas» se mudó a Nutrición; Configuración ya no lo muestra.
+describe('Spec 069 → 285: «Recalcular mis metas»', () => {
+  it('ya no está en Configuración', async () => {
+    await render(<PanelConfiguracionLateral visible onCerrar={jest.fn()} perfilUsuario={PERFIL} onRecalcularMetas={jest.fn()} />);
     await act(async () => {});
-    await fireEvent.press(screen.getByRole('button', { name: 'Recalcular mis metas' }));
-    expect(onRecalcularMetas).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Recalcular mis metas' })).toBeNull();
   });
 });
 

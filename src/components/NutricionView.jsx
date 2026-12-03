@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { Text } from './base/Texto';
+import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import SelectorSemanal from './SelectorSemanal';
 import {
@@ -50,6 +51,7 @@ import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
 import { useExigirClave } from './nutricion/useExigirClave';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { formatearDecimal } from '../utils/formatoNumero';
+import { formatearCantidadAgua } from '../utils/formatoAgua';
 import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, eliminarFotos, persistirFoto } from '../services/fotosStorage';
@@ -1187,6 +1189,49 @@ export default function NutricionView({
     </View>
   );
 
+  // Spec 285: apartado «Tus metas» al final de Nutrición (antes «Recalcular mis metas» vivía en Configuración).
+  const metaPropia = metaActiva.modo === 'manual' || metaAgua.guardada !== null;
+  const textoFilaMetas = sinMeta
+    ? 'Aún sin meta'
+    : `${metaMostrada.calorias} kcal · P ${formatearDecimal(metaMostrada.proteinas)} g · C ${formatearDecimal(
+        metaMostrada.carbohidratos
+      )} g · G ${formatearDecimal(metaMostrada.grasas)} g`;
+  const subtextoFilaMetas = `Agua ${formatearCantidadAgua(metaAgua.guardada ?? metaAguaAutomaticaParaMostrar(perfilUsuario))} · ${
+    metaPropia ? 'Propia' : perfilReal ? 'Automática según tu perfil' : 'Sin perfil completo'
+  }`;
+  const pieLista = (
+    <View style={styles.pieMetas}>
+      <EncabezadoSeccion etiqueta="Tus metas" />
+      <Tocable
+        accessibilityRole="button"
+        accessibilityLabel={`Calorías y macros: ${textoFilaMetas}. ${subtextoFilaMetas}`}
+        onPress={() => setModalMetaVisible(true)}
+        style={styles.filaMeta}
+      >
+        <View style={styles.cuerpoFilaMeta}>
+          <Text style={styles.tituloFilaMeta}>Calorías y macros</Text>
+          <Text style={styles.textoFilaMeta}>{textoFilaMetas}</Text>
+          <Text style={styles.subtextoFilaMeta}>{subtextoFilaMetas}</Text>
+        </View>
+        <Feather name="chevron-right" size={16} color={TOKENS.colors.textMuted} />
+      </Tocable>
+      {perfilReal && typeof onRecalcularMetas === 'function' ? (
+        <Tocable
+          accessibilityRole="button"
+          accessibilityLabel="Recalcular mis metas"
+          onPress={onRecalcularMetas}
+          style={styles.filaMeta}
+        >
+          <View style={styles.cuerpoFilaMeta}>
+            <Text style={styles.tituloFilaMeta}>Recalcular mis metas</Text>
+            <Text style={styles.subtextoFilaMeta}>Con preguntas sobre tu actividad y tu objetivo</Text>
+          </View>
+          <Feather name="chevron-right" size={16} color={TOKENS.colors.textMuted} />
+        </Tocable>
+      ) : null}
+    </View>
+  );
+
   return (
     <View style={styles.contenedor}>
       {/* Spec 245: en pantalla baja la cabecera va dentro de la lista y se desplaza con ella. */}
@@ -1200,6 +1245,7 @@ export default function NutricionView({
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={cabeceraLista}
+        ListFooterComponent={pieLista}
         renderItem={({ item }) => {
           const foto = item.uriFoto || item.fotoUri;
           const tituloComida = item.nombre || item.descripcion || item.tipo;
@@ -1399,6 +1445,19 @@ const styles = StyleSheet.create({
   chipReciente: { maxWidth: 240 },
   // Spec 110: los chips pueden ocupar dos líneas; cada uno con su alto, sin estirar al resto.
   filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md, alignItems: 'flex-start' },
+  // Spec 285: filas de lista (sin tarjeta) del apartado «Tus metas».
+  pieMetas: { marginTop: TOKENS.spacing.lg },
+  filaMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.sm,
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingVertical: TOKENS.spacing.sm,
+  },
+  cuerpoFilaMeta: { flex: 1, minWidth: 0 },
+  tituloFilaMeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
+  textoFilaMeta: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
+  subtextoFilaMeta: { ...T.caption, color: C.textSecondary },
   listaContenido: {
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
