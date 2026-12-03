@@ -91,14 +91,14 @@ export const PERFIL_USUARIO_BASE = {
 };
 
 /** Spec 189: lista cerrada de preguntas de metas que se guardan a media alta. */
-const METAS_RESPONDIBLES = ['nivelActividad', 'diasEntrenoSemana'];
+const METAS_RESPONDIBLES = ['nivelActividad', 'diasEntrenoSemana', 'fechaInicioEntreno'];
 const sanearMetasRespondidas = (v) =>
   Array.isArray(v) ? METAS_RESPONDIBLES.filter((k) => v.includes(k)) : [];
 
 /** Spec 069 (RF-6): valores admitidos de los datos de metas. */
 export const NIVELES_ACTIVIDAD_VALIDOS = ['sedentaria', 'ligera', 'activa', 'muy_activa'];
 export const RITMOS_VALIDOS = [0.25, 0.5, 0.75];
-export const PREFERENCIAS_PROTEINA_VALIDAS = ['auto', 'normal', 'alta', 'muy_alta'];
+export const PREFERENCIAS_PROTEINA_VALIDAS = ['auto', 'sin_pesas', 'normal', 'alta', 'muy_alta'];
 
 /** Sanea los 5 datos de metas; un valor inválido queda en null. */
 export const sanearCamposMeta = (datos = {}) => {
@@ -328,7 +328,7 @@ export const calcularTiempoEntrenando = (
     mesesTotales,
     fechaInicio: parsed.legible,
     fechaInicioISO: parsed.iso,
-    texto: partes.join(' y '),
+    texto: partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0],
   };
 };
 

@@ -88,6 +88,7 @@ export const CATALOGO_ACTIVIDAD = [
 
 export const CATALOGO_PROTEINA = [
   { id: 'auto', titulo: 'Según mi objetivo', subtitulo: 'Elegimos la cantidad recomendada para tu objetivo.' },
+  { id: 'sin_pesas', titulo: 'No hago pesas', subtitulo: 'Entre 1,2 y 1,6 g por kilo, según tu objetivo.' },
   { id: 'normal', titulo: 'Normal', subtitulo: '1,6 g por kilo de peso.' },
   { id: 'alta', titulo: 'Alta', subtitulo: '2 g por kilo de peso.' },
   { id: 'muy_alta', titulo: 'Muy alta', subtitulo: '2,2 g por kilo de peso.' },

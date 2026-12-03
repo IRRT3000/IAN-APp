@@ -39,6 +39,15 @@ export function resolverMetaParaMostrar(perfil, guardada) {
   return resolverMetaActiva(perfil, guardada);
 }
 
+/** Spec 267 (CA-5): aviso si un pesaje cambió la meta automática de calorías; con meta manual, null. */
+export function avisoMetaPorPeso(antes, despues, guardada) {
+  if (guardada?.modo === 'manual') return null;
+  const a = resolverMetaParaMostrar(antes, guardada);
+  const d = resolverMetaParaMostrar(despues, guardada);
+  if (!a || !d || a.calorias === d.calorias) return null;
+  return `Tu meta se ajustó a ${d.calorias} kcal por tu nuevo peso`;
+}
+
 export function useMetaNutricionActiva(perfil) {
   // null mientras carga: así no se ve un instante la meta automática antes de la manual.
   const [guardada, setGuardada] = useState(null);

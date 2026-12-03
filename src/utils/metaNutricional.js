@@ -50,6 +50,13 @@ export const PROTEINA_AUTO_POR_OBJETIVO = {
   'Definición': 2.0,
   'Recomposición': 2.0,
 };
+// Spec 267: sin entrenamiento de fuerza, 1,2–1,6 g/kg según objetivo (ISSN, Spec 069; Leidy y cols., 2015).
+export const PROTEINA_SIN_PESAS_POR_OBJETIVO = {
+  Mantenimiento: 1.2,
+  Volumen: 1.4,
+  'Definición': 1.6,
+  'Recomposición': 1.6,
+};
 const PROTEINA_LEGADO_G_KG = 2;
 // Spec 144: 60+ y sedentario → proteína automática prudente; desde 60 años, nota «Consúltalo con tu médico».
 export const EDAD_PRUDENTE = 60;
@@ -98,6 +105,11 @@ export function proteinaPrudente(perfil, fechaReferencia = new Date()) {
   if (!perfil || perfil.nivelActividad !== 'sedentaria') return false;
   if (!fechaNacimientoValida(perfil.fechaNacimiento)) return false;
   return edadDelPerfil(perfil, fechaReferencia) >= EDAD_PRUDENTE;
+}
+
+/** Spec 267: no entrena fuerza si eligió «No hago pesas» o tiene 0 días de entreno. */
+export function sinPesas(perfil) {
+  return perfil?.preferenciaProteina === 'sin_pesas' || diasValidos(perfil?.diasEntrenoSemana) === 0;
 }
 
 /** Spec 144: nota «Consúltalo con tu médico» junto a la proteína (60 años o más; sin fecha válida, no). */
@@ -174,10 +186,20 @@ export function pesoReferencia(perfil, fechaReferencia = new Date()) {
 }
 
 /** Macros para unas kcal (Specs 069 y 089): proteína por g/kg, grasa ≥ 25 % y ≥ 0,6 g/kg, el resto carbohidratos. */
-export function repartoMacros({ peso, pesoRef = peso, objetivo, preferencia, calorias, prudente = false }) {
+export function repartoMacros({
+  peso,
+  pesoRef = peso,
+  objetivo,
+  preferencia,
+  calorias,
+  prudente = false,
+  sinPesas: noEntrenaFuerza = false,
+}) {
   // Spec 144: con `prudente`, la preferencia automática (o ausente, de legado) usa 1,2 g/kg; una explícita se respeta.
   const autoOLegado = preferencia === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG;
-  const gKg = PROTEINA_G_KG[preferencia] ?? (prudente ? PROTEINA_PRUDENTE_G_KG : autoOLegado);
+  // Spec 267: sin pesas, la tabla de 1,2–1,6 g/kg (tras la explícita y la prudente).
+  const sinPesasOAuto = noEntrenaFuerza ? PROTEINA_SIN_PESAS_POR_OBJETIVO[objetivo] : autoOLegado;
+  const gKg = PROTEINA_G_KG[preferencia] ?? (prudente ? PROTEINA_PRUDENTE_G_KG : sinPesasOAuto);
   // Spec 257 (CA-2): proteína y grasa mínima con el peso de referencia.
   const proteinas = Math.round(pesoRef * gKg);
   const kcalGrasa = Math.max(calorias * 0.25, 0.6 * pesoRef * 9);
@@ -224,6 +246,7 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
     preferencia: p.preferenciaProteina,
     calorias,
     prudente: proteinaPrudente(p, fechaReferencia),
+    sinPesas: sinPesas(p),
   });
 
   return {

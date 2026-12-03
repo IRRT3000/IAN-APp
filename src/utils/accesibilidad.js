@@ -16,6 +16,9 @@ export const suscribirAnuncios = (fn) => {
   return () => suscriptores.delete(fn);
 };
 
+/** Spec 267 (CA-10): vacía la región de anuncios de la web (en Android/iOS nadie la escucha). */
+export const vaciarAnuncios = () => suscriptores.forEach((fn) => fn(''));
+
 /**
  * Anuncia un mensaje al lector de pantalla. Nunca lanza.
  * @param {string} mensaje

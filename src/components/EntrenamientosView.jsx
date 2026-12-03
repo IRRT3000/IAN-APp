@@ -1138,7 +1138,8 @@ export default function EntrenamientosView({
                         ]
                   }
                 />
-                {esHoy && motivacion.cargado && motivacion.semana ? (
+                {/* Spec 267 (CA-7): la fila «Semana» solo con la meta que cuenta entrenos. */}
+                {esHoy && celebraEntreno && motivacion.cargado && motivacion.semana ? (
                   <View>
                     <View style={styles.filaMotivacion} accessible accessibilityLabel={textoFilaSemana.leido}>
                       <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />

@@ -214,6 +214,8 @@ describe('CA-4: primer onboarding', () => {
     await montarMetas({ ...PERFIL_ADULTO, metasPendientes: true }, { onCerrar });
     expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
     expect(screen.getByText('Paso 1')).toBeTruthy();
+    // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
+    await presionarEtiqueta('Empecé hoy (Usar fecha actual)');
     await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Paso 2')).toBeTruthy();

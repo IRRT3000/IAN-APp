@@ -31,6 +31,8 @@ export default function TarjetaCardio({ item, pesoKg, onEditar, onBorrar }) {
           >
             {kcal === null ? 'Cardio' : `Cardio · unas ${kcal}\u00A0kcal`}
           </Text>
+          {/* Spec 267 (CA-4): las kcal del cardio no se suman a la meta; se dice por qué. */}
+          {kcal === null ? null : <Text style={styles.subtitulo}>Tu meta ya cuenta tu actividad.</Text>}
         </View>
       </View>
       <View style={styles.filaAcciones}>

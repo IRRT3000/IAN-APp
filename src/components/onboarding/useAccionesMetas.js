@@ -5,7 +5,7 @@
 import { useMemo } from 'react';
 import { guardarMetaNutricion, guardarPerfilCompletoUsuario, LIMITES_META_NUTRICION } from '../../services/storage';
 import { guardarMetaAgua } from '../../services/preferenciaMetaAgua';
-import { guardarMetaSemanal } from '../../services/preferenciaMetaSemanal';
+import { cargarMetaCuenta, guardarMetaSemanal } from '../../services/preferenciaMetaSemanal';
 import { anunciarError } from '../../utils/accesibilidad';
 import { METAS_AGUA_ML } from '../../utils/metaAgua';
 import {
@@ -202,7 +202,8 @@ export function useAccionesMetas({
     // Spec 105 (RF-e1, D2): los días elegidos pasan a ser la meta semanal de Inicio y Entrenos; con 0 días,
     // la meta es 1. Si saltó la pregunta, no se toca. Un fallo aquí no deshace lo anterior: la meta queda
     // en esta sesión (lo hace guardarMetaSemanal) y se avisa.
-    if (diasElegidos && Number.isInteger(diasEntrenoSemana)) {
+    // Spec 267 (CA-6): solo si la meta semanal cuenta entrenos (no pisa una meta de estudio o de cualquier área).
+    if (diasElegidos && Number.isInteger(diasEntrenoSemana) && (await cargarMetaCuenta()) === 'entreno') {
       try {
         await guardarMetaSemanal(Math.max(1, diasEntrenoSemana));
       } catch {

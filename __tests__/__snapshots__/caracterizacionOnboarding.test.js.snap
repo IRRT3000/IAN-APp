@@ -6305,10 +6305,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "minHeight": 50,
                             "paddingHorizontal": 16,
                           },
-                          {
-                            "backgroundColor": "#EDEBE6",
-                            "borderColor": "#EDEBE6",
-                          },
+                          false,
                         ],
                         {
                           "transform": [
@@ -6326,7 +6323,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       style={
                         [
                           {
-                            "color": "#000000",
+                            "color": "#EDEBE6",
                             "fontSize": 18,
                           },
                           undefined,
@@ -6339,7 +6336,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         ]
                       }
                     >
-                      
+                      
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -6351,9 +6348,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             "fontWeight": "700",
                             "letterSpacing": -0.1,
                           },
-                          {
-                            "color": "#000000",
-                          },
+                          false,
                         ]
                       }
                     >
@@ -6488,7 +6483,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       }
                     }
                   >
-                    23/11/2026
+                    --/--/----
                   </Text>
                 </View>
                 <View
@@ -6651,7 +6646,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             false,
                           ]
                         }
-                        value="23"
+                        value=""
                       />
                     </View>
                     <View
@@ -6888,7 +6883,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             false,
                           ]
                         }
-                        value="11"
+                        value=""
                       />
                       <Text
                         maxFontSizeMultiplier={1.4}
@@ -6903,7 +6898,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           }
                         }
                       >
-                        NOV
+                        —
                       </Text>
                     </View>
                     <View
@@ -7140,7 +7135,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             false,
                           ]
                         }
-                        value="2026"
+                        value=""
                       />
                     </View>
                     <View
@@ -7225,171 +7220,6 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                       </View>
                     </View>
                   </View>
-                </View>
-              </View>
-              <View
-                style={
-                  [
-                    {
-                      "gap": 12,
-                    },
-                    {
-                      "opacity": 1,
-                      "transform": [
-                        {
-                          "translateY": undefined,
-                        },
-                      ],
-                    },
-                    {
-                      "transform": [
-                        {
-                          "scale": 1,
-                        },
-                      ],
-                    },
-                  ]
-                }
-              >
-                <View
-                  style={
-                    {
-                      "backgroundColor": "#1C1B19",
-                      "borderColor": "#3D3B37",
-                      "borderRadius": 12,
-                      "borderWidth": 1,
-                      "gap": 8,
-                      "padding": 16,
-                    }
-                  }
-                >
-                  <View
-                    style={
-                      {
-                        "alignItems": "center",
-                        "flexDirection": "row",
-                        "flexWrap": "wrap",
-                        "gap": 8,
-                        "justifyContent": "space-between",
-                      }
-                    }
-                  >
-                    <Text
-                      maxFontSizeMultiplier={1.4}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "700",
-                          "letterSpacing": 1.1,
-                        }
-                      }
-                    >
-                      Tiempo entrenando
-                    </Text>
-                    <View
-                      style={
-                        {
-                          "alignItems": "center",
-                          "backgroundColor": "#EDEBE6",
-                          "borderRadius": 999,
-                          "flexDirection": "row",
-                          "gap": 8,
-                          "paddingHorizontal": 12,
-                          "paddingVertical": 4,
-                        }
-                      }
-                    >
-                      <Text
-                        allowFontScaling={false}
-                        selectable={false}
-                        style={
-                          [
-                            {
-                              "color": "#000000",
-                              "fontSize": 12,
-                            },
-                            undefined,
-                            {
-                              "fontFamily": "feather",
-                              "fontStyle": "normal",
-                              "fontWeight": "normal",
-                            },
-                            {},
-                          ]
-                        }
-                      >
-                        
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.4}
-                        style={
-                          {
-                            "color": "#000000",
-                            "fontSize": 12,
-                            "fontVariant": [
-                              "tabular-nums",
-                            ],
-                            "fontWeight": "700",
-                            "letterSpacing": 0.7,
-                          }
-                        }
-                      >
-                        INICIO: 23/11/2026
-                      </Text>
-                    </View>
-                  </View>
-                  <Text
-                    maxFontSizeMultiplier={1.4}
-                    style={
-                      {
-                        "color": "#EDEBE6",
-                        "fontSize": 22,
-                        "fontVariant": [
-                          "tabular-nums",
-                        ],
-                        "fontWeight": "700",
-                        "letterSpacing": -0.5,
-                        "marginTop": 2,
-                      }
-                    }
-                  >
-                    Recién iniciado
-                  </Text>
-                  <View
-                    style={
-                      {
-                        "backgroundColor": "#2B2A27",
-                        "height": 1,
-                        "marginVertical": 4,
-                      }
-                    }
-                  />
-                  <Text
-                    maxFontSizeMultiplier={1.4}
-                    style={
-                      {
-                        "color": "#EDEBE6",
-                        "fontSize": 12,
-                        "fontWeight": "700",
-                        "letterSpacing": 0.8,
-                      }
-                    }
-                  >
-                    Principiante
-                  </Text>
-                  <Text
-                    maxFontSizeMultiplier={1.4}
-                    style={
-                      {
-                        "color": "#A9A6A0",
-                        "fontSize": 12,
-                        "lineHeight": 18,
-                      }
-                    }
-                  >
-                    Al empezar, lo importante es la técnica y subir de forma gradual.
-                  </Text>
                 </View>
               </View>
             </View>
@@ -11770,7 +11600,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     }
                   }
                 >
-                  Todas las opciones están dentro de lo recomendado para quien entrena fuerza.
+                  Si no haces pesas, elige «No hago pesas»: necesitas menos.
                 </Text>
               </View>
               <View
@@ -11945,6 +11775,122 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         }
                       >
                         Elegimos la cantidad recomendada para tu objetivo.
+                      </Text>
+                    </View>
+                  </View>
+                  <View
+                    accessibilityLabel="Proteína No hago pesas"
+                    accessibilityRole="radio"
+                    accessibilityState={
+                      {
+                        "busy": undefined,
+                        "checked": false,
+                        "disabled": false,
+                        "expanded": undefined,
+                        "selected": undefined,
+                      }
+                    }
+                    accessibilityValue={
+                      {
+                        "max": undefined,
+                        "min": undefined,
+                        "now": undefined,
+                        "text": undefined,
+                      }
+                    }
+                    accessible={true}
+                    collapsable={false}
+                    focusable={true}
+                    onBlur={[Function]}
+                    onClick={[Function]}
+                    onFocus={[Function]}
+                    onResponderGrant={[Function]}
+                    onResponderMove={[Function]}
+                    onResponderRelease={[Function]}
+                    onResponderTerminate={[Function]}
+                    onResponderTerminationRequest={[Function]}
+                    onStartShouldSetResponder={[Function]}
+                  >
+                    <View
+                      style={
+                        [
+                          [
+                            {
+                              "backgroundColor": "#121211",
+                              "borderColor": "#2B2A27",
+                              "borderRadius": 12,
+                              "borderWidth": 1,
+                              "gap": 8,
+                              "padding": 16,
+                            },
+                            false,
+                          ],
+                          {
+                            "transform": [
+                              {
+                                "scale": 1,
+                              },
+                            ],
+                          },
+                        ]
+                      }
+                    >
+                      <View
+                        style={
+                          {
+                            "alignItems": "center",
+                            "flexDirection": "row",
+                            "justifyContent": "space-between",
+                          }
+                        }
+                      >
+                        <Text
+                          maxFontSizeMultiplier={1.4}
+                          style={
+                            [
+                              {
+                                "color": "#EDEBE6",
+                                "fontSize": 17,
+                                "fontWeight": "700",
+                              },
+                              false,
+                            ]
+                          }
+                        >
+                          No hago pesas
+                        </Text>
+                        <View
+                          style={
+                            [
+                              {
+                                "alignItems": "center",
+                                "borderColor": "#3D3B37",
+                                "borderRadius": 999,
+                                "borderWidth": 1.5,
+                                "flexShrink": 0,
+                                "height": 24,
+                                "justifyContent": "center",
+                                "width": 24,
+                              },
+                              false,
+                            ]
+                          }
+                        />
+                      </View>
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          [
+                            {
+                              "color": "#A9A6A0",
+                              "fontSize": 12,
+                              "lineHeight": 18,
+                            },
+                            false,
+                          ]
+                        }
+                      >
+                        Entre 1,2 y 1,6 g por kilo, según tu objetivo.
                       </Text>
                     </View>
                   </View>

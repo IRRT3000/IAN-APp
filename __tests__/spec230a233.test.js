@@ -42,6 +42,8 @@ describe('Spec 230: «Terminar mis metas» guarda al seguir', () => {
   test('CA-1: con metas pendientes guarda la actividad y suma la clave a lo ya respondido', async () => {
     await abrir({ ...PERFIL, metasRespondidas: ['diasEntrenoSemana'] });
     // Spec 249: con metas pendientes se empieza por «¿Desde cuándo entrenas?».
+    // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
+    await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
     await pulsarTexto('Continuar');
     await pulsarEtiqueta('Actividad Ligera');
     await pulsarTexto('Continuar');

@@ -6,7 +6,7 @@ import { EASE_OUT_STRONG, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_EXPERIENCI
 import { cargarMetaSemanal } from '../../services/preferenciaMetaSemanal';
 import { cargarMetaAgua } from '../../services/preferenciaMetaAgua';
 import { DIAS_ENTRENO_POR_DEFECTO, NIVEL_ACTIVIDAD_POR_DEFECTO } from '../../utils/metaNutricional';
-import { anunciar } from '../../utils/accesibilidad';
+import { anunciar, vaciarAnuncios } from '../../utils/accesibilidad';
 import { Keyboard } from 'react-native';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE, SEXOS_PERFIL_VALIDOS, cargarMetaNutricion } from '../../services/storage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -336,7 +336,12 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
 
       // Regla única del inicio de entreno (Spec 095, B1): ni futuro, ni antes de 1950, ni antes de nacer + 5.
       const minAnioIni = Math.max(1950, (yNacResuelto ?? anioHoy - 90) + 5);
-      const fechaIniParsed = partesFechaISO(base.fechaInicioEntreno);
+      // Spec 267 (CA-9): en «Terminar mis metas», sin responder la experiencia la fecha empieza vacía.
+      const inicioSinResponder =
+        modo === 'metas' &&
+        base.metasPendientes === true &&
+        !(Array.isArray(base.metasRespondidas) && base.metasRespondidas.includes('fechaInicioEntreno'));
+      const fechaIniParsed = inicioSinResponder ? null : partesFechaISO(base.fechaInicioEntreno);
       if (fechaIniParsed) {
         const yIni = Math.max(minAnioIni, Math.min(anioHoy, fechaIniParsed.anio));
         const maxMIni = yIni >= anioHoy ? mesHoy : 12;
@@ -597,6 +602,8 @@ export function useEstadoOnboarding({ modo = 'completo', modoEdicion, perfilInic
       if (anuncio && nuevaEscena >= PRIMER_PASO && nuevaEscena <= ULTIMO_PASO) {
         anunciar(anuncio);
       }
+      // Spec 267 (CA-10): en la celebración no queda «Paso N» en la región de anuncios de la web.
+      if (nuevaEscena > ULTIMO_PASO) vaciarAnuncios();
 
       // eslint-disable-next-line react-hooks/immutability -- spec futura
       sceneTranslateX.value = direccion * 28;

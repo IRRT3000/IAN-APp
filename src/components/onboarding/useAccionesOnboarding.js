@@ -536,7 +536,14 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     // Spec 249: en «Terminar mis metas» tras el alta corta, la experiencia se guarda al seguir.
     if (modo === 'metas' && metasPendientes && escena === PASO_EXPERIENCIA) {
       await conCandado(async () => {
-        const guardado = await guardarPerfilCompletoUsuario({ fechaInicioEntreno: fechaInicioEntrenoEfectiva, actualizarPesoActual: false });
+        // Spec 267 (CA-9): la experiencia queda respondida; al volver a entrar se recuerda.
+        const previas = Array.isArray(metasRespondidasPrevias) ? metasRespondidasPrevias : [];
+        const metasRespondidas = [...new Set([...previas, 'fechaInicioEntreno'])];
+        const guardado = await guardarPerfilCompletoUsuario({
+          fechaInicioEntreno: fechaInicioEntrenoEfectiva,
+          metasRespondidas,
+          actualizarPesoActual: false,
+        });
         // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto.
         if (guardado?.fechaInicioEntreno !== fechaInicioEntrenoEfectiva) throw new Error('No se pudo guardar.');
         onPerfilActualizado?.(guardado);

@@ -50,7 +50,8 @@ describe('proteína prudente (CA-5 a CA-9)', () => {
 
   test('CA-6: misma persona con actividad «ligera» → 153 g, con nota', () => {
     const d = detalleMetaNutricional({ ...RAMON, nivelActividad: 'ligera' }, HOY);
-    expect(d.proteinas).toBe(153);
+    // Spec 267 (CA-1): con 0 días de entreno, sin pesas (1,6 g/kg en Definición; antes 2,0 → 153 g).
+    expect(d.proteinas).toBe(123);
     expect(d.consultarMedico).toBe(true);
   });
 
@@ -63,7 +64,8 @@ describe('proteína prudente (CA-5 a CA-9)', () => {
   test('CA-8: 59 años, sedentario → como hoy y sin nota', () => {
     const p = { ...RAMON, fechaNacimiento: '1967-03-15' };
     const d = detalleMetaNutricional(p, HOY);
-    expect(d.proteinas).toBe(153);
+    // Spec 267 (CA-1): con 0 días de entreno, sin pesas (1,6 g/kg en Definición; antes 2,0 → 153 g).
+    expect(d.proteinas).toBe(123);
     expect(d.consultarMedico).toBe(false);
     // Cumple 60 justo el día de referencia: ya es prudente.
     const cumple = { ...RAMON, fechaNacimiento: '1966-11-30' };

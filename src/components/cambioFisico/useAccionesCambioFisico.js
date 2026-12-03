@@ -22,6 +22,7 @@ import {
   vibrarAviso,
 } from '../../services/haptics';
 import { anunciar } from '../../utils/accesibilidad';
+import { avisoMetaPorPeso } from '../../utils/useMetaNutricionActiva';
 import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { reproducirSonido } from '../../services/sonidos';
@@ -293,6 +294,12 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     const listaActualizada = listaGuardada;
     try {
       const perfilActualizado = await cargarPerfilUsuario();
+      // Spec 267 (CA-5): si el pesaje cambió la meta automática, se dice una vez (reemplaza «Peso guardado»).
+      const aviso = avisoMetaPorPeso(perfilActivo, perfilActualizado, await cargarMetaNutricion());
+      if (aviso) {
+        anunciar(aviso);
+        mostrarConfirmacion(aviso);
+      }
       setRegistrosInternos(listaActualizada);
       setPerfilInterno(perfilActualizado);
       if (typeof onCambioFisicoActualizado === 'function') {

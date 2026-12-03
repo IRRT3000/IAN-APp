@@ -15,6 +15,7 @@ import {
   pesoReferencia,
   proteinaPrudente,
   repartoMacros,
+  sinPesas,
 } from './metaNutricional';
 import { perfilCompleto } from './useMetaNutricionActiva';
 import { OBJETIVOS_PERFIL_VALIDOS, PERFIL_USUARIO_BASE, SEXOS_PERFIL_VALIDOS } from '../services/storage';
@@ -127,6 +128,8 @@ export function metaPropuesta({ estimacion, perfil, metaActiva, fechaReferencia 
     preferencia: perfil.preferenciaProteina,
     calorias: kcal,
     prudente: proteinaPrudente(perfil, fechaReferencia),
+    // Spec 267 (CA-2): misma proteína sin pesas que la meta automática.
+    sinPesas: sinPesas(perfil),
   });
   return {
     calorias: kcal,
