@@ -10,3 +10,5 @@
 - [ ] Ánimo 1–5 como opciones de texto (CA-4)
 - [ ] Mes sin caja en Inicio (CA-5)
 - [ ] Tests Parte B y gate
+## Tests actualizados a propósito
+- (se anotan al implementar: spec158InicioCuatroBloques, heatmapV2 y los que fallen)
