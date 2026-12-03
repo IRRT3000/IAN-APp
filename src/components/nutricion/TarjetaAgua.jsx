@@ -129,7 +129,6 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   const botonVaso = (
     <Boton
       variante={incrustada ? 'fantasma' : 'secundario'}
-      tamano={incrustada ? 'pequeno' : undefined}
       texto={`+ ${VASO_ML} ml`}
       etiqueta={`+ ${VASO_ML} ml: añadir un vaso de agua`}
       onPress={() => {

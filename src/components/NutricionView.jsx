@@ -993,9 +993,13 @@ export default function NutricionView({
               // Spec 111: si el texto bajo la barra ya dice «Meta cumplida (+X kcal)», el check no se repite.
               cumplida={estadoKcal === 'cumplida' && !textoExceso}
               etiquetaAccesible={
-                verComidas
-                  ? `Comiste ${totalesDia.calorias} de ${metaMostrada.calorias} kcal. Toca para ver lo que te queda`
-                  : `Te quedan ${kcalQuedan} de ${metaMostrada.calorias} kcal. Toca para ver lo comido`
+                `${
+                  verComidas
+                    ? `Comiste ${totalesDia.calorias} de ${metaMostrada.calorias} kcal`
+                    : `Te quedan ${kcalQuedan} de ${metaMostrada.calorias} kcal`
+                }${estadoKcal === 'cumplida' && !textoExceso ? ', en tu rango' : ''}. ${
+                  verComidas ? 'Toca para ver lo que te queda' : 'Toca para ver lo comido'
+                }`
               }
               onPress={alternarVistaKcal}
               style={styles.cifraKcal}
