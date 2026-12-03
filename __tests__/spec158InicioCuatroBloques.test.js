@@ -130,11 +130,13 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
     await vaciar();
     const textos = JSON.stringify(screen.toJSON());
     const posicion = (t) => textos.indexOf(t);
-    // Orden: anillos → constancia → siguiente acción → tarjeta del día.
+    // Spec 294 (CA-6): anillos → siguiente acción → «Hoy te falta» → constancia → tarjeta del día.
     expect(screen.getByTestId('anillos-fila')).toBeTruthy();
-    expect(posicion('anillos-fila')).toBeLessThan(posicion('tarjeta-constancia'));
-    expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('siguiente-accion'));
-    expect(posicion('siguiente-accion')).toBeLessThan(posicion('boton-consejo-ia'));
+    expect(screen.getByTestId('hoy-te-falta')).toBeTruthy();
+    expect(posicion('anillos-fila')).toBeLessThan(posicion('siguiente-accion'));
+    expect(posicion('siguiente-accion')).toBeLessThan(posicion('hoy-te-falta'));
+    expect(posicion('hoy-te-falta')).toBeLessThan(posicion('tarjeta-constancia'));
+    expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('boton-consejo-ia'));
     // Una sola tarjeta del día (sin clave: el consejo sin clave), sin check-in a la vez ni «Esta semana» suelta.
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
     expect(screen.queryByTestId('animos')).toBeNull();

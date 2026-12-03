@@ -8,11 +8,12 @@
  * Spec 156: solo si el valor cambió desde la última vez que se vio (memoria de la sesión), la celda de hoy se
  * rellena (escala 0.6 → 1 y color, 250 ms, slow-in/slow-out) y la cifra cuenta hasta el nuevo valor (300 ms).
  * Al abrir Inicio sin cambios, en la primera vista del día o con «Quitar animaciones», todo sale en su valor final.
+ * Spec 294 (CA-3): sin caja; la zona que abre el mapa es un `Pulsable` con el mismo rol, nombre y `testID`.
  */
 import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { EncabezadoSeccion, Pulsable, Text } from '../base';
 import ContadorAnimado from '../base/ContadorAnimado';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 import { claveDelDia, useUltimoValorVisto } from '../../utils/ultimoValorVisto';
@@ -80,14 +81,14 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
 
   if (!hayActividad) {
     return (
-      <Tarjeta testID="tarjeta-constancia">
+      <View testID="tarjeta-constancia">
         <View role="region" aria-label={TITULO_CONSTANCIA}>
           <EncabezadoSeccion etiqueta={TITULO_CONSTANCIA} style={styles.encabezado} />
           {/* Spec 164 (CA-1): sin botón propio; la acción principal es el «Registrar» fijo de abajo. */}
           <Text style={styles.vacio}>{TEXTO_CONSTANCIA_VACIA}</Text>
         </View>
         {pie}
-      </Tarjeta>
+      </View>
     );
   }
 
@@ -95,81 +96,91 @@ export default function TarjetaConstancia({ fechas = [], hoy, primera = null, li
   const semanas = Array.from({ length: SEMANAS_CONSTANCIA }, (_, i) => celdas.slice(i * 7, i * 7 + 7));
   const abrir = typeof onAbrir === 'function' ? onAbrir : undefined;
 
-  const zona = (
-    <Tarjeta
-      testID="tarjeta-constancia"
-      variante={pie ? 'plana' : 'base'}
-      onPress={abrir}
-      etiqueta={abrir ? `${TITULO_CONSTANCIA}. ${resumen}. Abrir el mapa de calor` : undefined}
+  const contenidoZona = (
+    <View
+      accessible={!abrir}
+      accessibilityLabel={abrir ? undefined : `${TITULO_CONSTANCIA}. ${resumen}`}
+      style={styles.fila}
     >
-      <View
-        accessible={!abrir}
-        accessibilityLabel={abrir ? undefined : `${TITULO_CONSTANCIA}. ${resumen}`}
-        style={styles.fila}
-      >
-        <View style={styles.textos}>
-          <EncabezadoSeccion etiqueta={TITULO_CONSTANCIA} style={styles.encabezado} />
-          {cifraVentana ? (
-            <>
-              <ContadorAnimado
-                valor={activosMostrados}
-                desde={cifraDesde}
-                duracion={M.cifraMs}
-                formato={(n) => `${n}${cifraVentana.slice(String(activos).length)}`}
-                style={styles.cifra}
-                testID="dias-activos-constancia"
-              />
-              {/* Spec 196 (CA-1): de qué días habla la cifra, para no chocar con la meta de la semana. */}
-              <Text style={styles.ventana}>{textoVentanaCorta(ventana)}</Text>
-            </>
-          ) : (
-            // Spec 182: sin la línea de 8 semanas (repetía la cifra); solo sale como cifra si en 14 días no hubo nada.
-            <Text style={styles.cifra}>{textoDiasActivosSemanas(diasActivos)}</Text>
-          )}
-        </View>
-        <View
-          style={styles.mapa}
-          importantForAccessibility="no-hide-descendants"
-          accessibilityElementsHidden
-          aria-hidden
-          testID="mapa-constancia"
-        >
-          {semanas.map((semana) => (
-            <View key={semana[0].fecha} style={styles.columna}>
-              {semana.map((c) =>
-                animarCeldaHoy && c.fecha === hoy ? (
-                  <CeldaHoyAnimada key={c.fecha} />
-                ) : (
-                  <View
-                    key={c.fecha}
-                    style={[
-                      styles.celda,
-                      c.futuro
-                        ? styles.celdaFutura
-                        : (c.fecha === hoy ? vistaHoy.valor : c.activo)
-                          ? { backgroundColor: ACTIVO.fondo, borderColor: ACTIVO.borde }
-                          : { backgroundColor: INACTIVO.fondo, borderColor: INACTIVO.borde },
-                    ]}
-                  />
-                )
-              )}
-            </View>
-          ))}
-        </View>
+      <View style={styles.textos}>
+        <EncabezadoSeccion etiqueta={TITULO_CONSTANCIA} style={styles.encabezado} />
+        {cifraVentana ? (
+          <>
+            <ContadorAnimado
+              valor={activosMostrados}
+              desde={cifraDesde}
+              duracion={M.cifraMs}
+              formato={(n) => `${n}${cifraVentana.slice(String(activos).length)}`}
+              style={styles.cifra}
+              testID="dias-activos-constancia"
+            />
+            {/* Spec 196 (CA-1): de qué días habla la cifra, para no chocar con la meta de la semana. */}
+            <Text style={styles.ventana}>{textoVentanaCorta(ventana)}</Text>
+          </>
+        ) : (
+          // Spec 182: sin la línea de 8 semanas (repetía la cifra); solo sale como cifra si en 14 días no hubo nada.
+          <Text style={styles.cifra}>{textoDiasActivosSemanas(diasActivos)}</Text>
+        )}
       </View>
-    </Tarjeta>
+      <View
+        style={styles.mapa}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        aria-hidden
+        testID="mapa-constancia"
+      >
+        {semanas.map((semana) => (
+          <View key={semana[0].fecha} style={styles.columna}>
+            {semana.map((c) =>
+              animarCeldaHoy && c.fecha === hoy ? (
+                <CeldaHoyAnimada key={c.fecha} />
+              ) : (
+                <View
+                  key={c.fecha}
+                  style={[
+                    styles.celda,
+                    c.futuro
+                      ? styles.celdaFutura
+                      : (c.fecha === hoy ? vistaHoy.valor : c.activo)
+                        ? { backgroundColor: ACTIVO.fondo, borderColor: ACTIVO.borde }
+                        : { backgroundColor: INACTIVO.fondo, borderColor: INACTIVO.borde },
+                  ]}
+                />
+              )
+            )}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+  const zona = abrir ? (
+    <Pulsable
+      testID="tarjeta-constancia"
+      accessibilityRole="button"
+      accessibilityLabel={`${TITULO_CONSTANCIA}. ${resumen}. Abrir el mapa de calor`}
+      haptico="ligero"
+      onPress={abrir}
+      style={styles.zona}
+    >
+      {contenidoZona}
+    </Pulsable>
+  ) : (
+    <View testID="tarjeta-constancia" style={styles.zona}>
+      {contenidoZona}
+    </View>
   );
   if (!pie) return zona;
-  // Spec 158: con la meta semanal, la caja es exterior y solo la parte de arriba abre el mapa (sin botones anidados).
+  // Spec 158: solo la parte de arriba abre el mapa (sin botones anidados); la meta semanal va debajo.
   return (
-    <Tarjeta>
+    <View>
       {zona}
       {pie}
-    </Tarjeta>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  zona: { minHeight: TOKENS.touchTarget.minHeight, justifyContent: 'center' },
   encabezado: { marginBottom: TOKENS.spacing.sm },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.md },
   textos: { flexShrink: 1 },

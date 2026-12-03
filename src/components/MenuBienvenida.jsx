@@ -11,7 +11,7 @@ import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { estadoAgua } from '../utils/formatoAgua';
 import { MAX_AGUA_ML, cargarSesionActivaDraft } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
-import { BarraCompacta, Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
+import { BarraCompacta, Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave, FilaLista, Seccion } from './base';
 import { useTarjetaDelDia } from '../utils/useTarjetaDelDia';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaConstancia from './inicio/TarjetaConstancia';
@@ -60,6 +60,8 @@ import { AVISO_AREA_ENTRENO } from '../services/preferenciaAreas';
 // Spec 282 (CA-1): el día de descanso del plan en casa.
 import { cargarPlanCero } from '../services/planCero';
 import { resumenPlan } from '../utils/planCero';
+// Spec 294 (CA-2): «Hoy te falta».
+import { pendientesDeHoy } from '../utils/pendientesHoy';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
@@ -291,13 +293,19 @@ export default function MenuBienvenida({
 
   // Spec 202 (CA-1) y 217 (va antes de los anillos): ¿hay un entreno a medias? Inicio se monta en cada visita, así que basta leerlo al montar.
   const [entrenoEnCurso, setEntrenoEnCurso] = useState(null);
+  // Spec 294 (CA-2): «Hoy te falta» espera a que el borrador y el plan estén leídos.
+  const [enCursoLeido, setEnCursoLeido] = useState(false);
+  const [planLeido, setPlanLeido] = useState(false);
   useEffect(() => {
     let vivo = true;
     cargarSesionActivaDraft()
       .then((b) => {
         if (vivo && String(b?.ejercicio ?? '').trim()) setEntrenoEnCurso({ ejercicio: b.ejercicio, rutina: b.rutina ?? null });
+        if (vivo) setEnCursoLeido(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (vivo) setEnCursoLeido(true);
+      });
     return () => {
       vivo = false;
     };
@@ -309,8 +317,11 @@ export default function MenuBienvenida({
     cargarPlanCero()
       .then((e) => {
         if (vivo) setPlanCero(e);
+        if (vivo) setPlanLeido(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (vivo) setPlanLeido(true);
+      });
     return () => {
       vivo = false;
     };
@@ -603,6 +614,22 @@ export default function MenuBienvenida({
   const faltaAnimo = areas.includes('animo') && !Number.isInteger(checkinHoy?.animo);
   const faltaSueno = areas.includes('sueno') && !(Number(checkinHoy?.suenoHoras) > 0);
   const checkinPendiente = checkin.cargado && (faltaAnimo || faltaSueno);
+  // Spec 294 (CA-2): «Hoy te falta», con los mismos datos y manejadores que los anillos.
+  const pendientes = pendientesDeHoy({
+    areas,
+    cargado: datosCargados && checkin.cargado && areasCargadas && enCursoLeido && planLeido,
+    entrenoHecho: ejercicios > 0 || Boolean(entrenoEnCurso),
+    descansoPlanHoy: resumenPlan(planCero, fechaHoy)?.descansoHoy === true,
+    comidasHoy,
+    faltaAnimo,
+    faltaSueno,
+  });
+  const filasPendientes = {
+    entreno: { titulo: 'Entreno', etiqueta: 'Falta entreno: ir a Entrenos', onPress: onIrAFitnessTracker },
+    comida: { titulo: 'Comida', etiqueta: 'Falta comida: ir a Nutrición', onPress: onIrANutricion },
+    animo: { titulo: 'Ánimo', etiqueta: 'Falta ánimo: anotar ánimo y sueño', onPress: irACheckin },
+    sueno: { titulo: 'Sueño', etiqueta: 'Falta sueño: anotar ánimo y sueño', onPress: irACheckin },
+  };
   const contextoDia = {
     hoy: fechaHoy,
     regreso: mostrarRegreso,
@@ -669,20 +696,6 @@ export default function MenuBienvenida({
         <AnillosDelDia anillos={anillos} areas={areas} />
       </EntradaSuave>
 
-      {fechasActivas ? (
-        <EntradaSuave clave="inicio-constancia" indice={1} style={styles.bloque}>
-          {/* Spec 150: «Tu constancia» debajo de los anillos; tocarla abre el mapa de calor completo. */}
-          <TarjetaConstancia
-            fechas={fechasActivas}
-            hoy={fechaHoy}
-            primera={actividadTotal?.primera ?? null}
-            listo={agua.cargado && checkin.cargado}
-            onAbrir={onAbrirConstancia ?? onIrAHeatmap}
-            pie={<MetaSemanalConstancia {...motivacion} />}
-          />
-        </EntradaSuave>
-      ) : null}
-
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
         {/* Sin la meta semanal ni los datos de App cargados no se decide (evita mostrar «Vas al día» un instante). */}
         {motivacion.cargado && datosCargados ? (
@@ -712,6 +725,36 @@ export default function MenuBienvenida({
         ) : null}
       </EntradaSuave>
 
+      {pendientes.length > 0 ? (
+        <EntradaSuave clave="inicio-pendientes" indice={2} style={styles.bloque}>
+          <Seccion titulo="Hoy te falta" testID="hoy-te-falta" primera>
+            {pendientes.map((clave, i) => (
+              <FilaLista
+                key={clave}
+                titulo={filasPendientes[clave].titulo}
+                etiqueta={filasPendientes[clave].etiqueta}
+                onPress={filasPendientes[clave].onPress}
+                ultima={i === pendientes.length - 1}
+              />
+            ))}
+          </Seccion>
+        </EntradaSuave>
+      ) : null}
+
+      {fechasActivas ? (
+        <EntradaSuave clave="inicio-constancia" indice={3} style={styles.bloque}>
+          {/* Spec 150: «Tu constancia» debajo de los anillos; tocarla abre el mapa de calor completo. */}
+          <TarjetaConstancia
+            fechas={fechasActivas}
+            hoy={fechaHoy}
+            primera={actividadTotal?.primera ?? null}
+            listo={agua.cargado && checkin.cargado}
+            onAbrir={onAbrirConstancia ?? onIrAHeatmap}
+            pie={<MetaSemanalConstancia {...motivacion} />}
+          />
+        </EntradaSuave>
+      ) : null}
+
       {/* Spec 158 (CA-1, CA-2): bloque 4, una sola tarjeta del día (la elige `useTarjetaDelDia`). */}
       {checkin.cargado ? (
         <View
@@ -729,7 +772,7 @@ export default function MenuBienvenida({
             />
           ) : null}
           {tarjetaHoy ? (
-            <EntradaSuave clave={`inicio-dia-${tarjetaHoy}`} indice={2} style={styles.bloque}>
+            <EntradaSuave clave={`inicio-dia-${tarjetaHoy}`} indice={4} style={styles.bloque}>
               {tarjetaHoy === 'regreso' ? (
                 <TarjetaRegreso logros={logros} onGracias={() => constancia.gracias(ultimaActividad)} />
               ) : null}

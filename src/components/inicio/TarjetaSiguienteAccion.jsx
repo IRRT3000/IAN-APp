@@ -5,10 +5,11 @@
  * Spec 158 (CA-3): «Resumen del día» es un enlace dentro de la tarjeta (`onResumenDia`), no un botón suelto.
  * Spec 161 (CA-3): sin etiqueta «Siguiente acción»; la sugerencia es el encabezado accesible.
  * Spec 164 (CA-3): su botón es secundario; la acción principal de Inicio es el «Registrar» fijo.
+ * Spec 294 (CA-1): sin caja; la frase en `headline` y su acción como botón de texto (`fantasma`).
  */
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { BarraProgreso, Boton, Tarjeta, Text } from '../base';
+import { StyleSheet, View } from 'react-native';
+import { BarraProgreso, Boton, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { useSumarVaso } from '../../utils/useSumarVaso';
 
@@ -18,7 +19,7 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
   const { accion } = sugerencia;
   const alPulsar = accion.id === 'agua' ? sumarVaso : manejadores[accion.id];
   return (
-    <Tarjeta>
+    <View>
       <Text style={styles.texto} accessibilityRole="header" aria-level={2} testID="siguiente-accion">
         {sugerencia.texto}
       </Text>
@@ -32,14 +33,14 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
       ) : null}
       {typeof alPulsar === 'function' ? (
         <Boton
-          variante="secundario"
+          variante="fantasma"
           tamano="mediano"
-          anchoCompleto
           icono={accion.icono}
           texto={accion.texto}
           etiqueta={accion.id === 'agua' ? `${accion.texto}: sumar un vaso de agua` : accion.texto}
           deshabilitado={guardando}
           onPress={alPulsar}
+          style={styles.accion}
         />
       ) : null}
       {typeof onResumenDia === 'function' ? (
@@ -52,12 +53,13 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
           style={styles.enlace}
         />
       ) : null}
-    </Tarjeta>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  texto: { ...TOKENS.typography.body, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.ms },
-  barra: { marginBottom: TOKENS.spacing.ms },
+  texto: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.ms },
+  barra: { marginTop: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.ms },
+  accion: { alignSelf: 'flex-start' },
   enlace: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.xs },
 });
