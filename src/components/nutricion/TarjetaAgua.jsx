@@ -126,11 +126,25 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   const estado = listo ? estadoAgua({ ml, meta, tope: MAX_AGUA_ML }) : 'en-curso';
   const textoEstado = textoEstadoAgua(estado, { ml, tope: MAX_AGUA_ML });
 
+  const botonVaso = (
+    <Boton
+      variante={incrustada ? 'fantasma' : 'secundario'}
+      tamano={incrustada ? 'pequeno' : undefined}
+      texto={`+ ${VASO_ML} ml`}
+      etiqueta={`+ ${VASO_ML} ml: añadir un vaso de agua`}
+      onPress={() => {
+        cambiar(VASO_ML);
+      }}
+      deshabilitado={bloqueado || ml >= MAX_AGUA_ML}
+    />
+  );
+
   const contenido = (
     <>
       <View style={styles.cabecera}>
         <Text style={incrustada ? styles.tituloIncrustado : styles.titulo}>Agua</Text>
-        <Text style={styles.cifra}>{texto}</Text>
+        {/* Spec 293 (CA-3): incrustada, «+ 250 ml» va en la cabecera y la cifra baja bajo la barra. */}
+        {incrustada ? botonVaso : <Text style={styles.cifra}>{texto}</Text>}
       </View>
       <BarraProgreso
         valor={ml}
@@ -139,6 +153,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         cumplida={estado === 'cumplida'}
         style={styles.barra}
       />
+      {incrustada ? <Text style={[styles.cifra, styles.cifraIncrustada]}>{texto}</Text> : null}
       {estado === 'cumplida' ? (
         <View style={styles.filaCumplida}>
           <Feather name="check" size={14} color={C.accent} />
@@ -156,17 +171,9 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
           }}
           deshabilitado={bloqueado || ml <= 0}
         />
+        {incrustada ? null : botonVaso}
         <Boton
-          variante="secundario"
-          texto={`+ ${VASO_ML} ml`}
-          etiqueta={`+ ${VASO_ML} ml: añadir un vaso de agua`}
-          onPress={() => {
-            cambiar(VASO_ML);
-          }}
-          deshabilitado={bloqueado || ml >= MAX_AGUA_ML}
-        />
-        <Boton
-          variante="secundario"
+          variante={incrustada ? 'fantasma' : 'secundario'}
           texto={`+ ${BOTELLA_ML} ml`}
           etiqueta={`+ ${BOTELLA_ML} ml: añadir medio litro de agua`}
           onPress={() => {
@@ -217,13 +224,8 @@ const styles = StyleSheet.create({
   otraPulsada: { backgroundColor: C.surfaceElevated },
   textoOtra: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   textoOtraDeshabilitado: { color: C.textMuted },
-  // Dentro de la meta diaria: separada de los macros por un borde fino.
-  seccion: {
-    marginTop: TOKENS.spacing.md,
-    paddingTop: TOKENS.spacing.md,
-    borderTopWidth: TOKENS.borders.width,
-    borderTopColor: C.borderSubtle,
-  },
+  // Spec 293 (CA-3): dentro del resumen del día, sección sin caja ni borde.
+  seccion: { marginTop: TOKENS.layout.sectionGap },
   cabecera: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -235,6 +237,7 @@ const styles = StyleSheet.create({
   tituloIncrustado: { ...T.label, color: C.textMuted },
   cifra: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   barra: { marginTop: TOKENS.spacing.sm },
+  cifraIncrustada: { marginTop: TOKENS.spacing.xs },
   filaCumplida: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.xs },
   textoCumplida: { ...T.caption, color: C.accent },
   textoNeutro: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },

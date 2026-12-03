@@ -73,22 +73,25 @@ describe('Nutrición (CA-1, CA-2, CA-3)', () => {
     await fijarMeta();
     await sembrar([comida('a', '2026-11-25', 500, 40, 30, 10)]);
     await montar();
-    expect(screen.getByText('de 2000 kcal')).toBeTruthy();
+    // Spec 293 (CA-1 y CA-2): «de N kcal» pasa a «Comiste X de N» y los macros a una línea «40/150».
+    expect(screen.getByText('Comiste 500 de 2000')).toBeTruthy();
     expect(screen.queryByText('500 / 2000 kcal')).toBeNull();
-    expect(screen.getByText('de 150 g')).toBeTruthy();
-    expect(screen.getByText('de 200 g')).toBeTruthy();
-    expect(screen.getByText('de 60 g')).toBeTruthy();
+    expect(screen.getByText('40/150')).toBeTruthy();
+    expect(screen.getByText('30/200')).toBeTruthy();
+    expect(screen.getByText('10/60')).toBeTruthy();
     expect(screen.queryByText(/^\d+(,\d+)? \/ \d+ g$/)).toBeNull();
-    expect(screen.getByLabelText(/^Proteínas: 40 gramos/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Proteína 40 de 150 g/)).toBeTruthy();
   });
 
   it('CA-2: sin meta no hay texto de pie en los macros', async () => {
     await sembrar([comida('a', '2026-11-25', 500, 40, 30, 10)]);
     await montar({});
     expect(screen.getByText('Sin meta de calorías')).toBeTruthy();
-    expect(screen.queryByText('40 g')).toBeNull();
+    // Spec 293 (CA-2): sin meta, solo los gramos («Proteína 40 g»), sin «de N g».
+    expect(screen.getByText('40 g')).toBeTruthy();
     expect(screen.queryByText(/^de \d+ g$/)).toBeNull();
-    expect(screen.getAllByLabelText(/^Proteínas: 40 gramos/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/\d+\/\d+/)).toBeNull();
+    expect(screen.getByLabelText('Proteína 40 g, Carbos 30 g, Grasa 10 g')).toBeTruthy();
   });
 
   it('CA-3: la media semanal termina en «({n} días)»', async () => {

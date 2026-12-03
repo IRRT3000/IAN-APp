@@ -130,14 +130,8 @@ function metaPropuestaPosible(perfil, estimacion, metaActiva) {
 }
 
 const styles = StyleSheet.create({
-  // Dentro de la meta diaria: separada por un borde fino, como el agua.
-  seccion: {
-    marginTop: TOKENS.spacing.md,
-    paddingTop: TOKENS.spacing.md,
-    borderTopWidth: TOKENS.borders.width,
-    borderTopColor: C.borderSubtle,
-    gap: TOKENS.spacing.xs,
-  },
+  // Spec 293 (CA-4): sección propia de Nutrición, sin caja ni borde (el hueco lo pone la `Seccion` que la envuelve).
+  seccion: { gap: TOKENS.spacing.xs },
   titulo: { ...T.label, color: C.textMuted },
   cifra: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'] },
   detalle: { ...T.caption, color: C.textSecondary },

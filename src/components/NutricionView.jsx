@@ -18,13 +18,12 @@ import {
   BotonBorrar,
   BotonInfo,
   Chip,
+  CifraHeroe,
   EncabezadoPantalla,
   EncabezadoSeccion,
   EntradaSuave,
   EstadoVacio,
-  FilaMetricas,
-  Metrica,
-  Tarjeta,
+  Seccion,
   Tocable,
 } from './base';
 import BotonIA, { NotaPrivacidadIA } from './base/BotonIA';
@@ -54,6 +53,7 @@ import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { formatearDecimal } from '../utils/formatoNumero';
 import { formatearCantidadAgua } from '../utils/formatoAgua';
 import { cargarMetaAgua, guardarMetaAgua } from '../services/preferenciaMetaAgua';
+import { cargarVistaKcal, guardarVistaKcal } from '../services/preferenciaVistaKcal';
 import FotoPersistida from './FotoPersistida';
 import { eliminarFoto, eliminarFotos, persistirFoto } from '../services/fotosStorage';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -215,6 +215,24 @@ export default function NutricionView({
       activo = false;
     };
   }, [versionMetas, versionAgua]);
+
+  // Spec 293 (CA-1): la cifra de kcal muestra lo que queda o lo comido; null mientras se lee la preferencia.
+  const [vistaKcal, setVistaKcal] = useState(null);
+  useEffect(() => {
+    let activo = true;
+    cargarVistaKcal().then((vista) => {
+      if (activo) setVistaKcal(vista);
+    });
+    return () => {
+      activo = false;
+    };
+  }, []);
+  const alternarVistaKcal = () => {
+    const nueva = vistaKcal === 'comidas' ? 'quedan' : 'comidas';
+    setVistaKcal(nueva);
+    // Si falla la escritura, la elección vale para esta sesión.
+    guardarVistaKcal(nueva).catch(() => {});
+  };
 
   // Spec 069: el editor se cierra antes de abrir el asistente (dos Modal a la vez no se presentan bien).
   const timerRecalculoRef = useRef(null);
@@ -779,6 +797,34 @@ export default function NutricionView({
   const etiquetaProgreso = sinMeta
     ? `Calorías: ${totalesDia.calorias} kilocalorías, sin meta`
     : `Calorías: ${totalesDia.calorias} de ${metaMostrada.calorias} kilocalorías${textoExceso ? `, ${textoExceso}` : ''}`;
+  // Spec 293 (CA-1): lo que queda nunca baja de 0; el exceso lo dice `textoExceso`.
+  const kcalQuedan = Math.max(0, metaMostrada.calorias - totalesDia.calorias);
+  const verComidas = vistaKcal === 'comidas';
+  // Spec 293 (CA-2): macros en una sola línea; «+N g» al pasarse, sin color de error.
+  const macrosDia = [
+    ['proteinas', 'Proteína'],
+    ['carbohidratos', 'Carbos'],
+    ['grasas', 'Grasa'],
+  ].map(([clave, corta]) => {
+    // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
+    const porEncima =
+      !sinMeta && estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango') === 'por-encima';
+    return {
+      clave,
+      corta,
+      // Spec 106 (RF-6): gramos con coma decimal («192,5»).
+      total: formatearDecimal(totalesDia[clave]),
+      meta: formatearDecimal(metaMostrada[clave]),
+      exceso: porEncima ? formatearDecimal(totalesDia[clave] - metaMostrada[clave]) : null,
+    };
+  });
+  const etiquetaMacros = macrosDia
+    .map(({ corta, total, meta, exceso }) =>
+      sinMeta
+        ? `${corta} ${total} g`
+        : `${corta} ${total} de ${meta} g${exceso ? `, ${exceso} g por encima de la meta` : ''}`
+    )
+    .join(', ');
 
   const handleCerrarModal = () => {
     setModalAnalisisVisible(false);
@@ -888,7 +934,8 @@ export default function NutricionView({
       ) : null}
 
       <EntradaSuave clave="nutricion-resumen" indice={0} style={styles.bloque}>
-        <Tarjeta>
+        {/* Spec 293 (CA-4): el resumen del día va sin caja. */}
+        <View>
           {sinComidasDia ? (
             <View testID="nutricion-sin-comidas">
               <View style={styles.filaCalorias}>
@@ -911,18 +958,34 @@ export default function NutricionView({
             </View>
           ) : (
           <View style={styles.filaCalorias}>
-          <Metrica
-            tamano="XL"
-            etiqueta="Calorías"
-            valor={String(totalesDia.calorias)}
-            unidad="kcal"
-            etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
-            // Spec 111: si el texto bajo la barra ya dice «Meta cumplida (+X kcal)», el check no se repite.
-            cumplida={estadoKcal === 'cumplida' && !textoExceso}
-            // Spec 190: las kcal tienen un rango; «cumplida» sonaba a «ya está».
-            textoCumplida="En tu rango"
-            animar
-          />
+          {/* Spec 293 (CA-1): sin meta, lo comido y sin toque; con meta, lo que queda o lo comido (se recuerda).
+              Mientras se lee la preferencia se reserva el alto de la cifra para no mostrar el otro modo. */}
+          {sinMeta ? (
+            <CifraHeroe
+              testID="hero-nutricion"
+              valor={String(totalesDia.calorias)}
+              unidad="kcal comidas"
+              etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
+              style={styles.cifraKcal}
+            />
+          ) : vistaKcal === null ? (
+            <View testID="hero-nutricion-cargando" style={[styles.cifraKcal, styles.reservaCifraKcal]} />
+          ) : (
+            <CifraHeroe
+              testID="hero-nutricion"
+              valor={String(verComidas ? totalesDia.calorias : kcalQuedan)}
+              unidad={verComidas ? 'kcal comidas' : 'kcal te quedan'}
+              // Spec 111: si el texto bajo la barra ya dice «Meta cumplida (+X kcal)», el check no se repite.
+              cumplida={estadoKcal === 'cumplida' && !textoExceso}
+              etiquetaAccesible={
+                verComidas
+                  ? `Comiste ${totalesDia.calorias} de ${metaMostrada.calorias} kcal. Toca para ver lo que te queda`
+                  : `Te quedan ${kcalQuedan} de ${metaMostrada.calorias} kcal. Toca para ver lo comido`
+              }
+              onPress={alternarVistaKcal}
+              style={styles.cifraKcal}
+            />
+          )}
           {enlaceMeta}
           </View>
           )}
@@ -942,7 +1005,13 @@ export default function NutricionView({
               ) : null}
             </View>
           ) : sinComidasDia ? null : (
-            <Text style={styles.textoMetaKcal}>{`de ${metaMostrada.calorias} kcal`}</Text>
+            <Text style={styles.textoMetaKcal}>
+              {vistaKcal === null
+                ? '\u00A0'
+                : verComidas
+                  ? `Te quedan ${kcalQuedan} de ${metaMostrada.calorias}`
+                  : `Comiste ${totalesDia.calorias} de ${metaMostrada.calorias}`}
+            </Text>
           )}
           {sinComidasDia ? null : (
             <>
@@ -955,53 +1024,16 @@ export default function NutricionView({
           />
           {textoExceso ? <Text style={styles.textoExceso}>{textoExceso}</Text> : null}
 
-          <FilaMetricas
-            style={styles.filaMacros}
-            items={[
-              ['proteinas', 'Proteína', 'Proteínas'],
-              ['carbohidratos', 'Carbos', 'Carbohidratos'],
-              ['grasas', 'Grasa', 'Grasas'],
-            ].map(([clave, corta, etiqueta]) => {
-              // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
-              const estado = estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
-              const porEncima = estado === 'por-encima';
-              const exceso = porEncima ? formatearDecimal(totalesDia[clave] - metaMostrada[clave]) : null;
-              // Spec 184: solo la proteína (un mínimo) lleva el check; carbos y grasa solo avisan si se pasan.
-              const conCheck = clave === 'proteinas' && estado === 'cumplida';
-              // Spec 106 (RF-6): gramos con coma decimal («192,5»).
-              const total = formatearDecimal(totalesDia[clave]);
-              const meta = formatearDecimal(metaMostrada[clave]);
-              return {
-              clave,
-              // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
-              etiqueta: corta,
-              etiquetaAccesible: `${etiqueta}: ${total} gramos${porEncima ? `, ${exceso} gramos por encima de la meta` : ''}`,
-              valor: total,
-              unidad: 'g',
-              // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
-              cumplida: conCheck,
-              pie: (
-                <View>
-                  {sinMeta ? null : <Text style={styles.metaMacro}>{`de ${meta} g`}</Text>}
-                  <BarraProgreso
-                    valor={totalesDia[clave]}
-                    meta={metaMostrada[clave]}
-                    altura={4}
-                    cumplida={conCheck}
-                    etiquetaAccesible={
-                      sinMeta
-                        ? `${etiqueta}: ${total} gramos, sin meta`
-                        : `${etiqueta}: ${total} de ${meta} gramos${
-                            porEncima ? `, ${exceso} gramos por encima de la meta` : ''
-                          }`
-                    }
-                  />
-                  {porEncima ? <Text style={styles.textoPorEncima}>{`+${exceso} g`}</Text> : null}
-                </View>
-              ),
-              };
-            })}
-          />
+          <Text testID="linea-macros" style={styles.lineaMacros} accessibilityLabel={etiquetaMacros}>
+            {macrosDia.map(({ clave, corta, total, meta, exceso }, i) => (
+              <React.Fragment key={clave}>
+                {`${i > 0 ? ' · ' : ''}${corta} `}
+                <Text style={styles.cifraMacro}>{sinMeta ? `${total} g` : `${total}/${meta}`}</Text>
+                {exceso ? ' ' : null}
+                {exceso ? <Text>{`+${exceso} g`}</Text> : null}
+              </React.Fragment>
+            ))}
+          </Text>
           {/* Spec 144: desde 60 años, nota bajo los macros (fuera de la celda accesible de cada macro). */}
           {!sinMeta && consultarMedico(perfilUsuario) ? (
             <Text style={styles.textoConsultarMedico}>{TEXTO_CONSULTAR_MEDICO}</Text>
@@ -1015,17 +1047,6 @@ export default function NutricionView({
                 resumenSemana.mediaProteinas
               )} g de proteína (${resumenSemana.dias} días)`}
             </Text>
-          ) : null}
-
-          {/* Spec 089: gasto real estimado y meta propuesta, solo viendo hoy. */}
-          {esHoy ? (
-            <TarjetaRevisionSemanal
-              comidas={listaComidas}
-              perfil={perfilUsuario}
-              metaActiva={metaActiva}
-              fechaHoy={fechaHoy}
-              onMetaGuardada={handleMetaRevision}
-            />
           ) : null}
 
           {/* Spec 073: el agua es parte de la meta diaria (mismo bloque y mismo editor). */}
@@ -1051,7 +1072,7 @@ export default function NutricionView({
                   : 'Meta automática según tu perfil.'
             } Estimación orientativa, no es consejo médico.`}
           />
-        </Tarjeta>
+        </View>
       </EntradaSuave>
 
       <>
@@ -1199,6 +1220,19 @@ export default function NutricionView({
   }`;
   const pieLista = (
     <View style={styles.pieMetas}>
+      {/* Spec 089: gasto real estimado y meta propuesta, solo viendo hoy. Spec 293 (CA-4): sección propia sin caja,
+          después de las comidas; el título lo pinta la propia revisión. */}
+      {esHoy ? (
+        <Seccion primera style={styles.seccionRevision}>
+          <TarjetaRevisionSemanal
+            comidas={listaComidas}
+            perfil={perfilUsuario}
+            metaActiva={metaActiva}
+            fechaHoy={fechaHoy}
+            onMetaGuardada={handleMetaRevision}
+          />
+        </Seccion>
+      ) : null}
       <EncabezadoSeccion etiqueta="Tus metas" />
       <Tocable
         accessibilityRole="button"
@@ -1403,6 +1437,9 @@ const styles = StyleSheet.create({
   // Spec 160 (CA-1): estado sin comidas del día.
   etiquetaSinComidas: { ...T.label, color: C.textSecondary },
   filaCalorias: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  // Spec 293 (CA-1): la cifra cede ancho al enlace «Meta»; mientras carga se reserva su alto.
+  cifraKcal: { flexShrink: 1 },
+  reservaCifraKcal: { minHeight: T.metricXL.lineHeight },
   enlaceMeta: { marginLeft: TOKENS.spacing.ms },
   textoEnlaceMeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   accionSinComidas: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', marginTop: TOKENS.spacing.xs },
@@ -1410,11 +1447,11 @@ const styles = StyleSheet.create({
   textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
   barraKcal: { marginTop: TOKENS.spacing.sm },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
-  textoPorEncima: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   // Spec 144: nota «Consúltalo con tu médico» bajo los macros.
   textoConsultarMedico: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.sm },
-  filaMacros: { marginTop: TOKENS.spacing.md },
-  metaMacro: { ...T.caption, color: C.textMuted, marginTop: 2, marginBottom: 4, fontVariant: ['tabular-nums'] },
+  // Spec 293 (CA-2): macros en una línea; las cifras resaltan sobre las etiquetas.
+  lineaMacros: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.md, fontVariant: ['tabular-nums'] },
+  cifraMacro: { color: C.textPrimary },
   infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
   filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
@@ -1445,6 +1482,7 @@ const styles = StyleSheet.create({
   filaRecientes: { gap: TOKENS.spacing.sm, paddingRight: TOKENS.spacing.md, alignItems: 'flex-start' },
   // Spec 285: filas de lista (sin tarjeta) del apartado «Tus metas».
   pieMetas: { marginTop: TOKENS.spacing.lg },
+  seccionRevision: { marginBottom: TOKENS.layout.sectionGap },
   filaMeta: {
     flexDirection: 'row',
     alignItems: 'center',
