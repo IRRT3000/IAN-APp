@@ -9,3 +9,6 @@
 - [ ] Catálogo de ejercicios (CA-1)
 - [ ] Tests Parte B y gate
 ## Tests actualizados a propósito
+
+## Candidatos a actualizar a propósito
+- `anillosYLeyenda` (campos con raya inferior en vez de caja).
