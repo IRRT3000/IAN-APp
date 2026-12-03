@@ -97,12 +97,13 @@ async function resolver(fechaHoy, franja, contexto, pedir) {
   const guardado = await leerCache();
   if (!esGeneracionActual(generacion)) return null;
   // Spec 263 (CA-2): con otros hitos del día el consejo guardado es viejo; se renueva una sola vez por franja.
+  // Spec 281 (CA-1): agotada la renovación, se queda el guardado.
   let renovaciones = 0;
   const consejoGuardado =
     guardado && guardado.fecha === fechaHoy && guardado.franja === franja ? validarConsejo(guardado.consejo) : null;
   if (consejoGuardado) {
     if (contexto?.firmaHitos && guardado.firma === contexto.firmaHitos) return consejoGuardado;
-    if ((guardado.renovaciones || 0) >= 1) return null;
+    if ((guardado.renovaciones || 0) >= 1) return consejoGuardado;
     renovaciones = 1;
   }
 

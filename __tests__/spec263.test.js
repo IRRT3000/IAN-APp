@@ -89,7 +89,8 @@ describe('CA-2: renovación una vez por franja', () => {
       firma: b.firmaHitos,
       renovaciones: 1,
     });
-    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: c, pedir })).resolves.toBeNull();
+    // Spec 281 (CA-1): agotada la renovación, se queda el consejo guardado.
+    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: c, pedir })).resolves.toEqual(CONSEJO);
     expect(pedir).toHaveBeenCalledTimes(2);
   });
 

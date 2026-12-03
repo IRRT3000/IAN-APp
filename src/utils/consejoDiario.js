@@ -287,6 +287,9 @@ export function construirPromptConsejo(c) {
     recientes.length > 0
       ? `No repitas el tema de estos consejos recientes: ${recientes.map((r) => `«${r.titulo}» (${r.area})`).join('; ')}.`
       : null,
+    Number(c.metas?.kcal) > 0 && Number(c.hoy?.kcal) >= Number(c.metas.kcal)
+      ? 'Hoy ya llegó a su meta de calorías: no le pidas comer más ni registrar más comida.'
+      : null,
     ...reglasSpec263(c, recientes),
   ].filter(Boolean);
   // Spec 254 (revisión, CA-4): la cabecera y el ejemplo de la regla 1 solo nombran áreas activas.
@@ -348,11 +351,46 @@ ${reglasExtra.map((r, i) => `${i + 9}. ${r}`).join('\n')}
 Devuelve solo el objeto JSON del esquema.`;
 }
 
+// Spec 281 (CA-3): palabras frecuentes que la IA escribe sin tilde y que no se confunden con otras.
+const TILDES_COMUNES = Object.freeze({
+  asi: 'así',
+  habitos: 'hábitos',
+  habito: 'hábito',
+  tambien: 'también',
+  ademas: 'además',
+  despues: 'después',
+  dia: 'día',
+  dias: 'días',
+  energia: 'energía',
+  proteina: 'proteína',
+  proteinas: 'proteínas',
+  sesion: 'sesión',
+  hidratacion: 'hidratación',
+  musculo: 'músculo',
+  musculos: 'músculos',
+  rapido: 'rápido',
+  facil: 'fácil',
+});
+// `\b` no ve las letras con tilde: límites con `\p{L}`, como `RE_KG` en `progresionIA.js`.
+const RE_TILDES = new RegExp(`(?<![\\p{L}])(?:${Object.keys(TILDES_COMUNES).join('|')})(?![\\p{L}])`, 'giu');
+const RE_TOMATE = /(?<![\p{L}])(t)omate(?= (?:un|una|el|la|tu|unos|unas|algo|tiempo)(?![\p{L}]))/giu;
+
+/** «Asi que tomate un descanso» → «Así que tómate un descanso». Solo palabras completas; respeta la mayúscula inicial. */
+export function corregirTildesComunes(texto) {
+  if (typeof texto !== 'string') return texto;
+  return texto
+    .replace(RE_TILDES, (palabra) => {
+      const conTilde = TILDES_COMUNES[palabra.toLowerCase()];
+      return palabra[0] === palabra[0].toUpperCase() ? conTilde[0].toUpperCase() + conTilde.slice(1) : conTilde;
+    })
+    .replace(RE_TOMATE, (_, t) => `${t}ómate`);
+}
+
 /** Valida y normaliza la respuesta (RF-5). Devuelve `null` si no sirve. */
 export function validarConsejo(json) {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-  const titulo = recortarTextoIA(json.titulo, LARGO_TITULO);
-  const consejo = recortarTextoIA(json.consejo, LARGO_CONSEJO);
+  const titulo = recortarTextoIA(corregirTildesComunes(json.titulo), LARGO_TITULO);
+  const consejo = recortarTextoIA(corregirTildesComunes(json.consejo), LARGO_CONSEJO);
   const area = AREAS_CONSEJO.includes(json.area) ? json.area : null;
   const accion = ACCIONES_VALIDAS.includes(json.accion) ? json.accion : null;
   if (!titulo || !consejo || !area || !accion) return null;

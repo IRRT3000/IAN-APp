@@ -24,6 +24,7 @@ const metaOpcional = (v) => {
  * Datos de hoy normalizados (I1: los mismos que usan los anillos).
  * @param {{ entrenamientosHoy?: Array, ejercicios?: number, kcal?: number, metaKcal?: number, aguaMl?: number,
  *   metaAgua?: number|null, suenoHoras?: number|null, animo?: number|null, minutosEstudio?: number, metaEstudio?: number,
+ *   proteinas?: number, metaProteinas?: number, objetivo?: string|null,
  *   areas?: string[] }} p - Spec 123 (CA-10): con `areas`, las áreas desmarcadas quedan sin dato (no se nombran).
  */
 export function datosResumenDia({
@@ -37,6 +38,9 @@ export function datosResumenDia({
   animo = null,
   minutosEstudio = 0,
   metaEstudio = null,
+  proteinas = 0,
+  metaProteinas = 0,
+  objetivo = null,
   areas,
 } = {}) {
   const activa = (clave) => !Array.isArray(areas) || areas.includes(clave);
@@ -65,6 +69,10 @@ export function datosResumenDia({
     ...datos,
     // Spec 256 (CA-2): la lista con que se filtró (null = todas), para que la IA solo nombre esas áreas.
     areas: Array.isArray(areas) ? [...areas] : null,
+    // Spec 281 (CA-5): fuera de `datos` para que `hayDatos` y el texto local no cambien.
+    proteinas: comida ? Math.round(positivo(proteinas)) : 0,
+    metaProteinas: comida && metaOpcional(metaProteinas) !== null ? Math.round(metaOpcional(metaProteinas)) : null,
+    objetivo: comida && typeof objetivo === 'string' ? objetivo : null,
     hayDatos: Boolean(
       datos.entreno || datos.kcal > 0 || datos.aguaMl > 0 || datos.suenoHoras || datos.animo || datos.minutosEstudio > 0
     ),

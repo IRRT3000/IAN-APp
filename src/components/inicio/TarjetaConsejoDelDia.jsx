@@ -68,9 +68,8 @@ export default function TarjetaConsejoDelDia({
   }
   if (!consejo) return null;
 
-  // Spec 263 (CA-8): un consejo de descanso nunca lleva «Empezar ejercicio».
-  const accion =
-    consejo.area === 'descanso' && consejo.accion === 'entreno' ? null : ACCIONES_CONSEJO[consejo.accion];
+  // Spec 263 (CA-8) y Spec 281 (CA-2): un consejo de descanso no lleva botón.
+  const accion = consejo.area === 'descanso' ? null : ACCIONES_CONSEJO[consejo.accion];
   const alPulsar = consejo.accion === 'agua' ? sumarVaso : manejadores[consejo.accion];
 
   return (

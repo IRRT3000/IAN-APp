@@ -274,10 +274,14 @@ export default function MenuBienvenida({
         animo: animoHoy,
         minutosEstudio: minutos,
         metaEstudio: metaEstudioMin,
+        // Spec 281 (CA-5): proteína y objetivo para el resumen con IA.
+        proteinas: proteinasHoy,
+        metaProteinas,
+        objetivo: perfilUsuario?.objetivo ?? null,
         // Spec 123 (CA-10): el resumen (y su lectura en voz) solo nombra las áreas marcadas.
         areas,
       }),
-    [entrenamientosHoy, ejercicios, kcal, metaKcal, agua.ml, agua.meta, suenoHoy, animoHoy, minutos, metaEstudioMin, areas]
+    [entrenamientosHoy, ejercicios, kcal, metaKcal, agua.ml, agua.meta, suenoHoy, animoHoy, minutos, metaEstudioMin, proteinasHoy, metaProteinas, perfilUsuario?.objetivo, areas]
   );
   const textoDia = textoResumenDia(datosDia);
 

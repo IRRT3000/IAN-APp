@@ -6,6 +6,7 @@
 import { esFechaValida, fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { ETIQUETAS_ANIMO, FRASES_ANIMO_IA, REGLA_ANIMO_CON_PALABRAS } from './textosCheckin';
 import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA, recortarTextoIA } from './textoIA';
+import { etiquetaObjetivo } from './textosObjetivo';
 
 /** Una clave por día (I2): `@fitness_tracker_resumen_dia_v1:<fecha>`. */
 export const PREFIJO_RESUMEN_DIA = '@fitness_tracker_resumen_dia_v1:';
@@ -29,8 +30,9 @@ export const ESQUEMA_RESUMEN_DIA = Object.freeze({
  * Contexto que se envía: los mismos datos de la hoja, solo números y la etiqueta cerrada del ánimo.
  * @param {Object} datos - de `datosResumenDia`
  * @param {string} fecha - «YYYY-MM-DD» local
+ * @param {number|null} [hora] - Spec 281 (CA-6): hora local (0-23)
  */
-export function construirContextoResumenDia(datos, fecha) {
+export function construirContextoResumenDia(datos, fecha, hora = null) {
   if (!datos || !datos.hayDatos) return null;
   return {
     fecha,
@@ -46,6 +48,11 @@ export function construirContextoResumenDia(datos, fecha) {
     metaEstudio: datos.metaEstudio ?? null,
     // Spec 256 (CA-2): sin lista, todas las áreas.
     areasActivas: Array.isArray(datos.areas) ? [...datos.areas] : null,
+    // Spec 281 (CA-6): proteína, objetivo y hora para que el texto cuadre con su meta.
+    proteinas: datos.proteinas || 0,
+    metaProteinas: datos.metaProteinas ?? null,
+    objetivo: datos.objetivo ?? null,
+    hora: Number.isInteger(hora) && hora >= 0 && hora <= 23 ? hora : null,
   };
 }
 
@@ -63,6 +70,9 @@ export function construirPromptResumenDia(c) {
           }.`
         : '- Calorías: sin comidas anotadas.'
     );
+    // Spec 281 (CA-7): proteína y objetivo tras las calorías.
+    if (c.metaProteinas) lineas.push(`- Proteína: ${c.proteinas} g de una meta de ${c.metaProteinas} g.`);
+    if (c.objetivo) lineas.push(`- Objetivo: ${etiquetaObjetivo(c.objetivo)}.`);
   }
   if (activa('agua')) {
     lineas.push(
@@ -84,6 +94,17 @@ export function construirPromptResumenDia(c) {
   const extra = [
     ...(activa('animo') && fraseAnimo ? [REGLA_ANIMO_CON_PALABRAS] : []),
     'La frase de "animo" debe cuadrar con los datos: si se pasó de la meta de calorías o le faltó agua, sueño o estudio, no digas que va bien; reconócelo con calma, sin reproche, y propone un paso concreto para el resto del día o para mañana.',
+    // Spec 281 (CA-7): objetivo de déficit, proteína primero y nada más por hoy de noche.
+    ...(activa('comida') &&
+    (c.objetivo === 'Definición' || c.objetivo === 'Recomposición') &&
+    c.metaKcal &&
+    c.kcal < c.metaKcal
+      ? ['Con su objetivo, quedar por debajo de la meta de calorías no es un fallo: no digas que le faltó llegar ni le pidas comer más para llegar.']
+      : []),
+    ...(activa('comida') && c.metaProteinas && c.proteinas < c.metaProteinas
+      ? [`Si nombras algo que faltó, empieza por la proteína: le faltan ${c.metaProteinas - c.proteinas} g.`]
+      : []),
+    ...(c.hora >= 21 ? ['Ya es de noche: no le propongas comer ni hacer nada más hoy; si propones un paso, que sea para mañana.'] : []),
   ];
   return `Actúa como un entrenador cercano y sobrio. Resume en voz cercana el día de hoy de una persona que usa una app de hábitos.
 

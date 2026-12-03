@@ -31,7 +31,7 @@ export function resumirDia({ fecha, datos, textoLocal, pedir = resumirDiaConGemi
   return almacen.pedirYGuardar(fecha, async () => {
     // Spec 256 (CA-2): si los datos no traen las áreas activas, se leen de las preferencias.
     const areas = Array.isArray(datos?.areas) ? datos.areas : await cargarAreas();
-    const { resumen, modeloUsado } = await pedir(construirContextoResumenDia(datos && { ...datos, areas }, fecha));
+    const { resumen, modeloUsado } = await pedir(construirContextoResumenDia(datos && { ...datos, areas }, fecha, new Date().getHours()));
     return { fecha, resumen, creadoEn: Date.now(), firma: firmaResumenDia(textoLocal), modeloUsado: String(modeloUsado || '') };
   });
 }
