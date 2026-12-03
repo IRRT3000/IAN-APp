@@ -18,6 +18,12 @@
 - `TarjetaCardio` conserva `width`/`height: 40` en el icono (mismo tamaño que la miniatura de fuerza; no hay token de 40).
 
 ## Parte B
-- [ ] «Analizar mi sesión» en fila y resultado sin caja (CA-5)
-- [ ] Plan activo sin caja (CA-6)
-- [ ] Tests Parte B y gate
+- [x] «Analizar mi sesión» en fila y resultado sin caja (CA-5)
+- [x] Plan activo sin caja (CA-6)
+- [x] Tests Parte B y gate
+
+### Tests actualizados a propósito (Parte B, CA-8)
+- `__tests__/spec115Apartados.test.js` (CA-1, Entrenos): «Analizar mi sesión» ahora es una fila de IA, que no lleva la marca «IA»; como en Estudio, se comprueba el detalle «Conecta la IA en Configuración».
+- `__tests__/spec149AnalisisCorto.test.js` (CA-2 y CA-3): «Próxima vez» ya no tiene fondo `accentSubtle`; se comprueba que no tiene fondo y que la raya mide `borders.widthFocus`.
+- Ampliado: `__tests__/spec292EntrenosSinCajas.test.js` con CA-5, CA-6 y CA-7 de la Parte B.
+- `spec139Rutinas`, `spec125UI` y el resto de tests de la tarjeta de análisis y del plan activo pasan sin cambios. Sin cambios de snapshots.

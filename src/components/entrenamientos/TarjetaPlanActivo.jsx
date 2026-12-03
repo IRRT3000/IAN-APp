@@ -41,7 +41,7 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
 
   if (terminado) {
     return (
-      <View style={styles.tarjeta} testID="tarjeta-plan-activo">
+      <View testID="tarjeta-plan-activo">
         <Text style={styles.etiqueta}>Empiezo de cero</Text>
         <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
           ¡Terminaste el plan!
@@ -63,7 +63,7 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
   }
 
   return (
-    <View style={styles.tarjeta} testID="tarjeta-plan-activo">
+    <View testID="tarjeta-plan-activo">
       <Text style={styles.etiqueta}>{`Empiezo de cero · Semana ${resumen.semana} de ${SEMANAS_PLAN} del plan`}</Text>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
         {textoHoyToca(resumen)}
@@ -115,13 +115,6 @@ export default function TarjetaPlanActivo({ resumen, onEmpezarSesion, onComoVa, 
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    backgroundColor: C.surface,
-    borderRadius: TOKENS.radii.lg,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
-    padding: TOKENS.layout.cardPadding,
-  },
   etiqueta: { ...T.labelCategory },
   titulo: { ...T.headline, color: C.textPrimary, marginTop: TOKENS.spacing.xs },
   texto: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },

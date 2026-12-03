@@ -111,8 +111,9 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
       // Spec 167 (CA-1): sin nota visible; el botón lleva el destello y la marca «IA».
       expect(screen.queryByText('Actívala gratis en Configuración')).toBeNull();
       expect(within(boton).getAllByTestId('destello-ia', { includeHiddenElements: true }).length).toBe(1);
-      // Spec 291 (CA-4): la fila de Estudio no lleva la marca «IA»; su detalle dice «Conecta la IA en Configuración».
-      if (apartado === 'Estudio') expect(within(boton).getByText('Conecta la IA en Configuración')).toBeTruthy();
+      // Spec 291 (CA-4) y Spec 292 (CA-5): las filas de Estudio y Entrenos no llevan la marca «IA»; su detalle dice
+      // «Conecta la IA en Configuración».
+      if (apartado === 'Estudio' || apartado === 'Entrenos') expect(within(boton).getByText('Conecta la IA en Configuración')).toBeTruthy();
       else expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
       await fireEvent.press(boton);
       await vaciar();

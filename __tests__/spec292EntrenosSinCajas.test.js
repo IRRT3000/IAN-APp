@@ -1,6 +1,7 @@
 /**
  * Spec 292: Entrenos sin cajas. Parte A: cifra de la semana (CA-1), cifras sin `Tarjeta` (CA-2),
  * atajos de texto (CA-3), filas de ejercicio y cardio (CA-4) y CA-7 en lo que toca la Parte A.
+ * Parte B: «Analizar mi sesión» en fila y resultado sin caja (CA-5), plan activo sin caja (CA-6) y CA-7 de la Parte B.
  */
 import '../test-utils/setupComponentes';
 import fs from 'fs';
@@ -11,6 +12,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import EntrenamientosView from '../src/components/EntrenamientosView';
 import TarjetaCardio from '../src/components/entrenamientos/TarjetaCardio';
+import TarjetaAnalisisSesion from '../src/components/entrenamientos/TarjetaAnalisisSesion';
+import TarjetaPlanActivo from '../src/components/entrenamientos/TarjetaPlanActivo';
+import { claveAnalisisSesion, __reiniciarAnalisisSesionParaTests } from '../src/services/analisisSesion';
+import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import { TOKENS } from '../src/theme/tokens';
 import * as storage from '../src/services/storage';
 
@@ -240,5 +245,94 @@ describe('CA-7: sin hex ni números sueltos en lo tocado (Parte A)', () => {
       expect([nombre, bloque]).not.toEqual([nombre, expect.stringMatching(/#[0-9a-fA-F]{3,8}\b/)]);
       expect([nombre, bloque]).not.toEqual([nombre, expect.stringMatching(/:\s*-?\d+(\.\d+)?\s*(,|$)/m)]);
     }
+  });
+});
+
+describe('CA-5: «Analizar mi sesión» en fila y resultado sin caja', () => {
+  const HOY = storage.obtenerFechaLocal();
+  const FUERZA = [
+    { id: 'e1', ejercicio: 'Sentadilla', fecha: HOY, creadoEn: 1, grupoMuscular: 'Piernas', series: 1, repeticiones: 8, pesoMaximo: 80, seriesDetalle: [{ serie: 1, peso: 80, repeticiones: 8 }] },
+  ];
+  const montarAnalisis = async () => {
+    await render(<TarjetaAnalisisSesion fecha={HOY} registrosDelDia={FUERZA} entrenamientos={FUERZA} />);
+    await act(async () => {});
+    await act(async () => {});
+  };
+  beforeEach(() => {
+    __reiniciarAnalisisSesionParaTests();
+    jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-falsa-de-prueba');
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  test('sin análisis: fila con título, detalle, etiqueta y testID', async () => {
+    await montarAnalisis();
+    const fila = screen.getByTestId('boton-analizar-sesion');
+    expect(fila.props.accessibilityLabel).toBe('Analizar mi sesión con IA');
+    expect(within(fila).getByText('Analizar mi sesión')).toBeTruthy();
+    expect(within(fila).getByText('La IA revisa tus series y te dice qué subir')).toBeTruthy();
+    expect(within(fila).queryByTestId('marca-ia', { includeHiddenElements: true })).toBeNull();
+  });
+
+  test('resultado: mismos testID y «Próxima vez» con raya de acento sin fondo', async () => {
+    await AsyncStorage.setItem(
+      claveAnalisisSesion(HOY),
+      JSON.stringify({
+        fecha: HOY,
+        analisis: { resumen: 'Sesión sólida.', puntos: ['Igualas la última vez.'], sugerencia: { ejercicio: 'Sentadilla', texto: 'Sube a 82,5 kg.' } },
+        creadoEn: 1,
+      })
+    );
+    await montarAnalisis();
+    expect(screen.getByTestId('analisis-sesion')).toBeTruthy();
+    expect(screen.getByTestId('analisis-sesion-veredicto')).toBeTruthy();
+    const proxima = plano(screen.getByTestId('analisis-sesion-proxima').props.style);
+    expect(proxima.backgroundColor).toBeUndefined();
+    expect(proxima.borderRadius).toBeUndefined();
+    expect(proxima.borderLeftWidth).toBe(TOKENS.borders.widthFocus);
+    expect(proxima.borderLeftColor).toBe(TOKENS.colors.accent);
+    expect(screen.getByRole('button', { name: 'Volver a analizar mi sesión con IA' })).toBeTruthy();
+  });
+
+  test('ni la carga ni el resultado usan `Tarjeta`', () => {
+    const codigo = quitarComentarios(leer('src/components/entrenamientos/TarjetaAnalisisSesion.jsx'));
+    expect(codigo).not.toMatch(/<Tarjeta\b/);
+    expect(codigo).not.toMatch(/import \{[^}]*\bTarjeta\b[^}]*\} from '\.\.\/base'/);
+    expect(codigo).toMatch(/testID="analisis-sesion-cargando"/);
+  });
+});
+
+describe('CA-6: plan activo sin caja', () => {
+  const RESUMEN = { plan: { titulo: 'Fuerza básica' }, semana: 2, sesion: 'B', terminado: false };
+  test.each([
+    ['en curso', RESUMEN],
+    ['terminado', { ...RESUMEN, terminado: true, sesionesHechas: 12 }],
+  ])('%s: sin fondo, borde ni radio', async (_n, resumen) => {
+    await render(
+      <TarjetaPlanActivo resumen={resumen} onEmpezarSesion={jest.fn()} onComoVa={jest.fn()} onDejar={jest.fn()} onVerPlantillas={jest.fn()} onRepetir={jest.fn()} />
+    );
+    const estilo = plano(screen.getByTestId('tarjeta-plan-activo').props.style);
+    expect(estilo.backgroundColor).toBeUndefined();
+    expect(estilo.borderWidth).toBeUndefined();
+    expect(estilo.borderRadius).toBeUndefined();
+    expect(screen.getAllByText(/Empiezo de cero/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('CA-7: sin hex ni números sueltos en lo tocado (Parte B)', () => {
+  const ESTILOS_TOCADOS = {
+    'src/components/entrenamientos/TarjetaAnalisisSesion.jsx': ['bloque', 'carga', 'sugerencia'],
+  };
+  test.each(Object.entries(ESTILOS_TOCADOS))('%s', (archivo, nombres) => {
+    const codigo = leer(archivo);
+    for (const nombre of nombres) {
+      const bloque = bloqueEstilo(codigo, nombre);
+      expect([nombre, bloque === null]).toEqual([nombre, false]);
+      expect([nombre, bloque]).not.toEqual([nombre, expect.stringMatching(/#[0-9a-fA-F]{3,8}\b/)]);
+      expect([nombre, bloque]).not.toEqual([nombre, expect.stringMatching(/:\s*-?\d+(\.\d+)?\s*(,|$)/m)]);
+    }
+  });
+  test('TarjetaPlanActivo no tiene estilo de caja', () => {
+    const codigo = leer('src/components/entrenamientos/TarjetaPlanActivo.jsx');
+    expect(codigo).not.toMatch(/backgroundColor|borderRadius|borderColor|borderWidth/);
   });
 });

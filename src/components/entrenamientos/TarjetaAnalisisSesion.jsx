@@ -13,7 +13,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
+import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
 import { firmaSeriesSesion, firmaSesion } from '../../utils/analisisSesion';
@@ -107,17 +107,16 @@ export default function TarjetaAnalisisSesion({
     return (
       <View style={styles.bloque}>
         {cargando ? (
-          <Tarjeta style={styles.tarjetaCarga}>
-            <View aria-busy testID="analisis-sesion-cargando">
-              <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
-              <Esqueleto forma="analisis" />
-            </View>
-          </Tarjeta>
+          <View aria-busy testID="analisis-sesion-cargando" style={styles.carga}>
+            <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
+            <Esqueleto forma="analisis" />
+          </View>
         ) : null}
         <BotonIA
           texto="Analizar mi sesión"
           etiquetaAccesible="Analizar mi sesión con IA"
-          variante="secundario"
+          forma="fila"
+          detalle="La IA revisa tus series y te dice qué subir"
           apartado="entrenos"
           key={fecha}
           ocupado={analizandoFecha === fecha}
@@ -152,7 +151,7 @@ export default function TarjetaAnalisisSesion({
   const animar = llegada.fecha === fecha;
 
   return (
-    <Tarjeta style={styles.bloque}>
+    <View style={styles.bloque}>
       <View testID="analisis-sesion" aria-busy={analizandoFecha === fecha || undefined}>
         <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
         <ParteEntrada key={`v-${llegada.n}`} indice={0} animar={animar}>
@@ -233,13 +232,13 @@ export default function TarjetaAnalisisSesion({
           onCerrar={() => setCompartiendo(null)}
         />
       ) : null}
-    </Tarjeta>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   bloque: { marginTop: TOKENS.spacing.md },
-  tarjetaCarga: { marginBottom: TOKENS.spacing.sm },
+  carga: { marginBottom: TOKENS.spacing.sm },
   encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
   // Spec 149: el veredicto se lee en 1 segundo (tipografía de título).
   resumen: { ...T.title2, color: C.textPrimary, marginBottom: TOKENS.spacing.md },
@@ -248,10 +247,8 @@ const styles = StyleSheet.create({
   punto: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
   sugerencia: {
     marginTop: TOKENS.spacing.md,
-    padding: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.accentSubtle,
-    borderLeftWidth: 3,
+    paddingLeft: TOKENS.spacing.md,
+    borderLeftWidth: TOKENS.borders.widthFocus,
     borderLeftColor: C.accent,
   },
   etiquetaSugerencia: { ...T.caption, color: C.accent, marginBottom: TOKENS.spacing.xs },
