@@ -221,8 +221,12 @@ export const limpiarTextoUsuario = (texto) =>
 
 /** Spec 084: forma de cada ingrediente en el JSON pedido (texto común a los prompts de comida). */
 const JSON_INGREDIENTES = `  "ingredientes": [
-    { "nombre": "<ingrediente>", "gramos": <número>, "calorias": <número>, "proteinas": <número>, "carbohidratos": <número>, "grasas": <número> }
+    { "nombre": "<ingrediente>", "gramos": <número>, "unidad": "g" | "ml", "calorias": <número>, "proteinas": <número>, "carbohidratos": <número>, "grasas": <número> }
   ],`;
+
+/** Spec 266 (CA-4): unidad de cada ingrediente (ml para lo que se bebe). */
+const REGLA_UNIDAD =
+  'En cada ingrediente, "gramos" es la cantidad en su "unidad": usa "ml" para bebidas y otros líquidos que se beben (refrescos, jugos, leche, café, caldos) y "g" para lo demás.';
 
 /**
  * Spec 093 (RF-4): sin perfil completo, el prompt no lleva edad, sexo, estatura ni peso (serían los
@@ -295,10 +299,12 @@ Prioriza la PRECISIÓN por encima de la brevedad en tu razonamiento interno:
 4. Calcula para cada ingrediente sus kilocalorías (kcal), gramos de proteína, de carbohidratos y de grasa con tablas nutricionales estándar (USDA o equivalentes).
 5. Comprueba que las calorías cuadran con los macros (unas 4 kcal/g de proteína, 4 kcal/g de carbohidratos y 9 kcal/g de grasa).
 6. Escribe en "detalles" 1 o 2 oraciones sobre cómo encaja este plato con el objetivo de "${objetivoTexto}" del usuario (sin emojis).
-7. Si en la foto no se ve comida ni bebida (por ejemplo, una captura de pantalla), o es un dibujo, una ilustración o una imagen generada en lugar de una foto real, devuelve "nombre": "No se ve comida en la foto", todas las cifras en 0 y explica en "detalles" que hace falta una foto del plato.
+7. Si en la foto no se ve comida ni bebida (por ejemplo, una captura de pantalla), o es un dibujo, una ilustración o una imagen generada en lugar de una foto real, devuelve "nombre": "No se ve comida en la foto", todas las cifras en 0 y explica en "detalles" que hace falta una foto del plato. En ese caso pon también "fotoValida": false y explica en "motivoFoto" en una oración qué ves y por qué no sirve. Si es una foto real de comida o bebida, "fotoValida": true y "motivoFoto": "".
 
 Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adicional) con esta estructura exacta:
 {
+  "fotoValida": true,
+  "motivoFoto": "",
   "nombre": "Nombre descriptivo y preciso del platillo con sus ingredientes principales",
   "calorias": 0,
   "proteinas": 0,
@@ -308,7 +314,7 @@ ${JSON_INGREDIENTES}
   "detalles": "Evaluación concisa de 1 a 2 oraciones sobre cómo aporta este plato al objetivo actual del usuario."
 }
 Donde "calorias", "proteinas", "carbohidratos" y "grasas" sean números (enteros o decimales con máximo 1 decimal) representando el total estimado de toda la porción mostrada.
-En "ingredientes" lista como máximo 15 componentes con sus gramos estimados y sus cifras (incluye aceites y salsas si los hay).
+En "ingredientes" lista como máximo 15 componentes con sus gramos estimados y sus cifras (incluye aceites y salsas si los hay). ${REGLA_UNIDAD}
 Solo suma aceite, mantequilla o azúcar si la preparación vista o descrita los lleva; nunca los añadas a bebidas, productos envasados o instantáneos ni alimentos crudos.
 No supongas versiones light, descremadas, sin azúcar o zero si el usuario no lo dice: usa la versión normal (un refresco normal lleva unos 10,6 g de azúcar por cada 100 ml).
 Las cifras del total deben ser la suma exacta de las cifras de "ingredientes".
@@ -360,7 +366,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adici
 ${JSON_INGREDIENTES}
   "detalles": "1 o 2 oraciones."
 }
-Las cifras son números (máximo 1 decimal) con el total de todo lo descrito. En "ingredientes", como máximo 15 componentes.
+Las cifras son números (máximo 1 decimal) con el total de todo lo descrito. En "ingredientes", como máximo 15 componentes. ${REGLA_UNIDAD}
 Las cifras del total deben ser la suma exacta de las cifras de "ingredientes".
 ${REGLA_ORTOGRAFIA}
 `.trim();
@@ -988,6 +994,17 @@ const redondear1 = (valor) => Math.round((Number(valor) || 0) * 10) / 10;
  * Acepta 0 kcal (agua, café, foto sin comida) y el alias `caloriasTotales`.
  */
 const interpretarComida = (resultado, modelo, tipoComida) => {
+  // Spec 266 (CA-2): la foto no es comida real (campo de la IA o el nombre de la regla 7 con 0 kcal).
+  const sinComidaPorNombre =
+    String(resultado?.nombre || '').toLowerCase().includes('no se ve comida') &&
+    !(Number(resultado?.calorias) > 0);
+  if (resultado?.fotoValida === false || sinComidaPorNombre) {
+    const motivo = String(resultado?.motivoFoto || '').trim().slice(0, 160).replace(/[.\s]+$/, '');
+    throw new GeminiError(
+      `No vemos comida en esta foto${motivo ? `: ${motivo}` : ''}. Cambia la foto o anótala a mano.`,
+      { status: 'FOTO_NO_VALIDA' }
+    );
+  }
   const caloriasBrutas = resultado?.calorias ?? resultado?.caloriasTotales;
   const esNumerico =
     typeof caloriasBrutas === 'number' ||
@@ -1111,7 +1128,7 @@ export const analizarComidaPorTexto = async (texto, tipoComida = 'Comida', opcio
     construirPeticion: () => ({
       promptTexto,
       imagenesBase64: [],
-      temperature: 0.1,
+      temperature: 0,
       nivelRazonamiento: NIVEL_RAZONAMIENTO.comida,
     }),
     interpretar: (json, modelo) => interpretarComida(json, modelo, tipoComida),

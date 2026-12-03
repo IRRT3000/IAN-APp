@@ -23,7 +23,7 @@ import SelectorMomento from './nutricion/SelectorMomento';
 import ListaIngredientes from './nutricion/ListaIngredientes';
 import EscanerCodigo from './nutricion/EscanerCodigo';
 import { analizarComidaPorTexto, GeminiError, LIMITE_DESCRIPCION_COMIDA } from '../services/gemini';
-import { aplicarCambioIngredientes, ingredientesGuardados } from '../utils/ingredientes';
+import { aplicarCambioIngredientes, ingredientesGuardados, nombreUnidad } from '../utils/ingredientes';
 import { anunciar, anunciarError } from '../utils/accesibilidad';
 import { vibrarError, vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
@@ -231,7 +231,7 @@ export default function ModalComidaManual({
     setFactor(null);
     setMacrosManuales(true);
     const cambiado = nueva.find((ing, i) => ing.gramos !== anterior[i]?.gramos);
-    if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} gramos. Total: ${totales.calorias} kilocalorías`);
+    if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} ${nombreUnidad(cambiado)}. Total: ${totales.calorias} kilocalorías`);
   };
 
   const nombreValido = nombre.trim().length > 0;

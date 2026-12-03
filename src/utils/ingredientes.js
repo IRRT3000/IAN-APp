@@ -17,6 +17,9 @@ const aNumero = (v) => {
   return NaN;
 };
 
+/** Spec 266 (CA-5): solo 'ml' (sin distinguir mayúsculas ni espacios) se conserva; lo demás es gramos. */
+const unidadMl = (v) => String(v ?? '').trim().toLowerCase() === 'ml';
+
 /**
  * Lista saneada: nombre de 1 a 60 caracteres, gramos 1–2000 y cifras ≥ 0; las entradas inválidas se descartan.
  * `base` son las cifras para `gramosBase`; `id` es el índice tras filtrar.
@@ -36,7 +39,7 @@ export function sanearIngredientes(lista) {
       base[campo] = v;
     }
     const g = Math.round(gramos);
-    validos.push({ id: validos.length, nombre, gramos: g, gramosBase: g, base });
+    validos.push({ id: validos.length, nombre, gramos: g, gramosBase: g, base, ...(unidadMl(item.unidad) ? { unidad: 'ml' } : {}) });
   });
   return validos;
 }
@@ -46,6 +49,15 @@ const acotar = (g) => Math.min(GRAMOS_MAX, Math.max(GRAMOS_MIN, Math.round(Numbe
 /** Mismo ingrediente con otros gramos (acotados a 1–2000). */
 export function escalarIngrediente(ing, gramos) {
   return { ...ing, gramos: acotar(gramos) };
+}
+
+/** Spec 266 (CA-6): abreviatura y nombre de la unidad del ingrediente. */
+export function unidadDe(ing) {
+  return ing?.unidad === 'ml' ? 'ml' : 'g';
+}
+
+export function nombreUnidad(ing) {
+  return unidadDe(ing) === 'ml' ? 'mililitros' : 'gramos';
 }
 
 /** Cifras del ingrediente para sus gramos actuales. */
@@ -109,7 +121,7 @@ export function ingredientesGuardados(lista) {
       if (typeof item.base[campo] !== 'number' || !Number.isFinite(v) || v < 0) return;
       base[campo] = v;
     }
-    validos.push({ id: validos.length, nombre, gramos, gramosBase, base });
+    validos.push({ id: validos.length, nombre, gramos, gramosBase, base, ...(unidadMl(item.unidad) ? { unidad: 'ml' } : {}) });
   });
   return validos;
 }
