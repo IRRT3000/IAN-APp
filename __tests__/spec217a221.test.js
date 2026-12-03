@@ -29,14 +29,15 @@ const montarLive = async (props = {}) => {
 };
 
 describe('Spec 218: al marcar, la serie siguiente queda lista', () => {
-  test('CA-1: la serie 2 (copia de la app sin peso) toma el peso; la 3 no', async () => {
+  // Spec 280 (CA-6): antes la serie 3 quedaba vacía; ahora el peso baja en cascada.
+  test('CA-1: la serie 2 (copia de la app sin peso) toma el peso, y la 3 también', async () => {
     await montarLive();
     expect(peso(2).props.value).toBe('');
     await fireEvent.changeText(peso(1), '60');
     await fireEvent.press(casilla(1));
     expect(casilla(1)).toBeChecked();
     expect(peso(2).props.value).toBe('60');
-    expect(peso(3).props.value).toBe('');
+    expect(peso(3).props.value).toBe('60');
   });
 
   test('CA-1: no pisa un peso escrito y CA-4: desmarcar no cambia la siguiente', async () => {

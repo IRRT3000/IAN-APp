@@ -92,6 +92,13 @@ beforeEach(async () => {
 afterEach(() => {
   jest.restoreAllMocks();
 });
+// Spec 280 (CA-5): tras un salto, 600 ms sin otro; el reloj avanza 1 s antes del siguiente.
+const relojReal = Date.now;
+let desfaseReloj = 0;
+const adelantarReloj = () => {
+  desfaseReloj += 1000;
+  jest.spyOn(Date, 'now').mockImplementation(() => relojReal() + desfaseReloj);
+};
 
 describe('CA-13 empezar', () => {
   // Spec 139: las filas llevan las reps de la rutina como valor real; sin historial, el peso vacío.
@@ -362,6 +369,7 @@ describe('CA-15 saltar y salir', () => {
     expect((await borradorGuardado()).rutina.indice).toBe(1);
 
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '20');
+    adelantarReloj();
     await pulsar('Saltar Curl');
     expect(espiaAlerta).toHaveBeenCalledWith(
       'Saltar ejercicio',

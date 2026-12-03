@@ -75,6 +75,13 @@ beforeEach(async () => {
 afterEach(() => {
   jest.restoreAllMocks();
 });
+// Spec 280 (CA-5): tras un salto, 600 ms sin otro; el reloj avanza 1 s antes del siguiente.
+const relojReal = Date.now;
+let desfaseReloj = 0;
+const adelantarReloj = () => {
+  desfaseReloj += 1000;
+  jest.spyOn(Date, 'now').mockImplementation(() => relojReal() + desfaseReloj);
+};
 
 describe('CA-3: «Empiezo de cero» en Rutinas', () => {
   const montarRutinas = async () => {
@@ -304,7 +311,9 @@ describe('B3: filas ya rellenas, «Subir a X kg» y segundos', () => {
     await montarEntrenos([sesion('Plancha isométrica abdominal', haceDias(2), 2, 0, 20)]);
     await pulsar('Empezar sesión: Casa · Sesión A · Semana 1');
     await pulsar('Saltar Sentadilla con peso corporal');
+    adelantarReloj();
     await pulsar('Saltar Flexiones en la pared');
+    adelantarReloj();
     await pulsar('Saltar Puente de glúteo en el suelo');
     expect(screen.getByText('Seg')).toBeTruthy();
     expect(screen.queryByText('Reps')).toBeNull();
@@ -326,6 +335,7 @@ describe('Revisión (M1): saltar con filas del plan', () => {
     expect(screen.getByRole('header', { name: 'Flexiones en la pared' })).toBeTruthy();
     await fireEvent.press(screen.getByTestId('casilla-serie-0'));
     await vaciar();
+    adelantarReloj();
     await pulsar('Saltar Flexiones en la pared');
     expect(espiaAlerta).toHaveBeenCalledWith('Saltar ejercicio', expect.any(String), expect.any(Array));
   });

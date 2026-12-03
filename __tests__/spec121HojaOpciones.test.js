@@ -172,7 +172,7 @@ describe('CA-3: hoja de opciones', () => {
     expect(screen.getByText('Mi peso × 10 · Mi peso − 20 kg × 8 @ 8')).toBeTruthy();
     await pulsar(/^Repetir las 2 series del/);
     expect(ultimoDraft().seriesDetalle).toEqual([
-      { serie: 1, peso: '0', repeticiones: '10', tipo: 'calentamiento' },
+      { serie: 1, peso: '', repeticiones: '10', tipo: 'calentamiento' },
       { serie: 2, peso: '20', repeticiones: '8', asistida: true },
     ]);
   });

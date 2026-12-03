@@ -331,14 +331,16 @@ describe('CA-8: nada de la sugerencia se guarda en silencio', () => {
 });
 
 describe('CA-10 y CA-12: borrador', () => {
-  test('un borrador con otras series gana y no hay aviso', async () => {
+  // Spec 280 (CA-1 y CA-2): antes sin aviso; ahora sale «Retomaste tus series» con la sugerencia.
+  test('un borrador con otras series gana y avisa de la sugerencia', async () => {
     await montar({
       sugerencia: SUG,
       ultimaSesion: ULTIMA,
       draftInicial: { seriesDetalle: [{ serie: 1, peso: '70', repeticiones: '6' }] },
     });
     expect(valores()).toEqual(['70/6']);
-    expect(screen.queryByTestId('aviso-sugerencia')).toBeNull();
+    expect(screen.getByText('Retomaste tus series. Tu sugerencia: 82,5 kg × 8, 8, 8.')).toBeTruthy();
+    expect(screen.queryByText(TEXTO_AVISO)).toBeNull();
   });
 
   test('cancelar y reanudar con las filas de la sugerencia sin tocar: vuelve el aviso y la pregunta', async () => {
