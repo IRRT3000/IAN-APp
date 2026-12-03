@@ -68,7 +68,8 @@ describe('CA-1: lista de hoy', () => {
     expect(screen.getByLabelText('Series: 5')).toBeTruthy();
     expect(screen.getByLabelText('Kilos movidos: 1300 kg')).toBeTruthy();
     expect(screen.getByText('Hoy · 2 ejercicios')).toBeTruthy();
-    expect(screen.getByText(/^\d de \d días? esta semana$/)).toBeTruthy();
+    // Spec 292 (CA-1): la semana es una cifra principal («1» + «de 3 entrenos esta semana»).
+    expect(screen.getByText(/^de \d entrenos esta semana$/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Empezar ejercicio' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
     expect(screen.getByText('3 series · máx 30 kg · volumen 900 kg')).toBeTruthy();

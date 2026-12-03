@@ -34,10 +34,7 @@ export default function TarjetaCardio({ item, pesoKg, onEditar, onBorrar }) {
           {/* Spec 267 (CA-4): las kcal del cardio no se suman a la meta; se dice por qué. */}
           {kcal === null ? null : <Text style={styles.subtitulo}>Tu meta ya cuenta tu actividad.</Text>}
         </View>
-      </View>
-      <View style={styles.filaAcciones}>
-        <View style={styles.espaciador} />
-        {/* Spec 152 (CA-3): Editar y Borrar, en el menú «…» (como en la tarjeta de fuerza). */}
+        {/* Spec 152 (CA-3): Editar y Borrar, en el menú «…». Spec 292 (CA-4): a la derecha, como en la fila de fuerza. */}
         <MenuOpcionesRegistro nombre={nombre} item={item} onEditar={onEditar} onBorrar={onBorrar} />
       </View>
     </View>
@@ -45,20 +42,16 @@ export default function TarjetaCardio({ item, pesoKg, onEditar, onBorrar }) {
 }
 
 const styles = StyleSheet.create({
+  // Spec 292 (CA-4): fila sin caja, con línea fina abajo, como la de fuerza.
   tarjeta: {
-    backgroundColor: C.surface,
-    borderRadius: TOKENS.radii.lg,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderDefault,
-    padding: TOKENS.layout.cardPadding,
-    marginBottom: TOKENS.layout.cardGap,
+    paddingVertical: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderDefault,
   },
-  cabecera: { flexDirection: 'row', alignItems: 'center' },
+  cabecera: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   icono: {
     width: 40,
     height: 40,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: TOKENS.spacing.ms,
@@ -66,12 +59,4 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   texto: { ...T.headline, color: C.textPrimary, fontVariant: ['tabular-nums'] },
   subtitulo: { ...T.caption, color: C.textMuted, marginTop: 2 },
-  filaAcciones: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: TOKENS.spacing.sm,
-    marginTop: TOKENS.spacing.ms,
-  },
-  espaciador: { flexGrow: 1 },
 });
