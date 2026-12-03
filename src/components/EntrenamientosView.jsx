@@ -30,6 +30,7 @@ import {
   expandirSuperseries,
   fichaDeRondaAnterior,
   idsRegistrosRutina,
+  primeraVezEjercicios,
   resumenRutina,
   sanearRutinaEnCurso,
   sumarHecho,
@@ -122,6 +123,13 @@ export const resumenRegistro = (item) => {
   const partes = [conNumero(series, 'serie', 'series')];
   const max = Number(item?.pesoMaximo ?? item?.peso);
   if (Number.isFinite(max) && max > 0) partes.push(`máx ${formatearPesoSerie(max)} kg`);
+  else {
+    // Spec 278 (CA-5): sin peso, las repeticiones (o los segundos de la plancha) en total.
+    const lista = seriesDeRegistro(item);
+    const enSeg = lista.length > 0 && lista.every((s) => s.segundos === true);
+    const total = lista.reduce((t, s) => t + (Number(s.repeticiones) || 0), 0);
+    if (total > 0) partes.push(enSeg ? `${total} s en total` : conNumero(total, 'repetición', 'repeticiones'));
+  }
   // Mismo cálculo que el resumen del día: los registros antiguos sin volumenTotal también cuentan.
   const volumen = seriesDeRegistro(item).reduce((v, s) => v + s.peso * s.repeticiones, 0);
   if (volumen > 0) partes.push(`volumen ${formatearPesoSerie(volumen)} kg`);
@@ -955,6 +963,8 @@ export default function EntrenamientosView({
           if (ids.length > 0) entradaResumen = { ...entradaResumen, ids };
           // Spec 182: sin entrenos de días anteriores, es la primera sesión («Primera sesión hecha»).
           if (!listaActualizada.some((e) => e?.fecha < fechaConsolidacion)) entradaResumen = { ...entradaResumen, primera: true };
+          // Spec 278 (CA-6): ninguno de estos ejercicios tenía registros de otro día («Primera vez con estos ejercicios»).
+          if (!entradaResumen.primera && primeraVezEjercicios(listaActualizada, ids, fechaConsolidacion)) entradaResumen = { ...entradaResumen, primeraRutina: true };
           setResumenRutinaHoy(entradaResumen);
           anunciar(textoResumenRutina(entradaResumen));
         } catch (errorResumen) {

@@ -6,7 +6,7 @@ Ronda de testers del 2026-12-02, ronda 3 (`testers/ronda-20261202/hallazgos.json
 - **R3-9 (menor, Andrés):** tres incoherencias de texto:
   1. La serie sin peso se escribe «Mi peso × 9» en Live Mode y en la lista del día (Spec 142), pero «Peso corporal × 9» en «Ver progreso» (`ModalProgresoEjercicio.jsx:339`, Spec 268).
   2. La tarjeta de un ejercicio sin peso (dominadas) solo dice «3 series» (`resumenRegistro`, `EntrenamientosView.jsx:114-123`): sin peso no hay «máx» ni volumen, y no queda nada más.
-  3. La primera sesión de Empuje dice «Primera sesión hecha», pero la primera de Pierna, al día siguiente, dice «Sin récords hoy», aunque ninguno de sus ejercicios tenía historial con el que comparar (`EntrenamientosView.jsx:920`: solo cuenta como primera si no hay ningún entreno de otro día).
+  3. La primera sesión de Empuje dice «Primera sesión hecha», pero la primera de Pierna, al día siguiente, dice «Sin récords hoy», aunque ninguno de sus ejercicios tenía historial con el que comparar (`EntrenamientosView.jsx:957`: solo cuenta como primera si no hay ningún entreno de otro día).
 
 ## Qué cambia
 1. **Un día de descanso en el plan.** Al terminar la sesión del día, la tarjeta dice «Hecho por hoy. Mañana descansa: la siguiente sesión, pasado mañana.». Al día siguiente de una sesión, el título es «Hoy toca descansar» y una línea dice «Mañana: Sesión B. Si prefieres, puedes hacerla hoy.»; el botón «Empezar sesión» sigue activo.
@@ -21,7 +21,7 @@ Ronda de testers del 2026-12-02, ronda 3 (`testers/ronda-20261202/hallazgos.json
 - CA-4 (R3-9.1): en «Ver progreso», una sesión cuya mejor serie no tiene peso se escribe «Mi peso × 10» y se lee «mi peso por 10».
 - CA-5 (R3-9.2): `resumenRegistro` de un registro sin peso máximo y con series da «N series · R repeticiones» (R = suma de repeticiones de `seriesDeRegistro`, con `conNumero`); con peso, igual que hoy («1 serie · máx 12 kg · volumen 72 kg»). En segundos (plancha), «N series · S s en total».
 - CA-6 (R3-9.3): función pura `primeraVezEjercicios(lista, ids, fecha)` en `src/utils/rutinas.js`: true si ninguno de los ejercicios de los registros con esos `ids` tiene un registro de fuerza con fecha anterior a `fecha` (por `normalizarNombre`). Al terminar una rutina, si no es la primera sesión de todas pero sí `primeraVezEjercicios`, el resumen guarda `primeraRutina: true` y la tarjeta dice «Primera vez con estos ejercicios». Con algún ejercicio repetido y sin récords, «Sin récords hoy» como hoy.
-- CA-7: los tests que fijan a propósito los textos viejos se actualizan y se anotan en `tasks.md`: `spec125UI` (líneas 241 y 243), `spec134ArreglosEntrenos` (líneas 455, 458 y 468), `spec268` (líneas 141-147), `spec112LenguajeClaroUI` (línea 161). El resto siguen en verde sin cambios.
+- CA-7: los tests que fijan a propósito los textos viejos se actualizan y se anotan en `tasks.md`: `spec125UI` (líneas 241 y 243), `spec134ArreglosEntrenos` (líneas 455, 458 y 468), `spec268` (líneas 141-147), `spec112LenguajeClaroUI` (línea 161) y `spec139Rutinas` (test «sin récords», líneas 394-397: con CA-6 su montaje, un previo de «Sentadilla» y una rutina de Remo y Curl, pasa a dar «Primera vez con estos ejercicios»; el previo pasa a ser de «Remo» con pesos mayores que los de la rutina, para que siga sin récords y con un ejercicio repetido). En `spec139Rutinas` se añade un test del caso «Primera vez con estos ejercicios» con el montaje antiguo. El resto siguen en verde sin cambios.
 
 ## Fuera de alcance
 - Bloquear la sesión en un día de descanso o contar días de la semana del plan.

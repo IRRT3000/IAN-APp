@@ -392,13 +392,23 @@ describe('«Rutina terminada» en Entrenos', () => {
   });
 
   test('sin récords: «Sin récords hoy»; «Cerrar» la quita y el análisis vuelve al pie', async () => {
-    // Con un entreno de otro día y sin récords (Spec 182: sin historial sería la primera sesión).
-    await hacerRutina({ lista: [previo('Sentadilla', [[100, 5]])] });
+    // Con un ejercicio repetido y sin récords (Spec 278: sin historial de estos ejercicios sería «Primera vez…»).
+    await hacerRutina({ lista: [previo('Remo', [[80, 8], [80, 8]])] });
     expect(screen.getByText('Sin récords hoy')).toBeTruthy();
     await pulsar('Cerrar el resumen de la rutina');
     expect(screen.queryByTestId('resumen-rutina')).toBeNull();
     await waitFor(() => expect(screen.getAllByTestId('boton-analizar-sesion')).toHaveLength(1));
     await waitFor(async () => expect(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA)).toBeNull());
+  });
+
+  test('Spec 278 (CA-6): primera vez con estos ejercicios', async () => {
+    await hacerRutina({ lista: [previo('Sentadilla', [[100, 5]])] });
+    expect(screen.getByText('Primera vez con estos ejercicios')).toBeTruthy();
+    expect(screen.queryByText('Sin récords hoy')).toBeNull();
+    expect(screen.queryByText('Primera sesión hecha')).toBeNull();
+    await waitFor(async () =>
+      expect(JSON.parse(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA))).toMatchObject({ primeraRutina: true })
+    );
   });
 
   test('Spec 182: sin entrenos de otros días, «Primera sesión hecha» (y se guarda)', async () => {

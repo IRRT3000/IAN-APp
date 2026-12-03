@@ -35,6 +35,8 @@ export function sanearResumenRutina(v) {
     records: [...v.records],
     // Spec 182: primera sesión de la persona (sin entrenos de días anteriores).
     ...(v.primera === true ? { primera: true } : {}),
+    // Spec 278 (CA-6): primera vez con estos ejercicios (sin registros de días anteriores).
+    ...(v.primeraRutina === true ? { primeraRutina: true } : {}),
     // Spec 261 (CA-4): ids de los registros de la rutina (opcional; si no son válidos, el resumen va sin ellos).
     ...(sonIdsValidos(v.ids) ? { ids: [...v.ids] } : {}),
   };

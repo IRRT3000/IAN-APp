@@ -426,6 +426,20 @@ export function idsRegistrosRutina(lista, rc, fecha) {
 }
 
 /**
+ * Spec 278 (CA-6): ¿es la primera vez con estos ejercicios? True si ninguno de los ejercicios de los registros con
+ * esos `ids` tiene un registro de fuerza con fecha anterior a `fecha` (por `normalizarNombre`). Sin ids, false.
+ */
+export function primeraVezEjercicios(lista, ids, fecha) {
+  if (!Array.isArray(lista) || !Array.isArray(ids) || ids.length === 0) return false;
+  const fuerza = soloFuerza(lista);
+  const nombres = new Set(
+    fuerza.filter((r) => ids.includes(r?.id)).map((r) => normalizarNombre(r.ejercicio))
+  );
+  if (nombres.size === 0) return false;
+  return !fuerza.some((r) => r?.fecha < fecha && nombres.has(normalizarNombre(r.ejercicio)));
+}
+
+/**
  * Spec 261 (CA-4): series y volumen de la tarjeta «Rutina terminada» con los registros que siguen existiendo (misma
  * cuenta que `hechos`: todas las series y el volumen de las que cuentan). Un resumen sin `ids` da lo guardado.
  * @returns {{ series: number, volumen: number }}

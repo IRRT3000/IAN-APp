@@ -329,21 +329,21 @@ export default function ModalProgresoEjercicio({
                   const rm = mejor ? estimar1RM(mejor.peso, mejor.repeticiones) : 0;
                   // Spec 126 (RF-7): un día de plancha muestra su serie más larga («40 s»).
                   const enSegundos = mejor?.segundos === true;
-                  // Spec 268 (CA-3): sin peso, «Peso corporal × 10».
+                  // Spec 278 (CA-4): sin peso, «Mi peso × 10», como en el resto de la app.
                   const textoSerie = !mejor
                     ? '—'
                     : enSegundos
                       ? textoDeSerie(mejor).texto
                       : mejor.peso > 0
                         ? `${formatearPesoSerie(mejor.peso)} kg × ${mejor.repeticiones}`
-                        : `Peso corporal × ${mejor.repeticiones}`;
+                        : `Mi peso × ${mejor.repeticiones}`;
                   const leidoSerie = !mejor
                     ? 'sin series'
                     : enSegundos
                       ? textoDeSerie(mejor).leido
                       : mejor.peso > 0
                         ? `${formatearPesoSerie(mejor.peso)} kilos por ${mejor.repeticiones}`
-                        : `peso corporal por ${mejor.repeticiones}`;
+                        : `mi peso por ${mejor.repeticiones}`;
                   const leidoRM = fichasDePeso ? `, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}` : '';
                   const fechaLarga = etiquetaFecha(dia.fecha, { conDiaSemana: false });
                   return (

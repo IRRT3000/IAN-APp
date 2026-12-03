@@ -138,14 +138,14 @@ describe('CA-3 y CA-4: progreso sin peso', () => {
     await vaciar();
   };
 
-  test('dominadas: «Peso corporal × 10», sin pestañas de peso, sin «1RM» por fila ni su nota', async () => {
+  test('dominadas: «Mi peso × 10» (Spec 278), sin pestañas de peso, sin «1RM» por fila ni su nota', async () => {
     await montar('Dominadas', [
       reg('d1', 'Dominadas', AYER, [s(0, 8)], { implemento: 'Corporal' }),
       reg('d2', 'Dominadas', HOY, [s(0, 10)], { implemento: 'Corporal' }),
     ]);
-    expect(screen.getByText('Peso corporal × 10')).toBeTruthy();
-    expect(screen.getByText('Peso corporal × 8')).toBeTruthy();
-    expect(screen.getByLabelText(/: peso corporal por 10\. Abrir sesión$/)).toBeTruthy();
+    expect(screen.getByText('Mi peso × 10')).toBeTruthy();
+    expect(screen.getByText('Mi peso × 8')).toBeTruthy();
+    expect(screen.getByLabelText(/: mi peso por 10\. Abrir sesión$/)).toBeTruthy();
     expect(screen.queryByLabelText(/1RM/)).toBeNull();
     expect(screen.queryByRole('radio', { name: '1RM estimado' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'Peso máximo' })).toBeNull();
