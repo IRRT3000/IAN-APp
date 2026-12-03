@@ -164,9 +164,8 @@ const styles = StyleSheet.create({
   cifra: {
     flexGrow: 1,
     flexBasis: 88,
-    backgroundColor: C.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm,
+    // Spec 299: cifras en columnas, sin caja.
+    paddingVertical: TOKENS.spacing.sm,
   },
   cifraTitulo: { ...T.metricLabel },
   cifraValor: { ...T.metricValue, fontSize: TOKENS.fontSize.lg, marginTop: TOKENS.spacing.xs },

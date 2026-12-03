@@ -19,7 +19,7 @@ Dentro de una hoja o modal: sin bloques con `backgroundColor` de superficie (`su
   - `ModalAnalisisComida.jsx`: `contenedorFoto` sin marco de caja (la foto con su radio), `cajaMacro` como columnas, `bloqueDetallesIA` con raya izquierda, `bloqueError` como texto `danger` con icono.
   - `nutricion/estilosFormulario.js` (comida manual, meta, añadir reciente): `cajaMacro` como columnas, `bloqueError` como texto `danger` con icono.
   - `heatmap/DaySummaryModal.jsx`: `seccionVaso`, `contenedorDesglose`, `bloqueSoloLectura` sin caja (secciones con título y líneas finas), `iconoHabitoContenedor` sin fondo; `contenedorBarra` es la pista de una barra y se queda.
-  - `CatalogoEjerciciosModal.jsx`: `tarjetaEjercicio` como fila con línea fina (miniatura, nombre, detalle), `miniTarjetaReciente` como chip suave (`surfaceInteractive`, sin borde).
+  - `CatalogoEjerciciosModal.jsx`: `tarjetaEjercicio` como fila con línea fina (miniatura, nombre, detalle), `miniTarjetaReciente` como chip suave (`surfaceElevated`, sin borde; es un control, exento de CA-1, y `surfaceInteractive` queda para el pulsado).
 
 ## Criterios de aceptación
 - CA-1: en los estilos nombrados arriba no queda `backgroundColor` de superficie junto con borde completo o radio, salvo `contenedorBarra` (pista) y `contenedorFoto` (solo radio de la imagen, sin fondo ni borde). Las rayas usan `borderLeftWidth: borders.widthFocus`; las filas `borderBottomWidth: StyleSheet.hairlineWidth`.

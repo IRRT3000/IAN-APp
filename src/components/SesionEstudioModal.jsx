@@ -609,7 +609,7 @@ export default function SesionEstudioModal({
                 style={[
                   styles.contenedorInputMinutosManual,
                   !enFila && styles.contenedorInputMinutosManualAbajo,
-                  errores.minutos && styles.inputConError,
+                  errores.minutos && styles.contenedorMinutosConError,
                 ]}
               >
                 <Feather
@@ -850,11 +850,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   panelNuevaMateriaEnLinea: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     marginTop: 6,
     gap: 8,
   },
@@ -937,11 +932,6 @@ const styles = StyleSheet.create({
   },
   contenedorPastillasComprension: {
     flexDirection: 'row',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: 3,
     gap: 3,
   },
   opcionComprension: {
@@ -1020,11 +1010,13 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderControl,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
     paddingHorizontal: 8,
+  },
+  // Spec 299: el error del campo «Otro» va en su raya inferior (el texto de error sigue debajo).
+  contenedorMinutosConError: {
+    borderBottomColor: TOKENS.colors.danger,
   },
   // Spec 110 (RF-3): «Otro» en su propia fila, a todo el ancho.
   contenedorInputMinutosManualAbajo: {
@@ -1036,9 +1028,8 @@ const styles = StyleSheet.create({
     flex: 1,
     // Spec 110 (RF-3): sin minWidth 0, el <input> de la web mide ~215 px y empuja la fila fuera (INC-018).
     minWidth: 0,
-    // Spec 109 (RF-5): llena el alto de la caja, también el píxel de borde de arriba y de abajo (44).
+    // Spec 109 (RF-5): llena el alto del contenedor (44).
     alignSelf: 'stretch',
-    marginVertical: -TOKENS.borders.width,
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',

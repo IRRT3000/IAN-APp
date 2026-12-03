@@ -112,9 +112,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: TOKENS.spacing.sm,
     marginTop: TOKENS.spacing.md,
-    padding: TOKENS.spacing.ms,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.surfaceElevated,
+    // Spec 299: raya izquierda en lugar de caja.
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: C.borderStrong,
+    paddingLeft: TOKENS.spacing.ms,
   },
   iconoSeguridad: { marginTop: 2 },
   textoSeguridad: { ...T.callout, color: C.textSecondary, flex: 1, minWidth: 0 },

@@ -103,14 +103,9 @@ export default function DetalleSesionEstudioModal({
           showsVerticalScrollIndicator={false}
         >
           {/* Bloque Hero Materia & Fecha */}
-          <View style={styles.tarjetaHero}>
+          <View>
             <View style={styles.filaBadgesHero}>
-              <View
-                style={[
-                  styles.badgeCategoriaHero,
-                  esEscuela ? styles.badgeEscuela : styles.badgePersonal,
-                ]}
-              >
+              <View style={styles.badgeCategoriaHero}>
                 <Feather
                   name={esEscuela ? 'book' : 'compass'}
                   size={10}
@@ -271,13 +266,6 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
     gap: 14,
   },
-  tarjetaHero: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.lg,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: 18,
-  },
   filaBadgesHero: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -285,41 +273,21 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     flexWrap: 'wrap',
   },
+  // Spec 299: categoría y fecha como texto pequeño, sin insignia.
   badgeCategoriaHero: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-  },
-  badgeEscuela: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  badgePersonal: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderDefault,
   },
   textoBadgeCategoriaHero: {
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '700',
-    letterSpacing: 0.6,
+    ...TOKENS.typography.caption,
   },
   badgeFechaHero: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
   },
   textoBadgeFechaHero: {
+    ...TOKENS.typography.caption,
     color: TOKENS.colors.textSecondary,
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '700',
   },
   tituloHeroMateria: {
     color: TOKENS.colors.textPrimary,
@@ -331,13 +299,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  // Spec 299: métricas en columnas, sin caja.
   tarjetaMetrica: {
     flex: 1,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: 14,
     justifyContent: 'center',
   },
   labelMetrica: {
@@ -368,12 +332,11 @@ const styles = StyleSheet.create({
     fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
   },
+  // Spec 299: sección con su título y una línea fina encima, sin caja.
   tarjetaSeccion: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: 16,
+    paddingTop: TOKENS.spacing.ms,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: TOKENS.colors.borderSubtle,
   },
   filaCabeceraSeccion: {
     flexDirection: 'row',

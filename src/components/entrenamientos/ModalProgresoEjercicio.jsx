@@ -444,10 +444,9 @@ const styles = StyleSheet.create({
   filaFichasApiladas: { flexDirection: 'column' },
   // Spec 126 (RF-3): `flex: 1` solo en fila; en columna (flexBasis 0) la ficha se quedaría sin alto.
   fichaEnFila: { flex: 1 },
+  // Spec 299: cifras en columnas, sin caja.
   ficha: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm,
+    paddingVertical: TOKENS.spacing.sm,
   },
   fichaTitulo: { ...TOKENS.typography.metricLabel },
   fichaValor: { ...TOKENS.typography.metricValue, fontSize: TOKENS.fontSize.lg, marginTop: TOKENS.spacing.xs },

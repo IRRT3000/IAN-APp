@@ -89,13 +89,19 @@ const recorrer = (nodo, visita, ancestros = []) => {
   (nodo.children || []).forEach((h) => recorrer(h, visita, [nodo, ...ancestros]));
 };
 
-/** Color del borde visible de cada TextInput: el suyo o el de la caja más cercana que dibuja borde. */
+/**
+ * Color del borde visible de cada TextInput: el suyo o el de la caja más cercana que dibuja borde.
+ * Spec 299: también vale un campo con raya inferior (`borderBottomWidth`); entonces cuenta `borderBottomColor`.
+ */
 const bordesDeCampos = () => {
   const bordes = [];
   recorrer(screen.toJSON(), (nodo, ancestros) => {
     if (nodo.type !== 'TextInput') return;
-    const caja = [nodo, ...ancestros].find((n) => Number(StyleSheet.flatten(n.props?.style)?.borderWidth) > 0);
-    bordes.push({ etiqueta: nodo.props.accessibilityLabel, borde: caja ? StyleSheet.flatten(caja.props.style).borderColor : null });
+    const estilo = (n) => StyleSheet.flatten(n.props?.style) || {};
+    const caja = [nodo, ...ancestros].find((n) => Number(estilo(n).borderWidth) > 0 || Number(estilo(n).borderBottomWidth) > 0);
+    const plano = caja ? estilo(caja) : null;
+    const borde = !plano ? null : Number(plano.borderWidth) > 0 ? plano.borderColor : plano.borderBottomColor;
+    bordes.push({ etiqueta: nodo.props.accessibilityLabel, borde });
   });
   return bordes;
 };
@@ -247,7 +253,8 @@ describe('CA-7: borde de los campos en reposo', () => {
     expect(borde()).toBe(C.danger);
   });
 
-  test('SesionEstudioModal: minutos inválidos ponen su caja en danger', async () => {
+  // Spec 299: el campo «Otro» lleva raya inferior; el error la pone en danger.
+  test('SesionEstudioModal: minutos inválidos ponen su raya en danger', async () => {
     await render(
       <SesionEstudioModal
         visible

@@ -280,13 +280,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // Spec 299: las dos opciones sin caja alrededor; la activa se distingue por su fondo.
   contenedorPastilla: {
     flexDirection: 'row',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: 4,
     marginBottom: 12,
   },
   opcionPastilla: {
@@ -309,11 +305,10 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textInverse,
     fontWeight: '700',
   },
+  // Spec 299: el campo con raya inferior, como en el modo en vivo.
   tarjetaInput: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderControl,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 10,
