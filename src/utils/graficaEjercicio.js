@@ -23,7 +23,21 @@ export const MAX_PUNTOS_GRAFICA = 60;
 export const METRICAS_GRAFICA = Object.freeze(['mejor1RM', 'pesoMaximo', 'volumen']);
 
 /** Nombre de la métrica en los textos que se leen («1RM 93,5 kilos»). */
-export const NOMBRE_METRICA_PUNTO = Object.freeze({ mejor1RM: '1RM', pesoMaximo: 'Peso máximo', volumen: 'Volumen' });
+export const NOMBRE_METRICA_PUNTO = Object.freeze({
+  mejor1RM: '1RM',
+  pesoMaximo: 'Peso máximo',
+  volumen: 'Volumen',
+  maxReps: 'Repeticiones',
+  maxSegundos: 'Tiempo',
+});
+
+/** Spec 260 (CA-5): unidad de cada métrica, corta («kg») y leída («kilos»). Las de peso, en kg. */
+export const unidadMetrica = (metrica) =>
+  metrica === 'maxReps'
+    ? { corta: 'reps', leida: 'repeticiones' }
+    : metrica === 'maxSegundos'
+      ? { corta: 's', leida: 'segundos' }
+      : { corta: 'kg', leida: 'kilos' };
 
 /** El 1RM va con 1 decimal; peso y volumen con 2 (Spec 106). */
 export const formatearMetrica = (metrica) => (metrica === 'mejor1RM' ? formatearKg : formatearPesoSerie);
@@ -176,7 +190,7 @@ export const fechaPunto = (fecha, hoy) => etiquetaFechaConAnioSiOtro(fecha, hoy,
 export function textoPunto(punto, metrica, { hoy } = {}) {
   if (!punto) return '';
   const valor = formatearMetrica(metrica)(punto.valor);
-  const base = `${fechaPunto(punto.fecha, hoy)}: ${NOMBRE_METRICA_PUNTO[metrica] ?? ''} ${valor} kilos`;
+  const base = `${fechaPunto(punto.fecha, hoy)}: ${NOMBRE_METRICA_PUNTO[metrica] ?? ''} ${valor} ${unidadMetrica(metrica).leida}`;
   return punto.esRecord ? `${base}. Récord` : base;
 }
 

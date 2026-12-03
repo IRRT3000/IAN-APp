@@ -35,7 +35,8 @@ describe('siguienteAccion', () => {
   });
 
   test('3: proteína desde las 12:00 si va por debajo de la mitad', () => {
-    const datos = { ...BASE, proteinas: 40 };
+    // Spec 257 (CA-4): con kcal de sobra para la proteína que falta.
+    const datos = { ...BASE, proteinas: 40, kcal: 1000 };
     expect(siguienteAccion(datos, 11).id).toBe('al-dia');
     expect(siguienteAccion(datos, 12)).toMatchObject({ id: 'proteina', texto: 'Te faltan 80 g de proteína hoy. Por ejemplo: 3 pechugas de pollo (30 g cada una).' }); // Spec 247
     // Justo en la mitad ya no se sugiere.
@@ -54,7 +55,7 @@ describe('siguienteAccion', () => {
   test('prioridad: el entreno va antes que la proteína y el agua', () => {
     const r = siguienteAccion({ ...BASE, ejerciciosHoy: 0, diasEntrenadosSemana: 0, proteinas: 0, aguaMl: 0 }, 20);
     expect(r.id).toBe('entreno');
-    expect(siguienteAccion({ ...BASE, proteinas: 0, aguaMl: 0 }, 20).id).toBe('proteina');
+    expect(siguienteAccion({ ...BASE, proteinas: 0, aguaMl: 0, kcal: 1000 }, 20).id).toBe('proteina'); // Spec 257
   });
 
   test('5: al día', () => {

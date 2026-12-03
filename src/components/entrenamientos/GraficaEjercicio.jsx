@@ -23,6 +23,7 @@ import {
   etiquetaAbrirSesion,
   fechaPunto,
   formatearMetrica,
+  unidadMetrica,
   textoMarca,
   textoPunto,
 } from '../../utils/graficaEjercicio';
@@ -85,12 +86,13 @@ export default function GraficaEjercicio({ puntos = [], metrica = 'mejor1RM', re
   const cruzaAnio = n > 0 && puntos[0].fecha.slice(0, 4) !== puntos[n - 1].fecha.slice(0, 4);
   const anchoFecha = cruzaAnio ? ANCHO_FECHA_CON_ANIO * escalaCompacta(escalaTexto) : anchoFechaEje(false, escalaTexto);
   const paso = cadaCuantasFechas({ puntos: n, anchoGrafica: anchoPuntos, escala: escalaTexto, cruzaAnio, hueco: 0, anchoEtiqueta: anchoFecha });
-  const posicionFecha = (i) =>
-    i === 0 ? styles.fechaInicial : i === n - 1 ? styles.fechaFinal : { left: MARGEN_LADO + i * columna + (columna - anchoFecha) / 2 };
+  // Spec 275 (CA-11): cada fecha centrada bajo su punto; solo se recorta si se saldría del borde.
+  const posicionFecha = (i) => ({ left: recortar(xDe(i) - anchoFecha / 2, 0, anchoUtil - anchoFecha) });
 
   const indiceRecord = puntos.findIndex((p) => p.esRecord);
   const ultimo = n > 0 ? puntos[n - 1] : null;
-  const textoUltimo = ultimo ? `${formatear(ultimo.valor)} kg${indiceRecord === n - 1 ? ' · Récord' : ''}` : '';
+  const unidad = unidadMetrica(metrica);
+  const textoUltimo = ultimo ? `${formatear(ultimo.valor)} ${unidad.corta}${indiceRecord === n - 1 ? ' · Récord' : ''}` : '';
   const anchoTextoUltimo = anchoTextoEstimado(textoUltimo, { fontSize: TAM_ETIQUETA, escala: escalaTexto }) + 4;
   const anchoRecord = anchoTextoEstimado('Récord', { fontSize: TAM_ETIQUETA, escala: escalaTexto }) + 4;
   const topEtiqueta = (y) => recortar(y - altoLinea - 6, 0, ALTO_GRAFICA_EJERCICIO - altoLinea);
@@ -305,7 +307,7 @@ export default function GraficaEjercicio({ puntos = [], metrica = 'mejor1RM', re
       {activo !== null && puntos[activo] ? (
         <View style={styles.recorrido} testID="barra-recorrido">
           <Text style={styles.textoActivo}>
-            {textoPunto(puntos[activo], metrica, { hoy }).replace(/ kilos/, ' kg')}
+            {textoPunto(puntos[activo], metrica, { hoy }).replace(` ${unidad.leida}`, ` ${unidad.corta}`)}
           </Text>
           <View style={styles.acciones}>
             <Boton variante="secundario" icono="chevron-left" texto="Anterior" onPress={anterior} style={styles.accion} />
@@ -340,9 +342,6 @@ const styles = StyleSheet.create({
   },
   filaFechas: { marginTop: TOKENS.spacing.xs },
   fecha: { position: 'absolute', top: 0, textAlign: 'center' },
-  // Las fechas de los extremos crecen hacia dentro para que no se recorten.
-  fechaInicial: { left: 0, textAlign: 'left' },
-  fechaFinal: { right: 0, textAlign: 'right' },
   capaTactil: { position: 'absolute', top: 0, height: ALTO_GRAFICA_EJERCICIO },
   zona: { position: 'absolute', top: 0, height: ALTO_GRAFICA_EJERCICIO },
   zonaInterior: { flex: 1 },

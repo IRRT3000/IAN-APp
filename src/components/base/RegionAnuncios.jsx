@@ -21,6 +21,8 @@ export default function RegionAnuncios() {
       clearTimeout(temporizador);
       clearTimeout(reaparicion);
       setMensaje('');
+      // Spec 267 (CA-10): un texto vacío solo limpia la región.
+      if (!texto) return;
       reaparicion = setTimeout(() => setMensaje(texto), 50);
       temporizador = setTimeout(() => setMensaje(''), DURACION_MS);
     });

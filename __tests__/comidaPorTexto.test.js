@@ -63,7 +63,7 @@ describe('analizarComidaPorTexto (CA-2)', () => {
     expect(partes).toHaveLength(1);
     expect(partes[0].inline_data).toBeUndefined();
     expect(partes[0].text).toContain("\"Pollo 'grande'\ncon arroz\"");
-    expect(r.calorias).toBe(600);
+    expect(r.calorias).toBe(508); // Spec 253: suma de los ingredientes (260 + 248)
     expect(r.ingredientes.map((i) => i.nombre)).toEqual(['Arroz', 'Pollo']);
   });
 
@@ -157,7 +157,8 @@ describe('revisión de la foto (CA-4)', () => {
     await fireEvent.press(screen.getByRole('button', { name: /analizar/i }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Quitar 10 gramos de Pollo' })).toBeTruthy());
     await fireEvent.press(screen.getByRole('button', { name: 'Quitar 10 gramos de Pollo' }));
-    expect(screen.getByLabelText('Proteínas en gramos').props.value).toBe('48.9');
+    // Spec 253: el total parte de la suma de ingredientes (51,9 g) y quita 3,1 g.
+    expect(screen.getByLabelText('Proteínas en gramos').props.value).toBe('48.8');
   });
 
   it('sin ingredientes, sin lista', async () => {

@@ -138,14 +138,10 @@ describe('CA-4: textos y foto sin comida', () => {
   });
 
   test('si Gemini no ve comida, no se pasa a la revisión', async () => {
-    jest.spyOn(gemini, 'analizarComidaConGemini').mockResolvedValue({
-      nombre: 'No se ve comida en la foto',
-      calorias: 0,
-      proteinas: 0,
-      carbohidratos: 0,
-      grasas: 0,
-      detalles: 'Hace falta una foto del plato.',
-    });
+    // Spec 266: la regla vive en interpretarComida, que rechaza con FOTO_NO_VALIDA.
+    jest.spyOn(gemini, 'analizarComidaConGemini').mockRejectedValue(
+      new gemini.GeminiError('No vemos comida en esta foto. Cambia la foto o anótala a mano.', { status: 'FOTO_NO_VALIDA' })
+    );
     const { unmount } = await renderModal();
     await fireEvent.press(screen.getByLabelText('Analizar con IA'));
     await act(async () => {});

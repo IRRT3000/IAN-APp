@@ -1,0 +1,1 @@
+export default async (page,L)=>{ console.log(await page.evaluate(()=>JSON.parse(localStorage.getItem('@fitness_tracker_entrenamientos_v1')).map(e=>e.fecha+' '+e.ejercicio.slice(0,20)+' '+e.series+'s'))); };

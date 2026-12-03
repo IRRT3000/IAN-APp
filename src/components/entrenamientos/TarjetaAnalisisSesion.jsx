@@ -7,6 +7,7 @@
  * - Un fallo (también una respuesta que no cumple el esquema) muestra el error y no guarda nada.
  * - Spec 148: con análisis y menú de compartir del sistema (`puedeCompartir`, nunca en la web), «Compartir» abre la
  *   imagen 9:16 del análisis, con la insignia de récord si la sesión lo tiene.
+ * - Spec 262 (CA-5): `conCerrar={false}` quita su «Cerrar» cuando la envuelve una tarjeta que ya tiene el suyo.
  * - Spec 155: mientras se analiza por primera vez, la tarjeta muestra el esqueleto del resultado; al llegar, el
  *   veredicto, las viñetas y la «Próxima vez» entran por partes. Se anuncia «Analizando tu sesión» y «Análisis listo».
  */
@@ -15,12 +16,7 @@ import { StyleSheet, View } from 'react-native';
 import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
-import {
-  firmaSesion,
-  LARGO_PUNTO_CORTO_SESION,
-  LARGO_VEREDICTO_SESION,
-  recortarTextoSesion,
-} from '../../utils/analisisSesion';
+import { firmaSeriesSesion, firmaSesion } from '../../utils/analisisSesion';
 import { soloFuerza } from '../../utils/cardio';
 import { datosSesionParaCompartir } from '../../utils/tarjetaCompartir';
 import ModalCompartirEntreno from './ModalCompartirEntreno';
@@ -38,6 +34,7 @@ export default function TarjetaAnalisisSesion({
   entrenamientos = [],
   onIrAConfiguracion,
   puedeCompartir = false,
+  conCerrar = true,
 }) {
   // Spec 148: datos de la imagen (se calculan al pulsar «Compartir», no en cada render).
   const [compartiendo, setCompartiendo] = useState(null);
@@ -147,7 +144,11 @@ export default function TarjetaAnalisisSesion({
   }
 
   const { resumen, puntos, sugerencia } = entrada.analisis;
-  const desactualizado = fuerza.length > 0 && typeof entrada.firma === 'string' && entrada.firma !== firmaSesion(fuerza);
+  // Spec 268 (CA-6): también si cambiaron las series (solo en análisis guardados con `firmaSeries`).
+  const desactualizado =
+    fuerza.length > 0 &&
+    ((typeof entrada.firma === 'string' && entrada.firma !== firmaSesion(fuerza)) ||
+      (typeof entrada.firmaSeries === 'string' && entrada.firmaSeries !== firmaSeriesSesion(fuerza)));
   const animar = llegada.fecha === fecha;
 
   return (
@@ -156,7 +157,7 @@ export default function TarjetaAnalisisSesion({
         <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
         <ParteEntrada key={`v-${llegada.n}`} indice={0} animar={animar}>
           <Text style={styles.resumen} testID="analisis-sesion-veredicto">
-            {recortarTextoSesion(resumen, LARGO_VEREDICTO_SESION)}
+            {resumen}
           </Text>
         </ParteEntrada>
         {puntos.map((p, i) => (
@@ -164,7 +165,7 @@ export default function TarjetaAnalisisSesion({
             <Text style={styles.vineta} aria-hidden>
               ·
             </Text>
-            <Text style={styles.punto}>{recortarTextoSesion(p, LARGO_PUNTO_CORTO_SESION)}</Text>
+            <Text style={styles.punto}>{p}</Text>
           </ParteEntrada>
         ))}
         {sugerencia ? (
@@ -180,21 +181,23 @@ export default function TarjetaAnalisisSesion({
           </ParteEntrada>
         ) : null}
         {desactualizado ? (
-          <Text style={styles.nota}>Cambiaste los ejercicios de este día después del análisis.</Text>
+          <Text style={styles.nota}>Cambiaste los ejercicios o las series de este día después del análisis.</Text>
         ) : null}
       </View>
       <View style={styles.acciones}>
-        <Boton
-          variante="fantasma"
-          texto="Cerrar"
-          etiqueta="Cerrar el análisis de la sesión"
-          onPress={() => {
-            setCerradaEn(fecha);
-            // Al reabrir «Ver análisis» no se repite la entrada por partes.
-            setLlegada((l) => ({ ...l, fecha: null }));
-          }}
-          style={styles.accion}
-        />
+        {conCerrar ? (
+          <Boton
+            variante="fantasma"
+            texto="Cerrar"
+            etiqueta="Cerrar el análisis de la sesión"
+            onPress={() => {
+              setCerradaEn(fecha);
+              // Al reabrir «Ver análisis» no se repite la entrada por partes.
+              setLlegada((l) => ({ ...l, fecha: null }));
+            }}
+            style={styles.accion}
+          />
+        ) : null}
         {puedeCompartir ? (
           <Boton
             variante="secundario"

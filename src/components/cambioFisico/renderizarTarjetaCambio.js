@@ -22,6 +22,10 @@ import { etiquetaMomento } from '../../utils/textosMomento';
 const fechaAnteriorParaMostrar = (texto) =>
   String(texto ?? '').replace(/\(([^()]+)\)/, (todo, hora) => `(${horaParaMostrar(hora)})`);
 
+// Spec 262 (CA-6): «lunes 7 de diciembre · 07:36», como el resto de la app; nunca «AAAA-MM-DD».
+export const textoFechaChequeo = (item, fechaHoy = obtenerFechaLocal()) =>
+  [etiquetaFechaConAnioSiOtro(item.fecha, fechaHoy), horaParaMostrar(item.hora12h)].filter(Boolean).join(' · ');
+
 export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
   const { analizando, borrarRegistro, claveIA, comparandoId, irAConfiguracionIA, listaRegistros, manejarComparacionEnUnToque } = ctx;
   // Sin clave o sin saber aún si la hay: el botón de IA (apagado o su hueco), nunca el «Comparar» activo.
@@ -69,7 +73,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
           <View style={styles.filaEncabezadoTarjeta}>
             <View style={styles.columnaFechaHora}>
               <Text style={styles.fechaTarjeta}>
-                {item.fecha} · {horaParaMostrar(item.hora12h)}
+                {textoFechaChequeo(item)}
               </Text>
               <View style={styles.filaEtiquetasContexto}>
                 <View style={styles.chipContexto}>

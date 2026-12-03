@@ -168,7 +168,7 @@ export const crearRenderPasoProteina = (ctx) =>
         estilo={bloque1AnimStyle}
         kicker="Proteína"
         titulo="¿Cuánta proteína quieres comer?"
-        subtitulo="Todas las opciones están dentro de lo recomendado para quien entrena fuerza."
+        subtitulo="Si no haces pesas, elige «No hago pesas»: necesitas menos."
       />
       <Animated.View style={[styles.stepBlock, bloque2AnimStyle]}>
         <View style={styles.objectivesStack} accessibilityRole="radiogroup" accessibilityLabel="Proteína">

@@ -1,0 +1,10 @@
+import {open,text,inputs,shot,c,typ,ls,gate} from './h.mjs';
+const {ctx,page}=await open(15,8,15,{ai:false});
+const dump=async(l)=>{let t=await text(page); console.log('== '+l+'\n'+t.slice(t.lastIndexOf('Físico\n')+7).replace(/\n+/g,' | ').slice(0,2000)); await inputs(page); const b=await page.evaluate(()=>[...document.querySelectorAll('[role=button],button')].filter(e=>e.offsetParent).map(b=>((b.getAttribute('aria-label')||b.innerText||'').trim().replace(/\n/g,' ')).slice(0,70)).filter(Boolean)); console.log(b.slice(-25).join(' || '));};
+await page.getByLabel('Nutrición',{exact:true}).last().click(); await page.waitForTimeout(2000);
+await page.getByLabel('Añadir Desayuno avena, 460 kilocalorías').first().click(); await page.waitForTimeout(1500);
+await page.getByLabel('Añadir como Desayuno').last().click(); await page.waitForTimeout(1500);
+await page.getByText('Desayuno avena',{exact:true}).last().click(); await page.waitForTimeout(1500);
+await dump('editar');
+await shot(page,'tmp-edit');
+await ctx.close();

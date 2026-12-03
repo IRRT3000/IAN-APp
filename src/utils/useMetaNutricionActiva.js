@@ -39,6 +39,18 @@ export function resolverMetaParaMostrar(perfil, guardada) {
   return resolverMetaActiva(perfil, guardada);
 }
 
+// Spec 274 (CA-6): por debajo de este cambio de kcal es ruido del pesaje diario y no se avisa.
+export const UMBRAL_AVISO_META_KCAL = 50;
+
+/** Spec 267 (CA-5): aviso si un pesaje cambió la meta automática de calorías; con meta manual, null. */
+export function avisoMetaPorPeso(antes, despues, guardada) {
+  if (guardada?.modo === 'manual') return null;
+  const a = resolverMetaParaMostrar(antes, guardada);
+  const d = resolverMetaParaMostrar(despues, guardada);
+  if (!a || !d || Math.abs(a.calorias - d.calorias) < UMBRAL_AVISO_META_KCAL) return null;
+  return `Tu meta se ajustó a ${d.calorias} kcal por tu nuevo peso`;
+}
+
 export function useMetaNutricionActiva(perfil) {
   // null mientras carga: así no se ve un instante la meta automática antes de la manual.
   const [guardada, setGuardada] = useState(null);

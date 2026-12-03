@@ -16,7 +16,7 @@ test('Spec 226: «Vas al día» solo desde las 20 h', () => {
 
 test('Spec 227: «Fútbol» en cardio', () => {
   expect(etiquetaActividad('futbol')).toBe('Fútbol');
-  expect(ACTIVIDADES_CARDIO.map((a) => a.id).slice(-3)).toEqual(['futbol', 'clase', 'otra']);
+  expect(ACTIVIDADES_CARDIO.map((a) => a.id).slice(-4)).toEqual(['futbol', 'baile', 'clase', 'otra']); // Spec 259: baile
   for (const b of ['Fútbol 7', 'futbol', 'Soccer']) expect(actividadCardioDeBusqueda(b)).toBe('futbol');
 });
 

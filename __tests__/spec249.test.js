@@ -65,7 +65,7 @@ describe('CA-1 y CA-2: montaje del alta corta', () => {
 describe('Spec 249 CA-3: la experiencia se guarda al seguir en «Terminar mis metas»', () => {
   test('pulsar Continuar en la experiencia guarda fechaInicioEntreno', async () => {
     const espia = jest.spyOn(storage, 'guardarPerfilCompletoUsuario');
-    const perfil = { nombre: 'Gaby', sexo: 'Mujer', fechaNacimiento: '2004-05-01', alturaCm: 160, pesoKgBase: 60, objetivo: 'Mantenimiento', fechaInicioEntreno: '2025-01-10', onboardingCompletado: true, metasPendientes: true };
+    const perfil = { nombre: 'Gaby', sexo: 'Mujer', fechaNacimiento: '2004-05-01', alturaCm: 160, pesoKgBase: 60, objetivo: 'Mantenimiento', fechaInicioEntreno: '2025-01-10', onboardingCompletado: true, metasPendientes: true, metasRespondidas: ['fechaInicioEntreno'] }; // Spec 267 (CA-9): ya respondida, sale elegida
     await render(<OnboardingBienvenidaModal visible modo="metas" perfilInicial={perfil} onCerrar={jest.fn()} onCompletado={jest.fn()} />);
     await act(async () => {});
     await fireEvent.press(screen.getByRole('button', { name: /^Continuar/ }));

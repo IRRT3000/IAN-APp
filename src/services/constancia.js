@@ -9,7 +9,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { explicarSemanaConGemini } from './gemini';
 import { CLAVE_CONSTANCIA, sanearConstancia } from '../utils/constancia';
-import { construirContextoSemana } from '../utils/explicacionSemana';
+import { construirContextoSemana, firmaExplicacionSemana } from '../utils/explicacionSemana';
+import { cargarAreas } from './preferenciaAreas';
+import { cargarPestanasOcultas } from './preferenciaPestanas';
 import { esGeneracionActual, obtenerGeneracionDatos } from '../utils/generacionDatos';
 
 export { CLAVE_CONSTANCIA };
@@ -73,9 +75,13 @@ export function explicarSemana({ lunes, datos, objetivo = null, pedir = explicar
   if (existente) return existente;
   const generacion = obtenerGeneracionDatos();
   const promesa = (async () => {
-    const { explicacion } = await pedir(construirContextoSemana(datos, objetivo));
+    // Spec 256 (CA-4): la IA solo habla de las áreas activas.
+    // Spec 265 (CA-4, CA-7): con Físico oculto el peso no viaja; la entrada guarda la firma de esos ajustes.
+    const [areas, ocultas] = await Promise.all([cargarAreas(), cargarPestanasOcultas()]);
+    const fisicoVisible = !ocultas.includes('fisico');
+    const { explicacion } = await pedir(construirContextoSemana(datos, objetivo, areas, { fisicoVisible }));
     if (!esGeneracionActual(generacion)) return null;
-    const guardado = await guardarExplicacionSemana(lunes, explicacion);
+    const guardado = await guardarExplicacionSemana(lunes, { ...explicacion, firma: firmaExplicacionSemana(areas, fisicoVisible) });
     if (!guardado || !esGeneracionActual(generacion)) return null;
     const entrada = guardado.explicaciones[lunes];
     if (!entrada) throw new Error('Gemini devolvió una respuesta incompleta. Inténtalo de nuevo.');

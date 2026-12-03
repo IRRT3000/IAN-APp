@@ -2,7 +2,7 @@
  * «Siguiente acción» de Inicio (Spec 076, RF-2): una sola sugerencia por reglas simples, sin IA.
  * Función pura: recibe la hora (0–23) en lugar de leer el reloj.
  */
-import { conNumero, plural } from './plural';
+import { conNumero, plural, textoCantidadDias, verboFaltar } from './plural';
 import { normalizarNombre } from './progresoEjercicio';
 import { posicionOriginalRutina } from './rutinas';
 import { diasEntre } from './inicioAhora';
@@ -68,11 +68,14 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {string[]} [d.areas] - Spec 123: áreas marcadas; ninguna regla sugiere un área desmarcada (ausente = las seis)
  * @param {{ hechos: number, total: number }} [d.progresoPerfil] - Spec 152: barra de la sugerencia «perfil»
  * @param {number} [d.totalEntrenos] - Spec 176: registros de entreno en todo el historial (si falta, no cuenta)
+ * @param {string|null} [d.metaCuenta] - Spec 263: lo que cuenta la meta semanal; con 'estudio' no hay «primer entreno»
  * @param {boolean} [d.sinEntreno] - Spec 143: el perfil dice que no entrena (0 días a la semana)
  * @param {boolean} [d.caminoHoy] - Spec 143: hoy ya hay una caminata anotada
  * @param {boolean} [d.metasPendientes] - Spec 187: el alta se cerró antes de las preguntas de metas
  * @param {{ ejercicio: string, rutina?: Object }|null} [d.entrenoEnCurso] - Spec 202: borrador de Live Mode
  * @param {boolean} [d.entrenaDesdeAntes] - Spec 204: ya entrenaba antes de usar la app (ver `entrenaDesdeAntes`)
+ * @param {boolean} [d.descansoPlanHoy] - Spec 282: el plan en curso dice que hoy toca descansar
+ * @param {number} [d.diasQuedanSemana] - Spec 282: días que quedan en la semana, hoy incluido
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -140,7 +143,8 @@ export function siguienteAccion(d, hora) {
     };
   }
   // Spec 176 (CA-1): quien nunca ha entrenado empieza por un plan en casa, sin material (planes de la Spec 125).
-  if (activa('entreno') && d.totalEntrenos === 0 && (Number(d.ejerciciosHoy) || 0) === 0) {
+  // Spec 263 (CA-11): con meta semanal de estudio no se invita a un primer entreno.
+  if (activa('entreno') && d.totalEntrenos === 0 && (Number(d.ejerciciosHoy) || 0) === 0 && d.metaCuenta !== 'estudio') {
     // Spec 204 (CA-1): quien ya entrenaba no empieza por el plan en casa: anota su próximo entreno.
     if (d.entrenaDesdeAntes) {
       return {
@@ -157,11 +161,18 @@ export function siguienteAccion(d, hora) {
   }
   const meta = Number(d.metaSemanal) || 0;
   const entrenados = Number(d.diasEntrenadosSemana) || 0;
-  if (activa('entreno') && (Number(d.ejerciciosHoy) || 0) === 0 && meta > 0 && entrenados < meta) {
+  // Spec 282 (CA-1): el día de descanso del plan se salta esta regla, como un día ya entrenado.
+  if (activa('entreno') && (Number(d.ejerciciosHoy) || 0) === 0 && meta > 0 && entrenados < meta && d.descansoPlanHoy !== true) {
     const faltan = meta - entrenados;
+    // Spec 282 (CA-2): nunca pide más días de los que quedan en la semana.
+    const quedan = Number.isInteger(d.diasQuedanSemana) && d.diasQuedanSemana >= 1 && d.diasQuedanSemana <= 7 ? d.diasQuedanSemana : null;
+    const texto =
+      quedan !== null && faltan > quedan
+        ? `Aún no entrenas hoy. ${plural(quedan, 'Queda', 'Quedan')} ${conNumero(quedan, 'día', 'días')} en la semana.`
+        : `Aún no entrenas hoy. Te ${verboFaltar(faltan)} ${textoCantidadDias(faltan)} esta semana.`;
     return {
       id: 'entreno',
-      texto: `Aún no entrenas hoy. Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')} esta semana.`,
+      texto,
       accion: { id: 'entreno', texto: 'Empezar ejercicio', icono: 'activity' },
     };
   }
@@ -185,7 +196,9 @@ export function siguienteAccion(d, hora) {
   }
   const metaProt = Number(d.metaProteinas) || 0;
   const prot = Number(d.proteinas) || 0;
-  if (activa('comida') && hora >= 12 && metaProt > 0 && prot < metaProt * 0.5) {
+  // Spec 257 (CA-4): solo antes de las 21:00 y si las kcal que quedan alcanzan (5 kcal por gramo que falta).
+  const caben = !(metaKcal > 0) || metaKcal - kcal >= (metaProt - prot) * 5;
+  if (activa('comida') && hora >= 12 && hora < 21 && caben && metaProt > 0 && prot < metaProt * 0.5) {
     return {
       id: 'proteina',
       texto: `Te faltan ${Math.round(metaProt - prot)} g de proteína hoy. Por ejemplo: ${ejemploProteina(metaProt - prot)}.`,

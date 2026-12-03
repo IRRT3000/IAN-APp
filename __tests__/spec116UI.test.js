@@ -14,6 +14,7 @@ import MenuBienvenida from '../src/components/MenuBienvenida';
 import EntrenamientosView from '../src/components/EntrenamientosView';
 import { obtenerFechaLocal, STORAGE_KEY_META_NUTRICION } from '../src/services/storage';
 import { CLAVE_CONSTANCIA, __reiniciarConstanciaParaTests } from '../src/services/constancia';
+import { guardarAreas } from '../src/services/preferenciaAreas';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 
 const SecureStore = require('expo-secure-store');
@@ -103,11 +104,12 @@ describe('CA-1: ventana móvil', () => {
     expect(ventana('Activo 9 de los últimos 14 días')).toBeTruthy();
   });
 
-  test('Inicio: historial corto, «Activo 3 de 5 días desde tu primer registro»', async () => {
+  // Spec 282 (CA-4): sin denominador mientras la ventana es corta.
+  test('Inicio: historial corto, «Activo 3 días desde tu primer registro»', async () => {
     const fechas = [sumarDias(LUNES, -4), sumarDias(LUNES, -2), sumarDias(LUNES, -1)];
     await render(inicio({ resumenAnual: resumenCon(fechas), actividadTotal: { total: 3, primera: fechas[0], hoyContado: false } }));
     await vaciar();
-    expect(ventana('Activo 3 de 5 días desde tu primer registro')).toBeTruthy();
+    expect(ventana('Activo 3 días desde tu primer registro')).toBeTruthy();
   });
 
   test('Inicio: con 0 días no aparece', async () => {
@@ -136,7 +138,8 @@ describe('CA-1: ventana móvil', () => {
     const e = (fecha, id) => ({ id, ejercicio: 'Sentadilla', fecha, creadoEn: 1, series: 1, repeticiones: 5, pesoMaximo: 60, seriesDetalle: [{ peso: 60, repeticiones: 5 }] });
     await render(<EntrenamientosView entrenamientos={[e(hoy, 'a'), e(sumarDias(hoy, -3), 'b'), e(sumarDias(hoy, -3), 'c')]} />);
     await vaciar();
-    expect(screen.getByTestId('linea-ventana-entrenos').props.children).toBe('Entrenaste 2 de 4 días desde tu primer registro');
+    // Spec 282 (CA-5): con la ventana corta, Entrenos no muestra la línea (ya está la fila de la semana).
+    expect(screen.queryByTestId('linea-ventana-entrenos')).toBeNull();
   });
 });
 
@@ -294,6 +297,8 @@ describe('CA-4: «Explicar mi semana»', () => {
   test('con clave: muestra la explicación y la guarda para esa semana', async () => {
     conClave();
     const espia = jest.spyOn(gemini, 'explicarSemanaConGemini').mockResolvedValue({ explicacion: EXPLICACION, modeloUsado: 'm' });
+    // Spec 265 (CA-7): las áreas guardadas, las mismas que recibe Inicio, firman la explicación.
+    await guardarAreas(AREAS_SIN_CHECKIN);
     const vista = await render(inicio(props));
     await vaciar();
     await fireEvent.press(screen.getByRole('button', { name: 'Explicar mi semana con IA' }));
@@ -302,7 +307,10 @@ describe('CA-4: «Explicar mi semana»', () => {
     expect(screen.getByText(EXPLICACION.sugerencia)).toBeTruthy();
     expect(espia).toHaveBeenCalledTimes(1);
     expect(espia.mock.calls[0][0]).toMatchObject({ lunes: '2026-11-23', diasActivos: 4, objetivo: 'Definición' });
-    expect(JSON.parse(await AsyncStorage.getItem(CLAVE_CONSTANCIA)).explicaciones['2026-11-23']).toEqual(EXPLICACION);
+    expect(JSON.parse(await AsyncStorage.getItem(CLAVE_CONSTANCIA)).explicaciones['2026-11-23']).toEqual({
+      ...EXPLICACION,
+      firma: 'entreno,comida,agua,estudio|fisico',
+    });
     await vista.unmount();
 
     await render(inicio(props));

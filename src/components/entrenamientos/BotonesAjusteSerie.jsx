@@ -10,9 +10,9 @@ import { TOKENS } from '../../theme/tokens';
 
 const NBSP = ' ';
 
-/** Textos de los dos botones según el campo. */
-export function textosAjuste(campo, serie) {
-  const unidad = campo === 'peso' ? `2,5${NBSP}kg` : `1${NBSP}rep`;
+/** Textos de los dos botones según el campo. Spec 275 (CA-10): en una serie en segundos, «±5 s». */
+export function textosAjuste(campo, serie, { segundos = false } = {}) {
+  const unidad = campo === 'peso' ? `2,5${NBSP}kg` : segundos ? `5${NBSP}s` : `1${NBSP}rep`;
   // Spec 108: el nombre empieza por el texto visible (mismo NBSP y signo menos U+2212).
   return {
     menos: { texto: `−${unidad}`, etiqueta: `−${unidad}: restar a la serie ${serie}` },
@@ -20,9 +20,9 @@ export function textosAjuste(campo, serie) {
   };
 }
 
-export default function BotonesAjusteSerie({ campo, serie, onAjustar, estirar = false, style, testID }) {
+export default function BotonesAjusteSerie({ campo, serie, segundos = false, onAjustar, estirar = false, style, testID }) {
   if (!campo || !serie) return null;
-  const { menos, mas } = textosAjuste(campo, serie);
+  const { menos, mas } = textosAjuste(campo, serie, { segundos });
   return (
     <View style={[styles.fila, style]} testID={testID}>
       <Boton

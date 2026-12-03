@@ -18,6 +18,7 @@ describe('resumenSemanaNutricion', () => {
       dias: 3,
       mediaCalorias: 1967, // 5900 / 3 = 1966,67
       mediaProteinas: 130, // 390 / 3
+      diasExcluidos: 0,
     });
   });
 
@@ -32,6 +33,7 @@ describe('resumenSemanaNutricion', () => {
       dias: 2,
       mediaCalorias: 1500,
       mediaProteinas: 75,
+      diasExcluidos: 0,
     });
   });
 
@@ -41,6 +43,7 @@ describe('resumenSemanaNutricion', () => {
       dias: 2,
       mediaCalorias: 1500,
       mediaProteinas: 75,
+      diasExcluidos: 0,
     });
   });
 
@@ -60,6 +63,7 @@ describe('resumenSemanaNutricion', () => {
       dias: 2,
       mediaCalorias: 2000,
       mediaProteinas: 100,
+      diasExcluidos: 0,
     });
     // Semana del lunes 2026-03-30 al domingo 2026-04-05.
     const mes = [comida('2026-03-31', 1000, 40), comida('2026-04-02', 2000, 60), comida('2026-04-06', 9999, 999)];
@@ -67,6 +71,7 @@ describe('resumenSemanaNutricion', () => {
       dias: 2,
       mediaCalorias: 1500,
       mediaProteinas: 50,
+      diasExcluidos: 0,
     });
   });
 
@@ -75,11 +80,12 @@ describe('resumenSemanaNutricion', () => {
       { fecha: '2026-11-23', calorias: 1000, proteinas: 80 },
       { fecha: '2026-11-24', calorias: 1000, macros: { proteinas: 40 } },
     ];
-    expect(resumenSemanaNutricion(comidas, '2026-11-24', '2026-11-24').mediaProteinas).toBe(60);
+    // Spec 258: hoy no cuenta, así que «hoy» es el día siguiente al último registrado.
+    expect(resumenSemanaNutricion(comidas, '2026-11-24', '2026-11-25').mediaProteinas).toBe(60);
   });
 
   it('lista vacía, no lista o fechas inválidas: cero días', () => {
-    const vacio = { dias: 0, mediaCalorias: 0, mediaProteinas: 0 };
+    const vacio = { dias: 0, mediaCalorias: 0, mediaProteinas: 0, diasExcluidos: 0 };
     expect(resumenSemanaNutricion([], '2026-11-24', '2026-11-28')).toEqual(vacio);
     expect(resumenSemanaNutricion(null, '2026-11-24', '2026-11-28')).toEqual(vacio);
     expect(resumenSemanaNutricion([comida('2026-11-24', 1, 1)], 'no-es-fecha', '2026-11-28')).toEqual(vacio);
@@ -87,7 +93,7 @@ describe('resumenSemanaNutricion', () => {
     expect(resumenSemanaNutricion([comida('2026-12-08', 1, 1)], '2026-12-07', '2026-11-28')).toEqual(vacio);
   });
 
-  it('los valores no numéricos cuentan como 0 y el día sigue registrado', () => {
+  it('los valores no numéricos cuentan como 0 y, sin calorías, el día queda fuera (Spec 258)', () => {
     const comidas = [
       { fecha: '2026-11-23', calorias: 'mucho', proteinas: null },
       { fecha: '2026-11-24', calorias: 2000, proteinas: '100' },
@@ -95,10 +101,11 @@ describe('resumenSemanaNutricion', () => {
       { fecha: null, calorias: 5000, proteinas: 500 },
       null,
     ];
-    expect(resumenSemanaNutricion(comidas, '2026-11-25', '2026-11-25')).toEqual({
-      dias: 3,
-      mediaCalorias: 667,
-      mediaProteinas: 33,
+    expect(resumenSemanaNutricion(comidas, '2026-11-25', '2026-11-26')).toEqual({
+      dias: 1,
+      mediaCalorias: 2000,
+      mediaProteinas: 100,
+      diasExcluidos: 2,
     });
   });
 });

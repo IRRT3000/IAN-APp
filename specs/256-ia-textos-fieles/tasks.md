@@ -1,0 +1,11 @@
+# Tareas Spec 256
+- [x] REGLA_ORTOGRAFIA en todos los prompts (definida en `src/utils/textoIA.js`). Dónde quedó:
+  - `src/services/gemini.js`: última línea de `construirPromptAltaPrecision` (comida foto), `construirPromptTexto` (comida texto), `construirPromptCambioFisico` (físico), `construirPromptComparacionFisica` (comparación) y `construirPromptEstudioDelDia` (estudio del día), tras el bloque JSON.
+  - `src/utils/planRepaso.js` (`construirPromptPlanRepaso`): regla 7.
+  - `src/utils/consejoDiario.js` (`construirPromptConsejo`): al final de la regla 8, porque las reglas extra se numeran desde 9.
+  - `src/utils/analisisSesion.js`: regla 10. `src/utils/explicacionSemana.js`: regla 7. `src/utils/resumenDiaIA.js`: regla 8. `src/utils/explicacionProgreso.js`: regla 7.
+- [x] Resumen del día: áreas activas y cifras (`datosResumenDia` devuelve `areas`; `services/resumenDia.js` usa `cargarAreas()` si faltan; reglas 7 y 8; regla 2 «Frases claras y cortas»)
+- [x] Semana: áreas activas y días con entreno (`datosSemanaPasada.diasEntreno`; `services/constancia.js` pasa `cargarAreas()`; línea «Días con entreno: N de ${diasPosibles ?? 7}»)
+- [x] Progreso: 1RM estimado (línea tras «PUNTOS»; la 260 debe conservarla)
+- [x] Sesión: peso de cada serie (regla 9)
+- [x] Tests spec256 (`__tests__/spec256.test.js`); adaptado `spec153NumerosCifras.test.js` (el resumen del día ahora sí lleva la regla de cifras)

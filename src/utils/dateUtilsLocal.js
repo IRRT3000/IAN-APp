@@ -1,4 +1,4 @@
-import { cifrasEnTexto } from './textoIA';
+import { cifrasEnTexto, conTildes } from './textoIA';
 /**
  * Utilidades de Calendario y Fechas Locales Estrictas (Spec 004 / CLAUDE.md).
  * Prohibido el uso de toISOString() o new Date("YYYY-MM-DD") para evitar desajustes de zona horaria (UTC).
@@ -189,10 +189,11 @@ const CLAVE_SIN_HUMANIZAR = /^(fecha|materia$|tema$|ejercicio$|nombre$)/i;
 /**
  * Spec 147: red general para las respuestas JSON de la IA. Copia el valor cambiando las fechas «YYYY-MM-DD» de cada
  * texto por su forma legible, a cualquier profundidad (máx. 8). No lanza nunca: lo que no sabe recorrer lo devuelve igual.
+ * Spec 264: también las tildes (`conTildes`).
  */
 export function humanizarFechasEnRespuesta(valor, hoyStr = obtenerFechaLocal(), profundidad = 0) {
   try {
-    if (typeof valor === 'string') return cifrasEnTexto(humanizarFechasISO(valor, hoyStr));
+    if (typeof valor === 'string') return conTildes(cifrasEnTexto(humanizarFechasISO(valor, hoyStr)));
     if (!valor || typeof valor !== 'object' || profundidad >= 8) return valor;
     if (Array.isArray(valor)) return valor.map((v) => humanizarFechasEnRespuesta(v, hoyStr, profundidad + 1));
     if (Object.getPrototypeOf(valor) !== Object.prototype) return valor;

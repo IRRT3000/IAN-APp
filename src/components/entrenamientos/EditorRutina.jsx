@@ -19,13 +19,16 @@ import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { vibrarError, vibrarSeleccionBascula } from '../../services/haptics';
 import { actualizarRutina, guardarRutina } from '../../services/rutinas';
-import { MAX_SERIES } from '../../utils/entradaNumerica';
+import { MAX_SERIES, REPS_MAX, numeroEstricto } from '../../utils/entradaNumerica';
+import { esEjercicioDeTiempo } from '../../utils/ejercicioDeTiempo';
+import { pesoATexto } from '../../utils/formatoNumero';
 import {
   MAX_EJERCICIOS_RUTINA,
   MENSAJES_RUTINA,
   NOMBRE_RUTINA_MAX,
   SERIES_POR_DEFECTO,
   copiarEjercicioRutina,
+  esPesoRutina,
   gruposSuperserie,
   limpiarSuperseries,
   superserieExcedeMaximo,
@@ -38,6 +41,49 @@ const C = TOKENS.colors;
 const T = TOKENS.typography;
 
 const huella = (nombre, ejercicios) => JSON.stringify([String(nombre ?? ''), ejercicios]);
+
+// Spec 261 (CA-2): reps objetivo de 1 a 100; el peso, más de 0 y hasta 500 kg con 2 decimales (`esPesoRutina`).
+const REPS_RUTINA_MAX = 100;
+const ERROR_REPS = `Reps de 1 a ${REPS_RUTINA_MAX}.`;
+const ERROR_PESO = 'Peso hasta 500 kg, con 2 decimales como mucho.';
+// Spec 268 (CA-1): un ejercicio de tiempo lleva solo «Segundos», de 1 a `REPS_MAX` (el tope que acepta `esRutinaValida`).
+const ERROR_SEGUNDOS = 'Segundos de 1 a 200.';
+const esDeTiempo = (e) => e?.segundos === true || esEjercicioDeTiempo(e?.ejercicio);
+
+/** Spec 261: copia del ejercicio con el texto crudo de sus campos (con coma; INC-022: nunca se quita nada). */
+const conTextos = (e) => ({
+  ...copiarEjercicioRutina(e),
+  repsTexto: Number.isInteger(e?.repeticiones) && e.repeticiones > 0 ? String(e.repeticiones) : '',
+  pesoTexto: typeof e?.pesoKg === 'number' ? pesoATexto(e.pesoKg) : '',
+});
+
+/** Spec 261: valores de los campos `{ repeticiones, pesoKg, errorReps, errorPeso }` (vacío es null y vale). */
+function leerCampos(e) {
+  const repsTexto = String(e?.repsTexto ?? '').trim();
+  const pesoTexto = String(e?.pesoTexto ?? '').trim();
+  const reps = repsTexto ? numeroEstricto(repsTexto) : null;
+  if (esDeTiempo(e)) {
+    const segundosOk = reps === null || (Number.isInteger(reps) && reps >= 1 && reps <= REPS_MAX);
+    return { repeticiones: segundosOk ? reps : null, pesoKg: null, errorReps: segundosOk ? null : ERROR_SEGUNDOS, errorPeso: null };
+  }
+  const peso = pesoTexto ? numeroEstricto(pesoTexto) : null;
+  const repsOk = reps === null || (Number.isInteger(reps) && reps >= 1 && reps <= REPS_RUTINA_MAX);
+  const pesoOk = peso === null || esPesoRutina(peso);
+  return {
+    repeticiones: repsOk ? reps : null,
+    pesoKg: pesoOk ? peso : null,
+    errorReps: repsOk ? null : ERROR_REPS,
+    errorPeso: pesoOk ? null : ERROR_PESO,
+  };
+}
+
+/** Spec 261: el ejercicio tal como se guarda (sin los textos; sin peso, sin `pesoKg`). */
+function ejercicioParaGuardar(e) {
+  const { repeticiones, pesoKg } = leerCampos(e);
+  const { pesoKg: _anterior, ...limpio } = copiarEjercicioRutina(e);
+  if (esDeTiempo(e)) return { ...limpio, repeticiones, segundos: true };
+  return { ...limpio, repeticiones, ...(pesoKg !== null ? { pesoKg } : {}) };
+}
 
 /** Botón de icono de 44 pt con `aria-disabled` en los límites. */
 function BotonIcono({ icono, etiqueta, deshabilitado = false, onPress, peligro = false }) {
@@ -77,7 +123,7 @@ export default function EditorRutina({
   const [base] = useState(() => ({
     id: inicial?.id ?? null,
     nombre: String(inicial?.nombre ?? ''),
-    ejercicios: (Array.isArray(inicial?.ejercicios) ? inicial.ejercicios : []).map(copiarEjercicioRutina),
+    ejercicios: (Array.isArray(inicial?.ejercicios) ? inicial.ejercicios : []).map(conTextos),
   }));
   const [nombre, setNombre] = useState(base.nombre);
   const [ejercicios, setEjercicios] = useState(base.ejercicios);
@@ -99,6 +145,11 @@ export default function EditorRutina({
   }, [cierreRef, pedirCierre]);
 
   const lleno = ejercicios.length >= MAX_EJERCICIOS_RUTINA;
+  // Spec 261 (CA-2): un campo inválido se marca junto a él y deshabilita Guardar.
+  const campos = ejercicios.map(leerCampos);
+  const hayCampoInvalido = ejercicios.some((e, i) =>
+    esDeTiempo(e) ? campos[i].errorReps : campos[i].errorReps || campos[i].errorPeso
+  );
   // Spec 121: índices que están en una superserie de verdad (con el corte en 3 y sin la marca del último).
   const enSuperserie = new Set(
     gruposSuperserie(ejercicios).flatMap((g) => Array.from({ length: g.fin - g.inicio + 1 }, (_, k) => g.inicio + k))
@@ -116,6 +167,11 @@ export default function EditorRutina({
         i === indice ? { ...e, series: Math.max(1, Math.min(MAX_SERIES, e.series + delta)) } : e
       )
     );
+  };
+
+  /** Spec 261: guarda el texto tal cual (la validación lo lee con `numeroEstricto`). */
+  const cambiarCampo = (indice, campo, texto) => {
+    setEjercicios((prev) => prev.map((e, i) => (i === indice ? { ...e, [campo]: texto } : e)));
   };
 
   const mover = (indice, delta) => {
@@ -155,7 +211,7 @@ export default function EditorRutina({
 
   const anadirEjercicio = (ejercicio) => {
     setCatalogoVisible(false);
-    const nuevo = copiarEjercicioRutina({
+    const nuevo = conTextos({
       ejercicio: ejercicio?.nombre,
       grupoMuscular: ejercicio?.grupoMuscular,
       implemento: ejercicio?.implemento,
@@ -169,7 +225,7 @@ export default function EditorRutina({
   };
 
   const guardar = async () => {
-    if (guardandoRef.current) return;
+    if (guardandoRef.current || hayCampoInvalido) return;
     const nuevos = {};
     const v = validarNombreRutina(nombre, rutinas, esEdicion ? base.id : null);
     if (!v.valido) nuevos.nombre = v.error;
@@ -184,9 +240,10 @@ export default function EditorRutina({
     guardandoRef.current = true;
     setGuardando(true);
     try {
+      const aGuardar = ejercicios.map(ejercicioParaGuardar);
       const lista = esEdicion
-        ? await actualizarRutina(base.id, { nombre: v.nombre, ejercicios })
-        : await guardarRutina({ nombre: v.nombre, ejercicios });
+        ? await actualizarRutina(base.id, { nombre: v.nombre, ejercicios: aGuardar })
+        : await guardarRutina({ nombre: v.nombre, ejercicios: aGuardar });
       guardandoRef.current = false;
       setGuardando(false);
       mostrarConfirmacion(esEdicion ? 'Rutina actualizada' : 'Rutina guardada');
@@ -233,7 +290,59 @@ export default function EditorRutina({
           ]}
         >
           <Text style={styles.nombreEjercicio}>{nombreCanonicoEjercicio(e.ejercicio)}</Text>
-          <Text style={styles.series}>{textoSeriesRutina(e)}</Text>
+          <Text style={styles.series}>{textoSeriesRutina(ejercicioParaGuardar(e))}</Text>
+          {esDeTiempo(e) ? (
+            <View style={styles.campos}>
+              <View style={styles.campo}>
+                <Text style={styles.etiquetaCampo}>Segundos</Text>
+                <TextInput
+                  accessibilityLabel={`Segundos de ${nombreCanonicoEjercicio(e.ejercicio)}`}
+                  aria-invalid={Boolean(campos[i].errorReps) || undefined}
+                  style={[styles.input, campos[i].errorReps && styles.inputError]}
+                  value={e.repsTexto}
+                  onChangeText={(t) => cambiarCampo(i, 'repsTexto', t)}
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  placeholder="—"
+                  placeholderTextColor={C.textMuted}
+                />
+                {campos[i].errorReps ? <Text style={styles.error}>{campos[i].errorReps}</Text> : null}
+              </View>
+            </View>
+          ) : (
+            <View style={styles.campos}>
+              <View style={styles.campo}>
+                <Text style={styles.etiquetaCampo}>Reps</Text>
+                <TextInput
+                  accessibilityLabel={`Repeticiones de ${nombreCanonicoEjercicio(e.ejercicio)}`}
+                  aria-invalid={Boolean(campos[i].errorReps) || undefined}
+                  style={[styles.input, campos[i].errorReps && styles.inputError]}
+                  value={e.repsTexto}
+                  onChangeText={(t) => cambiarCampo(i, 'repsTexto', t)}
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  placeholder="—"
+                  placeholderTextColor={C.textMuted}
+                />
+                {campos[i].errorReps ? <Text style={styles.error}>{campos[i].errorReps}</Text> : null}
+              </View>
+              <View style={styles.campo}>
+                <Text style={styles.etiquetaCampo}>Peso (kg)</Text>
+                <TextInput
+                  accessibilityLabel={`Peso de ${nombreCanonicoEjercicio(e.ejercicio)}`}
+                  aria-invalid={Boolean(campos[i].errorPeso) || undefined}
+                  style={[styles.input, campos[i].errorPeso && styles.inputError]}
+                  value={e.pesoTexto}
+                  onChangeText={(t) => cambiarCampo(i, 'pesoTexto', t)}
+                  keyboardType="decimal-pad"
+                  maxLength={6}
+                  placeholder="—"
+                  placeholderTextColor={C.textMuted}
+                />
+                {campos[i].errorPeso ? <Text style={styles.error}>{campos[i].errorPeso}</Text> : null}
+              </View>
+            </View>
+          )}
           <View style={styles.controles}>
             <BotonIcono
               icono="minus"
@@ -307,7 +416,7 @@ export default function EditorRutina({
           icono="check"
           texto={guardando ? 'Guardando…' : 'Guardar rutina'}
           etiqueta={guardando ? 'Guardando' : 'Guardar rutina'}
-          deshabilitado={guardando}
+          deshabilitado={guardando || hayCampoInvalido}
           onPress={guardar}
           style={styles.botonPie}
         />
@@ -364,6 +473,9 @@ const styles = StyleSheet.create({
   filaInterruptor: { marginBottom: TOKENS.spacing.sm, paddingHorizontal: TOKENS.spacing.xs },
   nombreEjercicio: { ...T.headline, color: C.textPrimary },
   series: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs, fontVariant: ['tabular-nums'] },
+  campos: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
+  campo: { flex: 1, minWidth: 0 },
+  etiquetaCampo: { ...T.caption, color: C.textSecondary, marginBottom: TOKENS.spacing.xs },
   controles: {
     flexDirection: 'row',
     alignItems: 'center',

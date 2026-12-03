@@ -2,12 +2,25 @@
  * Altura total de la barra de pestañas anclada (Spec 038): área útil + inset inferior (mínimo 8).
  * Única fórmula para la barra y para lo que se coloca encima de ella (p. ej. el botón fijo de Estudio).
  */
-import { Platform } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { TOKENS } from '../theme/tokens';
 import { anchoTextoEstimado, escalaCompacta } from './anchoTexto';
 
-export const altoBarraPestanas = (insetsBottom = 0) =>
-  TOKENS.touchTarget.barHeight + Math.max(Number(insetsBottom) || 0, 8);
+/**
+ * Spec 269 (CA-9): en la web con la ventana de menos de 500 px de alto (horizontal en el teléfono),
+ * las pestañas y las barras fijas se compactan. En nativo, nunca.
+ */
+export const ALTO_VENTANA_BAJA = 500;
+export const esVentanaBaja = ({ alto, web = Platform.OS === 'web' } = {}) =>
+  Boolean(web) && Number(alto) > 0 && Number(alto) < ALTO_VENTANA_BAJA;
+export const useVentanaBaja = () => esVentanaBaja({ alto: useWindowDimensions().height });
+
+/** Con `baja` (Spec 269), el área útil es la de un toque (44) en lugar de la de la barra (56). */
+export const altoBarraPestanas = (insetsBottom = 0, baja = false) =>
+  (baja ? TOKENS.touchTarget.minSize : TOKENS.touchTarget.barHeight) + Math.max(Number(insetsBottom) || 0, 8);
+
+/** Spec 269 (CA-9): padding vertical de una barra de acción fija (Estudio e Inicio). */
+export const paddingBarraAccion = (baja = false) => (baja ? TOKENS.spacing.xs : TOKENS.spacing.md);
 
 /**
  * Spec 093: alto de una barra de acción fija encima de la barra de pestañas (Inicio y Estudio):

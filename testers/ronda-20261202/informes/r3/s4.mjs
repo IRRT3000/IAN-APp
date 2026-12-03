@@ -1,0 +1,12 @@
+import {abrir,texto,ls,cola,clic,escribe,botones,hacerEjercicio,SHOTS} from './lib-andres.mjs';
+const {context,page,errs}=await abrir(new Date(2026,11,7,19,50));
+await clic(page,'Entrenos',{w:1500});
+await page.getByLabel(/Semana anterior/i).click(); await page.waitForTimeout(800);
+await clic(page,/^J\s*3$/);
+await page.getByText('Añadir ejercicio',{exact:true}).first().click(); await page.waitForTimeout(1200);
+await page.getByText('Press de banca plano con barra',{exact:true}).first().click(); await page.waitForTimeout(1200);
+let t=await texto(page); console.log(t.slice(t.lastIndexOf('Viendo el jueves')).slice(0,1500));
+console.log(await page.evaluate(()=>[...document.querySelectorAll('input')].map(i=>[i.placeholder,i.getAttribute('aria-label'),i.value])));
+console.log(await botones(page,20));
+await page.screenshot({path:'/tmp/claude-0/a4.png'});
+await context.close();

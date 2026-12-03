@@ -1,0 +1,1 @@
+export default async (page)=>{ await page.getByText('Consejo del día',{exact:true}).scrollIntoViewIfNeeded(); await page.mouse.wheel(0,150); await page.waitForTimeout(600); await page.screenshot({path:'../Diego-r3-capturas/09-consejo-sin-ia.png'}); }

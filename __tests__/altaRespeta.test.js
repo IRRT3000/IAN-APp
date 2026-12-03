@@ -60,6 +60,8 @@ const irAActividad = async () => {
   const perfil = await cargarPerfilUsuario();
   await render(<OnboardingBienvenidaModal visible modo="metas" perfilInicial={perfil} onCerrar={jest.fn()} />);
   await avanzarTiempo();
+  // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
+  await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
   await pulsarTexto('Continuar'); // ¿Desde cuándo entrenas?
   expect(screen.getByText('¿Cuánto te mueves fuera del gimnasio?')).toBeTruthy();
 };

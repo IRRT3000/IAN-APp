@@ -12,6 +12,7 @@ import {
   firmaResumenDia,
 } from '../utils/resumenDiaIA';
 import { crearGuardadoPorDia } from './guardadoPorDia';
+import { cargarAreas } from './preferenciaAreas';
 
 export { PREFIJO_RESUMEN_DIA };
 
@@ -28,7 +29,9 @@ export const __reiniciarResumenDiaParaTests = almacen.reiniciarParaTests;
  */
 export function resumirDia({ fecha, datos, textoLocal, pedir = resumirDiaConGemini }) {
   return almacen.pedirYGuardar(fecha, async () => {
-    const { resumen, modeloUsado } = await pedir(construirContextoResumenDia(datos, fecha));
+    // Spec 256 (CA-2): si los datos no traen las áreas activas, se leen de las preferencias.
+    const areas = Array.isArray(datos?.areas) ? datos.areas : await cargarAreas();
+    const { resumen, modeloUsado } = await pedir(construirContextoResumenDia(datos && { ...datos, areas }, fecha, new Date().getHours()));
     return { fecha, resumen, creadoEn: Date.now(), firma: firmaResumenDia(textoLocal), modeloUsado: String(modeloUsado || '') };
   });
 }

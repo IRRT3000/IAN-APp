@@ -23,6 +23,7 @@ import { avanzarGeneracionDatos } from '../utils/generacionDatos';
 import { olvidarAvisosPrivacidadIA } from './avisoPrivacidadIA';
 import { olvidarAnalisisSesionEnCurso } from './analisisSesion';
 import { olvidarExplicacionProgresoEnCurso } from './explicacionProgreso';
+import { olvidarProgresionIAEnCurso } from './progresionIA';
 import { olvidarExplicacionSemanaEnCurso } from './constancia';
 import { olvidarResumenDiaEnCurso } from './resumenDia';
 import { olvidarPlanRepasoEnCurso } from './planRepaso';
@@ -71,6 +72,7 @@ export const borrarTodosLosDatos = async () => {
   olvidarAnalisisEstudioEnCurso();
   olvidarAnalisisSesionEnCurso();
   olvidarExplicacionProgresoEnCurso();
+  olvidarProgresionIAEnCurso();
   olvidarExplicacionSemanaEnCurso();
   olvidarResumenDiaEnCurso();
   olvidarPlanRepasoEnCurso();

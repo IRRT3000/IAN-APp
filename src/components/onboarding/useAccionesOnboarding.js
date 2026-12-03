@@ -9,6 +9,7 @@ import { OBJETIVOS_PERFIL_VALIDOS, SEXOS_PERFIL_VALIDOS, calcularEdadExacta, cal
 import { obtenerEstadoHoraInicial } from '../cambioFisico/base';
 import { formatearHora24DeValores } from '../../utils/formatoHora';
 import { guardarPesoObjetivo } from '../../services/preferenciaPesoObjetivo';
+import { cargarMetaCuenta, guardarMetaSemanal } from '../../services/preferenciaMetaSemanal';
 import { ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_OBJETIVO, PASO_RITMO, PASO_SEXO, SPRING_SNAPPY, obtenerMaxDiasMes, pasosDelFlujo } from './base';
 import { AREAS_SALUD, TODAS_LAS_AREAS, cargarAreas, guardarAreas } from '../../services/preferenciaAreas';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -50,7 +51,7 @@ const redondear1 = (kg) => (esNumero(kg) ? Number(kg.toFixed(1)) : null);
 const redondearEntero = (n) => (esNumero(n) ? Math.round(n) : null);
 const mesValido = (m) => (Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1);
 
-export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, borrarBorrador, areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, metasPendientes = false, metasRespondidasPrevias, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
+export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, borrarBorrador, areasPreviasRef = { current: null }, diasPreviosRef = { current: null }, diasElegidos = false, sinEntreno = false, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva, metasPendientes = false, metasRespondidasPrevias, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoPerfilInicial, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena }) {
   const anioHoy = () => new Date().getFullYear();
   const anioReferenciaNac = () => (Number.isInteger(anioActual) ? anioActual : anioHoy()) - EDAD_REFERENCIA;
 
@@ -332,7 +333,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     }
     if (escena === PASO_MEDIDAS) {
       const medidas = validarMedidasAlta({
-        estaturaCm,
+        // Spec 277 (CA-7): la estatura admite un decimal; se valida redondeada, como se guarda.
+        estaturaCm: redondearEntero(estaturaCm) ?? estaturaCm,
         pesoKg: pesoInicialKg,
         pesoObjetivoKg: mostrarPesoObjetivo ? pesoObjetivoKg : null,
       });
@@ -394,6 +396,10 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     const nombreSanitizado = sanitizarNombre(nombre);
     const alturaRedondeada = redondearEntero(estaturaCm);
     const pesoRedondeado = redondear1(pesoInicialKg);
+    // Spec 283 (CA-5): en «Editar perfil» el campo es «Peso de hoy»: el peso del alta no cambia, y sin tocar
+    // el campo tampoco el actual.
+    const enEdicion = modoEdicion && !altaNueva;
+    const pesoSinTocar = enEdicion && redondear1(pesoPerfilInicial) === pesoRedondeado;
 
     // Spec 095 (RF-6, M1): primero el peso objetivo (si lo hay); si falla, no se guarda nada.
     if (mostrarPesoObjetivo && typeof pesoObjetivoKg === 'number') {
@@ -412,8 +418,9 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
       fechaNacimiento: fechaNacimientoYYYYMMDD,
       alturaCm: alturaRedondeada,
       estaturaCm: alturaRedondeada,
-      pesoKgBase: pesoRedondeado,
-      pesoInicialKg: pesoRedondeado,
+      ...(enEdicion
+        ? (pesoSinTocar ? { actualizarPesoActual: false } : { pesoKgActual: pesoRedondeado })
+        : { pesoKgBase: pesoRedondeado, pesoInicialKg: pesoRedondeado }),
       fechaInicioEntreno: fechaInicioGuardada,
       objetivo,
       onboardingCompletado: true,
@@ -536,7 +543,14 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     // Spec 249: en «Terminar mis metas» tras el alta corta, la experiencia se guarda al seguir.
     if (modo === 'metas' && metasPendientes && escena === PASO_EXPERIENCIA) {
       await conCandado(async () => {
-        const guardado = await guardarPerfilCompletoUsuario({ fechaInicioEntreno: fechaInicioEntrenoEfectiva, actualizarPesoActual: false });
+        // Spec 267 (CA-9): la experiencia queda respondida; al volver a entrar se recuerda.
+        const previas = Array.isArray(metasRespondidasPrevias) ? metasRespondidasPrevias : [];
+        const metasRespondidas = [...new Set([...previas, 'fechaInicioEntreno'])];
+        const guardado = await guardarPerfilCompletoUsuario({
+          fechaInicioEntreno: fechaInicioEntrenoEfectiva,
+          metasRespondidas,
+          actualizarPesoActual: false,
+        });
         // guardarPerfilCompletoUsuario no lanza: ante un fallo devuelve el perfil por defecto.
         if (guardado?.fechaInicioEntreno !== fechaInicioEntrenoEfectiva) throw new Error('No se pudo guardar.');
         onPerfilActualizado?.(guardado);
@@ -582,6 +596,14 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
         if (guardado?.onboardingCompletado === true) {
           setPerfilConsolidado(guardado);
           onPerfilActualizado?.(guardado);
+        }
+        // Spec 277 (CA-5): los días elegidos pasan a ser la meta semanal al seguir (mismo bloque que «Guardar metas»).
+        if (escena === PASO_DIAS && diasElegidos && Number.isInteger(diasEntrenoSemana) && (await cargarMetaCuenta()) === 'entreno') {
+          try {
+            await guardarMetaSemanal(Math.max(1, diasEntrenoSemana));
+          } catch {
+            anunciarError('No se pudo guardar la meta semanal.');
+          }
         }
         irAlSiguiente();
         return false;

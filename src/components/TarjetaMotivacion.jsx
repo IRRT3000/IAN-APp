@@ -10,14 +10,14 @@ import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
 import { anunciar } from '../utils/accesibilidad';
 import { METAS_VALIDAS, textoSemana } from '../utils/motivacionEntrenos';
-import { conNumero, plural } from '../utils/plural';
+import { cifraDias, conNumero, textoCantidadDias, verboFaltar } from '../utils/plural';
 import { encabezadoSemana, textoSinDias, unidadDiasMeta } from '../utils/textosMetaSemanal';
 
 const textoDias = (n) => conNumero(n, 'día', 'días');
 
 export const textoEstadoSemana = (semana) => {
   if (semana.cumplida) return 'Meta de la semana cumplida.';
-  return `Te ${plural(semana.restantes, 'falta', 'faltan')} ${textoDias(semana.restantes)} para tu meta.`;
+  return `Te ${verboFaltar(semana.restantes)} ${textoCantidadDias(semana.restantes)} para tu meta.`;
 };
 
 const unirNombres = (nombres) =>
@@ -30,8 +30,8 @@ export const textoImagenSemana = (semana) => {
   // Spec 111 (D2): con la meta alcanzada, «4 días, meta cumplida» en lugar de «4 de 3 días».
   const base =
     semana.meta > 0 && semana.diasEntrenados >= semana.meta
-      ? `${inicio} ${textoDias(semana.diasEntrenados)}, meta cumplida`
-      : `${inicio} ${semana.diasEntrenados} de ${textoDias(semana.meta)}`;
+      ? `${inicio} ${textoCantidadDias(semana.diasEntrenados)}, meta cumplida`
+      : `${inicio} ${cifraDias(semana.diasEntrenados)} de ${textoDias(semana.meta)}`;
   return entrenados.length === 0 ? `${base}: ${textoSinDias(semana.cuenta)}` : `${base}: ${unirNombres(entrenados)}`;
 };
 
@@ -90,7 +90,7 @@ export default function TarjetaMotivacion({ semana, meta, cargado, cambiarMeta, 
         >
           {/* Spec 110: sin numberOfLines (adjustsFontSizeToFit no hace nada en la web); con zoom, «días» baja. */}
           <Text style={styles.cifraValor} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-            {alcanzada ? String(semana.diasEntrenados) : `${semana.diasEntrenados} de ${semana.meta}`}
+            {alcanzada ? cifraDias(semana.diasEntrenados) : `${cifraDias(semana.diasEntrenados)} de ${semana.meta}`}
           </Text>
           <Text style={styles.cifraUnidad}>
             {unidadDiasMeta(alcanzada ? semana.diasEntrenados : semana.meta, semana.cuenta)}

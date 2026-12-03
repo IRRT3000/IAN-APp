@@ -5,14 +5,14 @@
 import { useMemo } from 'react';
 import { guardarMetaNutricion, guardarPerfilCompletoUsuario, LIMITES_META_NUTRICION } from '../../services/storage';
 import { guardarMetaAgua } from '../../services/preferenciaMetaAgua';
-import { guardarMetaSemanal } from '../../services/preferenciaMetaSemanal';
+import { cargarMetaCuenta, guardarMetaSemanal } from '../../services/preferenciaMetaSemanal';
 import { anunciarError } from '../../utils/accesibilidad';
 import { METAS_AGUA_ML } from '../../utils/metaAgua';
 import {
   calcularMetaAgua,
   detalleMetaNutricional,
+  macrosParaKcal,
   NIVEL_ACTIVIDAD_POR_DEFECTO,
-  reescalarMacros,
   ritmoPorDefecto,
   ritmosPermitidos,
 } from '../../utils/metaNutricional';
@@ -86,10 +86,11 @@ export function useAccionesMetas({
     ? Math.max(detalleMeta.calorias, Math.floor((detalleMeta.gasto * 1.1) / 10) * 10)
     : LIMITES_META_NUTRICION.calorias.max;
   const kcalResumen = Math.min(kcalMax, Math.max(kcalMin, detalleMeta.calorias + ajusteKcal));
+  // Spec 283 (CA-3): al cambiar las kcal, la proteína y la grasa siguen su regla.
   const macrosResumen =
     kcalResumen === detalleMeta.calorias
       ? { proteinas: detalleMeta.proteinas, carbohidratos: detalleMeta.carbohidratos, grasas: detalleMeta.grasas }
-      : reescalarMacros(detalleMeta, kcalResumen);
+      : macrosParaKcal(perfilBorrador, kcalResumen);
   const aguaResumen = aguaElegidaMl ?? aguaCalculada;
   const resumen = {
     calorias: kcalResumen,
@@ -202,7 +203,8 @@ export function useAccionesMetas({
     // Spec 105 (RF-e1, D2): los días elegidos pasan a ser la meta semanal de Inicio y Entrenos; con 0 días,
     // la meta es 1. Si saltó la pregunta, no se toca. Un fallo aquí no deshace lo anterior: la meta queda
     // en esta sesión (lo hace guardarMetaSemanal) y se avisa.
-    if (diasElegidos && Number.isInteger(diasEntrenoSemana)) {
+    // Spec 267 (CA-6): solo si la meta semanal cuenta entrenos (no pisa una meta de estudio o de cualquier área).
+    if (diasElegidos && Number.isInteger(diasEntrenoSemana) && (await cargarMetaCuenta()) === 'entreno') {
       try {
         await guardarMetaSemanal(Math.max(1, diasEntrenoSemana));
       } catch {

@@ -1,0 +1,18 @@
+import {abrir,texto,ls,cola,clic,escribe,botones,setVal,SHOTS} from './lib-andres.mjs';
+let {context,page,errs}=await abrir(new Date(2026,11,9,19,12));
+await clic(page,'Entrenos',{w:1500});
+if(await page.getByText('Cerrar',{exact:true}).count()) await clic(page,'Cerrar');
+await page.getByLabel('Más opciones de Sentadilla libre con barra').click(); await page.waitForTimeout(800);
+await page.getByText(/^Editar/).last().click(); await page.waitForTimeout(1200);
+await page.screenshot({path:'/tmp/claude-0/a16.png'});
+console.log(await botones(page,12));
+await setVal(page,'Peso en kilogramos, serie 3',100); await setVal(page,'Repeticiones, serie 3',6);
+await page.getByText(/^(Guardar cambios|Guardar|Terminar y guardar ejercicio)$/).last().click(); await page.waitForTimeout(1500);
+let t=await texto(page); console.log(t.slice(t.indexOf('Ejercicios\n'), t.indexOf('Prensa de piernas')).replace(/\n+/g,' | '));
+console.log(t.split('\n').filter(Boolean).slice(-3).join(' | '));
+const L=await ls(page); const E=JSON.parse(L['@fitness_tracker_entrenamientos_v1']); console.log(JSON.stringify(E.filter(e=>/Sentadilla/.test(e.ejercicio))));
+await page.getByLabel('Ver progreso de Sentadilla libre con barra').click(); await page.waitForTimeout(1500);
+t=await texto(page); console.log(t.slice(t.lastIndexOf('Progreso\n')).replace(/\n+/g,' | ').slice(0,700));
+await page.screenshot({path:SHOTS+'/06-editar-serie-progreso.png'});
+console.log(errs);
+await context.close();

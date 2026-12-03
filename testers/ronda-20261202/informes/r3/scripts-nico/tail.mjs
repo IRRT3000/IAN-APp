@@ -1,0 +1,1 @@
+export const tail=async(page,L)=>{const t=await L.texto(page); const i=t.lastIndexOf('Primeros pasos'); console.log('---\n'+(i>=0?t.slice(i):t.slice(-1500))); console.log(await page.evaluate(()=>[...document.querySelectorAll('input,textarea')].map(i=>i.getAttribute('aria-label')+'|'+i.value)));};

@@ -29,6 +29,8 @@ import {
   ejercicioActivoDeRutina,
   expandirSuperseries,
   fichaDeRondaAnterior,
+  idsRegistrosRutina,
+  primeraVezEjercicios,
   resumenRutina,
   sanearRutinaEnCurso,
   sumarHecho,
@@ -41,11 +43,12 @@ import { entrenaSinPesas, registrosConPeso } from '../utils/sinPesas';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { resumenParaCompartir } from '../utils/tarjetaCompartir';
 import * as Sharing from 'expo-sharing';
-import FranjaMetaCumplida, { textoNuevoRecord } from './entrenamientos/FranjaMetaCumplida';
+import FranjaMetaCumplida, { textoNuevoRecord, textoNuevosRecords } from './entrenamientos/FranjaMetaCumplida';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { fechasEntreno, textoSemana } from '../utils/motivacionEntrenos';
 import { textoVentana, ventanaActividad } from '../utils/constancia';
 import { useCelebracionMetaSemanal } from '../utils/useCelebracionMetaSemanal';
+import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
 import {
@@ -80,6 +83,14 @@ import {
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
 import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
+import {
+  decidirProgresion,
+  objetivoDesdeProgresion,
+  sugerenciaVigente,
+  tratarComoMenor,
+} from '../utils/progresionSugerida';
+import { cargarRutinas } from '../services/rutinas';
+import { cargarProgresionesPendientes } from '../services/progresionPendiente';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
@@ -112,6 +123,13 @@ export const resumenRegistro = (item) => {
   const partes = [conNumero(series, 'serie', 'series')];
   const max = Number(item?.pesoMaximo ?? item?.peso);
   if (Number.isFinite(max) && max > 0) partes.push(`máx ${formatearPesoSerie(max)} kg`);
+  else {
+    // Spec 278 (CA-5): sin peso, las repeticiones (o los segundos de la plancha) en total.
+    const lista = seriesDeRegistro(item);
+    const enSeg = lista.length > 0 && lista.every((s) => s.segundos === true);
+    const total = lista.reduce((t, s) => t + (Number(s.repeticiones) || 0), 0);
+    if (total > 0) partes.push(enSeg ? `${total} s en total` : conNumero(total, 'repetición', 'repeticiones'));
+  }
   // Mismo cálculo que el resumen del día: los registros antiguos sin volumenTotal también cuentan.
   const volumen = seriesDeRegistro(item).reduce((v, s) => v + s.peso * s.repeticiones, 0);
   if (volumen > 0) partes.push(`volumen ${formatearPesoSerie(volumen)} kg`);
@@ -376,10 +394,11 @@ export default function EntrenamientosView({
     cuenta: motivacion.semana?.cuenta,
   });
   // Spec 116 (RF-1): días con entreno (fuerza o cardio) en los últimos 14; con 0 no se muestra.
-  const lineaVentanaEntrenos = useMemo(
-    () => textoVentana(ventanaActividad({ fechas: fechasEntreno(entrenamientos), hoy: hoyDinamico }), 'Entrenaste'),
-    [entrenamientos, hoyDinamico]
-  );
+  // Spec 282 (CA-5): no mientras la ventana es corta (ya está la fila de la semana).
+  const lineaVentanaEntrenos = useMemo(() => {
+    const v = ventanaActividad({ fechas: fechasEntreno(entrenamientos), hoy: hoyDinamico });
+    return v?.desdeInicio ? null : textoVentana(v, 'Entrenaste');
+  }, [entrenamientos, hoyDinamico]);
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
   // Spec 059, RF-3: si el mismo guardado fue récord, la meta no vuelve a vibrar ni a sonar.
   // Spec 123 (B4): solo se celebra cuando la meta cuenta entrenos (con otra cuenta, «Meta cumplida» sin animación).
@@ -525,6 +544,59 @@ export default function EntrenamientosView({
     () => (fuenteLiveMode ? ultimaSesionEjercicio(fuenteLiveMode, nombreActivo) : null),
     [fuenteLiveMode, nombreActivo]
   );
+  // Spec 273 (CA-9): sugerencias de «Usar en mi próxima sesión». Se leen al montar y al cerrar o cambiar el progreso,
+  // nunca con Live Mode abierto. Solo hoy, sin edición, fuera de superseries y con la misma última sesión.
+  const [pendientes, setPendientes] = useState({});
+  const pendientesMontadoRef = useRef(true);
+  const recargarPendientes = useCallback(() => {
+    cargarProgresionesPendientes().then((mapa) => {
+      if (pendientesMontadoRef.current) setPendientes(mapa);
+    });
+  }, []);
+  useEffect(() => {
+    pendientesMontadoRef.current = true;
+    recargarPendientes();
+    return () => {
+      pendientesMontadoRef.current = false;
+    };
+  }, [recargarPendientes]);
+  const sugerencia = useMemo(
+    () =>
+      !registroEditando && (!esFechaValida(fechaRegistro) || fechaRegistro === hoyDinamico) && !enPasoSuperserie
+        ? sugerenciaVigente(pendientes, nombreActivo, ultimaSesion)
+        : null,
+    [registroEditando, fechaRegistro, hoyDinamico, enPasoSuperserie, pendientes, nombreActivo, ultimaSesion]
+  );
+  // Spec 275 (CA-2): rutinas para la regla de la 271, leídas al montar y al abrir Live Mode (null hasta la primera
+  // lectura; las relecturas conservan la lista anterior). El objetivo de Live Mode sale de esa misma regla.
+  const [rutinasGuardadas, setRutinasGuardadas] = useState(null);
+  const rutinasPedidasRef = useRef(false);
+  useEffect(() => {
+    if (!liveModeVisible && rutinasPedidasRef.current) return undefined;
+    rutinasPedidasRef.current = true;
+    let vigente = true;
+    cargarRutinas().then((lista) => {
+      if (vigente) setRutinasGuardadas(lista);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [liveModeVisible]);
+  const objetivoProgresion = useMemo(() => {
+    if (!fuenteLiveMode || registroEditando || (esFechaValida(fechaRegistro) && fechaRegistro !== hoyDinamico)) {
+      return undefined;
+    }
+    if (rutinasGuardadas === null) return null;
+    return objetivoDesdeProgresion(
+      decidirProgresion({
+        entrenamientos: fuenteLiveMode,
+        nombre: nombreActivo,
+        rutinas: rutinasGuardadas,
+        menor: tratarComoMenor(perfilUsuario),
+      }),
+      ultimaSesion
+    );
+  }, [fuenteLiveMode, registroEditando, fechaRegistro, hoyDinamico, rutinasGuardadas, nombreActivo, perfilUsuario, ultimaSesion]);
   // Spec 083: estancamiento del ejercicio activo con la misma fuente.
   const estancado = useMemo(
     () => (fuenteLiveMode ? detectarEstancamiento(historialEjercicio(fuenteLiveMode, nombreActivo)) : null),
@@ -713,7 +785,7 @@ export default function EntrenamientosView({
         // Si la franja no se va a montar (otro día seleccionado), vibra aquí; `vibrarRecord` evita repetirlo.
         const marca = guardadoEnRef.current;
         if (fecha !== fechaVisible) vibrarRecord(marca);
-        setRecordReciente({
+        const nuevo = {
           ejercicio: datosEjercicio.ejercicio,
           // Spec 151: el peso máximo de lo guardado, para «¡Nuevo récord! Sentadilla 70 kg».
           peso: resumirSeries(seriesDeRegistro({ ejercicio: datosEjercicio.ejercicio, seriesDetalle: datosEjercicio.seriesDetalle })).pesoMaximo,
@@ -722,6 +794,13 @@ export default function EntrenamientosView({
           marca,
           fecha,
           ...(pasada ? { pasada } : {}),
+        };
+        // Spec 261 (CA-5): en la misma pasada de la rutina se juntan los ejercicios con récord (sin repetir).
+        setRecordReciente((previo) => {
+          if (!pasada || previo?.pasada !== pasada || previo?.fecha !== fecha) return nuevo;
+          const lista = Array.isArray(previo.ejercicios) ? previo.ejercicios : [previo.ejercicio];
+          const repetido = lista.some((n) => normalizarNombre(n) === normalizarNombre(nuevo.ejercicio));
+          return { ...nuevo, ejercicios: repetido ? lista : [...lista, nuevo.ejercicio] };
         });
       } else {
         // Con rutina en curso se conserva el récord que ya dio esta misma pasada.
@@ -880,8 +959,13 @@ export default function EntrenamientosView({
         try {
           const rcFinal = rutinaConHecho(rutinaTerminada, datosEjercicio, unida ? null : listaActualizada, esRecordFinal);
           entradaResumen = { ...resumenRutina(rcFinal, Date.now()), fecha: fechaConsolidacion };
+          // Spec 261 (CA-4): con los ids, la tarjeta recalcula si luego se edita o borra una serie.
+          const ids = idsRegistrosRutina(listaActualizada, rutinaTerminada, fechaConsolidacion);
+          if (ids.length > 0) entradaResumen = { ...entradaResumen, ids };
           // Spec 182: sin entrenos de días anteriores, es la primera sesión («Primera sesión hecha»).
           if (!listaActualizada.some((e) => e?.fecha < fechaConsolidacion)) entradaResumen = { ...entradaResumen, primera: true };
+          // Spec 278 (CA-6): ninguno de estos ejercicios tenía registros de otro día («Primera vez con estos ejercicios»).
+          if (!entradaResumen.primera && primeraVezEjercicios(listaActualizada, ids, fechaConsolidacion)) entradaResumen = { ...entradaResumen, primeraRutina: true };
           setResumenRutinaHoy(entradaResumen);
           anunciar(textoResumenRutina(entradaResumen));
         } catch (errorResumen) {
@@ -1045,7 +1129,12 @@ export default function EntrenamientosView({
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) =>
           esCardio(item) ? (
-            <TarjetaCardio item={item} onEditar={iniciarEdicion} onBorrar={borrarEntrenamiento} />
+            <TarjetaCardio
+              item={item}
+              pesoKg={perfilCompleto(perfilUsuario) ? perfilUsuario.pesoKgActual ?? perfilUsuario.pesoKgBase : null}
+              onEditar={iniciarEdicion}
+              onBorrar={borrarEntrenamiento}
+            />
           ) : (
           <TarjetaEntrenamientoItem
             item={item}
@@ -1121,7 +1210,8 @@ export default function EntrenamientosView({
                         ]
                   }
                 />
-                {esHoy && motivacion.cargado && motivacion.semana ? (
+                {/* Spec 267 (CA-7): la fila «Semana» solo con la meta que cuenta entrenos. */}
+                {esHoy && celebraEntreno && motivacion.cargado && motivacion.semana ? (
                   <View>
                     <View style={styles.filaMotivacion} accessible accessibilityLabel={textoFilaSemana.leido}>
                       <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
@@ -1138,9 +1228,13 @@ export default function EntrenamientosView({
                 {recordReciente && recordReciente.fecha === fechaSeleccionada ? (
                   <FranjaMetaCumplida
                     key={recordReciente.marca}
-                    texto={textoNuevoRecord(recordReciente.ejercicio, recordReciente.peso)}
-                    ejercicio={recordReciente.ejercicio}
-                    peso={recordReciente.peso}
+                    texto={
+                      recordReciente.ejercicios?.length > 1
+                        ? textoNuevosRecords(recordReciente.ejercicios)
+                        : textoNuevoRecord(recordReciente.ejercicio, recordReciente.peso)
+                    }
+                    ejercicio={recordReciente.ejercicios?.length > 1 ? undefined : recordReciente.ejercicio}
+                    peso={recordReciente.ejercicios?.length > 1 ? undefined : recordReciente.peso}
                     pesoAnterior={recordReciente.pesoAnterior}
                     onAsentado={() => vibrarRecord(recordReciente.marca)}
                   />
@@ -1309,6 +1403,8 @@ export default function EntrenamientosView({
         onDescartarEjercicio={manejarDescartarLiveMode}
         rutinaEnCurso={registroEditando ? null : rutinaEnCurso}
         onSaltarEjercicio={manejarSaltarEjercicio}
+        sugerencia={registroEditando ? null : sugerencia}
+        objetivoProgresion={registroEditando ? undefined : objetivoProgresion}
       />
 
       {progresoDe ? (
@@ -1318,7 +1414,12 @@ export default function EntrenamientosView({
           nombreEjercicio={progresoDe}
           entrenamientos={entrenamientos}
           puedeCompartir={puedeCompartir}
-          onCerrar={() => setProgresoDe(null)}
+          perfil={perfilUsuario}
+          onCerrar={() => {
+            setProgresoDe(null);
+            recargarPendientes();
+          }}
+          onSugerenciaCambiada={recargarPendientes}
           onIrAConfiguracion={
             onAbrirConfiguracion
               ? () => {

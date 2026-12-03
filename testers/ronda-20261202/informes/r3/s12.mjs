@@ -1,0 +1,11 @@
+import {abrir,texto,ls,cola,clic,escribe,botones,hacerEjercicio,SHOTS} from './lib-andres.mjs';
+const {context,page,errs}=await abrir(new Date(2026,11,8,19,20));
+await clic(page,'Seguir',{w:1500});
+let t=await texto(page); console.log(t.slice(t.lastIndexOf('En curso')).replace(/\n+/g,' | ').slice(0,400));
+console.log(await page.evaluate(()=>[...document.querySelectorAll('input')].map(i=>[i.getAttribute('aria-label'),i.value])));
+await clic(page,/Terminar y guardar ejercicio/,{w:2000});
+t=await texto(page); console.log(t.slice(t.indexOf('Rutina terminada')).replace(/\n+/g,' | ').slice(0,700));
+await page.screenshot({path:'/tmp/claude-0/a12.png'});
+const L=await ls(page); const E=JSON.parse(L['@fitness_tracker_entrenamientos_v1']); console.log(E.filter(e=>e.fecha==='2026-12-08').map(e=>e.ejercicio+' '+JSON.stringify(e.seriesDetalle.map(s=>s.peso+'x'+s.repeticiones))));
+console.log(errs);
+await context.close();

@@ -38,6 +38,7 @@ import { reproducirSonido } from '../services/sonidos';
 import { etiquetaCampoSerie, etiquetaFechaConAnioSiOtro } from '../utils/etiquetasFecha';
 import { esFechaValida, obtenerFechaLocal } from '../utils/dateUtilsLocal';
 import { seriesCompletasDeRegistro } from '../utils/progresoEjercicio';
+import { esEjercicioDeTiempo } from '../utils/ejercicioDeTiempo';
 import {
   LETRA_TIPO,
   SIGNO_MENOS,
@@ -69,7 +70,9 @@ import {
   MAX_SERIES,
   entradaConUnidad,
   limpiarDecimal,
+  minutosEnCurso,
   numeroEstricto,
+  segundosDesdeMinutos,
   soloCaracteresNumericos,
   traeUnidad,
 } from '../utils/entradaNumerica';
@@ -80,6 +83,14 @@ import {
 } from '../utils/validacionSeries';
 import { PASO_PESO_KG, PASO_REPS, ajustarValor, marcarHecha } from '../utils/seriesRapidas';
 import { avisoCopiasAlGuardar, esCopiaSinTocar, rellenarRepsObjetivo, sinCopiaAuto } from '../utils/copiaSerie';
+import {
+  filasCambiadas,
+  filasDeSugerencia,
+  filasSonSugerencia,
+  textoSeriesSugerencia,
+  todasSugerenciaSinTocar,
+} from '../utils/progresionSugerida';
+import AvisoSugerencia from './entrenamientos/AvisoSugerencia';
 import { formatearPesoSerie, pesoATexto } from '../utils/formatoNumero';
 import { anchoTextoEstimado } from '../utils/anchoTexto';
 import { manejarEspacio } from '../utils/teclaEspacio';
@@ -95,6 +106,8 @@ import {
 const TEXTO_LISTO_TECLADO = 'Listo / Ocultar teclado';
 // Spec 142: marcador del campo de peso vacío en un ejercicio con el propio cuerpo (antes «PC»).
 export const MARCADOR_MI_PESO = 'Mi peso';
+// Spec 280 (CA-5): tras saltar un ejercicio, se ignoran «Saltar ejercicio» y «Cómo se hace» durante este tiempo.
+const ESPERA_TRAS_SALTAR_MS = 600;
 const etiquetaDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} s`);
 const nombreDuracion = (s) => (s === 0 ? 'Sin descanso' : `${s} segundos`);
 
@@ -131,6 +144,10 @@ export default function LiveModeModal({
   onSaltarEjercicio,
   // Spec 105a: mejor peso anterior de este ejercicio (sin el registro en edición) para el «¿Seguro?».
   pesoMaximoPrevio = null,
+  // Spec 273b (CA-4): sugerencia guardada de «Mi próxima sesión» (null: todo como antes).
+  sugerencia = null,
+  // Spec 275 (CA-3): objetivo de la regla de la 271 (sin valor por defecto: `undefined` usa la Spec 083; `null`, ninguno).
+  objetivoProgresion,
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
@@ -144,6 +161,8 @@ export default function LiveModeModal({
   const guardandoRef = useRef(false);
   // Spec 171 (CA-1): hora del último guardado; un segundo toque pegado al primero no guarda otra vez.
   const ultimoGuardadoRef = useRef(0);
+  // Spec 280 (CA-5): hora del último salto; un segundo toque pegado no salta otra vez ni abre «Cómo se hace».
+  const saltoRecienteRef = useRef(0);
   const eligioDuracionRef = useRef(false);
   const [duracionDescanso, setDuracionDescanso] = useState(null);
   const temporizador = useTemporizadorDescanso({
@@ -322,6 +341,19 @@ export default function LiveModeModal({
   // Spec 125: las filas tal como las preparó el plan; saltar sin tocarlas no pregunta (no lo escribió el usuario).
   // Spec 139: también las de cualquier rutina (rellenas igual que en el plan).
   const filasPlanRef = useRef(null);
+  // Spec 273b: la sugerencia se lee por un ref en el efecto que crea las filas (sus dependencias no cambian).
+  const sugerenciaRef = useRef(null);
+  useEffect(() => {
+    sugerenciaRef.current = sugerencia;
+  });
+  // Spec 273b (CA-6): las filas que se ven son las de la sugerencia (aviso arriba de la tabla).
+  const [sugerenciaCargada, setSugerenciaCargada] = useState(false);
+  // Spec 275 (CA-6 y CA-7): las filas vienen de «Usar lo de la última vez» desde la sugerencia; y las filas que puso
+  // la app en la última carga (para preguntar antes de pisar cambios).
+  const [ultimaVezDesdeSugerencia, setUltimaVezDesdeSugerencia] = useState(false);
+  // Spec 280 (CA-1): el borrador ganó sobre una sugerencia usable que no coincide con sus filas.
+  const [retomadoConSugerencia, setRetomadoConSugerencia] = useState(false);
+  const filasCargadasRef = useRef(null);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -343,6 +375,12 @@ export default function LiveModeModal({
     if (!visible || !ejercicioActivo) {
       return;
     }
+    // Spec 273b (CA-5): fuera del plan y de una superserie.
+    const sugerenciaUsable =
+      sugerenciaRef.current && itemRutina?.plan !== true && itemRutina?.grupo === undefined ? sugerenciaRef.current : null;
+    let conSugerencia = false;
+    let retomado = false;
+    filasCargadasRef.current = null;
 
     if (registroEditando) {
       // Spec 031: en edición se cargan las series guardadas y nunca el borrador.
@@ -366,6 +404,26 @@ export default function LiveModeModal({
     ) {
       filasPlanRef.current = null;
       setSeries(draftInicial.seriesDetalle.map((s) => ({ ...s })));
+      // Spec 273b (CA-10 y CA-12): el borrador gana; si sus filas son la sugerencia sin tocar, el aviso vuelve.
+      conSugerencia = filasSonSugerencia(draftInicial.seriesDetalle, sugerenciaUsable, {
+        conPeso: ejercicioActivo?.implemento !== 'Corporal',
+      });
+      // Spec 275 (C2): con el aviso de vuelta, se pregunta si luego se tocan las filas.
+      if (conSugerencia) filasCargadasRef.current = draftInicial.seriesDetalle.map((f) => ({ ...f }));
+      // Spec 280 (CA-1): con sugerencia y filas cambiadas, aviso «Retomaste tus series»; volver a ella pregunta.
+      if (!conSugerencia && sugerenciaUsable) {
+        retomado = true;
+        filasCargadasRef.current = filasDeSugerencia(sugerenciaUsable, { conPeso: ejercicioActivo?.implemento !== 'Corporal' });
+      }
+    } else if (sugerenciaUsable) {
+      // Spec 273b (CA-5): filas de la app con la sugerencia (mandan sobre la última vez y las series del ítem).
+      // Saltar sin tocarlas no pregunta, como con las filas de una rutina (Spec 125/139).
+      // Spec 275 (CA-5): peso corporal con columna de peso → «0» en cada fila.
+      const filasSugerencia = filasDeSugerencia(sugerenciaUsable, { conPeso: ejercicioActivo?.implemento !== 'Corporal' });
+      filasPlanRef.current = filasSugerencia;
+      filasCargadasRef.current = filasSugerencia;
+      setSeries(filasSugerencia);
+      conSugerencia = true;
     } else if (itemRutina) {
       // Spec 125 (B3): filas del plan ya rellenas con las reps (o segundos) de la semana. En el gimnasio, el peso de
       // la última vez (si lo hay); en peso corporal y en segundos, sin peso.
@@ -374,16 +432,23 @@ export default function LiveModeModal({
       const deRutinaNormal = itemRutina.plan !== true;
       const reps =
         Number.isInteger(itemRutina.repeticiones) && itemRutina.repeticiones > 0 ? String(itemRutina.repeticiones) : '';
-      const conPeso = ejercicioActivo?.implemento !== 'Corporal' && itemRutina.segundos !== true;
-      const previas = conPeso && Array.isArray(ultimaVistaRef.current?.series) ? ultimaVistaRef.current.series : [];
+      // Spec 260 (CA-2): un ejercicio de tiempo (plancha) va en segundos aunque el ítem no traiga `segundos`.
+      const deTiempo = itemRutina.segundos === true || esEjercicioDeTiempo(ejercicioActivo?.nombre);
+      const conPeso = ejercicioActivo?.implemento !== 'Corporal' && !deTiempo;
+      // Spec 261 (CA-3): la última vez se lee también sin peso (sus reps cuentan en peso corporal y en segundos).
+      const previas = Array.isArray(ultimaVistaRef.current?.series) ? ultimaVistaRef.current.series : [];
+      // Spec 261 (CA-3): en una rutina normal, sin última vez, el peso objetivo del ítem.
+      const pesoObjetivo = deRutinaNormal && typeof itemRutina.pesoKg === 'number' ? pesoATexto(itemRutina.pesoKg) : '';
       const filasPlan = Array.from({ length: Math.max(1, Number(itemRutina.series) || 1) }, (_, idx) => {
         const previa = previas[idx] ?? previas[previas.length - 1];
+        const repsPrevia = Number(previa?.repeticiones);
         return {
           serie: idx + 1,
-          peso: previa && Number(previa.peso) > 0 ? pesoATexto(previa.peso) : '',
-          repeticiones: reps,
+          peso: !conPeso ? '' : previa && Number(previa.peso) > 0 ? pesoATexto(previa.peso) : previa ? '' : pesoObjetivo,
+          // Spec 261 (CA-3): en una rutina normal, primero las reps de la última vez; el plan sigue con las suyas.
+          repeticiones: deRutinaNormal && Number.isInteger(repsPrevia) && repsPrevia > 0 ? String(repsPrevia) : reps,
           // Spec 126 (RF-7): la fila de una plancha lleva ya el flag que se guarda con la serie.
-          ...(itemRutina.segundos === true ? { segundos: true } : {}),
+          ...(deTiempo ? { segundos: true } : {}),
           ...(deRutinaNormal ? { copiaAuto: true } : {}),
         };
       });
@@ -396,9 +461,14 @@ export default function LiveModeModal({
           serie: 1,
           peso: '',
           repeticiones: '',
+          // Spec 260 (CA-2): la primera fila de una plancha nace en segundos; «Añadir serie» copia el flag.
+          ...(esEjercicioDeTiempo(ejercicioActivo?.nombre) ? { segundos: true } : {}),
         },
       ]);
     }
+    setSugerenciaCargada(conSugerencia);
+    setUltimaVezDesdeSugerencia(false);
+    setRetomadoConSugerencia(retomado);
     setErrorValidacion('');
     setSeriesInvalidas({});
     setCampoActivo(null);
@@ -615,7 +685,14 @@ export default function LiveModeModal({
     // se queda como estaba. Sin letras, el filtro de la Spec 138 tecla a tecla.
     const texto = String(valor ?? '');
     let limpio;
-    if (traeUnidad(texto)) {
+    const filaEnSegundos = series[indice]?.segundos === true || itemRutina?.segundos === true;
+    if (campo === 'repeticiones' && filaEnSegundos && texto.includes(':')) {
+      // Spec 275 (CA-9): «1:30» son 90 s; un «M:» o «M:S» a medio teclear se conserva para seguir escribiendo.
+      const enSegundosTexto = segundosDesdeMinutos(texto);
+      if (enSegundosTexto !== null) limpio = enSegundosTexto;
+      else if (minutosEnCurso(texto)) limpio = texto.trim();
+      else return;
+    } else if (traeUnidad(texto)) {
       const filaActual = series[indice];
       const tipo = campo === 'peso' ? 'peso' : filaActual?.segundos === true || itemRutina?.segundos === true ? 'segundos' : 'reps';
       const interpretado = entradaConUnidad(texto, tipo, { decimales: 2 });
@@ -647,6 +724,13 @@ export default function LiveModeModal({
       return resto.peso || resto.repeticiones ? { ...otras, [indice]: resto } : otras;
     });
   };
+  // Spec 275 (C1): al salir del campo, un «M:» o «M:S» a medio teclear pasa a segundos («1:» → 60, «1:3» → 63).
+  const cerrarMinutos = (idx) => {
+    const fila = seriesRef.current[idx];
+    if (!fila || !(fila.segundos === true || itemRutina?.segundos === true) || !minutosEnCurso(fila.repeticiones)) return;
+    const cerrado = segundosDesdeMinutos(fila.repeticiones, { alCerrar: true });
+    if (cerrado !== null) actualizarCampoSerie(idx, 'repeticiones', cerrado);
+  };
 
   // Spec 036/040: «La última vez» solo con la tabla sin tocar y fuera de edición.
   // Spec 101: con una rutina, la tabla sin tocar son sus filas preparadas vacías (quitar una vacía no la «toca»).
@@ -665,7 +749,8 @@ export default function LiveModeModal({
       const { rpe, ...opcionales } = opcionalesValidos(s, { corporal });
       return {
         serie: i + 1,
-        peso: pesoATexto(s.peso),
+        // Spec 280 (CA-4): en peso corporal sin lastre, peso vacío («Mi peso») en vez de «0».
+        peso: corporal && !(Number(s.peso) > 0) ? '' : pesoATexto(s.peso),
         repeticiones: String(s.repeticiones),
         ...opcionales,
         ...(anotarRPE && rpe !== undefined ? { rpe } : {}),
@@ -681,6 +766,54 @@ export default function LiveModeModal({
     setSeriesInvalidas({});
     vibrarSeleccionBascula();
     anunciar('Series de la última vez cargadas');
+    return nuevas;
+  };
+  // Spec 273b (CA-7): deja las filas de la última vez; la sugerencia guardada no se borra.
+  // Spec 275 (CA-6 y CA-7): pregunta si se tocaron las filas y el aviso se queda con «Volver a la sugerencia».
+  const usarUltimaVez = () => {
+    const cargar = () => {
+      filasPlanRef.current = null;
+      const nuevas = repetirUltimaSesion();
+      setSugerenciaCargada(false);
+      setUltimaVezDesdeSugerencia(true);
+      filasCargadasRef.current = nuevas ?? null;
+    };
+    if (!filasCambiadas(seriesRef.current, filasCargadasRef.current)) {
+      cargar();
+      return;
+    }
+    mostrarAlerta('¿Cambiar tus series por las de la última vez?', 'Se pierden los cambios que hiciste.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Cambiar', onPress: cargar },
+    ]);
+  };
+  // Spec 275 (CA-7): vuelve a las filas de la sugerencia y al aviso de la Spec 273.
+  const volverASugerencia = () => {
+    const cargar = () => {
+      if (!sugerencia) return;
+      const filas = filasDeSugerencia(sugerencia, { conPeso: !corporal });
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+      filasPlanRef.current = filas;
+      seriesRef.current = filas;
+      setSeries(filas);
+      persistirDraftInmediato(filas);
+      setSugerenciaCargada(true);
+      setUltimaVezDesdeSugerencia(false);
+      setRetomadoConSugerencia(false);
+      filasCargadasRef.current = filas;
+      anunciar('Sugerencia cargada');
+    };
+    if (!filasCambiadas(seriesRef.current, filasCargadasRef.current)) {
+      cargar();
+      return;
+    }
+    mostrarAlerta('¿Cambiar tus series por la sugerencia?', 'Se pierden los cambios que hiciste.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Cambiar', onPress: cargar },
+    ]);
   };
 
   // Spec 083: objetivo de hoy por doble progresión; «Usar objetivo» lo carga como «Repetir».
@@ -689,8 +822,13 @@ export default function LiveModeModal({
   const enSegundos =
     itemRutina?.segundos === true || (series.length > 0 && series.every((s) => s?.segundos === true));
   const objetivo = useMemo(
-    () => (esEdicion || enSegundos ? null : objetivoDeHoy(ultimaVista)),
-    [esEdicion, enSegundos, ultimaVista]
+    () =>
+      esEdicion || enSegundos
+        ? null
+        : objetivoProgresion !== undefined
+          ? objetivoProgresion
+          : objetivoDeHoy(ultimaVista),
+    [esEdicion, enSegundos, objetivoProgresion, ultimaVista]
   );
   // Spec 125 (B3, menor 2): «Subir a X kg» con su propia condición; solo cambia el peso de las filas de la rutina.
   // Revisión (M2): se oculta cuando todas las filas ya llevan el peso objetivo (o más).
@@ -705,7 +843,9 @@ export default function LiveModeModal({
   // (se guarda con peso 0); vuelve si alguna serie es asistida, porque ahí se anota la ayuda.
   const sinColumnaPeso = itemRutina?.plan === true && corporal && !series.some((s) => s?.asistida === true);
   // Spec 139: también en las rutinas normales (con las filas rellenas ya no salen «Repetir» ni «Usar objetivo»).
-  const avisoSubirPeso = Boolean(itemRutina) && !enSegundos && !sinColumnaPeso && objetivo?.tipo === 'peso' && !filasConObjetivo;
+  // Spec 273b (CA-6): con la sugerencia a la vista, sin «Subir a X kg» (una sola propuesta).
+  const avisoSubirPeso =
+    Boolean(itemRutina) && !enSegundos && !sinColumnaPeso && objetivo?.tipo === 'peso' && !filasConObjetivo && !sugerenciaCargada;
   const pesoSubida = avisoSubirPeso ? Math.max(...objetivo.series.map((s) => Number(s.peso) || 0)) : 0;
   const subirPesoPlan = () => {
     if (!avisoSubirPeso) return;
@@ -730,7 +870,8 @@ export default function LiveModeModal({
     if (!objetivo?.series?.length) return;
     const nuevas = objetivo.series.map((s, i) => ({
       serie: i + 1,
-      peso: pesoATexto(s.peso),
+      // Spec 280 (CA-4): en peso corporal sin lastre, peso vacío («Mi peso») en vez de «0».
+      peso: corporal && !(Number(s.peso) > 0) ? '' : pesoATexto(s.peso),
       repeticiones: String(s.repeticiones),
     }));
     if (autoSaveTimerRef.current) {
@@ -834,23 +975,25 @@ export default function LiveModeModal({
       clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;
     }
-    // Spec 218 (CA-1): la fila siguiente que rellenó la app (`copiaAuto`, con reps y sin peso) toma el peso de esta.
-    const siguiente = resultado.marcada ? resultado.series[idx + 1] : null;
+    // Spec 218 (CA-1) y Spec 280 (CA-6): las filas siguientes que rellenó la app (`copiaAuto`, con reps y sin peso)
+    // toman el peso de esta, en cascada hasta la primera que no lo cumpla.
     const pesoHecha = String(resultado.series[idx]?.peso ?? '').trim();
-    const rellenarSiguiente =
-      siguiente &&
-      siguiente.copiaAuto === true &&
-      !siguiente.hecha &&
-      !String(siguiente.peso ?? '').trim() &&
-      String(siguiente.repeticiones ?? '').trim() &&
-      siguiente.segundos !== true &&
-      itemRutina?.segundos !== true &&
-      !corporal &&
-      !sinColumnaPeso &&
-      pesoHecha;
-    const finales = rellenarSiguiente
-      ? resultado.series.map((s, i) => (i === idx + 1 ? { ...s, peso: pesoHecha } : s))
-      : resultado.series;
+    const copiarPeso =
+      resultado.marcada && itemRutina?.segundos !== true && !corporal && !sinColumnaPeso && pesoHecha;
+    const filaRellenable = (s) =>
+      s.copiaAuto === true &&
+      !s.hecha &&
+      !String(s.peso ?? '').trim() &&
+      String(s.repeticiones ?? '').trim() &&
+      s.segundos !== true;
+    let fin = idx + 1;
+    if (copiarPeso) {
+      while (fin < resultado.series.length && filaRellenable(resultado.series[fin])) fin += 1;
+    }
+    const finales =
+      fin > idx + 1
+        ? resultado.series.map((s, i) => (i > idx && i < fin ? { ...s, peso: pesoHecha } : s))
+        : resultado.series;
     seriesRef.current = finales;
     setSeries(finales);
     persistirDraftInmediato(finales);
@@ -895,13 +1038,17 @@ export default function LiveModeModal({
   const ajustarCampo = (idx, campo, signo) => {
     const fila = seriesRef.current[idx];
     if (!fila || (campo !== 'peso' && campo !== 'repeticiones')) return;
-    const delta = signo * (campo === 'peso' ? PASO_PESO_KG : PASO_REPS);
-    const nuevo = ajustarValor(fila[campo], { campo, delta, base: valorAnterior(idx, campo) });
+    // Spec 275 (CA-10): en una fila en segundos, ±5 s; un «M:» a medio teclear parte de sus segundos.
+    const enSeg = campo === 'repeticiones' && (fila.segundos === true || itemRutina?.segundos === true);
+    const delta = signo * (campo === 'peso' ? PASO_PESO_KG : enSeg ? 5 : PASO_REPS);
+    const actual =
+      enSeg && minutosEnCurso(fila[campo]) ? segundosDesdeMinutos(fila[campo], { alCerrar: true }) ?? '' : fila[campo];
+    const nuevo = ajustarValor(actual, { campo, delta, base: valorAnterior(idx, campo) });
     // Dos toques antes del siguiente render suman dos veces.
     seriesRef.current = seriesRef.current.map((s, i) => (i === idx ? { ...s, [campo]: nuevo } : s));
     vibrarSeleccionBascula();
     actualizarCampoSerie(idx, campo, nuevo);
-    anunciar(`Serie ${idx + 1}: ${nuevo} ${campo === 'peso' ? 'kg' : 'repeticiones'}`);
+    anunciar(`Serie ${idx + 1}: ${nuevo} ${campo === 'peso' ? 'kg' : enSeg ? 'segundos' : 'repeticiones'}`);
   };
   /**
    * Spec 121 (RF-2): cambio de la hoja «Más opciones»: merge inmutable en la fila (`null` quita el campo) y
@@ -975,8 +1122,9 @@ export default function LiveModeModal({
   };
 
   /** M4: acciones del lector de pantalla de cada campo de serie. */
-  const accionesCampo = (campo) => {
-    const unidad = campo === 'peso' ? '2,5 kg' : '1 rep';
+  const accionesCampo = (campo, idx) => {
+    const enSeg = series[idx]?.segundos === true || itemRutina?.segundos === true;
+    const unidad = campo === 'peso' ? '2,5 kg' : enSeg ? '5 s' : '1 rep';
     return [
       { name: 'sumar', label: `Sumar ${unidad}` },
       { name: 'restar', label: `Restar ${unidad}` },
@@ -1033,14 +1181,16 @@ export default function LiveModeModal({
     );
   };
 
+  const saltoReciente = () => Date.now() - saltoRecienteRef.current < ESPERA_TRAS_SALTAR_MS;
   // Spec 101, RF-11: pasa al siguiente sin guardar; con algo escrito, antes pregunta.
   const saltarEjercicio = () => {
-    if (!itemRutina || guardandoRef.current) return;
+    if (!itemRutina || guardandoRef.current || saltoReciente()) return;
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;
     }
     const saltar = () => {
+      saltoRecienteRef.current = Date.now();
       saltarDescanso();
       if (typeof onSaltarEjercicio === 'function') onSaltarEjercicio();
     };
@@ -1113,7 +1263,13 @@ export default function LiveModeModal({
 
     // Spec 126 (RF-7): en un ejercicio de segundos del plan cada serie se guarda con `segundos: true` (también las
     // añadidas); fuera del plan, cada fila conserva su propio flag (un registro mixto no se convierte).
-    const seriesEnUnidad = itemRutina?.segundos === true ? series.map((s) => ({ ...s, segundos: true })) : series;
+    // Spec 275 (C1): un «M:» o «M:S» a medio teclear se guarda en segundos (si no se entiende, la Spec 105a avisa).
+    const seriesEnUnidad = (itemRutina?.segundos === true ? series.map((s) => ({ ...s, segundos: true })) : series).map(
+      (s) =>
+        s?.segundos === true && minutosEnCurso(s.repeticiones)
+          ? { ...s, repeticiones: segundosDesdeMinutos(s.repeticiones, { alCerrar: true }) ?? s.repeticiones }
+          : s
+    );
     // Spec 134 (E2): en una rutina, una fila con peso y sin reps toma las reps que muestra el campo en gris
     // (en segundos el campo muestra la unidad, así que no se rellena).
     const seriesConReps =
@@ -1145,6 +1301,21 @@ export default function LiveModeModal({
     // Spec 105a (D3): un valor raro se confirma antes. El candado se toma ya, para que un doble toque no
     // abra dos diálogos; «Revisar» lo suelta y «Guardar igual» guarda con él tomado.
     guardandoRef.current = true;
+    // Spec 273b (CA-8): si todas las filas son la sugerencia sin tocar ni marcar, se pregunta antes (mismo candado).
+    if (sugerenciaCargada && todasSugerenciaSinTocar(seriesVisibles)) {
+      mostrarAlerta('¿Hiciste la sugerencia tal cual?', 'Las series las puso la app y no marcaste ninguna como hecha.', [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+          onPress: () => {
+            guardandoRef.current = false;
+            persistirDraftInmediato(series);
+          },
+        },
+        { text: 'Sí, guardar', onPress: () => seguirTrasCopias(preparadas.series) },
+      ]);
+      return;
+    }
     // Spec 134 (E1): las series que «Agregar Serie» rellenó al final y no se tocaron se preguntan antes. Mismo
     // candado: «Cancelar» (o Escape) lo suelta y vuelve a la sesión; las otras dos respuestas siguen con él tomado.
     const copias = avisoCopiasAlGuardar(seriesVisibles, preparadas.series, { corporal });
@@ -1262,6 +1433,7 @@ export default function LiveModeModal({
           texto="Cómo se hace"
           etiqueta={`Cómo se hace: ${nombreCanonicoEjercicio(ejercicioActivo.nombre)}`}
           onPress={() => {
+            if (saltoReciente()) return;
             vibrarSeleccionBascula();
             setComoSeHaceVisible(true);
           }}
@@ -1421,6 +1593,25 @@ export default function LiveModeModal({
           {/* Spec 108 (RF-1): bloque con rol de alerta en la web; la key nueva lo vuelve a anunciar. */}
           <AvisoError key={`error-${intentoError}`} mensaje={errorValidacion} testID="error-live-mode" />
 
+          {/* Spec 273b (CA-6): aviso de la sugerencia, dentro del scroll y encima de la tabla (INC-017). */}
+          {sugerenciaCargada && sugerencia ? (
+            <AvisoSugerencia
+              texto={`Sugerencia de tu próxima sesión: ${textoSeriesSugerencia(sugerencia)}. Puedes cambiar cualquier dato.`}
+              onUsarUltimaVez={ultimaVista?.seriesTodas?.length ? usarUltimaVez : null}
+            />
+          ) : ultimaVezDesdeSugerencia && sugerencia ? (
+            <AvisoSugerencia
+              texto="Cargaste las series de la última vez."
+              accion={{ texto: 'Volver a la sugerencia', icono: 'corner-up-left', onPress: volverASugerencia }}
+            />
+          ) : retomadoConSugerencia && sugerencia ? (
+            // Spec 280 (CA-2): el borrador ganó con las filas cambiadas; volver a la sugerencia pregunta.
+            <AvisoSugerencia
+              texto={`Retomaste tus series. Tu sugerencia: ${textoSeriesSugerencia(sugerencia)}.`}
+              accion={{ texto: 'Volver a la sugerencia', icono: 'corner-up-left', onPress: volverASugerencia }}
+            />
+          ) : null}
+
           {/* Tabla de Series. Spec 105b: va antes que «La última vez» para que las filas se vean al abrir. */}
           <View style={styles.tablaSeries} testID="tabla-series" onLayout={medirTabla}>
             <View style={styles.filaEncabezadoTabla}>
@@ -1535,7 +1726,7 @@ export default function LiveModeModal({
                         setFocoEnSerie(true);
                       }}
                       onBlur={() => setFocoEnSerie(false)}
-                      accessibilityActions={esEdicion ? undefined : accionesCampo('peso')}
+                      accessibilityActions={esEdicion ? undefined : accionesCampo('peso', idx)}
                       onAccessibilityAction={esEdicion ? undefined : alAccionCampo(idx, 'peso')}
                     />
                   </View>
@@ -1564,8 +1755,11 @@ export default function LiveModeModal({
                         setCampoActivo({ idx, campo: 'repeticiones' });
                         setFocoEnSerie(true);
                       }}
-                      onBlur={() => setFocoEnSerie(false)}
-                      accessibilityActions={esEdicion ? undefined : accionesCampo('repeticiones')}
+                      onBlur={() => {
+                        setFocoEnSerie(false);
+                        cerrarMinutos(idx);
+                      }}
+                      accessibilityActions={esEdicion ? undefined : accionesCampo('repeticiones', idx)}
                       onAccessibilityAction={esEdicion ? undefined : alAccionCampo(idx, 'repeticiones')}
                     />
                     {rpeFila ? <Text style={styles.rpeFila}>{rpeFila}</Text> : null}
@@ -1602,6 +1796,7 @@ export default function LiveModeModal({
                     <BotonesAjusteSerie
                       campo="repeticiones"
                       serie={idx + 1}
+                      segundos={series[idx]?.segundos === true || itemRutina?.segundos === true}
                       onAjustar={(signo) => ajustarCampo(idx, 'repeticiones', signo)}
                       estirar
                       style={styles.ajusteWebGrupo}
@@ -1646,7 +1841,7 @@ export default function LiveModeModal({
               onRepetir={repetirUltimaSesion}
               objetivo={objetivo}
               onUsarObjetivo={usarObjetivo}
-              estancado={esEdicion ? null : estancado}
+              estancado={esEdicion || objetivo?.tipo === 'descarga' ? null : estancado}
             />
           ) : null}
 
@@ -1694,6 +1889,7 @@ export default function LiveModeModal({
               <BotonesAjusteSerie
                 campo={campoActivo.campo}
                 serie={campoActivo.idx + 1}
+                segundos={series[campoActivo.idx]?.segundos === true || itemRutina?.segundos === true}
                 onAjustar={ajustarCampoActivo}
                 testID="ajuste-serie-teclado"
               />

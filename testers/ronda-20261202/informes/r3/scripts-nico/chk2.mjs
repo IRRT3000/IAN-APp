@@ -1,0 +1,2 @@
+export default async (page,L)=>{ console.log(await page.evaluate(()=>{const a=JSON.parse(localStorage.getItem('@fitness_tracker_sesiones_estudio_v1:2026-12')); return a.map(s=>[s.fecha,s.minutos,s.tema,s.materiaId].join(' | '));})); console.log(localStorage.getItem ? await page.evaluate(()=>localStorage.getItem('@fitness_tracker_cronometro_estudio_v1')) : '');
+ await L.clic(page,'Estudio',{w:1500}); const t=await L.texto(page); const i=t.lastIndexOf('Materias'); console.log(t.slice(i,i+500).replace(/\n+/g,' ')); await L.shot(page,'tmp'); };

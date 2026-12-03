@@ -8,13 +8,15 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import MenuOpcionesRegistro from './MenuOpcionesRegistro';
 import { TOKENS } from '../../theme/tokens';
-import { textoCardio } from '../../utils/cardio';
+import { kcalCardio, textoCardio } from '../../utils/cardio';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 
-export default function TarjetaCardio({ item, onEditar, onBorrar }) {
+export default function TarjetaCardio({ item, pesoKg, onEditar, onBorrar }) {
   const nombre = String(item?.ejercicio ?? '').trim() || 'cardio';
+  // Spec 259 (CA-3): estimación informativa con el peso del perfil; sin ella, solo «Cardio».
+  const kcal = kcalCardio(item, pesoKg);
   return (
     <View style={styles.tarjeta}>
       <View style={styles.cabecera}>
@@ -23,7 +25,14 @@ export default function TarjetaCardio({ item, onEditar, onBorrar }) {
         </View>
         <View style={styles.info}>
           <Text style={styles.texto}>{textoCardio(item)}</Text>
-          <Text style={styles.subtitulo}>Cardio</Text>
+          <Text
+            style={styles.subtitulo}
+            accessibilityLabel={kcal === null ? undefined : `Cardio, unas ${kcal} kilocalorías estimadas`}
+          >
+            {kcal === null ? 'Cardio' : `Cardio · unas ${kcal}\u00A0kcal`}
+          </Text>
+          {/* Spec 267 (CA-4): las kcal del cardio no se suman a la meta; se dice por qué. */}
+          {kcal === null ? null : <Text style={styles.subtitulo}>Tu meta ya cuenta tu actividad.</Text>}
         </View>
       </View>
       <View style={styles.filaAcciones}>

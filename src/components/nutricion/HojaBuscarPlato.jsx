@@ -35,6 +35,7 @@ export const etiquetaResultado = (r) => {
   if (r.origen === 'mias') return `${r.nombre}, ${r.kcal} kilocalorías, de Mis comidas`;
   // Spec 140 (CA-5): lo que ya comiste no es aproximado.
   if (r.origen === 'historial') return `${r.nombre}, ${r.kcal} kilocalorías, de tu historial`;
+  if (r.origen === 'frecuente') return `${r.nombre}, ${r.kcal} kilocalorías, de lo que más comes`;
   return `${r.nombre}, ${porcionCorta(r.porcion)}, unas ${r.kcal} kilocalorías, aproximado`;
 };
 
@@ -104,6 +105,7 @@ export default function HojaBuscarPlato({
   };
   const mias = resultados.filter((r) => r.origen === 'mias');
   const delHistorial = resultados.filter((r) => r.origen === 'historial');
+  const frecuentes = resultados.filter((r) => r.origen === 'frecuente');
   const comunes = resultados.filter((r) => r.origen === 'comun');
   const hayMisComidas = misComidas.length > 0;
 
@@ -272,6 +274,16 @@ export default function HojaBuscarPlato({
                       </Text>
                       {delHistorial.map((r) => (
                         <FilaResultado key={`h-${r.id}`} resultado={r} onPress={elegir} />
+                      ))}
+                    </View>
+                  ) : null}
+                  {frecuentes.length > 0 ? (
+                    <View style={propios.seccion}>
+                      <Text style={[propios.encabezado, propios.encabezadoSolo]} accessibilityRole="header" aria-level={3}>
+                        Lo que más comes
+                      </Text>
+                      {frecuentes.map((r) => (
+                        <FilaResultado key={`f-${r.id}`} resultado={r} onPress={elegir} />
                       ))}
                     </View>
                   ) : null}

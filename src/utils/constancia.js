@@ -7,13 +7,14 @@
  * Spec 099: solo se cuentan días dentro de una ventana; nunca si fueron consecutivos.
  */
 import { esFechaValida } from './dateUtilsLocal';
+import { UMBRAL_DIA_COMPLETO } from './resumenNutricion';
 import { hayActividad, hayActividadEnAreas } from './actividadDias';
 import { inicioSemana } from './estadisticasEstudio';
 import { diasEntre, serieTendencia, sumarDias } from './tendenciaPeso';
 import { conNumero } from './plural';
 import { formatearDecimal, formatearPesoSerie } from './formatoNumero';
-import { esCardio } from './cardio';
-import { indexarHistoriales, normalizarNombre, resumirSeries, seriesDeRegistro } from './progresoEjercicio';
+import { esCardio, minutosCardio } from './cardio';
+import { indexarHistoriales, normalizarNombre, registroEsRecord, resumirSeries, seriesDeRegistro } from './progresoEjercicio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
 
 export const CLAVE_CONSTANCIA = '@fitness_tracker_constancia_v1';
@@ -105,7 +106,8 @@ export function textoVentana(v, verbo = 'Activo') {
   // Spec 136 (I2): con un solo día en la ventana, «Activo hoy» y no «Activo 1 de 1 día».
   if (v.total === 1) return `${verbo} hoy`;
   // Spec 182: «desde tu primer registro» (con «desde que empezaste» se leía como el primer día de entreno de la vida).
-  if (v.desdeInicio) return `${verbo} ${v.activos} de ${conNumero(v.total, 'día', 'días')} desde tu primer registro`;
+  // Spec 282: sin denominador mientras la ventana es corta (anotar días hacia atrás no la empeora).
+  if (v.desdeInicio) return `${verbo} ${conNumero(v.activos, 'día', 'días')} desde tu primer registro`;
   return `${verbo} ${v.activos} de los últimos ${conNumero(v.total, 'día', 'días')}`;
 }
 
@@ -156,6 +158,8 @@ export function textoDiasActivosVentana(fechas, hoy, primera = null) {
   if (!v || !(v.activos > 0)) return null;
   // Spec 182: con un solo día en la ventana, «1 día activo» y no «1 de 1 día activo».
   if (v.total === 1) return conNumero(v.activos, 'día activo', 'días activos');
+  // Spec 282 (CA-3): sin «de N» mientras la ventana es corta.
+  if (v.desdeInicio) return conNumero(v.activos, 'día activo', 'días activos');
   return `${v.activos} de ${conNumero(v.total, 'día activo', 'días activos')}`;
 }
 
@@ -339,10 +343,24 @@ export const lunesSemanaPasada = (hoy) => sumarDias(inicioSemana(hoy), -7);
 
 /**
  * Datos de la semana pasada (lunes a domingo) o null si no tuvo actividad.
- * @param {{ resumenPorFecha: Object, metaKcal?: number|null, puntosPeso?: Array, hoy: string }} params
+ * @param {{ resumenPorFecha: Object, metaKcal?: number|null, puntosPeso?: Array, hoy: string, primeraActividad?: string|null }} params
  *   `puntosPeso`: de `seriePeso` (todo el historial, ascendente).
+ *   `primeraActividad`: Spec 258, primer día con registro de todo el historial (sin él, `diasPosibles` = 7).
+ *   Spec 265: `metaAgua` (ml), `entrenamientos` (historial completo, para los récords) y `metaDiasEstudio` (meta
+ *   semanal en días cuando cuenta estudio). Sin ellos, sus campos quedan en null (o 0 en `records`).
+ *   Spec 277: `metaDiasEntreno` (meta semanal en días cuando cuenta entrenos); sin ella, `metaEntreno` es null.
  */
-export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso = [], hoy } = {}) {
+export function datosSemanaPasada({
+  resumenPorFecha,
+  metaKcal = null,
+  puntosPeso = [],
+  hoy,
+  primeraActividad = null,
+  metaAgua = null,
+  entrenamientos = null,
+  metaDiasEstudio = null,
+  metaDiasEntreno = null,
+} = {}) {
   if (!esFecha(hoy)) return null;
   const lunes = lunesSemanaPasada(hoy);
   const fechas = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
@@ -350,8 +368,13 @@ export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso
   const diasActivos = fechas.filter((f) => hayActividad(resumen[f])).length;
   if (diasActivos === 0) return null;
 
-  const conComidas = fechas.filter((f) => (Number(resumen[f]?.comidasCount) || 0) > 0);
   const meta = Number(metaKcal) > 0 ? Math.round(Number(metaKcal)) : null;
+  // Spec 258 (CA-3): con meta, un día por debajo del 40 % es un día a medias y no entra en la media.
+  const conComidas = fechas.filter(
+    (f) =>
+      (Number(resumen[f]?.comidasCount) || 0) > 0 &&
+      !(meta && (Number(resumen[f]?.calorias) || 0) < meta * UMBRAL_DIA_COMPLETO)
+  );
   const kcal =
     conComidas.length >= DIAS_MINIMOS_KCAL
       ? {
@@ -367,18 +390,99 @@ export function datosSemanaPasada({ resumenPorFecha, metaKcal = null, puntosPeso
   let peso = null;
   if (enSemana.length >= 2) {
     const delta = Math.round((enSemana[enSemana.length - 1].tendenciaExacta - enSemana[0].tendenciaExacta) * 10) / 10;
-    peso = { cambioKg: Object.is(delta, -0) ? 0 : delta, pesos: enSemana.length };
+    peso = {
+      cambioKg: Object.is(delta, -0) ? 0 : delta,
+      pesos: enSemana.length,
+      // Spec 265 (CA-3): primer y último pesaje real de la semana.
+      primerKg: enSemana[0].pesoKg,
+      ultimoKg: enSemana[enSemana.length - 1].pesoKg,
+    };
   }
 
   const estudioMin = Math.round(fechas.reduce((s, f) => s + (Number(resumen[f]?.minutosEstudio) || 0), 0));
+  // Spec 265 (CA-5): sueño, ánimo, agua, cardio y récords de la semana; solo agregados.
+  const diasSueno = fechas.filter((f) => Number(resumen[f]?.suenoHoras) > 0);
+  const sueno = diasSueno.length
+    ? {
+        media: Math.round((diasSueno.reduce((s, f) => s + Number(resumen[f].suenoHoras), 0) / diasSueno.length) * 10) / 10,
+        dias: diasSueno.length,
+      }
+    : null;
+  const diasAnimo = fechas.filter((f) => Number.isInteger(resumen[f]?.animo) && resumen[f].animo >= 1 && resumen[f].animo <= 5);
+  const animo = diasAnimo.length
+    ? { media: Math.round(diasAnimo.reduce((s, f) => s + resumen[f].animo, 0) / diasAnimo.length), dias: diasAnimo.length }
+    : null;
+  const diasAgua = fechas.filter((f) => (Number(resumen[f]?.aguaMl) || 0) > 0);
+  const agua = diasAgua.length
+    ? {
+        mediaMl: Math.round(diasAgua.reduce((s, f) => s + Number(resumen[f].aguaMl), 0) / diasAgua.length),
+        meta: Number(metaAgua) > 0 ? Math.round(Number(metaAgua)) : null,
+        dias: diasAgua.length,
+      }
+    : null;
+  const cardioMin = fechas.reduce((s, f) => s + minutosCardio(resumen[f]?.entrenamientos), 0);
+  let records = 0;
+  if (Array.isArray(entrenamientos)) {
+    const indice = indexarHistoriales(entrenamientos);
+    records = fechas
+      .flatMap((f) => (Array.isArray(resumen[f]?.entrenamientos) ? resumen[f].entrenamientos : []))
+      .filter((r) => registroEsRecord(entrenamientos, r, indice)).length;
+  }
+  // Spec 265 (CA-6): meta semanal en días de estudio.
+  const metaEstudio =
+    Number(metaDiasEstudio) > 0
+      ? { meta: Number(metaDiasEstudio), dias: fechas.filter((f) => (Number(resumen[f]?.minutosEstudio) || 0) > 0).length }
+      : null;
+  // Spec 256 (CA-4): días con al menos un entreno (mismo criterio que `hayActividad`).
+  const diasEntreno = fechas.filter((f) => resumen[f]?.entrenamientos?.length > 0).length;
+  // Spec 277 (CA-1): meta semanal en días de entreno.
+  const metaEntreno = Number(metaDiasEntreno) > 0 ? { meta: Number(metaDiasEntreno), dias: diasEntreno } : null;
+  // Spec 258 (CA-3): días de la semana desde el primer registro en la app (7 si empezó antes o no se sabe).
+  const diasPosibles =
+    esFecha(primeraActividad) && primeraActividad > lunes
+      ? Math.max(1, Math.min(7, diasEntre(primeraActividad, domingo) + 1))
+      : 7;
 
-  return { lunes, diasActivos, kcal, peso, estudioMin: estudioMin > 0 ? estudioMin : null };
+  return {
+    lunes,
+    diasActivos,
+    kcal,
+    peso,
+    estudioMin: estudioMin > 0 ? estudioMin : null,
+    diasEntreno,
+    diasPosibles,
+    sueno,
+    animo,
+    agua,
+    minutosCardio: cardioMin > 0 ? cardioMin : null,
+    records,
+    metaEstudio,
+    metaEntreno,
+  };
 }
 
 /** Las 1 a 3 líneas visibles de la tarjeta, en el orden de RF-3. */
 export function lineasSemanaPasada(datos) {
   if (!datos) return [];
-  const lineas = [`Activo ${datos.diasActivos} de 7 días`];
+  const lineas = [`Activo ${datos.diasActivos} de ${datos.diasPosibles ?? 7} días`];
+  // Spec 277 (CA-2): la meta semanal de entreno, también con 0 días.
+  if (datos.metaEntreno) {
+    const { dias, meta } = datos.metaEntreno;
+    lineas.push(
+      dias >= meta
+        ? `Meta de entreno cumplida: ${conNumero(dias, 'día', 'días')} con entreno`
+        : `Entrenaste ${dias} de ${conNumero(meta, 'día', 'días')} de tu meta`
+    );
+  }
+  // Spec 265 (CA-6): la meta semanal de estudio, sin línea con 0 días.
+  if (datos.metaEstudio?.dias > 0) {
+    const { dias, meta } = datos.metaEstudio;
+    lineas.push(
+      dias >= meta
+        ? `Meta de estudio cumplida: ${conNumero(dias, 'día', 'días')} con estudio`
+        : `Estudiaste ${dias} de ${conNumero(meta, 'día', 'días')} de tu meta`
+    );
+  }
   if (datos.kcal) {
     const media = formatearDecimal(datos.kcal.media, { decimales: 0 });
     lineas.push(
@@ -399,13 +503,25 @@ export function lineasSemanaPasada(datos) {
 /** Sugerencia local de una línea, sin regaños (tabla corta de reglas). */
 export function sugerenciaSemana(datos) {
   if (!datos) return null;
-  if (datos.diasActivos <= 2) return 'Esta semana, prueba con 3 días: un vaso de agua anotado ya cuenta.';
+  // Spec 265 (CA-1): con todos los días posibles cubiertos no se piden más días.
+  const posibles = datos.diasPosibles ?? 7;
+  // Spec 277 (CA-3): con meta de entreno, se apunta a esa meta y no a «3 días» de cualquier registro.
+  if (datos.metaEntreno) {
+    if (datos.metaEntreno.dias < datos.metaEntreno.meta)
+      return `Esta semana, apunta a tus ${conNumero(datos.metaEntreno.meta, 'día', 'días')} de entreno.`;
+  } else if (datos.diasActivos <= 2 && datos.diasActivos < posibles)
+    return 'Esta semana, prueba con 3 días: un vaso de agua anotado ya cuenta.';
   if (datos.kcal?.meta) {
     const r = datos.kcal.media / datos.kcal.meta;
-    if (r < 0.9) return 'Anotar cada comida te ayudará a acercarte a tu meta de kcal.';
+    // Spec 265 (CA-2): «anotar cada comida» solo si hubo días activos sin comidas completas.
+    if (r < 0.9)
+      return datos.kcal.dias < datos.diasActivos
+        ? 'Anotar cada comida te ayudará a acercarte a tu meta de kcal.'
+        : 'Suma un tentempié al día para acercarte a tu meta de kcal.';
     if (r > 1.1) return 'Una comida algo más ligera al día te acercará a tu meta de kcal.';
   }
   if (datos.diasActivos >= 5) return 'Buen ritmo. Repite lo que te funcionó la semana pasada.';
+  if (datos.diasActivos >= posibles) return 'Registraste todos los días posibles. Mantén ese ritmo esta semana.';
   return 'Intenta sumar un día activo más que la semana pasada.';
 }
 
@@ -444,6 +560,8 @@ export function sanearConstancia(v) {
   const explicaciones = {};
   semanas.forEach((k) => {
     explicaciones[k] = { explicacion: crudas[k].explicacion, sugerencia: crudas[k].sugerencia };
+    // Spec 265 (CA-7): la firma de las áreas y de Físico con que se pidió.
+    if (esTextoHasta(crudas[k].firma, 120)) explicaciones[k] = { ...explicaciones[k], firma: crudas[k].firma };
   });
   return {
     regresoCerradoTrasActividad: esFecha(v.regresoCerradoTrasActividad) ? v.regresoCerradoTrasActividad : null,

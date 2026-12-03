@@ -10,7 +10,8 @@ import { StyleSheet, View } from 'react-native';
 import { BotonIA, EncabezadoSeccion, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { contextoRepaso } from '../../utils/planRepaso';
-import { leerPlanRepaso, pedirPlanRepaso } from '../../services/planRepaso';
+import { leerUltimoPlanRepaso, pedirPlanRepaso } from '../../services/planRepaso';
+import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
 import { vibrarError, vibrarExito } from '../../services/haptics';
@@ -33,7 +34,8 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
 
   useEffect(() => {
     let vigente = true;
-    leerPlanRepaso(fechaHoy).then((entrada) => {
+    // Spec 269 (CA-4): sin plan de hoy, el más reciente guardado (sin llamar a Gemini).
+    leerUltimoPlanRepaso(fechaHoy).then((entrada) => {
       if (vigente) setEstado({ fecha: fechaHoy, entrada });
     });
     return () => {
@@ -44,7 +46,11 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
   const contexto = useMemo(() => contextoRepaso(sesiones, fechaHoy, materias), [sesiones, fechaHoy, materias]);
   const entrada = estado.fecha === fechaHoy ? estado.entrada : null;
   const sinSesiones = contexto.temas.length === 0;
-  const desactualizado = Boolean(entrada && typeof entrada.firma === 'string' && entrada.firma !== contexto.firma);
+  const esDeOtroDia = Boolean(entrada && entrada.fecha !== fechaHoy);
+  // Spec 269 (CA-5): en un plan de otro día la fecha ya lo dice.
+  const desactualizado = Boolean(
+    entrada && !esDeOtroDia && typeof entrada.firma === 'string' && entrada.firma !== contexto.firma
+  );
 
   const pedir = async () => {
     const dia = fechaHoy;
@@ -75,9 +81,16 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
         <Text style={styles.ayuda}>Qué repasar, según tus últimos 14 días.</Text>
         {entrada ? (
           <View style={styles.lista} testID="plan-repaso-items">
+            {esDeOtroDia ? (
+              <Text style={styles.fechaPlan}>
+                {`Plan del ${etiquetaFechaConAnioSiOtro(entrada.fecha, fechaHoy, { conDiaSemana: false })}`}
+              </Text>
+            ) : null}
             {entrada.plan.items.map((item, i) => (
               <View key={`r-${i}`} style={styles.item}>
-                <Text style={styles.cuando}>{ETIQUETA_CUANDO[item.cuando] ?? item.cuando}</Text>
+                <Text style={styles.cuando}>
+                  {`${ETIQUETA_CUANDO[item.cuando] ?? item.cuando}${item.minutos ? ` · ${item.minutos} min` : ''}`}
+                </Text>
                 <Text style={styles.tema}>{`${item.materia}: ${item.tema}`}</Text>
                 <Text style={styles.motivo}>{item.motivo}</Text>
               </View>
@@ -107,6 +120,7 @@ const styles = StyleSheet.create({
   encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.xs },
   ayuda: { ...T.callout, color: C.textSecondary },
   lista: { marginTop: TOKENS.spacing.sm },
+  fechaPlan: { ...T.caption, color: C.textSecondary },
   item: { marginTop: TOKENS.spacing.sm },
   cuando: { ...T.caption, color: C.textSecondary },
   tema: { ...T.body, color: C.textPrimary },

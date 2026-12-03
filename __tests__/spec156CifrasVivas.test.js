@@ -24,6 +24,7 @@ import { obtenerFechaLocal } from '../src/utils/dateUtilsLocal';
 const HOY = '2026-12-01';
 const PASADAS = ['2026-11-28', '2026-11-29'];
 const CON_HOY = [...PASADAS, HOY];
+// Spec 282 (CA-3): con 4 días de historial la ventana es corta y la cifra va sin «de N» («3 días activos»).
 
 let tiempo;
 beforeEach(() => {
@@ -65,20 +66,20 @@ describe('CA-1 y CA-2: Tu constancia', () => {
   it('la primera vista del día no anima la celda ni la cifra', async () => {
     await montarConstancia(CON_HOY);
     expect(screen.queryByTestId('celda-hoy-animada', OCULTOS)).toBeNull();
-    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 de 4 días activos');
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 días activos');
   });
 
   it('al volverse activo hoy, la celda se rellena en 250 ms y la cifra cuenta desde el valor visto en 300 ms', async () => {
     const r = await montarConstancia(PASADAS);
-    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('2 de 4 días activos');
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('2 días activos');
     await r.unmount();
     tiempo.mockClear();
 
     await montarConstancia(CON_HOY);
     expect(screen.getByTestId('celda-hoy-animada', OCULTOS)).toBeTruthy();
     // Antes de contar se ve el valor anterior; la etiqueta accesible ya lleva el final.
-    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('2 de 4 días activos');
-    expect(screen.getByLabelText('3 de 4 días activos')).toBeTruthy();
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('2 días activos');
+    expect(screen.getByLabelText('3 días activos')).toBeTruthy();
     expect(tiempo).toHaveBeenCalledWith(1, expect.objectContaining({ duration: MOVIMIENTO_CONSTANCIA.celdaMs }));
     expect(tiempo).toHaveBeenCalledWith(3, expect.objectContaining({ duration: MOVIMIENTO_CONSTANCIA.cifraMs }));
     expect(MOVIMIENTO_CONSTANCIA).toEqual({ celdaMs: 250, escalaInicial: 0.6, cifraMs: 300 });
@@ -100,7 +101,7 @@ describe('CA-1 y CA-2: Tu constancia', () => {
 
     await montarConstancia(CON_HOY);
     expect(screen.queryByTestId('celda-hoy-animada', OCULTOS)).toBeNull();
-    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 de 4 días activos');
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 días activos');
     expect(llamadasCon(MOVIMIENTO_CONSTANCIA.celdaMs)).toHaveLength(0);
   });
 });
@@ -156,11 +157,11 @@ describe('CA-3: anillos de Inicio', () => {
     await r.unmount();
     tiempo.mockClear();
     const r2 = await montar(<TarjetaConstancia fechas={PASADAS} hoy={HOY} listo={false} />);
-    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 de 4 días activos');
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 días activos');
     await r2.rerender(<TarjetaConstancia fechas={CON_HOY} hoy={HOY} listo />);
     await act(async () => {});
     expect(screen.queryByTestId('celda-hoy-animada', OCULTOS)).toBeNull();
-    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 de 4 días activos');
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 días activos');
     expect(llamadasCon(MOVIMIENTO_CONSTANCIA.celdaMs)).toHaveLength(0);
     expect(leer(claveDelDia('constancia-activos', HOY))).toBe(3);
   });
@@ -182,7 +183,7 @@ describe('CA-4: con «Quitar animaciones» todo sale en su valor final', () => {
     tiempo.mockClear();
 
     await montarConstancia(CON_HOY);
-    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 de 4 días activos');
+    expect(screen.getByTestId('dias-activos-constancia').props.children).toBe('3 días activos');
     await montar(<AnillosDelDia anillos={[{ clave: 'agua', valor: 500, meta: 2000, cifra: 500, etiqueta: 'Agua', icono: 'droplet' }]} />);
     expect(screen.getByText('500')).toBeTruthy();
     expect(tiempo).not.toHaveBeenCalled();

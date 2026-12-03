@@ -44,9 +44,10 @@ describe('CA-1: ventana de 14 días', () => {
     expect(textoVentana(v)).toBe('Activo 9 de los últimos 14 días');
   });
 
-  test('historial corto: 3 de 5 días desde tu primer registro', () => {
+  // Spec 282 (CA-4): sin denominador mientras la ventana es corta.
+  test('historial corto: 3 días desde tu primer registro', () => {
     const fechas = [sumarDias(HOY, -4), sumarDias(HOY, -2), HOY];
-    expect(textoVentana(ventanaActividad({ fechas, hoy: HOY }))).toBe('Activo 3 de 5 días desde tu primer registro');
+    expect(textoVentana(ventanaActividad({ fechas, hoy: HOY }))).toBe('Activo 3 días desde tu primer registro');
   });
 
   test('el primer registro da «Activo hoy» (Spec 136)', () => {
@@ -68,7 +69,7 @@ describe('CA-1: ventana de 14 días', () => {
 
   test('Entrenos usa su verbo y el mismo criterio', () => {
     const fechas = [sumarDias(HOY, -3), sumarDias(HOY, -1)];
-    expect(textoVentana(ventanaActividad({ fechas, hoy: HOY }), 'Entrenaste')).toBe('Entrenaste 2 de 4 días desde tu primer registro');
+    expect(textoVentana(ventanaActividad({ fechas, hoy: HOY }), 'Entrenaste')).toBe('Entrenaste 2 días desde tu primer registro'); // Spec 282 (CA-4)
   });
 
   test('fechas futuras o inválidas no cuentan', () => {

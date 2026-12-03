@@ -24,7 +24,7 @@ import { vibrarExito, vibrarError } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import SelectorMomento from './nutricion/SelectorMomento';
 import ListaIngredientes from './nutricion/ListaIngredientes';
-import { aplicarCambioIngredientes } from '../utils/ingredientes';
+import { aplicarCambioIngredientes, nombreUnidad } from '../utils/ingredientes';
 import { momentoPorHora } from '../utils/momentoComida';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 
@@ -45,6 +45,8 @@ export default function ModalAnalisisComida({
   const [descripcionUsuario, setDescripcionUsuario] = useState('');
   const [textoProgreso, setTextoProgreso] = useState('');
   const [errorAnalisis, setErrorAnalisis] = useState('');
+  // Spec 266 (CA-3): la foto no es comida; solo se ofrece cambiarla o cerrar.
+  const [sinComida, setSinComida] = useState(false);
 
   // Campos editables del estado de revisión
   const [nombreEditado, setNombreEditado] = useState('');
@@ -65,6 +67,7 @@ export default function ModalAnalisisComida({
     if (fotoPreviaRef.current === fotoUri) return;
     fotoPreviaRef.current = fotoUri;
     setErrorAnalisis('');
+    setSinComida(false);
   }, [fotoUri]);
 
   // Spec 096: la foto sola no cuenta como cambio; el análisis, la revisión o una descripción sí.
@@ -75,6 +78,7 @@ export default function ModalAnalisisComida({
     try {
       setEstadoModal('analizando');
       setErrorAnalisis('');
+      setSinComida(false);
       setIngredientes([]);
       setTextoProgreso('Analizando la foto con Gemini…');
 
@@ -87,17 +91,6 @@ export default function ModalAnalisisComida({
           );
         },
       });
-
-      // Spec 070: si Gemini no ve comida, no se pasa a la revisión (no se guarda una comida vacía).
-      if (/no se ve comida/i.test(String(resultado?.nombre || '')) && !(Number(resultado?.calorias) > 0)) {
-        const aviso = 'No vemos comida en esta foto. Cambia la foto o anótala a mano.';
-        vibrarError();
-        reproducirSonido('error');
-        setErrorAnalisis(aviso);
-        anunciarError(aviso);
-        setEstadoModal('preparacion');
-        return;
-      }
 
       const saneado = sanearValoresComida({
         nombre: resultado?.nombre || 'Comida analizada',
@@ -120,6 +113,7 @@ export default function ModalAnalisisComida({
       vibrarExito();
       reproducirSonido('exito');
     } catch (error) {
+      if (error?.status === 'FOTO_NO_VALIDA') setSinComida(true);
       vibrarError();
       reproducirSonido('error');
       const mensajeError =
@@ -142,7 +136,7 @@ export default function ModalAnalisisComida({
     setCarbohidratosEditados(String(totales.carbohidratos));
     setGrasasEditadas(String(totales.grasas));
     const cambiado = nueva.find((ing, i) => ing.gramos !== anterior[i]?.gramos);
-    if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} gramos. Total: ${totales.calorias} kilocalorías`);
+    if (cambiado) anunciar(`${cambiado.nombre}: ${cambiado.gramos} ${nombreUnidad(cambiado)}. Total: ${totales.calorias} kilocalorías`);
   };
 
   const handleConfirmarGuardado = async () => {
@@ -159,7 +153,8 @@ export default function ModalAnalisisComida({
         detalles: detallesIA,
       });
 
-      await onGuardar?.({ ...comidaSaneada, tipo: momento });
+      // Spec 253 (CA-3): también los ingredientes con sus gramos ajustados.
+      await onGuardar?.({ ...comidaSaneada, tipo: momento, ingredientes });
     } finally {
       setGuardando(false);
     }
@@ -385,19 +380,29 @@ export default function ModalAnalisisComida({
             {/* Footer Fijo con Acciones Destacadas en Thumb Zone */}
             {estadoModal === 'preparacion' ? (
               <View style={styles.footerAcciones}>
-                <Tocable
-                  accessibilityRole="button" accessibilityLabel="Analizar con IA"
-                  style={styles.botonPrimarioLleno}
-                  onPress={ejecutarAnalisis}
-                >
-                  <Feather
-                    name="cpu"
-                    size={16}
-                    color={TOKENS.colors.textInverse}
-                    style={{ marginRight: 8 }}
-                  />
-                  <Text style={styles.textoBotonPrimario}>Analizar con IA</Text>
-                </Tocable>
+                {sinComida ? (
+                  <Tocable
+                    accessibilityRole="button" accessibilityLabel="Cerrar"
+                    style={styles.botonPrimarioLleno}
+                    onPress={pedirCierre}
+                  >
+                    <Text style={styles.textoBotonPrimario}>Cerrar</Text>
+                  </Tocable>
+                ) : (
+                  <Tocable
+                    accessibilityRole="button" accessibilityLabel="Analizar con IA"
+                    style={styles.botonPrimarioLleno}
+                    onPress={ejecutarAnalisis}
+                  >
+                    <Feather
+                      name="cpu"
+                      size={16}
+                      color={TOKENS.colors.textInverse}
+                      style={{ marginRight: 8 }}
+                    />
+                    <Text style={styles.textoBotonPrimario}>Analizar con IA</Text>
+                  </Tocable>
+                )}
               </View>
             ) : null}
 

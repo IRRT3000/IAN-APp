@@ -51,6 +51,7 @@ export default function SesionEstudioModal({
   onGuardar,
   onCrearMateria,
   minutosIniciales = null,
+  materiaInicial = null,
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
@@ -71,9 +72,12 @@ export default function SesionEstudioModal({
   );
 
   // Estados del formulario inicializados de forma pura
-  const [materiaId, setMateriaId] = useState(
-    () => (esEdicion && sesionInicial ? sesionInicial.materiaId || '' : materiasSelector[0]?.id || '')
-  );
+  // Spec 269 (CA-3): desde el cronómetro, la materia elegida al arrancar si sigue activa.
+  const [materiaId, setMateriaId] = useState(() => {
+    if (esEdicion && sesionInicial) return sesionInicial.materiaId || '';
+    if (materiaInicial && materiasSelector.some((m) => m.id === materiaInicial)) return materiaInicial;
+    return materiasSelector[0]?.id || '';
+  });
   const [tema, setTema] = useState(
     () => (esEdicion && sesionInicial ? sesionInicial.tema || '' : '')
   );

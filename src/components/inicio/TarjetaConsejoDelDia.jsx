@@ -4,6 +4,7 @@
  * Spec 155: con `cargando` (y sin consejo aún) muestra el esqueleto solo si la carga pasa de 400 ms (antes no pinta
  * nada) y entonces anuncia «Preparando tu consejo»; al llegar, «Consejo listo» y entrada por partes, solo si el
  * esqueleto llegó a verse. El consejo ya guardado del día llega antes: en cada visita a Inicio aparece de una vez.
+ * Spec 270: sin botón si repite el de la siguiente acción (`accionVecina`).
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -15,7 +16,15 @@ import { useSumarVaso } from '../../utils/useSumarVaso';
 
 export const ESPERA_ANUNCIO_CONSEJO = 400;
 
-export default function TarjetaConsejoDelDia({ consejo, cargando = false, fechaHoy, onAguaSumada, manejadores = {} }) {
+export default function TarjetaConsejoDelDia({
+  consejo,
+  cargando = false,
+  sinConexion = false,
+  fechaHoy,
+  onAguaSumada,
+  manejadores = {},
+  accionVecina = null,
+}) {
   const { sumarVaso, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
   // Spec 155 (CA-2): el esqueleto solo aparece si la carga pasa de 400 ms, y solo el consejo que llega después de
   // verse el esqueleto entra por partes (se queda en true para esa llegada).
@@ -48,9 +57,19 @@ export default function TarjetaConsejoDelDia({ consejo, cargando = false, fechaH
       </Tarjeta>
     );
   }
+  // Spec 263 (CA-10): sin red se dice en vez de desaparecer.
+  if (sinConexion) {
+    return (
+      <Tarjeta>
+        <EncabezadoSeccion etiqueta="Consejo del día" style={styles.encabezado} />
+        <Text style={styles.texto}>Sin conexión: el consejo llegará cuando vuelvas a tener internet</Text>
+      </Tarjeta>
+    );
+  }
   if (!consejo) return null;
 
-  const accion = ACCIONES_CONSEJO[consejo.accion];
+  // Spec 263 (CA-8) y Spec 281 (CA-2): un consejo de descanso no lleva botón.
+  const accion = consejo.area === 'descanso' ? null : ACCIONES_CONSEJO[consejo.accion];
   const alPulsar = consejo.accion === 'agua' ? sumarVaso : manejadores[consejo.accion];
 
   return (
@@ -64,7 +83,7 @@ export default function TarjetaConsejoDelDia({ consejo, cargando = false, fechaH
           <Text style={styles.texto}>{consejo.consejo}</Text>
         </ParteEntrada>
       </View>
-      {accion && typeof alPulsar === 'function' ? (
+      {accion && accion.texto !== accionVecina && typeof alPulsar === 'function' ? (
         <Boton
           variante="secundario"
           tamano="mediano"

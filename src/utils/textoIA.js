@@ -1,9 +1,13 @@
 /**
  * Spec 153: reglas de texto compartidas por los prompts de la IA.
  * Los números van con cifras («70 kg», «10 repeticiones»): con letra («setenta kilos») se leen peor en pantalla y en
- * las tarjetas para compartir. No se usa en el resumen del día, que se lee en voz alta (Spec 117).
+ * las tarjetas para compartir. Spec 256: también en el resumen del día (las cifras se leen bien en voz alta).
+ * Spec 264: red de tildes (`conTildes`) y un único recorte por frase o palabra (`recortarTextoIA`).
  */
 export const REGLA_NUMEROS_CON_CIFRAS = 'Escribe los números con cifras (70 kg, 10 repeticiones, 3 días); nunca con letra.';
+
+/** Spec 256 (CA-1): regla común de ortografía para todos los prompts. */
+export const REGLA_ORTOGRAFIA = 'Escribe en español correcto, con todas sus tildes, y los decimales con coma: 74,5 kg.';
 
 export const EJEMPLO_NUMEROS_CON_CIFRAS =
   'Bien: «Completaste 10 repeticiones con 70 kg». Mal: «Completaste diez repeticiones con setenta kilos».';
@@ -47,4 +51,73 @@ export function cifrasEnTexto(texto) {
   } catch {
     return texto;
   }
+}
+
+/** Spec 264 (CA-1): palabras que en esta app nunca son correctas sin tilde. Lista cerrada: nada ambiguo («mas», «esta»). */
+const PALABRAS_CON_TILDE = Object.freeze({
+  sesion: 'sesión', proxima: 'próxima', proximo: 'próximo', proximas: 'próximas', proximos: 'próximos',
+  hidratacion: 'hidratación', tambien: 'también', rapido: 'rápido', rapida: 'rápida', rapidos: 'rápidos',
+  rapidas: 'rápidas', musculo: 'músculo', musculos: 'músculos', proteina: 'proteína', proteinas: 'proteínas',
+  energia: 'energía', dia: 'día', dias: 'días', despues: 'después', ademas: 'además', ultima: 'última',
+  ultimo: 'último', ultimas: 'últimas', ultimos: 'últimos', calorias: 'calorías', recuperacion: 'recuperación',
+  alimentacion: 'alimentación', nutricion: 'nutrición', repeticion: 'repetición', tecnica: 'técnica',
+  tecnicas: 'técnicas', facil: 'fácil', dificil: 'difícil', minimo: 'mínimo', maximo: 'máximo', manten: 'mantén',
+  hidratate: 'hidrátate',
+});
+const RE_SIN_TILDE = new RegExp(
+  String.raw`(^|[^\p{L}\p{N}])(` + Object.keys(PALABRAS_CON_TILDE).join('|') + String.raw`)(?![\p{L}\p{N}])`,
+  'giu'
+);
+
+/**
+ * Spec 264 (CA-1): red para cuando la IA escribe sin tilde una palabra de la lista cerrada. Solo palabras completas;
+ * respeta mayúscula inicial y texto en mayúsculas. No lanza: si algo no cuadra, deja el texto igual.
+ */
+export function conTildes(texto) {
+  if (typeof texto !== 'string') return texto;
+  try {
+    return texto.replace(RE_SIN_TILDE, (todo, pre, palabra) => {
+      const correcta = PALABRAS_CON_TILDE[palabra.toLowerCase()];
+      if (!correcta) return todo;
+      if (palabra.length > 1 && palabra === palabra.toUpperCase()) return pre + correcta.toUpperCase();
+      if (palabra[0] === palabra[0].toUpperCase()) return pre + correcta[0].toUpperCase() + correcta.slice(1);
+      return pre + correcta;
+    });
+  } catch {
+    return texto;
+  }
+}
+
+/** Prefijo más largo de puntos de código enteros cuyo largo UTF-16 no pasa de `limite` (no parte un emoji). */
+const prefijoQueCabe = (texto, limite) => {
+  let largo = 0;
+  let salida = '';
+  for (const c of Array.from(texto)) {
+    if (largo + c.length > limite) break;
+    largo += c.length;
+    salida += c;
+  }
+  return salida;
+};
+
+/**
+ * Spec 264 (CA-3): recorte único de los textos de la IA. Normaliza espacios y, si no cabe, corta al final de una frase
+ * (sin «…») o de una palabra (con «…») que quede en la segunda mitad del límite; si no, corte duro con «…».
+ * Nunca pasa de `max` ni en `.length` ni en puntos de código.
+ */
+export function recortarTextoIA(v, max) {
+  if (typeof v !== 'string') return '';
+  const limpio = v.replace(/\s+/g, ' ').trim();
+  if (limpio.length <= max) return limpio;
+  const enteroMax = prefijoQueCabe(limpio, max);
+  for (let i = enteroMax.length - 1; i >= max / 2; i -= 1) {
+    if ('.!?'.includes(enteroMax[i]) && limpio[i + 1] === ' ') return enteroMax.slice(0, i + 1);
+  }
+  const conPuntos = prefijoQueCabe(limpio, max - 1);
+  const espacio = conPuntos.lastIndexOf(' ');
+  if (espacio >= max / 2) {
+    const corte = conPuntos.slice(0, espacio).replace(/[\s,;:]+$/, '');
+    if (corte.length >= max / 2) return `${corte}…`;
+  }
+  return `${conPuntos.trimEnd()}…`;
 }

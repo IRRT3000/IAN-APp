@@ -1,0 +1,5 @@
+export default async (page,L)=>{
+ await L.clic(page,/Seguir donde lo dejé|Empezar/,{w:1200});
+ await L.escribe(page,'Ej. Alex, Ian, Atleta...','Mateo'); await L.clic(page,'Continuar',{w:1000});
+ console.log(await L.modal(page)); console.log(JSON.stringify(await L.botones(page,20)));
+}

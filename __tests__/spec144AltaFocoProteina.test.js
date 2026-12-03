@@ -32,6 +32,8 @@ const RAMON = {
   diasEntrenoSemana: 0,
   preferenciaProteina: 'auto',
 };
+// Spec 257: proteína con el peso de referencia (IMC 25 para 175 cm = 76,5625 kg; antes 92,5 kg).
+const REF_KG = 25 * 1.75 ** 2;
 
 describe('proteína prudente (CA-5 a CA-9)', () => {
   test('constantes', () => {
@@ -39,29 +41,31 @@ describe('proteína prudente (CA-5 a CA-9)', () => {
     expect(PROTEINA_PRUDENTE_G_KG).toBe(1.2);
   });
 
-  test('CA-5: 63 años, sedentario, Definición y automática → 111 g y nota', () => {
+  test('CA-5: 63 años, sedentario, Definición y automática → 92 g y nota', () => {
     const d = detalleMetaNutricional(RAMON, HOY);
-    expect(d.proteinas).toBe(Math.round(92.5 * 1.2));
-    expect(d.proteinas).toBe(111);
+    expect(d.proteinas).toBe(Math.round(REF_KG * 1.2));
+    expect(d.proteinas).toBe(92);
     expect(d.consultarMedico).toBe(true);
   });
 
-  test('CA-6: misma persona con actividad «ligera» → 185 g, con nota', () => {
+  test('CA-6: misma persona con actividad «ligera» → 153 g, con nota', () => {
     const d = detalleMetaNutricional({ ...RAMON, nivelActividad: 'ligera' }, HOY);
-    expect(d.proteinas).toBe(185);
+    // Spec 267 (CA-1): con 0 días de entreno, sin pesas (1,6 g/kg en Definición; antes 2,0 → 153 g).
+    expect(d.proteinas).toBe(123);
     expect(d.consultarMedico).toBe(true);
   });
 
-  test('CA-7: sedentario con preferencia «alta» → 185 g, con nota', () => {
+  test('CA-7: sedentario con preferencia «alta» → 153 g, con nota', () => {
     const d = detalleMetaNutricional({ ...RAMON, preferenciaProteina: 'alta' }, HOY);
-    expect(d.proteinas).toBe(185);
+    expect(d.proteinas).toBe(153);
     expect(d.consultarMedico).toBe(true);
   });
 
   test('CA-8: 59 años, sedentario → como hoy y sin nota', () => {
     const p = { ...RAMON, fechaNacimiento: '1967-03-15' };
     const d = detalleMetaNutricional(p, HOY);
-    expect(d.proteinas).toBe(185);
+    // Spec 267 (CA-1): con 0 días de entreno, sin pesas (1,6 g/kg en Definición; antes 2,0 → 153 g).
+    expect(d.proteinas).toBe(123);
     expect(d.consultarMedico).toBe(false);
     // Cumple 60 justo el día de referencia: ya es prudente.
     const cumple = { ...RAMON, fechaNacimiento: '1966-11-30' };
@@ -71,7 +75,7 @@ describe('proteína prudente (CA-5 a CA-9)', () => {
 
   test('CA-9: las calorías no cambian; los carbohidratos absorben la diferencia', () => {
     const prudente = detalleMetaNutricional(RAMON, HOY);
-    const comoAntes = repartoMacros({ peso: 92.5, objetivo: 'Definición', preferencia: 'auto', calorias: prudente.calorias });
+    const comoAntes = repartoMacros({ peso: 92.5, pesoRef: REF_KG, objetivo: 'Definición', preferencia: 'auto', calorias: prudente.calorias });
     expect(prudente.calorias).toBe(detalleMetaNutricional({ ...RAMON, preferenciaProteina: 'alta' }, HOY).calorias);
     expect(prudente.grasas).toBe(comoAntes.grasas);
     expect(prudente.carbohidratos).toBe(comoAntes.carbohidratos + (comoAntes.proteinas - prudente.proteinas));
@@ -80,7 +84,7 @@ describe('proteína prudente (CA-5 a CA-9)', () => {
   test('perfil sin preferencia (legado 2,0 g/kg) y 60+ sedentario → 1,2 g/kg', () => {
     const { preferenciaProteina, ...sinPref } = RAMON;
     expect(preferenciaProteina).toBe('auto');
-    expect(detalleMetaNutricional(sinPref, HOY).proteinas).toBe(111);
+    expect(detalleMetaNutricional(sinPref, HOY).proteinas).toBe(92);
     expect(repartoMacros({ peso: 92.5, objetivo: 'Definición', calorias: 2000 }).proteinas).toBe(185);
   });
 
@@ -102,14 +106,14 @@ describe('proteína prudente (CA-5 a CA-9)', () => {
     const perfil = { ...RAMON, pesoKgActual: 92.5, onboardingCompletado: true };
     const propuesta = metaPropuesta({ estimacion: { gasto: 2600 }, perfil, metaActiva: null, fechaReferencia: HOY });
     expect(propuesta).not.toBeNull();
-    expect(propuesta.proteinas).toBe(111);
+    expect(propuesta.proteinas).toBe(92);
     const conAlta = metaPropuesta({
       estimacion: { gasto: 2600 },
       perfil: { ...perfil, preferenciaProteina: 'alta' },
       metaActiva: null,
       fechaReferencia: HOY,
     });
-    expect(conAlta.proteinas).toBe(185);
+    expect(conAlta.proteinas).toBe(153);
     expect(conAlta.calorias).toBe(propuesta.calorias);
   });
 

@@ -42,6 +42,8 @@ describe('Spec 230: «Terminar mis metas» guarda al seguir', () => {
   test('CA-1: con metas pendientes guarda la actividad y suma la clave a lo ya respondido', async () => {
     await abrir({ ...PERFIL, metasRespondidas: ['diasEntrenoSemana'] });
     // Spec 249: con metas pendientes se empieza por «¿Desde cuándo entrenas?».
+    // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
+    await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
     await pulsarTexto('Continuar');
     await pulsarEtiqueta('Actividad Ligera');
     await pulsarTexto('Continuar');
@@ -102,7 +104,7 @@ describe('Spec 232: sueño en rango sano', () => {
 
 test('Spec 233: «Yoga o pilates» en cardio', () => {
   expect(etiquetaActividad('yoga')).toBe('Yoga o pilates');
-  expect(ACTIVIDADES_CARDIO.map((a) => a.id).slice(-4)).toEqual(['yoga', 'futbol', 'clase', 'otra']);
+  expect(ACTIVIDADES_CARDIO.map((a) => a.id).slice(-5)).toEqual(['yoga', 'futbol', 'baile', 'clase', 'otra']); // Spec 259: baile
   expect(actividadCardioDeBusqueda('Pilates')).toBe('yoga');
   expect(actividadCardioDeBusqueda('yoga suave')).toBe('yoga');
 });

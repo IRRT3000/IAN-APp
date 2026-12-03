@@ -22,7 +22,8 @@ export function pasoParaReanudar(b, { anioActual, hoyISO, mostrarPesoObjetivo = 
       PASO_MEDIDAS,
       () =>
         !validarMedidasAlta({
-          estaturaCm: b.estaturaCm,
+          // Spec 277 (CA-7): la estatura del borrador puede llevar un decimal; se valida redondeada.
+          estaturaCm: Number.isFinite(b.estaturaCm) ? Math.round(b.estaturaCm) : b.estaturaCm,
           pesoKg: b.pesoInicialKg,
           pesoObjetivoKg: mostrarPesoObjetivo ? b.pesoObjetivoKg : null,
         }).mensaje,

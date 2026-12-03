@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -13,14 +14,20 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import {
+  ALTO_BARRA_ACCION_FIJA,
+  altoBarraPestanas,
+  estiloScrollFocoWeb,
+  paddingBarraAccion,
+  useVentanaBaja,
+} from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
 import { BannerHistorial, Boton, EncabezadoPantalla, Esqueleto, EstadoVacio, Tocable } from './base';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
-import { minutosDeCronometro } from '../utils/cronometroEstudio';
+import { minutosDeCronometro, ultimaMateriaUsada } from '../utils/cronometroEstudio';
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -35,6 +42,7 @@ import ResumenEstudioCard from './ResumenEstudioCard';
 import TarjetaPlanRepaso from './estudio/TarjetaPlanRepaso';
 import EstadisticasEstudioCard from './EstadisticasEstudioCard';
 import HojaMetaEstudio from './estudio/HojaMetaEstudio';
+import HojaMateriaCronometro from './estudio/HojaMateriaCronometro';
 import { materiasActivas } from '../utils/validacionEstudio';
 import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
 
@@ -140,6 +148,8 @@ export default function EstudioView({
   onAbrirAjustes,
 }) {
   const insets = useSafeInsets();
+  // Spec 269 (CA-9): ventana baja en la web (horizontal): barras compactas y cabecera dentro de la lista.
+  const baja = useVentanaBaja();
 
   const {
     fechaHoy,
@@ -185,9 +195,37 @@ export default function EstudioView({
   // Spec 108 (I8): solo el arranque que hace el usuario manda el foco a «Pausar» (la barra lo limpia).
   const [enfocarPausa, setEnfocarPausa] = useState(false);
   const iniciarCrono = crono.iniciar;
+  // Spec 269 (CA-1, CA-2): con materias activas se elige la materia antes de arrancar; sin ellas, arranca directo.
+  const [hojaMateriaVisible, setHojaMateriaVisible] = useState(false);
   const iniciarCronometro = useCallback(() => {
+    if (materiasFiltro.length > 0) {
+      setHojaMateriaVisible(true);
+      return;
+    }
     setEnfocarPausa(true);
     iniciarCrono();
+  }, [iniciarCrono, materiasFiltro.length]);
+  // En la web se arranca cuando la hoja termina de cerrarse: si no, el foco que el modal devuelve al cerrarse
+  // pisa el que la barra manda a «Pausar» (Spec 108, riesgo del plan de la 269).
+  const materiaPendienteRef = useRef(null);
+  const onEmpezarCronometro = useCallback(
+    (id) => {
+      setHojaMateriaVisible(false);
+      if (Platform.OS === 'web') {
+        materiaPendienteRef.current = id;
+        return;
+      }
+      setEnfocarPausa(true);
+      iniciarCrono(id);
+    },
+    [iniciarCrono]
+  );
+  const onHojaMateriaCerrada = useCallback(() => {
+    const id = materiaPendienteRef.current;
+    materiaPendienteRef.current = null;
+    if (!id) return;
+    setEnfocarPausa(true);
+    iniciarCrono(id);
   }, [iniciarCrono]);
   const limpiarEnfocarPausa = useCallback(() => setEnfocarPausa(false), []);
   // Funciones estables del hook: los manejadores no cambian cuando cambia el estado del cronómetro.
@@ -303,76 +341,83 @@ export default function EstudioView({
     ? `materia-${materiaFiltro}`
     : `dia-${fechaSeleccionada}`;
 
+  const cabecera = (
+    <>
+        {/* 1. Cabecera (Spec 043) */}
+        <EncabezadoPantalla
+          sinInsetSuperior
+          titulo="Estudio"
+          subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada, fechaHoy)}
+          accion={
+            typeof onAbrirAjustes === 'function'
+              ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+              : undefined
+          }
+        />
+
+        {/* 2. Selector Semanal (Visible en modo por día) */}
+        {!materiaFiltro ? (
+          <SelectorSemanal
+            fechaSeleccionada={fechaSeleccionada}
+            onSeleccionarFecha={setFechaSeleccionada}
+            diasConActividad={diasConSesiones}
+            navegable
+          />
+        ) : null}
+
+        {/* 3. Filtros Horizontales por Materia. Spec 109: sus pestañas van en un tablist (flechas). */}
+        <View
+          style={styles.contenedorFiltros}
+          accessibilityRole="tablist"
+          aria-orientation="horizontal"
+          accessibilityLabel="Filtrar por materia"
+        >
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.scrollFiltrosContent}
+          >
+            <PastillaFiltro
+              etiqueta="Todas"
+              esActiva={!materiaFiltro}
+              onPress={() => setMateriaFiltro(null)}
+            />
+
+            {materiasFiltro.map((mat) => (
+              <PastillaFiltro
+                key={mat.id}
+                etiqueta={mat.nombre}
+                categoria={mat.categoria}
+                esActiva={materiaFiltro === mat.id}
+                onPress={() => setMateriaFiltro(mat.id)}
+              />
+            ))}
+
+            {/* Spec 168 (CA-2): la gestión de materias deja la esquina y cierra la fila de materias. */}
+            <Tocable
+              accessibilityRole="button"
+              accessibilityLabel="Abrir gestión de materias"
+              hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
+              style={styles.pastillaFiltro}
+              onPress={() => {
+                vibrarSeleccionBascula();
+                setModalGestionMateriasVisible(true);
+              }}
+            >
+              <Feather name="sliders" size={12} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
+              <Text style={styles.textoPastillaFiltro} numberOfLines={1}>
+                Materias
+              </Text>
+            </Tocable>
+          </ScrollView>
+        </View>
+    </>
+  );
+
   return (
     <View style={styles.contenedor}>
-      {/* 1. Cabecera (Spec 043) */}
-      <EncabezadoPantalla
-        sinInsetSuperior
-        titulo="Estudio"
-        subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada, fechaHoy)}
-        accion={
-          typeof onAbrirAjustes === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-            : undefined
-        }
-      />
-
-      {/* 2. Selector Semanal (Visible en modo por día) */}
-      {!materiaFiltro ? (
-        <SelectorSemanal
-          fechaSeleccionada={fechaSeleccionada}
-          onSeleccionarFecha={setFechaSeleccionada}
-          diasConActividad={diasConSesiones}
-          navegable
-        />
-      ) : null}
-
-      {/* 3. Filtros Horizontales por Materia. Spec 109: sus pestañas van en un tablist (flechas). */}
-      <View
-        style={styles.contenedorFiltros}
-        accessibilityRole="tablist"
-        aria-orientation="horizontal"
-        accessibilityLabel="Filtrar por materia"
-      >
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scrollFiltrosContent}
-        >
-          <PastillaFiltro
-            etiqueta="Todas"
-            esActiva={!materiaFiltro}
-            onPress={() => setMateriaFiltro(null)}
-          />
-
-          {materiasFiltro.map((mat) => (
-            <PastillaFiltro
-              key={mat.id}
-              etiqueta={mat.nombre}
-              categoria={mat.categoria}
-              esActiva={materiaFiltro === mat.id}
-              onPress={() => setMateriaFiltro(mat.id)}
-            />
-          ))}
-
-          {/* Spec 168 (CA-2): la gestión de materias deja la esquina y cierra la fila de materias. */}
-          <Tocable
-            accessibilityRole="button"
-            accessibilityLabel="Abrir gestión de materias"
-            hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
-            style={styles.pastillaFiltro}
-            onPress={() => {
-              vibrarSeleccionBascula();
-              setModalGestionMateriasVisible(true);
-            }}
-          >
-            <Feather name="sliders" size={12} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
-            <Text style={styles.textoPastillaFiltro} numberOfLines={1}>
-              Materias
-            </Text>
-          </Tocable>
-        </ScrollView>
-      </View>
+      {/* 1-3. Cabecera, semana y filtros. Spec 269 (CA-9): con poco alto en la web van dentro de la lista. */}
+      {baja && datosCargados ? null : cabecera}
 
       {/* 4. Cuerpo de Sesiones con FadeIn */}
       {!datosCargados ? (
@@ -410,6 +455,7 @@ export default function EstudioView({
             // para dejar sitio a las sesiones en pantallas pequeñas o con letra grande.
             ListHeaderComponent={
               <>
+                {baja ? cabecera : null}
                 {!materiaFiltro && !esHoy ? (
                   <BannerHistorial
                     fecha={fechaSeleccionada}
@@ -485,10 +531,10 @@ export default function EstudioView({
               styles.listaContenido,
               // Spec 093: hueco = bottom de la barra + su alto + spacing.md, para que nada quede detrás.
               // Spec 105g: el alto es el medido (con letra grande la barra crece).
-              { paddingBottom: altoBarraPestanas(insets.bottom) + altoBarraFija + TOKENS.spacing.md },
+              { paddingBottom: altoBarraPestanas(insets.bottom, baja) + altoBarraFija + TOKENS.spacing.md },
             ]}
             // Spec 105c: en la web, el foco por Tab no queda detrás de la barra fija ni de las pestañas.
-            style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + altoBarraFija)}
+            style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom, baja) + altoBarraFija)}
             showsVerticalScrollIndicator={false}
           />
         </Animated.View>
@@ -500,7 +546,7 @@ export default function EstudioView({
         onLayout={medirBarra}
         style={[
           styles.stickyFooterThumbZone,
-          { bottom: altoBarraPestanas(insets.bottom) },
+          { bottom: altoBarraPestanas(insets.bottom, baja), paddingVertical: paddingBarraAccion(baja) },
         ]}
       >
         {crono.cargado && crono.estado ? (
@@ -557,6 +603,7 @@ export default function EstudioView({
           fechaHoy={fechaHoy}
           materias={materiasExternas}
           minutosIniciales={desdeCronometro?.minutos ?? null}
+          materiaInicial={desdeCronometro?.materiaId ?? null}
           onCerrar={() => {
             setModalSesionVisible(false);
             setSesionEditando(null);
@@ -603,6 +650,15 @@ export default function EstudioView({
         metaActual={metaEstudioMin}
         onGuardar={onCambiarMetaEstudio}
         onCerrar={() => setHojaMetaVisible(false)}
+      />
+
+      <HojaMateriaCronometro
+        visible={hojaMateriaVisible}
+        materias={materiasFiltro}
+        materiaInicial={hojaMateriaVisible ? ultimaMateriaUsada(sesionesExternas, materiasFiltro) : null}
+        onEmpezar={onEmpezarCronometro}
+        onCerrar={() => setHojaMateriaVisible(false)}
+        onCerrada={onHojaMateriaCerrada}
       />
     </View>
   );

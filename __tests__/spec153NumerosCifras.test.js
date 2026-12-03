@@ -1,4 +1,4 @@
-// Spec 153: la IA escribe los números con cifras (no en el resumen del día, que se lee en voz alta).
+// Spec 153: la IA escribe los números con cifras (Spec 256: también en el resumen del día).
 import { REGLA_NUMEROS_CON_CIFRAS } from '../src/utils/textoIA';
 import { construirPromptAnalisisSesion } from '../src/utils/analisisSesion';
 import { construirPromptExplicacionProgreso } from '../src/utils/explicacionProgreso';
@@ -25,8 +25,8 @@ describe('Spec 153 — números con cifras', () => {
     expect(p).toBeTruthy();
     expect(c).toBeTruthy();
   });
-  test('el resumen del día no la lleva', () => {
-    expect(construirPromptResumenDia({ fecha: '2026-11-29', registrosEntreno: 0, kcal: 0, aguaMl: 0, suenoHoras: 0, minutosEstudio: 0, animo: null })).not.toContain(REGLA_NUMEROS_CON_CIFRAS);
+  test('Spec 256 (CA-3): el resumen del día también la lleva', () => {
+    expect(construirPromptResumenDia({ fecha: '2026-11-29', registrosEntreno: 0, kcal: 0, aguaMl: 0, suenoHoras: 0, minutosEstudio: 0, animo: null })).toContain(REGLA_NUMEROS_CON_CIFRAS);
   });
 });
 

@@ -79,7 +79,7 @@ describe('CA-1: contenido y rutina del día', () => {
     ]);
     const plancha = g.ejercicios.find((e) => e.segundos);
     expect(plancha.repeticiones).toBe(40);
-    expect(textoSeriesRutina(plancha)).toBe('3 × 40 s');
+    expect(textoSeriesRutina(plancha)).toBe('3 series · 40 s'); // Spec 268 (CA-2)
     expect(textoSeriesRutina(g.ejercicios[0])).toBe('3 series · 12 reps');
   });
 

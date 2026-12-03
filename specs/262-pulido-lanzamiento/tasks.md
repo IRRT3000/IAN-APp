@@ -1,0 +1,14 @@
+# Tareas Spec 262
+- [x] Texto sin red (CA-1): `gemini.js` añade `status` al evento de reintento; `progresoGemini.js` dice «Sin conexión, reintentando (n/2)…» con `status === 'RED'`.
+- [x] Sin nombre del modelo en pantalla (CA-2): `ResumenEstudioCard.jsx` ya no pinta `modeloUsado` (el dato se sigue guardando).
+- [x] Texto de la clave en web (CA-3): `TEXTO_CLAVE_GUARDADA` en `PanelConfiguracionLateral.jsx` (~358); el ~1073 ya distinguía web; el ~366 dice «dispositivo» y se deja igual.
+- [x] Nombre del respaldo (CA-4): `respaldo-ixn-AAAA-MM-DD.json`; `PREFIJO_RESPALDO` es lista con los dos prefijos.
+- [x] Un solo Cerrar y botón sin cortar (CA-5): prop `conCerrar` en `TarjetaAnalisisSesion`; `TarjetaResumenRutina` le pasa `conCerrar={false}` (una línea). El ancho ya lo resolvía `flexWrap` + `flexBasis: 140`: medido en web con Playwright, a 360 px las acciones bajan de línea (botón de 286 px) y a 412 px el botón mide 165 px; en ambos el texto tiene `scrollWidth 103 <= clientWidth 103` y ocupa una línea. Sin cambio de estilos.
+- [x] Fechas de Físico (CA-6): `textoFechaChequeo` en `renderizarTarjetaCambio.js` con `etiquetaFechaConAnioSiOtro` («lunes 7 de diciembre · 07:36», el formato que ya usa su botón de borrar).
+- [x] Comas y miles (CA-7): sin cambio de código. La tarjeta de rutina terminada, el prompt del análisis de sesión, la tarjeta de compartir y Físico ya usan `formatearPesoSerie`/`formatearDecimal`; los tests lo fijan.
+- [x] Alta: raya y experiencia (CA-8): sin mes no hay subtexto «—» en el paso de nacimiento; la ficha de la celebración oculta «Experiencia» si el flujo no tuvo el paso de experiencia (alta corta) y no se eligió «No entreno». `useDerivadosOnboarding.js` no se toca.
+- [x] Tests y revisión visual: `__tests__/spec262.test.js` y `__tests__/spec262Telefono.test.js` (el texto del teléfono va aparte porque `ES_WEB` se fija al importar el panel); actualizados `respaldo.test.js`, `spec119Servicio.test.js`, `spec197AvisosRespaldoAgua.test.js`.
+- [x] Regenerar snapshots afectados (con justificación):
+  - `caracterizacionCambioFisico.test.js.snap` «con 2 registros de hoy»: la fecha pasa de «2026-11-23 · 08:15» a «lunes 23 de noviembre · 08:15» (CA-6).
+  - `caracterizacionOnboarding.test.js.snap` «escena 3 - nacimiento»: desaparece el `Text` «—» bajo el mes vacío (CA-8).
+  - `caracterizacionOnboarding.test.js.snap` «escena 13 - celebracion»: desaparece la celda «Experiencia / Recién iniciado / Desde 23/11/2026» del alta corta (CA-8).

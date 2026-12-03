@@ -1,0 +1,10 @@
+import {abrir,texto,ls,cola,clic,escribe,botones,hacerEjercicio,SHOTS} from './lib-andres.mjs';
+let {context,page,errs}=await abrir(new Date(2026,11,10,19,10));
+await clic(page,'Entrenos',{w:1500});
+await page.getByText('Empezar ejercicio',{exact:true}).first().click(); await page.waitForTimeout(1000);
+await page.getByLabel('Elegir Press de banca plano con barra').first().click(); await page.waitForTimeout(1200);
+await page.mouse.click(35,63); await page.waitForTimeout(1000); await clic(page,'Descartar');
+let t=await texto(page); console.log(t.split('\n').filter(Boolean).slice(-14).join(' | '));
+await page.screenshot({path:'/tmp/claude-0/a20.png'});
+const E=JSON.parse((await ls(page))['@fitness_tracker_entrenamientos_v1']); console.log(E.filter(e=>e.fecha==='2026-12-10').length);
+await context.close();

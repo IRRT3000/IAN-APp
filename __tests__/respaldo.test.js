@@ -541,8 +541,9 @@ describe('Spec 086: respaldo temporal en la caché', () => {
     expect(enCache()).toEqual([]);
   });
 
-  test('CA-3: solo borra respaldo-fitness-*.json y no lanza si no puede listar', () => {
+  test('CA-3: solo borra respaldo-fitness-*.json y respaldo-ixn-*.json y no lanza si no puede listar', () => {
     mockArchivos.set('file:///cache/respaldo-fitness-2020-01-01.json', '{}');
+    mockArchivos.set('file:///cache/respaldo-ixn-2020-01-02.json', '{}');
     mockArchivos.set('file:///cache/respaldo-fitness-x.txt', 'a');
     mockArchivos.set('file:///cache/captura.png', 'b');
     respaldo.limpiarRespaldosTemporales();

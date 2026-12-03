@@ -50,6 +50,13 @@ export const PROTEINA_AUTO_POR_OBJETIVO = {
   'Definición': 2.0,
   'Recomposición': 2.0,
 };
+// Spec 267: sin entrenamiento de fuerza, 1,2–1,6 g/kg según objetivo (ISSN, Spec 069; Leidy y cols., 2015).
+export const PROTEINA_SIN_PESAS_POR_OBJETIVO = {
+  Mantenimiento: 1.2,
+  Volumen: 1.4,
+  'Definición': 1.6,
+  'Recomposición': 1.6,
+};
 const PROTEINA_LEGADO_G_KG = 2;
 // Spec 144: 60+ y sedentario → proteína automática prudente; desde 60 años, nota «Consúltalo con tu médico».
 export const EDAD_PRUDENTE = 60;
@@ -100,6 +107,11 @@ export function proteinaPrudente(perfil, fechaReferencia = new Date()) {
   return edadDelPerfil(perfil, fechaReferencia) >= EDAD_PRUDENTE;
 }
 
+/** Spec 267: no entrena fuerza si eligió «No hago pesas» o tiene 0 días de entreno. */
+export function sinPesas(perfil) {
+  return perfil?.preferenciaProteina === 'sin_pesas' || diasValidos(perfil?.diasEntrenoSemana) === 0;
+}
+
 /** Spec 144: nota «Consúltalo con tu médico» junto a la proteína (60 años o más; sin fecha válida, no). */
 export function consultarMedico(perfil, fechaReferencia = new Date()) {
   if (!perfil || !fechaNacimientoValida(perfil.fechaNacimiento)) return false;
@@ -108,6 +120,22 @@ export function consultarMedico(perfil, fechaReferencia = new Date()) {
 
 export function esMenorDeEdad(perfil, fechaReferencia = new Date()) {
   return edadDelPerfil(perfil, fechaReferencia) < EDAD_ADULTA;
+}
+
+/** Spec 274: menor solo con el alta completada y una fecha de nacimiento real (no la de PERFIL_USUARIO_BASE). */
+export function esMenorConPerfilReal(perfil, fechaReferencia = new Date()) {
+  return (
+    perfil?.onboardingCompletado === true &&
+    fechaNacimientoValida(perfil.fechaNacimiento) &&
+    esMenorDeEdad(perfil, fechaReferencia)
+  );
+}
+
+/** Spec 274 (CA-1): mínimo de la meta propia; para menores, el 90 % del gasto como en «Tus metas». */
+export function kcalMinimaMetaPropia(perfil, fechaReferencia = new Date()) {
+  if (!esMenorConPerfilReal(perfil, fechaReferencia)) return LIMITES_KCAL.min;
+  const { gasto } = detalleMetaNutricional(perfil, fechaReferencia);
+  return Math.max(LIMITES_KCAL.min, Math.ceil((gasto * 0.9) / 10) * 10);
 }
 
 /** Ritmos que se ofrecen: los del objetivo, o solo 0,25 kg/semana para menores; [] sin ritmo. */
@@ -161,16 +189,55 @@ export function aplicarPisoKcal(calorias, { gasto, basal, sexo, menor }) {
   return calorias < gasto ? Math.max(calorias, Math.min(piso, gasto)) : calorias;
 }
 
+/**
+ * Spec 257 (CA-1): peso para proteína, grasa mínima y agua: el actual, como mucho el de un IMC de 25
+ * para su estatura (solo con estatura de 100 a 250 cm y solo en adultos; en menores, el peso actual).
+ */
+export function pesoReferencia(perfil, fechaReferencia = new Date()) {
+  const p = perfil || {};
+  const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
+  const altura = Number(p.alturaCm);
+  if (!Number.isFinite(altura) || altura < 100 || altura > 250 || esMenorDeEdad(p, fechaReferencia)) return peso;
+  return Math.min(peso, 25 * (altura / 100) ** 2);
+}
+
 /** Macros para unas kcal (Specs 069 y 089): proteína por g/kg, grasa ≥ 25 % y ≥ 0,6 g/kg, el resto carbohidratos. */
-export function repartoMacros({ peso, objetivo, preferencia, calorias, prudente = false }) {
+export function repartoMacros({
+  peso,
+  pesoRef = peso,
+  objetivo,
+  preferencia,
+  calorias,
+  prudente = false,
+  sinPesas: noEntrenaFuerza = false,
+}) {
   // Spec 144: con `prudente`, la preferencia automática (o ausente, de legado) usa 1,2 g/kg; una explícita se respeta.
   const autoOLegado = preferencia === 'auto' ? PROTEINA_AUTO_POR_OBJETIVO[objetivo] : PROTEINA_LEGADO_G_KG;
-  const gKg = PROTEINA_G_KG[preferencia] ?? (prudente ? PROTEINA_PRUDENTE_G_KG : autoOLegado);
-  const proteinas = Math.round(peso * gKg);
-  const kcalGrasa = Math.max(calorias * 0.25, 0.6 * peso * 9);
+  // Spec 267: sin pesas, la tabla de 1,2–1,6 g/kg (tras la explícita y la prudente).
+  const sinPesasOAuto = noEntrenaFuerza ? PROTEINA_SIN_PESAS_POR_OBJETIVO[objetivo] : autoOLegado;
+  const gKg = PROTEINA_G_KG[preferencia] ?? (prudente ? PROTEINA_PRUDENTE_G_KG : sinPesasOAuto);
+  // Spec 257 (CA-2): proteína y grasa mínima con el peso de referencia.
+  const proteinas = Math.round(pesoRef * gKg);
+  const kcalGrasa = Math.max(calorias * 0.25, 0.6 * pesoRef * 9);
   const grasas = Math.round(kcalGrasa / 9);
   const carbohidratos = Math.max(0, Math.round((calorias - proteinas * 4 - kcalGrasa) / 4));
   return { proteinas, carbohidratos, grasas };
+}
+
+/** Spec 283 (CA-2): macros del perfil para unas kcal dadas, con la misma regla que la meta automática. */
+export function macrosParaKcal(perfil, calorias, fechaReferencia = new Date()) {
+  const p = perfil || {};
+  const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
+  const objetivo = OBJETIVOS_PERFIL_VALIDOS.includes(p.objetivo) ? p.objetivo : 'Mantenimiento';
+  return repartoMacros({
+    peso,
+    pesoRef: pesoReferencia(p, fechaReferencia),
+    objetivo,
+    preferencia: p.preferenciaProteina,
+    calorias,
+    prudente: proteinaPrudente(p, fechaReferencia),
+    sinPesas: sinPesas(p),
+  });
 }
 
 /**
@@ -204,13 +271,7 @@ export function detalleMetaNutricional(perfil, fechaReferencia = new Date()) {
 
   // 6-8. Macros.
   // Spec 144: proteína prudente para 60+ sedentarios.
-  const { proteinas, carbohidratos, grasas } = repartoMacros({
-    peso,
-    objetivo,
-    preferencia: p.preferenciaProteina,
-    calorias,
-    prudente: proteinaPrudente(p, fechaReferencia),
-  });
+  const { proteinas, carbohidratos, grasas } = macrosParaKcal(p, calorias, fechaReferencia);
 
   return {
     calorias,
@@ -248,15 +309,14 @@ export function resolverMetaAgua(guardada, perfil) {
 }
 
 /**
- * Meta de agua en ml (§3.9): 35 ml/kg + 500 ml × días/7 + extra por actividad, a la opción más cercana.
+ * Meta de agua en ml (§3.9, Spec 257): 30 ml/kg de referencia + 500 ml × días/7 + extra por actividad, a la opción más cercana.
  * @param {Object|null} perfil
  */
 export function calcularMetaAgua(perfil) {
   const p = perfil || {};
-  const peso = numeroPositivo(p.pesoKgActual ?? p.pesoKgBase, PERFIL_USUARIO_BASE.pesoKgBase);
   const diasUsados = diasValidos(p.diasEntrenoSemana) ?? DIAS_ENTRENO_POR_DEFECTO;
   const extra = p.nivelActividad === 'muy_activa' ? 500 : p.nivelActividad === 'activa' ? 250 : 0;
-  return metaAguaMasCercana(35 * peso + (500 * diasUsados) / 7 + extra);
+  return metaAguaMasCercana(30 * pesoReferencia(p) + (500 * diasUsados) / 7 + extra);
 }
 
 /**

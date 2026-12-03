@@ -14,14 +14,28 @@ export const TEXTO_TOPE_CRONOMETRO =
 
 const esNumero = (n) => typeof n === 'number' && Number.isFinite(n);
 
-/** Nuevo cronómetro en marcha desde `ahora` (ms), con la fecha local de ese instante. */
-export function iniciarCronometro(ahora) {
+/** Nuevo cronómetro en marcha desde `ahora` (ms), con la fecha local de ese instante y la materia elegida (Spec 269). */
+export function iniciarCronometro(ahora, materiaId = null) {
   return {
     version: VERSION_CRONOMETRO,
     fechaInicio: obtenerFechaLocal(new Date(ahora)),
     desdeMs: ahora,
     acumuladoMs: 0,
+    ...(materiaId ? { materiaId } : {}),
   };
+}
+
+/** Materia de la sesión más reciente (fecha y luego `creadaEn`) que siga en `materias`; si no, la primera (Spec 269). */
+export function ultimaMateriaUsada(sesiones, materias) {
+  const ids = new Set((materias || []).map((m) => m.id));
+  const candidatas = (sesiones || []).filter((s) => s && ids.has(s.materiaId));
+  const ordenadas = [...candidatas].sort((a, b) => {
+    const fa = String(a.fecha || '');
+    const fb = String(b.fecha || '');
+    if (fa !== fb) return fa < fb ? 1 : -1;
+    return (Number(b.creadaEn) || 0) - (Number(a.creadaEn) || 0);
+  });
+  return ordenadas[0]?.materiaId ?? materias?.[0]?.id ?? null;
 }
 
 /** Milisegundos medidos: acumulado más el tramo en curso (nunca negativo), acotado al tope. */
@@ -90,6 +104,8 @@ export function textoCronometroLeido(ms, enPausa = false) {
   return enPausa ? `${texto}, en pausa` : texto;
 }
 
+const materiaIdValido = (id) => typeof id === 'string' && id.length >= 1 && id.length <= 64;
+
 const diaSiguiente = (fecha) => {
   const [a, m, d] = fecha.split('-').map(Number);
   return obtenerFechaLocal(new Date(a, m - 1, d + 1));
@@ -127,5 +143,6 @@ export function leerEstadoCronometro(json, hoy = obtenerFechaLocal(), ahora = Da
     fechaInicio: obj.fechaInicio,
     desdeMs,
     acumuladoMs: Math.min(TOPE_MS, obj.acumuladoMs),
+    ...(materiaIdValido(obj.materiaId) ? { materiaId: obj.materiaId } : {}),
   };
 }

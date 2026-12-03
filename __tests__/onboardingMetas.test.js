@@ -153,7 +153,7 @@ describe('CA-5: calorías ajustadas en el resumen', () => {
     const meta = guardarMeta.mock.calls[0][0];
     expect(meta.modo).toBe('manual');
     expect(meta.calorias % 10).toBe(0);
-    expect(guardarAgua).toHaveBeenCalledWith(3500);
+    expect(guardarAgua).toHaveBeenCalledWith(3000);
   });
 
   test('si el guardado del perfil falla, no se guardan ni el agua ni la meta', async () => {
@@ -214,6 +214,8 @@ describe('CA-4: primer onboarding', () => {
     await montarMetas({ ...PERFIL_ADULTO, metasPendientes: true }, { onCerrar });
     expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
     expect(screen.getByText('Paso 1')).toBeTruthy();
+    // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
+    await presionarEtiqueta('Empecé hoy (Usar fecha actual)');
     await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Paso 2')).toBeTruthy();

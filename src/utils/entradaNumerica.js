@@ -112,3 +112,20 @@ export function interpretarSegundos(texto, { max = 3600 } = {}) {
   const n = numeroEstricto(numero);
   return Number.isInteger(n) && enRango(n, 1, max) ? n : null;
 }
+
+/**
+ * Spec 275 (CA-9): «M:SS» en una serie en segundos («1:30» → «90»). Estricta salvo con `alCerrar` (al salir del campo
+ * o al terminar), que acepta cero o un dígito tras «:» («1:» → «60», «1:3» → «63»). Texto de segundos mayor que 0, o null.
+ */
+export function segundosDesdeMinutos(texto, { alCerrar = false } = {}) {
+  const patron = alCerrar ? /^(\d{1,3}):([0-5]?\d)?$/ : /^(\d{1,3}):([0-5]\d)$/;
+  const m = String(texto ?? '').trim().match(patron);
+  if (!m) return null;
+  const total = Number(m[1]) * 60 + Number(m[2] ?? 0);
+  return total > 0 ? String(total) : null;
+}
+
+/** Spec 275 (CA-9): ¿el texto aún puede acabar en un «M:SS» válido? («1:», «12:», «1:3»). */
+export function minutosEnCurso(texto) {
+  return /^\d{1,3}:[0-5]?$/.test(String(texto ?? '').trim());
+}

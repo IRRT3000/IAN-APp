@@ -168,30 +168,33 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
         </Animated.View>
   
         {/* Bloque 3: Tarjeta de Línea de Tiempo en Vivo Protagonista */}
-        <Animated.View
-          style={[styles.stepBlock, bloque3AnimStyle, timelineAnimStyle]}
-        >
-          <View style={styles.timelineLiveCard}>
-            <View style={styles.timelineHeaderRow}>
-              <Text style={styles.timelineKickerLabel}>Tiempo entrenando</Text>
-              <View style={styles.timelineBadgePill}>
-                <Feather name="clock" size={12} color={TOKENS.colors.textInverse} />
-                <Text style={styles.timelineBadgePillText}>
-                  {`INICIO: ${formatearFechaLegible(fechaInicioEntrenoEfectiva)}`}
-                </Text>
+        {/* Spec 267 (CA-9): sin fecha elegida no hay tarjeta (ni «Recién iniciado»). */}
+        {fechaInicioEntrenoEfectiva ? (
+          <Animated.View
+            style={[styles.stepBlock, bloque3AnimStyle, timelineAnimStyle]}
+          >
+            <View style={styles.timelineLiveCard}>
+              <View style={styles.timelineHeaderRow}>
+                <Text style={styles.timelineKickerLabel}>Tiempo entrenando</Text>
+                <View style={styles.timelineBadgePill}>
+                  <Feather name="clock" size={12} color={TOKENS.colors.textInverse} />
+                  <Text style={styles.timelineBadgePillText}>
+                    {`INICIO: ${formatearFechaLegible(fechaInicioEntrenoEfectiva)}`}
+                  </Text>
+                </View>
               </View>
+  
+              <Text style={styles.timelineHeroDuration}>
+                {resumenTiempoEntreno.texto}
+              </Text>
+  
+              <View style={styles.timelineCalibrationDivider} />
+  
+              <Text style={styles.timelineLevelTitle}>{nivelExperienciaIA.nivel}</Text>
+              {nivelExperienciaIA.detalle ? <Text style={styles.timelineLevelDesc}>{nivelExperienciaIA.detalle}</Text> : null}
             </View>
-  
-            <Text style={styles.timelineHeroDuration}>
-              {resumenTiempoEntreno.texto}
-            </Text>
-  
-            <View style={styles.timelineCalibrationDivider} />
-  
-            <Text style={styles.timelineLevelTitle}>{nivelExperienciaIA.nivel}</Text>
-            {nivelExperienciaIA.detalle ? <Text style={styles.timelineLevelDesc}>{nivelExperienciaIA.detalle}</Text> : null}
-          </View>
-        </Animated.View>
+          </Animated.View>
+        ) : null}
       </View>
     );
   return renderPaso3Antiguedad(...args);

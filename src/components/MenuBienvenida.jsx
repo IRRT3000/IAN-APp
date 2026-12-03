@@ -22,7 +22,7 @@ import { useSafeInsets } from '../utils/useSafeInsets';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
 import { useClaveIA } from '../utils/useClaveIA';
-import { construirContextoConsejo } from '../utils/consejoDiario';
+import { construirContextoConsejo, franjaDelDia } from '../utils/consejoDiario';
 import { useEstadoConsejoDelDia } from '../utils/useConsejoDelDia';
 import { entrenaDesdeAntes, progresoPerfil, siguienteAccion } from '../utils/siguienteAccion';
 import { diasSinActividad, hayActividad } from '../utils/actividadDias';
@@ -48,12 +48,17 @@ import TarjetaSemanaPasada from './inicio/TarjetaSemanaPasada';
 import HojaResumenDia from './inicio/HojaResumenDia';
 import { datosResumenDia, textoResumenDia } from '../utils/resumenDia';
 import { useAreasActivas } from '../utils/useAreasActivas';
+import { usePestanasOcultas } from '../utils/usePestanasOcultas';
+import { firmaExplicacionSemana } from '../utils/explicacionSemana';
 import { useConstancia } from '../utils/useConstancia';
 import { seriePeso } from '../utils/evolucionPeso';
 import { diasEntre } from '../utils/tendenciaPeso';
 // Spec 143: caminar con un toque desde Inicio.
 import { anotarCaminata, caminoHoy as hayCaminataHoy, textoCaminataAnotada } from '../services/caminata';
 import { AVISO_AREA_ENTRENO } from '../services/preferenciaAreas';
+// Spec 282 (CA-1): el día de descanso del plan en casa.
+import { cargarPlanCero } from '../services/planCero';
+import { resumenPlan } from '../utils/planCero';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
@@ -130,7 +135,11 @@ export default function MenuBienvenida({
   onEntrenamientosActualizados,
 }) {
   const areasLeidas = useAreasActivas();
+  // Spec 265 (CA-7): la explicación de la semana depende de si Físico se ve.
+  const pestanasOcultas = usePestanasOcultas();
   const areas = Array.isArray(areasActivas) ? areasActivas : areasLeidas.areas;
+  // Spec 254 (revisión): el consejo espera a las áreas reales (App las pasa solo ya cargadas).
+  const areasCargadas = Array.isArray(areasActivas) || areasLeidas.cargado;
   // Spec 034: semana de entrenos frente a la meta. Spec 123: o de estudio o cualquier área (resumen reciente).
   const motivacion = useMotivacionEntrenos({
     entrenamientos,
@@ -268,10 +277,14 @@ export default function MenuBienvenida({
         animo: animoHoy,
         minutosEstudio: minutos,
         metaEstudio: metaEstudioMin,
+        // Spec 281 (CA-5): proteína y objetivo para el resumen con IA.
+        proteinas: proteinasHoy,
+        metaProteinas,
+        objetivo: perfilUsuario?.objetivo ?? null,
         // Spec 123 (CA-10): el resumen (y su lectura en voz) solo nombra las áreas marcadas.
         areas,
       }),
-    [entrenamientosHoy, ejercicios, kcal, metaKcal, agua.ml, agua.meta, suenoHoy, animoHoy, minutos, metaEstudioMin, areas]
+    [entrenamientosHoy, ejercicios, kcal, metaKcal, agua.ml, agua.meta, suenoHoy, animoHoy, minutos, metaEstudioMin, proteinasHoy, metaProteinas, perfilUsuario?.objetivo, areas]
   );
   const textoDia = textoResumenDia(datosDia);
 
@@ -282,6 +295,19 @@ export default function MenuBienvenida({
     cargarSesionActivaDraft()
       .then((b) => {
         if (vivo && String(b?.ejercicio ?? '').trim()) setEntrenoEnCurso({ ejercicio: b.ejercicio, rutina: b.rutina ?? null });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  // Spec 282 (CA-1): el plan en casa (solo lectura); Inicio se monta en cada visita, así que basta leerlo al montar.
+  const [planCero, setPlanCero] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    cargarPlanCero()
+      .then((e) => {
+        if (vivo) setPlanCero(e);
       })
       .catch(() => {});
     return () => {
@@ -421,6 +447,8 @@ export default function MenuBienvenida({
       // Spec 123: «Aún no entrenas hoy» solo cuando la meta cuenta entrenos.
       diasEntrenadosSemana: motivacion.cuenta === 'entreno' ? motivacion.semana?.diasEntrenados ?? 0 : 0,
       metaSemanal: motivacion.cuenta === 'entreno' ? motivacion.meta : 0,
+      // Spec 263 (CA-11): con meta de estudio no hay «primer entreno».
+      metaCuenta: motivacion.cuenta,
       areas,
       proteinas: Math.round(Number(proteinasHoy) || 0),
       metaProteinas,
@@ -444,6 +472,11 @@ export default function MenuBienvenida({
       metasPendientes: perfilUsuario?.metasPendientes === true,
       // Spec 202: entreno a medias.
       entrenoEnCurso,
+      // Spec 282 (CA-1, CA-2): día de descanso del plan y días que quedan en la semana (hoy incluido).
+      descansoPlanHoy: resumenPlan(planCero, fechaHoy)?.descansoHoy === true,
+      diasQuedanSemana: Array.isArray(motivacion.semana?.dias)
+        ? motivacion.semana.dias.filter((x) => x.fecha >= fechaHoy).length
+        : undefined,
     },
     new Date().getHours()
   );
@@ -492,8 +525,23 @@ export default function MenuBienvenida({
 
   // Spec 116 (RF-3): «Tu semana pasada», de lunes a domingo hasta «Saltar» o «Listo». El regreso gana.
   const semanaPasada = useMemo(
-    () => (datosCargados ? datosSemanaPasada({ resumenPorFecha: resumenRec, metaKcal, puntosPeso, hoy: fechaHoy }) : null),
-    [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy]
+    () =>
+      datosCargados
+        ? datosSemanaPasada({
+            resumenPorFecha: resumenRec,
+            metaKcal,
+            puntosPeso,
+            hoy: fechaHoy,
+            primeraActividad: actividadTotal?.primera ?? null,
+            // Spec 265 (CA-5, CA-6): agua frente a su meta, récords y la meta semanal de estudio.
+            metaAgua: agua.meta,
+            entrenamientos,
+            metaDiasEstudio: motivacion.cuenta === 'estudio' ? motivacion.meta : null,
+            // Spec 277 (CA-4): la meta semanal de entreno.
+            metaDiasEntreno: motivacion.cuenta === 'entreno' ? motivacion.meta : null,
+          })
+        : null,
+    [datosCargados, resumenRec, metaKcal, puntosPeso, fechaHoy, actividadTotal, agua.meta, entrenamientos, motivacion.cuenta, motivacion.meta]
   );
   // Spec 158: el regreso sigue ganando por la prioridad de la tarjeta del día (una sola a la vez).
   const mostrarSemana =
@@ -509,21 +557,47 @@ export default function MenuBienvenida({
         metas: { kcal: metaKcal, proteinas: metaProteinas, agua: agua.meta, diasSemana: motivacion.meta },
         perfil: perfilUsuario,
         hora: new Date().getHours(),
+        // Spec 254 (CA-3, CA-4): áreas activas, sueño y ánimo de hoy y check-ins para los días de uso.
+        areas,
+        checkinHoy,
+        checkins: checkin.checkins,
+        // Spec 263 (CA-1, CA-7): comidas de hoy para los hitos y lo que cuenta la meta semanal.
+        comidasHoy,
+        metaCuenta: motivacion.cuenta,
       }),
-    [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario]
+    [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario, areas, checkinHoy, checkin.checkins, comidasHoy, motivacion.cuenta]
   );
+  // Spec 254 (CA-2): franja del día en el render; al abrir Inicio en otra franja se pide un consejo nuevo.
+  const franja = franjaDelDia(new Date().getHours());
   // Spec 115 (B2): sin clave, una tarjeta compacta con el botón de IA apagado en lugar del consejo.
   const claveIA = useClaveIA();
   const sinClaveIA = !claveIA.cargando && !claveIA.disponible;
+  // Spec 263 (CA-4): el consejo solo se pide cuando es la tarjeta del día que se ve.
+  const [consejoVisible, setConsejoVisible] = useState(false);
   // Spec 155: `cargando` muestra el esqueleto de la tarjeta mientras llega el consejo.
-  const { consejo, cargando: cargandoConsejo } = useEstadoConsejoDelDia({
+  const {
+    consejo,
+    cargando: cargandoConsejo,
+    sinConexion: consejoSinConexion,
+    vacio: vacioConsejo,
+  } = useEstadoConsejoDelDia({
     // Spec 115: con `claveIA.disponible`, guardar la clave con Inicio montado pide el consejo al momento.
-    habilitado: Boolean(datosCargados && agua.cargado && motivacion.cargado && claveIA.disponible),
+    habilitado: Boolean(
+      datosCargados &&
+        agua.cargado &&
+        motivacion.cargado &&
+        checkin.cargado &&
+        areasCargadas &&
+        claveIA.disponible &&
+        consejoVisible
+    ),
     fechaHoy,
+    franja,
     contexto: contextoConsejo,
   });
   // Spec 158 (CA-2): una sola tarjeta del día, estable durante el día (`useTarjetaDelDia`).
-  const consejoDisponible = Boolean(datosCargados && (sinClaveIA || consejo || cargandoConsejo));
+  // Spec 263 (CA-4): candidato mientras haya clave y no haya resuelto vacío, aunque aún no se haya pedido.
+  const consejoDisponible = Boolean(datosCargados && (sinClaveIA || (claveIA.disponible && !vacioConsejo)));
   // Spec 198: pendiente mientras falte el ánimo o el sueño de un área activa (no basta con uno de los dos).
   const faltaAnimo = areas.includes('animo') && !Number.isInteger(checkinHoy?.animo);
   const faltaSueno = areas.includes('sueno') && !(Number(checkinHoy?.suenoHoras) > 0);
@@ -553,6 +627,8 @@ export default function MenuBienvenida({
     quitarAnulacion: () => setAnulacionCheckin(false),
   });
   const tarjetaHoy = anulacionCheckin && checkin.cargado ? 'checkin' : dia.visible;
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- spec 263: el consejo se pide un render después de elegirse
+  useEffect(() => setConsejoVisible(tarjetaHoy === 'consejo' && !sinClaveIA), [tarjetaHoy, sinClaveIA]);
   const irARegistro = (tipo, alternativa) => () => {
     if (puedeRegistrar) onRegistrar(tipo);
     else alternativa?.();
@@ -659,7 +735,13 @@ export default function MenuBienvenida({
                   datos={semanaPasada}
                   lineas={lineasSemanaPasada(semanaPasada)}
                   sugerencia={sugerenciaSemana(semanaPasada)}
-                  explicacion={constancia.explicaciones[semanaPasada.lunes] ?? null}
+                  explicacion={
+                    // Spec 265 (CA-7): solo la pedida con las áreas y la visibilidad de Físico actuales.
+                    constancia.explicaciones[semanaPasada.lunes]?.firma ===
+                    firmaExplicacionSemana(areas, !pestanasOcultas.includes('fisico'))
+                      ? constancia.explicaciones[semanaPasada.lunes]
+                      : null
+                  }
                   objetivo={perfilUsuario?.objetivo ?? null}
                   onSaltar={constancia.saltar}
                   onExplicada={constancia.fijarExplicacion}
@@ -684,6 +766,7 @@ export default function MenuBienvenida({
                 <TarjetaConsejoDelDia
                   consejo={consejo}
                   cargando={cargandoConsejo}
+                  sinConexion={consejoSinConexion}
                   fechaHoy={fechaHoy}
                   onAguaSumada={agua.fijarMl}
                   manejadores={{
@@ -692,6 +775,7 @@ export default function MenuBienvenida({
                     estudio: irARegistro('estudio', onIrAEstudio),
                     semana: onIrAHeatmap,
                   }}
+                  accionVecina={motivacion.cargado && datosCargados ? sugerencia.accion.texto : null}
                 />
               ) : null}
               {tarjetaHoy === 'descubrimientos' ? <TarjetaDescubrimientos descubrimientos={descubrimientos} /> : null}

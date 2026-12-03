@@ -209,10 +209,11 @@ describe('servicio resumenRutina', () => {
 });
 
 describe('filas rellenas en Live Mode', () => {
-  test('CA-1: con sesión previa de 60, 60 y 57,5 kg, las filas son 60/10, 60/10 y 57,5/10 como valores', async () => {
+  // Spec 261 (CA-3): las reps también salen de la última vez (antes, las de la rutina: 10).
+  test('CA-1: con sesión previa de 60/8, 60/8 y 57,5/6, las filas son 60/8, 60/8 y 57,5/6 como valores', async () => {
     await montar({ lista: [previo(BANCA, [[60, 8], [60, 8], [57.5, 6]])], rutinas: [rutina([ej(BANCA)])] });
     await empezar();
-    expect(valores()).toEqual(['60/10', '60/10', '57,5/10']);
+    expect(valores()).toEqual(['60/8', '60/8', '57,5/6']);
     expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Usar objetivo/ })).toBeNull();
@@ -221,7 +222,8 @@ describe('filas rellenas en Live Mode', () => {
   test('con menos series la vez anterior, las que faltan toman el peso de la última', async () => {
     await montar({ lista: [previo(BANCA, [[60, 8], [55, 8]])], rutinas: [rutina([ej(BANCA, 3)])] });
     await empezar();
-    expect(valores()).toEqual(['60/10', '55/10', '55/10']);
+    // Spec 261 (CA-3): y también sus reps.
+    expect(valores()).toEqual(['60/8', '55/8', '55/8']);
   });
 
   test('CA-2: en peso corporal, solo las reps (sin peso)', async () => {
@@ -279,7 +281,8 @@ describe('filas rellenas en Live Mode', () => {
   test('CA-6: con objetivo de peso por doble progresión, «Subir a X kg» cambia el peso de las filas', async () => {
     await montar({ lista: [previo(BANCA, [[60, 12], [60, 12], [60, 12]])], rutinas: [rutina([ej(BANCA)])] });
     await empezar();
-    expect(valores()).toEqual(['60/10', '60/10', '60/10']);
+    // Spec 261 (CA-3): las reps de la última vez (12), no las de la rutina.
+    expect(valores()).toEqual(['60/12', '60/12', '60/12']);
     await pulsar(/^Subir a 62,5 kg/);
     expect(filas().map((f) => f.props.value)).toEqual(['62,5', '62,5', '62,5']);
     expect(screen.queryByTestId('aviso-subir-peso')).toBeNull();
@@ -389,13 +392,23 @@ describe('«Rutina terminada» en Entrenos', () => {
   });
 
   test('sin récords: «Sin récords hoy»; «Cerrar» la quita y el análisis vuelve al pie', async () => {
-    // Con un entreno de otro día y sin récords (Spec 182: sin historial sería la primera sesión).
-    await hacerRutina({ lista: [previo('Sentadilla', [[100, 5]])] });
+    // Con un ejercicio repetido y sin récords (Spec 278: sin historial de estos ejercicios sería «Primera vez…»).
+    await hacerRutina({ lista: [previo('Remo', [[80, 8], [80, 8]])] });
     expect(screen.getByText('Sin récords hoy')).toBeTruthy();
     await pulsar('Cerrar el resumen de la rutina');
     expect(screen.queryByTestId('resumen-rutina')).toBeNull();
     await waitFor(() => expect(screen.getAllByTestId('boton-analizar-sesion')).toHaveLength(1));
     await waitFor(async () => expect(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA)).toBeNull());
+  });
+
+  test('Spec 278 (CA-6): primera vez con estos ejercicios', async () => {
+    await hacerRutina({ lista: [previo('Sentadilla', [[100, 5]])] });
+    expect(screen.getByText('Primera vez con estos ejercicios')).toBeTruthy();
+    expect(screen.queryByText('Sin récords hoy')).toBeNull();
+    expect(screen.queryByText('Primera sesión hecha')).toBeNull();
+    await waitFor(async () =>
+      expect(JSON.parse(await AsyncStorage.getItem(CLAVE_RESUMEN_RUTINA))).toMatchObject({ primeraRutina: true })
+    );
   });
 
   test('Spec 182: sin entrenos de otros días, «Primera sesión hecha» (y se guarda)', async () => {

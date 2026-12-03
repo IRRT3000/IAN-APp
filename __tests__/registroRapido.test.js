@@ -118,20 +118,20 @@ describe('CA-2: agua desde la hoja', () => {
     await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify({ [obtenerFechaLocal()]: 1000 }));
     await guardarMetaNutricion({ modo: 'manual', calorias: 2000, proteinas: 100, carbohidratos: 200, grasas: 60 });
     await montarInicio();
-    await waitFor(() => expect(screen.getByRole('button', { name: /^Agua: 1 L de 3 L/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Agua: 1 L de 2,5 L/ })).toBeTruthy());
     await fireEvent.press(screen.getByRole('button', { name: 'Registrar algo' }));
   };
 
   test('«+ 250 ml» suma, muestra «Sumaste 250 ml» y actualiza el anillo', async () => {
     await abrirHoja();
-    expect(screen.getByLabelText('Agua de hoy: 1 L de 3 L')).toBeTruthy();
+    expect(screen.getByLabelText('Agua de hoy: 1 L de 2,5 L')).toBeTruthy();
     await act(async () => {
       await fireEvent.press(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' }));
     });
     expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1250);
     expect(screen.getByText('Sumaste 250 ml')).toBeTruthy();
-    expect(screen.getByLabelText('Agua de hoy: 1,25 L de 3 L')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^Agua: 1,25 L de 3 L/ })).toBeTruthy();
+    expect(screen.getByLabelText('Agua de hoy: 1,25 L de 2,5 L')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Agua: 1,25 L de 2,5 L/ })).toBeTruthy();
   });
 
   test('Spec 197 (CA-3): «Deshacer» en la hoja quita lo sumado una sola vez', async () => {
@@ -148,7 +148,7 @@ describe('CA-2: agua desde la hoja', () => {
     });
     expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
     expect(screen.queryByText('Sumaste 250 ml')).toBeNull();
-    expect(screen.getByLabelText('Agua de hoy: 1 L de 3 L')).toBeTruthy();
+    expect(screen.getByLabelText('Agua de hoy: 1 L de 2,5 L')).toBeTruthy();
     // El aviso de App se cerró: su «Deshacer» ya no está pendiente ni resta otra vez.
     expect(idAviso).not.toBeNull();
     const { deshacerPendiente } = require('../src/utils/deshacer');
@@ -192,7 +192,7 @@ describe('CA-2: agua desde la hoja', () => {
     });
     expect(alerta).toHaveBeenCalledWith('No se pudo guardar el agua', expect.any(String));
     expect(screen.queryByText('Sumaste 250 ml')).toBeNull();
-    expect(screen.getByLabelText('Agua de hoy: 1 L de 3 L')).toBeTruthy();
+    expect(screen.getByLabelText('Agua de hoy: 1 L de 2,5 L')).toBeTruthy();
   });
 });
 

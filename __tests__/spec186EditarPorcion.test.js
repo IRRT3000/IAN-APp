@@ -48,9 +48,10 @@ describe('Spec 186', () => {
     await fireEvent.changeText(screen.getByLabelText('Proteínas en gramos'), '20');
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '320');
     expect(macros()).toEqual(['20', '60', '32']);
+    // Spec 276 (CA-1): con macros a mano, la porción escala desde lo que hay en pantalla.
     await fireEvent.press(screen.getByRole('radio', { name: '2 porciones' }));
-    expect(valor('Calorías en kilocalorías')).toBe('1280');
-    expect(macros()).toEqual(['60', '120', '64']);
+    expect(valor('Calorías en kilocalorías')).toBe('640');
+    expect(macros()).toEqual(['40', '120', '64']);
   });
 
   it('elegir ½ y volver a 1 deja lo anotado y cancelar no pide descartar', async () => {

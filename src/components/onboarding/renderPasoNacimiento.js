@@ -89,7 +89,8 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
               maxLength: 2,
               ajustar: ajustarMesNacimiento,
               extraCampo: { alCompletar: () => enfocar('anioNac') },
-              sub: MESES_CORTOS[mesNac - 1] || '—',
+              // Spec 262 (CA-8): sin mes elegido no queda una raya suelta bajo «mm».
+              sub: MESES_CORTOS[mesNac - 1] || null,
             })}
             {columna({ clave: 'anioNac', etiqueta: 'Año', nombreCampo: 'año', valor: anioNac, maxLength: 4, placeholder: PLACEHOLDER_FECHA.anio, ajustar: ajustarAnioNacimiento })}
           </View>

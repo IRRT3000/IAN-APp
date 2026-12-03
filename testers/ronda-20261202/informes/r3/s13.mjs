@@ -1,0 +1,13 @@
+import {abrir,texto,ls,cola,clic,escribe,botones,hacerEjercicio,SHOTS} from './lib-andres.mjs';
+const {context,page,errs}=await abrir(new Date(2026,11,8,19,25));
+await clic(page,'Entrenos',{w:1500});
+if(await page.getByText('Cerrar',{exact:true}).count()) await clic(page,'Cerrar');
+await page.getByText('Ver 3 series').first().click(); await page.waitForTimeout(800);
+let t=await texto(page); console.log(t.slice(t.indexOf('Hoy ·')).replace(/\n+/g,' | ').slice(0,500));
+await page.getByText('Ver progreso',{exact:true}).first().click(); await page.waitForTimeout(2000);
+t=await texto(page); console.log(t.slice(t.lastIndexOf('Progreso\n')).replace(/\n+/g,' | ').slice(0,1800));
+await page.screenshot({path:SHOTS+'/05-progreso-dominadas.png'});
+await page.getByRole('heading',{name:'Mi próxima sesión'}).scrollIntoViewIfNeeded().catch(()=>{});
+await page.screenshot({path:'/tmp/claude-0/a13.png'});
+console.log(errs);
+await context.close();

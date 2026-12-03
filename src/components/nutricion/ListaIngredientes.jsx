@@ -5,7 +5,15 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BotonPaso, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
-import { GRAMOS_MAX, GRAMOS_MIN, PASO_GRAMOS, cifrasDe, escalarIngrediente } from '../../utils/ingredientes';
+import {
+  GRAMOS_MAX,
+  GRAMOS_MIN,
+  PASO_GRAMOS,
+  cifrasDe,
+  escalarIngrediente,
+  nombreUnidad,
+  unidadDe,
+} from '../../utils/ingredientes';
 
 export default function ListaIngredientes({ ingredientes, onCambiar, style }) {
   if (!Array.isArray(ingredientes) || ingredientes.length === 0) return null;
@@ -18,27 +26,29 @@ export default function ListaIngredientes({ ingredientes, onCambiar, style }) {
   return (
     <View style={style}>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
-        Ingredientes (ajusta los gramos)
+        {ingredientes.some((ing) => unidadDe(ing) === 'ml')
+          ? 'Ingredientes (ajusta las cantidades)'
+          : 'Ingredientes (ajusta los gramos)'}
       </Text>
       {ingredientes.map((ing, indice) => {
         const kcal = Math.round(cifrasDe(ing).calorias);
         return (
           <View key={ing.id} style={styles.fila}>
-            <View style={styles.textos} accessible accessibilityLabel={`${ing.nombre}: ${ing.gramos} gramos, ${kcal} kilocalorías`}>
+            <View style={styles.textos} accessible accessibilityLabel={`${ing.nombre}: ${ing.gramos} ${nombreUnidad(ing)}, ${kcal} kilocalorías`}>
               <Text style={styles.nombre} numberOfLines={2}>
                 {ing.nombre}
               </Text>
-              <Text style={styles.detalle}>{`${ing.gramos} g · ${kcal} kcal`}</Text>
+              <Text style={styles.detalle}>{`${ing.gramos} ${unidadDe(ing)} · ${kcal} kcal`}</Text>
             </View>
             <BotonPaso
               icono="minus"
-              etiqueta={`Quitar ${PASO_GRAMOS} gramos de ${ing.nombre}`}
+              etiqueta={`Quitar ${PASO_GRAMOS} ${nombreUnidad(ing)} de ${ing.nombre}`}
               deshabilitado={ing.gramos <= GRAMOS_MIN}
               onPress={() => cambiar(indice, -PASO_GRAMOS)}
             />
             <BotonPaso
               icono="plus"
-              etiqueta={`Sumar ${PASO_GRAMOS} gramos de ${ing.nombre}`}
+              etiqueta={`Sumar ${PASO_GRAMOS} ${nombreUnidad(ing)} de ${ing.nombre}`}
               deshabilitado={ing.gramos >= GRAMOS_MAX}
               onPress={() => cambiar(indice, PASO_GRAMOS)}
             />

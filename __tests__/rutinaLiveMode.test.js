@@ -92,6 +92,13 @@ beforeEach(async () => {
 afterEach(() => {
   jest.restoreAllMocks();
 });
+// Spec 280 (CA-5): tras un salto, 600 ms sin otro; el reloj avanza 1 s antes del siguiente.
+const relojReal = Date.now;
+let desfaseReloj = 0;
+const adelantarReloj = () => {
+  desfaseReloj += 1000;
+  jest.spyOn(Date, 'now').mockImplementation(() => relojReal() + desfaseReloj);
+};
 
 describe('CA-13 empezar', () => {
   // Spec 139: las filas llevan las reps de la rutina como valor real; sin historial, el peso vacío.
@@ -116,7 +123,7 @@ describe('CA-13 empezar', () => {
   });
 
   // Spec 139: con historial, las filas traen el peso de la última vez y las reps de la rutina (sin «La última vez»).
-  test('con historial las filas llevan el peso de entonces y las reps de la rutina', async () => {
+  test('con historial las filas llevan el peso y las reps de entonces (Spec 261)', async () => {
     const previo = {
       id: 'p1',
       ejercicio: BANCA,
@@ -134,7 +141,8 @@ describe('CA-13 empezar', () => {
     expect(filas()).toHaveLength(3);
     // Una sola serie de entonces: las tres filas toman su peso.
     filas().forEach((f) => expect(f.props.value).toBe('70'));
-    [1, 2, 3].forEach((n) => expect(screen.getByLabelText(`Repeticiones, serie ${n}`).props.value).toBe('8'));
+    // Spec 261 (CA-3): y las reps de entonces (5), no las de la rutina (8).
+    [1, 2, 3].forEach((n) => expect(screen.getByLabelText(`Repeticiones, serie ${n}`).props.value).toBe('5'));
   });
 
   // Spec 225 (CA-1 y CA-2): escribir no arranca el descanso; marcar la serie sí.
@@ -361,6 +369,7 @@ describe('CA-15 saltar y salir', () => {
     expect((await borradorGuardado()).rutina.indice).toBe(1);
 
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '20');
+    adelantarReloj();
     await pulsar('Saltar Curl');
     expect(espiaAlerta).toHaveBeenCalledWith(
       'Saltar ejercicio',

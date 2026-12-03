@@ -92,12 +92,42 @@ const buscarEnHistorial = (historial, mias, palabras, consulta) => {
   );
 };
 
+/** Spec 276: como mucho estos platos de «Lo que más comes» sin texto. */
+export const MAX_FRECUENTES = 3;
+
+/**
+ * Spec 276 (CA-6): platos del historial anotados 2 veces o más, sin los de Mis comidas, de más a menos veces
+ * (empate, el orden de llegada).
+ */
+const frecuentesDelHistorial = (historial, mias) => {
+  const nombresMias = new Set(mias.map((m) => normalizarBusqueda(m?.nombre)));
+  return historial
+    .filter((h) => h && Number(h.veces) >= 2 && normalizarBusqueda(h.nombre) && !nombresMias.has(normalizarBusqueda(h.nombre)))
+    .map((h, i) => ({ h, i }))
+    .sort((a, b) => b.h.veces - a.h.veces || a.i - b.i)
+    .slice(0, MAX_FRECUENTES)
+    .map(({ h }) =>
+      aResultado(
+        {
+          id: `frec-${normalizarBusqueda(h.nombre)}`,
+          nombre: h.nombre,
+          porcion: '',
+          kcal: h.calorias,
+          proteinas: h.proteinas,
+          carbohidratos: h.carbohidratos,
+          grasas: h.grasas,
+        },
+        'frecuente'
+      )
+    );
+};
+
 /**
  * @param {string} texto
  * @param {{ misComidas?: Array<object>, historial?: Array<object>, max?: number, platos?: Array<object> }} [opciones]
  *   `historial` (Spec 140): `{ nombre, calorias, proteinas, carbohidratos, grasas }` de la más reciente a la más
- *   antigua; solo se usa con texto.
- * @returns {Array<{ id, nombre, porcion, kcal, proteinas, carbohidratos, grasas, origen: 'mias'|'historial'|'comun' }>}
+ *   antigua. Con texto, «De tu historial»; sin texto (Spec 276), los que traen `veces >= 2` salen como «frecuente».
+ * @returns {Array<{ id, nombre, porcion, kcal, proteinas, carbohidratos, grasas, origen: 'mias'|'historial'|'frecuente'|'comun' }>}
  */
 export function buscarPlatos(
   texto,
@@ -107,11 +137,12 @@ export function buscarPlatos(
   const mias = Array.isArray(misComidas) ? misComidas : [];
   const tope = Math.max(0, Number.isInteger(max) ? max : MAX_RESULTADOS);
   if (!consulta) {
-    // Sin texto, Mis comidas en su orden guardado (la más nueva primero) y después los destacados, que
-    // siempre caben: Mis comidas se recorta para dejarles sitio.
+    // Sin texto, Mis comidas en su orden guardado (la más nueva primero), lo que más comes (Spec 276) y después
+    // los destacados, que siempre caben: Mis comidas se recorta para dejarles sitio.
     const destacados = platosDestacados();
-    const hueco = Math.max(0, tope - destacados.length);
-    return [...mias.slice(0, hueco).map((m) => aResultado(m, 'mias')), ...destacados].slice(0, tope);
+    const frecuentes = frecuentesDelHistorial(Array.isArray(historial) ? historial : [], mias);
+    const hueco = Math.max(0, tope - destacados.length - frecuentes.length);
+    return [...mias.slice(0, hueco).map((m) => aResultado(m, 'mias')), ...frecuentes, ...destacados].slice(0, tope);
   }
   const palabras = consulta.split(' ');
   const miasEncontradas = ordenar(mias.filter((m) => coincide(m, palabras)), consulta).map((m) => aResultado(m, 'mias'));

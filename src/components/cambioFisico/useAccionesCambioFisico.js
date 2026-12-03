@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { MAX_FOTOS_POR_ANALISIS, obtenerEstadoHoraInicial } from './base';
 import { formatearHora24DeValores, horaParaMostrar } from '../../utils/formatoHora';
 import { formatearDecimal } from '../../utils/formatoNumero';
-import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarMetaNutricion, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
+import { PERFIL_USUARIO_BASE, actualizarComparacionCambioFisico, actualizarObjetivoPerfil, calcularEdadExacta, calcularTiempoEntrenando, cargarComidas, cargarEntrenamientos, cargarMetaNutricion, cargarPerfilUsuario, eliminarCambioFisico, guardarCambioFisico, obtenerFechaLocal, restaurarCambioFisico } from '../../services/storage';
 import { ofrecerDeshacer } from '../../utils/deshacer';
 import { Platform } from 'react-native';
 import { useRef } from 'react';
@@ -22,10 +22,13 @@ import {
   vibrarAviso,
 } from '../../services/haptics';
 import { anunciar } from '../../utils/accesibilidad';
+import { avisoMetaPorPeso } from '../../utils/useMetaNutricionActiva';
+import { AJUSTE_POR_OBJETIVO, esMenorConPerfilReal } from '../../utils/metaNutricional';
 import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { reproducirSonido } from '../../services/sonidos';
 import { etiquetaObjetivo } from '../../utils/textosObjetivo';
+import { resumenSemanaParaIA } from '../../utils/resumenSemanaIA';
 
 /**
  * Spec 093 (RF-4): edad y antigüedad que se copian al registro. Sin perfil real quedan en null
@@ -56,6 +59,22 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     // está elegido (RF-d4), salvo el que el usuario ya eligió aquí (Spec 107, RF-5: `objetivoElegido`).
     const anterior = (perfilReal || perfilActivo?.objetivoElegido === true) ? (perfilActivo?.objetivo ?? null) : null;
     if (anterior && nuevoObjetivo === anterior) return;
+    // Spec 274 (CA-5) y Spec 283 (CA-1): siendo menor, se pregunta antes de cualquier objetivo con déficit.
+    if ((AJUSTE_POR_OBJETIVO[nuevoObjetivo] ?? 0) < 0 && esMenorConPerfilReal(perfilActivo)) {
+      mostrarAlerta(
+        `${etiquetaObjetivo(nuevoObjetivo)} con menos de 18 años`,
+        'Usaremos un ajuste suave. Antes de hacer dieta, consúltalo con un profesional de la salud.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Cambiar objetivo', onPress: () => aplicarObjetivo(nuevoObjetivo, anterior) },
+        ]
+      );
+      return;
+    }
+    await aplicarObjetivo(nuevoObjetivo, anterior);
+  };
+
+  const aplicarObjetivo = async (nuevoObjetivo, anterior) => {
     vibrarSeleccionBascula();
     const actualizado = await actualizarObjetivoPerfil(nuevoObjetivo);
     // Ante un fallo, `actualizarObjetivoPerfil` devuelve el perfil por defecto (sin `actualizadoEn`): ni se
@@ -292,6 +311,12 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     const listaActualizada = listaGuardada;
     try {
       const perfilActualizado = await cargarPerfilUsuario();
+      // Spec 267 (CA-5): si el pesaje cambió la meta automática, se dice una vez (reemplaza «Peso guardado»).
+      const aviso = avisoMetaPorPeso(perfilActivo, perfilActualizado, await cargarMetaNutricion());
+      if (aviso) {
+        anunciar(aviso);
+        mostrarConfirmacion(aviso);
+      }
       setRegistrosInternos(listaActualizada);
       setPerfilInterno(perfilActualizado);
       if (typeof onCambioFisicoActualizado === 'function') {
@@ -346,6 +371,12 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
         entrenamientosHoy,
         comidasHoy,
         historialPesosPrevios: listaRegistros.slice(0, 5),
+        // Spec 255 (CA-5): la semana, para no regañar por lo que aún no se registró hoy.
+        semana: resumenSemanaParaIA({
+          comidas: await cargarComidas(),
+          entrenamientos: await cargarEntrenamientos(),
+          fechaHoy: obtenerFechaLocal(),
+        }),
       };
 
       const resultadoAnalisis = await analizarCambioFisicoConGemini(
@@ -455,6 +486,12 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
         registroAnterior,
         imagenesActualesBase64: imagenesEnMemoria,
         perfilUsuario: perfilActivo,
+        // Spec 255 (CA-5)
+        semana: resumenSemanaParaIA({
+          comidas: await cargarComidas(),
+          entrenamientos: await cargarEntrenamientos(),
+          fechaHoy: obtenerFechaLocal(),
+        }),
       });
 
       const datosComparacion = {

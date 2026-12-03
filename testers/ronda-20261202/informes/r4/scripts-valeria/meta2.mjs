@@ -1,0 +1,11 @@
+import {open,text,inputs,shot,c,typ,ls} from './h.mjs';
+const {ctx,page}=await open(17,7,25,{ai:false});
+await page.getByLabel('Nutrición',{exact:true}).last().click(); await page.waitForTimeout(2000);
+await page.getByLabel('Editar meta diaria').first().click(); await page.waitForTimeout(1500);
+await typ(page,'Meta de calorías en kilocalorías','1100'); await page.waitForTimeout(800);
+let t=await text(page); console.log('ESCRITO:',t.slice(t.lastIndexOf('Físico\n')+7).replace(/\n+/g,' | ').slice(0,1200)); await inputs(page);
+await page.getByLabel('Guardar meta').last().click(); await page.waitForTimeout(1500);
+t=await text(page); console.log('TRAS:',t.slice(-600).replace(/\n+/g,' | '));
+await shot(page,'12-meta-propia');
+const o=await ls(page); console.log(o['@fitness_tracker_meta_nutricion_v1']);
+await ctx.close();

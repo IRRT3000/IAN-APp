@@ -11,6 +11,7 @@ import TarjetaAnalisisSesion from './TarjetaAnalisisSesion';
 import { TOKENS } from '../../theme/tokens';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { conNumero } from '../../utils/plural';
+import { cifrasResumenRutina, recordsResumenRutina } from '../../utils/rutinas';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -18,10 +19,12 @@ const T = TOKENS.typography;
 /**
  * Spec 139: línea de récords («Récords: Press banca, Remo» o «Sin récords hoy»).
  * Spec 182: en la primera sesión no hay con qué comparar: «Primera sesión hecha».
+ * Spec 278 (CA-6): si ninguno de los ejercicios tenía historial, «Primera vez con estos ejercicios».
  */
-export const textoRecordsRutina = (records, primera = false) => {
+export const textoRecordsRutina = (records, primera = false, primeraRutina = false) => {
   if (Array.isArray(records) && records.length > 0) return `Récords: ${records.join(', ')}`;
-  return primera ? 'Primera sesión hecha' : 'Sin récords hoy';
+  if (primera) return 'Primera sesión hecha';
+  return primeraRutina ? 'Primera vez con estos ejercicios' : 'Sin récords hoy';
 };
 
 /** Spec 139 (CA-11): texto del lector de pantalla con todo el resumen. */
@@ -32,12 +35,12 @@ export function textoResumenRutina(resumen) {
   partes.push(conNumero(resumen.ejercicios, 'ejercicio', 'ejercicios'));
   partes.push(conNumero(resumen.series, 'serie', 'series'));
   if (resumen.volumen > 0) partes.push(`kilos movidos ${formatearPesoSerie(resumen.volumen)} kg`);
-  partes.push(textoRecordsRutina(resumen.records, resumen.primera === true));
+  partes.push(textoRecordsRutina(resumen.records, resumen.primera === true, resumen.primeraRutina === true));
   return partes.join('. ');
 }
 
 export default function TarjetaResumenRutina({
-  resumen,
+  resumen: guardado,
   onCerrar,
   fecha,
   registrosDelDia,
@@ -45,7 +48,14 @@ export default function TarjetaResumenRutina({
   onIrAConfiguracion,
   style,
 }) {
-  if (!resumen) return null;
+  if (!guardado) return null;
+  // Spec 261 (CA-4): series y kilos con los registros de la rutina que siguen existiendo (sin `ids`, lo guardado).
+  // Spec 268 (CA-5): los récords también.
+  const resumen = {
+    ...guardado,
+    ...cifrasResumenRutina(guardado, entrenamientos),
+    records: recordsResumenRutina(guardado, entrenamientos),
+  };
   const metricas = [
     ...(Number.isInteger(resumen.minutos)
       ? [{ etiqueta: 'Tiempo', valor: String(resumen.minutos), unidad: 'min' }]
@@ -63,13 +73,14 @@ export default function TarjetaResumenRutina({
         <EncabezadoSeccion etiqueta="Rutina terminada" style={styles.encabezado} />
         <Text style={styles.nombre}>{resumen.nombre}</Text>
         <FilaMetricas items={metricas} />
-        <Text style={styles.records}>{textoRecordsRutina(resumen.records, resumen.primera === true)}</Text>
+        <Text style={styles.records}>{textoRecordsRutina(resumen.records, resumen.primera === true, resumen.primeraRutina === true)}</Text>
       </View>
       <TarjetaAnalisisSesion
         fecha={fecha}
         registrosDelDia={registrosDelDia}
         entrenamientos={entrenamientos}
         onIrAConfiguracion={onIrAConfiguracion}
+        conCerrar={false}
       />
       <Boton
         variante="fantasma"

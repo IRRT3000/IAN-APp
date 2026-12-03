@@ -134,11 +134,17 @@ describe('CA-2: una llamada al día', () => {
 
   test('con caché de hoy no llama; con la de ayer sí', async () => {
     conClave();
-    await AsyncStorage.setItem(STORAGE_KEY_CONSEJO_DIARIO, JSON.stringify({ fecha: HOY, consejo: CONSEJO }));
+    // Spec 254: la caché guarda también la franja del día. Spec 263 (CA-2): y la firma de los hitos.
+    await AsyncStorage.setItem(
+      STORAGE_KEY_CONSEJO_DIARIO,
+      JSON.stringify({ fecha: HOY, franja: 'manana', consejo: CONSEJO, firma: CONTEXTO.firmaHitos })
+    );
     const pedir = jest.fn(async () => ({ consejo: { ...CONSEJO, titulo: 'Otro' } }));
-    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, contexto: CONTEXTO, pedir })).resolves.toEqual(CONSEJO);
+    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: CONTEXTO, pedir })).resolves.toEqual(CONSEJO);
     expect(pedir).not.toHaveBeenCalled();
-    await expect(obtenerConsejoDelDia({ fechaHoy: '2026-11-29', contexto: CONTEXTO, pedir })).resolves.toMatchObject({ titulo: 'Otro' });
+    await expect(
+      obtenerConsejoDelDia({ fechaHoy: '2026-11-29', franja: 'manana', contexto: CONTEXTO, pedir })
+    ).resolves.toMatchObject({ titulo: 'Otro' });
     expect(pedir).toHaveBeenCalledTimes(1);
   });
 
@@ -160,17 +166,33 @@ describe('CA-2: una llamada al día', () => {
     consola.forEach((espia) => espia.mock.calls.flat().forEach((arg) => expect(String(arg)).not.toContain(CLAVE)));
   });
 
-  test('si falla la red da null y no reintenta en la sesión', async () => {
+  // Spec 263 (CA-10, CA-12): sin red no se marca la franja; la siguiente visita lo vuelve a intentar.
+  test('si falla la red da sinConexion y vuelve a intentarlo en la siguiente visita', async () => {
     conClave();
     const consola = ['log', 'warn', 'error'].map((m) => jest.spyOn(console, m).mockImplementation(() => {}));
     global.fetch = jest.fn(async () => {
       throw new TypeError(`Network request failed ${CLAVE}`);
     });
     const pedir = jest.fn((c) => gemini.pedirConsejoDelDiaConGemini(c, { entorno: ENTORNO }));
+    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, contexto: CONTEXTO, pedir })).resolves.toEqual({ sinConexion: true });
+    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, contexto: CONTEXTO, pedir })).resolves.toEqual({ sinConexion: true });
+    expect(pedir).toHaveBeenCalledTimes(2);
+    consola.forEach((espia) => espia.mock.calls.flat().forEach((arg) => expect(String(arg)).not.toContain(CLAVE)));
+  });
+
+  // Spec 263 (CA-12): lo que cubría el test anterior, con un fallo que no es de red.
+  test('un fallo que no es de red da null y no reintenta en la sesión', async () => {
+    conClave();
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    global.fetch = jest.fn(async () => ({
+      ok: false,
+      status: 400,
+      text: async () => JSON.stringify({ error: { message: 'peticion no valida' } }),
+    }));
+    const pedir = jest.fn((c) => gemini.pedirConsejoDelDiaConGemini(c, { entorno: ENTORNO }));
     await expect(obtenerConsejoDelDia({ fechaHoy: HOY, contexto: CONTEXTO, pedir })).resolves.toBeNull();
     await expect(obtenerConsejoDelDia({ fechaHoy: HOY, contexto: CONTEXTO, pedir })).resolves.toBeNull();
     expect(pedir).toHaveBeenCalledTimes(1);
-    consola.forEach((espia) => espia.mock.calls.flat().forEach((arg) => expect(String(arg)).not.toContain(CLAVE)));
   });
 
   test('una respuesta inválida da null', async () => {

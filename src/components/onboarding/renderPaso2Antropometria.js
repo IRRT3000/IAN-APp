@@ -46,7 +46,8 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                   accessibilityLabel="Estatura en centímetros"
                   valor={estaturaCm}
                   onCambiar={(v) => cambiarCampo('estaturaCm', v)}
-                  maxLength={3}
+                  maxLength={5}
+                  decimales={1}
                   invalido={Boolean(erroresCampos?.estaturaCm)}
                   refEntrada={guardarRef('estaturaCm')}
                 />
@@ -161,7 +162,8 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
             <View style={styles.anthroMetricsRow}>
               <View style={styles.anthroMetricCol}>
                 <Text style={styles.anthroMetricLabel}>Estatura</Text>
-                <Text style={styles.anthroMetricVal}>{`${conDato(estaturaCm)} cm`}</Text>
+                {/* Spec 283 (CA-4): la estatura que se guarda (cm enteros). */}
+                <Text style={styles.anthroMetricVal}>{`${conDato(typeof estaturaCm === 'number' ? Math.round(estaturaCm) : estaturaCm)} cm`}</Text>
               </View>
               <View style={styles.anthroDivider} />
               <View style={styles.anthroMetricCol}>

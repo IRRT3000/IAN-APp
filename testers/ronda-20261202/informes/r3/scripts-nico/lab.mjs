@@ -1,0 +1,1 @@
+export default async (page,L)=>{ await L.clic(page,process.env.TAB||'Entrenos',{w:1500}); console.log(await page.evaluate(()=>[...document.querySelectorAll('[role=button],[role=tab],button')].map(b=>b.getAttribute('aria-label')).filter(Boolean))); };

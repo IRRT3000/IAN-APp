@@ -1,0 +1,10 @@
+import {open,tail,inputs,c,typ,ls,text,SHOT} from './h.mjs';
+const {ctx,page}=await open(2026,11,8,21,6);
+await c(page,'Nutrición'); await page.waitForTimeout(800);
+await page.getByLabel('Más información sobre tu meta').click(); await page.waitForTimeout(1000);
+let t=await text(page); console.log(t.slice(t.lastIndexOf('Estudio\n')+8).slice(0,1500));
+await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+await page.getByLabel('Editar meta diaria').click(); await page.waitForTimeout(1000);
+t=await text(page); console.log('=====\n'+t.slice(t.lastIndexOf('Estudio\n')+8).slice(0,2000)); await inputs(page);
+await page.screenshot({path:'/tmp/claude-0/s11.png'});
+await ctx.close();

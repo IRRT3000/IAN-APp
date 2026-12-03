@@ -82,6 +82,10 @@ import { etiquetaObjetivo } from '../utils/textosObjetivo';
 
 // Spec 058: en la web la clave se guarda en el navegador sin cifrar (apiKeyStorage); los textos no deben decir lo contrario.
 const ES_WEB = Platform.OS === 'web';
+// Spec 262 (CA-3): en la web la clave vive en el navegador.
+export const TEXTO_CLAVE_GUARDADA = ES_WEB
+  ? 'Clave validada y guardada en este navegador.'
+  : 'Clave validada y guardada en el almacenamiento seguro de tu teléfono.';
 // Spec 137 (W3): duración del cierre animado del panel (deslizamiento y fundido del fondo).
 const DURACION_CIERRE_MS = 200;
 
@@ -355,7 +359,7 @@ export default function PanelConfiguracionLateral({
         textoPegadoRef.current = null;
         setMensajeEstado({
           tipo: 'exito',
-          texto: 'Clave validada y guardada en el almacenamiento seguro de tu teléfono.',
+          texto: TEXTO_CLAVE_GUARDADA,
         });
         vibrarEjercicioCompletado();
         anunciar('Clave de Gemini guardada');

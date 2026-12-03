@@ -47,6 +47,8 @@ describe('CA-1: «Terminar mis metas» tras el alta corta', () => {
     await render(<OnboardingBienvenidaModal visible modo="metas" perfilInicial={perfilInicial} onCerrar={jest.fn()} />);
     await avanzarTiempo();
     expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
+    // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
+    await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
     await pulsarTexto('Continuar');
     expect(screen.getByText('¿Cuánto te mueves fuera del gimnasio?')).toBeTruthy();
     await pulsarEtiqueta('Actividad Sedentaria');
@@ -71,6 +73,8 @@ describe('CA-2 y CA-3: «Terminar mis metas»', () => {
     );
     await avanzarTiempo();
     // Spec 249: con metas pendientes se empieza por «¿Desde cuándo entrenas?».
+    // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
+    await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
     await pulsarTexto('Continuar');
     expect(screen.getByLabelText('Actividad Sedentaria')).toBeChecked();
     await pulsarTexto('Continuar');

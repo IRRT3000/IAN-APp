@@ -1,0 +1,20 @@
+import {abrir,texto,ls,cola,clic,escribe,botones} from './lib-andres.mjs';
+const {context,page,errs}=await abrir(new Date(2026,11,7,18,14));
+await clic(page,'Entrenos',{w:1500});
+await clic(page,/Rutinas$/,{w:1200});
+const fill=async(arr)=>{for(const [n,v] of arr){ const f=page.getByLabel('Peso de '+n,{exact:true}); await f.click(); await f.fill(v); }};
+await page.getByText('Copiar',{exact:true}).nth(5).click(); await page.waitForTimeout(1200);
+let t=await texto(page); console.log(t.slice(t.lastIndexOf('Nueva rutina')).slice(0,400));
+await fill([['Remo con barra pronado','60'],['Remo en polea baja','55'],['Jalón a la cara en polea alta','20'],['Curl martillo con mancuernas','14']]);
+await clic(page,/Guardar rutina/,{w:1200});
+await page.getByText('Copiar',{exact:true}).nth(6).click(); await page.waitForTimeout(1200);
+const ins=await page.evaluate(()=>[...document.querySelectorAll('input')].map(i=>[i.getAttribute('aria-label'),i.value])); console.log(ins);
+const pv={'Sentadilla libre con barra':'90','Prensa de piernas 45°':'160','Peso muerto rumano':'80'};
+for(const [l] of ins){ if(l&&l.startsWith('Peso de ')){ const n=l.slice(8); const v=pv[n]||'40'; const f=page.getByLabel(l,{exact:true}); await f.click(); await f.fill(v);} }
+const nf=page.getByLabel('Nombre de la rutina, obligatorio'); await nf.click(); await nf.fill('Pierna');
+await clic(page,/Guardar rutina/,{w:1200});
+t=await texto(page); console.log(t.slice(t.lastIndexOf('Mis rutinas')).slice(0,1200));
+const L=await ls(page); for(const k in L) if(/rutina/i.test(k)) console.log(k, L[k].slice(0,1500));
+await page.screenshot({path:'/tmp/claude-0/a2.png'});
+console.log(errs);
+await context.close();

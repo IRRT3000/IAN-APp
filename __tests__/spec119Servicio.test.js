@@ -154,11 +154,13 @@ describe('teléfono', () => {
     mockArchivos.set('file:///cache/ixn-mes-2026-10.csv', 'b');
     mockArchivos.set('file:///cache/ixn-mes-2026-10.txt', 'c');
     mockArchivos.set('file:///cache/respaldo-fitness-2026-11-01.json', 'd');
+    mockArchivos.set('file:///cache/respaldo-ixn-2026-11-01.json', 'e');
     await informe.compartirCsv('2026-11');
     expect(mockArchivos.has('file:///cache/informe-ixn-2026-10.pdf')).toBe(false);
     expect(mockArchivos.has('file:///cache/ixn-mes-2026-10.csv')).toBe(false);
     expect(mockArchivos.has('file:///cache/ixn-mes-2026-10.txt')).toBe(true);
     expect(mockArchivos.has('file:///cache/respaldo-fitness-2026-11-01.json')).toBe(true);
+    expect(mockArchivos.has('file:///cache/respaldo-ixn-2026-11-01.json')).toBe(true);
     expect(mockArchivos.has('file:///cache/ixn-mes-2026-11.csv')).toBe(true);
   });
 

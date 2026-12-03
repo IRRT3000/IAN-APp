@@ -5,11 +5,19 @@
  * (Spec 139: más `iniciadaEn` y `hechos` opcionales para el resumen al terminar).
  * Las rutinas son solo de fuerza: el cardio se filtra con `soloFuerza` (Spec 097).
  */
-import { aNumero, normalizarNombre, seriesCompletasDeRegistro } from './progresoEjercicio';
+import {
+  aNumero,
+  indexarHistoriales,
+  normalizarNombre,
+  registroEsRecord,
+  seriesCompletasDeRegistro,
+  seriesDeRegistro,
+} from './progresoEjercicio';
 import { cuentaParaRecords } from './tipoSerie';
 import { MAX_SERIES, REPS_MAX } from './entradaNumerica';
 import { soloFuerza } from './cardio';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
+import { formatearPesoSerie } from './formatoNumero';
 
 export const MAX_RUTINAS = 20;
 export const MAX_EJERCICIOS_RUTINA = 12;
@@ -47,6 +55,10 @@ const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const esTextoObligatorio = (t, max) => typeof t === 'string' && t.trim().length > 0 && largoTexto(t) <= max;
 const esEtiqueta = (t) => typeof t === 'string' && largoTexto(t) <= ETIQUETA_EJERCICIO_MAX;
 const esEntero = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+// Spec 261 (CA-1): peso objetivo de un ejercicio de rutina, más de 0 y hasta 500 kg con 2 decimales como mucho.
+export const PESO_RUTINA_MAX = 500;
+export const esPesoRutina = (n) =>
+  typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= PESO_RUTINA_MAX && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
 
 /** Ejercicio de una rutina con los topes del RF-8. */
 export const esEjercicioRutinaValido = (e) =>
@@ -56,6 +68,8 @@ export const esEjercicioRutinaValido = (e) =>
   esEtiqueta(e.implemento) &&
   esEntero(e.series, 1, MAX_SERIES) &&
   (e.repeticiones === null || esEntero(e.repeticiones, 1, REPS_MAX)) &&
+  // Spec 261 (CA-1): peso objetivo opcional (ausente, null o válido).
+  (e.pesoKg === undefined || e.pesoKg === null || esPesoRutina(e.pesoKg)) &&
   // Spec 125: marcas del plan «Empiezo de cero» (booleanas o ausentes).
   (e.plan === undefined || typeof e.plan === 'boolean') &&
   (e.segundos === undefined || typeof e.segundos === 'boolean');
@@ -112,6 +126,7 @@ export const sanearListaRutinas = (v) => {
 /**
  * Copia limpia de un ejercicio (solo los campos conocidos). Spec 121: `superserie` solo si es `true`.
  * Spec 125: `plan` y `segundos` (plan «Empiezo de cero») también solo si son `true`.
+ * Spec 261: `pesoKg` solo si es un número.
  */
 export const copiarEjercicioRutina = (e) => ({
   ejercicio: String(e?.ejercicio ?? '').trim(),
@@ -119,6 +134,8 @@ export const copiarEjercicioRutina = (e) => ({
   implemento: String(e?.implemento ?? '').trim(),
   series: e?.series,
   repeticiones: e?.repeticiones === undefined ? null : e.repeticiones,
+  // Spec 261 (CA-1): el peso objetivo solo viaja si es un número (una rutina sin peso sale igual que antes).
+  ...(typeof e?.pesoKg === 'number' ? { pesoKg: e.pesoKg } : {}),
   ...(e?.superserie === true ? { superserie: true } : {}),
   ...(e?.plan === true ? { plan: true } : {}),
   ...(e?.segundos === true ? { segundos: true } : {}),
@@ -391,6 +408,80 @@ export function resumenRutina(rc, ahora) {
   };
 }
 
+/** Spec 261 (CA-4): el resumen guarda como mucho 50 ids de registros. */
+export const MAX_IDS_RESUMEN_RUTINA = 50;
+
+/**
+ * Spec 261 (CA-4): ids de los registros de fuerza que guardó la rutina `rc`: los de `fecha` creados desde que empezó
+ * (`empezadaEn`; `iniciadaEn` no sirve porque una pausa larga lo desplaza). Sin `empezadaEn`, `[]` (el resumen se
+ * queda con sus cifras guardadas).
+ */
+export function idsRegistrosRutina(lista, rc, fecha) {
+  const desde = rc?.empezadaEn;
+  if (!Array.isArray(lista) || !Number.isInteger(desde)) return [];
+  return soloFuerza(lista)
+    .filter((r) => r?.fecha === fecha && typeof r.id === 'string' && Number(r.creadoEn) >= desde)
+    .map((r) => r.id)
+    .slice(0, MAX_IDS_RESUMEN_RUTINA);
+}
+
+/**
+ * Spec 278 (CA-6): ¿es la primera vez con estos ejercicios? True si ninguno de los ejercicios de los registros con
+ * esos `ids` tiene un registro de fuerza con fecha anterior a `fecha` (por `normalizarNombre`). Sin ids, false.
+ */
+export function primeraVezEjercicios(lista, ids, fecha) {
+  if (!Array.isArray(lista) || !Array.isArray(ids) || ids.length === 0) return false;
+  const fuerza = soloFuerza(lista);
+  const nombres = new Set(
+    fuerza.filter((r) => ids.includes(r?.id)).map((r) => normalizarNombre(r.ejercicio))
+  );
+  if (nombres.size === 0) return false;
+  return !fuerza.some((r) => r?.fecha < fecha && nombres.has(normalizarNombre(r.ejercicio)));
+}
+
+/**
+ * Spec 261 (CA-4): series y volumen de la tarjeta «Rutina terminada» con los registros que siguen existiendo (misma
+ * cuenta que `hechos`: todas las series y el volumen de las que cuentan). Un resumen sin `ids` da lo guardado.
+ * @returns {{ series: number, volumen: number }}
+ */
+export function cifrasResumenRutina(resumen, entrenamientos) {
+  if (!Array.isArray(resumen?.ids) || !Array.isArray(entrenamientos)) {
+    return { series: resumen?.series ?? 0, volumen: resumen?.volumen ?? 0 };
+  }
+  const ids = new Set(resumen.ids);
+  const registros = soloFuerza(entrenamientos).filter((r) => ids.has(r?.id));
+  return {
+    series: registros.reduce((t, r) => t + seriesCompletasDeRegistro(r).length, 0),
+    volumen: registros.reduce((t, r) => t + seriesDeRegistro(r).reduce((v, s) => v + s.peso * s.repeticiones, 0), 0),
+  };
+}
+
+/**
+ * Spec 268 (CA-5): nombres de la línea «Récords» de la tarjeta «Rutina terminada» con los registros que siguen
+ * existiendo: los que son récord frente a los días anteriores, sin repetir ejercicio y en el orden en que se hicieron.
+ * Un resumen sin `ids` da lo guardado.
+ * @returns {string[]}
+ */
+export function recordsResumenRutina(resumen, entrenamientos) {
+  if (!Array.isArray(resumen?.ids) || !Array.isArray(entrenamientos)) {
+    return Array.isArray(resumen?.records) ? [...resumen.records] : [];
+  }
+  const ids = new Set(resumen.ids);
+  const indice = indexarHistoriales(entrenamientos);
+  const vistos = new Set();
+  return soloFuerza(entrenamientos)
+    .filter((r) => ids.has(r?.id))
+    .sort((a, b) => (Number(a.creadoEn) || 0) - (Number(b.creadoEn) || 0))
+    .filter((r) => registroEsRecord(entrenamientos, r, indice))
+    .map((r) => r.ejercicio)
+    .filter((nombre) => {
+      const clave = normalizarNombre(nombre);
+      if (vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
+    });
+}
+
 /**
  * Spec 121 (RF-6): datos de la superserie del paso actual, o null fuera de un grupo.
  * `{ ronda, rondas, nombres }` con los ejercicios de esa ronda en orden.
@@ -435,14 +526,18 @@ export function ejercicioActivoDeRutina(rc) {
 /** «1 ejercicio» o «5 ejercicios». */
 export const textoEjerciciosRutina = (n) => (n === 1 ? '1 ejercicio' : `${Number(n) || 0} ejercicios`);
 
-/** «3 series · 10 reps», «1 serie» o «3 series» si no tiene reps. Spec 125: en segundos, «3 × 40 s». */
+/**
+ * «3 series · 10 reps», «1 serie» o «3 series» si no tiene reps. Spec 268 (CA-2): en segundos, «3 series · 40 s».
+ * Spec 261 (CA-2): con peso objetivo, «3 series · 10 reps · 60 kg».
+ */
 export function textoSeriesRutina(e) {
   const series = Number(e?.series) || 0;
-  if (e?.segundos === true && Number.isInteger(e?.repeticiones) && e.repeticiones > 0) {
-    return `${series} × ${e.repeticiones} s`;
-  }
   const texto = series === 1 ? '1 serie' : `${series} series`;
-  return Number.isInteger(e?.repeticiones) && e.repeticiones > 0 ? `${texto} · ${e.repeticiones} reps` : texto;
+  if (e?.segundos === true && Number.isInteger(e?.repeticiones) && e.repeticiones > 0) {
+    return `${texto} · ${e.repeticiones} s`;
+  }
+  const conReps = Number.isInteger(e?.repeticiones) && e.repeticiones > 0 ? `${texto} · ${e.repeticiones} reps` : texto;
+  return esPesoRutina(e?.pesoKg) ? `${conReps} · ${formatearPesoSerie(e.pesoKg)} kg` : conReps;
 }
 
 /** Primeros nombres de una rutina en una línea: «Press de banca, Remo, Sentadilla». */

@@ -104,7 +104,8 @@ export function esEstadoPlanValido(e) {
 
 /**
  * Lo que muestra la tarjeta del plan activo para `hoy`: `{ plan, semana, terminado, sesion, rutina, minutos,
- * hechaHoy, semanasRestantes }` o null sin estado válido.
+ * hechaHoy, descansoHoy, semanasRestantes }` o null sin estado válido. `descansoHoy` (Spec 278): la última sesión
+ * fue ayer y hoy no se hizo ninguna.
  */
 export function resumenPlan(estado, hoy) {
   if (!esEstadoPlanValido(estado)) return null;
@@ -112,6 +113,7 @@ export function resumenPlan(estado, hoy) {
   const semana = semanaDelPlan(estado.inicio, hoy);
   const terminado = semana === PLAN_TERMINADO;
   const sesion = sesionQueToca(plan, estado.sesionesHechas);
+  const hechaHoy = estado.ultimaFecha === hoy;
   return {
     plan,
     semana,
@@ -119,7 +121,8 @@ export function resumenPlan(estado, hoy) {
     sesion,
     rutina: terminado ? null : rutinaDelDia(plan, { semana, sesionesHechas: estado.sesionesHechas }),
     minutos: terminado ? null : minutosCaminata(plan, semana),
-    hechaHoy: estado.ultimaFecha === hoy,
+    hechaHoy,
+    descansoHoy: !hechaHoy && estado.ultimaFecha !== null && diasEntre(estado.ultimaFecha, hoy) === 1,
     sesionesHechas: estado.sesionesHechas,
     semanasRestantes: terminado ? 0 : SEMANAS_PLAN - semana,
   };

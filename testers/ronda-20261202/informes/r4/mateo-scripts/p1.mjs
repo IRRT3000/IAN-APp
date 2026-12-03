@@ -1,0 +1,1 @@
+export default async (page,L)=>{ await L.clic(page,'Empezar',{w:1200}); const t=await L.texto(page); console.log(t.slice(t.lastIndexOf('Estudio')+7)); console.log(JSON.stringify(await L.botones(page))); await L.shot(page,'tmp-onb1'); }

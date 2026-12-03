@@ -145,7 +145,8 @@ describe('CA-5: Entrenos no celebra si la meta no cuenta entrenos', () => {
       />
     );
     await vaciar();
-    expect(screen.getByText('Meta cumplida · 1 día con estudio')).toBeTruthy();
+    // Spec 267 (CA-7): con la meta de estudio, Entrenos ya no muestra la fila «Semana».
+    expect(screen.queryByText('Meta cumplida · 1 día con estudio')).toBeNull();
     expect(screen.queryByText(TEXTO_META_CUMPLIDA)).toBeNull();
     expect(vibrarExito).not.toHaveBeenCalled();
   });

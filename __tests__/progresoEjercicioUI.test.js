@@ -68,7 +68,9 @@ describe('ModalProgresoEjercicio', () => {
 
   it('sin peso elige una métrica con datos o avisa', async () => {
     await montar([reg('a', 'Dominadas', '2026-11-01', [[0, 10]]), reg('b', 'Dominadas', '2026-11-02', [[0, 12]])], 'Dominadas');
-    expect(screen.getByText('Sin datos de peso para esta métrica.')).toBeTruthy();
+    // Spec 260 (CA-5): ahora elige «Repeticiones». Spec 268 (CA-4): sin peso no hay pestañas de peso.
+    expect(screen.getByRole('radio', { name: 'Repeticiones' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: '1RM estimado' })).toBeNull();
   });
 
   it('con 12 sesiones solo etiqueta algunas fechas, siempre la primera y la última', async () => {
@@ -107,5 +109,19 @@ describe('EntrenamientosView con récords', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ver progreso de Press banca' }));
     expect(await screen.findByText('Progreso')).toBeTruthy();
     expect(screen.getByLabelText('Peso máximo: 100 kilos, el ' + require('../src/utils/etiquetasFecha').etiquetaFecha(hoy, { conDiaSemana: false }))).toBeTruthy();
+  });
+
+  // Spec 271 (correcciones de la revisión): el perfil de la vista llega a «Mi próxima sesión».
+  it('con un perfil adulto completo, «Mi próxima sesión» puede sugerir subir peso', async () => {
+    const hoy = obtenerFechaLocal();
+    const entrenamientos = [
+      reg('a1', 'Press banca', hoy, [[80, 8], [80, 8], [80, 8]]),
+      reg('a2', 'Press banca', '2020-01-08', [[80, 8], [80, 8], [80, 8]]),
+      reg('a3', 'Press banca', '2020-01-01', [[75, 8], [75, 8], [75, 8]]),
+    ];
+    const perfil = { onboardingCompletado: true, fechaNacimiento: '1995-05-05' };
+    await render(<EntrenamientosView entrenamientos={entrenamientos} diasConActividad={[]} perfilUsuario={perfil} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver progreso de Press banca' }));
+    expect(await screen.findByText(/^Próxima vez: 82,5\skg × 8, 8, 8$/)).toBeTruthy();
   });
 });

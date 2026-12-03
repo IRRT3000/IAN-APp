@@ -74,6 +74,19 @@ export function kcalNoCuadran(valores = {}) {
   return desvio > kcal * DESVIO_MACROS_PCT && desvio > DESVIO_MACROS_KCAL ? deMacros : null;
 }
 
+/**
+ * Spec 276 (CA-3): las kcal de los macros si no cuadran y además son el doble o más, o la mitad o menos, de las
+ * escritas; si no, null.
+ */
+export function macrosImposibles(valores = {}) {
+  const deMacros = kcalNoCuadran(valores);
+  if (deMacros === null) return null;
+  const kcal = normalizarNumero(valores.calorias, false);
+  // Con algún macro sin escribir es normal que sumen menos: «la mitad o menos» solo cuenta con los tres escritos.
+  const completos = ['proteinas', 'carbohidratos', 'grasas'].every((k) => String(valores[k] ?? '').trim() !== '');
+  return deMacros >= 2 * kcal || (completos && deMacros <= kcal / 2) ? deMacros : null;
+}
+
 export const KCAL_COMIDA_MAX = 10000;
 export const GRAMOS_MACRO_MAX = 1000;
 

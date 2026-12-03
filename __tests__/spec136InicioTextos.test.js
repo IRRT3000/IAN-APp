@@ -123,8 +123,9 @@ describe('CA-2 (I2): plurales y frases', () => {
     expect(textoVentana(v, 'Entrenaste')).toBe('Entrenaste hoy');
     expect(textoVentana(v, 'Activo')).not.toMatch(/1 de 1/);
     // Con más días, igual que antes.
+    // Spec 282 (CA-4): sin denominador mientras la ventana es corta.
     expect(textoVentana(ventanaActividad({ fechas: [sumarDias(HOY, -1), HOY], hoy: HOY }), 'Activo')).toBe(
-      'Activo 2 de 2 días desde tu primer registro'
+      'Activo 2 días desde tu primer registro'
     );
   });
 
@@ -230,7 +231,7 @@ describe('CA-3 (I3): «Activo» solo con las áreas marcadas', () => {
       const actividadTotal = { total: 3, primera: sumarDias(HOY, -3), hoyContado: false };
       await render(inicio({ resumenAnual, actividadTotal, areasActivas: ['agua'] }));
       await vaciar();
-      expect(screen.getByLabelText(/^Tu constancia\. Activo 1 de 4 días desde tu primer registro,/)).toBeTruthy();
+      expect(screen.getByLabelText(/^Tu constancia\. Activo 1 día desde tu primer registro,/)).toBeTruthy();
     });
   });
 });

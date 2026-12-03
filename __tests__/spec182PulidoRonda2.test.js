@@ -18,7 +18,7 @@ describe('Spec 182', () => {
 
   test('constancia: con un solo día, «1 día activo»; la ventana corta dice «desde tu primer registro»', () => {
     expect(textoDiasActivosVentana(['2026-12-02'], '2026-12-02', '2026-12-02')).toBe('1 día activo');
-    expect(textoVentana({ activos: 3, total: 5, desdeInicio: true })).toBe('Activo 3 de 5 días desde tu primer registro');
+    expect(textoVentana({ activos: 3, total: 5, desdeInicio: true })).toBe('Activo 3 días desde tu primer registro'); // Spec 282 (CA-4)
   });
 
   test('«Primera sesión hecha» sin récords en la primera sesión; con récords, los récords', () => {

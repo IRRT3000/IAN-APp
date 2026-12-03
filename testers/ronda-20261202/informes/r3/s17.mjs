@@ -1,0 +1,15 @@
+import {abrir,texto,ls,cola,clic,escribe,botones,hacerEjercicio,peso,SHOTS} from './lib-andres.mjs';
+let {context,page,errs}=await abrir(new Date(2026,11,10,7,20));
+await peso(page,'73,0');
+let t=await texto(page); console.log(t.split('\n').filter(Boolean).slice(-2).join(' | '));
+await context.close();
+({context,page,errs}=await abrir(new Date(2026,11,10,18,0)));
+await clic(page,'Entrenos',{w:1500});
+await clic(page,/Rutinas$/,{w:1200});
+await page.getByText('Empezar',{exact:true}).nth(2).click(); await page.waitForTimeout(1500);
+t=await texto(page); console.log(t.slice(t.lastIndexOf('En curso')).replace(/\n+/g,' | ').slice(0,900));
+console.log(await page.evaluate(()=>[...document.querySelectorAll('input')].map(i=>[i.getAttribute('aria-label'),i.value])));
+console.log(await botones(page,20));
+await page.screenshot({path:SHOTS+'/07-precarga-sugerencia-en-vivo.png'});
+console.log(errs);
+await context.close();

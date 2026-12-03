@@ -1,0 +1,10 @@
+import {open,tail,inputs,c,typ,ls,text,SHOT} from './h.mjs';
+const {ctx,page}=await open(2026,11,8,17,1);
+await c(page,'Entrenos'); await page.waitForTimeout(800);
+await page.getByLabel(/lunes 7 de diciembre/).click(); await page.waitForTimeout(800);
+let t=await text(page); console.log(t.slice(t.indexOf('Hoy')>0?0:0,3000).split('Catálogo')[1]);
+await page.getByText('Sentadilla con peso corporal').first().click(); await page.waitForTimeout(1000);
+t=await text(page); console.log('=====\n'+t.slice(t.lastIndexOf('Estudio\n')).slice(0,2000));
+console.log(await page.evaluate(()=>[...document.querySelectorAll('[aria-label]')].filter(e=>e.offsetParent).map(e=>e.getAttribute('aria-label')).slice(-25)));
+await page.screenshot({path:'/tmp/claude-0/s9.png'});
+await ctx.close();
