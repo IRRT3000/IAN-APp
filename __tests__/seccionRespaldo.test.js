@@ -8,7 +8,7 @@ import * as respaldo from '../src/services/respaldo';
 import * as alertas from '../src/utils/alertUtils';
 import * as haptics from '../src/services/haptics';
 import * as sonidos from '../src/services/sonidos';
-import SeccionRespaldo, { describirResumen } from '../src/components/SeccionRespaldo';
+import SeccionRespaldo, { describirResumen, TEXTO_SIN_FOTOS } from '../src/components/SeccionRespaldo';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -27,10 +27,13 @@ describe('SeccionRespaldo', () => {
     await render(<SeccionRespaldo />);
     const casilla = screen.getByRole('checkbox', { name: 'Incluir fotos en el respaldo' });
     expect(casilla).not.toBeChecked();
+    // Spec 270 (CA-3): apagada, se dice lo que se pierde; al marcarla, la frase desaparece.
+    expect(screen.getByText(TEXTO_SIN_FOTOS)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Exportar respaldo' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Restaurar respaldo' })).toBeTruthy();
     await fireEvent.press(casilla);
     expect(screen.getByRole('checkbox', { name: 'Incluir fotos en el respaldo' })).toBeChecked();
+    expect(screen.queryByText(TEXTO_SIN_FOTOS)).toBeNull();
   });
 
   test('exportar pasa incluirFotos según la casilla y da feedback de éxito una vez', async () => {

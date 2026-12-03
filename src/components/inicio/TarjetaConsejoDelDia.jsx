@@ -4,6 +4,7 @@
  * Spec 155: con `cargando` (y sin consejo aún) muestra el esqueleto solo si la carga pasa de 400 ms (antes no pinta
  * nada) y entonces anuncia «Preparando tu consejo»; al llegar, «Consejo listo» y entrada por partes, solo si el
  * esqueleto llegó a verse. El consejo ya guardado del día llega antes: en cada visita a Inicio aparece de una vez.
+ * Spec 270: sin botón si repite el de la siguiente acción (`accionVecina`).
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -22,6 +23,7 @@ export default function TarjetaConsejoDelDia({
   fechaHoy,
   onAguaSumada,
   manejadores = {},
+  accionVecina = null,
 }) {
   const { sumarVaso, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
   // Spec 155 (CA-2): el esqueleto solo aparece si la carga pasa de 400 ms, y solo el consejo que llega después de
@@ -82,7 +84,7 @@ export default function TarjetaConsejoDelDia({
           <Text style={styles.texto}>{consejo.consejo}</Text>
         </ParteEntrada>
       </View>
-      {accion && typeof alPulsar === 'function' ? (
+      {accion && accion.texto !== accionVecina && typeof alPulsar === 'function' ? (
         <Boton
           variante="secundario"
           tamano="mediano"

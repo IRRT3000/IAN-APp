@@ -23,6 +23,7 @@ export const PASOS_PASAR_RESPALDO = Object.freeze([
   'En el teléfono nuevo, instala y abre IXN.',
   'Ve a Configuración, toca «Restaurar» y elige el archivo.',
 ]);
+export const TEXTO_SIN_FOTOS = 'Sin fotos: tus fotos de físico y comida no se guardan en el respaldo.';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -183,6 +184,7 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
         </View>
         <Text style={styles.textoCasilla}>Incluir fotos (archivo más grande)</Text>
       </Pressable>
+      {incluirFotos ? null : <Text style={styles.descripcion}>{TEXTO_SIN_FOTOS}</Text>}
 
       <View style={styles.filaBotones}>
         <Tocable

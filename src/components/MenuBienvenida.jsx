@@ -748,6 +748,7 @@ export default function MenuBienvenida({
                     estudio: irARegistro('estudio', onIrAEstudio),
                     semana: onIrAHeatmap,
                   }}
+                  accionVecina={motivacion.cargado && datosCargados ? sugerencia.accion.texto : null}
                 />
               ) : null}
               {tarjetaHoy === 'descubrimientos' ? <TarjetaDescubrimientos descubrimientos={descubrimientos} /> : null}
