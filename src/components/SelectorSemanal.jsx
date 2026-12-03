@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.textPrimary,
   },
   indicador: {
-    height: 2,
+    height: TOKENS.borders.widthFocus,
     alignSelf: 'stretch',
     marginHorizontal: TOKENS.spacing.sm,
     borderRadius: TOKENS.radii.xs,
