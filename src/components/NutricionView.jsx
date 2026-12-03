@@ -12,6 +12,7 @@ import * as ImagePicker from 'expo-image-picker';
 import SelectorSemanal from './SelectorSemanal';
 import {
   BannerHistorial,
+  BarraCompacta,
   BarraProgreso,
   Boton,
   BotonBorrar,
@@ -93,7 +94,7 @@ import { esAproximado, textoExcesoKcal } from '../utils/textosNutricion';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
-import { usePantallaBaja } from '../utils/pantallaBaja';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 
 const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
@@ -850,19 +851,19 @@ export default function NutricionView({
     </Tocable>
   );
 
-  // Spec 245: título y semana; fijos arriba salvo en pantalla baja.
-  const pantallaBaja = usePantallaBaja();
+  // Spec 287: título y semana dentro de la lista; al bajar aparece la barra compacta.
+  const { compacta, onScroll } = useCabeceraEncogible();
+  const accionAjustes =
+    typeof onAbrirAjustes === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+      : undefined;
   const cabeceraPantalla = (
     <>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Nutrición"
         subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
-        accion={
-          typeof onAbrirAjustes === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-            : undefined
-        }
+        accion={accionAjustes}
       />
       {/* Spec 141: navegable, para que el lunes se pueda volver al domingo anterior. */}
       <SelectorSemanal
@@ -876,7 +877,7 @@ export default function NutricionView({
 
   const cabeceraLista = (
     <View>
-      {pantallaBaja ? cabeceraPantalla : null}
+      {cabeceraPantalla}
       {!esHoy ? (
         <BannerHistorial
           fecha={fechaSeleccionada}
@@ -1234,9 +1235,6 @@ export default function NutricionView({
 
   return (
     <View style={styles.contenedor}>
-      {/* Spec 245: en pantalla baja la cabecera va dentro de la lista y se desplaza con ella. */}
-      {pantallaBaja ? null : cabeceraPantalla}
-
       <FlatList
         testID="lista-nutricion"
         data={comidasDelDia}
@@ -1244,6 +1242,8 @@ export default function NutricionView({
         style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         ListHeaderComponent={cabeceraLista}
         ListFooterComponent={pieLista}
         renderItem={({ item }) => {
@@ -1317,6 +1317,7 @@ export default function NutricionView({
           )
         }
       />
+      <BarraCompacta titulo="Nutrición" visible={compacta} accion={accionAjustes} />
 
       <ModalComidaManual
         key={`manual-${modalManual.comida?.id ?? 'nueva'}-${modalManual.visible}`}

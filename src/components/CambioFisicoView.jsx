@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import ModalAnotarPeso from './cambioFisico/ModalAnotarPeso';
-import { EncabezadoPantalla, EstadoVacio } from './base';
+import { BarraCompacta, EncabezadoPantalla, EstadoVacio } from './base';
 import { Text } from './base/Texto';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { styles } from './cambioFisico/estilos';
@@ -11,6 +11,7 @@ import { crearRenderizarTarjetaCambio } from './cambioFisico/renderizarTarjetaCa
 import { crearRenderCabeceraLista } from './cambioFisico/renderCabeceraLista';
 import { crearRenderModalBascula } from './cambioFisico/renderModalBascula';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { formatearDecimal } from '../utils/formatoNumero';
 import { useClaveIA } from '../utils/useClaveIA';
@@ -83,6 +84,13 @@ export default function CambioFisicoView({
     ]);
   };
 
+  // Spec 287: el título va dentro de la lista; al bajar aparece la barra compacta.
+  const { compacta, onScroll } = useCabeceraEncogible();
+  const accionAjustes =
+    typeof onAbrirAjustes === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+      : undefined;
+
   // Las funciones de render leen sus variables de este contexto al ejecutarse (Spec 022).
   const ctxRender = {};
   const renderizarTarjetaCambio = crearRenderizarTarjetaCambio(ctxRender);
@@ -106,17 +114,6 @@ export default function CambioFisicoView({
 
   return (
     <View style={styles.contenedor}>
-      <EncabezadoPantalla
-        sinInsetSuperior
-        titulo="Físico"
-        subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
-        accion={
-          typeof onAbrirAjustes === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-            : undefined
-        }
-      />
-
       <FlatList
         testID="lista-fisico"
         data={itemsLista}
@@ -136,7 +133,19 @@ export default function CambioFisicoView({
         style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contenidoLista}
-        ListHeaderComponent={renderCabeceraLista()}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        ListHeaderComponent={
+          <>
+            <EncabezadoPantalla
+              sinInsetSuperior
+              titulo="Físico"
+              subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
+              accion={accionAjustes}
+            />
+            {renderCabeceraLista()}
+          </>
+        }
         ListEmptyComponent={
           !cargado ? null : (
             <EstadoVacio
@@ -147,6 +156,7 @@ export default function CambioFisicoView({
           )
         }
       />
+      <BarraCompacta titulo="Físico" visible={compacta} accion={accionAjustes} />
 
       {renderModalBascula()}
 

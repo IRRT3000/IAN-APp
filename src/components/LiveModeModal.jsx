@@ -124,7 +124,7 @@ export function textoGuardadoRutina({ enRutina, siguiente, resultado, nombre }) 
   return `Ejercicio guardado. Sigue ${nombreCanonicoEjercicio(siguiente.ejercicio)}`;
 }
 
-// Spec 245: las constantes de «pantalla baja» viven en utils/pantallaBaja (también las usan Nutrición y Entrenos).
+// Spec 245: las constantes de «pantalla baja» viven en utils/pantallaBaja. Spec 287: Nutrición y Entrenos ya no las usan.
 export { ALTO_PANTALLA_BAJA, ESCALA_PIE_COMPACTO };
 // Spec 199 (CA-1): tiempo durante el que se vuelve a comprobar que la serie en curso se ve (el pie puede crecer).
 export const VENTANA_MOSTRAR_SERIE_MS = 1500;

@@ -98,9 +98,10 @@ import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
-import { usePantallaBaja } from '../utils/pantallaBaja';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import {
   BannerHistorial,
+  BarraCompacta,
   Boton,
   Chip,
   EncabezadoPantalla,
@@ -1095,19 +1096,19 @@ export default function EntrenamientosView({
     }
   };
 
-  // Spec 245: título y semana; fijos arriba salvo en pantalla baja.
-  const pantallaBaja = usePantallaBaja();
+  // Spec 287: título y semana dentro de la lista; al bajar aparece la barra compacta.
+  const { compacta, onScroll } = useCabeceraEncogible();
+  const accionAjustes =
+    typeof onAbrirAjustes === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+      : undefined;
   const cabeceraPantalla = (
     <>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Entrenos"
         subtitulo={fechaEncabezado(fechaSeleccionada, hoyDinamico)}
-        accion={
-          typeof onAbrirAjustes === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-            : undefined
-        }
+        accion={accionAjustes}
       />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
@@ -1120,9 +1121,6 @@ export default function EntrenamientosView({
 
   return (
     <View style={styles.contenedor}>
-      {/* Spec 245: en pantalla baja la cabecera va dentro de la lista y se desplaza con ella. */}
-      {pantallaBaja ? null : cabeceraPantalla}
-
       <FlatList
         testID="lista-entrenos"
         data={entrenamientosFecha}
@@ -1148,9 +1146,11 @@ export default function EntrenamientosView({
         style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         ListHeaderComponent={
           <View>
-            {pantallaBaja ? cabeceraPantalla : null}
+            {cabeceraPantalla}
             {!esHoy ? (
               <BannerHistorial
                 fecha={fechaSeleccionada}
@@ -1352,6 +1352,7 @@ export default function EntrenamientosView({
           )
         }
       />
+      <BarraCompacta titulo="Entrenos" visible={compacta} accion={accionAjustes} />
 
       <CatalogoEjerciciosModal
         visible={catalogoModalVisible}

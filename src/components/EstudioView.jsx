@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Platform,
@@ -22,7 +22,7 @@ import {
   useVentanaBaja,
 } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
-import { BannerHistorial, Boton, EncabezadoPantalla, Esqueleto, EstadoVacio, Tocable } from './base';
+import { BannerHistorial, BarraCompacta, Boton, EncabezadoPantalla, Esqueleto, EstadoVacio, Tocable } from './base';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
@@ -31,6 +31,7 @@ import { minutosDeCronometro, ultimaMateriaUsada } from '../utils/cronometroEstu
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { useEstudio } from '../utils/useEstudio';
 import SelectorSemanal from './SelectorSemanal';
@@ -341,6 +342,18 @@ export default function EstudioView({
     ? `materia-${materiaFiltro}`
     : `dia-${fechaSeleccionada}`;
 
+  // Spec 287: la cabecera va dentro de la lista; al cambiar de día o de materia la lista vuelve arriba.
+  const { compacta, onScroll, reiniciar } = useCabeceraEncogible();
+  const listaRef = useRef(null);
+  useEffect(() => {
+    listaRef.current?.scrollToOffset({ offset: 0, animated: false });
+    reiniciar();
+  }, [claveTransicion, reiniciar]);
+  const accionAjustes =
+    typeof onAbrirAjustes === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+      : undefined;
+
   const cabecera = (
     <>
         {/* 1. Cabecera (Spec 043) */}
@@ -348,11 +361,7 @@ export default function EstudioView({
           sinInsetSuperior
           titulo="Estudio"
           subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada, fechaHoy)}
-          accion={
-            typeof onAbrirAjustes === 'function'
-              ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-              : undefined
-          }
+          accion={accionAjustes}
         />
 
         {/* 2. Selector Semanal (Visible en modo por día) */}
@@ -416,8 +425,8 @@ export default function EstudioView({
 
   return (
     <View style={styles.contenedor}>
-      {/* 1-3. Cabecera, semana y filtros. Spec 269 (CA-9): con poco alto en la web van dentro de la lista. */}
-      {baja && datosCargados ? null : cabecera}
+      {/* 1-3. Cabecera, semana y filtros. Spec 287: mientras carga van sobre el esqueleto; luego, dentro de la lista. */}
+      {!datosCargados ? cabecera : null}
 
       {/* 4. Cuerpo de Sesiones con FadeIn */}
       {!datosCargados ? (
@@ -429,12 +438,13 @@ export default function EstudioView({
           </Text>
         </View>
       ) : (
+        // Spec 287: sin key para no remontar la cabecera.
         <Animated.View
-          key={claveTransicion}
           entering={FadeIn.duration(180)}
           style={styles.areaListaAnimada}
         >
           <FlatList
+            ref={listaRef}
             testID="lista-estudio"
             data={sesionesAMostrar}
             keyExtractor={(item) => item.id}
@@ -455,7 +465,7 @@ export default function EstudioView({
             // para dejar sitio a las sesiones en pantallas pequeñas o con letra grande.
             ListHeaderComponent={
               <>
-                {baja ? cabecera : null}
+                {cabecera}
                 {!materiaFiltro && !esHoy ? (
                   <BannerHistorial
                     fecha={fechaSeleccionada}
@@ -536,9 +546,12 @@ export default function EstudioView({
             // Spec 105c: en la web, el foco por Tab no queda detrás de la barra fija ni de las pestañas.
             style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom, baja) + altoBarraFija)}
             showsVerticalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
           />
         </Animated.View>
       )}
+      <BarraCompacta titulo="Estudio" visible={compacta} accion={accionAjustes} />
 
       {/* 5. Botón Primario Sticky en Thumb-Zone (54dp) */}
       <View

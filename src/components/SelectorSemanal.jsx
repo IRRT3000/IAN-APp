@@ -99,11 +99,7 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
         aria-disabled={futuro}
         disabled={futuro}
         estiloDesactivado={false}
-        style={[
-          styles.celda,
-          seleccionado && styles.celdaSeleccionada,
-          item.esHoy && !seleccionado && styles.celdaHoy,
-        ]}
+        style={styles.celda}
         onPressIn={futuro ? undefined : handlePressIn}
         onPressOut={futuro ? undefined : handlePressOut}
         onPress={futuro ? undefined : handlePress}
@@ -128,6 +124,14 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
           style={[
             styles.puntoActividad,
             conActividad && (seleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
+          ]}
+        />
+        {/* Spec 287: raya bajo el día elegido (salvia) o bajo hoy (borderStrong); siempre presente para que la altura no salte. */}
+        <View
+          style={[
+            styles.indicador,
+            seleccionado && styles.indicadorSeleccionado,
+            item.esHoy && !seleccionado && styles.indicadorHoy,
           ]}
         />
       </Tocable>
@@ -316,13 +320,6 @@ const styles = StyleSheet.create({
     borderWidth: TOKENS.borders.width,
     borderColor: 'transparent',
   },
-  celdaSeleccionada: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
-  },
-  celdaHoy: {
-    borderColor: TOKENS.colors.borderStrong,
-  },
   textoInicial: {
     ...TOKENS.typography.label,
     color: TOKENS.colors.textMuted,
@@ -333,7 +330,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
   },
   textoSeleccionado: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.textPrimary,
   },
   // Spec 141: día de la semana actual que aún no llega.
   textoFuturo: {
@@ -350,6 +347,19 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.textSecondary,
   },
   puntoSeleccionado: {
-    backgroundColor: TOKENS.colors.textInverse,
+    backgroundColor: TOKENS.colors.textPrimary,
+  },
+  indicador: {
+    height: 2,
+    alignSelf: 'stretch',
+    marginHorizontal: TOKENS.spacing.sm,
+    borderRadius: TOKENS.radii.xs,
+    backgroundColor: 'transparent',
+  },
+  indicadorSeleccionado: {
+    backgroundColor: TOKENS.colors.accent,
+  },
+  indicadorHoy: {
+    backgroundColor: TOKENS.colors.borderStrong,
   },
 });

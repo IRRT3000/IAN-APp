@@ -9,66 +9,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
     }
   }
 >
-  <View
-    style={
-      [
-        {
-          "alignItems": "flex-end",
-          "flexDirection": "row",
-          "paddingBottom": 16,
-        },
-        {
-          "paddingTop": 12,
-        },
-        undefined,
-      ]
-    }
-  >
-    <View
-      style={
-        {
-          "flex": 1,
-        }
-      }
-    >
-      <Text
-        accessibilityRole="header"
-        aria-level={1}
-        maxFontSizeMultiplier={1.4}
-        numberOfLines={2}
-        style={
-          [
-            {
-              "fontSize": 28,
-              "fontWeight": "700",
-              "letterSpacing": -0.4,
-              "lineHeight": 36,
-            },
-            {
-              "color": "#EDEBE6",
-            },
-          ]
-        }
-      >
-        Físico
-      </Text>
-      <Text
-        maxFontSizeMultiplier={1.4}
-        style={
-          {
-            "color": "#A9A6A0",
-            "fontSize": 14,
-            "fontWeight": "400",
-            "letterSpacing": 0,
-            "lineHeight": 20,
-            "marginTop": 4,
-          }
-        }
-      >
-        Lunes, 23 de noviembre
-      </Text>
-    </View>
-  </View>
   <RCTScrollView
     ListEmptyComponent={
       <EstadoVacio
@@ -84,396 +24,403 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
       />
     }
     ListHeaderComponent={
-      <View>
-        <EntradaSuave
-          clave="fisico-perfil"
-          indice={0}
-          style={
-            {
-              "marginBottom": 12,
+      <React.Fragment>
+        <EncabezadoPantalla
+          sinInsetSuperior={true}
+          subtitulo="Lunes, 23 de noviembre"
+          titulo="Físico"
+        />
+        <View>
+          <EntradaSuave
+            clave="fisico-perfil"
+            indice={0}
+            style={
+              {
+                "marginBottom": 12,
+              }
             }
-          }
-        >
-          <Tarjeta>
-            <EncabezadoSeccion
-              etiqueta="Tu perfil"
-              style={
-                {
-                  "marginBottom": 8,
-                  "minHeight": 0,
+          >
+            <Tarjeta>
+              <EncabezadoSeccion
+                etiqueta="Tu perfil"
+                style={
+                  {
+                    "marginBottom": 8,
+                    "minHeight": 0,
+                  }
                 }
-              }
-            />
-            <FilaMetricas
-              columnas={2}
-              conDivisores={false}
-              items={
-                [
-                  {
-                    "clave": "edad",
-                    "etiqueta": "Edad",
-                    "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+              />
+              <FilaMetricas
+                columnas={2}
+                conDivisores={false}
+                items={
+                  [
+                    {
+                      "clave": "edad",
+                      "etiqueta": "Edad",
+                      "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Nac. 10/05/1996
-                    </Text>,
-                    "unidad": "años",
-                    "valor": "30",
-                  },
-                  {
-                    "clave": "entreno",
-                    "etiqueta": "Experiencia",
-                    "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+                      >
+                        Nac. 10/05/1996
+                      </Text>,
+                      "unidad": "años",
+                      "valor": "30",
+                    },
+                    {
+                      "clave": "entreno",
+                      "etiqueta": "Experiencia",
+                      "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Desde 01/02/2024
-                    </Text>,
-                    "unidad": "años",
-                    "valor": "2",
-                  },
-                  {
-                    "clave": "estatura",
-                    "etiqueta": "Estatura",
-                    "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+                      >
+                        Desde 01/02/2024
+                      </Text>,
+                      "unidad": "años",
+                      "valor": "2",
+                    },
+                    {
+                      "clave": "estatura",
+                      "etiqueta": "Estatura",
+                      "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Hombre
-                    </Text>,
-                    "unidad": "cm",
-                    "valor": "178",
-                  },
-                  {
-                    "clave": "peso",
-                    "etiqueta": "Peso",
-                    "etiquetaAccesible": "Peso: 79,2 kilogramos, último registro",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+                      >
+                        Hombre
+                      </Text>,
+                      "unidad": "cm",
+                      "valor": "178",
+                    },
+                    {
+                      "clave": "peso",
+                      "etiqueta": "Peso",
+                      "etiquetaAccesible": "Peso: 79,2 kilogramos, último registro",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Último registro
-                    </Text>,
-                    "unidad": "kg",
-                    "valor": "79,2",
-                  },
-                ]
-              }
-              style={
-                {
-                  "marginBottom": 16,
+                      >
+                        Último registro
+                      </Text>,
+                      "unidad": "kg",
+                      "valor": "79,2",
+                    },
+                  ]
                 }
+                style={
+                  {
+                    "marginBottom": 16,
+                  }
+                }
+                tamano="M"
+              />
+              <Text
+                style={
+                  {
+                    "color": "#8A8780",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                    "letterSpacing": 0,
+                    "lineHeight": 18,
+                    "marginBottom": 8,
+                  }
+                }
+              >
+                Objetivo
+              </Text>
+              <View
+                accessibilityLabel="Objetivo"
+                accessibilityRole="radiogroup"
+                style={
+                  {
+                    "flexDirection": "row",
+                    "flexWrap": "wrap",
+                    "gap": 8,
+                  }
+                }
+              >
+                <Chip
+                  etiqueta="Mantener mi peso"
+                  etiquetaAccesible="Objetivo Mantener mi peso"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Ganar músculo"
+                  etiquetaAccesible="Objetivo Ganar músculo"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Bajar de peso"
+                  etiquetaAccesible="Objetivo Bajar de peso"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Perder grasa y ganar músculo"
+                  etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
+                  onPress={[Function]}
+                  seleccionado={true}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+              </View>
+            </Tarjeta>
+          </EntradaSuave>
+          <GraficaPeso
+            registros={
+              [
+                {
+                  "alturaCm": 178,
+                  "balanceDelDia": "Buen balance proteico.",
+                  "cantidadFotos": 1,
+                  "comparacionAnterior": null,
+                  "fecha": "2026-11-23",
+                  "hora12h": "8:15 AM",
+                  "id": "r-2",
+                  "modeloUsado": "gemini-3.5-flash-lite",
+                  "momentoDia": "En ayunas",
+                  "pesoKg": 79.2,
+                  "puntosClave": [
+                    "Hombros más marcados",
+                  ],
+                  "resumenDetallado": "Detalle del análisis actual.",
+                  "resumenSimple": "Definición abdominal visible.",
+                  "urisFotos": [
+                    "file:///cache/a.jpg",
+                  ],
+                  "veredicto": 8.2,
+                },
+                {
+                  "alturaCm": 178,
+                  "balanceDelDia": "",
+                  "cantidadFotos": 1,
+                  "comparacionAnterior": null,
+                  "fecha": "2026-11-23",
+                  "hora12h": "7:00 AM",
+                  "id": "r-1",
+                  "modeloUsado": "gemini-3.5-flash-lite",
+                  "momentoDia": "En ayunas",
+                  "pesoKg": 80.1,
+                  "puntosClave": [],
+                  "resumenDetallado": "Detalle del análisis previo.",
+                  "resumenSimple": "Base atlética.",
+                  "urisFotos": [],
+                  "veredicto": 7.4,
+                },
+              ]
+            }
+          />
+          <Tarjeta
+            style={
+              {
+                "marginBottom": 12,
               }
-              tamano="M"
-            />
-            <Text
+            }
+          >
+            <View
               style={
                 {
-                  "color": "#8A8780",
-                  "fontSize": 13,
-                  "fontWeight": "600",
-                  "letterSpacing": 0,
-                  "lineHeight": 18,
-                  "marginBottom": 8,
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginBottom": 10,
                 }
               }
             >
-              Objetivo
-            </Text>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "paddingRight": 8,
+                  }
+                }
+              >
+                <Text
+                  accessibilityRole="header"
+                  aria-level={2}
+                  style={
+                    {
+                      "color": "#EDEBE6",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "letterSpacing": -0.2,
+                      "lineHeight": 24,
+                    }
+                  }
+                >
+                  Nuevas fotos de progreso
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 12,
+                      "fontWeight": "400",
+                      "letterSpacing": 0.1,
+                      "lineHeight": 16,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Elige de 1 a 10 fotos
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "backgroundColor": "#1C1B19",
+                    "borderRadius": 4,
+                    "paddingHorizontal": 8,
+                    "paddingVertical": 3,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  style={
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  0
+                  /
+                  10
+                   fotos
+                </Text>
+              </View>
+            </View>
             <View
-              accessibilityLabel="Objetivo"
-              accessibilityRole="radiogroup"
               style={
                 {
                   "flexDirection": "row",
-                  "flexWrap": "wrap",
                   "gap": 8,
                 }
               }
             >
-              <Chip
-                etiqueta="Mantener mi peso"
-                etiquetaAccesible="Objetivo Mantener mi peso"
+              <Boton
+                deshabilitado={false}
+                etiqueta="Cámara: tomar foto"
+                icono="camera"
                 onPress={[Function]}
-                seleccionado={false}
                 style={
                   {
-                    "maxWidth": "100%",
+                    "flex": 1,
                   }
                 }
+                tamano="mediano"
+                texto="Cámara"
+                variante="secundario"
               />
-              <Chip
-                etiqueta="Ganar músculo"
-                etiquetaAccesible="Objetivo Ganar músculo"
+              <Boton
+                deshabilitado={false}
+                etiqueta="Galería: elegir fotos, hasta 10"
+                icono="image"
                 onPress={[Function]}
-                seleccionado={false}
                 style={
                   {
-                    "maxWidth": "100%",
+                    "flex": 1,
                   }
                 }
-              />
-              <Chip
-                etiqueta="Bajar de peso"
-                etiquetaAccesible="Objetivo Bajar de peso"
-                onPress={[Function]}
-                seleccionado={false}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
-              />
-              <Chip
-                etiqueta="Perder grasa y ganar músculo"
-                etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
-                onPress={[Function]}
-                seleccionado={true}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
+                tamano="mediano"
+                texto="Galería"
+                variante="secundario"
               />
             </View>
+            <Boton
+              anchoCompleto={true}
+              deshabilitado={false}
+              etiqueta="Anotar peso sin fotos"
+              icono="edit-3"
+              onPress={[Function]}
+              style={
+                {
+                  "marginTop": 8,
+                }
+              }
+              tamano="mediano"
+              texto="Anotar peso"
+              variante="primario"
+            />
           </Tarjeta>
-        </EntradaSuave>
-        <GraficaPeso
-          registros={
-            [
-              {
-                "alturaCm": 178,
-                "balanceDelDia": "Buen balance proteico.",
-                "cantidadFotos": 1,
-                "comparacionAnterior": null,
-                "fecha": "2026-11-23",
-                "hora12h": "8:15 AM",
-                "id": "r-2",
-                "modeloUsado": "gemini-3.5-flash-lite",
-                "momentoDia": "En ayunas",
-                "pesoKg": 79.2,
-                "puntosClave": [
-                  "Hombros más marcados",
-                ],
-                "resumenDetallado": "Detalle del análisis actual.",
-                "resumenSimple": "Definición abdominal visible.",
-                "urisFotos": [
-                  "file:///cache/a.jpg",
-                ],
-                "veredicto": 8.2,
-              },
-              {
-                "alturaCm": 178,
-                "balanceDelDia": "",
-                "cantidadFotos": 1,
-                "comparacionAnterior": null,
-                "fecha": "2026-11-23",
-                "hora12h": "7:00 AM",
-                "id": "r-1",
-                "modeloUsado": "gemini-3.5-flash-lite",
-                "momentoDia": "En ayunas",
-                "pesoKg": 80.1,
-                "puntosClave": [],
-                "resumenDetallado": "Detalle del análisis previo.",
-                "resumenSimple": "Base atlética.",
-                "urisFotos": [],
-                "veredicto": 7.4,
-              },
-            ]
-          }
-        />
-        <Tarjeta
-          style={
-            {
-              "marginBottom": 12,
-            }
-          }
-        >
-          <View
-            style={
-              {
-                "alignItems": "center",
-                "flexDirection": "row",
-                "justifyContent": "space-between",
-                "marginBottom": 10,
-              }
-            }
-          >
-            <View
-              style={
-                {
-                  "flex": 1,
-                  "paddingRight": 8,
-                }
-              }
-            >
-              <Text
-                accessibilityRole="header"
-                aria-level={2}
-                style={
-                  {
-                    "color": "#EDEBE6",
-                    "fontSize": 17,
-                    "fontWeight": "600",
-                    "letterSpacing": -0.2,
-                    "lineHeight": 24,
-                  }
-                }
-              >
-                Nuevas fotos de progreso
-              </Text>
-              <Text
-                style={
-                  {
-                    "color": "#A9A6A0",
-                    "fontSize": 12,
-                    "fontWeight": "400",
-                    "letterSpacing": 0.1,
-                    "lineHeight": 16,
-                    "marginTop": 2,
-                  }
-                }
-              >
-                Elige de 1 a 10 fotos
-              </Text>
-            </View>
-            <View
-              style={
-                {
-                  "backgroundColor": "#1C1B19",
-                  "borderRadius": 4,
-                  "paddingHorizontal": 8,
-                  "paddingVertical": 3,
-                }
-              }
-            >
-              <Text
-                maxFontSizeMultiplier={1.2}
-                style={
-                  {
-                    "color": "#A9A6A0",
-                    "fontSize": 12,
-                    "fontWeight": "600",
-                  }
-                }
-              >
-                0
-                /
-                10
-                 fotos
-              </Text>
-            </View>
-          </View>
-          <View
-            style={
-              {
-                "flexDirection": "row",
-                "gap": 8,
-              }
-            }
-          >
-            <Boton
-              deshabilitado={false}
-              etiqueta="Cámara: tomar foto"
-              icono="camera"
-              onPress={[Function]}
-              style={
-                {
-                  "flex": 1,
-                }
-              }
-              tamano="mediano"
-              texto="Cámara"
-              variante="secundario"
-            />
-            <Boton
-              deshabilitado={false}
-              etiqueta="Galería: elegir fotos, hasta 10"
-              icono="image"
-              onPress={[Function]}
-              style={
-                {
-                  "flex": 1,
-                }
-              }
-              tamano="mediano"
-              texto="Galería"
-              variante="secundario"
-            />
-          </View>
-          <Boton
-            anchoCompleto={true}
-            deshabilitado={false}
-            etiqueta="Anotar peso sin fotos"
-            icono="edit-3"
-            onPress={[Function]}
+          <EncabezadoSeccion
+            etiqueta="2 chequeos"
             style={
               {
                 "marginTop": 8,
               }
             }
-            tamano="mediano"
-            texto="Anotar peso"
-            variante="primario"
           />
-        </Tarjeta>
-        <EncabezadoSeccion
-          etiqueta="2 chequeos"
-          style={
-            {
-              "marginTop": 8,
-            }
-          }
-        />
-      </View>
+        </View>
+      </React.Fragment>
     }
     contentContainerStyle={
       {
@@ -545,7 +492,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
     onScrollEndDrag={[Function]}
     removeClippedSubviews={false}
     renderItem={[Function]}
-    scrollEventThrottle={0.0001}
+    scrollEventThrottle={16}
     showsVerticalScrollIndicator={false}
     stickyHeaderIndices={[]}
     style={null}
@@ -557,6 +504,66 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
         collapsable={false}
         onLayout={[Function]}
       >
+        <View
+          style={
+            [
+              {
+                "alignItems": "flex-end",
+                "flexDirection": "row",
+                "paddingBottom": 16,
+              },
+              {
+                "paddingTop": 12,
+              },
+              undefined,
+            ]
+          }
+        >
+          <View
+            style={
+              {
+                "flex": 1,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              aria-level={1}
+              maxFontSizeMultiplier={1.4}
+              numberOfLines={2}
+              style={
+                [
+                  {
+                    "fontSize": 28,
+                    "fontWeight": "700",
+                    "letterSpacing": -0.4,
+                    "lineHeight": 36,
+                  },
+                  {
+                    "color": "#EDEBE6",
+                  },
+                ]
+              }
+            >
+              Físico
+            </Text>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#A9A6A0",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "lineHeight": 20,
+                  "marginTop": 4,
+                }
+              }
+            >
+              Lunes, 23 de noviembre
+            </Text>
+          </View>
+        </View>
         <View>
           <View
             entering={BaseAnimationMock {}}
@@ -3535,6 +3542,53 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
       </View>
     </View>
   </RCTScrollView>
+  <View
+    accessibilityElementsHidden={true}
+    aria-hidden={true}
+    importantForAccessibility="no-hide-descendants"
+    pointerEvents="none"
+    style={
+      [
+        {
+          "alignItems": "center",
+          "backgroundColor": "#000000",
+          "borderBottomColor": "#2B2A27",
+          "borderBottomWidth": 0.5,
+          "flexDirection": "row",
+          "left": 0,
+          "minHeight": 56,
+          "paddingHorizontal": 20,
+          "position": "absolute",
+          "right": 0,
+          "top": 0,
+          "zIndex": 1,
+        },
+        {
+          "opacity": 0,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      accessibilityRole="header"
+      aria-level={2}
+      maxFontSizeMultiplier={1.4}
+      numberOfLines={1}
+      style={
+        {
+          "color": "#EDEBE6",
+          "flex": 1,
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.2,
+          "lineHeight": 24,
+        }
+      }
+    >
+      Físico
+    </Text>
+  </View>
 </View>
 `;
 
@@ -3547,66 +3601,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     }
   }
 >
-  <View
-    style={
-      [
-        {
-          "alignItems": "flex-end",
-          "flexDirection": "row",
-          "paddingBottom": 16,
-        },
-        {
-          "paddingTop": 12,
-        },
-        undefined,
-      ]
-    }
-  >
-    <View
-      style={
-        {
-          "flex": 1,
-        }
-      }
-    >
-      <Text
-        accessibilityRole="header"
-        aria-level={1}
-        maxFontSizeMultiplier={1.4}
-        numberOfLines={2}
-        style={
-          [
-            {
-              "fontSize": 28,
-              "fontWeight": "700",
-              "letterSpacing": -0.4,
-              "lineHeight": 36,
-            },
-            {
-              "color": "#EDEBE6",
-            },
-          ]
-        }
-      >
-        Físico
-      </Text>
-      <Text
-        maxFontSizeMultiplier={1.4}
-        style={
-          {
-            "color": "#A9A6A0",
-            "fontSize": 14,
-            "fontWeight": "400",
-            "letterSpacing": 0,
-            "lineHeight": 20,
-            "marginTop": 4,
-          }
-        }
-      >
-        Lunes, 23 de noviembre
-      </Text>
-    </View>
-  </View>
   <RCTScrollView
     ListEmptyComponent={
       <EstadoVacio
@@ -3622,357 +3616,230 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
       />
     }
     ListHeaderComponent={
-      <View>
-        <EntradaSuave
-          clave="fisico-perfil"
-          indice={0}
-          style={
-            {
-              "marginBottom": 12,
-            }
-          }
-        >
-          <Tarjeta>
-            <EncabezadoSeccion
-              etiqueta="Tu perfil"
-              style={
-                {
-                  "marginBottom": 8,
-                  "minHeight": 0,
-                }
-              }
-            />
-            <FilaMetricas
-              columnas={2}
-              conDivisores={false}
-              items={
-                [
-                  {
-                    "clave": "edad",
-                    "etiqueta": "Edad",
-                    "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
-                        }
-                      }
-                    >
-                      Nac. 10/05/1996
-                    </Text>,
-                    "unidad": "años",
-                    "valor": "30",
-                  },
-                  {
-                    "clave": "entreno",
-                    "etiqueta": "Experiencia",
-                    "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
-                        }
-                      }
-                    >
-                      Desde 01/02/2024
-                    </Text>,
-                    "unidad": "años",
-                    "valor": "2",
-                  },
-                  {
-                    "clave": "estatura",
-                    "etiqueta": "Estatura",
-                    "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
-                        }
-                      }
-                    >
-                      Hombre
-                    </Text>,
-                    "unidad": "cm",
-                    "valor": "178",
-                  },
-                  {
-                    "clave": "peso",
-                    "etiqueta": "Peso",
-                    "etiquetaAccesible": "Peso: 80 kilogramos, del perfil",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
-                        }
-                      }
-                    >
-                      Del perfil
-                    </Text>,
-                    "unidad": "kg",
-                    "valor": "80",
-                  },
-                ]
-              }
-              style={
-                {
-                  "marginBottom": 16,
-                }
-              }
-              tamano="M"
-            />
-            <Text
-              style={
-                {
-                  "color": "#8A8780",
-                  "fontSize": 13,
-                  "fontWeight": "600",
-                  "letterSpacing": 0,
-                  "lineHeight": 18,
-                  "marginBottom": 8,
-                }
-              }
-            >
-              Objetivo
-            </Text>
-            <View
-              accessibilityLabel="Objetivo"
-              accessibilityRole="radiogroup"
-              style={
-                {
-                  "flexDirection": "row",
-                  "flexWrap": "wrap",
-                  "gap": 8,
-                }
-              }
-            >
-              <Chip
-                etiqueta="Mantener mi peso"
-                etiquetaAccesible="Objetivo Mantener mi peso"
-                onPress={[Function]}
-                seleccionado={false}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
-              />
-              <Chip
-                etiqueta="Ganar músculo"
-                etiquetaAccesible="Objetivo Ganar músculo"
-                onPress={[Function]}
-                seleccionado={false}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
-              />
-              <Chip
-                etiqueta="Bajar de peso"
-                etiquetaAccesible="Objetivo Bajar de peso"
-                onPress={[Function]}
-                seleccionado={false}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
-              />
-              <Chip
-                etiqueta="Perder grasa y ganar músculo"
-                etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
-                onPress={[Function]}
-                seleccionado={true}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
-              />
-            </View>
-          </Tarjeta>
-        </EntradaSuave>
-        <GraficaPeso
-          registros={[]}
+      <React.Fragment>
+        <EncabezadoPantalla
+          sinInsetSuperior={true}
+          subtitulo="Lunes, 23 de noviembre"
+          titulo="Físico"
         />
-        <Tarjeta
-          style={
-            {
-              "marginBottom": 12,
-            }
-          }
-        >
-          <View
+        <View>
+          <EntradaSuave
+            clave="fisico-perfil"
+            indice={0}
             style={
               {
-                "alignItems": "center",
-                "flexDirection": "row",
-                "justifyContent": "space-between",
-                "marginBottom": 10,
+                "marginBottom": 12,
               }
             }
           >
-            <View
-              style={
-                {
-                  "flex": 1,
-                  "paddingRight": 8,
-                }
-              }
-            >
-              <Text
-                accessibilityRole="header"
-                aria-level={2}
+            <Tarjeta>
+              <EncabezadoSeccion
+                etiqueta="Tu perfil"
                 style={
                   {
-                    "color": "#EDEBE6",
-                    "fontSize": 17,
+                    "marginBottom": 8,
+                    "minHeight": 0,
+                  }
+                }
+              />
+              <FilaMetricas
+                columnas={2}
+                conDivisores={false}
+                items={
+                  [
+                    {
+                      "clave": "edad",
+                      "etiqueta": "Edad",
+                      "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
+                        }
+                      >
+                        Nac. 10/05/1996
+                      </Text>,
+                      "unidad": "años",
+                      "valor": "30",
+                    },
+                    {
+                      "clave": "entreno",
+                      "etiqueta": "Experiencia",
+                      "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
+                        }
+                      >
+                        Desde 01/02/2024
+                      </Text>,
+                      "unidad": "años",
+                      "valor": "2",
+                    },
+                    {
+                      "clave": "estatura",
+                      "etiqueta": "Estatura",
+                      "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
+                        }
+                      >
+                        Hombre
+                      </Text>,
+                      "unidad": "cm",
+                      "valor": "178",
+                    },
+                    {
+                      "clave": "peso",
+                      "etiqueta": "Peso",
+                      "etiquetaAccesible": "Peso: 80 kilogramos, del perfil",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
+                        }
+                      >
+                        Del perfil
+                      </Text>,
+                      "unidad": "kg",
+                      "valor": "80",
+                    },
+                  ]
+                }
+                style={
+                  {
+                    "marginBottom": 16,
+                  }
+                }
+                tamano="M"
+              />
+              <Text
+                style={
+                  {
+                    "color": "#8A8780",
+                    "fontSize": 13,
                     "fontWeight": "600",
-                    "letterSpacing": -0.2,
-                    "lineHeight": 24,
+                    "letterSpacing": 0,
+                    "lineHeight": 18,
+                    "marginBottom": 8,
                   }
                 }
               >
-                Nuevas fotos de progreso
+                Objetivo
               </Text>
-              <Text
+              <View
+                accessibilityLabel="Objetivo"
+                accessibilityRole="radiogroup"
                 style={
                   {
-                    "color": "#A9A6A0",
-                    "fontSize": 12,
-                    "fontWeight": "400",
-                    "letterSpacing": 0.1,
-                    "lineHeight": 16,
-                    "marginTop": 2,
+                    "flexDirection": "row",
+                    "flexWrap": "wrap",
+                    "gap": 8,
                   }
                 }
               >
-                Elige de 1 a 10 fotos
-              </Text>
-            </View>
-            <View
-              style={
-                {
-                  "backgroundColor": "#1C1B19",
-                  "borderRadius": 4,
-                  "paddingHorizontal": 8,
-                  "paddingVertical": 3,
-                }
-              }
-            >
-              <Text
-                maxFontSizeMultiplier={1.2}
-                style={
-                  {
-                    "color": "#A9A6A0",
-                    "fontSize": 12,
-                    "fontWeight": "600",
+                <Chip
+                  etiqueta="Mantener mi peso"
+                  etiquetaAccesible="Objetivo Mantener mi peso"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
                   }
-                }
-              >
-                1
-                /
-                10
-                 fotos
-              </Text>
-            </View>
-          </View>
-          <View
-            style={
-              {
-                "flexDirection": "row",
-                "gap": 8,
-              }
-            }
-          >
-            <Boton
-              deshabilitado={false}
-              etiqueta="Cámara: tomar foto"
-              icono="camera"
-              onPress={[Function]}
-              style={
-                {
-                  "flex": 1,
-                }
-              }
-              tamano="mediano"
-              texto="Cámara"
-              variante="secundario"
-            />
-            <Boton
-              deshabilitado={false}
-              etiqueta="Galería: elegir fotos, hasta 10"
-              icono="image"
-              onPress={[Function]}
-              style={
-                {
-                  "flex": 1,
-                }
-              }
-              tamano="mediano"
-              texto="Galería"
-              variante="secundario"
-            />
-          </View>
-          <Boton
-            anchoCompleto={true}
-            deshabilitado={false}
-            etiqueta="Anotar peso sin fotos"
-            icono="edit-3"
-            onPress={[Function]}
-            style={
-              {
-                "marginTop": 8,
-              }
-            }
-            tamano="mediano"
-            texto="Anotar peso"
-            variante="primario"
+                />
+                <Chip
+                  etiqueta="Ganar músculo"
+                  etiquetaAccesible="Objetivo Ganar músculo"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Bajar de peso"
+                  etiquetaAccesible="Objetivo Bajar de peso"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Perder grasa y ganar músculo"
+                  etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
+                  onPress={[Function]}
+                  seleccionado={true}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+              </View>
+            </Tarjeta>
+          </EntradaSuave>
+          <GraficaPeso
+            registros={[]}
           />
-          <View
+          <Tarjeta
             style={
               {
-                "marginTop": 12,
+                "marginBottom": 12,
               }
             }
           >
-            <ScrollView
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
+            <View
               style={
                 {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
                   "marginBottom": 10,
                 }
               }
@@ -3980,161 +3847,53 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               <View
                 style={
                   {
-                    "marginRight": 8,
-                    "position": "relative",
+                    "flex": 1,
+                    "paddingRight": 8,
                   }
                 }
               >
-                <Image
-                  source={
-                    {
-                      "uri": "file:///cache/nueva.jpg",
-                    }
-                  }
+                <Text
+                  accessibilityRole="header"
+                  aria-level={2}
                   style={
                     {
-                      "borderColor": "#3D3B37",
-                      "borderRadius": 8,
-                      "borderWidth": 1,
-                      "height": 68,
-                      "width": 68,
-                    }
-                  }
-                />
-                <View
-                  style={
-                    {
-                      "backgroundColor": "rgba(0,0,0,0.72)",
-                      "borderRadius": 4,
-                      "bottom": 4,
-                      "left": 4,
-                      "paddingHorizontal": 4,
-                      "paddingVertical": 1,
-                      "position": "absolute",
+                      "color": "#EDEBE6",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "letterSpacing": -0.2,
+                      "lineHeight": 24,
                     }
                   }
                 >
-                  <Text
-                    style={
-                      {
-                        "color": "#EDEBE6",
-                        "fontSize": 12,
-                        "fontWeight": "700",
-                      }
-                    }
-                  >
-                    #
-                    1
-                  </Text>
-                </View>
-                <ForwardRef(Tocable)
-                  accessibilityLabel="Quitar esta foto"
-                  accessibilityRole="button"
-                  hitSlop={
-                    {
-                      "bottom": 12,
-                      "left": 12,
-                      "right": 12,
-                      "top": 12,
-                    }
-                  }
-                  onPress={[Function]}
-                  style={
-                    {
-                      "alignItems": "center",
-                      "backgroundColor": "rgba(0,0,0,0.72)",
-                      "borderRadius": 12,
-                      "height": 24,
-                      "justifyContent": "center",
-                      "position": "absolute",
-                      "right": 4,
-                      "top": 4,
-                      "width": 24,
-                    }
-                  }
-                >
-                  <Icon
-                    color="#EDEBE6"
-                    name="x"
-                    size={12}
-                  />
-                </ForwardRef(Tocable)>
-              </View>
-            </ScrollView>
-            <View
-              style={
-                {
-                  "alignItems": "center",
-                  "flexDirection": "row",
-                }
-              }
-            >
-              <ForwardRef(Tocable)
-                accessibilityLabel="Continuar a báscula y hora"
-                accessibilityRole="button"
-                disabled={false}
-                estiloDesactivado={false}
-                onPress={[Function]}
-                style={
-                  [
-                    {
-                      "alignItems": "center",
-                      "backgroundColor": "#EDEBE6",
-                      "borderRadius": 8,
-                      "flex": 1,
-                      "flexDirection": "row",
-                      "justifyContent": "center",
-                      "marginRight": 8,
-                      "paddingVertical": 12,
-                    },
-                    false,
-                  ]
-                }
-              >
-                <Icon
-                  color="#000000"
-                  name="sliders"
-                  size={16}
-                  style={
-                    {
-                      "marginRight": 6,
-                    }
-                  }
-                />
+                  Nuevas fotos de progreso
+                </Text>
                 <Text
                   style={
-                    [
-                      {
-                        "color": "#000000",
-                        "fontSize": 13,
-                        "fontWeight": "700",
-                      },
-                      false,
-                    ]
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 12,
+                      "fontWeight": "400",
+                      "letterSpacing": 0.1,
+                      "lineHeight": 16,
+                      "marginTop": 2,
+                    }
                   }
                 >
-                  Continuar a Báscula y Hora (
-                  1
-                  )
+                  Elige de 1 a 10 fotos
                 </Text>
-              </ForwardRef(Tocable)>
-              <ForwardRef(Tocable)
-                accessibilityLabel="Quitar todas las fotos seleccionadas"
-                accessibilityRole="button"
-                disabled={false}
-                onPress={[Function]}
+              </View>
+              <View
                 style={
                   {
                     "backgroundColor": "#1C1B19",
-                    "borderColor": "#2B2A27",
-                    "borderRadius": 8,
-                    "borderWidth": 1,
-                    "paddingHorizontal": 12,
-                    "paddingVertical": 12,
+                    "borderRadius": 4,
+                    "paddingHorizontal": 8,
+                    "paddingVertical": 3,
                   }
                 }
               >
                 <Text
+                  maxFontSizeMultiplier={1.2}
                   style={
                     {
                       "color": "#A9A6A0",
@@ -4143,21 +3902,263 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                     }
                   }
                 >
-                  Limpiar
+                  1
+                  /
+                  10
+                   fotos
                 </Text>
-              </ForwardRef(Tocable)>
+              </View>
             </View>
-          </View>
-        </Tarjeta>
-        <EncabezadoSeccion
-          etiqueta="0 chequeos"
-          style={
-            {
-              "marginTop": 8,
+            <View
+              style={
+                {
+                  "flexDirection": "row",
+                  "gap": 8,
+                }
+              }
+            >
+              <Boton
+                deshabilitado={false}
+                etiqueta="Cámara: tomar foto"
+                icono="camera"
+                onPress={[Function]}
+                style={
+                  {
+                    "flex": 1,
+                  }
+                }
+                tamano="mediano"
+                texto="Cámara"
+                variante="secundario"
+              />
+              <Boton
+                deshabilitado={false}
+                etiqueta="Galería: elegir fotos, hasta 10"
+                icono="image"
+                onPress={[Function]}
+                style={
+                  {
+                    "flex": 1,
+                  }
+                }
+                tamano="mediano"
+                texto="Galería"
+                variante="secundario"
+              />
+            </View>
+            <Boton
+              anchoCompleto={true}
+              deshabilitado={false}
+              etiqueta="Anotar peso sin fotos"
+              icono="edit-3"
+              onPress={[Function]}
+              style={
+                {
+                  "marginTop": 8,
+                }
+              }
+              tamano="mediano"
+              texto="Anotar peso"
+              variante="primario"
+            />
+            <View
+              style={
+                {
+                  "marginTop": 12,
+                }
+              }
+            >
+              <ScrollView
+                horizontal={true}
+                showsHorizontalScrollIndicator={false}
+                style={
+                  {
+                    "marginBottom": 10,
+                  }
+                }
+              >
+                <View
+                  style={
+                    {
+                      "marginRight": 8,
+                      "position": "relative",
+                    }
+                  }
+                >
+                  <Image
+                    source={
+                      {
+                        "uri": "file:///cache/nueva.jpg",
+                      }
+                    }
+                    style={
+                      {
+                        "borderColor": "#3D3B37",
+                        "borderRadius": 8,
+                        "borderWidth": 1,
+                        "height": 68,
+                        "width": 68,
+                      }
+                    }
+                  />
+                  <View
+                    style={
+                      {
+                        "backgroundColor": "rgba(0,0,0,0.72)",
+                        "borderRadius": 4,
+                        "bottom": 4,
+                        "left": 4,
+                        "paddingHorizontal": 4,
+                        "paddingVertical": 1,
+                        "position": "absolute",
+                      }
+                    }
+                  >
+                    <Text
+                      style={
+                        {
+                          "color": "#EDEBE6",
+                          "fontSize": 12,
+                          "fontWeight": "700",
+                        }
+                      }
+                    >
+                      #
+                      1
+                    </Text>
+                  </View>
+                  <ForwardRef(Tocable)
+                    accessibilityLabel="Quitar esta foto"
+                    accessibilityRole="button"
+                    hitSlop={
+                      {
+                        "bottom": 12,
+                        "left": 12,
+                        "right": 12,
+                        "top": 12,
+                      }
+                    }
+                    onPress={[Function]}
+                    style={
+                      {
+                        "alignItems": "center",
+                        "backgroundColor": "rgba(0,0,0,0.72)",
+                        "borderRadius": 12,
+                        "height": 24,
+                        "justifyContent": "center",
+                        "position": "absolute",
+                        "right": 4,
+                        "top": 4,
+                        "width": 24,
+                      }
+                    }
+                  >
+                    <Icon
+                      color="#EDEBE6"
+                      name="x"
+                      size={12}
+                    />
+                  </ForwardRef(Tocable)>
+                </View>
+              </ScrollView>
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                  }
+                }
+              >
+                <ForwardRef(Tocable)
+                  accessibilityLabel="Continuar a báscula y hora"
+                  accessibilityRole="button"
+                  disabled={false}
+                  estiloDesactivado={false}
+                  onPress={[Function]}
+                  style={
+                    [
+                      {
+                        "alignItems": "center",
+                        "backgroundColor": "#EDEBE6",
+                        "borderRadius": 8,
+                        "flex": 1,
+                        "flexDirection": "row",
+                        "justifyContent": "center",
+                        "marginRight": 8,
+                        "paddingVertical": 12,
+                      },
+                      false,
+                    ]
+                  }
+                >
+                  <Icon
+                    color="#000000"
+                    name="sliders"
+                    size={16}
+                    style={
+                      {
+                        "marginRight": 6,
+                      }
+                    }
+                  />
+                  <Text
+                    style={
+                      [
+                        {
+                          "color": "#000000",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                        },
+                        false,
+                      ]
+                    }
+                  >
+                    Continuar a Báscula y Hora (
+                    1
+                    )
+                  </Text>
+                </ForwardRef(Tocable)>
+                <ForwardRef(Tocable)
+                  accessibilityLabel="Quitar todas las fotos seleccionadas"
+                  accessibilityRole="button"
+                  disabled={false}
+                  onPress={[Function]}
+                  style={
+                    {
+                      "backgroundColor": "#1C1B19",
+                      "borderColor": "#2B2A27",
+                      "borderRadius": 8,
+                      "borderWidth": 1,
+                      "paddingHorizontal": 12,
+                      "paddingVertical": 12,
+                    }
+                  }
+                >
+                  <Text
+                    style={
+                      {
+                        "color": "#A9A6A0",
+                        "fontSize": 12,
+                        "fontWeight": "600",
+                      }
+                    }
+                  >
+                    Limpiar
+                  </Text>
+                </ForwardRef(Tocable)>
+              </View>
+            </View>
+          </Tarjeta>
+          <EncabezadoSeccion
+            etiqueta="0 chequeos"
+            style={
+              {
+                "marginTop": 8,
+              }
             }
-          }
-        />
-      </View>
+          />
+        </View>
+      </React.Fragment>
     }
     contentContainerStyle={
       {
@@ -4183,7 +4184,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     onScrollEndDrag={[Function]}
     removeClippedSubviews={false}
     renderItem={[Function]}
-    scrollEventThrottle={0.0001}
+    scrollEventThrottle={16}
     showsVerticalScrollIndicator={false}
     stickyHeaderIndices={[]}
     style={null}
@@ -4195,6 +4196,66 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
         collapsable={false}
         onLayout={[Function]}
       >
+        <View
+          style={
+            [
+              {
+                "alignItems": "flex-end",
+                "flexDirection": "row",
+                "paddingBottom": 16,
+              },
+              {
+                "paddingTop": 12,
+              },
+              undefined,
+            ]
+          }
+        >
+          <View
+            style={
+              {
+                "flex": 1,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              aria-level={1}
+              maxFontSizeMultiplier={1.4}
+              numberOfLines={2}
+              style={
+                [
+                  {
+                    "fontSize": 28,
+                    "fontWeight": "700",
+                    "letterSpacing": -0.4,
+                    "lineHeight": 36,
+                  },
+                  {
+                    "color": "#EDEBE6",
+                  },
+                ]
+              }
+            >
+              Físico
+            </Text>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#A9A6A0",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "lineHeight": 20,
+                  "marginTop": 4,
+                }
+              }
+            >
+              Lunes, 23 de noviembre
+            </Text>
+          </View>
+        </View>
         <View>
           <View
             entering={BaseAnimationMock {}}
@@ -6608,6 +6669,53 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
       </View>
     </View>
   </RCTScrollView>
+  <View
+    accessibilityElementsHidden={true}
+    aria-hidden={true}
+    importantForAccessibility="no-hide-descendants"
+    pointerEvents="none"
+    style={
+      [
+        {
+          "alignItems": "center",
+          "backgroundColor": "#000000",
+          "borderBottomColor": "#2B2A27",
+          "borderBottomWidth": 0.5,
+          "flexDirection": "row",
+          "left": 0,
+          "minHeight": 56,
+          "paddingHorizontal": 20,
+          "position": "absolute",
+          "right": 0,
+          "top": 0,
+          "zIndex": 1,
+        },
+        {
+          "opacity": 0,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      accessibilityRole="header"
+      aria-level={2}
+      maxFontSizeMultiplier={1.4}
+      numberOfLines={1}
+      style={
+        {
+          "color": "#EDEBE6",
+          "flex": 1,
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.2,
+          "lineHeight": 24,
+        }
+      }
+    >
+      Físico
+    </Text>
+  </View>
   <Modal
     animationType="fade"
     onRequestClose={[Function]}
@@ -7963,66 +8071,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     }
   }
 >
-  <View
-    style={
-      [
-        {
-          "alignItems": "flex-end",
-          "flexDirection": "row",
-          "paddingBottom": 16,
-        },
-        {
-          "paddingTop": 12,
-        },
-        undefined,
-      ]
-    }
-  >
-    <View
-      style={
-        {
-          "flex": 1,
-        }
-      }
-    >
-      <Text
-        accessibilityRole="header"
-        aria-level={1}
-        maxFontSizeMultiplier={1.4}
-        numberOfLines={2}
-        style={
-          [
-            {
-              "fontSize": 28,
-              "fontWeight": "700",
-              "letterSpacing": -0.4,
-              "lineHeight": 36,
-            },
-            {
-              "color": "#EDEBE6",
-            },
-          ]
-        }
-      >
-        Físico
-      </Text>
-      <Text
-        maxFontSizeMultiplier={1.4}
-        style={
-          {
-            "color": "#A9A6A0",
-            "fontSize": 14,
-            "fontWeight": "400",
-            "letterSpacing": 0,
-            "lineHeight": 20,
-            "marginTop": 4,
-          }
-        }
-      >
-        Lunes, 23 de noviembre
-      </Text>
-    </View>
-  </View>
   <RCTScrollView
     ListEmptyComponent={
       <EstadoVacio
@@ -8038,355 +8086,362 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
       />
     }
     ListHeaderComponent={
-      <View>
-        <EntradaSuave
-          clave="fisico-perfil"
-          indice={0}
-          style={
-            {
-              "marginBottom": 12,
+      <React.Fragment>
+        <EncabezadoPantalla
+          sinInsetSuperior={true}
+          subtitulo="Lunes, 23 de noviembre"
+          titulo="Físico"
+        />
+        <View>
+          <EntradaSuave
+            clave="fisico-perfil"
+            indice={0}
+            style={
+              {
+                "marginBottom": 12,
+              }
             }
-          }
-        >
-          <Tarjeta>
-            <EncabezadoSeccion
-              etiqueta="Tu perfil"
-              style={
-                {
-                  "marginBottom": 8,
-                  "minHeight": 0,
+          >
+            <Tarjeta>
+              <EncabezadoSeccion
+                etiqueta="Tu perfil"
+                style={
+                  {
+                    "marginBottom": 8,
+                    "minHeight": 0,
+                  }
                 }
-              }
-            />
-            <FilaMetricas
-              columnas={2}
-              conDivisores={false}
-              items={
-                [
-                  {
-                    "clave": "edad",
-                    "etiqueta": "Edad",
-                    "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+              />
+              <FilaMetricas
+                columnas={2}
+                conDivisores={false}
+                items={
+                  [
+                    {
+                      "clave": "edad",
+                      "etiqueta": "Edad",
+                      "etiquetaAccesible": "Edad: 30 años, fecha de nacimiento 10/05/1996",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Nac. 10/05/1996
-                    </Text>,
-                    "unidad": "años",
-                    "valor": "30",
-                  },
-                  {
-                    "clave": "entreno",
-                    "etiqueta": "Experiencia",
-                    "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+                      >
+                        Nac. 10/05/1996
+                      </Text>,
+                      "unidad": "años",
+                      "valor": "30",
+                    },
+                    {
+                      "clave": "entreno",
+                      "etiqueta": "Experiencia",
+                      "etiquetaAccesible": "Experiencia: 2 años, desde el 01/02/2024",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Desde 01/02/2024
-                    </Text>,
-                    "unidad": "años",
-                    "valor": "2",
-                  },
-                  {
-                    "clave": "estatura",
-                    "etiqueta": "Estatura",
-                    "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+                      >
+                        Desde 01/02/2024
+                      </Text>,
+                      "unidad": "años",
+                      "valor": "2",
+                    },
+                    {
+                      "clave": "estatura",
+                      "etiqueta": "Estatura",
+                      "etiquetaAccesible": "Estatura: 178 centímetros, Hombre",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Hombre
-                    </Text>,
-                    "unidad": "cm",
-                    "valor": "178",
-                  },
-                  {
-                    "clave": "peso",
-                    "etiqueta": "Peso",
-                    "etiquetaAccesible": "Peso: 80 kilogramos, del perfil",
-                    "pie": <Text
-                      accessibilityElementsHidden={true}
-                      importantForAccessibility="no-hide-descendants"
-                      numberOfLines={2}
-                      style={
-                        {
-                          "color": "#A9A6A0",
-                          "fontSize": 12,
-                          "fontWeight": "400",
-                          "letterSpacing": 0.1,
-                          "lineHeight": 16,
-                          "marginTop": 4,
+                      >
+                        Hombre
+                      </Text>,
+                      "unidad": "cm",
+                      "valor": "178",
+                    },
+                    {
+                      "clave": "peso",
+                      "etiqueta": "Peso",
+                      "etiquetaAccesible": "Peso: 80 kilogramos, del perfil",
+                      "pie": <Text
+                        accessibilityElementsHidden={true}
+                        importantForAccessibility="no-hide-descendants"
+                        numberOfLines={2}
+                        style={
+                          {
+                            "color": "#A9A6A0",
+                            "fontSize": 12,
+                            "fontWeight": "400",
+                            "letterSpacing": 0.1,
+                            "lineHeight": 16,
+                            "marginTop": 4,
+                          }
                         }
-                      }
-                    >
-                      Del perfil
-                    </Text>,
-                    "unidad": "kg",
-                    "valor": "80",
-                  },
-                ]
-              }
-              style={
-                {
-                  "marginBottom": 16,
+                      >
+                        Del perfil
+                      </Text>,
+                      "unidad": "kg",
+                      "valor": "80",
+                    },
+                  ]
                 }
+                style={
+                  {
+                    "marginBottom": 16,
+                  }
+                }
+                tamano="M"
+              />
+              <Text
+                style={
+                  {
+                    "color": "#8A8780",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                    "letterSpacing": 0,
+                    "lineHeight": 18,
+                    "marginBottom": 8,
+                  }
+                }
+              >
+                Objetivo
+              </Text>
+              <View
+                accessibilityLabel="Objetivo"
+                accessibilityRole="radiogroup"
+                style={
+                  {
+                    "flexDirection": "row",
+                    "flexWrap": "wrap",
+                    "gap": 8,
+                  }
+                }
+              >
+                <Chip
+                  etiqueta="Mantener mi peso"
+                  etiquetaAccesible="Objetivo Mantener mi peso"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Ganar músculo"
+                  etiquetaAccesible="Objetivo Ganar músculo"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Bajar de peso"
+                  etiquetaAccesible="Objetivo Bajar de peso"
+                  onPress={[Function]}
+                  seleccionado={false}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+                <Chip
+                  etiqueta="Perder grasa y ganar músculo"
+                  etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
+                  onPress={[Function]}
+                  seleccionado={true}
+                  style={
+                    {
+                      "maxWidth": "100%",
+                    }
+                  }
+                />
+              </View>
+            </Tarjeta>
+          </EntradaSuave>
+          <GraficaPeso
+            registros={[]}
+          />
+          <Tarjeta
+            style={
+              {
+                "marginBottom": 12,
               }
-              tamano="M"
-            />
-            <Text
+            }
+          >
+            <View
               style={
                 {
-                  "color": "#8A8780",
-                  "fontSize": 13,
-                  "fontWeight": "600",
-                  "letterSpacing": 0,
-                  "lineHeight": 18,
-                  "marginBottom": 8,
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "marginBottom": 10,
                 }
               }
             >
-              Objetivo
-            </Text>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "paddingRight": 8,
+                  }
+                }
+              >
+                <Text
+                  accessibilityRole="header"
+                  aria-level={2}
+                  style={
+                    {
+                      "color": "#EDEBE6",
+                      "fontSize": 17,
+                      "fontWeight": "600",
+                      "letterSpacing": -0.2,
+                      "lineHeight": 24,
+                    }
+                  }
+                >
+                  Nuevas fotos de progreso
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 12,
+                      "fontWeight": "400",
+                      "letterSpacing": 0.1,
+                      "lineHeight": 16,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Elige de 1 a 10 fotos
+                </Text>
+              </View>
+              <View
+                style={
+                  {
+                    "backgroundColor": "#1C1B19",
+                    "borderRadius": 4,
+                    "paddingHorizontal": 8,
+                    "paddingVertical": 3,
+                  }
+                }
+              >
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  style={
+                    {
+                      "color": "#A9A6A0",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  0
+                  /
+                  10
+                   fotos
+                </Text>
+              </View>
+            </View>
             <View
-              accessibilityLabel="Objetivo"
-              accessibilityRole="radiogroup"
               style={
                 {
                   "flexDirection": "row",
-                  "flexWrap": "wrap",
                   "gap": 8,
                 }
               }
             >
-              <Chip
-                etiqueta="Mantener mi peso"
-                etiquetaAccesible="Objetivo Mantener mi peso"
+              <Boton
+                deshabilitado={false}
+                etiqueta="Cámara: tomar foto"
+                icono="camera"
                 onPress={[Function]}
-                seleccionado={false}
                 style={
                   {
-                    "maxWidth": "100%",
+                    "flex": 1,
                   }
                 }
+                tamano="mediano"
+                texto="Cámara"
+                variante="secundario"
               />
-              <Chip
-                etiqueta="Ganar músculo"
-                etiquetaAccesible="Objetivo Ganar músculo"
+              <Boton
+                deshabilitado={false}
+                etiqueta="Galería: elegir fotos, hasta 10"
+                icono="image"
                 onPress={[Function]}
-                seleccionado={false}
                 style={
                   {
-                    "maxWidth": "100%",
+                    "flex": 1,
                   }
                 }
-              />
-              <Chip
-                etiqueta="Bajar de peso"
-                etiquetaAccesible="Objetivo Bajar de peso"
-                onPress={[Function]}
-                seleccionado={false}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
-              />
-              <Chip
-                etiqueta="Perder grasa y ganar músculo"
-                etiquetaAccesible="Objetivo Perder grasa y ganar músculo"
-                onPress={[Function]}
-                seleccionado={true}
-                style={
-                  {
-                    "maxWidth": "100%",
-                  }
-                }
+                tamano="mediano"
+                texto="Galería"
+                variante="secundario"
               />
             </View>
+            <Boton
+              anchoCompleto={true}
+              deshabilitado={false}
+              etiqueta="Anotar peso sin fotos"
+              icono="edit-3"
+              onPress={[Function]}
+              style={
+                {
+                  "marginTop": 8,
+                }
+              }
+              tamano="mediano"
+              texto="Anotar peso"
+              variante="primario"
+            />
           </Tarjeta>
-        </EntradaSuave>
-        <GraficaPeso
-          registros={[]}
-        />
-        <Tarjeta
-          style={
-            {
-              "marginBottom": 12,
-            }
-          }
-        >
-          <View
-            style={
-              {
-                "alignItems": "center",
-                "flexDirection": "row",
-                "justifyContent": "space-between",
-                "marginBottom": 10,
-              }
-            }
-          >
-            <View
-              style={
-                {
-                  "flex": 1,
-                  "paddingRight": 8,
-                }
-              }
-            >
-              <Text
-                accessibilityRole="header"
-                aria-level={2}
-                style={
-                  {
-                    "color": "#EDEBE6",
-                    "fontSize": 17,
-                    "fontWeight": "600",
-                    "letterSpacing": -0.2,
-                    "lineHeight": 24,
-                  }
-                }
-              >
-                Nuevas fotos de progreso
-              </Text>
-              <Text
-                style={
-                  {
-                    "color": "#A9A6A0",
-                    "fontSize": 12,
-                    "fontWeight": "400",
-                    "letterSpacing": 0.1,
-                    "lineHeight": 16,
-                    "marginTop": 2,
-                  }
-                }
-              >
-                Elige de 1 a 10 fotos
-              </Text>
-            </View>
-            <View
-              style={
-                {
-                  "backgroundColor": "#1C1B19",
-                  "borderRadius": 4,
-                  "paddingHorizontal": 8,
-                  "paddingVertical": 3,
-                }
-              }
-            >
-              <Text
-                maxFontSizeMultiplier={1.2}
-                style={
-                  {
-                    "color": "#A9A6A0",
-                    "fontSize": 12,
-                    "fontWeight": "600",
-                  }
-                }
-              >
-                0
-                /
-                10
-                 fotos
-              </Text>
-            </View>
-          </View>
-          <View
-            style={
-              {
-                "flexDirection": "row",
-                "gap": 8,
-              }
-            }
-          >
-            <Boton
-              deshabilitado={false}
-              etiqueta="Cámara: tomar foto"
-              icono="camera"
-              onPress={[Function]}
-              style={
-                {
-                  "flex": 1,
-                }
-              }
-              tamano="mediano"
-              texto="Cámara"
-              variante="secundario"
-            />
-            <Boton
-              deshabilitado={false}
-              etiqueta="Galería: elegir fotos, hasta 10"
-              icono="image"
-              onPress={[Function]}
-              style={
-                {
-                  "flex": 1,
-                }
-              }
-              tamano="mediano"
-              texto="Galería"
-              variante="secundario"
-            />
-          </View>
-          <Boton
-            anchoCompleto={true}
-            deshabilitado={false}
-            etiqueta="Anotar peso sin fotos"
-            icono="edit-3"
-            onPress={[Function]}
+          <EncabezadoSeccion
+            etiqueta="0 chequeos"
             style={
               {
                 "marginTop": 8,
               }
             }
-            tamano="mediano"
-            texto="Anotar peso"
-            variante="primario"
           />
-        </Tarjeta>
-        <EncabezadoSeccion
-          etiqueta="0 chequeos"
-          style={
-            {
-              "marginTop": 8,
-            }
-          }
-        />
-      </View>
+        </View>
+      </React.Fragment>
     }
     contentContainerStyle={
       {
@@ -8412,7 +8467,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     onScrollEndDrag={[Function]}
     removeClippedSubviews={false}
     renderItem={[Function]}
-    scrollEventThrottle={0.0001}
+    scrollEventThrottle={16}
     showsVerticalScrollIndicator={false}
     stickyHeaderIndices={[]}
     style={null}
@@ -8424,6 +8479,66 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
         collapsable={false}
         onLayout={[Function]}
       >
+        <View
+          style={
+            [
+              {
+                "alignItems": "flex-end",
+                "flexDirection": "row",
+                "paddingBottom": 16,
+              },
+              {
+                "paddingTop": 12,
+              },
+              undefined,
+            ]
+          }
+        >
+          <View
+            style={
+              {
+                "flex": 1,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              aria-level={1}
+              maxFontSizeMultiplier={1.4}
+              numberOfLines={2}
+              style={
+                [
+                  {
+                    "fontSize": 28,
+                    "fontWeight": "700",
+                    "letterSpacing": -0.4,
+                    "lineHeight": 36,
+                  },
+                  {
+                    "color": "#EDEBE6",
+                  },
+                ]
+              }
+            >
+              Físico
+            </Text>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                {
+                  "color": "#A9A6A0",
+                  "fontSize": 14,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "lineHeight": 20,
+                  "marginTop": 4,
+                }
+              }
+            >
+              Lunes, 23 de noviembre
+            </Text>
+          </View>
+        </View>
         <View>
           <View
             entering={BaseAnimationMock {}}
@@ -10541,5 +10656,52 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
       </View>
     </View>
   </RCTScrollView>
+  <View
+    accessibilityElementsHidden={true}
+    aria-hidden={true}
+    importantForAccessibility="no-hide-descendants"
+    pointerEvents="none"
+    style={
+      [
+        {
+          "alignItems": "center",
+          "backgroundColor": "#000000",
+          "borderBottomColor": "#2B2A27",
+          "borderBottomWidth": 0.5,
+          "flexDirection": "row",
+          "left": 0,
+          "minHeight": 56,
+          "paddingHorizontal": 20,
+          "position": "absolute",
+          "right": 0,
+          "top": 0,
+          "zIndex": 1,
+        },
+        {
+          "opacity": 0,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      accessibilityRole="header"
+      aria-level={2}
+      maxFontSizeMultiplier={1.4}
+      numberOfLines={1}
+      style={
+        {
+          "color": "#EDEBE6",
+          "flex": 1,
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.2,
+          "lineHeight": 24,
+        }
+      }
+    >
+      Físico
+    </Text>
+  </View>
 </View>
 `;

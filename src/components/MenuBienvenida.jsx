@@ -11,7 +11,7 @@ import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { estadoAgua } from '../utils/formatoAgua';
 import { MAX_AGUA_ML, cargarSesionActivaDraft } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
-import { Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
+import { BarraCompacta, Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
 import { useTarjetaDelDia } from '../utils/useTarjetaDelDia';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaConstancia from './inicio/TarjetaConstancia';
@@ -19,6 +19,7 @@ import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
 import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
 import { useClaveIA } from '../utils/useClaveIA';
@@ -629,6 +630,12 @@ export default function MenuBienvenida({
   const tarjetaHoy = anulacionCheckin && checkin.cargado ? 'checkin' : dia.visible;
   // eslint-disable-next-line react-hooks/set-state-in-effect -- spec 263: el consejo se pide un render después de elegirse
   useEffect(() => setConsejoVisible(tarjetaHoy === 'consejo' && !sinClaveIA), [tarjetaHoy, sinClaveIA]);
+  // Spec 287: al bajar, el título grande deja paso a la barra compacta.
+  const { compacta, onScroll } = useCabeceraEncogible();
+  const accionAjustes =
+    typeof onAbrirConfiguracion === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirConfiguracion }
+      : undefined;
   const irARegistro = (tipo, alternativa) => () => {
     if (puedeRegistrar) onRegistrar(tipo);
     else alternativa?.();
@@ -636,16 +643,12 @@ export default function MenuBienvenida({
 
   return (
     <View style={styles.raiz}>
-    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? ALTO_BARRA_REGISTRAR : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? ALTO_BARRA_REGISTRAR : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo={titulo}
         subtitulo={subtitulo}
-        accion={
-          typeof onAbrirConfiguracion === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirConfiguracion }
-            : undefined
-        }
+        accion={accionAjustes}
       />
 
       {crono?.cargado && crono.estado ? (
@@ -843,6 +846,7 @@ export default function MenuBienvenida({
         />
       ) : null}
     </ScrollView>
+    <BarraCompacta titulo={titulo} visible={compacta} accion={accionAjustes} />
 
     {/* Spec 078 y 093: barra fija «Registrar» y su hoja de registro rápido. */}
     {puedeRegistrar ? <BotonRegistrar onPress={() => setHojaRegistroVisible(true)} /> : null}

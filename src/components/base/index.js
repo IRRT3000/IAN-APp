@@ -27,3 +27,4 @@ export { default as Seccion } from './Seccion';
 export { default as FilaLista } from './FilaLista';
 export { default as Separador } from './Separador';
 export { default as CifraHeroe } from './CifraHeroe';
+export { default as BarraCompacta } from './BarraCompacta';
