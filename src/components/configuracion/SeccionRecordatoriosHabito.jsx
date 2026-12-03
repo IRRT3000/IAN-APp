@@ -385,11 +385,9 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: C.surfaceElevated,
-    borderWidth: 1,
-    borderColor: C.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderSubtle,
     marginBottom: 20,
   },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: C.textPrimary },

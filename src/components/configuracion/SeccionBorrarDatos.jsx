@@ -86,11 +86,9 @@ export default function SeccionBorrarDatos({ onBorrado }) {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: C.surfaceElevated,
-    borderWidth: 1,
-    borderColor: C.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderSubtle,
     marginBottom: 20,
   },
   descripcion: { color: C.textMuted, fontSize: TOKENS.fontSize.xs },

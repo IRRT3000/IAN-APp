@@ -1,5 +1,6 @@
 /**
  * Spec 295: Ajustes y piezas comunes sin cajas. Parte A (CA-3 a CA-9): piezas comunes.
+ * Parte B (CA-1, CA-2, CA-10): grupos de Ajustes en filas y campo de la clave con raya.
  * Lectura estática de los bloques de `StyleSheet` (extractor de spec297EnVivoSinCajas) y renders de cada pieza.
  */
 import '../test-utils/setupComponentes';
@@ -181,5 +182,82 @@ describe('CA-9: FranjaMetaCumplida sin píldora', () => {
     expect(bloqueEstilo(codigo, 'franja')).not.toMatch(SIN_CAJA);
     expect(bloqueEstilo(codigo, 'chispa')).toMatch(/backgroundColor: TOKENS\.colors\.accent/);
     expect(bloqueEstilo(codigo, 'texto')).toMatch(/color: TOKENS\.colors\.accent/);
+  });
+});
+
+describe('CA-1: Ajustes en filas, sin cajas', () => {
+  const PANEL = leer('src/components/PanelConfiguracionLateral.jsx');
+  const SECCIONES = [
+    'src/components/configuracion/SeccionAreasDia.jsx',
+    'src/components/configuracion/SeccionBorrarDatos.jsx',
+    'src/components/configuracion/SeccionInforme.jsx',
+    'src/components/configuracion/SeccionPantalla.jsx',
+    'src/components/configuracion/SeccionRecordatorios.jsx',
+    'src/components/configuracion/SeccionRecordatoriosHabito.jsx',
+    'src/components/SeccionRespaldo.jsx',
+  ];
+  const HAIRLINE = /borderBottomWidth: StyleSheet\.hairlineWidth/;
+
+  test.each(SECCIONES)('%s: tarjeta sin caja, separada con línea fina', (archivo) => {
+    const tarjeta = bloqueEstilo(leer(archivo), 'tarjeta');
+    expect(tarjeta).not.toMatch(SIN_CAJA);
+    expect(tarjeta).not.toMatch(/\bpadding:/);
+    expect(tarjeta).toMatch(HAIRLINE);
+    expect(tarjeta).toMatch(/marginBottom/);
+  });
+
+  test.each(['tarjetaSonidos', 'tarjetaPasaporte', 'tarjetaEstado', 'tarjetaAiStudio', 'cabeceraGemini'])(
+    'panel: %s sin caja, separado con línea fina',
+    (nombre) => {
+      const bloque = bloqueEstilo(PANEL, nombre);
+      expect(bloque).not.toMatch(SIN_CAJA);
+      expect(bloque).toMatch(HAIRLINE);
+    },
+  );
+
+  test.each(['gridMetricasPasaporte', 'capsulaMascaraClave', 'microBadgeKeystore', 'capsulaSeguridad', 'cajaMensaje', 'haloLed', 'iconoMensajeCirculo'])(
+    'panel: %s sin fondo, borde completo ni radio',
+    (nombre) => {
+      expect(bloqueEstilo(PANEL, nombre)).not.toMatch(SIN_CAJA);
+    },
+  );
+
+  test('cabecera plegable con alto táctil; sin paneles de mensaje ni divisores verticales', () => {
+    expect(bloqueEstilo(PANEL, 'cabeceraGemini')).toMatch(/minHeight: TOKENS\.touchTarget\.minHeight/);
+    for (const nombre of ['mensajeExito', 'mensajeError', 'mensajeInfo', 'haloLedConectado', 'haloLedDesconectado', 'divisorVerticalPasaporte']) {
+      expect(bloqueEstilo(PANEL, nombre)).toBeNull();
+    }
+    expect(bloqueEstilo(PANEL, 'textoMicroBadgeKeystore')).toMatch(/TOKENS\.typography\.caption, color: TOKENS\.colors\.textSecondary/);
+    // El icono y el color del texto de cada mensaje siguen.
+    expect(bloqueEstilo(PANEL, 'textoMensajeExito')).toMatch(/TOKENS\.colors\.accent/);
+    expect(bloqueEstilo(PANEL, 'textoMensajeError')).toMatch(/TOKENS\.colors\.danger/);
+  });
+});
+
+describe('CA-2: campo de la clave con raya y aviso de seguridad con raya izquierda', () => {
+  const PANEL = leer('src/components/PanelConfiguracionLateral.jsx');
+
+  test('cajaInputClave: raya inferior de 2 px borderControl, sin fondo ni radio', () => {
+    const caja = bloqueEstilo(PANEL, 'cajaInputClave');
+    expect(caja).not.toMatch(SIN_CAJA);
+    expect(caja).toMatch(/borderBottomWidth: TOKENS\.borders\.widthFocus/);
+    expect(caja).toMatch(/borderBottomColor: TOKENS\.colors\.borderControl/);
+    expect(TOKENS.borders.widthFocus).toBe(2);
+    const enfocada = bloqueEstilo(PANEL, 'cajaInputClaveEnfocada');
+    expect(enfocada).not.toMatch(SIN_CAJA);
+    expect(enfocada).toMatch(/borderBottomColor: TOKENS\.colors\.borderFocus/);
+  });
+
+  test('capsulaSeguridad con borderLeftWidth: borders.widthFocus', () => {
+    expect(bloqueEstilo(PANEL, 'capsulaSeguridad')).toMatch(/borderLeftWidth: TOKENS\.borders\.widthFocus/);
+  });
+});
+
+describe('CA-10: sin hex nuevos en la Parte B', () => {
+  test('los estilos tocados no llevan colores hex', () => {
+    const PANEL = leer('src/components/PanelConfiguracionLateral.jsx');
+    for (const nombre of ['cabeceraGemini', 'tarjetaSonidos', 'tarjetaPasaporte', 'gridMetricasPasaporte', 'tarjetaEstado', 'capsulaMascaraClave', 'microBadgeKeystore', 'cajaInputClave', 'cajaInputClaveEnfocada', 'cajaMensaje', 'tarjetaAiStudio', 'capsulaSeguridad']) {
+      expect(bloqueEstilo(PANEL, nombre)).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    }
   });
 });

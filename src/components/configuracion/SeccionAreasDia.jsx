@@ -185,11 +185,9 @@ export default function SeccionAreasDia() {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: C.surfaceElevated,
-    borderWidth: 1,
-    borderColor: C.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderSubtle,
     marginBottom: 20,
   },
   descripcion: { ...TOKENS.typography.caption, color: C.textSecondary },

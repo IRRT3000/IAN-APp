@@ -259,11 +259,9 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: 14,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     marginBottom: 20,
     gap: 12,
   },

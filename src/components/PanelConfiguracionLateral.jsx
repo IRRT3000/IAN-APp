@@ -633,7 +633,6 @@ export default function PanelConfiguracionLateral({
                           Estatura
                         </Text>
                       </View>
-                      <View style={styles.divisorVerticalPasaporte} />
                       <View
                         style={styles.celdaMetricaPasaporte}
                         // Spec 093: el «—» se lee como «sin dato». Spec 106 (I1): depende del peso, no del perfil.
@@ -654,7 +653,6 @@ export default function PanelConfiguracionLateral({
                           <Text style={styles.etiquetaMetricaPasaporte}>{piePesoPasaporte}</Text>
                         ) : null}
                       </View>
-                      <View style={styles.divisorVerticalPasaporte} />
                       <View
                         style={styles.celdaMetricaPasaporte}
                         // Spec 093: el «—» se lee como «sin dato».
@@ -769,14 +767,7 @@ export default function PanelConfiguracionLateral({
                   {/* Tarjeta de Estado de Conexión (Halo LED concéntrico + BYOK) */}
                   <View style={styles.tarjetaEstado}>
                     <View style={styles.filaEstadoEncabezado}>
-                      <View
-                        style={[
-                          styles.haloLed,
-                          tieneClaveConfigurada
-                            ? styles.haloLedConectado
-                            : styles.haloLedDesconectado,
-                        ]}
-                      >
+                      <View style={styles.haloLed}>
                         <View
                           style={[
                             styles.puntoConexion,
@@ -904,26 +895,8 @@ export default function PanelConfiguracionLateral({
 
                     {/* Mensajes de Estado en Vivo con Micro-insignia */}
                     {mensajeEstado ? (
-                      <View
-                        style={[
-                          styles.cajaMensaje,
-                          mensajeEstado.tipo === 'exito'
-                            ? styles.mensajeExito
-                            : mensajeEstado.tipo === 'error'
-                            ? styles.mensajeError
-                            : styles.mensajeInfo,
-                        ]}
-                      >
-                        <View
-                          style={[
-                            styles.iconoMensajeCirculo,
-                            mensajeEstado.tipo === 'exito'
-                              ? styles.iconoMensajeCirculoExito
-                              : mensajeEstado.tipo === 'error'
-                              ? styles.iconoMensajeCirculoError
-                              : styles.iconoMensajeCirculoInfo,
-                          ]}
-                        >
+                      <View style={styles.cajaMensaje}>
+                        <View style={styles.iconoMensajeCirculo}>
                           <Feather
                             name={
                               mensajeEstado.tipo === 'exito'
@@ -1218,12 +1191,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: TOKENS.spacing.ms,
-    minHeight: TOKENS.touchTarget.minSize,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    minHeight: TOKENS.touchTarget.minHeight,
+    paddingVertical: TOKENS.spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     marginBottom: 20,
   },
   textosCabeceraGemini: { flex: 1 },
@@ -1232,11 +1203,9 @@ const styles = StyleSheet.create({
   estadoCabeceraGemini: { color: TOKENS.colors.textSecondary, fontSize: TOKENS.fontSize.xs, fontWeight: '600', marginTop: TOKENS.spacing.xs },
   chevronAbierto: { transform: [{ rotate: '180deg' }] },
   tarjetaSonidos: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     marginBottom: 20,
   },
   filaVibraciones: {
@@ -1291,11 +1260,9 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   tarjetaPasaporte: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     marginBottom: 20,
   },
   filaPasaporteHeader: {
@@ -1346,21 +1313,12 @@ const styles = StyleSheet.create({
   gridMetricasPasaporte: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     paddingVertical: TOKENS.spacing.ms,
     marginBottom: TOKENS.spacing.ms,
   },
   celdaMetricaPasaporte: {
     flex: 1,
     alignItems: 'center',
-  },
-  divisorVerticalPasaporte: {
-    width: 1,
-    height: 22,
-    backgroundColor: TOKENS.colors.borderDefault,
   },
   valorMetricaPasaporte: {
     fontSize: TOKENS.fontSize.sm,
@@ -1396,11 +1354,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   tarjetaEstado: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     marginBottom: 20,
   },
   filaEstadoEncabezado: {
@@ -1411,16 +1367,9 @@ const styles = StyleSheet.create({
   haloLed: {
     width: 20,
     height: 20,
-    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
-  },
-  haloLedConectado: {
-    backgroundColor: TOKENS.colors.accentSubtle,
-  },
-  haloLedDesconectado: {
-    backgroundColor: TOKENS.colors.dangerBg,
   },
   puntoConexion: {
     width: 8,
@@ -1457,12 +1406,6 @@ const styles = StyleSheet.create({
   capsulaMascaraClave: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: TOKENS.spacing.ms,
-    paddingVertical: TOKENS.spacing.sm,
     marginBottom: TOKENS.spacing.ms,
   },
   textoMascaraClave: {
@@ -1473,20 +1416,8 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     flex: 1,
   },
-  microBadgeKeystore: {
-    backgroundColor: TOKENS.colors.accentSubtle,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.accent,
-    borderRadius: 4,
-    paddingHorizontal: TOKENS.spacing.sm,
-    paddingVertical: 2,
-  },
-  textoMicroBadgeKeystore: {
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    color: TOKENS.colors.accent,
-  },
+  microBadgeKeystore: { marginLeft: TOKENS.spacing.sm },
+  textoMicroBadgeKeystore: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary },
   descripcionEstado: {
     fontSize: TOKENS.fontSize.xs,
     lineHeight: 17,
@@ -1505,16 +1436,13 @@ const styles = StyleSheet.create({
   cajaInputClave: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderControl,
-    borderRadius: TOKENS.radii.md,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
     paddingHorizontal: 12,
     minHeight: 50,
   },
   cajaInputClaveEnfocada: {
-    borderColor: TOKENS.colors.borderFocus,
-    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderBottomColor: TOKENS.colors.borderFocus,
   },
   iconoPrefijoInput: {
     marginRight: 8,
@@ -1540,40 +1468,15 @@ const styles = StyleSheet.create({
   cajaMensaje: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderRadius: TOKENS.radii.sm,
-    padding: TOKENS.spacing.ms,
     marginTop: TOKENS.spacing.ms,
-    borderWidth: 1,
   },
   iconoMensajeCirculo: {
     width: 22,
     height: 22,
-    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
     marginTop: 1,
-  },
-  iconoMensajeCirculoExito: {
-    backgroundColor: TOKENS.colors.accentSubtle,
-  },
-  iconoMensajeCirculoError: {
-    backgroundColor: TOKENS.colors.dangerBg,
-  },
-  iconoMensajeCirculoInfo: {
-    backgroundColor: TOKENS.colors.surfaceInteractive,
-  },
-  mensajeExito: {
-    backgroundColor: TOKENS.colors.accentSubtle,
-    borderColor: TOKENS.colors.accent,
-  },
-  mensajeError: {
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderColor: TOKENS.colors.danger,
-  },
-  mensajeInfo: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderDefault,
   },
   textoMensaje: {
     flex: 1,
@@ -1625,11 +1528,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   tarjetaAiStudio: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     marginBottom: 20,
   },
   filaAiStudioHeader: {
@@ -1684,11 +1585,9 @@ const styles = StyleSheet.create({
   capsulaSeguridad: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: 12,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
+    paddingLeft: TOKENS.spacing.md,
     marginBottom: 12,
   },
   iconoEscudoSeguridad: {
