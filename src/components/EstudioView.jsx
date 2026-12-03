@@ -22,8 +22,19 @@ import {
   useVentanaBaja,
 } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
-import { BannerHistorial, BarraCompacta, Boton, EncabezadoPantalla, Esqueleto, EstadoVacio, Tocable } from './base';
-import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
+import {
+  BannerHistorial,
+  BarraCompacta,
+  BarraProgreso,
+  Boton,
+  CifraHeroe,
+  EncabezadoPantalla,
+  EncabezadoSeccion,
+  Esqueleto,
+  EstadoVacio,
+  Tocable,
+} from './base';
+import { etiquetaFechaConAnioSiOtro, fechaCortaDiaMes, fechaEncabezado } from '../utils/etiquetasFecha';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
@@ -45,7 +56,7 @@ import EstadisticasEstudioCard from './EstadisticasEstudioCard';
 import HojaMetaEstudio from './estudio/HojaMetaEstudio';
 import HojaMateriaCronometro from './estudio/HojaMateriaCronometro';
 import { materiasActivas } from '../utils/validacionEstudio';
-import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
+import { META_ESTUDIO_POR_DEFECTO, minutosDelDia } from '../utils/metaEstudio';
 
 /**
  * Spec 105g: ancho mínimo de la barra para «Nueva sesión» y «Cronómetro» con texto en una fila. Por debajo
@@ -67,7 +78,6 @@ const CONFIG_RESORTE = {
 const PastillaFiltro = React.memo(function PastillaFiltro({
   etiqueta,
   esActiva,
-  categoria,
   onPress,
 }) {
   const scale = useSharedValue(1);
@@ -90,10 +100,10 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
   };
 
   return (
-    <Animated.View style={[styles.envoltorioPastilla, estiloAnimado]}>
+    <Animated.View style={estiloAnimado}>
       <Tocable
         accessibilityLabel={`Filtrar por ${etiqueta}`}
-        style={[styles.pastillaFiltro, esActiva && styles.pastillaFiltroActiva]}
+        style={styles.pastillaFiltro}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
@@ -101,21 +111,6 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
         aria-selected={esActiva}
         hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
       >
-        {categoria ? (
-          <View
-            style={[
-              styles.puntoCategoriaPastilla,
-              { backgroundColor: categoria === 'Escuela' ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary },
-            ]}
-          />
-        ) : (
-          <Feather
-            name="grid"
-            size={12}
-            color={esActiva ? TOKENS.colors.textInverse : TOKENS.colors.textSecondary}
-            style={{ marginRight: 6 }}
-          />
-        )}
         <Text
           style={[
             styles.textoPastillaFiltro,
@@ -125,6 +120,8 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
         >
           {etiqueta}
         </Text>
+        {/* Spec 291 (CA-2): la pestaña elegida lleva una raya salvia de 2 px debajo. */}
+        {esActiva ? <View style={styles.indicadorPestana} /> : null}
       </Tocable>
     </Animated.View>
   );
@@ -265,6 +262,10 @@ export default function EstudioView({
   );
 
   const sesionesAMostrar = materiaFiltro ? sesionesDeMateria : sesionesDelDia;
+  // Spec 291 (CA-1): la cifra del día son los minutos estudiados en el día elegido.
+  const minutosDia = useMemo(() => minutosDelDia(sesionesDelDia, fechaSeleccionada), [sesionesDelDia, fechaSeleccionada]);
+  const metaCumplida = metaEstudioMin > 0 && minutosDia >= metaEstudioMin;
+  const fechaCortaDia = fechaCortaDiaMes(fechaSeleccionada);
 
 
   // Manejadores
@@ -354,7 +355,8 @@ export default function EstudioView({
       ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
       : undefined;
 
-  const cabecera = (
+  // Spec 291: arriba, título y semana; las pestañas de materia van debajo de la cifra del día.
+  const cabeceraArriba = (
     <>
         {/* 1. Cabecera (Spec 043) */}
         <EncabezadoPantalla
@@ -373,7 +375,11 @@ export default function EstudioView({
             navegable
           />
         ) : null}
+    </>
+  );
 
+  const pestanasMaterias = (
+    <>
         {/* 3. Filtros Horizontales por Materia. Spec 109: sus pestañas van en un tablist (flechas). */}
         <View
           style={styles.contenedorFiltros}
@@ -396,7 +402,6 @@ export default function EstudioView({
               <PastillaFiltro
                 key={mat.id}
                 etiqueta={mat.nombre}
-                categoria={mat.categoria}
                 esActiva={materiaFiltro === mat.id}
                 onPress={() => setMateriaFiltro(mat.id)}
               />
@@ -413,10 +418,10 @@ export default function EstudioView({
                 setModalGestionMateriasVisible(true);
               }}
             >
-              <Feather name="sliders" size={12} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
               <Text style={styles.textoPastillaFiltro} numberOfLines={1}>
                 Materias
               </Text>
+              <Feather name="chevron-right" size={14} color={TOKENS.colors.textSecondary} />
             </Tocable>
           </ScrollView>
         </View>
@@ -426,7 +431,12 @@ export default function EstudioView({
   return (
     <View style={styles.contenedor}>
       {/* 1-3. Cabecera, semana y filtros. Spec 287: mientras carga van sobre el esqueleto; luego, dentro de la lista. */}
-      {!datosCargados ? cabecera : null}
+      {!datosCargados ? (
+        <>
+          {cabeceraArriba}
+          {pestanasMaterias}
+        </>
+      ) : null}
 
       {/* 4. Cuerpo de Sesiones con FadeIn */}
       {!datosCargados ? (
@@ -465,7 +475,38 @@ export default function EstudioView({
             // para dejar sitio a las sesiones en pantallas pequeñas o con letra grande.
             ListHeaderComponent={
               <>
-                {cabecera}
+                {cabeceraArriba}
+                {/* Spec 114 (RF-1) y Spec 291 (CA-1): minutos del día con su meta propia. */}
+                {!materiaFiltro ? (
+                  <View style={styles.bloqueMeta} testID="fila-meta-estudio">
+                    <CifraHeroe
+                      testID="hero-estudio"
+                      valor={String(minutosDia)}
+                      unidad={esHoy ? 'min hoy' : `min el ${fechaCortaDia}`}
+                      cumplida={metaCumplida}
+                    />
+                    <View style={styles.filaMeta}>
+                      <Text style={styles.textoMeta}>{`de ${metaEstudioMin} min`}</Text>
+                      <Boton
+                        variante="fantasma"
+                        tamano="pequeno"
+                        texto="Cambiar"
+                        etiqueta="Cambiar meta diaria de estudio"
+                        onPress={() => {
+                          vibrarSeleccionBascula();
+                          setHojaMetaVisible(true);
+                        }}
+                      />
+                    </View>
+                    <BarraProgreso
+                      valor={minutosDia}
+                      meta={metaEstudioMin}
+                      cumplida={metaCumplida}
+                      etiquetaAccesible="Meta diaria de estudio"
+                    />
+                  </View>
+                ) : null}
+                {pestanasMaterias}
                 {!materiaFiltro && !esHoy ? (
                   <BannerHistorial
                     fecha={fechaSeleccionada}
@@ -474,21 +515,9 @@ export default function EstudioView({
                     style={styles.banner}
                   />
                 ) : null}
-
-                {/* Spec 114 (RF-1): meta diaria propia. */}
-                <View style={styles.filaMeta} testID="fila-meta-estudio">
-                  <Text style={styles.textoMeta}>{`Meta diaria: ${metaEstudioMin} min`}</Text>
-                  <Boton
-                    variante="fantasma"
-                    tamano="pequeno"
-                    texto="Cambiar"
-                    etiqueta={`Cambiar la meta diaria de estudio, ahora ${metaEstudioMin} minutos`}
-                    onPress={() => {
-                      vibrarSeleccionBascula();
-                      setHojaMetaVisible(true);
-                    }}
-                  />
-                </View>
+                <EncabezadoSeccion
+                  etiqueta={materiaFiltro ? 'Sesiones' : esHoy ? 'Sesiones de hoy' : `Sesiones del ${fechaCortaDia}`}
+                />
               </>
             }
             ListEmptyComponent={
@@ -683,29 +712,25 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
   },
   contenedorFiltros: {
-    marginBottom: 8,
-    marginTop: 4,
+    marginBottom: TOKENS.spacing.sm,
+    marginTop: TOKENS.spacing.xs,
   },
+  // Spec 291 (CA-2): pestañas de texto, sin fondo ni borde.
   scrollFiltrosContent: {
-    paddingVertical: 2,
-    gap: 8,
-  },
-  envoltorioPastilla: {
-    marginRight: 2,
+    gap: TOKENS.spacing.md,
   },
   pastillaFiltro: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 36,
-    paddingHorizontal: 14,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
+    minHeight: TOKENS.touchTarget.minSize,
   },
-  pastillaFiltroActiva: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
+  indicadorPestana: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: TOKENS.borders.widthFocus,
+    backgroundColor: TOKENS.colors.accent,
   },
   textoPastillaFiltro: {
     ...TOKENS.typography.callout,
@@ -713,20 +738,15 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   textoPastillaFiltroActiva: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.textPrimary,
   },
   banner: { marginBottom: TOKENS.spacing.sm },
+  bloqueMeta: { marginTop: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   filaMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   textoMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
   filaBarraApilada: { flexDirection: 'column' },
   botonNuevaSesion: { flex: 1 },
-  puntoCategoriaPastilla: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 6,
-  },
   areaListaAnimada: {
     flex: 1,
   },

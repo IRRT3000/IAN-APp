@@ -2,7 +2,7 @@
  * Etiquetas legibles para lectores de pantalla (Spec 026, RF-1 y RF-3).
  * Las fechas se construyen con componentes locales; prohibido new Date('YYYY-MM-DD') y toISOString().
  */
-import { obtenerFechaLocal } from './dateUtilsLocal';
+import { NOMBRES_MESES, obtenerFechaLocal } from './dateUtilsLocal';
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = [
@@ -27,6 +27,12 @@ export function etiquetaFecha(fechaLocal, { conAnio = true, conDiaSemana = true 
   const base = `${f.dia} de ${MESES[f.mes - 1]}`;
   const conDia = conDiaSemana ? `${DIAS[f.diaSemana]} ${base}` : base;
   return conAnio ? `${conDia} de ${f.anio}` : conDia;
+}
+
+/** Spec 291: «26 nov» (día y mes corto, sin año ni día de la semana). Fecha inválida: ''. */
+export function fechaCortaDiaMes(fechaLocal) {
+  const f = descomponer(fechaLocal);
+  return f ? `${f.dia} ${NOMBRES_MESES[f.mes - 1].toLowerCase()}` : '';
 }
 
 /** Día del selector semanal: "viernes 27 de noviembre, hoy, con actividad". */
