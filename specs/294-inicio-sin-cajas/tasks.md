@@ -11,4 +11,4 @@
 - [ ] Mes sin caja en Inicio (CA-5); anotar si quedan paddings sueltos en `contenedorMesCompleto`
 - [ ] Tests Parte B y gate
 ## Tests actualizados a propósito
-- (se anotan al implementar: spec158InicioCuatroBloques, heatmapV2 y los que fallen)
+- (se anotan al implementar: spec158InicioCuatroBloques, heatmapV2; a revisar spec160EstadosCero, areasAnimoSueno, inicioConectado, spec198Checkin)
