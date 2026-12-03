@@ -103,7 +103,6 @@ export const estilosParte3 = {
   },
 
   // Spec 047: tarjeta de peso anotado sin fotos.
-  botonPesoRapido: { marginTop: TOKENS.spacing.sm },
   filaSoloPeso: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.ms },
   etiquetaSoloPeso: { ...TOKENS.typography.label, color: TOKENS.colors.textMuted },
   bloquePesoSolo: { flexDirection: 'row', alignItems: 'baseline' },

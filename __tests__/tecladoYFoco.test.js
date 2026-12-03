@@ -102,7 +102,8 @@ describe('CA-c2: el foco por Tab no queda bajo las barras fijas (web)', () => {
     {
       nombre: 'Físico',
       testID: 'lista-fisico',
-      alto: barra,
+      // Spec 290 (CA-9): Físico tiene ahora la barra fija «Anotar peso», como Estudio.
+      alto: barra + ALTO_BARRA_ACCION_FIJA,
       elemento: () => (
         <CambioFisicoView
           cambiosExternos={[]}

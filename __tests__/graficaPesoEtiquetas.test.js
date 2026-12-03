@@ -1,21 +1,12 @@
 /**
- * Spec 110 (RF-4, CA-4): fechas del eje que no se cortan ni se pisan y cifras en 2×2 cuando no caben 4.
+ * Spec 110 (RF-4, CA-4): fechas del eje que no se cortan ni se pisan. Spec 290: la gráfica de peso usa el ancho medido.
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
-import * as RN from 'react-native';
-import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import GraficaPeso, {
-  ANCHO_FECHA_EJE,
-  anchoFechaEje,
-  barraLlevaFecha,
-  cadaCuantasFechas,
-  columnasCifras,
-  columnasQueCaben,
-  columnasRangos,
-  pasoEtiquetas,
-} from '../src/components/cambioFisico/GraficaPeso';
+import GraficaPeso, { ANCHO_GRAFICA_INICIAL } from '../src/components/cambioFisico/GraficaPeso';
+// Spec 290: la gráfica de peso pasa a línea sin eje de fechas; el reparto de fechas se prueba en `ejeFechas`.
+import { ANCHO_FECHA_EJE, anchoFechaEje, barraLlevaFecha, cadaCuantasFechas, pasoEtiquetas } from '../src/utils/ejeFechas';
 import { fijarTamanoTexto } from '../src/utils/estadoPantalla';
 
 const HOY = '2026-11-28';
@@ -88,50 +79,14 @@ describe('cadaCuantasFechas', () => {
   });
 });
 
-describe('cifras y rangos', () => {
-  test('columnasQueCaben elige 4, 2 o 1', () => {
-    expect(columnasQueCaben({ ancho: 400, n: 4, minimo: 90, hueco: 8 })).toBe(4);
-    expect(columnasQueCaben({ ancho: 300, n: 4, minimo: 90, hueco: 8 })).toBe(2);
-    expect(columnasQueCaben({ ancho: 150, n: 4, minimo: 90, hueco: 8 })).toBe(1);
-    expect(columnasQueCaben({ ancho: 0, n: 4, minimo: 90 })).toBe(4);
-  });
-
-  test('las cifras pasan a 2×2 a 390 px (ancho útil 316) y a una por fila a 195 px', () => {
-    const valores = ['102,4 kg', '+5,8 kg', '96,6 kg', '102,5 kg'];
-    expect(columnasCifras({ ancho: 900, escala: 1, valores })).toBe(4);
-    expect(columnasCifras({ ancho: 316, escala: 1, valores })).toBe(2);
-    expect(columnasCifras({ ancho: 121, escala: 1, valores })).toBe(1);
-  });
-
-  test('los rangos van en una fila a 390 px y en 2×2 a 195 px', () => {
-    expect(columnasRangos({ ancho: 316, escala: 1 })).toBe(4);
-    expect(columnasRangos({ ancho: 121, escala: 1 })).toBe(2);
-  });
-});
-
+// Spec 290: sin cajas de cifras ni chips de rango, ya no hay reparto en 2×2 (columnasCifras/columnasRangos salen).
 describe('GraficaPeso medida', () => {
-  test('con el ancho de 195 px: cifras una por fila, rangos en 2×2, fechas con ancho fijo y sin adjustsFontSizeToFit', async () => {
-    jest.spyOn(RN.Dimensions, 'get').mockReturnValue({ width: 195, height: 422, scale: 2, fontScale: 1 });
+  test('la línea ocupa el ancho medido del bloque (Spec 290)', async () => {
     await render(<GraficaPeso registros={serie(40)} hoy={HOY} />);
-    await fireEvent(screen.getByTestId('tarjeta-grafica-peso'), 'layout', { nativeEvent: { layout: { width: 155, height: 400 } } });
-    const cifra = screen.getByLabelText(/^Peso actual:/);
-    expect(StyleSheet.flatten(cifra.props.style).flexBasis).toBe('100%');
-    expect(StyleSheet.flatten(screen.getByRole('radio', { name: 'Últimos 90 días' }).props.style).flexBasis).toBe('45%');
-    const fechas = screen.getAllByText(/^\d\d\/\d\d$/, { includeHiddenElements: true });
-    expect(fechas.length).toBeGreaterThanOrEqual(1);
-    fechas.forEach((f) => {
-      const estilo = StyleSheet.flatten(f.props.style);
-      expect(estilo.position).toBe('absolute');
-      expect(estilo.width).toBe(ANCHO_FECHA_EJE.sinAnio);
-      expect(estilo.maxWidth).toBe(ANCHO_FECHA_EJE.sinAnio);
-    });
-    screen.getAllByText(/ kg$/).forEach((t) => expect(t.props.adjustsFontSizeToFit).toBeUndefined());
-  });
-
-  test('a 900 px de ancho útil las cifras siguen en una fila de 4', async () => {
-    jest.spyOn(RN.Dimensions, 'get').mockReturnValue({ width: 960, height: 900, scale: 2, fontScale: 1 });
-    await render(<GraficaPeso registros={serie(10)} hoy={HOY} />);
-    await fireEvent(screen.getByTestId('tarjeta-grafica-peso'), 'layout', { nativeEvent: { layout: { width: 934, height: 400 } } });
-    expect(StyleSheet.flatten(screen.getByLabelText(/^Peso actual:/).props.style).flexBasis).toBe(0);
+    const cxFinal = () => screen.getByTestId('punto-peso-final', { includeHiddenElements: true }).props.cx;
+    expect(cxFinal()).toBeLessThanOrEqual(ANCHO_GRAFICA_INICIAL);
+    await fireEvent(screen.getByTestId('bloque-peso'), 'layout', { nativeEvent: { layout: { width: 155, height: 400 } } });
+    expect(cxFinal()).toBeLessThanOrEqual(155);
+    expect(cxFinal()).toBeGreaterThan(100);
   });
 });

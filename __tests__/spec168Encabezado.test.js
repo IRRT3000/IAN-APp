@@ -124,7 +124,8 @@ describe('CA-3: Físico sin tira de semana', () => {
   it('sin ningún chequeo, una sola frase', async () => {
     await render(<CambioFisicoView cambiosExternos={[]} perfilExterno={PERFIL} perfilUsuario={PERFIL} />);
     await act(async () => {});
-    expect(screen.getByText('Sin chequeos todavía. Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
+    // Spec 290 (CA-9): el vacío ya no repite «Sin chequeos todavía» ni lleva botón propio.
+    expect(screen.getByText('Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
   });
 });
 

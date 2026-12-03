@@ -12,10 +12,6 @@ export const estilosParte1 = {
     backgroundColor: TOKENS.colors.canvas,
   },
 
-  contenidoLista: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
-  },
-
   subvalorBio: {
     ...TOKENS.typography.caption,
     color: TOKENS.colors.textSecondary,

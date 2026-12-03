@@ -177,6 +177,8 @@ export const TOKENS = {
     bottomBarClearance: 80,
     /** Spec 216: ancho máximo de la app (App, barra de pestañas y Live Mode). */
     anchoMaxApp: 540,
+    /** Spec 290: alto de la gráfica de línea del peso en Físico. */
+    graficaAlto: 140,
   },
 
   borders: {

@@ -14,7 +14,6 @@ import { historialEjercicio } from '../src/utils/progresoEjercicio';
 import { inicioSemana } from '../src/utils/estadisticasEstudio';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 import { cadaCuantasFechas } from '../src/utils/ejeFechas';
-import { cadaCuantasFechas as desdeGraficaPeso } from '../src/components/cambioFisico/GraficaPeso';
 
 const HOY = '2026-11-30';
 const MAX_PUNTOS = 60;
@@ -173,8 +172,8 @@ describe('Textos del recorrido (RF-4) y zonas táctiles (CA-3)', () => {
     expect(etiquetaAbrirSesion('2026-11-12', HOY)).toBe('Abrir sesión del 12 de noviembre');
   });
 
-  test('el eje X reparte fechas con columnas sin hueco y la gráfica de peso no cambia', () => {
-    expect(desdeGraficaPeso).toBe(cadaCuantasFechas);
+  // Spec 290: la gráfica de peso pasa a línea sin eje de fechas; ya no reexporta `cadaCuantasFechas`.
+  test('el eje X reparte fechas con columnas sin hueco y el hueco por defecto no cambia', () => {
     expect(cadaCuantasFechas({ puntos: 12, anchoGrafica: 264, hueco: 0 })).toBe(3);
     expect(cadaCuantasFechas({ puntos: 12, anchoGrafica: 264 })).toBe(cadaCuantasFechas({ puntos: 12, anchoGrafica: 264, hueco: 3 }));
   });

@@ -48,9 +48,10 @@ describe('CA-1: Físico v2', () => {
     expect(screen.getByRole('button', { name: 'Cámara: tomar foto' })).toBeTruthy();
     // Spec 168 (CA-3): sin tira de semana, la sección cuenta todos los chequeos.
     expect(screen.getByText('0 chequeos')).toBeTruthy();
-    // Spec 054: el vacío dice qué hacer y trae «Anotar peso».
-    expect(screen.getByText('Sin chequeos todavía. Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Anotar peso' })).toBeTruthy();
+    // Spec 054: el vacío dice qué hacer. Spec 290 (CA-9): sin botón propio; «Anotar peso» va en la barra fija.
+    expect(screen.getByText('Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Anotar peso' })).toBeNull();
+    expect(screen.getByTestId('barra-anotar-peso')).toBeTruthy();
     ['Cambio Físico Editorial', 'PASAPORTE BIOMÉTRICO', 'Editar Perfil'].forEach((t) => expect(screen.queryByText(t)).toBeNull());
     expect(screen.queryByText(/registro\(s\)/)).toBeNull();
     expect(screen.queryByText(new RegExp(obtenerFechaLocal()))).toBeNull();

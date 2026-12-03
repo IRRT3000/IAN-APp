@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import ModalAnotarPeso from './cambioFisico/ModalAnotarPeso';
-import { BarraCompacta, EncabezadoPantalla, EstadoVacio } from './base';
+import ModalPesoObjetivo from './cambioFisico/ModalPesoObjetivo';
+import BarraAnotarPeso from './cambioFisico/BarraAnotarPeso';
+import { BarraCompacta, EncabezadoPantalla, EstadoVacio, FilaLista, Seccion } from './base';
 import { Text } from './base/Texto';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
 import { styles } from './cambioFisico/estilos';
@@ -12,12 +14,15 @@ import { crearRenderCabeceraLista } from './cambioFisico/renderCabeceraLista';
 import { crearRenderModalBascula } from './cambioFisico/renderModalBascula';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
-import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { formatearDecimal } from '../utils/formatoNumero';
 import { useClaveIA } from '../utils/useClaveIA';
 import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { saltoPesoCorporal } from '../utils/saltoPeso';
+import { usePesoObjetivo } from '../utils/usePesoObjetivo';
+import { formatearKg } from '../utils/progresoEjercicio';
+import { TOKENS } from '../theme/tokens';
 
 
 export default function CambioFisicoView({
@@ -58,6 +63,10 @@ export default function CambioFisicoView({
     }
   };
 
+  // Spec 290 (CA-8): la meta de peso se lee en un solo sitio (gráfica y fila «Meta de peso»).
+  const { pesoObjetivo, setPesoObjetivo } = usePesoObjetivo();
+  const [modalMeta, setModalMeta] = useState(false);
+
   // Spec 047: anotar el peso sin fotos.
   const [modalPesoVisible, setModalPesoVisible] = useState(() => Boolean(abrirAlEntrar));
   // Spec 098: la fecha se fija al abrir; cambiar de día con el modal abierto no la mueve.
@@ -91,6 +100,10 @@ export default function CambioFisicoView({
       ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
       : undefined;
 
+  // Spec 290 (CA-9): la lista deja abajo el hueco de las pestañas y de la barra «Anotar peso», como Inicio.
+  const altoFijoAbajo = altoBarraPestanas(insets.bottom) + ALTO_BARRA_ACCION_FIJA;
+  const huecoBarra = { paddingBottom: altoFijoAbajo + TOKENS.spacing.md };
+
   // Las funciones de render leen sus variables de este contexto al ejecutarse (Spec 022).
   const ctxRender = {};
   const renderizarTarjetaCambio = crearRenderizarTarjetaCambio(ctxRender);
@@ -110,7 +123,7 @@ export default function CambioFisicoView({
           pesoBasePerfil
         )} kg)`;
 
-  Object.assign(ctxRender, { abrirModalPeso, claveIA, irAConfiguracionIA, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, comparandoId, confirmarYAnalizarCambioFisico, edadInfo, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, pesoAjustado, pesoSeleccionadoKg, quitarFotoSeleccionada, setModalVisible, setMomentoDia, sexoPerfil, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, totalChequeos, ultimoPesoConocido });
+  Object.assign(ctxRender, { abrirModalPeso, claveIA, irAConfiguracionIA, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, comparandoId, confirmarYAnalizarCambioFisico, edadInfo, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, pesoAjustado, pesoObjetivo, pesoSeleccionadoKg, quitarFotoSeleccionada, setModalVisible, setMomentoDia, sexoPerfil, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, totalChequeos, ultimoPesoConocido });
 
   return (
     <View style={styles.contenedor}>
@@ -130,9 +143,9 @@ export default function CambioFisicoView({
         }
         // Spec 115: «Comparar» cambia de aspecto cuando se guarda o se borra la clave (instantánea estable).
         extraData={claveIA}
-        style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
+        style={estiloScrollFocoWeb(altoFijoAbajo)}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.contenidoLista}
+        contentContainerStyle={huecoBarra}
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={
@@ -150,12 +163,23 @@ export default function CambioFisicoView({
           !cargado ? null : (
             <EstadoVacio
               icono="camera"
-              frase="Sin chequeos todavía. Anota tu peso o haz fotos para seguir tu cambio."
-              boton={{ icono: 'edit-3', texto: 'Anotar peso', onPress: abrirModalPeso }}
+              frase="Anota tu peso o haz fotos para seguir tu cambio."
             />
           )
         }
+        // Spec 290 (CA-8): «Perfil» al final de la lista (la Parte B añade el resto de filas).
+        ListFooterComponent={
+          <Seccion titulo="Perfil">
+            <FilaLista
+              titulo="Meta de peso"
+              valor={pesoObjetivo === null ? 'Sin meta' : `${formatearKg(pesoObjetivo)} kg`}
+              onPress={() => setModalMeta(true)}
+              ultima
+            />
+          </Seccion>
+        }
       />
+      <BarraAnotarPeso onPress={abrirModalPeso} deshabilitado={analizando} />
       <BarraCompacta titulo="Físico" visible={compacta} accion={accionAjustes} />
 
       {renderModalBascula()}
@@ -168,6 +192,18 @@ export default function CambioFisicoView({
           fechaHoy={fechaHoy}
           onCerrar={() => setModalPesoVisible(false)}
           onGuardar={guardarPesoDesdeModal}
+        />
+      ) : null}
+
+      {modalMeta ? (
+        <ModalPesoObjetivo
+          visible
+          metaActual={pesoObjetivo}
+          onCerrar={() => setModalMeta(false)}
+          onGuardado={(kg) => {
+            setPesoObjetivo(kg);
+            setModalMeta(false);
+          }}
         />
       ) : null}
     </View>

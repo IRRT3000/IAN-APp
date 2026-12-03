@@ -16,7 +16,7 @@ import { hayPesoRegistrado as hayPesoEnRegistros } from '../../utils/pesoActual'
 import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirModalPeso, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, edadInfo, fechaHoy, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, quitarFotoSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, totalChequeos, ultimoPesoConocido } = ctx;
+  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, alturaCmPerfil, analizando, avisoLimiteFotos, cambiarObjetivo, edadInfo, fechaHoy, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, mensajeError, onAbrirEdicionPerfil, onCompletarPerfil, perfilActivo, perfilReal, pesoObjetivo, quitarFotoSeleccionada, sexoPerfil, textoProgreso, tiempoEntrenoInfo, totalChequeos, ultimoPesoConocido } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
   // Spec 105 (RF-d4): sin perfil real ningún objetivo aparece elegido (nunca «Mantenimiento» por defecto).
   // Spec 107 (RF-5): sin perfil completo, solo se marca el objetivo que el usuario eligió aquí.
@@ -113,7 +113,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               </EntradaSuave>
 
               {/* Spec 032: evolución del peso con todos los registros, no solo los del día elegido. */}
-              <GraficaPeso registros={listaRegistros} />
+              <GraficaPeso registros={listaRegistros} pesoObjetivo={pesoObjetivo} />
 
               {(
               <Tarjeta style={styles.bloqueV2}>
@@ -154,19 +154,6 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                   />
                 </View>
 
-                {/* Spec 047: el peso también se puede anotar sin fotos ni IA. Spec 174 (CA-2): es la acción
-                    principal de Físico (la más frecuente); las fotos van como secundarias. */}
-                <Boton
-                  variante="primario"
-                  tamano="mediano"
-                  icono="edit-3"
-                  texto="Anotar peso"
-                  etiqueta="Anotar peso sin fotos"
-                  deshabilitado={analizando}
-                  onPress={abrirModalPeso}
-                  anchoCompleto
-                  style={styles.botonPesoRapido}
-                />
                 {avisoLimiteFotos ? (
                   <Text style={styles.textoAvisoLimite}>{avisoLimiteFotos}</Text>
                 ) : null}
