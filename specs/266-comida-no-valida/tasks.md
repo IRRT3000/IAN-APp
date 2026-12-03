@@ -1,0 +1,11 @@
+# Tareas Spec 266
+- [ ] Prompt de foto: `fotoValida` y `motivoFoto` en la regla 7 y en el JSON (CA-1)
+- [ ] `JSON_INGREDIENTES` con `unidad` y constante `REGLA_UNIDAD` en los dos prompts (CA-4)
+- [ ] `interpretarComida` lanza `FOTO_NO_VALIDA` con el mensaje y el motivo (CA-2)
+- [ ] `analizarComidaPorTexto` con `temperature: 0` (CA-7)
+- [ ] `utils/ingredientes`: conservar `unidad: 'ml'` al sanear y al guardar; `unidadDe` y `nombreUnidad` (CA-5)
+- [ ] `ListaIngredientes`: unidad en el detalle, etiquetas accesibles, botones y título (CA-6)
+- [ ] `ModalAnalisisComida`: estado `sinComida`, «Cerrar» en lugar de «Analizar con IA», borrar el bloque de la Spec 070 y anuncio con unidad (CA-3, CA-6)
+- [ ] `ModalComidaManual`: anuncio con unidad (CA-6)
+- [ ] Tests `spec266` y ajuste de `analisisFotoYDescripcion.test.js` (CA-8)
+- [ ] `npm run gate` una vez al final

@@ -423,6 +423,8 @@ export default function MenuBienvenida({
       // Spec 123: «Aún no entrenas hoy» solo cuando la meta cuenta entrenos.
       diasEntrenadosSemana: motivacion.cuenta === 'entreno' ? motivacion.semana?.diasEntrenados ?? 0 : 0,
       metaSemanal: motivacion.cuenta === 'entreno' ? motivacion.meta : 0,
+      // Spec 263 (CA-11): con meta de estudio no hay «primer entreno».
+      metaCuenta: motivacion.cuenta,
       areas,
       proteinas: Math.round(Number(proteinasHoy) || 0),
       metaProteinas,
@@ -524,26 +526,43 @@ export default function MenuBienvenida({
         areas,
         checkinHoy,
         checkins: checkin.checkins,
+        // Spec 263 (CA-1, CA-7): comidas de hoy para los hitos y lo que cuenta la meta semanal.
+        comidasHoy,
+        metaCuenta: motivacion.cuenta,
       }),
-    [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario, areas, checkinHoy, checkin.checkins]
+    [fechaHoy, resumenAnual, ejercicios, kcal, proteinasHoy, agua.ml, agua.meta, minutos, metaKcal, metaProteinas, motivacion.meta, perfilUsuario, areas, checkinHoy, checkin.checkins, comidasHoy, motivacion.cuenta]
   );
   // Spec 254 (CA-2): franja del día en el render; al abrir Inicio en otra franja se pide un consejo nuevo.
   const franja = franjaDelDia(new Date().getHours());
   // Spec 115 (B2): sin clave, una tarjeta compacta con el botón de IA apagado en lugar del consejo.
   const claveIA = useClaveIA();
   const sinClaveIA = !claveIA.cargando && !claveIA.disponible;
+  // Spec 263 (CA-4): el consejo solo se pide cuando es la tarjeta del día que se ve.
+  const [consejoVisible, setConsejoVisible] = useState(false);
   // Spec 155: `cargando` muestra el esqueleto de la tarjeta mientras llega el consejo.
-  const { consejo, cargando: cargandoConsejo } = useEstadoConsejoDelDia({
+  const {
+    consejo,
+    cargando: cargandoConsejo,
+    sinConexion: consejoSinConexion,
+    vacio: vacioConsejo,
+  } = useEstadoConsejoDelDia({
     // Spec 115: con `claveIA.disponible`, guardar la clave con Inicio montado pide el consejo al momento.
     habilitado: Boolean(
-      datosCargados && agua.cargado && motivacion.cargado && checkin.cargado && areasCargadas && claveIA.disponible
+      datosCargados &&
+        agua.cargado &&
+        motivacion.cargado &&
+        checkin.cargado &&
+        areasCargadas &&
+        claveIA.disponible &&
+        consejoVisible
     ),
     fechaHoy,
     franja,
     contexto: contextoConsejo,
   });
   // Spec 158 (CA-2): una sola tarjeta del día, estable durante el día (`useTarjetaDelDia`).
-  const consejoDisponible = Boolean(datosCargados && (sinClaveIA || consejo || cargandoConsejo));
+  // Spec 263 (CA-4): candidato mientras haya clave y no haya resuelto vacío, aunque aún no se haya pedido.
+  const consejoDisponible = Boolean(datosCargados && (sinClaveIA || (claveIA.disponible && !vacioConsejo)));
   // Spec 198: pendiente mientras falte el ánimo o el sueño de un área activa (no basta con uno de los dos).
   const faltaAnimo = areas.includes('animo') && !Number.isInteger(checkinHoy?.animo);
   const faltaSueno = areas.includes('sueno') && !(Number(checkinHoy?.suenoHoras) > 0);
@@ -573,6 +592,8 @@ export default function MenuBienvenida({
     quitarAnulacion: () => setAnulacionCheckin(false),
   });
   const tarjetaHoy = anulacionCheckin && checkin.cargado ? 'checkin' : dia.visible;
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- spec 263: el consejo se pide un render después de elegirse
+  useEffect(() => setConsejoVisible(tarjetaHoy === 'consejo' && !sinClaveIA), [tarjetaHoy, sinClaveIA]);
   const irARegistro = (tipo, alternativa) => () => {
     if (puedeRegistrar) onRegistrar(tipo);
     else alternativa?.();
@@ -704,6 +725,7 @@ export default function MenuBienvenida({
                 <TarjetaConsejoDelDia
                   consejo={consejo}
                   cargando={cargandoConsejo}
+                  sinConexion={consejoSinConexion}
                   fechaHoy={fechaHoy}
                   onAguaSumada={agua.fijarMl}
                   manejadores={{

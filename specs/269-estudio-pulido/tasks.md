@@ -1,0 +1,13 @@
+# Tareas Spec 269
+- [ ] Cronómetro con materia, lógica (CA-3): `iniciarCronometro(ahora, materiaId)`, `leerEstadoCronometro` conserva `materiaId`, `ultimaMateriaUsada`; `useCronometroEstudio` pasa y devuelve `materiaId`.
+- [ ] Hoja «¿Qué vas a estudiar?» (CA-1, CA-2): `estudio/HojaMateriaCronometro.jsx` nueva; `EstudioView` la abre si hay materias activas y arranca directo si no.
+- [ ] Materia en «Nueva sesión» al terminar (CA-3): prop `materiaInicial` en `SesionEstudioModal`.
+- [ ] Plan que se queda (CA-4, CA-5): `leerUltimoPlanRepaso(hasta)` en `services/planRepaso.js`; la tarjeta lo usa, muestra «Plan del …» y oculta la nota de desactualizado en planes de otro día.
+- [ ] Prompt y esquema (CA-6, CA-7, CA-8): «estudiado hoy/ayer/hace N días», regla de partes del mismo tema, `minutos` en esquema, validador y validez guardada; «Hoy · 20 min» en la tarjeta.
+- [ ] Horizontal en la web (CA-9, CA-10): `esVentanaBaja`, `useVentanaBaja`, `altoBarraPestanas(…, baja)`, `paddingBarraAccion`; pestañas compactas sin etiqueta; barras de Estudio e Inicio compactas; cabecera de Estudio dentro de la lista con alto bajo.
+- [ ] Tests: `__tests__/spec269.test.js`; actualizar `cronometroEstudioUI.test.js` (ayudante `iniciar` y clave con `materiaId`); re-ejecutar los de barras y Spec 117.
+- [ ] Medida con Playwright a 844×390 y 390×844 (CA-9, CA-10), anotada aquí.
+  - Antes (build de la Spec 262, 844×390, cronómetro en marcha): pestañas 65 px; barra de Estudio 85 px (y 241–326); lista desde y = 262, tapada por la barra: 0 px de sesiones visibles. Captura en `/tmp/claude-0/pw269/antes-844x390.png`.
+  - Después: pendiente.
+- [ ] `npm run gate` una vez al final.
+- [ ] Actualizar `MEMORY.md` (y `TROUBLESHOOTING.md` si sale algo de la medida o del foco).

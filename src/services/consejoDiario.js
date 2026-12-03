@@ -68,7 +68,7 @@ export async function leerRecientes() {
   return sanearRecientes(guardado?.recientes);
 }
 
-async function guardarConsejo(fecha, franja, consejo) {
+async function guardarConsejo(fecha, franja, consejo, firma, renovaciones) {
   try {
     const recientes = sanearRecientes([
       { fecha, area: consejo.area, titulo: consejo.titulo },
@@ -76,7 +76,7 @@ async function guardarConsejo(fecha, franja, consejo) {
     ]);
     await AsyncStorage.setItem(
       STORAGE_KEY_CONSEJO_DIARIO,
-      JSON.stringify({ fecha, franja, consejo, creadoEn: Date.now(), recientes })
+      JSON.stringify({ fecha, franja, consejo, firma, renovaciones, creadoEn: Date.now(), recientes })
     );
   } catch {
     // Sin caché solo se pierde el ahorro de mañana; el consejo de hoy se muestra igual.
@@ -94,35 +94,48 @@ async function resolver(fechaHoy, franja, contexto, pedir) {
   }
   if (!clave) return null;
 
-  const guardado = await leerConsejoGuardado(fechaHoy, franja);
+  const guardado = await leerCache();
   if (!esGeneracionActual(generacion)) return null;
-  if (guardado) return guardado;
+  // Spec 263 (CA-2): con otros hitos del día el consejo guardado es viejo; se renueva una sola vez por franja.
+  let renovaciones = 0;
+  const consejoGuardado =
+    guardado && guardado.fecha === fechaHoy && guardado.franja === franja ? validarConsejo(guardado.consejo) : null;
+  if (consejoGuardado) {
+    if (contexto?.firmaHitos && guardado.firma === contexto.firmaHitos) return consejoGuardado;
+    if ((guardado.renovaciones || 0) >= 1) return null;
+    renovaciones = 1;
+  }
 
   const claveFranja = `${fechaHoy}|${franja}`;
   if (fallidos.has(claveFranja) || !contexto?.hayDatos) return null;
 
   let consejo = null;
+  let sinRed = false;
   try {
     // Spec 254 (CA-5): la IA recibe los consejos recientes para no repetir tema.
     const respuesta = await pedir({ ...contexto, recientes: await leerRecientes() });
     consejo = validarConsejo(respuesta?.consejo);
-  } catch {
+  } catch (error) {
     consejo = null;
+    sinRed = error?.status === 'RED';
   }
   if (!esGeneracionActual(generacion)) return null;
+  // Spec 263 (CA-10): sin red no se marca la franja como fallida; la siguiente visita lo vuelve a intentar.
+  if (sinRed) return { sinConexion: true };
   if (!consejo) {
     // Sin console.warn: en Expo Go LogBox lo mostraría como aviso, y el fallo debe ser silencioso.
     fallidos.add(claveFranja);
     return null;
   }
-  await guardarConsejo(fechaHoy, franja, consejo);
+  await guardarConsejo(fechaHoy, franja, consejo, contexto.firmaHitos, renovaciones);
   return esGeneracionActual(generacion) ? consejo : null;
 }
 
 /**
  * Spec 254 (CA-2): un consejo por fecha y franja; sin `franja`, la de la hora actual.
  * @param {{ fechaHoy: string, franja?: string, contexto: Object, pedir?: Function }} params
- * @returns {Promise<{ titulo: string, consejo: string, area: string, accion: string } | null>} Nunca lanza.
+ * @returns {Promise<{ titulo: string, consejo: string, area: string, accion: string } | { sinConexion: true } | null>}
+ *   Nunca lanza. `{ sinConexion: true }` si falló la red (Spec 263, CA-10).
  */
 export function obtenerConsejoDelDia({
   fechaHoy,
@@ -131,7 +144,8 @@ export function obtenerConsejoDelDia({
   pedir = pedirConsejoDelDiaConGemini,
 }) {
   if (typeof fechaHoy !== 'string' || !fechaHoy) return Promise.resolve(null);
-  const clave = `${fechaHoy}|${franja}`;
+  // Spec 263 (CA-2): con otros hitos no se comparte la promesa vieja.
+  const clave = `${fechaHoy}|${franja}|${contexto?.firmaHitos ?? ''}`;
   const existente = enCurso.get(clave);
   if (existente) return existente;
   const promesa = resolver(fechaHoy, franja, contexto, pedir)

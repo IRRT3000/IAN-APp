@@ -15,7 +15,14 @@ import { useSumarVaso } from '../../utils/useSumarVaso';
 
 export const ESPERA_ANUNCIO_CONSEJO = 400;
 
-export default function TarjetaConsejoDelDia({ consejo, cargando = false, fechaHoy, onAguaSumada, manejadores = {} }) {
+export default function TarjetaConsejoDelDia({
+  consejo,
+  cargando = false,
+  sinConexion = false,
+  fechaHoy,
+  onAguaSumada,
+  manejadores = {},
+}) {
   const { sumarVaso, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
   // Spec 155 (CA-2): el esqueleto solo aparece si la carga pasa de 400 ms, y solo el consejo que llega después de
   // verse el esqueleto entra por partes (se queda en true para esa llegada).
@@ -48,9 +55,20 @@ export default function TarjetaConsejoDelDia({ consejo, cargando = false, fechaH
       </Tarjeta>
     );
   }
+  // Spec 263 (CA-10): sin red se dice en vez de desaparecer.
+  if (sinConexion) {
+    return (
+      <Tarjeta>
+        <EncabezadoSeccion etiqueta="Consejo del día" style={styles.encabezado} />
+        <Text style={styles.texto}>Sin conexión: el consejo llegará cuando vuelvas a tener internet</Text>
+      </Tarjeta>
+    );
+  }
   if (!consejo) return null;
 
-  const accion = ACCIONES_CONSEJO[consejo.accion];
+  // Spec 263 (CA-8): un consejo de descanso nunca lleva «Empezar ejercicio».
+  const accion =
+    consejo.area === 'descanso' && consejo.accion === 'entreno' ? null : ACCIONES_CONSEJO[consejo.accion];
   const alPulsar = consejo.accion === 'agua' ? sumarVaso : manejadores[consejo.accion];
 
   return (

@@ -949,8 +949,13 @@ const ejecutarConFailover = async ({
           espera = error.retryDelayMs;
         }
 
-        if (espera === null) break; // siguiente modelo
+        // Spec 263 (CA-9): sin red, otro modelo tampoco llega; se termina sin cambiar de modelo.
+        if (espera === null) {
+          if (error?.status === 'RED') terminar();
+          break; // siguiente modelo
+        }
         if (ahora() - inicio + espera + politica.minimoRestanteMs > politica.presupuestoTotalMs) {
+          if (error?.status === 'RED') terminar();
           break;
         }
 

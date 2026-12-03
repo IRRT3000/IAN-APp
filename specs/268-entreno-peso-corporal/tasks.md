@@ -1,0 +1,11 @@
+# Tareas Spec 268
+- [ ] Editor de rutinas: campo «Segundos» para ejercicios de tiempo, guardado con `segundos: true` y sin peso (CA-1)
+- [ ] `textoSeriesRutina`: «3 series · 30 s» y test de `spec125Plan` actualizado (CA-2)
+- [ ] Ver progreso: «Peso corporal × 10» en Sesiones (CA-3)
+- [ ] Ver progreso sin peso: sin pestañas 1RM, Peso máx y Volumen, sin «1RM …» por fila ni nota del 1RM (CA-4)
+- [ ] `recordsResumenRutina` y la tarjeta «Rutina terminada» con récords actuales (CA-5)
+- [ ] `firmaSeries` en el análisis de sesión, aviso de desactualizado y nota nueva (CA-6)
+- [ ] «Explicar mi progreso» con la última sesión y regla de consejo con cifras (CA-7)
+- [ ] Tests `__tests__/spec268.test.js` y ajustes de tests existentes: `spec125Plan:82`, `spec112LenguajeClaroUI:159` y lo que salga del grep en `progresoEjercicioUI` y `spec260` (CA-8)
+- [ ] Revisión visual en la web a 320 px (editor con «Segundos» y progreso de dominadas)
+- [ ] `npm run gate` una vez al final

@@ -68,6 +68,7 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {string[]} [d.areas] - Spec 123: áreas marcadas; ninguna regla sugiere un área desmarcada (ausente = las seis)
  * @param {{ hechos: number, total: number }} [d.progresoPerfil] - Spec 152: barra de la sugerencia «perfil»
  * @param {number} [d.totalEntrenos] - Spec 176: registros de entreno en todo el historial (si falta, no cuenta)
+ * @param {string|null} [d.metaCuenta] - Spec 263: lo que cuenta la meta semanal; con 'estudio' no hay «primer entreno»
  * @param {boolean} [d.sinEntreno] - Spec 143: el perfil dice que no entrena (0 días a la semana)
  * @param {boolean} [d.caminoHoy] - Spec 143: hoy ya hay una caminata anotada
  * @param {boolean} [d.metasPendientes] - Spec 187: el alta se cerró antes de las preguntas de metas
@@ -140,7 +141,8 @@ export function siguienteAccion(d, hora) {
     };
   }
   // Spec 176 (CA-1): quien nunca ha entrenado empieza por un plan en casa, sin material (planes de la Spec 125).
-  if (activa('entreno') && d.totalEntrenos === 0 && (Number(d.ejerciciosHoy) || 0) === 0) {
+  // Spec 263 (CA-11): con meta semanal de estudio no se invita a un primer entreno.
+  if (activa('entreno') && d.totalEntrenos === 0 && (Number(d.ejerciciosHoy) || 0) === 0 && d.metaCuenta !== 'estudio') {
     // Spec 204 (CA-1): quien ya entrenaba no empieza por el plan en casa: anota su próximo entreno.
     if (d.entrenaDesdeAntes) {
       return {

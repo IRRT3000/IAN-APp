@@ -6,6 +6,7 @@
 import { obtenerFechaLocal } from './dateUtilsLocal';
 import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA } from './textoIA';
 import { etiquetaObjetivo } from './textosObjetivo';
+import { ETIQUETAS_ANIMO } from './textosCheckin';
 
 /** Copia de `OBJETIVOS_PERFIL_VALIDOS` (storage.js); un test vigila que coincidan. Así nunca sale texto libre. */
 export const OBJETIVOS_CONSEJO = ['Mantenimiento', 'Volumen', 'Definición', 'Recomposición'];
@@ -105,7 +106,11 @@ export function construirContextoConsejo({
   areas,
   checkinHoy,
   checkins,
+  comidasHoy,
+  metaCuenta = 'entreno',
 } = {}) {
+  // Spec 263 (CA-7): lo que cuenta la meta semanal; cualquier otro valor (también `null` mientras carga) es entreno.
+  const cuenta = metaCuenta === 'estudio' || metaCuenta === 'cualquiera' ? metaCuenta : 'entreno';
   const fechas = fechasPrevias(fechaHoy);
   // Spec 254 (CA-4): sin `areas`, todas activas (como antes).
   const activa = (area) => !Array.isArray(areas) || areas.includes(area);
@@ -179,6 +184,25 @@ export function construirContextoConsejo({
         dias: diasAnimo,
       }
     : null;
+  const horaLocal = Math.max(0, Math.min(23, Math.trunc(Number(hora)) || 0));
+  const metaAgua = positivoONull(metas.agua);
+  // Spec 263 (CA-5): el agua va baja si no llega a la mitad de lo esperado a esta hora (sin meta, 0 ml desde las 12).
+  let aguaBaja = false;
+  if (activa('agua')) {
+    aguaBaja = metaAgua
+      ? deHoy.aguaMl < (metaAgua * Math.min(1, Math.max(0, (horaLocal - 8) / 12))) / 2
+      : deHoy.aguaMl === 0 && horaLocal >= 12;
+  }
+  // Spec 263 (CA-1): solo cambia si cambia un hito del día (no con las kcal ni con la hora).
+  const nivelAgua = deHoy.aguaMl === 0 ? 0 : metaAgua && deHoy.aguaMl >= metaAgua ? 2 : 1;
+  const firmaHitos = [
+    `e${deHoy.ejercicios > 0 ? 1 : 0}`,
+    `c${Math.round(num(comidasHoy))}`,
+    `s${deHoy.minutosEstudio > 0 ? 1 : 0}`,
+    `a${nivelAgua}`,
+    `an${animo?.hoy != null ? 1 : 0}`,
+    `su${sueno?.hoy != null ? 1 : 0}`,
+  ].join('|');
 
   return {
     hayDatos: diasConRegistro > 0 || hayHoy,
@@ -202,14 +226,47 @@ export function construirContextoConsejo({
       kcal: positivoONull(metas.kcal),
       proteinas: positivoONull(metas.proteinas),
       aguaMl: positivoONull(metas.agua),
-      diasEntrenoSemana: positivoONull(metas.diasSemana),
+      diasEntrenoSemana: cuenta === 'entreno' ? positivoONull(metas.diasSemana) : null,
     },
+    metaSemanal: positivoONull(metas.diasSemana),
+    metaCuenta: cuenta,
+    aguaBaja,
+    firmaHitos,
     objetivo: OBJETIVOS_CONSEJO.includes(perfil?.objetivo) ? perfil.objetivo : null,
-    hora: Math.max(0, Math.min(23, Math.trunc(Number(hora)) || 0)),
+    hora: horaLocal,
   };
 }
 
 const oNoDefinida = (v, unidad = '') => (v === null || v === undefined ? 'sin meta' : `${v}${unidad}`);
+// Spec 263 (CA-6): el ánimo en palabras («muy mal» … «muy bien»), nunca como número.
+const palabraAnimo = (n) => ETIQUETAS_ANIMO[Math.round(n) - 1]?.toLowerCase();
+
+/** Spec 263 (CA-7): la línea de la meta semanal según lo que cuenta; sin línea si su área está apagada. */
+function lineaMetaSemanal(c, activa) {
+  if (c.metaCuenta === 'estudio') {
+    return activa('estudio') && `- Meta semanal: ${c.metaSemanal ? `${c.metaSemanal} días con estudio` : 'sin meta'}`;
+  }
+  if (c.metaCuenta === 'cualquiera') {
+    return `- Meta semanal: ${c.metaSemanal ? `${c.metaSemanal} días con algún registro` : 'sin meta'}`;
+  }
+  return activa('entreno') && `- Días de entreno por semana: ${oNoDefinida(c.metas.diasEntrenoSemana)}`;
+}
+
+/** Spec 263 (CA-5 a CA-8): áreas permitidas, agua al día, ánimo bajo, meta de estudio y descanso sin entreno. */
+function reglasSpec263(c, recientes) {
+  const areas = Array.isArray(c.areasActivas) ? c.areasActivas : AREAS_CONSEJO;
+  const anterior = recientes[0]?.area;
+  const permitidas = areas.filter((a) => a !== anterior && !(a === 'agua' && !c.aguaBaja));
+  const animoHoy = c.animo?.hoy;
+  return [
+    permitidas.length > 0 ? `"area" debe ser una de: ${permitidas.join(', ')}.` : null,
+    areas.includes('agua') && !c.aguaBaja ? 'El agua va al día para la hora: no la propongas como tema principal.' : null,
+    animoHoy === 1 || animoHoy === 2 ? 'Su ánimo de hoy es bajo: tenlo en cuenta y propón algo suave y alcanzable.' : null,
+    c.animo ? 'No escribas el ánimo como número.' : null,
+    c.metaCuenta === 'estudio' ? 'Su meta semanal es de estudio: no le pidas que entrene ni que registre un entreno.' : null,
+    'Si el área es descanso, "accion" no puede ser entreno.',
+  ];
+}
 
 /** Prompt del consejo (RF-4, RF-5). No lleva nombre, clave ni texto libre del usuario. */
 export function construirPromptConsejo(c) {
@@ -229,6 +286,7 @@ export function construirPromptConsejo(c) {
     recientes.length > 0
       ? `No repitas el tema de estos consejos recientes: ${recientes.map((r) => `«${r.titulo}» (${r.area})`).join('; ')}.`
       : null,
+    ...reglasSpec263(c, recientes),
   ].filter(Boolean);
   // Spec 254 (revisión, CA-4): la cabecera y el ejemplo de la regla 1 solo nombran áreas activas.
   const conY = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l.join(''));
@@ -253,7 +311,8 @@ ${lineas(
   activa('agua') && `- Días con agua: ${s.diasConAgua} | Agua media: ${s.mediaAguaMl} ml`,
   activa('estudio') && `- Días con estudio: ${s.diasEstudio} | Minutos de estudio: ${s.minutosEstudio}`,
   c.sueno && `- Sueño medio: ${c.sueno.media ?? 'sin datos'} h (${c.sueno.dias} días con dato)`,
-  c.animo && `- Ánimo medio (1 a 5): ${c.animo.media ?? 'sin datos'} (${c.animo.dias} días con dato)`
+  c.animo &&
+    `- Ánimo medio: ${c.animo.media != null ? palabraAnimo(c.animo.media) : 'sin datos'} (${c.animo.dias} días con dato)`
 )}
 
 HOY (en curso, hora local ${c.hora}):
@@ -263,14 +322,14 @@ ${lineas(
   activa('agua') && `- Agua: ${c.hoy.aguaMl} ml`,
   activa('estudio') && `- Estudio: ${c.hoy.minutosEstudio} min`,
   c.sueno && `- Sueño de anoche: ${c.sueno.hoy ?? 'sin registrar'}${c.sueno.hoy ? ' h' : ''}`,
-  c.animo && `- Ánimo (1 a 5): ${c.animo.hoy ?? 'sin registrar'}`
+  c.animo && `- Ánimo de hoy: ${c.animo.hoy != null ? palabraAnimo(c.animo.hoy) : 'sin registrar'}`
 )}
 
 METAS:
 ${lineas(
   activa('comida') && `- Kcal: ${oNoDefinida(c.metas.kcal)} | Proteína: ${oNoDefinida(c.metas.proteinas, ' g')}`,
   activa('agua') && `- Agua: ${oNoDefinida(c.metas.aguaMl, ' ml')}`,
-  activa('entreno') && `- Días de entreno por semana: ${oNoDefinida(c.metas.diasEntrenoSemana)}`,
+  lineaMetaSemanal(c, activa),
   `- Objetivo: ${etiquetaObjetivo(c.objetivo) || 'sin definir'}`
 )}
 
