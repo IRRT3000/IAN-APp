@@ -951,7 +951,6 @@ export default function NutricionView({
             meta={metaMostrada.calorias}
             etiquetaAccesible={etiquetaProgreso}
             cumplida={estadoKcal === 'cumplida'}
-            color={TOKENS.colors.dato.calorias}
             style={styles.barraKcal}
           />
           {textoExceso ? <Text style={styles.textoExceso}>{textoExceso}</Text> : null}
@@ -959,13 +958,14 @@ export default function NutricionView({
           <FilaMetricas
             style={styles.filaMacros}
             items={[
-              ['proteinas', 'Proteína', 'Proteínas', 'proteina'],
-              ['carbohidratos', 'Carbos', 'Carbohidratos', 'carbohidratos'],
-              ['grasas', 'Grasa', 'Grasas', 'grasa'],
-            ].map(([clave, corta, etiqueta, tono]) => {
+              ['proteinas', 'Proteína', 'Proteínas'],
+              ['carbohidratos', 'Carbos', 'Carbohidratos'],
+              ['grasas', 'Grasa', 'Grasas'],
+            ].map(([clave, corta, etiqueta]) => {
               // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
               const estado = estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
               const porEncima = estado === 'por-encima';
+              const exceso = porEncima ? formatearDecimal(totalesDia[clave] - metaMostrada[clave]) : null;
               // Spec 184: solo la proteína (un mínimo) lleva el check; carbos y grasa solo avisan si se pasan.
               const conCheck = clave === 'proteinas' && estado === 'cumplida';
               // Spec 106 (RF-6): gramos con coma decimal («192,5»).
@@ -975,7 +975,7 @@ export default function NutricionView({
               clave,
               // Etiqueta visible corta para que quepa en tres columnas; la accesible es la completa.
               etiqueta: corta,
-              etiquetaAccesible: `${etiqueta}: ${total} gramos${porEncima ? ', por encima de la meta' : ''}`,
+              etiquetaAccesible: `${etiqueta}: ${total} gramos${porEncima ? `, ${exceso} gramos por encima de la meta` : ''}`,
               valor: total,
               unidad: 'g',
               // Spec 074: «meta cumplida» siempre con su check, no solo con el color de la barra.
@@ -987,17 +987,16 @@ export default function NutricionView({
                     valor={totalesDia[clave]}
                     meta={metaMostrada[clave]}
                     altura={4}
-                    color={TOKENS.colors.dato[tono]}
                     cumplida={conCheck}
                     etiquetaAccesible={
                       sinMeta
                         ? `${etiqueta}: ${total} gramos, sin meta`
                         : `${etiqueta}: ${total} de ${meta} gramos${
-                            porEncima ? ', por encima de la meta' : ''
+                            porEncima ? `, ${exceso} gramos por encima de la meta` : ''
                           }`
                     }
                   />
-                  {porEncima ? <Text style={styles.textoPorEncima}>Por encima de la meta</Text> : null}
+                  {porEncima ? <Text style={styles.textoPorEncima}>{`+${exceso} g`}</Text> : null}
                 </View>
               ),
               };

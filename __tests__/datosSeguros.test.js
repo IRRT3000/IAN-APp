@@ -180,8 +180,8 @@ describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
     expect(screen.getByText('+260 kcal sobre la meta')).toBeTruthy();
     expect(await relleno('Proteínas: 150 de 100 gramos')).toBe(C.accent);
     // Grasas 90 de 60 (150 %) es un rango: por encima, sin salvia y con su aviso.
-    expect(await relleno(/^Grasas: 90 de 60 gramos, por encima de la meta/)).not.toBe(C.accent);
-    expect(screen.getByText('Por encima de la meta')).toBeTruthy();
+    expect(await relleno(/^Grasas: 90 de 60 gramos, 30 gramos por encima de la meta/)).not.toBe(C.accent);
+    expect(screen.getByText('+30 g')).toBeTruthy();
     await unmount();
   });
 

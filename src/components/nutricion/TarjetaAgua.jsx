@@ -137,7 +137,6 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         meta={meta}
         etiquetaAccesible={`Agua: ${texto}`}
         cumplida={estado === 'cumplida'}
-        color={C.dato.agua}
         style={styles.barra}
       />
       {estado === 'cumplida' ? (

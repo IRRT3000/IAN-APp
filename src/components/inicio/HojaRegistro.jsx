@@ -240,7 +240,7 @@ export default function HojaRegistro({
             <View style={[styles.fila, styles.filaAgua]} testID="fila-agua">
               <View style={styles.filaAguaTexto}>
                 <View style={styles.icono}>
-                  <Feather name="droplet" size={18} color={TOKENS.colors.dato.agua} />
+                  <Feather name="droplet" size={18} color={TOKENS.colors.textSecondary} />
                 </View>
                 <View style={styles.textos}>
                   <Text style={styles.titulo}>Agua</Text>
