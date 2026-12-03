@@ -1363,7 +1363,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               }
             >
               <View
-                accessibilityLabel="lunes 23 de noviembre · 07:00, 80,1 kg, 0 fotos, nota 7,4 de 10"
+                accessibilityLabel="lunes 23 de noviembre · 07:00, 80,1 kg, 1 foto, nota 7,4 de 10"
                 accessibilityRole="button"
                 accessibilityState={
                   {
@@ -1426,7 +1426,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   >
                     80,1
                      kg · 
-                    0 fotos
+                    1 foto
                   </Text>
                   <Text
                     maxFontSizeMultiplier={1.4}

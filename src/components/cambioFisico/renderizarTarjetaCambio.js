@@ -86,7 +86,9 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
         );
       }
 
-      const numFotos = Array.isArray(item.urisFotos) ? item.urisFotos.filter(Boolean).length : 0;
+      const numFotos = Array.isArray(item.urisFotos) && item.urisFotos.some(Boolean)
+        ? item.urisFotos.filter(Boolean).length
+        : Number(item.cantidadFotos) || 0;
       const expandido = expandidos?.has(item.id) === true;
       return (
         <View style={styles.filaHistorial}>

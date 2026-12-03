@@ -231,7 +231,7 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
                   testID="linea-peso-real"
                   points={muestras.map((p, i) => `${xDe(i)},${yDe(p.pesoKg)}`).join(' ')}
                   fill="none"
-                  stroke={TOKENS.colors.borderStrong}
+                  stroke={TOKENS.colors.borderControl}
                   strokeWidth={TOKENS.borders.width}
                   strokeLinejoin="round"
                 />
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   indicador: { alignSelf: 'stretch', height: TOKENS.borders.widthFocus, marginTop: TOKENS.spacing.xs },
   indicadorActivo: { backgroundColor: TOKENS.colors.accent },
   filaCifras: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.md, marginTop: TOKENS.spacing.md },
-  cifra: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  cifra: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: TOKENS.touchTarget.minHeight * 2 },
   filaCifraTitulo: { flexDirection: 'row', alignItems: 'center' },
   cifraTitulo: { ...TOKENS.typography.metricLabel },
   iconoCifra: { marginLeft: TOKENS.spacing.xs },
