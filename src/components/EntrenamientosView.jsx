@@ -1193,7 +1193,7 @@ export default function EntrenamientosView({
                     <CifraHeroe
                       testID="hero-entrenos"
                       valor={cifraDias(motivacion.semana.diasEntrenados)}
-                      unidad={`de ${motivacion.semana.meta} entrenos esta semana`}
+                      unidad={`de ${motivacion.semana.meta} ${motivacion.semana.meta === 1 ? 'entreno' : 'entrenos'} esta semana`}
                       cumplida={motivacion.semana.cumplida}
                       etiquetaAccesible={textoFilaSemana.leido}
                     />
@@ -1512,5 +1512,5 @@ const styles = StyleSheet.create({
   listaSeries: { gap: TOKENS.spacing.xs, paddingBottom: TOKENS.spacing.xs },
   lineaSerie: { flexDirection: 'row', alignItems: 'baseline', gap: TOKENS.spacing.sm },
   numeroSerieChip: { ...T.caption, color: C.textMuted, fontWeight: '700' },
-  textoSerieChip: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'] },
+  textoSerieChip: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'], flexShrink: 1 },
 });

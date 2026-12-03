@@ -14,7 +14,7 @@
 - Sin cambios de snapshots. Las series abiertas siguen siendo dos `Text` hermanos («S1» y el texto) en una fila sin fondo, así que `numerosFiables` y `spec126Arreglos` no cambian.
 
 ### Notas
-- Con meta 1 la unidad dice «de 1 entrenos esta semana» (texto literal de CA-1).
+- Con meta 1 la unidad dice «de 1 entreno esta semana» (ajuste posterior a la revisión). Las series largas parten línea (`flexShrink: 1`).
 - `TarjetaCardio` conserva `width`/`height: 40` en el icono (mismo tamaño que la miniatura de fuerza; no hay token de 40).
 
 ## Parte B

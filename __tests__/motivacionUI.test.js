@@ -142,7 +142,7 @@ describe('línea de Entrenos', () => {
     await render(<EntrenamientosView entrenamientos={[e(hoy)]} />);
     expect(await screen.findByLabelText('Esta semana: meta cumplida, 1 día')).toBeTruthy();
     // Spec 292 (CA-1): la cifra lleva check y salvia; el texto «Meta cumplida» queda en la etiqueta.
-    expect(screen.getByText('de 1 entrenos esta semana')).toBeTruthy();
+    expect(screen.getByText('de 1 entreno esta semana')).toBeTruthy();
     expect(screen.queryByText('1 de 1 día esta semana')).toBeNull();
   });
 });
