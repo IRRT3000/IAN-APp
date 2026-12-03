@@ -156,7 +156,9 @@ describe('CA-4: catálogo y nombres viejos', () => {
     await esperar();
     expect(screen.getByText('Manos bajo los hombros')).toBeTruthy();
     expect(screen.queryByText('Aún no hay sesiones de este ejercicio.')).toBeNull();
-    expect(screen.getAllByText('1RM —')).toHaveLength(2);
+    // Spec 268 (CA-3, CA-4): sin peso, sin «1RM —» y con «Peso corporal × 12».
+    expect(screen.queryByText('1RM —')).toBeNull();
+    expect(screen.getByText('Peso corporal × 12')).toBeTruthy();
   });
 });
 

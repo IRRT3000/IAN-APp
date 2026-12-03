@@ -17,7 +17,7 @@ import { vibrarError, vibrarExito } from '../../services/haptics';
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 
-export default function ExplicacionProgreso({ nombre, metrica, puntos, rango, onIrAConfiguracion }) {
+export default function ExplicacionProgreso({ nombre, metrica, puntos, rango, ultimaSesion, onIrAConfiguracion }) {
   const ultimaFecha = puntos.length > 0 ? puntos[puntos.length - 1].fecha : null;
   // M2: la firma de los puntos y el rango también deciden si lo guardado sirve.
   const firma = firmaDeProgreso({ nombre, metrica, puntos });
@@ -55,7 +55,7 @@ export default function ExplicacionProgreso({ nombre, metrica, puntos, rango, on
     const pedida = clave;
     setPidiendo(pedida);
     try {
-      const nueva = await explicarProgreso({ nombre, metrica, puntos, rango });
+      const nueva = await explicarProgreso({ nombre, metrica, puntos, rango, ultimaSesion });
       if (!montadoRef.current || !nueva || claveRef.current !== pedida) return;
       setEstado({ clave: pedida, entrada: nueva });
       vibrarExito();

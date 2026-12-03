@@ -92,6 +92,8 @@ describe('CA-5 en pantalla', () => {
         { fecha: '2026-11-12', valor: 99 },
       ],
       agrupado: null,
+      // Spec 268 (CA-7): también las series de la última sesión.
+      ultimaSesion: { fecha: '2026-11-12', series: [{ peso: 90, repeticiones: 3 }] },
     });
     const guardado = JSON.parse(await AsyncStorage.getItem(CLAVE_ESPERADA));
     expect(guardado).toEqual(expect.objectContaining({ ...EXPLICACION, rango: 'ultimas', firma: firmaPuntos(espia.mock.calls[0][0].puntos) }));

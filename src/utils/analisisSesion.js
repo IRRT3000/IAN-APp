@@ -104,6 +104,26 @@ export const firmaSesion = (registros) =>
     .join('|');
 
 /**
+ * Spec 268 (CA-6): firma de las series de fuerza del día: cambia si cambia el peso, las repeticiones o las marcas
+ * (tipo, asistida, segundos) de cualquier serie, y no al reordenar los registros.
+ */
+export const firmaSeriesSesion = (registros) =>
+  JSON.stringify(
+    soloFuerza(Array.isArray(registros) ? registros : [])
+      .map((r) => ({
+        id: String(r?.id ?? ''),
+        series: seriesCompletasDeRegistro(r).map((s) => [
+          s.peso,
+          s.repeticiones,
+          s.tipo ?? null,
+          s.asistida === true,
+          s.segundos === true,
+        ]),
+      }))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  );
+
+/**
  * Resumen local de la sesión de fuerza de `fecha`.
  * @param {Array} registrosDelDia - registros de ese día, en el orden de la sesión
  * @param {Array} historial - todos los entrenamientos (para «la última vez» y los récords previos)
@@ -162,6 +182,7 @@ export function construirContextoSesion(registrosDelDia, historial, fecha) {
     volumen: Math.round(volumen * 100) / 100,
     hayFuerza: ejercicios.some((e) => e.series.length > 0),
     firma: firmaSesion(fuerza),
+    firmaSeries: firmaSeriesSesion(fuerza),
   };
 }
 
@@ -289,6 +310,7 @@ export function esAnalisisSesionValido(entrada) {
   if (!esFechaAnalisisValida(entrada.fecha)) return false;
   if (!Number.isFinite(entrada.creadoEn)) return false;
   if (entrada.firma !== undefined && typeof entrada.firma !== 'string') return false;
+  if (entrada.firmaSeries !== undefined && typeof entrada.firmaSeries !== 'string') return false;
   const a = entrada.analisis;
   if (!a || typeof a !== 'object' || Array.isArray(a)) return false;
   if (!esTextoHasta(a.resumen, LARGO_RESUMEN_SESION)) return false;

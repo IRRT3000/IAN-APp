@@ -100,11 +100,11 @@ export function podarExplicacionesProgreso(maximo = MAX_EXPLICACIONES_PROGRESO) 
  * Pide la explicación de los puntos visibles y la guarda. Lanza el error de Gemini (o de validación).
  * Devuelve `null` si los datos se borraron durante la llamada.
  * Guarda también la `firma` de los puntos y el `rango` (M2).
- * @param {{ nombre: string, metrica: string, puntos: Array, rango?: string, pedir?: Function }} params
+ * @param {{ nombre: string, metrica: string, puntos: Array, rango?: string, ultimaSesion?: object, pedir?: Function }} params
  * @returns {Promise<{ resumen: string, consejo: string, creadoEn: number, firma: string, rango?: string } | null>}
  */
-export function explicarProgreso({ nombre, metrica, puntos, rango, pedir = explicarProgresoConGemini }) {
-  const contexto = construirContextoProgreso({ nombre, metrica, puntos });
+export function explicarProgreso({ nombre, metrica, puntos, rango, ultimaSesion, pedir = explicarProgresoConGemini }) {
+  const contexto = construirContextoProgreso({ nombre, metrica, puntos, ultimaSesion });
   const ultimaFecha = contexto ? contexto.puntos[contexto.puntos.length - 1].fecha : null;
   const clave = contexto ? claveExplicacionProgreso(nombre, metrica, ultimaFecha) : null;
   if (!contexto || !clave) return Promise.reject(new Error('No hay sesiones con peso para explicar.'));

@@ -19,7 +19,8 @@ import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
 import { vibrarError, vibrarSeleccionBascula } from '../../services/haptics';
 import { actualizarRutina, guardarRutina } from '../../services/rutinas';
-import { MAX_SERIES, numeroEstricto } from '../../utils/entradaNumerica';
+import { MAX_SERIES, REPS_MAX, numeroEstricto } from '../../utils/entradaNumerica';
+import { esEjercicioDeTiempo } from '../../utils/ejercicioDeTiempo';
 import { pesoATexto } from '../../utils/formatoNumero';
 import {
   MAX_EJERCICIOS_RUTINA,
@@ -45,6 +46,9 @@ const huella = (nombre, ejercicios) => JSON.stringify([String(nombre ?? ''), eje
 const REPS_RUTINA_MAX = 100;
 const ERROR_REPS = `Reps de 1 a ${REPS_RUTINA_MAX}.`;
 const ERROR_PESO = 'Peso hasta 500 kg, con 2 decimales como mucho.';
+// Spec 268 (CA-1): un ejercicio de tiempo lleva solo «Segundos», de 1 a `REPS_MAX` (el tope que acepta `esRutinaValida`).
+const ERROR_SEGUNDOS = 'Segundos de 1 a 200.';
+const esDeTiempo = (e) => e?.segundos === true || esEjercicioDeTiempo(e?.ejercicio);
 
 /** Spec 261: copia del ejercicio con el texto crudo de sus campos (con coma; INC-022: nunca se quita nada). */
 const conTextos = (e) => ({
@@ -58,6 +62,10 @@ function leerCampos(e) {
   const repsTexto = String(e?.repsTexto ?? '').trim();
   const pesoTexto = String(e?.pesoTexto ?? '').trim();
   const reps = repsTexto ? numeroEstricto(repsTexto) : null;
+  if (esDeTiempo(e)) {
+    const segundosOk = reps === null || (Number.isInteger(reps) && reps >= 1 && reps <= REPS_MAX);
+    return { repeticiones: segundosOk ? reps : null, pesoKg: null, errorReps: segundosOk ? null : ERROR_SEGUNDOS, errorPeso: null };
+  }
   const peso = pesoTexto ? numeroEstricto(pesoTexto) : null;
   const repsOk = reps === null || (Number.isInteger(reps) && reps >= 1 && reps <= REPS_RUTINA_MAX);
   const pesoOk = peso === null || esPesoRutina(peso);
@@ -71,9 +79,9 @@ function leerCampos(e) {
 
 /** Spec 261: el ejercicio tal como se guarda (sin los textos; sin peso, sin `pesoKg`). */
 function ejercicioParaGuardar(e) {
-  if (e?.segundos === true) return copiarEjercicioRutina(e);
   const { repeticiones, pesoKg } = leerCampos(e);
   const { pesoKg: _anterior, ...limpio } = copiarEjercicioRutina(e);
+  if (esDeTiempo(e)) return { ...limpio, repeticiones, segundos: true };
   return { ...limpio, repeticiones, ...(pesoKg !== null ? { pesoKg } : {}) };
 }
 
@@ -139,7 +147,9 @@ export default function EditorRutina({
   const lleno = ejercicios.length >= MAX_EJERCICIOS_RUTINA;
   // Spec 261 (CA-2): un campo inválido se marca junto a él y deshabilita Guardar.
   const campos = ejercicios.map(leerCampos);
-  const hayCampoInvalido = ejercicios.some((e, i) => e.segundos !== true && (campos[i].errorReps || campos[i].errorPeso));
+  const hayCampoInvalido = ejercicios.some((e, i) =>
+    esDeTiempo(e) ? campos[i].errorReps : campos[i].errorReps || campos[i].errorPeso
+  );
   // Spec 121: índices que están en una superserie de verdad (con el corte en 3 y sin la marca del último).
   const enSuperserie = new Set(
     gruposSuperserie(ejercicios).flatMap((g) => Array.from({ length: g.fin - g.inicio + 1 }, (_, k) => g.inicio + k))
@@ -281,7 +291,25 @@ export default function EditorRutina({
         >
           <Text style={styles.nombreEjercicio}>{nombreCanonicoEjercicio(e.ejercicio)}</Text>
           <Text style={styles.series}>{textoSeriesRutina(ejercicioParaGuardar(e))}</Text>
-          {e.segundos !== true ? (
+          {esDeTiempo(e) ? (
+            <View style={styles.campos}>
+              <View style={styles.campo}>
+                <Text style={styles.etiquetaCampo}>Segundos</Text>
+                <TextInput
+                  accessibilityLabel={`Segundos de ${nombreCanonicoEjercicio(e.ejercicio)}`}
+                  aria-invalid={Boolean(campos[i].errorReps) || undefined}
+                  style={[styles.input, campos[i].errorReps && styles.inputError]}
+                  value={e.repsTexto}
+                  onChangeText={(t) => cambiarCampo(i, 'repsTexto', t)}
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  placeholder="—"
+                  placeholderTextColor={C.textMuted}
+                />
+                {campos[i].errorReps ? <Text style={styles.error}>{campos[i].errorReps}</Text> : null}
+              </View>
+            </View>
+          ) : (
             <View style={styles.campos}>
               <View style={styles.campo}>
                 <Text style={styles.etiquetaCampo}>Reps</Text>
@@ -314,7 +342,7 @@ export default function EditorRutina({
                 {campos[i].errorPeso ? <Text style={styles.error}>{campos[i].errorPeso}</Text> : null}
               </View>
             </View>
-          ) : null}
+          )}
           <View style={styles.controles}>
             <BotonIcono
               icono="minus"

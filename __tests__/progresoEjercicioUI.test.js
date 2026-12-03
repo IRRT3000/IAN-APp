@@ -68,10 +68,9 @@ describe('ModalProgresoEjercicio', () => {
 
   it('sin peso elige una métrica con datos o avisa', async () => {
     await montar([reg('a', 'Dominadas', '2026-11-01', [[0, 10]]), reg('b', 'Dominadas', '2026-11-02', [[0, 12]])], 'Dominadas');
-    // Spec 260 (CA-5): ahora elige «Repeticiones»; en una métrica de peso sigue avisando.
+    // Spec 260 (CA-5): ahora elige «Repeticiones». Spec 268 (CA-4): sin peso no hay pestañas de peso.
     expect(screen.getByRole('radio', { name: 'Repeticiones' })).toBeChecked();
-    await fireEvent.press(screen.getByRole('radio', { name: '1RM estimado' }));
-    expect(screen.getByText('Sin datos de peso para esta métrica.')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: '1RM estimado' })).toBeNull();
   });
 
   it('con 12 sesiones solo etiqueta algunas fechas, siempre la primera y la última', async () => {

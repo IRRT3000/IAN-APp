@@ -16,7 +16,7 @@ import { StyleSheet, View } from 'react-native';
 import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
-import { firmaSesion } from '../../utils/analisisSesion';
+import { firmaSeriesSesion, firmaSesion } from '../../utils/analisisSesion';
 import { soloFuerza } from '../../utils/cardio';
 import { datosSesionParaCompartir } from '../../utils/tarjetaCompartir';
 import ModalCompartirEntreno from './ModalCompartirEntreno';
@@ -144,7 +144,11 @@ export default function TarjetaAnalisisSesion({
   }
 
   const { resumen, puntos, sugerencia } = entrada.analisis;
-  const desactualizado = fuerza.length > 0 && typeof entrada.firma === 'string' && entrada.firma !== firmaSesion(fuerza);
+  // Spec 268 (CA-6): también si cambiaron las series (solo en análisis guardados con `firmaSeries`).
+  const desactualizado =
+    fuerza.length > 0 &&
+    ((typeof entrada.firma === 'string' && entrada.firma !== firmaSesion(fuerza)) ||
+      (typeof entrada.firmaSeries === 'string' && entrada.firmaSeries !== firmaSeriesSesion(fuerza)));
   const animar = llegada.fecha === fecha;
 
   return (
@@ -177,7 +181,7 @@ export default function TarjetaAnalisisSesion({
           </ParteEntrada>
         ) : null}
         {desactualizado ? (
-          <Text style={styles.nota}>Cambiaste los ejercicios de este día después del análisis.</Text>
+          <Text style={styles.nota}>Cambiaste los ejercicios o las series de este día después del análisis.</Text>
         ) : null}
       </View>
       <View style={styles.acciones}>

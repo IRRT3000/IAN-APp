@@ -1,13 +1,15 @@
 /**
  * «Explicar mi progreso» con IA en la gráfica de cada ejercicio (Spec 124, RF-5): clave de la caché, contexto,
  * prompt, esquema y validación. Funciones puras.
- * Viajan el nombre del ejercicio, la métrica y los puntos visibles (fecha y valor, como mucho 60). Nunca notas,
- * otros datos del usuario ni la clave.
+ * Viajan el nombre del ejercicio, la métrica y los puntos visibles (fecha y valor, como mucho 60) y, desde la
+ * Spec 268, las series de la última sesión (peso y repeticiones, como mucho 10). Nunca notas, otros datos del usuario
+ * ni la clave.
  */
 import { formatearDecimal } from './formatoNumero';
 import { EJEMPLO_NUMEROS_CON_CIFRAS, REGLA_NUMEROS_CON_CIFRAS, REGLA_ORTOGRAFIA, recortarTextoIA } from './textoIA';
 import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { normalizarNombre } from './progresoEjercicio';
+import { cuentaParaRecords, esSerieSegundos, pesoEfectivo } from './tipoSerie';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
 
 export const PREFIJO_EXPLICACION_PROGRESO = '@fitness_tracker_explicacion_progreso_v1:';
@@ -17,6 +19,8 @@ export const LARGO_RESUMEN_PROGRESO = 240;
 export const LARGO_CONSEJO_PROGRESO = 160;
 export const MAX_PUNTOS_EXPLICACION = 60;
 const LARGO_NOMBRE_CLAVE = 80;
+/** Spec 268 (CA-7): series de la última sesión que viajan, como mucho. */
+const MAX_SERIES_ULTIMA_SESION = 10;
 
 export const METRICAS_EXPLICACION = Object.freeze(['mejor1RM', 'pesoMaximo', 'volumen', 'maxReps', 'maxSegundos']);
 const NOMBRE_METRICA = Object.freeze({
@@ -96,10 +100,25 @@ export const ESQUEMA_EXPLICACION_PROGRESO = Object.freeze({
 });
 
 /**
- * Contexto que se envía: el nombre visible del ejercicio, la métrica y los puntos visibles.
- * @param {{ nombre: string, metrica: string, puntos: Array<{ fecha: string, valor: number }> }} datos
+ * Spec 268 (CA-7): `{ fecha, series }` con las series de la última sesión que cuentan para récords (de `seriesTodas`
+ * de `ultimaSesionEjercicio`), o null.
  */
-export function construirContextoProgreso({ nombre, metrica, puntos } = {}) {
+function seriesUltimaSesion(ultimaSesion) {
+  if (typeof ultimaSesion?.fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ultimaSesion.fecha)) return null;
+  if (!Array.isArray(ultimaSesion.seriesTodas)) return null;
+  const series = ultimaSesion.seriesTodas
+    .filter(cuentaParaRecords)
+    .slice(0, MAX_SERIES_ULTIMA_SESION)
+    .map((s) => ({ peso: pesoEfectivo(s), repeticiones: s.repeticiones, ...(esSerieSegundos(s) ? { segundos: true } : {}) }));
+  return series.length > 0 ? { fecha: ultimaSesion.fecha, series } : null;
+}
+
+/**
+ * Contexto que se envía: el nombre visible del ejercicio, la métrica, los puntos visibles y (Spec 268) las series de
+ * la última sesión.
+ * @param {{ nombre: string, metrica: string, puntos: Array<{ fecha: string, valor: number }>, ultimaSesion?: object }} datos
+ */
+export function construirContextoProgreso({ nombre, metrica, puntos, ultimaSesion } = {}) {
   const lista = (Array.isArray(puntos) ? puntos : [])
     .filter((p) => typeof p?.fecha === 'string' && Number.isFinite(p?.valor) && p.valor > 0)
     .slice(-MAX_PUNTOS_EXPLICACION)
@@ -107,8 +126,17 @@ export function construirContextoProgreso({ nombre, metrica, puntos } = {}) {
   const ejercicio = String(nombreCanonicoEjercicio(nombre) || '').replace(/\s+/g, ' ').trim().slice(0, LARGO_NOMBRE_CLAVE);
   if (!ejercicio || !METRICAS_EXPLICACION.includes(metrica) || lista.length === 0) return null;
   const agrupado = Array.isArray(puntos) && puntos[0]?.agrupado ? puntos[0].agrupado : null;
-  return { ejercicio, metrica, puntos: lista, agrupado };
+  const ultima = seriesUltimaSesion(ultimaSesion);
+  return { ejercicio, metrica, puntos: lista, agrupado, ...(ultima ? { ultimaSesion: ultima } : {}) };
 }
+
+/** Spec 268 (CA-7): «80 kg × 8», «peso corporal × 10» o «40 s». */
+const textoSerieProgreso = (s) =>
+  s.segundos
+    ? `${s.repeticiones} s`
+    : s.peso > 0
+      ? `${formatearDecimal(s.peso, { decimales: 2 })} kg × ${s.repeticiones}`
+      : `peso corporal × ${s.repeticiones}`;
 
 /** Prompt de la explicación. El nombre del ejercicio va entre comillas como dato, no como instrucción. */
 export function construirPromptExplicacionProgreso(c) {
@@ -126,17 +154,20 @@ export function construirPromptExplicacionProgreso(c) {
     c.metrica === 'mejor1RM'
       ? '\nEl valor es un 1RM estimado: un cálculo a partir del peso y las repeticiones, no un peso levantado. Nunca digas que la persona levantó esa cifra (nada de «levantaste»).'
       : '';
+  const lineaUltima = c.ultimaSesion
+    ? `\n\nÚLTIMA SESIÓN (${fechaLegibleIA(c.ultimaSesion.fecha)}): ${c.ultimaSesion.series.map(textoSerieProgreso).join(', ')}`
+    : '';
   return `Actúa como un entrenador de fuerza cercano y prudente.
 Explica en español sencillo la evolución de ${nombreMetrica} en el ejercicio "${c.ejercicio}" con estos puntos. No inventes datos. Si hay estancamiento de 3 o más sesiones, sugiere un cambio concreto y prudente.
 
 PUNTOS (fecha: valor). ${grupo}${nota1RM}
-${lineas.join('\n')}
+${lineas.join('\n')}${lineaUltima}
 
 REGLAS:
-1. Usa solo los puntos de arriba; no inventes cifras, fechas ni ejercicios.
+1. Usa solo los datos de arriba; no inventes cifras, fechas ni ejercicios.
 2. Sin reproches, sin culpa y nada médico. Sin emojis. Español neutro, en segunda persona.
 3. "resumen": cómo ha ido, máximo ${LARGO_RESUMEN_PROGRESO} caracteres.
-4. "consejo": una sola idea concreta para las próximas sesiones, máximo ${LARGO_CONSEJO_PROGRESO} caracteres.
+4. "consejo": una sola idea concreta para las próximas sesiones, con una cifra sacada de los datos, máximo ${LARGO_CONSEJO_PROGRESO} caracteres. Si en la última sesión hizo las mismas repeticiones en todas las series con el mismo peso, propón un paso de peso pequeño (2,5 kg, o de 1 a 2 kg en mancuernas) o una repetición más; si no, las repeticiones objetivo con el mismo peso. En peso corporal, una o dos repeticiones más; en tiempo, unos segundos más. Nunca un consejo sin cifras como «mantén la constancia» o «cuida la técnica».
 5. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre»; nunca en formato AAAA-MM-DD.
 6. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
 7. ${REGLA_ORTOGRAFIA}

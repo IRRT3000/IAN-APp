@@ -11,7 +11,7 @@ import TarjetaAnalisisSesion from './TarjetaAnalisisSesion';
 import { TOKENS } from '../../theme/tokens';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
 import { conNumero } from '../../utils/plural';
-import { cifrasResumenRutina } from '../../utils/rutinas';
+import { cifrasResumenRutina, recordsResumenRutina } from '../../utils/rutinas';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -48,7 +48,12 @@ export default function TarjetaResumenRutina({
 }) {
   if (!guardado) return null;
   // Spec 261 (CA-4): series y kilos con los registros de la rutina que siguen existiendo (sin `ids`, lo guardado).
-  const resumen = { ...guardado, ...cifrasResumenRutina(guardado, entrenamientos) };
+  // Spec 268 (CA-5): los récords también.
+  const resumen = {
+    ...guardado,
+    ...cifrasResumenRutina(guardado, entrenamientos),
+    records: recordsResumenRutina(guardado, entrenamientos),
+  };
   const metricas = [
     ...(Number.isInteger(resumen.minutos)
       ? [{ etiqueta: 'Tiempo', valor: String(resumen.minutos), unidad: 'min' }]

@@ -21,6 +21,7 @@ import {
   historialEjercicio,
   normalizarNombre,
   recordsEjercicio,
+  ultimaSesionEjercicio,
 } from '../../utils/progresoEjercicio';
 import { notaDeEjercicio } from '../../utils/nombresEjercicio';
 import { cargarNotasEjercicio } from '../../services/storage';
@@ -90,6 +91,11 @@ export default function ModalProgresoEjercicio({
   const records = useMemo(() => recordsEjercicio(historial), [historial]);
   // Spec 151 (CA-2): null con un solo registro con peso.
   const inicioAhora = useMemo(() => calcularInicioAhora(historial), [historial]);
+  // Spec 268 (CA-7): las series de la última sesión viajan a «Explicar mi progreso».
+  const ultimaSesion = useMemo(
+    () => ultimaSesionEjercicio(entrenamientos, nombreEjercicio),
+    [entrenamientos, nombreEjercicio]
+  );
   const [compartiendo, setCompartiendo] = useState(false);
   const escalaTexto = useEscalaEfectiva();
   const { width: anchoVentana } = useWindowDimensions();
@@ -128,10 +134,11 @@ export default function ModalProgresoEjercicio({
   const ultimo = puntos[puntos.length - 1]?.valor;
   const formatearMetrica = metrica === 'mejor1RM' ? formatearKg : formatearPesoSerie;
   const unidadLeida = unidadMetrica(metrica).leida;
-  const metricasVisibles = METRICAS.filter((m) => !m.soloConDatos || tieneDatos(historial, m.clave));
   const hayReps = (records?.mejoresReps?.valor ?? 0) > 0;
   const hayTiempo = (records?.mejorTiempo?.valor ?? 0) > 0;
   const fichasDePeso = tieneDatos(historial, 'pesoMaximo') || !(hayReps || hayTiempo);
+  // Spec 268 (CA-4): sin peso en ningún día, sin las pestañas 1RM, Peso máx y Volumen.
+  const metricasVisibles = METRICAS.filter((m) => (m.soloConDatos ? tieneDatos(historial, m.clave) : fichasDePeso));
   const agrupado = textoAgrupado(puntos);
   // Spec 030: el mismo resumen en texto; con otro rango dice cuál y, si se agrupa, cómo.
   const periodo =
@@ -292,6 +299,7 @@ export default function ModalProgresoEjercicio({
                           rango={rango}
                           metrica={metrica}
                           puntos={puntos}
+                          ultimaSesion={ultimaSesion}
                           onIrAConfiguracion={onIrAConfiguracion}
                         />
                       </>
@@ -309,28 +317,36 @@ export default function ModalProgresoEjercicio({
                   const rm = mejor ? estimar1RM(mejor.peso, mejor.repeticiones) : 0;
                   // Spec 126 (RF-7): un día de plancha muestra su serie más larga («40 s»).
                   const enSegundos = mejor?.segundos === true;
+                  // Spec 268 (CA-3): sin peso, «Peso corporal × 10».
                   const textoSerie = !mejor
                     ? '—'
                     : enSegundos
                       ? textoDeSerie(mejor).texto
-                      : `${formatearPesoSerie(mejor.peso)} kg × ${mejor.repeticiones}`;
+                      : mejor.peso > 0
+                        ? `${formatearPesoSerie(mejor.peso)} kg × ${mejor.repeticiones}`
+                        : `Peso corporal × ${mejor.repeticiones}`;
                   const leidoSerie = !mejor
                     ? 'sin series'
                     : enSegundos
                       ? textoDeSerie(mejor).leido
-                      : `${formatearPesoSerie(mejor.peso)} kilos por ${mejor.repeticiones}`;
+                      : mejor.peso > 0
+                        ? `${formatearPesoSerie(mejor.peso)} kilos por ${mejor.repeticiones}`
+                        : `peso corporal por ${mejor.repeticiones}`;
+                  const leidoRM = fichasDePeso ? `, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}` : '';
                   const fechaLarga = etiquetaFecha(dia.fecha, { conDiaSemana: false });
                   return (
                     <Pulsable
                       key={dia.fecha}
                       accessibilityRole="button"
-                      accessibilityLabel={`${fechaLarga}: ${leidoSerie}, 1RM ${rm > 0 ? formatearKg(rm) : 'sin estimar'}. Abrir sesión`}
+                      accessibilityLabel={`${fechaLarga}: ${leidoSerie}${leidoRM}. Abrir sesión`}
                       onPress={() => abrirSesion(dia.fecha)}
                       style={({ pressed }) => [styles.filaSesion, pressed && styles.filaSesionPulsada]}
                     >
                       <Text style={styles.fechaSesion}>{fechaLarga}</Text>
                       <Text style={styles.serieSesion}>{textoSerie}</Text>
-                      <Text style={styles.rmSesion}>{rm > 0 ? `1RM ${formatearKg(rm)}` : '1RM —'}</Text>
+                      {fichasDePeso ? (
+                        <Text style={styles.rmSesion}>{rm > 0 ? `1RM ${formatearKg(rm)}` : '1RM —'}</Text>
+                      ) : null}
                       <Feather name="chevron-right" size={16} color={TOKENS.colors.textMuted} style={styles.chevron} />
                     </Pulsable>
                   );
@@ -340,9 +356,11 @@ export default function ModalProgresoEjercicio({
                   <Text style={styles.nota}>{`Se muestran las ${MAX_SESIONES_LISTA} sesiones más recientes de ${historial.length}.`}</Text>
                 ) : null}
 
-                <Text style={styles.nota}>
-                  1RM: el peso que podrías levantar una sola vez, estimado con tus series (hasta 12 repeticiones).
-                </Text>
+                {fichasDePeso ? (
+                  <Text style={styles.nota}>
+                    1RM: el peso que podrías levantar una sola vez, estimado con tus series (hasta 12 repeticiones).
+                  </Text>
+                ) : null}
               </>
             )}
             <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />

@@ -77,7 +77,14 @@ export function analizarSesionDelDia({ fecha, registrosDelDia, entrenamientos, p
     const contexto = construirContextoSesion(registrosDelDia, entrenamientos, fecha);
     const { analisis, modeloUsado } = await pedir(contexto);
     if (!esGeneracionActual(generacion)) return null;
-    const entrada = { fecha, analisis, creadoEn: Date.now(), firma: contexto.firma, modeloUsado: String(modeloUsado || '') };
+    const entrada = {
+      fecha,
+      analisis,
+      creadoEn: Date.now(),
+      firma: contexto.firma,
+      firmaSeries: contexto.firmaSeries,
+      modeloUsado: String(modeloUsado || ''),
+    };
     if (!esAnalisisSesionValido(entrada)) throw new Error('Gemini devolvió una respuesta incompleta. Inténtalo de nuevo.');
     await guardarAnalisisSesion(fecha, entrada);
     return esGeneracionActual(generacion) ? entrada : null;
