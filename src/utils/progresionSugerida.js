@@ -13,6 +13,8 @@ import { formatearPesoSerie } from './formatoNumero';
 import { conNumero } from './plural';
 import { normalizarNombre, resumirSeries, seriesCompletasDeRegistro, seriesDeRegistro } from './progresoEjercicio';
 import { FACTOR_PESO_RARO, PESO_PREVIO_MIN_COMPARAR, PESO_RARO_KG, REPS_RARAS } from './validacionSeries';
+import { MAX_SERIES, PESO_SERIE_MAX, REPS_MAX } from './entradaNumerica';
+import { nombreParaClave } from './explicacionProgreso';
 
 export const SESIONES_MINIMAS = 3;
 export const SESIONES_PARA_SUBIR = 2;
@@ -307,4 +309,42 @@ export function textoProgresion(decision) {
       ? 'Ya llegas al máximo de repeticiones que sugerimos.'
       : `La última vez quedaste corto en la serie ${motivo.serie}.`;
   return { titulo, porque };
+}
+
+// Spec 273 (CA-1 y CA-2): la sugerencia que se guarda con «Usar en mi próxima sesión».
+const TIPOS_PENDIENTE = Object.freeze(['subirPeso', 'subirReps', 'repetir', 'descarga']);
+const MODOS_PENDIENTE = Object.freeze(['carga', 'corporal', 'tiempo']);
+
+const seriePendienteValida = (s, modo) => {
+  if (!s || typeof s !== 'object') return false;
+  const { peso, repeticiones } = s;
+  if (typeof peso !== 'number' || !Number.isFinite(peso) || peso < 0 || peso > PESO_SERIE_MAX) return false;
+  if (!Number.isInteger(repeticiones)) return false;
+  if (modo === 'tiempo') return s.segundos === true && repeticiones >= 1 && repeticiones <= SEGUNDOS_MAX;
+  return s.segundos === undefined && repeticiones >= 1 && repeticiones <= REPS_MAX;
+};
+
+/**
+ * CA-1: forma de una sugerencia guardada `{ basadaEn, tipo, modo, series, creadoEn }`. Nunca «pocos datos»; de 1 a 20
+ * series con peso de 0 a 1000 kg y repeticiones de 1 a 200 (o segundos de 1 a 3600 con `segundos: true` en tiempo).
+ */
+export function esPendienteValida(entrada) {
+  if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) return false;
+  const { basadaEn, tipo, modo, series, creadoEn } = entrada;
+  if (!esFechaValida(basadaEn) || !TIPOS_PENDIENTE.includes(tipo) || !MODOS_PENDIENTE.includes(modo)) return false;
+  if (typeof creadoEn !== 'number' || !Number.isFinite(creadoEn)) return false;
+  if (!Array.isArray(series) || series.length === 0 || series.length > MAX_SERIES) return false;
+  return series.every((s) => seriePendienteValida(s, modo));
+}
+
+/**
+ * CA-2 y CA-13: la sugerencia guardada del ejercicio solo si se calculó con la misma última sesión que ve Live Mode
+ * (`ultimaSesion.fecha`, de `ultimaSesionEjercicio`) y sus series son válidas; si no, null.
+ */
+export function sugerenciaVigente(pendientes, nombre, ultimaSesion) {
+  const clave = nombreParaClave(nombre);
+  if (!clave || !pendientes || typeof pendientes !== 'object' || !esFechaValida(ultimaSesion?.fecha)) return null;
+  if (!Object.prototype.hasOwnProperty.call(pendientes, clave)) return null;
+  const entrada = pendientes[clave];
+  return esPendienteValida(entrada) && entrada.basadaEn === ultimaSesion.fecha ? entrada : null;
 }

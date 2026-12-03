@@ -84,6 +84,7 @@ export default function ModalProgresoEjercicio({
   hoy,
   puedeCompartir = false,
   perfil = null,
+  onSugerenciaCambiada,
 }) {
   const insets = useSafeInsets();
   const historial = useMemo(
@@ -319,6 +320,7 @@ export default function ModalProgresoEjercicio({
                   entrenamientos={entrenamientos}
                   perfil={perfil}
                   onIrAConfiguracion={onIrAConfiguracion}
+                  onSugerenciaCambiada={onSugerenciaCambiada}
                 />
 
                 <Text style={styles.etiquetaSeccion}>Sesiones</Text>

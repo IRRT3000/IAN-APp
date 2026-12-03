@@ -26,6 +26,14 @@ El riesgo es repetir el fallo de la v1: que Live Mode pise «lo de la última ve
 - CA-9: `EntrenamientosView` pasa `sugerencia` solo si Live Mode abre un ejercicio sin `registroEditando`, el día es hoy, no es un paso de superserie y `sugerenciaVigente(pendientes, nombreActivo, ultimaSesion)` no es null. Lee las pendientes al montar y al cerrar el modal de progreso; nunca mientras Live Mode está abierto.
 - CA-10: un borrador guardado (Spec 171) gana: reanudar una sesión nunca vuelve a cargar la sugerencia encima.
 - CA-11: los tests existentes siguen en verde sin cambios (en especial `rutinaLiveMode`, `spec261`, `spec139Rutinas`, `spec134ArreglosEntrenos`, `objetivoSerie`, `spec120SeriesRapidas`, `entrenosV2`, `spec171GuardadoFiable`, `spec271`, `spec272`).
+- CA-12 (añadido tras la revisión del plan): si se reanuda un borrador cuyas filas del ejercicio son todas `esCopiaSinTocar` e iguales a `filasDeSugerencia(sugerencia)`, el aviso de sugerencia vuelve a verse y al terminar sale la pregunta «¿Hiciste la sugerencia tal cual?». El esquema del borrador no cambia.
+- CA-13 (añadido tras la revisión del plan): la tarjeta solo ofrece «Usar en mi próxima sesión» si `decision.basadaEn` es igual a `ultimaSesionEjercicio(entrenamientos, nombre).fecha` (la misma fuente que usa Live Mode). Si no coinciden (por ejemplo, la última sesión se descartó por atípica), la tarjeta muestra la sugerencia como texto, sin el botón, y la línea «Tu última sesión tiene datos raros: revísala para poder usar la sugerencia». `sugerenciaVigente` y la tarjeta usan la misma comparación.
+
+## Etapas
+La spec se implementa en dos etapas, cada una con su commit y su revisión de código.
+- **273a** (sin tocar `LiveModeModal`): CA-1, CA-2, CA-3, CA-9 y CA-13. La prop `sugerencia` que calcula `EntrenamientosView` (CA-9) ya viaja, pero Live Mode aún no la usa, así que nada cambia en la sesión.
+- **273b** (Live Mode): CA-4, CA-5, CA-6, CA-7, CA-8, CA-10 y CA-12.
+- CA-11 se comprueba al cerrar cada etapa.
 
 ## Fuera de alcance
 - Cambiar la rutina guardada (pesos u objetivos) a partir de la sugerencia.

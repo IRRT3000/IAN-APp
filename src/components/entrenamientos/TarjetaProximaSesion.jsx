@@ -3,11 +3,14 @@
  * Solo lee las rutinas (para el objetivo); no escribe nada ni llama a Gemini.
  * Spec 272: «Explicar con IA» redacta solo el porqué (CA-8 a CA-11). Al abrir solo se lee la caché; la IA se llama
  * solo al tocar el botón. Si falla, se queda el porqué fijo con una línea de aviso, sin diálogo.
+ * Spec 273 (CA-3 y CA-13): «Usar en mi próxima sesión» guarda la sugerencia para Live Mode; solo si la decisión se
+ * basó en la misma última sesión que ve Live Mode (`ultimaSesionEjercicio`).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
 import BotonIA from '../base/BotonIA';
+import Boton from '../base/Boton';
 import { TOKENS } from '../../theme/tokens';
 import { cargarRutinas } from '../../services/rutinas';
 import {
@@ -15,9 +18,17 @@ import {
   decidirProgresion,
   limpiarSesiones,
   sesionesDeEjercicio,
+  sugerenciaVigente,
   textoProgresion,
   tratarComoMenor,
 } from '../../utils/progresionSugerida';
+import { ultimaSesionEjercicio } from '../../utils/progresoEjercicio';
+import {
+  cargarProgresionesPendientes,
+  guardarProgresionPendiente,
+  quitarProgresionPendiente,
+} from '../../services/progresionPendiente';
+import { mostrarAlerta } from '../../utils/alertUtils';
 import { claveProgresionIA, construirContextoProgresion, firmaProgresionIA } from '../../utils/progresionIA';
 import { leerProgresionIA, redactarProgresion } from '../../services/progresionIA';
 import { anunciar } from '../../utils/accesibilidad';
@@ -27,8 +38,15 @@ const C = TOKENS.colors;
 const T = TOKENS.typography;
 
 const TEXTO_FALLO_IA = 'No se pudo redactar con IA. Te dejo la explicación de la app.';
+const TEXTO_DATOS_RAROS = 'Tu última sesión tiene datos raros: revísala para poder usar la sugerencia';
 
-export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = null, onIrAConfiguracion }) {
+export default function TarjetaProximaSesion({
+  nombre,
+  entrenamientos,
+  perfil = null,
+  onIrAConfiguracion,
+  onSugerenciaCambiada,
+}) {
   const [rutinas, setRutinas] = useState([]);
   useEffect(() => {
     let vigente = true;
@@ -46,6 +64,23 @@ export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = 
     [entrenamientos, nombre, rutinas, perfil]
   );
   const { titulo, porque } = textoProgresion(decision);
+
+  // Spec 273 (CA-13): la misma última sesión que verá Live Mode.
+  const ultimaSesion = useMemo(() => ultimaSesionEjercicio(entrenamientos, nombre), [entrenamientos, nombre]);
+  const conDecision = decision.tipo !== 'pocosDatos';
+  const coincide = conDecision && decision.basadaEn !== null && decision.basadaEn === ultimaSesion?.fecha;
+  const [pendientes, setPendientes] = useState({});
+  useEffect(() => {
+    let vigente = true;
+    cargarProgresionesPendientes().then((mapa) => {
+      if (vigente) setPendientes(mapa);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+  const guardada = coincide ? sugerenciaVigente(pendientes, nombre, ultimaSesion) : null;
+  const cambiandoRef = useRef(false);
 
   const sesiones = useMemo(() => limpiarSesiones(sesionesDeEjercicio(entrenamientos, nombre)).validas, [entrenamientos, nombre]);
   const contexto = useMemo(
@@ -105,6 +140,21 @@ export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = 
     }
   };
 
+  // CA-3: guardar o quitar con candado ante el doble toque; un fallo avisa y no cambia el estado.
+  const cambiarSugerencia = async (usar) => {
+    if (cambiandoRef.current) return;
+    cambiandoRef.current = true;
+    try {
+      const mapa = usar ? await guardarProgresionPendiente(nombre, decision) : await quitarProgresionPendiente(nombre);
+      if (mapa && montadoRef.current) setPendientes(mapa);
+      onSugerenciaCambiada?.();
+    } catch (error) {
+      mostrarAlerta('Error al guardar', error?.message || 'No se pudo guardar la sugerencia.', [{ text: 'OK' }]);
+    } finally {
+      cambiandoRef.current = false;
+    }
+  };
+
   return (
     <View style={styles.tarjeta} testID="tarjeta-proxima-sesion">
       <Text style={styles.encabezado} accessibilityRole="header" aria-level={3}>
@@ -129,6 +179,27 @@ export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = 
           style={styles.boton}
         />
       ) : null}
+      {conDecision && !coincide ? <Text style={styles.porque}>{TEXTO_DATOS_RAROS}</Text> : null}
+      {coincide && !guardada ? (
+        <Boton
+          variante="secundario"
+          icono="play"
+          texto="Usar en mi próxima sesión"
+          onPress={() => cambiarSugerencia(true)}
+          style={styles.boton}
+        />
+      ) : null}
+      {guardada ? (
+        <View style={styles.lista}>
+          <Text style={styles.porque}>Lista para tu próxima sesión</Text>
+          <Boton
+            variante="fantasma"
+            texto="Quitar"
+            etiqueta="Quitar la sugerencia de tu próxima sesión"
+            onPress={() => cambiarSugerencia(false)}
+          />
+        </View>
+      ) : null}
       <Text style={styles.pie}>{PIE_PROGRESION}</Text>
     </View>
   );
@@ -148,4 +219,5 @@ const styles = StyleSheet.create({
   pie: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
   marca: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.xs },
   boton: { marginTop: TOKENS.spacing.sm },
+  lista: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' },
 });

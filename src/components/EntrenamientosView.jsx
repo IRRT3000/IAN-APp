@@ -82,6 +82,8 @@ import {
   ultimaSesionEjercicio,
 } from '../utils/progresoEjercicio';
 import { nombreCanonicoEjercicio } from '../utils/nombresEjercicio';
+import { sugerenciaVigente } from '../utils/progresionSugerida';
+import { cargarProgresionesPendientes } from '../services/progresionPendiente';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
@@ -526,6 +528,29 @@ export default function EntrenamientosView({
   const ultimaSesion = useMemo(
     () => (fuenteLiveMode ? ultimaSesionEjercicio(fuenteLiveMode, nombreActivo) : null),
     [fuenteLiveMode, nombreActivo]
+  );
+  // Spec 273 (CA-9): sugerencias de «Usar en mi próxima sesión». Se leen al montar y al cerrar o cambiar el progreso,
+  // nunca con Live Mode abierto. Solo hoy, sin edición, fuera de superseries y con la misma última sesión.
+  const [pendientes, setPendientes] = useState({});
+  const pendientesMontadoRef = useRef(true);
+  const recargarPendientes = useCallback(() => {
+    cargarProgresionesPendientes().then((mapa) => {
+      if (pendientesMontadoRef.current) setPendientes(mapa);
+    });
+  }, []);
+  useEffect(() => {
+    pendientesMontadoRef.current = true;
+    recargarPendientes();
+    return () => {
+      pendientesMontadoRef.current = false;
+    };
+  }, [recargarPendientes]);
+  const sugerencia = useMemo(
+    () =>
+      !registroEditando && (!esFechaValida(fechaRegistro) || fechaRegistro === hoyDinamico) && !enPasoSuperserie
+        ? sugerenciaVigente(pendientes, nombreActivo, ultimaSesion)
+        : null,
+    [registroEditando, fechaRegistro, hoyDinamico, enPasoSuperserie, pendientes, nombreActivo, ultimaSesion]
   );
   // Spec 083: estancamiento del ejercicio activo con la misma fuente.
   const estancado = useMemo(
@@ -1331,6 +1356,7 @@ export default function EntrenamientosView({
         onDescartarEjercicio={manejarDescartarLiveMode}
         rutinaEnCurso={registroEditando ? null : rutinaEnCurso}
         onSaltarEjercicio={manejarSaltarEjercicio}
+        sugerencia={registroEditando ? null : sugerencia}
       />
 
       {progresoDe ? (
@@ -1341,7 +1367,11 @@ export default function EntrenamientosView({
           entrenamientos={entrenamientos}
           puedeCompartir={puedeCompartir}
           perfil={perfilUsuario}
-          onCerrar={() => setProgresoDe(null)}
+          onCerrar={() => {
+            setProgresoDe(null);
+            recargarPendientes();
+          }}
+          onSugerenciaCambiada={recargarPendientes}
           onIrAConfiguracion={
             onAbrirConfiguracion
               ? () => {
