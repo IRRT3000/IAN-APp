@@ -110,4 +110,18 @@ describe('EntrenamientosView con récords', () => {
     expect(await screen.findByText('Progreso')).toBeTruthy();
     expect(screen.getByLabelText('Peso máximo: 100 kilos, el ' + require('../src/utils/etiquetasFecha').etiquetaFecha(hoy, { conDiaSemana: false }))).toBeTruthy();
   });
+
+  // Spec 271 (correcciones de la revisión): el perfil de la vista llega a «Mi próxima sesión».
+  it('con un perfil adulto completo, «Mi próxima sesión» puede sugerir subir peso', async () => {
+    const hoy = obtenerFechaLocal();
+    const entrenamientos = [
+      reg('a1', 'Press banca', hoy, [[80, 8], [80, 8], [80, 8]]),
+      reg('a2', 'Press banca', '2020-01-08', [[80, 8], [80, 8], [80, 8]]),
+      reg('a3', 'Press banca', '2020-01-01', [[75, 8], [75, 8], [75, 8]]),
+    ];
+    const perfil = { onboardingCompletado: true, fechaNacimiento: '1995-05-05' };
+    await render(<EntrenamientosView entrenamientos={entrenamientos} diasConActividad={[]} perfilUsuario={perfil} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver progreso de Press banca' }));
+    expect(await screen.findByText(/^Próxima vez: 82,5\skg × 8, 8, 8$/)).toBeTruthy();
+  });
 });

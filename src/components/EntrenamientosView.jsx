@@ -1340,6 +1340,7 @@ export default function EntrenamientosView({
           nombreEjercicio={progresoDe}
           entrenamientos={entrenamientos}
           puedeCompartir={puedeCompartir}
+          perfil={perfilUsuario}
           onCerrar={() => setProgresoDe(null)}
           onIrAConfiguracion={
             onAbrirConfiguracion

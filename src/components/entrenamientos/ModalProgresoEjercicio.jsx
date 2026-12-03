@@ -32,6 +32,7 @@ import GraficaEjercicio from './GraficaEjercicio';
 import HojaSesionEjercicio from './HojaSesionEjercicio';
 import ExplicacionProgreso from './ExplicacionProgreso';
 import TarjetaInicioAhora from './TarjetaInicioAhora';
+import TarjetaProximaSesion from './TarjetaProximaSesion';
 import ModalCompartirEntreno from './ModalCompartirEntreno';
 import { calcularInicioAhora } from '../../utils/inicioAhora';
 import { RANGOS_EJERCICIO, RANGO_POR_DEFECTO, puntosGrafica, textoAgrupado, unidadMetrica } from '../../utils/graficaEjercicio';
@@ -82,6 +83,7 @@ export default function ModalProgresoEjercicio({
   onIrAConfiguracion,
   hoy,
   puedeCompartir = false,
+  perfil = null,
 }) {
   const insets = useSafeInsets();
   const historial = useMemo(
@@ -310,6 +312,9 @@ export default function ModalProgresoEjercicio({
                     )}
                   </View>
                 )}
+
+                {/* Spec 271 (CA-12): la sugerencia de la regla de la app, sobre «Sesiones». */}
+                <TarjetaProximaSesion nombre={nombreEjercicio} entrenamientos={entrenamientos} perfil={perfil} />
 
                 <Text style={styles.etiquetaSeccion}>Sesiones</Text>
                 {sesionesLista.map((dia) => {

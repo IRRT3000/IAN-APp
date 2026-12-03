@@ -1,0 +1,310 @@
+/**
+ * «Mi próxima sesión» (Spec 271): la regla de la app que decide la progresión sugerida de un ejercicio de fuerza.
+ * Lógica pura: sin AsyncStorage, React ni objetos Date (la fecha de referencia de la edad llega por parámetro).
+ * No cambia `objetivoDeHoy` de Live Mode (Spec 083): esta regla solo se ve en «Ver progreso».
+ */
+import { esFechaValida } from './dateUtilsLocal';
+import { esCardio } from './cardio';
+import { esEjercicioDeTiempo } from './ejercicioDeTiempo';
+import { esMenorDeEdad } from './metaNutricional';
+import { partesFechaISO } from './validacionAlta';
+import { detectarEstancamiento } from './objetivoSerie';
+import { formatearPesoSerie } from './formatoNumero';
+import { conNumero } from './plural';
+import { normalizarNombre, resumirSeries, seriesCompletasDeRegistro, seriesDeRegistro } from './progresoEjercicio';
+import { FACTOR_PESO_RARO, PESO_PREVIO_MIN_COMPARAR, PESO_RARO_KG, REPS_RARAS } from './validacionSeries';
+
+export const SESIONES_MINIMAS = 3;
+export const SESIONES_PARA_SUBIR = 2;
+export const TOPE_SUBIDA = 0.05;
+export const FACTOR_DESCARGA = 0.9;
+export const PASO_SEGUNDOS = 5;
+export const TOPE_REPS_CARGA = 15;
+export const SEGUNDOS_MAX = 3600;
+// Descarga por bajada: 4 sesiones o más y el peso máximo de las 4 últimas bajando estrictamente (3 bajadas).
+export const SESIONES_BAJADA = 4;
+export const PIE_PROGRESION = 'Si sientes dolor, para y consulta a un profesional.';
+
+const NBSP = ' ';
+const EPS = 1e-9;
+const redondear2 = (n) => Math.round(n * 100) / 100;
+const esMancuerna = (implemento) => implemento === 'Mancuerna';
+
+/**
+ * Sesiones de fuerza del ejercicio, una por fecha y en orden ascendente: `{ fecha, implemento, series, asistida }`.
+ * `series` son las que cuentan para récords (sin calentamiento; la asistida a 0 kg). El implemento es el del último
+ * registro del día por `creadoEn`, como `ultimaSesionEjercicio`.
+ */
+export function sesionesDeEjercicio(entrenamientos, nombre) {
+  const clave = normalizarNombre(nombre);
+  if (!clave || !Array.isArray(entrenamientos)) return [];
+  const porFecha = new Map();
+  entrenamientos.forEach((r, idx) => {
+    if (esCardio(r) || !esFechaValida(r?.fecha) || normalizarNombre(r?.ejercicio) !== clave) return;
+    porFecha.set(r.fecha, [...(porFecha.get(r.fecha) ?? []), { r, idx, t: Number(r.creadoEn) || 0 }]);
+  });
+  return [...porFecha.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([fecha, lista]) => {
+      const delDia = [...lista].sort((a, b) => a.t - b.t || a.idx - b.idx);
+      return {
+        fecha,
+        implemento: String(delDia[delDia.length - 1].r?.implemento ?? ''),
+        series: delDia.flatMap(({ r }) => seriesDeRegistro(r)),
+        asistida: delDia.some(({ r }) => seriesCompletasDeRegistro(r).some((s) => s.asistida === true)),
+      };
+    });
+}
+
+const serieEnRango = (s) => {
+  const tope = s.segundos === true ? SEGUNDOS_MAX : REPS_RARAS;
+  return s.peso <= PESO_RARO_KG && s.repeticiones >= 1 && s.repeticiones <= tope;
+};
+
+const pesoMaximo = (sesion) => sesion.series.reduce((m, s) => Math.max(m, s.peso), 0);
+
+const mediana = (valores) => {
+  const orden = [...valores].sort((a, b) => a - b);
+  const mitad = Math.floor(orden.length / 2);
+  return orden.length % 2 === 1 ? orden[mitad] : (orden[mitad - 1] + orden[mitad]) / 2;
+};
+
+/**
+ * CA-9: quita las series fuera de rango y, después, las sesiones con un peso máximo de más del doble de la mediana
+ * de las demás (si esa mediana es de 20 kg o más). `ignoradas` cuenta las sesiones quitadas enteras.
+ */
+export function limpiarSesiones(sesiones) {
+  const lista = Array.isArray(sesiones) ? sesiones : [];
+  const conSeries = lista.filter((s) => s.series.length > 0);
+  const filtradas = conSeries
+    .map((s) => ({ ...s, series: s.series.filter(serieEnRango).map((x) => ({ ...x })) }))
+    .filter((s) => s.series.length > 0);
+  const maximos = filtradas.map(pesoMaximo);
+  const validas = filtradas.filter((s, i) => {
+    const otros = maximos.filter((_, j) => j !== i);
+    if (otros.length === 0) return true;
+    const m = mediana(otros);
+    return !(m >= PESO_PREVIO_MIN_COMPARAR && maximos[i] > FACTOR_PESO_RARO * m);
+  });
+  return { validas, ignoradas: conSeries.length - validas.length };
+}
+
+/** Regla 2: 'tiempo' | 'corporal' | 'carga'. */
+export function modoEjercicio(nombre, ultima) {
+  const series = Array.isArray(ultima?.series) ? ultima.series : [];
+  if (esEjercicioDeTiempo(nombre) || (series.length > 0 && series.every((s) => s.segundos === true))) return 'tiempo';
+  if (ultima?.implemento === 'Corporal' || (series.length > 0 && series.every((s) => s.peso === 0))) return 'corporal';
+  return 'carga';
+}
+
+/**
+ * Regla 3: objetivo de la primera rutina que tiene el ejercicio. `{ series, repeticiones }` solo si `repeticiones`
+ * es un entero > 0; `series` es null si no es un entero > 0 (entonces cuentan las de la última sesión).
+ * Si el ejercicio está en varias rutinas con objetivos distintos, manda la primera de la lista.
+ */
+export function objetivoDeRutina(rutinas, nombre) {
+  const clave = normalizarNombre(nombre);
+  if (!clave || !Array.isArray(rutinas)) return null;
+  for (const rutina of rutinas) {
+    const ejercicios = Array.isArray(rutina?.ejercicios) ? rutina.ejercicios : [];
+    const item = ejercicios.find((e) => normalizarNombre(e?.ejercicio) === clave);
+    if (item) {
+      if (!Number.isInteger(item.repeticiones) || item.repeticiones <= 0) return null;
+      return {
+        series: Number.isInteger(item.series) && item.series > 0 ? item.series : null,
+        repeticiones: item.repeticiones,
+      };
+    }
+  }
+  return null;
+}
+
+/** Regla 6: incremento de peso (escalón del implemento con tope del 5 %). 0 si no llega al mínimo. */
+export function incrementoProgresion(peso, implemento) {
+  const p = Number(peso) || 0;
+  if (p <= 0) return 0;
+  const mancuerna = esMancuerna(implemento);
+  const escalon = mancuerna ? (p >= 10 ? 2 : 1) : 2.5;
+  const paso = mancuerna ? 1 : 0.5;
+  const inc = Math.floor(Math.min(escalon, p * TOPE_SUBIDA) / paso + EPS) * paso;
+  return inc >= paso ? inc : 0;
+}
+
+/** Descarga: al múltiplo de 2,5 kg (1 kg en mancuerna) hacia abajo. */
+export function redondearAbajo(peso, implemento) {
+  const paso = esMancuerna(implemento) ? 1 : 2.5;
+  return redondear2(Math.floor((Number(peso) || 0) / paso + EPS) * paso);
+}
+
+/** Regla 8: menor de 18, sin fecha de nacimiento válida o sin alta completa. */
+export function tratarComoMenor(perfil, fechaReferencia) {
+  if (perfil?.onboardingCompletado !== true) return true;
+  if (partesFechaISO(perfil.fechaNacimiento) === null) return true;
+  return esMenorDeEdad(perfil, fechaReferencia);
+}
+
+/** En carga, las series con el peso máximo de la sesión; en peso corporal y tiempo, todas. */
+const seriesDeTrabajo = (sesion, modo) => {
+  if (modo !== 'carga') return sesion.series;
+  const max = pesoMaximo(sesion);
+  return sesion.series.filter((s) => s.peso === max);
+};
+
+const bajandoEnLasUltimas = (validas) => {
+  if (validas.length < SESIONES_BAJADA) return false;
+  const maximos = validas.slice(-SESIONES_BAJADA).map(pesoMaximo);
+  return maximos.every((m, i) => i === 0 || m < maximos[i - 1]);
+};
+
+/**
+ * Regla 5. `menor` es true por defecto: si el llamador lo olvida, nunca se sugiere subir peso.
+ * @returns {{ tipo: string, modo: string, series: Array<{ peso: number, repeticiones: number, segundos?: true }>,
+ *   basadaEn: string|null, motivo: Object }}
+ */
+export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor = true } = {}) {
+  const { validas, ignoradas } = limpiarSesiones(sesionesDeEjercicio(entrenamientos, nombre));
+  const ultima = validas[validas.length - 1] ?? null;
+  const modo = ultima ? modoEjercicio(nombre, ultima) : esEjercicioDeTiempo(nombre) ? 'tiempo' : 'carga';
+  const basadaEn = ultima ? ultima.fecha : null;
+  const base = { modo, basadaEn };
+  const motivoDe = (codigo, extra = {}) => ({ codigo, ignoradas, limitadoPorEdad: false, ...extra });
+
+  if (validas.length < SESIONES_MINIMAS) {
+    return {
+      ...base,
+      tipo: 'pocosDatos',
+      series: [],
+      motivo: motivoDe('pocosDatos', { sesiones: validas.length, necesarias: SESIONES_MINIMAS }),
+    };
+  }
+
+  const ruta = objetivoDeRutina(rutinas, nombre);
+  const trabajoUltima = seriesDeTrabajo(ultima, modo);
+  const objSeries = ruta?.series ?? trabajoUltima.length;
+  const objReps = ruta?.repeticiones ?? trabajoUltima[0].repeticiones;
+  const peso = modo === 'carga' ? pesoMaximo(ultima) : 0;
+  const tope = modo === 'carga' ? TOPE_REPS_CARGA : modo === 'tiempo' ? SEGUNDOS_MAX : REPS_RARAS;
+  const paso = modo === 'tiempo' ? PASO_SEGUNDOS : 1;
+  const armar = (pesoSerie, reps) =>
+    reps.map((r) => ({ peso: pesoSerie, repeticiones: r, ...(modo === 'tiempo' ? { segundos: true } : {}) }));
+  const iguales = (r) => Array.from({ length: objSeries }, () => r);
+
+  const repetir = (extra) => ({ ...base, tipo: 'repetir', series: armar(peso, iguales(objReps)), motivo: extra });
+  // Sin rutina, el objetivo de cada sesión son las repeticiones de su propia primera serie de trabajo.
+  const faltante = (sesion) => {
+    const trabajo = seriesDeTrabajo(sesion, modo);
+    const meta = ruta?.repeticiones ?? trabajo[0].repeticiones;
+    const corta = trabajo.findIndex((s) => s.repeticiones < meta);
+    if (corta >= 0) return corta + 1;
+    return trabajo.length < objSeries ? trabajo.length + 1 : 0;
+  };
+  const completada = (sesion) => faltante(sesion) === 0;
+  const subirRepsPrimera = (codigo, extra = {}) => {
+    const primera = objReps + paso;
+    if (primera > tope) return repetir(motivoDe('topeReps', { tope, ...extra }));
+    const reps = iguales(objReps).map((r, i) => (i === 0 ? primera : r));
+    return { ...base, tipo: 'subirReps', series: armar(peso, reps), motivo: motivoDe(codigo, { soloPrimera: true, ...extra }) };
+  };
+
+  if (ultima.asistida) return repetir(motivoDe('asistida'));
+
+  if (modo === 'carga') {
+    const historial = validas.map((s) => ({ fecha: s.fecha, ...resumirSeries(s.series) }));
+    const codigo = detectarEstancamiento(historial) ? 'estancamiento' : bajandoEnLasUltimas(validas) ? 'pesoBajando' : null;
+    const pesoDescarga = redondearAbajo(peso * FACTOR_DESCARGA, ultima.implemento);
+    if (codigo && pesoDescarga > 0) {
+      return {
+        ...base,
+        tipo: 'descarga',
+        series: armar(pesoDescarga, iguales(objReps)),
+        motivo: motivoDe(codigo, { pesoAnterior: peso }),
+      };
+    }
+  }
+
+  const ultimas = validas.slice(-SESIONES_PARA_SUBIR);
+  const dosCompletadas =
+    ultimas.every(completada) && (modo !== 'carga' || ultimas.every((s) => pesoMaximo(s) === peso));
+  if (dosCompletadas) {
+    if (modo !== 'carga') {
+      const reps = iguales(objReps + paso);
+      if (objReps + paso > tope) return repetir(motivoDe('topeReps', { tope }));
+      return { ...base, tipo: 'subirReps', series: armar(0, reps), motivo: motivoDe('dosCompletadas', { soloPrimera: false }) };
+    }
+    if (menor) return subirRepsPrimera('dosCompletadas', { limitadoPorEdad: true });
+    const incremento = incrementoProgresion(peso, ultima.implemento);
+    if (incremento === 0) return subirRepsPrimera('incrementoPequeno');
+    return {
+      ...base,
+      tipo: 'subirPeso',
+      series: armar(redondear2(peso + incremento), iguales(objReps)),
+      motivo: motivoDe('dosCompletadas', { incremento }),
+    };
+  }
+
+  if (completada(ultima)) return subirRepsPrimera('ultimaCompletada');
+  return repetir(motivoDe('serieCorta', { serie: faltante(ultima) }));
+}
+
+const kg = (peso) => `${formatearPesoSerie(peso)}${NBSP}kg`;
+const seg = (n) => `${formatearPesoSerie(n)}${NBSP}s`;
+
+const PORQUE_SUBIR = {
+  dosCompletadas: 'Completaste todas las series en tus 2 últimas sesiones.',
+  ultimaCompletada: 'Completaste todas las series la última vez.',
+  incrementoPequeno: 'Con este peso, el siguiente escalón sería demasiado grande: antes suma repeticiones.',
+};
+
+/** CA-11: `{ titulo, porque }` fijos, con espacio duro antes de «kg» y «s». */
+export function textoProgresion(decision) {
+  const { tipo, modo, series = [], motivo = {} } = decision ?? {};
+  const primera = series[0] ?? { peso: 0, repeticiones: 0 };
+  if (tipo === 'pocosDatos') {
+    const extra = motivo.ignoradas > 0
+      ? ` No conté ${conNumero(motivo.ignoradas, 'sesión', 'sesiones')} con datos fuera de lo normal.`
+      : '';
+    return {
+      titulo: 'Necesito más sesiones para recomendarte',
+      porque: `Llevas ${motivo.sesiones ?? 0} de ${motivo.necesarias ?? SESIONES_MINIMAS}.${extra}`,
+    };
+  }
+  if (tipo === 'subirPeso') {
+    return {
+      titulo: `Próxima vez: ${kg(primera.peso)} × ${series.map((s) => s.repeticiones).join(', ')}`,
+      porque: PORQUE_SUBIR.dosCompletadas,
+    };
+  }
+  if (tipo === 'subirReps') {
+    let titulo;
+    if (motivo.soloPrimera) {
+      const meta = modo === 'tiempo' ? seg(primera.repeticiones) : `${primera.repeticiones} repeticiones`;
+      titulo = modo === 'carga'
+        ? `Mantén ${kg(primera.peso)} y busca ${meta} en la primera serie`
+        : `Busca ${meta} en la primera serie`;
+    } else {
+      titulo = modo === 'tiempo'
+        ? `Próxima vez: ${series.map((s) => seg(s.repeticiones)).join(', ')}`
+        : `Próxima vez: ${series.map((s) => s.repeticiones).join(', ')} repeticiones`;
+    }
+    return { titulo, porque: PORQUE_SUBIR[motivo.codigo] ?? PORQUE_SUBIR.ultimaCompletada };
+  }
+  if (tipo === 'descarga') {
+    return {
+      titulo: `Toca una sesión ligera: ${conNumero(series.length, 'serie', 'series')} con ${kg(primera.peso)}`,
+      porque: motivo.codigo === 'pesoBajando'
+        ? `Tu peso máximo bajó en cada una de tus ${SESIONES_BAJADA} últimas sesiones.`
+        : 'Llevas 3 sesiones sin superar tu mejor marca.',
+    };
+  }
+  const titulo = modo === 'carga'
+    ? `Repite ${kg(primera.peso)} × ${primera.repeticiones}`
+    : modo === 'tiempo'
+      ? `Repite ${seg(primera.repeticiones)}`
+      : `Repite ${primera.repeticiones} repeticiones`;
+  const porque = motivo.codigo === 'asistida'
+    ? 'La última vez usaste ayuda en alguna serie.'
+    : motivo.codigo === 'topeReps'
+      ? 'Ya llegas al máximo de repeticiones que sugerimos.'
+      : `La última vez quedaste corto en la serie ${motivo.serie}.`;
+  return { titulo, porque };
+}
