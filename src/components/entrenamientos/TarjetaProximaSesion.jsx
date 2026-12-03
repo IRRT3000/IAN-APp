@@ -1,18 +1,34 @@
 /**
  * «Mi próxima sesión» en «Ver progreso» (Spec 271, CA-12 y CA-13): la sugerencia de la regla de la app, sin IA.
  * Solo lee las rutinas (para el objetivo); no escribe nada ni llama a Gemini.
+ * Spec 272: «Explicar con IA» redacta solo el porqué (CA-8 a CA-11). Al abrir solo se lee la caché; la IA se llama
+ * solo al tocar el botón. Si falla, se queda el porqué fijo con una línea de aviso, sin diálogo.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../base/Texto';
+import BotonIA from '../base/BotonIA';
 import { TOKENS } from '../../theme/tokens';
 import { cargarRutinas } from '../../services/rutinas';
-import { PIE_PROGRESION, decidirProgresion, textoProgresion, tratarComoMenor } from '../../utils/progresionSugerida';
+import {
+  PIE_PROGRESION,
+  decidirProgresion,
+  limpiarSesiones,
+  sesionesDeEjercicio,
+  textoProgresion,
+  tratarComoMenor,
+} from '../../utils/progresionSugerida';
+import { claveProgresionIA, construirContextoProgresion, firmaProgresionIA } from '../../utils/progresionIA';
+import { leerProgresionIA, redactarProgresion } from '../../services/progresionIA';
+import { anunciar } from '../../utils/accesibilidad';
+import { vibrarError, vibrarExito } from '../../services/haptics';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
 
-export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = null }) {
+const TEXTO_FALLO_IA = 'No se pudo redactar con IA. Te dejo la explicación de la app.';
+
+export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = null, onIrAConfiguracion }) {
   const [rutinas, setRutinas] = useState([]);
   useEffect(() => {
     let vigente = true;
@@ -31,6 +47,64 @@ export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = 
   );
   const { titulo, porque } = textoProgresion(decision);
 
+  const sesiones = useMemo(() => limpiarSesiones(sesionesDeEjercicio(entrenamientos, nombre)).validas, [entrenamientos, nombre]);
+  const contexto = useMemo(
+    () => construirContextoProgresion({ nombre, decision, sesiones, perfil }),
+    [nombre, decision, sesiones, perfil]
+  );
+  const fecha = contexto ? contexto.sesiones[contexto.sesiones.length - 1].fecha : null;
+  const firma = contexto ? firmaProgresionIA(contexto) : null;
+  const base = contexto ? claveProgresionIA(nombre, fecha) : null;
+  const llave = base && firma ? `${base}|${firma}` : null;
+  const [estado, setEstado] = useState({ llave: null, entrada: null });
+  const [pidiendo, setPidiendo] = useState(null);
+  const [fallo, setFallo] = useState(null);
+  const montadoRef = useRef(true);
+  const llaveRef = useRef(llave);
+  useEffect(() => {
+    llaveRef.current = llave;
+  }, [llave]);
+  useEffect(() => {
+    montadoRef.current = true;
+    return () => {
+      montadoRef.current = false;
+    };
+  }, []);
+
+  // CA-7: abrir solo lee la caché.
+  useEffect(() => {
+    if (!llave) return undefined;
+    let vigente = true;
+    leerProgresionIA(nombre, fecha, firma).then((entrada) => {
+      if (vigente) setEstado({ llave, entrada });
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [llave, nombre, fecha, firma]);
+
+  const entrada = llave && estado.llave === llave ? estado.entrada : null;
+
+  const pedir = async () => {
+    const pedida = llave;
+    setPidiendo(pedida);
+    setFallo(null);
+    try {
+      const nueva = await redactarProgresion({ nombre, decision, sesiones, perfil });
+      if (!montadoRef.current || !nueva || llaveRef.current !== pedida) return;
+      setEstado({ llave: pedida, entrada: nueva });
+      vibrarExito();
+      anunciar('Explicación lista');
+    } catch {
+      // CA-9: sin diálogo; se queda el porqué fijo con la línea de aviso.
+      if (!montadoRef.current || llaveRef.current !== pedida) return;
+      vibrarError();
+      setFallo(pedida);
+    } finally {
+      if (montadoRef.current) setPidiendo((actual) => (actual === pedida ? null : actual));
+    }
+  };
+
   return (
     <View style={styles.tarjeta} testID="tarjeta-proxima-sesion">
       <Text style={styles.encabezado} accessibilityRole="header" aria-level={3}>
@@ -38,8 +112,23 @@ export default function TarjetaProximaSesion({ nombre, entrenamientos, perfil = 
       </Text>
       <Text style={styles.etiqueta}>Sugerencia</Text>
       <Text style={styles.titulo}>{titulo}</Text>
-      <Text style={styles.porque}>{porque}</Text>
+      <Text style={styles.porque}>{entrada ? entrada.porque : porque}</Text>
+      {entrada ? <Text style={styles.marca}>Redactado con IA</Text> : null}
+      {!entrada && fallo !== null && fallo === llave ? <Text style={styles.porque}>{TEXTO_FALLO_IA}</Text> : null}
       {decision.motivo.limitadoPorEdad ? <Text style={styles.porque}>Sumamos repeticiones antes que peso.</Text> : null}
+      {llave && !entrada && decision.tipo !== 'pocosDatos' ? (
+        <BotonIA
+          texto="Explicar con IA"
+          etiquetaAccesible="Explicar con IA mi próxima sesión"
+          variante="secundario"
+          apartado="entrenos"
+          ocupado={pidiendo === llave}
+          onPress={pedir}
+          onIrAConfiguracion={onIrAConfiguracion}
+          testID="boton-explicar-proxima-sesion"
+          style={styles.boton}
+        />
+      ) : null}
       <Text style={styles.pie}>{PIE_PROGRESION}</Text>
     </View>
   );
@@ -57,4 +146,6 @@ const styles = StyleSheet.create({
   titulo: { ...T.title, marginTop: TOKENS.spacing.xs },
   porque: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   pie: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
+  marca: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.xs },
+  boton: { marginTop: TOKENS.spacing.sm },
 });

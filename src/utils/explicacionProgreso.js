@@ -131,7 +131,7 @@ export function construirContextoProgreso({ nombre, metrica, puntos, ultimaSesio
 }
 
 /** Spec 268 (CA-7): «80 kg × 8», «peso corporal × 10» o «40 s». */
-const textoSerieProgreso = (s) =>
+export const textoSerieProgreso = (s) =>
   s.segundos
     ? `${s.repeticiones} s`
     : s.peso > 0

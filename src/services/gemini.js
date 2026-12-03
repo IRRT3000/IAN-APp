@@ -47,6 +47,7 @@ import {
   construirPromptExplicacionProgreso,
   validarExplicacionProgreso,
 } from '../utils/explicacionProgreso';
+import { ESQUEMA_PROGRESION_IA, construirPromptProgresion, validarProgresionIA } from '../utils/progresionIA';
 import { sanearIngredientes, sumarIngredientes } from '../utils/ingredientes';
 import { perfilCompleto } from '../utils/useMetaNutricionActiva';
 import { esCardio, textoCardioGemini } from '../utils/cardio';
@@ -615,6 +616,7 @@ export const NIVEL_RAZONAMIENTO = {
   resumenDia: 'low',
   repaso: 'low',
   progreso: 'low',
+  progresion: 'low',
 };
 
 /** Tope de tokens de salida para que el razonamiento no se coma la respuesta (RF-7). */
@@ -835,7 +837,7 @@ export const mensajeParaUsuario = (fallos = [], contexto = 'comida') => {
   }
   const clase = prioritaria || fallos[fallos.length - 1]?.clase || 'SATURACION';
   if (clase === 'SEGURIDAD') {
-    return ['estudio', 'sesion', 'semana', 'resumenDia', 'repaso', 'progreso'].includes(contexto)
+    return ['estudio', 'sesion', 'semana', 'resumenDia', 'repaso', 'progreso', 'progresion'].includes(contexto)
       ? 'Gemini no pudo procesar este resumen.'
       : 'Gemini no pudo analizar esta imagen.';
   }
@@ -1667,6 +1669,38 @@ export const explicarProgresoConGemini = async (contexto, opciones = {}) => {
       const explicacion = validarExplicacionProgreso(json);
       if (!explicacion) throw respuestaIncompleta('explicación del progreso');
       return { explicacion, modeloUsado: modelo };
+    },
+    onProgreso: opciones.onProgreso,
+    timeoutMs: opciones.timeoutMs ?? TIMEOUT_CONSEJO_MS,
+    entorno: opciones.entorno,
+  });
+};
+
+/**
+ * «Mi próxima sesión» (Spec 272, CA-5): la IA redacta solo el porqué de la sugerencia; la decisión es de la regla de
+ * la Spec 271. Mismo tope que el consejo del día; la caché y la generación de datos las lleva `services/progresionIA`.
+ * @param {Object} contexto - de `construirContextoProgresion`
+ * @returns {Promise<{ progresion: { porque: string }, modeloUsado: string }>}
+ */
+export const redactarProgresionConGemini = async (contexto, opciones = {}) => {
+  if (!contexto || !Array.isArray(contexto.sesiones) || contexto.sesiones.length === 0) {
+    throw new GeminiError('No hay una sugerencia que explicar.');
+  }
+  const apiKey = await obtenerApiKeyActiva();
+  const promptTexto = construirPromptProgresion(contexto);
+  return ejecutarConFailover({
+    apiKey,
+    contexto: 'progresion',
+    construirPeticion: () => ({
+      promptTexto,
+      temperature: 0.3,
+      nivelRazonamiento: NIVEL_RAZONAMIENTO.progresion,
+      esquemaRespuesta: ESQUEMA_PROGRESION_IA,
+    }),
+    interpretar: (json, modelo) => {
+      const progresion = validarProgresionIA(json, contexto);
+      if (!progresion) throw respuestaIncompleta('explicación de la sugerencia');
+      return { progresion, modeloUsado: modelo };
     },
     onProgreso: opciones.onProgreso,
     timeoutMs: opciones.timeoutMs ?? TIMEOUT_CONSEJO_MS,

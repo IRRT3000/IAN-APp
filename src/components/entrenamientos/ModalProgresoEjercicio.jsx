@@ -314,7 +314,12 @@ export default function ModalProgresoEjercicio({
                 )}
 
                 {/* Spec 271 (CA-12): la sugerencia de la regla de la app, sobre «Sesiones». */}
-                <TarjetaProximaSesion nombre={nombreEjercicio} entrenamientos={entrenamientos} perfil={perfil} />
+                <TarjetaProximaSesion
+                  nombre={nombreEjercicio}
+                  entrenamientos={entrenamientos}
+                  perfil={perfil}
+                  onIrAConfiguracion={onIrAConfiguracion}
+                />
 
                 <Text style={styles.etiquetaSeccion}>Sesiones</Text>
                 {sesionesLista.map((dia) => {
