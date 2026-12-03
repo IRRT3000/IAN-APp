@@ -56,9 +56,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipHolgado: { paddingVertical: TOKENS.spacing.xs },
-  inactivo: { backgroundColor: C.surfaceElevated, borderColor: C.borderStrong },
+  // Spec 286: sin borde visible (fondo tenue y borde del mismo color; al presionar, ambos en borderDefault).
+  inactivo: { backgroundColor: C.surfaceInteractive, borderColor: C.surfaceInteractive },
   activo: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
-  pulsado: { backgroundColor: C.surfaceInteractive },
+  pulsado: { backgroundColor: C.borderDefault, borderColor: C.borderDefault },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: TOKENS.spacing.sm, flexShrink: 1 },
   texto: { ...TOKENS.typography.callout, fontWeight: '600', textAlign: 'center', flexShrink: 1 },
 });

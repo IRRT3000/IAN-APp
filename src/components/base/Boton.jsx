@@ -24,7 +24,8 @@ const TAMANOS = {
 const VARIANTES = {
   // Spec 074: la acción principal lleva el único acento (salvia).
   primario: { fondo: C.accent, fondoPulsado: C.accentPressed, texto: C.onAccent, borde: C.accent },
-  secundario: { fondo: C.surfaceElevated, fondoPulsado: C.surfaceInteractive, texto: C.textPrimary, borde: C.borderStrong },
+  // Spec 286: sin borde visible (fondo tenue y borde del mismo color; al presionar, ambos en borderDefault).
+  secundario: { fondo: C.surfaceInteractive, fondoPulsado: C.borderDefault, texto: C.textPrimary, borde: C.surfaceInteractive, bordePulsado: C.borderDefault },
   fantasma: { fondo: 'transparent', fondoPulsado: C.surfaceElevated, texto: C.textPrimary, borde: 'transparent' },
   peligro: { fondo: C.dangerBg, fondoPulsado: C.surfaceInteractive, texto: C.danger, borde: C.dangerBg },
 };
@@ -65,7 +66,7 @@ export default function Boton({
           paddingHorizontal: soloIcono ? 0 : t.padding,
           ...(soloIcono ? { width: t.altura } : null),
           backgroundColor: deshabilitado ? C.accentDisabled : pressed ? v.fondoPulsado : v.fondo,
-          borderColor: deshabilitado ? C.accentDisabled : v.borde,
+          borderColor: deshabilitado ? C.accentDisabled : pressed ? (v.bordePulsado ?? v.borde) : v.borde,
         },
       ]}
     >

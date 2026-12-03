@@ -282,12 +282,13 @@ const styles = StyleSheet.create({
   premium: {
     borderRadius: TOKENS.radii.md,
     borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
-    backgroundColor: C.surfaceElevated,
+    // Spec 286: como el Boton secundario, sin borde visible.
+    borderColor: C.surfaceInteractive,
+    backgroundColor: C.surfaceInteractive,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  premiumPulsado: { backgroundColor: C.surfaceInteractive },
+  premiumPulsado: { backgroundColor: C.borderDefault, borderColor: C.borderDefault },
   textoPremium: { color: C.textPrimary, flexShrink: 1 },
   textoCentrado: { textAlign: 'center' },
   marcaIA: { ...T.caption, color: C.accent },

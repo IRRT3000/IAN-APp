@@ -23,3 +23,7 @@ export { default as BotonIA } from './BotonIA';
 export { default as BotonInfo } from './BotonInfo';
 export { default as Esqueleto, ParteEntrada } from './Esqueleto';
 export { default as Tocable } from './Tocable';
+export { default as Seccion } from './Seccion';
+export { default as FilaLista } from './FilaLista';
+export { default as Separador } from './Separador';
+export { default as CifraHeroe } from './CifraHeroe';

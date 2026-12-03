@@ -1135,8 +1135,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -1237,8 +1237,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -1339,8 +1339,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -1874,8 +1874,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       "justifyContent": "center",
                     },
                     {
-                      "backgroundColor": "#1C1B19",
-                      "borderColor": "#3D3B37",
+                      "backgroundColor": "#21201D",
+                      "borderColor": "#21201D",
                       "minHeight": 36,
                       "paddingHorizontal": 12,
                     },
@@ -2107,8 +2107,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#1C1B19",
-                        "borderColor": "#3D3B37",
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -2234,8 +2234,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#1C1B19",
-                        "borderColor": "#3D3B37",
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -4773,8 +4773,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -4875,8 +4875,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -4977,8 +4977,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -5512,8 +5512,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "justifyContent": "center",
                     },
                     {
-                      "backgroundColor": "#1C1B19",
-                      "borderColor": "#3D3B37",
+                      "backgroundColor": "#21201D",
+                      "borderColor": "#21201D",
                       "minHeight": 36,
                       "paddingHorizontal": 12,
                     },
@@ -5745,8 +5745,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#1C1B19",
-                        "borderColor": "#3D3B37",
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -5872,8 +5872,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#1C1B19",
-                        "borderColor": "#3D3B37",
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -6538,8 +6538,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   "justifyContent": "center",
                 },
                 {
-                  "backgroundColor": "#1C1B19",
-                  "borderColor": "#3D3B37",
+                  "backgroundColor": "#21201D",
+                  "borderColor": "#21201D",
                   "minHeight": 44,
                   "paddingHorizontal": 16,
                 },
@@ -9002,8 +9002,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -9104,8 +9104,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -9206,8 +9206,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                           "paddingVertical": 4,
                         },
                         {
-                          "backgroundColor": "#1C1B19",
-                          "borderColor": "#3D3B37",
+                          "backgroundColor": "#21201D",
+                          "borderColor": "#21201D",
                         },
                         false,
                       ]
@@ -9741,8 +9741,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                       "justifyContent": "center",
                     },
                     {
-                      "backgroundColor": "#1C1B19",
-                      "borderColor": "#3D3B37",
+                      "backgroundColor": "#21201D",
+                      "borderColor": "#21201D",
                       "minHeight": 36,
                       "paddingHorizontal": 12,
                     },
@@ -9974,8 +9974,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#1C1B19",
-                        "borderColor": "#3D3B37",
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -10101,8 +10101,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         "justifyContent": "center",
                       },
                       {
-                        "backgroundColor": "#1C1B19",
-                        "borderColor": "#3D3B37",
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
                         "minHeight": 44,
                         "paddingHorizontal": 16,
                       },
@@ -10471,8 +10471,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   "justifyContent": "center",
                 },
                 {
-                  "backgroundColor": "#1C1B19",
-                  "borderColor": "#3D3B37",
+                  "backgroundColor": "#21201D",
+                  "borderColor": "#21201D",
                   "minHeight": 44,
                   "paddingHorizontal": 16,
                 },

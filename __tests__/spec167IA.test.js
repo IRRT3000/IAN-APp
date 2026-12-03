@@ -51,8 +51,9 @@ describe('Sin clave (CA-1, CA-2)', () => {
     const estilo = estiloDe(screen.getByRole('button'));
     expect(estilo.minHeight).toBe(TOKENS.touchTarget.ctaHeight);
     expect(estilo.borderRadius).toBe(TOKENS.radii.md);
-    expect(estilo.backgroundColor).toBe(C.surfaceElevated);
-    expect(estilo.borderColor).toBe(C.borderStrong);
+    // Spec 286: el secundario ya no tiene borde visible (fondo y borde surfaceInteractive).
+    expect(estilo.backgroundColor).toBe(C.surfaceInteractive);
+    expect(estilo.borderColor).toBe(C.surfaceInteractive);
     expect(estilo.borderStyle).toBeUndefined();
   });
 

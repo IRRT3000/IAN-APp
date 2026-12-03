@@ -1,0 +1,33 @@
+# Plan de la Spec 286
+
+## Impacto
+- Archivos nuevos: `src/components/base/Seccion.jsx`, `FilaLista.jsx`, `Separador.jsx`, `CifraHeroe.jsx`, `__tests__/spec286PiezasSinCaja.test.js`.
+- Archivos que cambian: `src/components/base/index.js` (exportar), `Boton.jsx` (variante `secundario`), `Chip.jsx` (estilo `inactivo` y `pulsado`), `BotonIA.jsx` (los colores de su estado sin IA, que copian al secundario), y los tests que fijaban `borderStrong` del secundario.
+- Ninguna pantalla cambia de acomodo. Visualmente, solo los botones secundarios, `BotonIA` sin clave y los chips sin seleccionar pierden el borde claro y quedan con fondo tenue.
+- Tema claro: `TOKENS.colors` se reescribe al arrancar con `PALETA_CLARA` (tokens.js ~275), así que basta con leer `TOKENS.colors` como hacen los demás componentes base. `surfaceInteractive` claro (#E9E7E2) sobre `canvas` claro (#F4F3EF) y oscuro (#21201D) sobre negro se distinguen; el texto `textPrimary`/`textSecondary` encima cumple AA (comentario de tokens: `textMuted` ya cumple 4,5:1 sobre `surfaceInteractive`).
+
+## Pasos
+1. **`Separador.jsx`:** `View` con `height: StyleSheet.hairlineWidth`, `backgroundColor: TOKENS.colors.borderDefault`, `marginLeft: sangria ?? 0`; `accessibilityElementsHidden` e `importantForAccessibility="no-hide-descendants"` (decorativo). Props: `sangria`, `style`.
+2. **`Seccion.jsx`:** props `titulo`, `accion` (mismo objeto que `EncabezadoSeccion`), `primera`, `children`, `style`, `testID`. `View` con `marginTop: primera ? 0 : TOKENS.layout.sectionGap`; si hay `titulo`, `<EncabezadoSeccion etiqueta={titulo} accion={accion} />`; luego `children`.
+3. **`FilaLista.jsx`:** props `titulo`, `detalle`, `valor`, `icono` (nombre Feather), `onPress`, `etiqueta`, `ultima`, `style`, `testID`.
+   - Nombre accesible: `etiqueta ?? [titulo, detalle, valor].filter(Boolean).join(', ')`.
+   - Con `onPress`: `Pulsable` con `accessibilityRole="button"`, `style={({ pressed }) => [styles.fila, !ultima && styles.linea, pressed && styles.pulsada]}`. Sin `onPress`: `View accessible` con el mismo nombre y `[styles.fila, !ultima && styles.linea]`.
+   - Contenido: fila horizontal con `gap: spacing.ms`, `alignItems: 'center'`. Icono (`Feather size 20 color textSecondary`) si hay. Columna central `flex: 1, minWidth: 0` con `titulo` (`typography.body`, `textPrimary`) y `detalle` (`typography.callout`, `textSecondary`). Si `useEscalaEfectiva() > 1.2`, el `valor` va dentro de esa columna, debajo del detalle; si no, a la derecha con `flexShrink: 0, maxWidth: '50%'`, `typography.callout`, `textSecondary`, `fontVariant: ['tabular-nums']`, `textAlign: 'right'`. Con `onPress`, `Feather chevron-right size 18 color textMuted` al final.
+   - Estilos: `fila` (`minHeight: touchTarget.minHeight`, `paddingVertical: spacing.sm`, `flexDirection: 'row'`, `alignItems: 'center'`, `gap: spacing.ms`), `linea` (`borderBottomWidth: StyleSheet.hairlineWidth`, `borderBottomColor: colors.borderDefault`), `pulsada` (`backgroundColor: colors.surfaceInteractive`).
+4. **`CifraHeroe.jsx`:** props `valor`, `unidad`, `contexto`, `cumplida`, `etiquetaAccesible`, `onPress`, `style`, `testID`.
+   - Nombre: `etiquetaAccesible ?? \`${valor}${unidad ? ' ' + unidad : ''}${contexto ? ', ' + contexto : ''}${cumplida ? ', meta cumplida' : ''}\``.
+   - Fila `alignItems: 'baseline'`, `flexWrap: 'wrap'`: cifra `typography.metricXL` color `cumplida ? accent : textPrimary`; si `cumplida`, `Feather check size 20 color accent` con `marginLeft: spacing.xs`; unidad `typography.headline` `textSecondary` `marginLeft: spacing.sm`. Debajo `contexto` en `typography.callout` `textSecondary` con `marginTop: spacing.xs`.
+   - Con `onPress`: `Pulsable accessibilityRole="button"` con el nombre; sin él, `View accessible`.
+5. **`Boton.jsx`:** `secundario: { fondo: C.surfaceInteractive, fondoPulsado: C.borderDefault, texto: C.textPrimary, borde: C.surfaceInteractive, bordePulsado: C.borderDefault }` con comentario «Spec 286: sin borde visible». En el estilo, `borderColor: deshabilitado ? C.accentDisabled : pressed ? (v.bordePulsado ?? v.borde) : v.borde`, para que al presionar fondo y borde coincidan (las demás variantes no tienen `bordePulsado` y no cambian).
+6. **`Chip.jsx`:** `inactivo: { backgroundColor: C.surfaceInteractive, borderColor: C.surfaceInteractive }`, `pulsado: { backgroundColor: C.borderDefault, borderColor: C.borderDefault }` con comentario Spec 286.
+7. **`BotonIA.jsx`:** los estilos `premium` y `premiumPulsado` pasan a fondo y borde `surfaceInteractive` (reposo) y `borderDefault` (pulsado). El estado `sinClave` con nota (borde discontinuo) no se toca.
+7b. **`DialogoApp.jsx` (~línea 34):** su botón secundario copia la variante vieja (`surfaceElevated`/`borderStrong`); se alinea con el paso 5 para que «Cancelar» se vea igual que el secundario. Se actualiza `dialogoApp.test.js` (~352) a propósito.
+8. **`base/index.js`:** exportar `Seccion`, `FilaLista`, `Separador`, `CifraHeroe`.
+9. **Tests:** `__tests__/spec286PiezasSinCaja.test.js` con CA-1 a CA-7 (render con `@testing-library/react-native` como en `spec167IA.test.js`; para CA-3 mockear `useEscalaEfectiva` de `../src/utils/escalaTexto` como hagan otros tests que ya lo mockean, buscar con grep). Para CA-7 un test estático que lea los 4 archivos sin comentarios y falle si hay `#[0-9a-fA-F]{3,6}` o `fontSize: <número>` (los `size={n}` de los iconos Feather y `maxWidth: '50%'` se permiten, como en el resto de componentes base). Para CA-3 usar el patrón de `letraGrande.test.js` (`jest.spyOn(Dimensions, 'get')` con `fontScale`). Actualizar `spec167IA.test.js` (y cualquier otro que falle por `borderStrong`/`surfaceElevated` del secundario o del chip) a los valores nuevos; anotarlos en `tasks.md`.
+9b. **Snapshots:** `__tests__/__snapshots__/caracterizacionCambioFisico.test.js.snap` y `caracterizacionOnboarding.test.js.snap` guardan los colores viejos de Chip y Boton secundario. Regenerar SOLO esos (`npx jest caracterizacionCambioFisico caracterizacionOnboarding -u`), revisar que el diff del snapshot sean solo esos colores (#1C1B19→#21201D, #3D3B37→#21201D y equivalentes) y anotarlo en `tasks.md`.
+10. `npm run gate`.
+
+## Riesgos
+- Tests que comprueban el fondo del chip o del secundario por color: buscar `surfaceElevated` y `borderStrong` en `__tests__` y revisar cuáles se refieren a estos componentes.
+- `Pulsable` envuelve en `Animated.View`; el `style` de la fila va en `style` (el `Pressable`), no en `contenedorStyle`, para que la línea y el fondo al presionar queden en el mismo elemento.
+- `useEscalaEfectiva` es un hook: llamarlo siempre, no dentro de una condición.
