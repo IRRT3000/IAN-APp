@@ -53,7 +53,7 @@ const congelar = (o) => {
 describe('CA-1 y CA-2: forma de la decisión y pocos datos', () => {
   it('devuelve tipo, modo, series, basadaEn y motivo', () => {
     const d = decidir(ses([x3(75), x3(80), x3(80)]));
-    expect(Object.keys(d).sort()).toEqual(['basadaEn', 'modo', 'motivo', 'series', 'tipo']);
+    expect(Object.keys(d).sort()).toEqual(['basadaEn', 'modo', 'motivo', 'previas', 'series', 'tipo']);
     expect(d.basadaEn).toBe('2026-11-07');
     expect(d.modo).toBe('carga');
     expect(typeof d.motivo.codigo).toBe('string');
@@ -124,7 +124,7 @@ describe('CA-4: repetir y subir repeticiones', () => {
   it('80 × 8, 8, 6 → repetir 80 × 8 nombrando la serie 3', () => {
     const d = decidir(ses([x3(80), x3(80), [[80, 8], [80, 8], [80, 6]]]));
     expect(d.tipo).toBe('repetir');
-    expect(d.series).toEqual(x3(80).map(([peso, repeticiones]) => ({ peso, repeticiones })));
+    expect(d.series).toEqual([{ peso: 80, repeticiones: 8 }, { peso: 80, repeticiones: 8 }, { peso: 80, repeticiones: 6 }]);
     expect(d.motivo).toMatchObject({ codigo: 'serieCorta', serie: 3 });
   });
 
@@ -295,7 +295,7 @@ describe('CA-10: rutina', () => {
     expect(d.tipo).toBe('repetir');
     expect(d.series).toHaveLength(4);
     expect(d.series[0]).toEqual({ peso: 60, repeticiones: 10 });
-    expect(d.motivo.serie).toBe(4);
+    expect(d.motivo).toMatchObject({ codigo: 'serieCorta', faltanSeries: true, hechas: 3, objetivo: 4 });
   });
 
   it('un ítem sin repeticiones usa el objetivo sin rutina', () => {
@@ -327,8 +327,8 @@ describe('CA-11: textos fijos', () => {
       /^Mantén 80\skg y busca 9 repeticiones en la primera serie$/
     );
     const repetir = t(ses([x3(80), x3(80), [[80, 8], [80, 8], [80, 6]]]));
-    expect(repetir.titulo).toMatch(/^Repite 80\skg × 8$/);
-    expect(repetir.porque).toBe('La última vez quedaste corto en la serie 3.');
+    expect(repetir.titulo).toMatch(/^Repite 80\skg × 8, 8, 6$/);
+    expect(repetir.porque).toBe('La última vez la serie 3 se quedó en 6 de 8 repeticiones.');
     expect(t(ses([x3(80), x3(80), x3(80), x3(80)])).titulo).toMatch(/^Toca una sesión ligera: 3 series con 70\skg$/);
     const pocos = t(ses([x3(80), x3(80)]));
     expect(pocos).toEqual({ titulo: 'Necesito más sesiones para recomendarte', porque: 'Llevas 2 de 3.' });
@@ -411,8 +411,8 @@ describe('CA-12 y CA-13: tarjeta en «Ver progreso»', () => {
       ])
     );
     await montar(ses([x3(75), x3(80), x3(80)]), ADULTO);
-    expect(await screen.findByText(/^Repite 80\skg × 8$/)).toBeTruthy();
-    expect(screen.getByText('La última vez quedaste corto en la serie 4.')).toBeTruthy();
+    expect(await screen.findByText(/^Repite 80\skg × 8, 8, 8, 8$/)).toBeTruthy();
+    expect(screen.getByText('La última vez hiciste 3 de 4 series.')).toBeTruthy();
   });
 
   it('con historial vacío no sale la tarjeta', async () => {

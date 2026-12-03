@@ -66,7 +66,10 @@ export function guardarProgresionPendiente(nombre, decision) {
       basadaEn: decision?.basadaEn,
       tipo: decision?.tipo,
       modo: decision?.modo,
-      series: (Array.isArray(decision?.series) ? decision.series : []).map((s) => ({ ...s })),
+      series: [
+        ...(Array.isArray(decision?.previas) ? decision.previas : []),
+        ...(Array.isArray(decision?.series) ? decision.series : []),
+      ].map((s) => ({ ...s })),
       creadoEn: Date.now(),
     };
     if (!clave || !esPendienteValida(entrada)) throw new Error('No se pudo guardar la sugerencia.');

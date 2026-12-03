@@ -171,7 +171,7 @@
     "gravedad": "menor",
     "confianza": "baja",
     "estado": "no-concluyente",
-    "decision": "Sin efecto visible y sin verificar; se revisa en la ronda siguiente.",
+    "decision": "Sin reproducción en la ronda 4; sin efecto visible claro. Se mira de nuevo si vuelve a salir.",
     "spec": null,
     "testers": [
       "Andres",
@@ -342,9 +342,9 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
-    "spec": null,
+    "estado": "en-spec",
+    "decision": "Verificado. Mismo arreglo que R4-10: sin denominador, anotar días hacia atrás ya no empeora la cifra. CA-3 y CA-4.",
+    "spec": "282-semana-y-constancia-claras",
     "testers": [
       "Nico"
     ],
@@ -357,9 +357,9 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "media",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
-    "spec": null,
+    "estado": "en-spec",
+    "decision": "Verificado. Se ignoran «Saltar ejercicio» y «Cómo se hace» durante 600 ms tras saltar. CA-5.",
+    "spec": "280-entreno-en-vivo-retoques",
     "testers": [
       "Nico"
     ],
@@ -372,8 +372,8 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente. Fecha y peso «0» se reproducen; el agua solo al pulsar Sumar con el campo vacío.",
     "spec": null,
     "testers": [
       "Nico"
@@ -402,9 +402,9 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
-    "spec": null,
+    "estado": "en-spec",
+    "decision": "Verificado (comportamiento de la Spec 218). Se amplía: el peso baja en cascada a las filas de la app sin peso. CA-6.",
+    "spec": "280-entreno-en-vivo-retoques",
     "testers": [
       "Nico"
     ],
@@ -432,8 +432,8 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "media",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente. Causa en useEstadoOnboarding.js:36-44 y :461.",
     "spec": null,
     "testers": [
       "Nico"
@@ -476,17 +476,18 @@
   {
     "id": "R3-31",
     "titulo": "Una caminata de 20 min cuenta como día de entreno y da la meta semanal por cumplida",
-    "tipo": "ux",
+    "tipo": "bug",
     "gravedad": "molesto",
     "confianza": "alta",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
+    "estado": "verificado",
+    "decision": "Confirmado en la ronda 4. Contar caminatas es a propósito (Spec 143, planes con caminata): decisión de Ian, propuesta 19 y PENDIENTE-IAN.",
     "spec": null,
     "testers": [
-      "Sofia"
+      "Sofia",
+      "Valeria"
     ],
     "pasos": "Plan en casa lunes y miércoles → jueves Registrar → Caminé 20 min → Inicio: «Entrenaste 3 días · Meta de la semana cumplida».",
-    "necesitaVerificar": true
+    "necesitaVerificar": false
   },
   {
     "id": "R3-32",
@@ -525,45 +526,46 @@
     "tipo": "ux",
     "gravedad": "menor",
     "confianza": "alta",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente. Si se confirma, crear materia desde el cronómetro sería función nueva (propuesta).",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente.",
     "spec": null,
     "testers": [
       "Sofia"
     ],
     "pasos": "Con solo «Química» creada → Estudio → Cronómetro: solo Química, Cancelar y Empezar.",
-    "necesitaVerificar": true
+    "necesitaVerificar": false
   },
   {
     "id": "R3-35",
     "titulo": "Ver progreso: chip «12 sesiones» con 3 sesiones; la sentadilla con peso corporal fuera del plan muestra columna «Peso (kg)»; no aparece en el catálogo",
     "tipo": "ux",
     "gravedad": "menor",
-    "confianza": "media",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
+    "confianza": "alta",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente.",
     "spec": null,
     "testers": [
       "Sofia"
     ],
     "pasos": "Sentadilla con 3 sesiones → Ver progreso (chip); abrirla desde Recientes en «Empezar ejercicio»; buscarla en el catálogo. Captura Sofia 09.",
-    "necesitaVerificar": true
+    "necesitaVerificar": false
   },
   {
     "id": "R3-36",
     "titulo": "Registro de sueño incómodo: pasos de 0,5 h, el +1 empieza en 7 h, la tarjeta de ánimo y sueño desaparece tras guardar y «Ánimo y sueño» en Registrar solo hace scroll",
     "tipo": "ux",
     "gravedad": "menor",
-    "confianza": "media",
-    "estado": "pendiente",
-    "decision": "Sin verificar en esta ronda (necesitaVerificar); se verifica en la ronda siguiente.",
+    "confianza": "alta",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente. Va junto con R4-6 (tarjeta del día, Spec 158).",
     "spec": null,
     "testers": [
       "Andres",
-      "Sofia"
+      "Sofia",
+      "Mateo"
     ],
     "pasos": "Inicio → anotar sueño con los botones; guardar y tratar de corregirlo; Registrar → «Ánimo y sueño».",
-    "necesitaVerificar": true
+    "necesitaVerificar": false
   },
   {
     "id": "R3-37",
@@ -572,7 +574,7 @@
     "gravedad": "menor",
     "confianza": "baja",
     "estado": "no-concluyente",
-    "decision": "La tester lo atribuye a la velocidad del script; sin captura clara.",
+    "decision": "Sin reproducción en la ronda 4; sin efecto visible claro. Se mira de nuevo si vuelve a salir.",
     "spec": null,
     "testers": [
       "Sofia"
@@ -587,12 +589,557 @@
     "gravedad": "menor",
     "confianza": "baja",
     "estado": "no-concluyente",
-    "decision": "La tester sospecha de su forma de probar; sin verificar.",
+    "decision": "Sin reproducción en la ronda 4; sin efecto visible claro. Se mira de nuevo si vuelve a salir.",
     "spec": null,
     "testers": [
       "Sofia"
     ],
     "pasos": "Plan «En casa, sin material» → completar sesión → mirar duración. La tester sospecha de su forma de probar.",
     "necesitaVerificar": true
+  },
+  {
+    "id": "R4-1",
+    "titulo": "Progresión: «Mi próxima sesión» contradice el «Objetivo de hoy»: dice «quedaste corto en la serie 2» cuando la corta fue la 3 (y cumplía el objetivo), pide 3 sesiones cuando el vivo progresa con 1, y «Repite 7» significa en realidad subir a 7·7·7",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: la serie se numera dentro de la sesión, «Repite» repite las series tal cual y, con pocas sesiones, la tarjeta da el mismo objetivo que el entreno en vivo. CA-1 a CA-3 y CA-6.",
+    "spec": "279-proxima-sesion-coherente",
+    "testers": [
+      "Raul",
+      "Mateo"
+    ],
+    "pasos": "Press banca 60,5×8 · 62,5×8 · 62,5×7, luego «Usar objetivo» 2 días; el día 3 hacer exacto 60,5×10 · 62,5×10 · 62,5×9 → Ver progreso → Mi próxima sesión: «Repite 62,5 kg × 10. La última vez quedaste corto en la serie 2». Dominadas 5·5·4, 6·5·4, 7·6·4: el vivo da 7·6·5 con 1 sesión previa, la tarjeta dice «Llevas 2 de 3» y luego «Repite 7» = 7·7·7. Capturas Raul-r4 09, Mateo-r4 08 y 09.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-2",
+    "titulo": "«Explicar con IA» de Mi próxima sesión inventa series («las 7 repeticiones de las 3 series») y justifica la regla equivocada",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: el prompt lleva el motivo de la app y las series reales, y la firma de la caché cambia. CA-7 y CA-8.",
+    "spec": "279-proxima-sesion-coherente",
+    "testers": [
+      "Mateo",
+      "Raul"
+    ],
+    "pasos": "Dominadas 7·6·4 el 18/12 → Ver progreso → Explicar con IA: «repetir las 7 repeticiones de las 3 series logradas». Se guarda igual en progresion_ia_v1. Raul: la IA justifica el «quedaste corto» de R4-1. Capturas Mateo-r4 10, Raul-r4 09.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-3",
+    "titulo": "«Usar en mi próxima sesión» carga 2 series cuando se hicieron 3 (desaparece la serie de aproximación de otro peso)",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: las series de menos peso se guardan aparte (`previas`) y se cargan delante. CA-4 y CA-5.",
+    "spec": "279-proxima-sesion-coherente",
+    "testers": [
+      "Raul"
+    ],
+    "pasos": "Tras R4-1, «Usar en mi próxima sesión» → empezar press banca: «Sugerencia de tu próxima sesión: 62,5 kg × 10, 10» con solo 2 filas (falta la de 60,5). Captura Raul-r4 10.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-4",
+    "titulo": "Al reabrir un ejercicio en curso (borrador) se pierden el aviso de la sugerencia, «Usar lo de la última vez» y «Volver a la sugerencia»",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: al retomar el borrador sale el aviso con «Volver a la sugerencia». CA-1 a CA-3.",
+    "spec": "280-entreno-en-vivo-retoques",
+    "testers": [
+      "Valeria",
+      "Raul"
+    ],
+    "pasos": "Con sugerencia guardada, empezar Prensa de piernas 45° (sale el aviso), cambiar reps de la serie 1, cerrar la app y volver: se reabre con los datos pero sin aviso ni botones. La sugerencia pendiente sigue en localStorage. Raul lo vio igual con press banca.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-5",
+    "titulo": "El consejo del día desaparece tras el segundo registro en la misma franja y no vuelve (caché con renovaciones:1 y firma distinta devuelve vacío)",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: con la renovación agotada se muestra el consejo guardado. CA-1.",
+    "spec": "281-consejo-y-resumen-ia",
+    "testers": [
+      "Valeria",
+      "Mateo"
+    ],
+    "pasos": "Con clave, Inicio por la mañana (sale consejo) → anotar desayuno (se renueva) → anotar otra comida → volver a Inicio: la tarjeta desaparece toda la mañana sin «Otra tarjeta». Mateo: el lunes tras el check-in no aparece consejo hasta la tarde. Captura Valeria-r4 05b.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-6",
+    "titulo": "El consejo del día queda escondido: detrás de la tarjeta de ánimo y sueño hasta anotar las dos cosas, o bajo el pliegue de Inicio",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente. Cambia el orden de la Spec 158; se decide con R3-36.",
+    "spec": null,
+    "testers": [
+      "Valeria",
+      "Sofia",
+      "Mateo"
+    ],
+    "pasos": "Abrir Inicio sin anotar sueño: no se ve consejo salvo con «Otra tarjeta»; tras anotarlo, el consejo queda abajo del todo.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-7",
+    "titulo": "Consejo del día: faltan tildes («asi», «tomate», «habitos»), el botón de acción no tiene que ver («Prioriza tu descanso» → «Ver tu año») y textos que no cuadran con los datos (pide anotar más comida yendo 290 kcal por encima; título de proteína sin comidas)",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: sin botón en consejos de descanso, tildes de palabras frecuentes y sin pedir más comida a quien llegó a su meta. CA-2 a CA-4.",
+    "spec": "281-consejo-y-resumen-ia",
+    "testers": [
+      "Sofia",
+      "Mateo",
+      "Raul",
+      "Valeria"
+    ],
+    "pasos": "Registrar ánimo «Mal» y 5,5 h de sueño → consejo «Prioriza tu descanso… asi que tomate» con botón «Ver tu año» (Sofia, Mateo). Raul 14/12: «mejorar tus habitos». Captura Raul-r4 04.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-8",
+    "titulo": "Inicio en día de descanso del plan dice «Aún no entrenas hoy. Te faltan 2 días esta semana» mientras Entrenos dice «Hoy toca descansar»",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: en día de descanso del plan, Inicio no dice «Aún no entrenas hoy». CA-1. El «pasado mañana» del viernes queda sin verificar.",
+    "spec": "282-semana-y-constancia-claras",
+    "testers": [
+      "Sofia",
+      "Valeria"
+    ],
+    "pasos": "Plan de 3 días, Sesión A el lunes → abrir Inicio el martes. Sin verificar: el viernes el fin de sesión dice «la siguiente sesión, pasado mañana» (sería domingo, no lunes).",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-9",
+    "titulo": "«Te faltan 4 días esta semana» cuando solo quedan 3 días en la semana",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "en-spec",
+    "decision": "Verificado. Si la meta pide más días de los que quedan, dice cuántos quedan. CA-2.",
+    "spec": "282-semana-y-constancia-claras",
+    "testers": [
+      "Raul"
+    ],
+    "pasos": "Meta de 4 días, viernes 1/1/2027 sin entrenos en la semana → Inicio: «Te faltan 4 días esta semana».",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-10",
+    "titulo": "Textos de constancia confusos: «Entrenaste 1 de 4 días desde tu primer registro» junto a «1 de 2 días esta semana»; «5 de 5 días desde tu primer registro»",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: sin fracción mientras la ventana es corta y sin la línea histórica en Entrenos. CA-3 a CA-5.",
+    "spec": "282-semana-y-constancia-claras",
+    "testers": [
+      "Mateo",
+      "Valeria"
+    ],
+    "pasos": "Abrir Entrenos el miércoles y el viernes con meta de 2 días: la cabecera cambia de «1 de 2» a «1 de 4 días desde tu primer registro». Relacionado con R3-22.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-11",
+    "titulo": "Menor: «Perder grasa y ganar músculo» baja la meta a 1660 kcal sin el aviso de menor que sí sale con «Bajar de peso», y la proteína sube de 62 a 83 g aunque eligió «No hago pesas» (lo segundo ya se dio por arreglado en R3-30)",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Verificado (parte de kcal). El aviso de menor sale con cualquier objetivo con déficit. CA-1. La subida de proteína con «No hago pesas» es lo previsto (Specs 267 y 274).",
+    "spec": "283-metas-y-perfil-coherentes",
+    "testers": [
+      "Sofia"
+    ],
+    "pasos": "Perfil 17 años, 52 kg, Mantener (1840 kcal, 62 g, No hago pesas) → Físico → Objetivo → «Perder grasa y ganar músculo» → Nutrición: 1660 kcal y 83 g, solo toast con Deshacer. Sin captura.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-12",
+    "titulo": "Meta de peso de 47 kg para una menor (IMC 20,7) se acepta sin ningún aviso suave",
+    "tipo": "idea",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "planificado",
+    "decision": "Idea nueva: propuesta 15 en PROPUESTAS, solo para Ian.",
+    "spec": null,
+    "testers": [
+      "Sofia"
+    ],
+    "pasos": "Alta paso 4 «Peso objetivo» 47 kg con 52 kg y 159 cm → Físico «Meta: 47 kg» sin aviso.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-13",
+    "titulo": "Adultos: metas de kcal muy bajas (1100, 960; mínimo 800 en Editar meta) se guardan sin ningún aviso; la protección del 90 % del gasto solo existe para menores",
+    "tipo": "ux",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "planificado",
+    "decision": "Idea nueva: propuesta 14 en PROPUESTAS, solo para Ian.",
+    "spec": null,
+    "testers": [
+      "Valeria",
+      "Raul"
+    ],
+    "pasos": "Nutrición → Editar meta diaria → Meta propia 1100 (gasto ~2140) → «Meta guardada». Raul: Tus metas paso 6, «Bajar 50 kcal» ×25 hasta 960 (gasto 2460). Captura Raul-r4 02.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-14",
+    "titulo": "Tus metas: al bajar las kcal, la proteína cae de 160 a 70 g aunque se eligió «Alta, 2 g por kilo»",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "en-spec",
+    "decision": "Verificado. Al cambiar las kcal en «Tus metas», los macros se reparten con la regla (g/kg y grasa mínima). CA-2 y CA-3.",
+    "spec": "283-metas-y-perfil-coherentes",
+    "testers": [
+      "Raul"
+    ],
+    "pasos": "Adulto 82 kg, proteína «Alta, 2 g por kilo» → Tus metas paso 6 → «Bajar 50 kilocalorías» 25 veces → Guardar: meta_nutricion manual 960/70/110/26.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-15",
+    "titulo": "Estatura con decimal: la vista previa muestra «158.5 cm» con punto (el resto usa coma) y al guardar se redondea a 159 sin avisar",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: la tarjeta del paso muestra la estatura que se guarda («162 cm»). CA-4.",
+    "spec": "283-metas-y-perfil-coherentes",
+    "testers": [
+      "Sofia",
+      "Valeria",
+      "Mateo",
+      "Raul"
+    ],
+    "pasos": "Alta paso 4 (o Editar perfil) → estatura «161,5» → resumen «161.5 cm» junto a «74,6 kg» → guardar: alturaCm 162. El redondeo lo pide la Spec 277 CA-7, pero los 4 testers lo leen como que no les hizo caso. Capturas Valeria-r4 01, Mateo-r4 01.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-16",
+    "titulo": "Editar perfil trae como «Peso de hoy» el peso del alta (o redondeado) y al guardar devuelve pesoKgActual a ese valor, distinto del último pesaje",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: en «Editar perfil», «Peso de hoy» es el peso actual y guardar sin tocarlo no lo cambia. CA-5.",
+    "spec": "283-metas-y-perfil-coherentes",
+    "testers": [
+      "Valeria",
+      "Sofia"
+    ],
+    "pasos": "Martes anotar 74,3 kg → Físico → Editar → paso estatura y peso: «Peso de hoy» 74,6 → Guardar cambios: perfil 74,6, último pesaje 74,3. Sofia: 52 en vez de 52,4.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-17",
+    "titulo": "Resumen con IA con objetivo «Bajar de peso» dice «Faltó llegar a la meta de calorías… Come algo nutritivo» a las 21:30 y no menciona la proteína",
+    "tipo": "ux",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: el resumen recibe proteína, objetivo y hora, con reglas para el déficit, la proteína y la noche. CA-5 a CA-7.",
+    "spec": "281-consejo-y-resumen-ia",
+    "testers": [
+      "Valeria"
+    ],
+    "pasos": "Objetivo Bajar de peso, 1165 de 1600 kcal y 73 de 131 g de proteína → Inicio → Resumen del día → Resumen con IA. Captura Valeria-r4 13.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-18",
+    "titulo": "Editar una comida: cambiar las kcal escala los macros en proporción, así que un error de dedo (460 → 46) nunca dispara «Las calorías no cuadran» y al volver a 460 quedan macros desviados (21/71/11 → 24/82/13)",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Valeria"
+    ],
+    "pasos": "Nutrición → «Desayuno avena» 460 kcal (P21 C71 G11) → Editar → 46 → guardar → reabrir → 460 → guardar: 24/82/13.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-19",
+    "titulo": "Porción tras corregir solo las kcal parte de lo guardado (380 → ½ = 230) y al tocar «1» se pierde la corrección; con un macro editado sí escala desde lo corregido",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir. Ojo: es lo que pide la Spec 276 (CA-2).",
+    "spec": null,
+    "testers": [
+      "Valeria"
+    ],
+    "pasos": "Editar comida avena 460 → poner 380 → tocar «½»: 230; tocar «1»: 460. Es lo que pide la Spec 276 CA-2, pero confunde.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-20",
+    "titulo": "Doble toque en «Calcular con IA» hace 2 llamadas reales a Gemini (en otros botones de IA el doble toque hace 1)",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Raul",
+      "Valeria",
+      "Mateo"
+    ],
+    "pasos": "Nutrición → Manual → escribir comida → doble toque rápido en «Calcular con IA»: 2 peticiones en red. Valeria vio 2 peticiones en un análisis de comida y Mateo 2 seguidas en «Analizar mi día» (Estudio), sin saber si fue doble toque o reintento.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-21",
+    "titulo": "Calcular con IA con cantidades absurdas devuelve todo a 0 kcal sin ingredientes ni mensaje, y «Guardar» sigue activo",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente.",
+    "spec": null,
+    "testers": [
+      "Raul"
+    ],
+    "pasos": "Registrar comida → «37 kg de arroz blanco, 500 huevos fritos y -3 manzanas» → Calcular con IA: todos los campos a 0, sin aviso. Captura Raul-r4 07.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-22",
+    "titulo": "Calcular con IA da valores muy distintos para el mismo texto (Coca-Cola 600 ml: 250 y luego 85 kcal) y algunos parecen bajos (totopos fritos a 3 kcal/g)",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Raul",
+      "Valeria"
+    ],
+    "pasos": "Mismo texto «3 slices pepperoni pizza + 1 coca cola 600ml…» dos veces: 250 kcal y luego 85 kcal / 15 g de carbohidratos. Valeria: chilaquiles verdes porción mediana 485 kcal con 80 g de totopos = 240 kcal. Captura Raul-r4 03.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-23",
+    "titulo": "El aviso «Las calorías no cuadran» no sale al guardar una comida de la IA con las kcal corregidas a mano (1250 kcal con macros de ~975); en manual sí sale",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Raul"
+    ],
+    "pasos": "Calcular con IA → corregir kcal a mano a 1250 con macros que suman ~975 → Guardar: sin aviso. Manual 100 kcal con P50/C50/G50 sí avisa (captura Raul-r4 08).",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-24",
+    "titulo": "Plan de repaso se queda en el día en que se armó: días después sigue diciendo «Plan del 14 de diciembre · Hoy…» y «Mañana…» con temas ya dominados; a las 23:15 propone 45 min más «hoy»",
+    "tipo": "bug",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "verificado",
+    "decision": "Verificado; no cabe en las 5 specs de esta ronda, queda para la siguiente.",
+    "spec": null,
+    "testers": [
+      "Mateo"
+    ],
+    "pasos": "Lunes 14 23:15 armar plan de repaso con IA → estudiar mar–vie → abrir Estudio el viernes 18: sigue el plan del 14 con «Hoy» y «Mañana». Solo existe plan_repaso_v1:2026-12-14. Captura Mateo-r4 07.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-25",
+    "titulo": "Sin red, «Volver a armar el plan» solo dice «No se pudo armar el plan» (no dice que falta conexión) y deja el plan viejo como si fuera de hoy",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Mateo"
+    ],
+    "pasos": "Bloquear Gemini → Estudio → Plan de repaso → «Volver a armar el plan».",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-26",
+    "titulo": "Ejercicios por tiempo (plancha) nunca reciben «Objetivo de hoy»; solo «La última vez» y «Repetir»",
+    "tipo": "idea",
+    "gravedad": "molesto",
+    "confianza": "alta",
+    "estado": "planificado",
+    "decision": "Idea nueva: propuesta 16 en PROPUESTAS, solo para Ian.",
+    "spec": null,
+    "testers": [
+      "Mateo"
+    ],
+    "pasos": "Plancha 45·40·35 s el martes → abrir la plancha el viernes: solo «La última vez» y «Repetir».",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-27",
+    "titulo": "En ejercicios con peso corporal, «Usar objetivo» y «Usar lo de la última vez» ponen «0» en el campo de peso en vez de dejarlo vacío con «Mi peso»",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "en-spec",
+    "decision": "Se arregla: en peso corporal, «Usar objetivo» y «Repetir» dejan el peso vacío («Mi peso»). CA-4.",
+    "spec": "280-entreno-en-vivo-retoques",
+    "testers": [
+      "Sofia",
+      "Mateo"
+    ],
+    "pasos": "Dominadas con objetivo → «Usar objetivo»: peso «0». Sofia: sentadilla con peso corporal → «Usar lo de la última vez»: «0». Lo guardado es correcto (peso 0, corporal). Captura Sofia-r4 13. Relacionado con R3-35.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-28",
+    "titulo": "En el entreno en vivo «Repetir» es el botón principal (oscuro) y «Usar objetivo» el secundario; una principiante toca «Repetir» por instinto",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Valeria"
+    ],
+    "pasos": "Ejercicio con «La última vez» y «Objetivo de hoy» en el entreno en vivo: comparar los dos botones.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-29",
+    "titulo": "Inicio el primer día propone «¿Tu primer entreno? Empieza con un plan en casa, sin material» a una usuaria que va al gym",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Valeria"
+    ],
+    "pasos": "Alta con gym de máquinas 3 días → Inicio el primer día.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-30",
+    "titulo": "Al recargar durante el descanso del entreno en vivo se pierde el temporizador (la serie sí se conserva)",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Raul"
+    ],
+    "pasos": "Entreno en vivo → marcar serie → durante el descanso recargar la página.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-31",
+    "titulo": "Detalles sueltos: Físico «Experiencia 2 años» vs resumen «2 años, 11 meses… Avanzado»; Editar perfil confirma con el texto del alta «Perfil listo. Ya puedes registrar…»; dos pesos «En ayunas» el mismo día sin preguntar si reemplazar; en la plancha «2:75» se ignora sin aviso",
+    "tipo": "ux",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Raul"
+    ],
+    "pasos": "Físico vs resumen de experiencia; Editar perfil → Guardar; anotar dos pesos en ayunas el mismo día; escribir «2:75» en una serie por tiempo.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-32",
+    "titulo": "Sin red, el aviso «Preparando tu consejo» aparece también en Estudio, Nutrición y Físico, y el consejo se pide 3 veces seguidas",
+    "tipo": "bug",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "pendiente",
+    "decision": "Sin verificar en la ronda 4 (necesitaVerificar); se reproduce en la ronda siguiente antes de decidir.",
+    "spec": null,
+    "testers": [
+      "Sofia"
+    ],
+    "pasos": "Cortar la red → abrir Inicio y cambiar a Estudio, Nutrición y Físico; mirar las peticiones del consejo.",
+    "necesitaVerificar": true
+  },
+  {
+    "id": "R4-33",
+    "titulo": "Calistenia: «Kilos movidos 0 kg» no aporta y no hay plan de 2 días ni de calistenia con dominadas (los de 6 semanas son de 3 días)",
+    "tipo": "idea",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "planificado",
+    "decision": "Idea nueva: propuesta 17 en PROPUESTAS, solo para Ian.",
+    "spec": null,
+    "testers": [
+      "Mateo"
+    ],
+    "pasos": "Entrenar solo con peso corporal 2 días por semana y mirar el resumen y los planes.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-34",
+    "titulo": "Que la IA venga incluida sin tener que sacar una clave de Google AI Studio (nadie de su salón la pegaría)",
+    "tipo": "idea",
+    "gravedad": "menor",
+    "confianza": "media",
+    "estado": "planificado",
+    "decision": "Idea nueva: propuesta 18 en PROPUESTAS, solo para Ian.",
+    "spec": null,
+    "testers": [
+      "Sofia"
+    ],
+    "pasos": "Comentario de pago en el informe.",
+    "necesitaVerificar": false
+  },
+  {
+    "id": "R4-35",
+    "titulo": "Entorno: el servidor de 8099 no respondía al empezar y había un perfil y capturas de un intento anterior de Mateo sin informe",
+    "tipo": "entorno",
+    "gravedad": "menor",
+    "confianza": "alta",
+    "estado": "descartado",
+    "decision": "Entorno (servidor de prueba y perfil previo de Mateo); no es de la app.",
+    "spec": null,
+    "testers": [
+      "Mateo"
+    ],
+    "pasos": "Mateo volvió a levantar el servidor estático con la misma compilación de /tmp/ixn-web y apartó el perfil previo.",
+    "necesitaVerificar": false
   }
 ]

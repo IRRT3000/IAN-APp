@@ -161,8 +161,10 @@ const bajandoEnLasUltimas = (validas) => {
 
 /**
  * Regla 5. `menor` es true por defecto: si el llamador lo olvida, nunca se sugiere subir peso.
+ * `previas` (Spec 279): en carga y sin rutina, las series de la última sesión con menos peso que el máximo, en su
+ * orden; vacío en descarga, pocos datos, peso corporal, tiempo y con rutina.
  * @returns {{ tipo: string, modo: string, series: Array<{ peso: number, repeticiones: number, segundos?: true }>,
- *   basadaEn: string|null, motivo: Object }}
+ *   previas: Array<{ peso: number, repeticiones: number }>, basadaEn: string|null, motivo: Object }}
  */
 export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor = true } = {}) {
   const { validas, ignoradas } = limpiarSesiones(sesionesDeEjercicio(entrenamientos, nombre));
@@ -177,6 +179,7 @@ export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor 
       ...base,
       tipo: 'pocosDatos',
       series: [],
+      previas: [],
       motivo: motivoDe('pocosDatos', { sesiones: validas.length, necesarias: SESIONES_MINIMAS }),
     };
   }
@@ -186,27 +189,42 @@ export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor 
   const objSeries = ruta?.series ?? trabajoUltima.length;
   const objReps = ruta?.repeticiones ?? trabajoUltima[0].repeticiones;
   const peso = modo === 'carga' ? pesoMaximo(ultima) : 0;
+  const previas =
+    modo === 'carga' && !ruta
+      ? ultima.series.filter((s) => s.peso < peso).map(({ peso: p, repeticiones }) => ({ peso: p, repeticiones }))
+      : [];
+  const conPrevias = { ...base, previas };
   const tope = modo === 'carga' ? TOPE_REPS_CARGA : modo === 'tiempo' ? SEGUNDOS_MAX : REPS_RARAS;
   const paso = modo === 'tiempo' ? PASO_SEGUNDOS : 1;
   const armar = (pesoSerie, reps) =>
     reps.map((r) => ({ peso: pesoSerie, repeticiones: r, ...(modo === 'tiempo' ? { segundos: true } : {}) }));
   const iguales = (r) => Array.from({ length: objSeries }, () => r);
 
-  const repetir = (extra) => ({ ...base, tipo: 'repetir', series: armar(peso, iguales(objReps)), motivo: extra });
+  const repetir = (extra) => ({ ...conPrevias, tipo: 'repetir', series: armar(peso, iguales(objReps)), motivo: extra });
+  // Spec 279 (CA-3): repetir por una serie corta son las series de trabajo de la última vez tal cual, rellenas con
+  // `objReps` hasta `objSeries` si la rutina pide más o recortadas a `objSeries` si pide menos.
+  const repetirComoLaUltima = (extra) => {
+    const hechas = trabajoUltima.map((s) => s.repeticiones);
+    const reps = [...hechas, ...Array.from({ length: Math.max(0, objSeries - hechas.length) }, () => objReps)];
+    return { ...conPrevias, tipo: 'repetir', series: armar(peso, reps.slice(0, objSeries)), motivo: extra };
+  };
   // Sin rutina, el objetivo de cada sesión son las repeticiones de su propia primera serie de trabajo.
+  // Spec 279 (CA-1): `serie` es la posición en la sesión, con las de menos peso; null si la sesión está completa.
   const faltante = (sesion) => {
     const trabajo = seriesDeTrabajo(sesion, modo);
     const meta = ruta?.repeticiones ?? trabajo[0].repeticiones;
     const corta = trabajo.findIndex((s) => s.repeticiones < meta);
-    if (corta >= 0) return corta + 1;
-    return trabajo.length < objSeries ? trabajo.length + 1 : 0;
+    if (corta >= 0) {
+      return { serie: sesion.series.indexOf(trabajo[corta]) + 1, hechas: trabajo[corta].repeticiones, meta };
+    }
+    return trabajo.length < objSeries ? { faltanSeries: true, hechas: trabajo.length, objetivo: objSeries } : null;
   };
-  const completada = (sesion) => faltante(sesion) === 0;
+  const completada = (sesion) => faltante(sesion) === null;
   const subirRepsPrimera = (codigo, extra = {}) => {
     const primera = objReps + paso;
     if (primera > tope) return repetir(motivoDe('topeReps', { tope, ...extra }));
     const reps = iguales(objReps).map((r, i) => (i === 0 ? primera : r));
-    return { ...base, tipo: 'subirReps', series: armar(peso, reps), motivo: motivoDe(codigo, { soloPrimera: true, ...extra }) };
+    return { ...conPrevias, tipo: 'subirReps', series: armar(peso, reps), motivo: motivoDe(codigo, { soloPrimera: true, ...extra }) };
   };
 
   if (ultima.asistida) return repetir(motivoDe('asistida'));
@@ -219,6 +237,7 @@ export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor 
       return {
         ...base,
         tipo: 'descarga',
+        previas: [],
         series: armar(pesoDescarga, iguales(objReps)),
         motivo: motivoDe(codigo, { pesoAnterior: peso }),
       };
@@ -232,13 +251,13 @@ export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor 
     if (modo !== 'carga') {
       const reps = iguales(objReps + paso);
       if (objReps + paso > tope) return repetir(motivoDe('topeReps', { tope }));
-      return { ...base, tipo: 'subirReps', series: armar(0, reps), motivo: motivoDe('dosCompletadas', { soloPrimera: false }) };
+      return { ...conPrevias, tipo: 'subirReps', series: armar(0, reps), motivo: motivoDe('dosCompletadas', { soloPrimera: false }) };
     }
     if (menor) return subirRepsPrimera('dosCompletadas', { limitadoPorEdad: true });
     const incremento = incrementoProgresion(peso, ultima.implemento);
     if (incremento === 0) return subirRepsPrimera('incrementoPequeno');
     return {
-      ...base,
+      ...conPrevias,
       tipo: 'subirPeso',
       series: armar(redondear2(peso + incremento), iguales(objReps)),
       motivo: motivoDe('dosCompletadas', { incremento }),
@@ -246,7 +265,8 @@ export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor 
   }
 
   if (completada(ultima)) return subirRepsPrimera('ultimaCompletada');
-  return repetir(motivoDe('serieCorta', { serie: faltante(ultima) }));
+  const corta = faltante(ultima);
+  return repetirComoLaUltima(motivoDe('serieCorta', corta));
 }
 
 const kg = (peso) => `${formatearPesoSerie(peso)}${NBSP}kg`;
@@ -300,16 +320,27 @@ export function textoProgresion(decision) {
     };
   }
   const titulo = modo === 'carga'
-    ? `Repite ${kg(primera.peso)} × ${primera.repeticiones}`
+    ? `Repite ${kg(primera.peso)} × ${series.map((s) => s.repeticiones).join(', ')}`
     : modo === 'tiempo'
-      ? `Repite ${seg(primera.repeticiones)}`
-      : `Repite ${primera.repeticiones} repeticiones`;
+      ? `Repite ${series.map((s) => seg(s.repeticiones)).join(', ')}`
+      : `Repite ${series.map((s) => s.repeticiones).join(', ')} repeticiones`;
+  const unidad = modo === 'tiempo' ? seg : (n) => conNumero(n, 'repetición', 'repeticiones');
   const porque = motivo.codigo === 'asistida'
     ? 'La última vez usaste ayuda en alguna serie.'
     : motivo.codigo === 'topeReps'
       ? 'Ya llegas al máximo de repeticiones que sugerimos.'
-      : `La última vez quedaste corto en la serie ${motivo.serie}.`;
+      : motivo.faltanSeries
+        ? `La última vez hiciste ${motivo.hechas} de ${conNumero(motivo.objetivo, 'serie', 'series')}.`
+        : `La última vez la serie ${motivo.serie} se quedó en ${motivo.hechas} de ${unidad(motivo.meta)}.`;
   return { titulo, porque };
+}
+
+/** Spec 279 (CA-5): «Antes, como la última vez: 60,5 kg × 10.» con las `previas`; null si no hay. */
+export function textoPrevias(decision) {
+  const previas = Array.isArray(decision?.previas) ? decision.previas : [];
+  if (previas.length === 0) return null;
+  const lista = previas.map((s) => `${kg(s.peso)} × ${s.repeticiones}`).join(', ');
+  return `Antes, como la última vez: ${lista}.`;
 }
 
 /**
@@ -321,7 +352,7 @@ export function objetivoDesdeProgresion(decision, ultimaSesion) {
   if (decision.tipo === 'repetir') return null;
   return {
     tipo: decision.tipo === 'subirPeso' ? 'peso' : decision.tipo === 'descarga' ? 'descarga' : 'reps',
-    series: decision.series.map(({ peso, repeticiones }) => ({ peso, repeticiones })),
+    series: [...(decision.previas ?? []), ...decision.series].map(({ peso, repeticiones }) => ({ peso, repeticiones })),
     explicacion: textoProgresion(decision).porque,
   };
 }

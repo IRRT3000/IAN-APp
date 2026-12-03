@@ -15,14 +15,18 @@ import { TOKENS } from '../../theme/tokens';
 import { cargarRutinas } from '../../services/rutinas';
 import {
   PIE_PROGRESION,
+  SESIONES_MINIMAS,
   decidirProgresion,
   limpiarSesiones,
   sesionesDeEjercicio,
   sugerenciaVigente,
+  textoPrevias,
   textoProgresion,
   tratarComoMenor,
 } from '../../utils/progresionSugerida';
 import { ultimaSesionEjercicio } from '../../utils/progresoEjercicio';
+import { objetivoDeHoy } from '../../utils/objetivoSerie';
+import { explicacionObjetivo, resumenSeriesCorto } from './TarjetaUltimaSesion';
 import {
   cargarProgresionesPendientes,
   guardarProgresionPendiente,
@@ -63,10 +67,17 @@ export default function TarjetaProximaSesion({
     () => decidirProgresion({ entrenamientos, nombre, rutinas, menor: tratarComoMenor(perfil) }),
     [entrenamientos, nombre, rutinas, perfil]
   );
-  const { titulo, porque } = textoProgresion(decision);
-
   // Spec 273 (CA-13): la misma última sesión que verá Live Mode.
   const ultimaSesion = useMemo(() => ultimaSesionEjercicio(entrenamientos, nombre), [entrenamientos, nombre]);
+  // Spec 279 (CA-6): con pocas sesiones, el mismo «Objetivo de hoy» que Live Mode (Spec 083).
+  const objetivoPocos =
+    decision.tipo === 'pocosDatos' && decision.modo !== 'tiempo' ? objetivoDeHoy(ultimaSesion) : null;
+  const { titulo, porque } = objetivoPocos
+    ? {
+        titulo: `Próxima vez: ${resumenSeriesCorto(objetivoPocos.series)}`,
+        porque: `${explicacionObjetivo(objetivoPocos)} · Con ${SESIONES_MINIMAS} sesiones te doy una sugerencia completa: llevas ${decision.motivo.sesiones}.`,
+      }
+    : textoProgresion(decision);
   const conDecision = decision.tipo !== 'pocosDatos';
   const coincide = conDecision && decision.basadaEn !== null && decision.basadaEn === ultimaSesion?.fecha;
   const [pendientes, setPendientes] = useState({});
@@ -163,6 +174,7 @@ export default function TarjetaProximaSesion({
       <Text style={styles.etiqueta}>Sugerencia</Text>
       <Text style={styles.titulo}>{titulo}</Text>
       <Text style={styles.porque}>{entrada ? entrada.porque : porque}</Text>
+      {textoPrevias(decision) ? <Text style={styles.porque}>{textoPrevias(decision)}</Text> : null}
       {entrada ? <Text style={styles.marca}>Redactado con IA</Text> : null}
       {!entrada && fallo !== null && fallo === llave ? <Text style={styles.porque}>{TEXTO_FALLO_IA}</Text> : null}
       {decision.motivo.limitadoPorEdad ? <Text style={styles.porque}>Sumamos repeticiones antes que peso.</Text> : null}

@@ -11,6 +11,7 @@ import { fechaLegibleIA, humanizarFechasISO } from './dateUtilsLocal';
 import { nombreParaClave, textoSerieProgreso } from './explicacionProgreso';
 import { nombreCanonicoEjercicio } from './nombresEjercicio';
 import { etiquetaObjetivo } from './textosObjetivo';
+import { textoProgresion } from './progresionSugerida';
 
 export const PREFIJO_PROGRESION_IA = '@fitness_tracker_progresion_ia_v1:';
 /** Como mucho 30 frases guardadas: al guardar se quitan las de `creadoEn` más antiguo. */
@@ -47,13 +48,24 @@ export function construirContextoProgresion({ nombre, decision, sesiones, perfil
     .filter((s) => typeof s?.fecha === 'string' && RE_FECHA.test(s.fecha) && Array.isArray(s.series) && s.series.length > 0)
     .slice(-MAX_SESIONES)
     .map((s) => ({ fecha: s.fecha, series: s.series.slice(0, MAX_SERIES).map(serieLimpia) }));
-  const series = (Array.isArray(decision.series) ? decision.series : []).slice(0, MAX_SERIES).map(serieLimpia);
+  const series = [...(decision.previas ?? []), ...(Array.isArray(decision.series) ? decision.series : [])]
+    .slice(0, MAX_SERIES)
+    .map(serieLimpia);
   if (!ejercicio || lista.length === 0 || series.length === 0) return null;
   const objetivo =
     typeof perfil?.objetivo === 'string' && perfil.objetivo.trim() ? etiquetaObjetivo(perfil.objetivo.trim()) : null;
   const dias = perfil?.diasEntrenoSemana;
   const diasEntrenoSemana = Number.isInteger(dias) && dias >= 0 && dias <= 7 ? dias : null;
-  return { ejercicio, tipo: decision.tipo, modo: decision.modo, series, sesiones: lista, objetivo, diasEntrenoSemana };
+  return {
+    ejercicio,
+    tipo: decision.tipo,
+    modo: decision.modo,
+    series,
+    porque: textoProgresion(decision).porque,
+    sesiones: lista,
+    objetivo,
+    diasEntrenoSemana,
+  };
 }
 
 /**
@@ -66,6 +78,7 @@ export function firmaProgresionIA(contexto) {
     tipo: contexto?.tipo,
     modo: contexto?.modo,
     series: contexto?.series,
+    porque: contexto?.porque,
     sesiones: (contexto?.sesiones ?? []).map((s) => s.series),
   });
   let h = 0x811c9dc5;
@@ -104,7 +117,7 @@ export const ESQUEMA_PROGRESION_IA = Object.freeze({
 const TEXTO_TIPO = Object.freeze({
   subirPeso: 'subir peso',
   subirReps: 'sumar repeticiones',
-  repetir: 'repetir lo de la última vez',
+  repetir: 'repetir las mismas series de la última vez',
   descarga: 'una sesión ligera, con menos peso',
 });
 const TEXTO_MODO = Object.freeze({ carga: 'con peso', corporal: 'con peso corporal', tiempo: 'por tiempo' });
@@ -128,12 +141,13 @@ export function construirPromptProgresion(c) {
 La app ya decidió la sugerencia para la próxima sesión del ejercicio "${c.ejercicio}". Explica en una o dos frases, en español sencillo y en segunda persona, por qué la app sugiere esto, con las cifras de abajo. No cambies la sugerencia ni propongas otra.
 
 SUGERENCIA DE LA APP (${TEXTO_MODO[c.modo]}): ${TEXTO_TIPO[c.tipo]}. Próxima vez: ${lineaSeries(c.series)}
+MOTIVO DE LA APP: ${c.porque}
 
 ÚLTIMAS SESIONES:
 ${sesiones}${extra ? `\n\n${extra}` : ''}
 
 REGLAS:
-1. Usa solo estos datos; no inventes cifras, fechas ni ejercicios. Si nombras un peso, usa solo los pesos de arriba.
+1. Usa solo estos datos; no inventes cifras, fechas ni ejercicios. Si nombras un peso, usa solo los pesos de arriba. Explica la sugerencia con ese motivo; no des otro y no digas cuántas series o repeticiones logró si no está en los datos.
 2. Llámala siempre «sugerencia».
 3. No hables de dolor, lesiones, salud, medicamentos ni suplementos, ni del 1RM.${reglaSubir}
 4. Escribe los pesos con cifras y «kg» después de un espacio, como «80 kg»; nunca en libras.

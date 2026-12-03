@@ -1,0 +1,12 @@
+import {open,text,inputs,shot,c,typ,ls} from './h.mjs';
+const {ctx,page}=await open(17,7,20,{ai:false});
+let t=await text(page); let i=t.indexOf('Tu constancia'); console.log(t.slice(i,i+400).replace(/\n+/g,' | '));
+await page.getByLabel('Cambiar meta semanal').first().click(); await page.waitForTimeout(1200);
+t=await text(page); console.log('META SEM:',t.slice(t.lastIndexOf('Físico\n')+7).replace(/\n+/g,' | ').slice(0,900));
+await shot(page,'tmp-metasem');
+await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+await page.getByLabel('Nutrición',{exact:true}).last().click(); await page.waitForTimeout(2000);
+await page.getByLabel('Editar meta diaria').first().click(); await page.waitForTimeout(1500);
+t=await text(page); console.log('META KCAL:',t.slice(t.lastIndexOf('Físico\n')+7).replace(/\n+/g,' | ').slice(0,1500)); await inputs(page);
+const b=await page.evaluate(()=>[...document.querySelectorAll('[role=button],button,[role=radio]')].filter(e=>e.offsetParent).map(b=>((b.getAttribute('aria-label')||b.innerText||'').trim().replace(/\n/g,' ')).slice(0,70)).filter(Boolean)); console.log(b.slice(-20).join(' || '));
+await ctx.close();

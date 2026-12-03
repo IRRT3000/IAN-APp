@@ -283,7 +283,10 @@ describe('CA-3 y CA-13: botón en la tarjeta', () => {
 
   it('con pocos datos no hay botón ni línea de datos raros', async () => {
     await montar(LISTA.slice(0, 2));
-    expect(screen.getByText('Necesito más sesiones para recomendarte')).toBeTruthy();
+    expect(screen.getByText(/^Próxima vez: 80 × 9 · 80 × 9 · 80 × 9\skg$/)).toBeTruthy();
+    expect(
+      screen.getByText('Una repetición más que la última vez · Con 3 sesiones te doy una sugerencia completa: llevas 2.')
+    ).toBeTruthy();
     expect(botonUsar()).toBeNull();
     expect(screen.queryByText(/datos raros/)).toBeNull();
   });

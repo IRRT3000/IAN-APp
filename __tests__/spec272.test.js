@@ -131,7 +131,7 @@ describe('CA-1: contexto', () => {
       sesiones: sesionesValidas(larga),
       perfil: ADULTO,
     });
-    expect(Object.keys(c).sort()).toEqual(['diasEntrenoSemana', 'ejercicio', 'modo', 'objetivo', 'series', 'sesiones', 'tipo']);
+    expect(Object.keys(c).sort()).toEqual(['diasEntrenoSemana', 'ejercicio', 'modo', 'objetivo', 'porque', 'series', 'sesiones', 'tipo']);
     expect(c.ejercicio).toBe('Press banca');
     expect(c.objetivo).toBe('Ganar músculo');
     expect(c.diasEntrenoSemana).toBe(4);

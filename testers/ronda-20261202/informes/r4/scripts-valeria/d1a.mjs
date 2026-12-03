@@ -1,0 +1,12 @@
+import {open,text,inputs,shot,c,typ,ls} from './h.mjs';
+const {ctx,page}=await open(14,8,7,{ai:true});
+await page.getByLabel('Abrir configuración').first().click(); await page.waitForTimeout(1200);
+await page.getByRole('radio',{name:'Entreno',exact:true}).click({force:true}); await page.waitForTimeout(500);
+await page.getByRole('switch',{name:'Estudio',exact:true}).click({force:true}); await page.waitForTimeout(500);
+await page.getByRole('checkbox',{name:'Estudio',exact:true}).click({force:true}); await page.waitForTimeout(800);
+let t=await text(page); let i=t.indexOf('Pestañas visibles'); console.log(t.slice(i,i+700).replace(/\n+/g,' | '));
+await page.goto('http://127.0.0.1:8099'); await page.waitForTimeout(4000);
+t=await text(page); console.log(t.replace(/\n/g,' | ').slice(0,1200));
+const o=await ls(page); console.log(o['@fitness_tracker_preferencias_v1']);
+await shot(page,'tmp-inicio2');
+await ctx.close();
