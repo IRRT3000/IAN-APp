@@ -1,6 +1,7 @@
 /**
  * Spec 291: Estudio sin cajas. Parte A: cifra del día (CA-1), pestañas de texto (CA-2),
  * sesiones en filas (CA-3) y CA-7 en lo que toca la Parte A.
+ * Parte B: `BotonIA forma="fila"` (CA-4), «Con IA» (CA-5), estadísticas sin cajas (CA-6) y CA-7 en lo suyo.
  */
 import '../test-utils/setupComponentes';
 import fs from 'fs';
@@ -15,6 +16,11 @@ import { fechaCortaDiaMes } from '../src/utils/etiquetasFecha';
 import { usarMiercoles } from '../test-utils/relojFijo';
 import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 import { TOKENS } from '../src/theme/tokens';
+import BotonIA, { DETALLE_FILA_SIN_CLAVE } from '../src/components/base/BotonIA';
+import ResumenEstudioCard from '../src/components/ResumenEstudioCard';
+import TarjetaPlanRepaso from '../src/components/estudio/TarjetaPlanRepaso';
+import EstadisticasEstudioCard from '../src/components/EstadisticasEstudioCard';
+import * as alertas from '../src/utils/alertUtils';
 
 jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
 
@@ -201,5 +207,233 @@ describe('CA-7 (Parte A): sin cajas ni números sueltos en lo tocado', () => {
       expect([nombre, cuerpo && sinNumerosSueltos(cuerpo)]).toEqual([nombre, null]);
     }
     expect(codigo).not.toMatch(/pastillaFiltroActiva|puntoCategoriaPastilla|name="grid"/);
+  });
+});
+
+describe('CA-4: BotonIA forma="fila"', () => {
+  let espiaAlerta;
+  beforeEach(() => {
+    espiaAlerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
+  });
+  afterEach(() => espiaAlerta.mockRestore());
+
+  const fila = (props) => (
+    <BotonIA forma="fila" texto="Resumen de hoy" detalle="Analiza tu día de estudio" testID="fila" {...props} />
+  );
+  const comunes = (boton) => {
+    expect(plano(boton.props.style).minHeight).toBeGreaterThanOrEqual(48);
+    expect(plano(boton.props.style).backgroundColor).toBeUndefined();
+    expect(within(boton).getAllByTestId('destello-ia', { includeHiddenElements: true })).toHaveLength(1);
+    expect(within(boton).getByText('Resumen de hoy')).toBeTruthy();
+  };
+
+  test('sin clave: detalle «Conecta la IA en Configuración», avisa y nunca llama', async () => {
+    const onPress = jest.fn();
+    await render(fila({ disponible: false, onPress }));
+    const boton = screen.getByRole('button', { name: /^Resumen de hoy\. No disponible/ });
+    comunes(boton);
+    expect(boton.props.accessibilityState?.disabled).toBe(true);
+    expect(within(boton).getByText(DETALLE_FILA_SIN_CLAVE)).toBeTruthy();
+    await fireEvent.press(boton);
+    expect(espiaAlerta).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test('motivoNoDisponible: el motivo como detalle y en el nombre; avisa y nunca llama', async () => {
+    const onPress = jest.fn();
+    await render(fila({ disponible: true, motivoNoDisponible: 'Registra una sesión.', onPress }));
+    const boton = screen.getByRole('button', { name: 'Resumen de hoy. No disponible: Registra una sesión.' });
+    comunes(boton);
+    expect(within(boton).getByText('Registra una sesión')).toBeTruthy();
+    await fireEvent.press(boton);
+    expect(espiaAlerta).toHaveBeenCalledWith('Resumen de hoy', 'Registra una sesión.', expect.any(Array));
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test('ocupado: dice textoOcupado, anuncia aria-busy y no llama', async () => {
+    const onPress = jest.fn();
+    await render(fila({ disponible: true, ocupado: true, textoOcupado: 'Analizando…', onPress }));
+    const boton = screen.getByRole('button', { name: 'Analizando…' });
+    // El Pressable pasa `aria-busy` a su estado accesible.
+    expect(boton.props.accessibilityState?.busy).toBe(true);
+    expect(within(boton).getByText('Analizando…')).toBeTruthy();
+    await fireEvent.press(boton);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test('lista: detalle y chevron; doble toque, una sola llamada', async () => {
+    let resolver;
+    const onPress = jest.fn(() => new Promise((r) => (resolver = r)));
+    await render(fila({ disponible: true, onPress }));
+    const boton = screen.getByRole('button', { name: 'Resumen de hoy' });
+    comunes(boton);
+    expect(within(boton).getByText('Analiza tu día de estudio')).toBeTruthy();
+    await fireEvent.press(boton);
+    await fireEvent.press(boton);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    await act(async () => resolver());
+  });
+
+  test('esperando la clave: reserva de 48 sin salto de altura', async () => {
+    await render(fila({ cargando: true }));
+    expect(plano(screen.getByTestId('fila-reserva', { includeHiddenElements: true }).props.style).minHeight).toBe(
+      TOKENS.touchTarget.minHeight
+    );
+  });
+
+  test('web: al pasar de motivoNoDisponible a lista, quita el aria-disabled puesto a mano', async () => {
+    const RN = require('react-native');
+    const atributos = {};
+    const nodo = {
+      setAttribute: (k, v) => (atributos[k] = v),
+      removeAttribute: (k) => delete atributos[k],
+      hasAttribute: (k) => k in atributos,
+    };
+    let BotonIAWeb;
+    jest.isolateModules(() => {
+      jest.doMock('react', () => React);
+      jest.doMock('react-native', () => RN);
+      // El nodo DOM falso: el árbol de pruebas no tiene `setAttribute`.
+      jest.doMock('../src/components/base/Pulsable', () => {
+        const { Pressable } = RN;
+        return function PulsableFalso({ ref, ...resto }) {
+          React.useImperativeHandle(ref, () => nodo);
+          return <Pressable {...resto} />;
+        };
+      });
+      // `ES_WEB` se lee al cargar el módulo; aquí `Platform` es la copia aislada.
+      const { Platform } = require('react-native');
+      const original = Platform.OS;
+      Platform.OS = 'web';
+      try {
+        BotonIAWeb = require('../src/components/base/BotonIA').default;
+      } finally {
+        Platform.OS = original;
+      }
+    });
+    const props = { forma: 'fila', texto: 'Resumen de hoy', detalle: 'Analiza', disponible: true, onPress: jest.fn() };
+    await render(<BotonIAWeb {...props} motivoNoDisponible="Añade apuntes." />);
+    expect(atributos['aria-disabled']).toBe('true');
+    await screen.rerender(<BotonIAWeb {...props} />);
+    expect(screen.getByRole('button', { name: 'Resumen de hoy' })).toBeTruthy();
+    expect('aria-disabled' in atributos).toBe(false);
+  });
+
+  test('sin forma, el árbol es el de siempre (botón, sin detalle)', async () => {
+    const props = { texto: 'Analizar', detalle: 'Analiza tu día', disponible: true, onPress: jest.fn() };
+    const { toJSON } = await render(<BotonIA {...props} />);
+    const sinForma = JSON.stringify(toJSON());
+    await screen.unmount();
+    const r = await render(<BotonIA {...props} forma="boton" />);
+    expect(JSON.stringify(r.toJSON())).toBe(sinForma);
+    expect(screen.queryByText('Analiza tu día')).toBeNull();
+  });
+});
+
+describe('CA-5: «Con IA» en filas', () => {
+  usarMiercoles();
+
+  test('Estudio: sección «Con IA» con «Resumen de hoy» y «Plan de repaso» como filas', async () => {
+    await montar();
+    expect(screen.getByRole('header', { name: 'Con IA' })).toBeTruthy();
+    expect(screen.getByTestId('boton-analizar-estudio')).toBeTruthy();
+    expect(screen.getByText('Resumen de hoy')).toBeTruthy();
+    expect(screen.getByTestId('boton-plan-repaso')).toBeTruthy();
+    expect(screen.getByText('Plan de repaso')).toBeTruthy();
+    expect(screen.queryByText('Resumen de estudio de hoy')).toBeNull();
+    expect(screen.queryByText(/Tienes 1 análisis al día/)).toBeNull();
+  });
+
+  test('ResumenEstudioCard sin sesiones: la fila dice el motivo, sin caja de aviso', async () => {
+    await render(<ResumenEstudioCard esHoy hayDatos sesionesHoy={[]} onAnalizar={jest.fn()} />);
+    await act(async () => {});
+    expect(screen.queryByRole('text', { name: 'Registra al menos una sesión hoy para analizar tu día' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Resumen de hoy/ })).toBeTruthy();
+  });
+
+  test('ResumenEstudioCard con resultado: sin caja exterior y bloques con raya izquierda', async () => {
+    const entrada = {
+      hora12h: '21:05',
+      resultado: {
+        veredicto: 7,
+        resumenSimple: 'Bien.',
+        temasPorRepasar: [{ materia: 'Cálculo', tema: 'Integrales', comprension: 'No tanto', sugerencia: 'Repasa.' }],
+      },
+    };
+    await render(<ResumenEstudioCard esHoy={false} hayDatos entradaResumen={entrada} />);
+    const raiz = screen.toJSON();
+    expect(plano(raiz.props.style).backgroundColor).toBeUndefined();
+    expect(plano(raiz.props.style).borderWidth).toBeUndefined();
+    const tema = screen.getByText('Integrales');
+    let item = tema.parent;
+    while (item && plano(item.props?.style).borderLeftWidth === undefined) item = item.parent;
+    const estiloItem = plano(item.props.style);
+    expect(estiloItem.backgroundColor).toBeUndefined();
+    expect(estiloItem.borderLeftWidth).toBe(TOKENS.borders.widthFocus);
+  });
+
+  test('TarjetaPlanRepaso: sin Tarjeta, fila con su detalle', async () => {
+    await render(<TarjetaPlanRepaso fechaHoy={HOY} sesiones={[]} materias={MATERIAS} />);
+    await act(async () => {});
+    const contenedor = screen.getByTestId('tarjeta-plan-repaso');
+    expect(plano(contenedor.props.style).backgroundColor).toBeUndefined();
+    expect(screen.getByRole('button', { name: /^Plan de repaso con IA/ })).toBeTruthy();
+  });
+});
+
+describe('CA-6: estadísticas sin cajas', () => {
+  const nombres = { m1: 'Inglés', m2: 'Física' };
+  const obtener = (id) => ({ id, nombre: nombres[id] });
+
+  test('sin caja exterior ni en cifras; materias en filas sin barras y etiquetas iguales', async () => {
+    await render(<EstadisticasEstudioCard sesiones={SESIONES} obtenerMateriaPorId={obtener} fechaHoy={HOY} />);
+    const raiz = screen.toJSON();
+    expect(plano(raiz.props.style).backgroundColor).toBeUndefined();
+    expect(plano(raiz.props.style).borderWidth).toBeUndefined();
+    expect(screen.getByRole('header', { name: 'Estadísticas' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Últimos 30 días' })).toBeTruthy();
+    const cifra = screen.getByLabelText(/^Esta semana: /);
+    expect(plano(cifra.props.style).backgroundColor).toBeUndefined();
+    const filaIngles = screen.getByLabelText('Inglés: 40 minutos, 1 sesión');
+    expect(plano(filaIngles.props.style).backgroundColor).toBeUndefined();
+    expect(plano(filaIngles.props.style).borderBottomWidth).toBe(StyleSheet.hairlineWidth);
+    expect(filaIngles.children.filter((h) => typeof h === 'object' && h.type === 'View')).toHaveLength(0);
+  });
+});
+
+describe('CA-7 (Parte B): sin cajas ni números sueltos', () => {
+  const leer = (rel) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+  const bloqueEstilos = (codigo) => codigo.slice(codigo.indexOf('StyleSheet.create('));
+  const sinNumerosSueltos = (texto) =>
+    texto
+      .replace(/fontWeight: '\d+'/g, '')
+      .replace(/\b(flex|flexShrink|flexGrow|minWidth|left|right|top|bottom): [01],?/g, '')
+      .match(/:\s*-?\d+(\.\d+)?\b/g);
+  const fondosCaja = /backgroundColor: (TOKENS\.colors|C)\.(surface|surfaceElevated)\b/;
+
+  test.each(['src/components/EstadisticasEstudioCard.jsx', 'src/components/estudio/TarjetaPlanRepaso.jsx'])(
+    '%s: sin Tarjeta, sin fondos de caja, sin hex ni números sueltos en estilos',
+    (rel) => {
+      const codigo = leer(rel);
+      expect(codigo).not.toMatch(/\bTarjeta\b(?!PlanRepaso)/);
+      expect(codigo).not.toMatch(fondosCaja);
+      expect(codigo.match(/#[0-9a-fA-F]{3,8}\b/g)).toBeNull();
+      expect(sinNumerosSueltos(bloqueEstilos(codigo))).toBeNull();
+    }
+  );
+
+  test('ResumenEstudioCard: la parte «sin resultado» no tiene caja ni números sueltos', () => {
+    const codigo = leer('src/components/ResumenEstudioCard.jsx');
+    const sinResultado = codigo.slice(codigo.indexOf('if (esHoy && !entradaResumen)'), codigo.indexOf('const resultado ='));
+    expect(sinResultado).toMatch(/forma="fila"/);
+    expect(sinResultado).not.toMatch(/style=/);
+    expect(codigo).not.toMatch(/tarjetaContenedor|iconoBadgeContenedor|botonCta/);
+  });
+
+  test('BotonIA: los estilos de la fila sin fondos de caja ni números sueltos', () => {
+    const codigo = bloqueEstilos(leer('src/components/base/BotonIA.jsx'));
+    const fila = codigo.slice(codigo.indexOf('filaIA:'));
+    expect(fila).not.toMatch(fondosCaja);
+    expect(sinNumerosSueltos(fila)).toBeNull();
   });
 });

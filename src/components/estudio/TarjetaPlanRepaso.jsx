@@ -4,10 +4,11 @@
  * - `BotonIA` siempre visible (apartado `estudio`): sin clave, apagado y con «Ir a Configuración»; sin sesiones
  *   en 14 días, apagado con su motivo y 0 llamadas.
  * - El plan se guarda por día: reabrir Estudio no vuelve a llamar a Gemini.
+ * - Spec 291 (CA-5): sin tarjeta; una fila de IA y los puntos del plan debajo como texto.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BotonIA, EncabezadoSeccion, Tarjeta, Text } from '../base';
+import { BotonIA, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { contextoRepaso } from '../../utils/planRepaso';
 import { leerUltimoPlanRepaso, pedirPlanRepaso } from '../../services/planRepaso';
@@ -75,50 +76,43 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
   };
 
   return (
-    <Tarjeta style={styles.tarjeta}>
-      <View testID="tarjeta-plan-repaso">
-        <EncabezadoSeccion etiqueta="Plan de repaso" style={styles.encabezado} />
-        <Text style={styles.ayuda}>Qué repasar, según tus últimos 14 días.</Text>
-        {entrada ? (
-          <View style={styles.lista} testID="plan-repaso-items">
-            {esDeOtroDia ? (
-              <Text style={styles.fechaPlan}>
-                {`Plan del ${etiquetaFechaConAnioSiOtro(entrada.fecha, fechaHoy, { conDiaSemana: false })}`}
-              </Text>
-            ) : null}
-            {entrada.plan.items.map((item, i) => (
-              <View key={`r-${i}`} style={styles.item}>
-                <Text style={styles.cuando}>
-                  {`${ETIQUETA_CUANDO[item.cuando] ?? item.cuando}${item.minutos ? ` · ${item.minutos} min` : ''}`}
-                </Text>
-                <Text style={styles.tema}>{`${item.materia}: ${item.tema}`}</Text>
-                <Text style={styles.motivo}>{item.motivo}</Text>
-              </View>
-            ))}
-            {desactualizado ? <Text style={styles.nota}>Registraste sesiones después de este plan.</Text> : null}
-          </View>
-        ) : null}
-      </View>
+    <View testID="tarjeta-plan-repaso">
       <BotonIA
+        forma="fila"
         texto={entrada ? 'Volver a armar el plan' : 'Plan de repaso'}
+        detalle="Qué repasar según tus últimos 14 días"
         etiquetaAccesible={entrada ? 'Volver a armar el plan de repaso con IA' : 'Plan de repaso con IA'}
-        variante="secundario"
         apartado="estudio"
         motivoNoDisponible={sinSesiones ? MOTIVO_SIN_SESIONES_REPASO : undefined}
         onPress={pedir}
         onIrAConfiguracion={onIrAConfiguracion}
         textoOcupado="Armando el plan…"
-        style={styles.accion}
         testID="boton-plan-repaso"
       />
-    </Tarjeta>
+      {entrada ? (
+        <View style={styles.lista} testID="plan-repaso-items">
+          {esDeOtroDia ? (
+            <Text style={styles.fechaPlan}>
+              {`Plan del ${etiquetaFechaConAnioSiOtro(entrada.fecha, fechaHoy, { conDiaSemana: false })}`}
+            </Text>
+          ) : null}
+          {entrada.plan.items.map((item, i) => (
+            <View key={`r-${i}`} style={styles.item}>
+              <Text style={styles.cuando}>
+                {`${ETIQUETA_CUANDO[item.cuando] ?? item.cuando}${item.minutos ? ` · ${item.minutos} min` : ''}`}
+              </Text>
+              <Text style={styles.tema}>{`${item.materia}: ${item.tema}`}</Text>
+              <Text style={styles.motivo}>{item.motivo}</Text>
+            </View>
+          ))}
+          {desactualizado ? <Text style={styles.nota}>Registraste sesiones después de este plan.</Text> : null}
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { marginTop: TOKENS.spacing.md },
-  encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.xs },
-  ayuda: { ...T.callout, color: C.textSecondary },
   lista: { marginTop: TOKENS.spacing.sm },
   fechaPlan: { ...T.caption, color: C.textSecondary },
   item: { marginTop: TOKENS.spacing.sm },
@@ -126,5 +120,4 @@ const styles = StyleSheet.create({
   tema: { ...T.body, color: C.textPrimary },
   motivo: { ...T.callout, color: C.textSecondary },
   nota: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
-  accion: { marginTop: TOKENS.spacing.md },
 });

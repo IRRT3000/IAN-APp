@@ -32,6 +32,7 @@ import {
   EncabezadoSeccion,
   Esqueleto,
   EstadoVacio,
+  Seccion,
   Tocable,
 } from './base';
 import { etiquetaFechaConAnioSiOtro, fechaCortaDiaMes, fechaEncabezado } from '../utils/etiquetasFecha';
@@ -536,32 +537,35 @@ export default function EstudioView({
             ListFooterComponent={
               !materiaFiltro ? (
                 <>
+                  {/* Spec 291 (CA-5): resumen del día y plan de repaso como filas bajo «Con IA». */}
+                  <Seccion titulo="Con IA">
+                    {/* Spec 043: sin sesiones ni resumen guardado no se muestra (antes era un aviso vacío). */}
+                    {sesionesDelDia.length > 0 || entradaResumen ? (
+                    <ResumenEstudioCard
+                      esHoy={esHoy}
+                      hayDatos={datosCargados}
+                      sesionesHoy={sesionesDelDia}
+                      entradaResumen={entradaResumen}
+                      analizando={analizando}
+                      progreso={progreso}
+                      onAnalizar={manejarAnalizar}
+                      onAbrirConfiguracion={onAbrirConfiguracion}
+                    />
+                    ) : null}
+                    {/* Spec 117 (I5): plan de repaso de 14 días. */}
+                    <TarjetaPlanRepaso
+                      fechaHoy={fechaHoy}
+                      sesiones={sesionesExternas}
+                      materias={materiasExternas}
+                      onIrAConfiguracion={onAbrirConfiguracion}
+                    />
+                  </Seccion>
                   {/* Spec 033: estadísticas con todo el historial. */}
                   <EstadisticasEstudioCard
                     sesiones={sesionesExternas}
                     obtenerMateriaPorId={obtenerMateriaPorId}
                     fechaHoy={fechaHoy}
                     fechaReferencia={fechaSeleccionada}
-                  />
-                  {/* Spec 043: sin sesiones ni resumen guardado no se muestra (antes era un aviso vacío). */}
-                  {sesionesDelDia.length > 0 || entradaResumen ? (
-                  <ResumenEstudioCard
-                    esHoy={esHoy}
-                    hayDatos={datosCargados}
-                    sesionesHoy={sesionesDelDia}
-                    entradaResumen={entradaResumen}
-                    analizando={analizando}
-                    progreso={progreso}
-                    onAnalizar={manejarAnalizar}
-                    onAbrirConfiguracion={onAbrirConfiguracion}
-                  />
-                  ) : null}
-                  {/* Spec 117 (I5): plan de repaso de 14 días, en su propia tarjeta. */}
-                  <TarjetaPlanRepaso
-                    fechaHoy={fechaHoy}
-                    sesiones={sesionesExternas}
-                    materias={materiasExternas}
-                    onIrAConfiguracion={onAbrirConfiguracion}
                   />
                 </>
               ) : null

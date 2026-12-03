@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   StyleSheet,
   View,
 } from 'react-native';
@@ -53,16 +52,17 @@ export default function ResumenEstudioCard({
     return null;
   }
 
-  // 2. Estado 1: Hoy sin resumen disponible
+  // 2. Estado 1: Hoy sin resumen disponible. Spec 291 (CA-5): una fila de IA, sin caja ni avisos en caja.
   if (esHoy && !entradaResumen) {
-    const textoProgreso = progreso?.modelo
-      ? textoProgresoGemini(
-          progreso,
-          progreso.total && progreso.indice
-            ? `Analizando con ${progreso.modelo} (${progreso.indice}/${progreso.total})...`
-            : `Analizando con ${progreso.modelo}...`
-        )
-      : 'Analizando...';
+    // Spec 291: los reintentos se siguen contando, sin el nombre del modelo (Spec 262, CA-2).
+    const textoProgreso = textoProgresoGemini(progreso ?? {}, 'Analizando…');
+    const motivo =
+      !hayDatos || sesionesHoy.length === 0
+        ? 'Registra al menos una sesión hoy para analizar tu día'
+        : !hayApuntesHoy(sesionesHoy)
+          ? // Spec 100: el análisis necesita apuntes.
+            'Añade apuntes a una sesión de hoy para analizarla con IA'
+          : undefined;
 
     const handlePressAnalizar = () => {
       vibrarSeleccionBascula();
@@ -73,97 +73,21 @@ export default function ResumenEstudioCard({
     };
 
     return (
-      <Animated.View
-        entering={FadeIn.duration(200)}
-        style={styles.tarjetaContenedor}
-      >
-        <View style={styles.cabeceraSinResumen}>
-          <View style={styles.iconoBadgeContenedor}>
-            <Feather name="cpu" size={16} color={TOKENS.colors.textPrimary} />
-          </View>
-          <View style={styles.bloqueTextosCabecera}>
-            <Text style={styles.tituloSinResumen}>
-              Resumen de estudio de hoy
-            </Text>
-            <Text style={styles.subtituloSinResumen}>
-              Tienes 1 análisis al día; úsalo al terminar de estudiar.
-            </Text>
-          </View>
-        </View>
-
-        {/* Botón CTA de 54dp */}
-        {!hayDatos || sesionesHoy.length === 0 ? (
-          <View
-            style={[styles.botonCta, styles.botonCtaDeshabilitado]}
-            accessible={true}
-            accessibilityRole="text"
-            accessibilityLabel="Registra al menos una sesión hoy para analizar tu día"
-          >
-            <Feather
-              name="info"
-              size={15}
-              color={TOKENS.colors.textMuted}
-              style={styles.iconoBotonCta}
-            />
-            <Text
-              style={styles.textoBotonDeshabilitado}
-              numberOfLines={2}
-            >
-              Registra al menos una sesión hoy para analizar tu día
-            </Text>
-          </View>
-        ) : !hayApuntesHoy(sesionesHoy) ? (
-          // Spec 100: el análisis necesita apuntes; sin ellos, texto no interactivo en lugar del botón.
-          <View
-            style={[styles.botonCta, styles.botonCtaDeshabilitado]}
-            accessible={true}
-            accessibilityRole="text"
-            accessibilityLabel="Añade apuntes a una sesión de hoy para analizarla con IA"
-          >
-            <Feather
-              name="info"
-              size={15}
-              color={TOKENS.colors.textMuted}
-              style={styles.iconoBotonCta}
-            />
-            <Text
-              style={styles.textoBotonDeshabilitado}
-              numberOfLines={2}
-            >
-              Añade apuntes a una sesión de hoy para analizarla con IA
-            </Text>
-          </View>
-        ) : analizando ? (
-          <View
-            style={[styles.botonCta, styles.botonCtaAnalizando]}
-            accessible={true}
-            accessibilityRole="alert"
-            accessibilityLabel={textoProgreso}
-          >
-            <ActivityIndicator
-              size="small"
-              color={TOKENS.colors.accentWhite}
-              style={styles.iconoBotonCta}
-            />
-            <Text
-              style={styles.textoBotonAnalizando}
-              numberOfLines={1}
-            >
-              {textoProgreso}
-            </Text>
-          </View>
-        ) : (
-          // Spec 115: el botón de IA común (sin clave, apagado y con «Ir a Configuración»).
-          <BotonIA
-            texto="Analizar mi día de estudio"
-            etiquetaAccesible="Analizar mi día de estudio con inteligencia artificial"
-            tamano="grande"
-            apartado="estudio"
-            onPress={handlePressAnalizar}
-            onIrAConfiguracion={onAbrirConfiguracion}
-            testID="boton-analizar-estudio"
-          />
-        )}
+      <Animated.View entering={FadeIn.duration(200)}>
+        {/* Spec 115: el botón de IA común (sin clave, sin datos y con «Ir a Configuración»), en forma de fila. */}
+        <BotonIA
+          forma="fila"
+          texto="Resumen de hoy"
+          detalle="Analiza tu día de estudio"
+          etiquetaAccesible="Resumen de hoy: analizar mi día de estudio con inteligencia artificial"
+          textoOcupado={textoProgreso}
+          ocupado={analizando}
+          motivoNoDisponible={motivo}
+          apartado="estudio"
+          onPress={handlePressAnalizar}
+          onIrAConfiguracion={onAbrirConfiguracion}
+          testID="boton-analizar-estudio"
+        />
       </Animated.View>
     );
   }
@@ -215,7 +139,7 @@ export default function ResumenEstudioCard({
   return (
     <Animated.View
       entering={FadeIn.duration(220)}
-      style={styles.tarjetaContenedor}
+      style={styles.contenedorResultado}
     >
       {/* Banner Informativo RF-7 si hay modificaciones posteriores al análisis */}
       {textoDesactualizado ? (
@@ -525,93 +449,9 @@ export default function ResumenEstudioCard({
 }
 
 const styles = StyleSheet.create({
-  tarjetaContenedor: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: TOKENS.spacing.md,
+  // Spec 291 (CA-5): el resultado va sin caja exterior.
+  contenedorResultado: {
     marginTop: TOKENS.spacing.md,
-    marginBottom: TOKENS.spacing.lg,
-  },
-
-  /* Estado 1: Hoy sin resumen */
-  cabeceraSinResumen: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: TOKENS.spacing.md,
-  },
-  iconoBadgeContenedor: {
-    width: 38,
-    height: 38,
-    borderRadius: TOKENS.radii.sm,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  bloqueTextosCabecera: {
-    flex: 1,
-  },
-  tituloSinResumen: {
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-    color: TOKENS.colors.textPrimary,
-    marginBottom: 2,
-  },
-  subtituloSinResumen: {
-    fontSize: TOKENS.fontSize.xs,
-    lineHeight: 16,
-    fontWeight: '400',
-    color: TOKENS.colors.textSecondary,
-  },
-
-  /* Botón CTA 54dp */
-  botonCta: {
-    height: TOKENS.touchTarget.ctaHeight,
-    minHeight: TOKENS.touchTarget.ctaHeight,
-    borderRadius: TOKENS.radii.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  botonCtaActivo: {
-    backgroundColor: TOKENS.colors.accentWhite,
-  },
-  botonCtaDeshabilitado: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-  },
-  botonCtaAnalizando: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  iconoBotonCta: {
-    marginRight: 9,
-  },
-  textoBotonActivo: {
-    fontSize: TOKENS.fontSize.md,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-    color: TOKENS.colors.textInverse,
-  },
-  textoBotonDeshabilitado: {
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '600',
-    color: TOKENS.colors.textMuted,
-    textAlign: 'center',
-    flexShrink: 1,
-  },
-  textoBotonAnalizando: {
-    fontSize: TOKENS.fontSize.md,
-    fontWeight: '700',
-    color: TOKENS.colors.textPrimary,
   },
 
   /* Banner Informativo RF-7 */
@@ -772,12 +612,11 @@ const styles = StyleSheet.create({
   },
 
   /* Temas por Repasar */
+  // Spec 291 (CA-5): texto con raya izquierda en lugar de caja.
   tarjetaItemRepaso: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    padding: 10,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
+    paddingLeft: TOKENS.spacing.md,
     marginBottom: 8,
   },
   cabeceraItemRepaso: {
@@ -816,11 +655,9 @@ const styles = StyleSheet.create({
   bloqueSugerenciaPedagogica: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: 6,
-    borderLeftWidth: 2,
+    borderLeftWidth: TOKENS.borders.widthFocus,
     borderLeftColor: TOKENS.colors.borderStrong,
-    padding: 8,
+    paddingLeft: TOKENS.spacing.md,
     marginTop: 4,
   },
   iconoSugerencia: {
@@ -921,11 +758,9 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   cajaDetalleExpandido: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-    padding: 12,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
+    paddingLeft: TOKENS.spacing.md,
     marginTop: 8,
   },
   textoDetalleExpandido: {

@@ -12,6 +12,8 @@
  * - Spec 117 (M4/M6): con clave pero sin datos que mandar (`motivoNoDisponible`), el mismo aspecto apagado con
  *   ese motivo como nota y en el nombre accesible; al tocarlo lo explica (`onPressNoDisponible` o un aviso) y
  *   nunca llama a la IA. La falta de clave manda sobre el motivo.
+ * - Spec 291 (CA-4): `forma="fila"` pinta cada estado como una fila (destello, título, detalle y chevron) con la
+ *   misma lógica; el detalle dice el estado (sin clave, motivo, `textoOcupado` o `detalle`). Sin `forma`, igual.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -39,6 +41,8 @@ const ALTURAS = {
 // Spec 167 (CA-1): sin clave, mismo padding y texto que el `Boton` del mismo tamaño.
 const PADDING_H = { grande: 20, mediano: TOKENS.spacing.md };
 const TEXTO_TAMANO = { grande: T.headline, mediano: { ...T.callout, fontWeight: '600' } };
+// Spec 291 (CA-4): detalle de la fila sin clave.
+export const DETALLE_FILA_SIN_CLAVE = 'Conecta la IA en Configuración';
 const ATRIBUTOS_OCULTO = {
   'aria-hidden': true,
   accessibilityElementsHidden: true,
@@ -142,6 +146,47 @@ function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID
   );
 }
 
+// Spec 291 (CA-4): la fila de IA. `apagada` (sin clave o sin datos) lleva `aria-disabled` sin quitar el foco, como
+// `BotonSinClave` (INC-035, Spec 118); `ocupada` no responde y anuncia `aria-busy`.
+function FilaIA({ titulo, detalle, etiqueta, onPress, apagada = false, ocupada = false, deshabilitada = false, testID }) {
+  const ref = useRef(null);
+  const sinRespuesta = ocupada || deshabilitada;
+  useLayoutEffect(() => {
+    if (!ES_WEB) return;
+    const nodo = ref.current;
+    if (apagada && nodo && typeof nodo.setAttribute === 'function') {
+      nodo.setAttribute('aria-disabled', 'true');
+      if (typeof nodo.removeAttribute === 'function' && nodo.hasAttribute?.('disabled')) nodo.removeAttribute('disabled');
+    } else if (!apagada && !sinRespuesta && typeof nodo?.removeAttribute === 'function') {
+      // Mismo nodo al pasar de apagada a lista: React no sabe del atributo puesto a mano y no lo quitaría.
+      nodo.removeAttribute('aria-disabled');
+    }
+  });
+  return (
+    <Pulsable
+      ref={ref}
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={etiqueta}
+      aria-busy={ocupada}
+      aria-disabled={apagada || sinRespuesta}
+      // Sin `disabled={false}`: el Pressable pisaría el `aria-disabled` de la fila apagada.
+      disabled={sinRespuesta || undefined}
+      onPress={sinRespuesta ? undefined : onPress}
+      style={({ pressed }) => [styles.filaIA, pressed && styles.filaIAPulsada]}
+    >
+      <DestelloIA tamano={16} color={apagada ? C.textMuted : C.accent} />
+      <View style={styles.centroFilaIA}>
+        <Text style={styles.tituloFilaIA} numberOfLines={2}>
+          {titulo}
+        </Text>
+        {detalle ? <Text style={styles.detalleFilaIA}>{detalle}</Text> : null}
+      </View>
+      <Feather name="chevron-right" size={18} color={C.textMuted} />
+    </Pulsable>
+  );
+}
+
 export default function BotonIA({
   texto,
   onPress,
@@ -165,7 +210,11 @@ export default function BotonIA({
   anchoCompleto = true,
   style,
   testID,
+  // Spec 291 (CA-4): `'fila'` pinta una fila; `detalle` es su segunda línea cuando está lista.
+  forma = 'boton',
+  detalle,
 }) {
+  const esFila = forma === 'fila';
   const clave = useClaveIA();
   const hayClave = typeof disponible === 'boolean' ? disponible : clave.disponible;
   const esperando = typeof cargando === 'boolean' ? cargando : typeof disponible === 'boolean' ? false : clave.cargando;
@@ -185,7 +234,7 @@ export default function BotonIA({
     return (
       <View
         testID={testID ? `${testID}-reserva` : 'boton-ia-reserva'}
-        style={[style, { minHeight: ALTURAS[tamano] ?? ALTURAS.mediano }]}
+        style={[style, { minHeight: esFila ? TOKENS.touchTarget.minHeight : ALTURAS[tamano] ?? ALTURAS.mediano }]}
         aria-hidden
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -198,6 +247,20 @@ export default function BotonIA({
       if (typeof onPressSinClave === 'function') onPressSinClave();
       else avisarSinClaveIA({ onIrAConfiguracion });
     };
+    if (esFila) {
+      return (
+        <View style={style}>
+          <FilaIA
+            titulo={texto}
+            detalle={DETALLE_FILA_SIN_CLAVE}
+            etiqueta={etiquetaSinClave(etiquetaAccesible ?? texto)}
+            apagada
+            onPress={alPulsarSinClave}
+            testID={testID}
+          />
+        </View>
+      );
+    }
     return (
       <View style={style}>
         <BotonSinClave
@@ -219,6 +282,20 @@ export default function BotonIA({
       if (typeof onPressNoDisponible === 'function') onPressNoDisponible();
       else mostrarAlerta(texto, `${motivo}.`, [{ text: 'Entendido', style: 'cancel' }]);
     };
+    if (esFila) {
+      return (
+        <View style={style}>
+          <FilaIA
+            titulo={texto}
+            detalle={motivo}
+            etiqueta={`${base}. No disponible: ${motivo}.`}
+            apagada
+            onPress={alPulsarNoDisponible}
+            testID={testID}
+          />
+        </View>
+      );
+    }
     return (
       <View style={style}>
         <BotonSinClave
@@ -246,6 +323,23 @@ export default function BotonIA({
       if (montadoRef.current) setEnCurso(false);
     }
   };
+
+  if (esFila) {
+    return (
+      <View style={style}>
+        <FilaIA
+          titulo={texto}
+          detalle={trabajando ? textoOcupado : detalle}
+          etiqueta={trabajando ? textoOcupado : etiquetaAccesible ?? texto}
+          ocupada={trabajando}
+          deshabilitada={deshabilitado}
+          onPress={alPulsar}
+          testID={testID}
+        />
+        {notaPrivacidad ? <Text style={styles.notaPrivacidad}>{NOTA_PRIVACIDAD_IA}</Text> : null}
+      </View>
+    );
+  }
 
   return (
     <View style={style}>
@@ -297,4 +391,17 @@ const styles = StyleSheet.create({
   notaSinClave: { ...T.caption, color: C.textMuted, textAlign: 'center' },
   notaPrivacidad: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.xs },
   infoPrivacidad: { alignSelf: 'flex-end' },
+  filaIA: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.sm,
+    minHeight: TOKENS.touchTarget.minHeight,
+    paddingVertical: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderDefault,
+  },
+  filaIAPulsada: { backgroundColor: C.surfaceInteractive },
+  centroFilaIA: { flex: 1, minWidth: 0 },
+  tituloFilaIA: { ...T.body, color: C.textPrimary },
+  detalleFilaIA: { ...T.callout, color: C.textSecondary },
 });

@@ -11,8 +11,19 @@
   - Sin cambios: `spec180PantallasApretadas`, `estudioV2`, `spec168Encabezado`, `letraGrande`, `cronometroEstudioUI`, `tokensV2`, `estudioLigero` siguen en verde.
 - [x] gate
 ## Parte B
-- [ ] `BotonIA forma="fila"` (CA-4)
-- [ ] Resumen y plan en «Con IA» (CA-5)
-- [ ] Estadísticas sin cajas (CA-6)
-- [ ] Tests Parte B (anotar aquí)
-- [ ] gate
+- [x] `BotonIA forma="fila"` (CA-4): `FilaIA` interna (destello, título, detalle, chevron, 48 de alto, raya fina abajo). Detalle sin clave `DETALLE_FILA_SIN_CLAVE` («Conecta la IA en Configuración»). La reserva `esperando` usa `touchTarget.minHeight` con `forma="fila"` para no saltar de altura. Sin `forma`, nada cambia.
+- [x] Resumen y plan en «Con IA» (CA-5). Decisiones:
+  - Cambio a propósito: en el resumen, la falta de clave manda ahora sobre «sin sesiones» / «sin apuntes» (antes el motivo salía aunque no hubiera clave), como en todo `BotonIA`.
+  - Etiqueta accesible nueva «Resumen de hoy: analizar mi día de estudio con inteligencia artificial» (empieza por el texto visible, Spec 108).
+  - `textoOcupado` = `textoProgresoGemini(progreso, 'Analizando…')`: se conservan los avisos de reintento («Sin conexión, reintentando…»), pero ya no «Analizando con {modelo} (1/3)…» (Spec 262, CA-2: sin nombre del modelo).
+  - Se quita el subtítulo «Tienes 1 análisis al día…» (ningún test lo exigía).
+  - Plan de repaso: se conservan `testID="tarjeta-plan-repaso"` y `plan-repaso-items`; la fila va arriba y los puntos debajo.
+  - Pie de la lista: «Con IA» (`Seccion`) y después Estadísticas, que lleva `marginTop: layout.sectionGap` en lugar de su caja.
+- [x] Estadísticas sin cajas (CA-6): «Estadísticas» y «Últimos 30 días» con `EncabezadoSeccion`/`Seccion`; filas nombre + tiempo con línea fina, sin barras. Para CA-7 se tokenizaron `gap: 6` → `spacing.xs` (4), `width: 48` → `spacing.xxl` y `marginTop: 2` → `spacing.xs` (`ALTURA_MAXIMA` es una constante fuera de los estilos).
+- [x] Tests Parte B:
+  - Ampliado `spec291EstudioSinCajas`: CA-4 (sin clave, motivo, ocupado, lista con doble toque, reserva de 48 y árbol sin `forma` igual a `forma="boton"`), CA-5, CA-6 y CA-7 estático (Estadísticas y Plan de repaso enteros, parte «sin resultado» del resumen y estilos de la fila de `BotonIA`). Los números sueltos que quedan en `EstudioView` (fuera de pestañas y filtros) y en la parte «con resultado» del resumen quedan fuera del test, como en la Parte A.
+  - `spec115Apartados` (:95 y :279): nombre nuevo del resumen; en la fila de Estudio sin clave se comprueba «Conecta la IA en Configuración» en lugar de la marca «IA» (la fila no la lleva).
+  - `estudioLigero` (:220-235): con la clave simulada, la fila dice el motivo «Añade apuntes…» y su nombre lo lleva (sin clave ahora manda «sin clave»); nombre nuevo con apuntes.
+  - `estudioV2` (:55 y :60): «Resumen de estudio de hoy» → «Resumen de hoy».
+  - Sin cambios (siguen en verde): `spec117UI`, `spec269`, `estadisticasEstudioUI`, `spec262`, `numerosFiables`, `spec168Encabezado`, `spec114PequenosPedidos`, `spec180PantallasApretadas`, `cronometroEstudioUI`, `tokensV2`, `spec288TextoSinRelleno` y los tests de `BotonIA`.
+- [x] gate

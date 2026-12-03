@@ -1,10 +1,13 @@
 /**
  * Tarjeta «Estadísticas» de Estudio (Spec 033, RF-3): esta semana, media y reparto por materia.
  * Usa todo el historial; gráfica de barras con View, sin dependencias.
+ * Spec 291 (CA-6): sin caja exterior ni cajas en las cifras; «Últimos 30 días» en filas nombre + tiempo.
  */
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './base/Texto';
+import EncabezadoSeccion from './base/EncabezadoSeccion';
+import Seccion from './base/Seccion';
 import { TOKENS } from '../theme/tokens';
 import {
   formatearDuracion,
@@ -70,7 +73,6 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
   // Spec 107 (RF-9): la media cuenta desde la semana del primer registro (sin él, la tarjeta no sale).
   const media = primeraDesde ? mediaSemanal(semanas, { desde: primeraDesde }) : 0;
   const visibles = materias.slice(0, MAX_MATERIAS);
-  const maxMateria = visibles[0]?.minutos || 1;
   const lunes = inicioSemana(ancla);
   const lunesLeido = etiquetaFecha(lunes, { conAnio: lunes.slice(0, 4) !== String(fechaHoy).slice(0, 4) });
   const tituloSemana = esSemanaActual ? 'Esta semana' : `Sem. del ${fechaCorta(lunes)}`;
@@ -86,10 +88,8 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
       )}, la mejor ${formatearDuracionLarga(mejorSemana)}`;
 
   return (
-    <View style={styles.tarjeta}>
-      <Text style={styles.etiqueta} accessibilityRole="header" aria-level={2}>
-        Estadísticas
-      </Text>
+    <View style={styles.contenedor}>
+      <EncabezadoSeccion etiqueta="Estadísticas" />
 
       <View style={styles.filaCifras}>
         <Cifra
@@ -132,8 +132,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
       </View>
 
       {visibles.length > 0 ? (
-        <>
-          <Text style={styles.subtitulo}>Últimos 30 días</Text>
+        <Seccion titulo="Últimos 30 días">
           {visibles.map((m) => {
             const nombre = obtenerMateriaPorId(m.materiaId)?.nombre || 'Sin materia';
             return (
@@ -143,17 +142,12 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
                 accessible
                 accessibilityLabel={`${nombre}: ${formatearDuracionLarga(m.minutos)}, ${textoSesiones(m.sesiones)}`}
               >
-                <View style={styles.cabeceraMateria}>
-                  <Text style={styles.nombreMateria} numberOfLines={2}>
-                    {nombre}
-                  </Text>
-                  <Text style={styles.duracionMateria} numberOfLines={1}>
-                    {formatearDuracion(m.minutos)}
-                  </Text>
-                </View>
-                <View style={styles.pistaMateria}>
-                  <View style={[styles.barraMateria, { width: `${Math.max(2, Math.round((m.minutos / maxMateria) * 100))}%` }]} />
-                </View>
+                <Text style={styles.nombreMateria} numberOfLines={2}>
+                  {nombre}
+                </Text>
+                <Text style={styles.duracionMateria} numberOfLines={1}>
+                  {formatearDuracion(m.minutos)}
+                </Text>
               </View>
             );
           })}
@@ -162,7 +156,7 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
               {materias.length - MAX_MATERIAS === 1 ? 'y 1 materia más' : `y ${materias.length - MAX_MATERIAS} materias más`}
             </Text>
           ) : null}
-        </>
+        </Seccion>
       ) : null}
     </View>
   );
@@ -171,39 +165,31 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
 export default React.memo(EstadisticasEstudioCard);
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    backgroundColor: TOKENS.colors.surface,
-    borderColor: TOKENS.colors.borderDefault,
-    borderWidth: 1,
-    borderRadius: TOKENS.radii.lg,
-    padding: TOKENS.spacing.md,
-    marginTop: TOKENS.spacing.md,
-  },
-  etiqueta: { ...TOKENS.typography.labelCategory, marginBottom: TOKENS.spacing.sm },
-  filaCifras: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
-  cifra: {
-    flex: 1,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm,
-  },
+  // Spec 291: tras la sección «Con IA», el mismo hueco que entre secciones.
+  contenedor: { marginTop: TOKENS.layout.sectionGap },
+  filaCifras: { flexDirection: 'row', gap: TOKENS.spacing.md, marginBottom: TOKENS.spacing.md },
+  cifra: { flex: 1 },
   cifraTitulo: { ...TOKENS.typography.metricLabel },
   cifraValor: { ...TOKENS.typography.metricValue, fontSize: TOKENS.fontSize.base, marginTop: TOKENS.spacing.xs },
-  cifraDetalle: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: 2 },
-  grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginBottom: TOKENS.spacing.md },
+  cifraDetalle: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs },
+  grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: TOKENS.spacing.xs, marginBottom: TOKENS.spacing.md },
   columna: { flex: 1, alignItems: 'center' },
   zonaBarra: { height: ALTURA_MAXIMA, justifyContent: 'flex-end', width: '100%' },
   barra: { width: '100%', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
   barraActual: { backgroundColor: TOKENS.colors.accentWhite },
-  fecha: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs, width: 48, textAlign: 'center' },
+  fecha: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs, width: TOKENS.spacing.xxl, textAlign: 'center' },
   // La última fecha crece hacia dentro para no salirse de la tarjeta.
   fechaFinal: { alignSelf: 'flex-end', textAlign: 'right' },
-  subtitulo: { ...TOKENS.typography.labelCategory, marginBottom: TOKENS.spacing.sm },
-  filaMateria: { marginBottom: TOKENS.spacing.sm },
-  cabeceraMateria: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4, gap: TOKENS.spacing.sm },
-  nombreMateria: { flex: 1, fontSize: TOKENS.fontSize.sm, fontWeight: '600', color: TOKENS.colors.textPrimary },
-  duracionMateria: { fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary },
-  pistaMateria: { height: 6, borderRadius: 3, backgroundColor: TOKENS.colors.surfaceElevated, overflow: 'hidden' },
-  barraMateria: { height: 6, borderRadius: 3, backgroundColor: TOKENS.colors.accentWhite },
+  filaMateria: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.sm,
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingVertical: TOKENS.spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderDefault,
+  },
+  nombreMateria: { flex: 1, ...TOKENS.typography.body, color: TOKENS.colors.textPrimary },
+  duracionMateria: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, fontVariant: ['tabular-nums'] },
   nota: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted },
 });

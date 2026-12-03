@@ -92,7 +92,8 @@ const PANTALLAS = [
   ['Físico', 'Comparar con registro anterior', (onConf) => (
     <CambioFisicoView cambiosExternos={FISICO} perfilExterno={PERFIL} perfilUsuario={PERFIL} onAbrirConfiguracion={onConf} />
   )],
-  ['Estudio', 'Analizar mi día de estudio con inteligencia artificial', (onConf) => (
+  // Spec 291 (CA-5): el resumen de Estudio es una fila «Resumen de hoy» y su nombre empieza por ese texto.
+  ['Estudio', 'Resumen de hoy: analizar mi día de estudio con inteligencia artificial', (onConf) => (
     <ResumenEstudioCard esHoy hayDatos sesionesHoy={[{ id: 's1', fecha: HOY, materiaId: 'm1', minutos: 30, tema: 'Derivadas', apuntes: 'Regla de la cadena', creadaEn: 1 }]} onAnalizar={jest.fn()} onAbrirConfiguracion={onConf} />
   )],
 ];
@@ -110,7 +111,9 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
       // Spec 167 (CA-1): sin nota visible; el botón lleva el destello y la marca «IA».
       expect(screen.queryByText('Actívala gratis en Configuración')).toBeNull();
       expect(within(boton).getAllByTestId('destello-ia', { includeHiddenElements: true }).length).toBe(1);
-      expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
+      // Spec 291 (CA-4): la fila de Estudio no lleva la marca «IA»; su detalle dice «Conecta la IA en Configuración».
+      if (apartado === 'Estudio') expect(within(boton).getByText('Conecta la IA en Configuración')).toBeTruthy();
+      else expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
       await fireEvent.press(boton);
       await vaciar();
       expect(espiaAlerta).toHaveBeenCalledTimes(1);
@@ -276,7 +279,7 @@ describe('CA-3 y CA-4: Analizar mi sesión', () => {
     const sesiones = [{ id: 's1', fecha: HOY, materiaId: 'm1', minutos: 30, tema: 'Derivadas', apuntes: 'Regla', creadaEn: 1 }];
     await render(<ResumenEstudioCard esHoy hayDatos sesionesHoy={sesiones} onAnalizar={onAnalizar} />);
     await vaciar();
-    const boton = screen.getByRole('button', { name: 'Analizar mi día de estudio con inteligencia artificial' });
+    const boton = screen.getByRole('button', { name: 'Resumen de hoy: analizar mi día de estudio con inteligencia artificial' });
     await fireEvent.press(boton);
     await fireEvent.press(boton);
     await vaciar();
