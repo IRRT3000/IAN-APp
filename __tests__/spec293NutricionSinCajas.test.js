@@ -115,7 +115,8 @@ describe('CA-1: cifra de kcal con toque', () => {
     await sembrar({ meta: null });
     await render(<NutricionView perfilUsuario={SIN_PERFIL} onCompletarPerfil={jest.fn()} />);
     const heroe = await screen.findByTestId('hero-nutricion');
-    expect(heroe.props.accessibilityRole).toBeUndefined();
+    // Spec 295 (CA-8): la cifra no pulsable lleva rol de texto (antes, sin rol).
+    expect(heroe.props.accessibilityRole).toBe('text');
     expect(within(heroe).getByText('1866')).toBeTruthy();
     expect(screen.getByText('Sin meta de calorías')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Toca para ver/ })).toBeNull();

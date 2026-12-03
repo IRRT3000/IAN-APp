@@ -94,12 +94,13 @@ describe('CA-2: BotonBorrar con soloIcono', () => {
     expect(borrar).toHaveBeenCalledTimes(2);
   });
 
-  test('sin soloIcono no cambia: texto «Borrar» y fondo dangerBg', async () => {
+  // Spec 295 (CA-7): la variante normal pasó a botón de texto rojo sin fondo.
+  test('sin soloIcono: texto «Borrar» en danger y sin fondo', async () => {
     await render(<BotonBorrar que="Pollo" onBorrar={jest.fn()} />);
     const boton = screen.getByRole('button', { name: 'Borrar Pollo' });
-    expect(screen.getByText('Borrar')).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByText('Borrar').props.style).color).toBe(TOKENS.colors.danger);
     expect(Array.isArray(boton.props.style)).toBe(true);
-    expect(plano(boton).backgroundColor).toBe(TOKENS.colors.dangerBg);
+    expect(plano(boton).backgroundColor).toBeUndefined();
   });
 });
 

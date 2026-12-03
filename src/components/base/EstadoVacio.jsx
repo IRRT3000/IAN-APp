@@ -61,11 +61,8 @@ export default function EstadoVacio({ icono = 'inbox', frase, boton, vistaPrevia
 const styles = StyleSheet.create({
   contenedor: {
     alignItems: 'stretch',
-    borderWidth: TOKENS.borders.width,
-    borderStyle: 'dashed',
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.lg,
-    padding: TOKENS.spacing.md,
+    // Spec 295 (CA-3): sin borde punteado ni radio; solo el aire vertical.
+    paddingVertical: TOKENS.spacing.md,
   },
   cabecera: { flexDirection: 'row', alignItems: 'flex-start' },
   // El alto del icono acompaña la primera línea de la frase (lineHeight 24 de `body`).

@@ -3,7 +3,7 @@
  * debajo. Un solo nodo accesible. Con `cumplida`, la cifra va en salvia con un check. Con `onPress`, botón.
  */
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import Pulsable from './Pulsable';
@@ -34,7 +34,14 @@ export default function CifraHeroe({ valor, unidad, contexto, cumplida = false, 
     );
   }
   return (
-    <View testID={testID} accessible accessibilityLabel={nombre} style={style}>
+    // Spec 295 (CA-8): en la web RNW descarta el rol «text»; `role="img"` sí llega al DOM y deja leer la etiqueta.
+    <View
+      testID={testID}
+      accessible
+      {...(Platform.OS === 'web' ? { role: 'img' } : { accessibilityRole: 'text' })}
+      accessibilityLabel={nombre}
+      style={style}
+    >
       {contenido}
     </View>
   );

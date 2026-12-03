@@ -359,6 +359,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           >
             <View
               accessibilityLabel="79,2 kg, Anota otro día para ver tu tendencia"
+              accessibilityRole="text"
               accessible={true}
               testID="hero-fisico"
             >
@@ -1261,8 +1262,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "alignItems": "center",
-                          "backgroundColor": "#2A1714",
-                          "borderRadius": 12,
                           "flexDirection": "row",
                           "gap": 4,
                           "justifyContent": "center",
@@ -1299,13 +1298,16 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     <Text
                       maxFontSizeMultiplier={1.2}
                       style={
-                        {
-                          "color": "#EDEBE6",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "letterSpacing": 0,
-                          "lineHeight": 20,
-                        }
+                        [
+                          {
+                            "color": "#E07B6F",
+                            "fontSize": 14,
+                            "fontWeight": "700",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                          },
+                          null,
+                        ]
                       }
                     >
                       Borrar
@@ -1612,8 +1614,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                       [
                         {
                           "alignItems": "center",
-                          "backgroundColor": "#2A1714",
-                          "borderRadius": 12,
                           "flexDirection": "row",
                           "gap": 4,
                           "justifyContent": "center",
@@ -1650,13 +1650,16 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     <Text
                       maxFontSizeMultiplier={1.2}
                       style={
-                        {
-                          "color": "#EDEBE6",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "letterSpacing": 0,
-                          "lineHeight": 20,
-                        }
+                        [
+                          {
+                            "color": "#E07B6F",
+                            "fontSize": 14,
+                            "fontWeight": "700",
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
+                          },
+                          null,
+                        ]
                       }
                     >
                       Borrar
@@ -3232,11 +3235,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           [
             {
               "alignItems": "stretch",
-              "borderColor": "#2B2A27",
-              "borderRadius": 16,
-              "borderStyle": "dashed",
-              "borderWidth": 1,
-              "padding": 16,
+              "paddingVertical": 16,
             },
             undefined,
           ]
@@ -5692,11 +5691,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           [
             {
               "alignItems": "stretch",
-              "borderColor": "#2B2A27",
-              "borderRadius": 16,
-              "borderStyle": "dashed",
-              "borderWidth": 1,
-              "padding": 16,
+              "paddingVertical": 16,
             },
             undefined,
           ]

@@ -18,20 +18,17 @@ const mismoColor = (valor, esperado) =>
   expect(typeof valor === 'string' ? valor : valor.payload).toBe(typeof valor === 'string' ? esperado : processColor(esperado));
 
 describe('EstadoVacio (CA-1, CA-4)', () => {
-  test('bloque con borde discontinuo de 1 px, radio lg y frase en textSecondary', async () => {
+  // Spec 295 (CA-3): el bloque ya no lleva borde discontinuo ni radio.
+  test('bloque sin borde ni radio y frase en textSecondary', async () => {
     await render(<EstadoVacio icono="activity" frase="Aún no hay ejercicios hoy." />);
     const frase = screen.getByText('Aún no hay ejercicios hoy.');
     expect(StyleSheet.flatten(frase.props.style).color).toBe(C.textSecondary);
     const json = screen.toJSON();
     const estilo = StyleSheet.flatten(json.props.style);
-    expect(estilo).toEqual(
-      expect.objectContaining({
-        borderWidth: 1,
-        borderStyle: 'dashed',
-        borderColor: C.borderDefault,
-        borderRadius: TOKENS.radii.lg,
-      })
-    );
+    expect(estilo.borderWidth).toBeUndefined();
+    expect(estilo.borderStyle).toBeUndefined();
+    expect(estilo.borderColor).toBeUndefined();
+    expect(estilo.borderRadius).toBeUndefined();
     expect(estilo.alignItems).not.toBe('center');
   });
 

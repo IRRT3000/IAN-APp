@@ -76,13 +76,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: TOKENS.spacing.md,
     paddingVertical: TOKENS.spacing.sm,
   },
-  // Dentro de la barra inferior de Live Mode: tarjeta redondeada en lugar de borde superior.
-  franjaIncrustada: {
-    borderTopWidth: 0,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-  },
+  // Spec 295 (CA-5): dentro de la barra inferior de Live Mode, sin caja: queda la línea superior de `franja`.
+  franjaIncrustada: {},
   // Spec 133: en ventanas bajas, menos relleno para que quepa en una línea (los toques siguen en 44 px).
   franjaCompacta: { paddingHorizontal: TOKENS.spacing.sm, paddingVertical: 0 },
   botonCompacto: { paddingHorizontal: TOKENS.spacing.sm },
@@ -95,9 +90,6 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     minWidth: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.pill,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     justifyContent: 'center',
     alignItems: 'center',
   },

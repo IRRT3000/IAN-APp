@@ -74,9 +74,13 @@ export default function BotonBorrar({ que, onBorrar, disabled = false, ancho = f
           : [styles.boton, ancho ? styles.botonAncho : null, style]
       }
     >
-      <Feather name="trash-2" size={16} color={soloIcono ? TOKENS.colors.textSecondary : TOKENS.colors.danger} />
+      <Feather
+        name="trash-2"
+        size={16}
+        color={soloIcono ? TOKENS.colors.textSecondary : disabled ? TOKENS.colors.textMuted : TOKENS.colors.danger}
+      />
       {soloIcono ? null : (
-        <Text style={styles.texto} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+        <Text style={[styles.texto, disabled ? styles.textoDesactivado : null]} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
           Borrar
         </Text>
       )}
@@ -93,8 +97,6 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     minWidth: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.ms,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.dangerBg,
   },
   botonSoloIcono: {
     alignItems: 'center',
@@ -106,11 +108,9 @@ const styles = StyleSheet.create({
   },
   soloIconoPulsado: { backgroundColor: TOKENS.colors.surfaceInteractive },
   contenedorAncho: { flex: 1 },
-  botonAncho: {
-    height: TOKENS.touchTarget.ctaHeight,
-    borderWidth: TOKENS.borders.width,
-    borderColor: TOKENS.colors.danger,
-  },
-  // Spec 054: el texto en textPrimary; en danger sobre dangerBg no llega a AA.
-  texto: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textPrimary },
+  botonAncho: { height: TOKENS.touchTarget.ctaHeight },
+  // Spec 295 (CA-7): botón de texto sin fondo; `danger` sobre las superficies llega a AA (antes, Spec 054, iba
+  // en textPrimary porque `danger` sobre `dangerBg` no llegaba). Desactivado, en textMuted para que se distinga.
+  texto: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.danger },
+  textoDesactivado: { color: TOKENS.colors.textMuted },
 });
