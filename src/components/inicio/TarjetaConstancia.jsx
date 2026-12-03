@@ -31,7 +31,7 @@ import {
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
-export const TITULO_CONSTANCIA = 'Tu constancia';
+export const TITULO_CONSTANCIA = 'Constancia';
 export const TEXTO_CONSTANCIA_VACIA = 'Tu primer día activo empieza aquí';
 
 const ACTIVO = PALETA_NIVELES_VASO[4];

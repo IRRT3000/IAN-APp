@@ -81,7 +81,8 @@ describe('CA-1: lista de hoy', () => {
     await act(async () => {});
     // Spec 054: el vacío dice qué hacer.
     expect(screen.getByText('Aún no hay ejercicios hoy.')).toBeTruthy();
-    expect(screen.getByText('Hoy · 0 ejercicios')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Hoy' })).toBeTruthy();
+    expect(screen.queryByText(/0 ejercicios/)).toBeNull();
   });
 });
 

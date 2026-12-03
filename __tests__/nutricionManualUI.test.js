@@ -115,8 +115,8 @@ describe('NutricionView sin IA', () => {
       name: 'Calorías: 500 de 2000 kilocalorías',
     });
     expect(barra.props['aria-valuemax']).toBe(2000);
-    expect(screen.getByText('500 / 2000 kcal')).toBeTruthy();
-    expect(screen.getByText('40 / 150 g')).toBeTruthy();
+    expect(screen.getByText('de 2000 kcal')).toBeTruthy();
+    expect(screen.getByText('de 150 g')).toBeTruthy();
   });
 
   test('pasarse de la meta muestra el exceso', async () => {

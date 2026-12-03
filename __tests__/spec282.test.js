@@ -82,7 +82,7 @@ describe('CA-3 y CA-4: textos de la ventana', () => {
     expect(textoDiasActivosVentana(fechas, hoy)).toBe('2 días activos');
     await render(<TarjetaConstancia fechas={fechas} hoy={hoy} />);
     await act(async () => {});
-    expect(screen.getByLabelText(/^Tu constancia\. Activo 2 días desde tu primer registro,/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Constancia\. Activo 2 días desde tu primer registro,/)).toBeTruthy();
   });
 });
 

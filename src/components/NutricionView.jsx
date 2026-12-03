@@ -942,7 +942,7 @@ export default function NutricionView({
               ) : null}
             </View>
           ) : sinComidasDia ? null : (
-            <Text style={styles.textoMetaKcal}>{`${totalesDia.calorias} / ${metaMostrada.calorias} kcal`}</Text>
+            <Text style={styles.textoMetaKcal}>{`de ${metaMostrada.calorias} kcal`}</Text>
           )}
           {sinComidasDia ? null : (
             <>
@@ -982,9 +982,7 @@ export default function NutricionView({
               cumplida: conCheck,
               pie: (
                 <View>
-                  <Text style={styles.metaMacro}>
-                    {sinMeta ? `${total} g` : `${total} / ${meta} g`}
-                  </Text>
+                  {sinMeta ? null : <Text style={styles.metaMacro}>{`de ${meta} g`}</Text>}
                   <BarraProgreso
                     valor={totalesDia[clave]}
                     meta={metaMostrada[clave]}
@@ -1016,7 +1014,7 @@ export default function NutricionView({
             <Text style={styles.textoMediaSemana}>
               {`Media de ${esSemanaActual ? 'esta' : 'esa'} semana: ${String(resumenSemana.mediaCalorias)} kcal y ${String(
                 resumenSemana.mediaProteinas
-              )} g de proteína (${resumenSemana.dias} días completos)`}
+              )} g de proteína (${resumenSemana.dias} días)`}
             </Text>
           ) : null}
 

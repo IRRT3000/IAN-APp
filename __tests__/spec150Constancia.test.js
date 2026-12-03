@@ -63,7 +63,7 @@ describe('Spec 150 · tarjeta', () => {
     expect(screen.getByTestId('mapa-constancia', { includeHiddenElements: true })).toBeTruthy();
     const tarjeta = screen.getByTestId('tarjeta-constancia');
     expect(tarjeta.props.accessibilityLabel).toBe(
-      'Tu constancia. Activo 5 de los últimos 14 días, 5 días activos en 8 semanas. Abrir el mapa de calor'
+      'Constancia. Activo 5 de los últimos 14 días, 5 días activos en 8 semanas. Abrir el mapa de calor'
     );
     await fireEvent.press(tarjeta);
     expect(onAbrir).toHaveBeenCalledTimes(1);

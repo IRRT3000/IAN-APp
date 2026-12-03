@@ -1303,7 +1303,9 @@ export default function EntrenamientosView({
             />
 
             <EncabezadoSeccion
-              etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)} · ${textoEntrenoDia(entrenamientosFecha)}`}
+              etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}${
+                entrenamientosFecha.length === 0 ? '' : ` · ${textoEntrenoDia(entrenamientosFecha)}`
+              }`}
               style={styles.encabezadoLista}
               accion={
                 puedeCompartir && fuerzaFecha.length > 0

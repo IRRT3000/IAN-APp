@@ -36,9 +36,11 @@ function Cifra({ titulo, valor, detalle, etiqueta }) {
       <Text style={styles.cifraValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
         {valor}
       </Text>
-      <Text style={styles.cifraDetalle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-        {detalle}
-      </Text>
+      {detalle ? (
+        <Text style={styles.cifraDetalle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          {detalle}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -93,13 +95,11 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
         <Cifra
           titulo={tituloSemana}
           valor={formatearDuracion(estaSemana)}
-          detalle="lun a dom"
           etiqueta={etiquetaSemana}
         />
         <Cifra
-          titulo="Media"
+          titulo="Media semanal"
           valor={formatearDuracion(media)}
-          detalle="por semana"
           etiqueta={`Media: ${formatearDuracionLarga(media)} por semana`}
         />
       </View>
