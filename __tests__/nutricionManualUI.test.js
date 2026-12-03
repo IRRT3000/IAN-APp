@@ -9,6 +9,7 @@ import * as gemini from '../src/services/gemini';
 import * as sonidos from '../src/services/sonidos';
 import * as confirmacion from '../src/utils/confirmacionGuardado';
 import NutricionView from '../src/components/NutricionView';
+import { elegirEnHojaAnotar } from '../test-utils/anotarComida';
 import ModalComidaManual from '../src/components/ModalComidaManual';
 import {
   STORAGE_KEY_COMIDAS,
@@ -62,7 +63,8 @@ const sembrarComidaDeHoy = () =>
 describe('NutricionView sin IA', () => {
   test('registro manual sin foto ni API key (CA-1)', async () => {
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
+    // Spec 293 (CA-7): «Manual» vive en la hoja «Anotar comida».
+    await elegirEnHojaAnotar('Manual: registrar comida a mano, sin foto');
 
     const guardar = await screen.findByRole('button', { name: 'Guardar en mi día' });
     expect(guardar).toBeDisabled();
@@ -206,7 +208,8 @@ describe('Spec 102: comida sin calorías', () => {
   test('CA-11: guardar sin calorías confirma «Comida guardada, sin calorías»', async () => {
     const espia = jest.spyOn(confirmacion, 'mostrarConfirmacion');
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
+    // Spec 293 (CA-7): «Manual» vive en la hoja «Anotar comida».
+    await elegirEnHojaAnotar('Manual: registrar comida a mano, sin foto');
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Arroz con pollo');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
     await waitFor(async () => expect((await cargarComidas()).length).toBe(1));
@@ -217,7 +220,8 @@ describe('Spec 102: comida sin calorías', () => {
   test('Spec 171 (CA-4): sin kcal pero con proteína, guarda las kcal de los macros y lo avisa', async () => {
     const espia = jest.spyOn(confirmacion, 'mostrarConfirmacion');
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
+    // Spec 293 (CA-7): «Manual» vive en la hoja «Anotar comida».
+    await elegirEnHojaAnotar('Manual: registrar comida a mano, sin foto');
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Claras');
     await fireEvent.changeText(screen.getByLabelText('Proteínas en gramos'), '5');
     expect(screen.getByText('Se guardará con 20 kcal, calculadas con los macros.')).toBeTruthy();
@@ -263,7 +267,8 @@ describe('Spec 102: comida sin calorías', () => {
     expect(within(editar).queryByText(/P 0 g/)).toBeNull();
     expect(within(editar).queryByText('kcal')).toBeNull();
     const claras = screen.getByRole('button', { name: 'Editar Claras' });
-    expect(within(claras).getByText('P 5 g · C 0 g · G 0 g')).toBeTruthy();
+    // Spec 293 (CA-6): macros de la fila sin «g».
+    expect(within(claras).getByText('P 5 · C 0 · G 0')).toBeTruthy();
     expect(within(claras).getByText('kcal')).toBeTruthy();
   });
 });

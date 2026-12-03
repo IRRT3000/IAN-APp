@@ -5,7 +5,7 @@
 import '../test-utils/setupComponentes';
 import React, { StrictMode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import HojaBuscarPlato, { MS_DESHACER_QUITAR, TEXTO_SIN_RESULTADOS } from '../src/components/nutricion/HojaBuscarPlato';
 import HojaAnadirReciente from '../src/components/nutricion/HojaAnadirReciente';
 import ModalComidaManual from '../src/components/ModalComidaManual';
@@ -300,11 +300,11 @@ describe('Nutrición: botón, añadir, Mis comidas y «aproximado»', () => {
     });
   };
 
+  // Spec 293 (CA-7): «Buscar plato» es el botón de icono de la barra fija «Anotar comida» (sin texto visible).
   test('M4: «Buscar plato» se ve sin clave y con la letra más grande', async () => {
     fijarTamanoTexto('muy_grande');
     await montar();
-    expect(screen.getByRole('button', { name: 'Buscar plato en la lista de platos comunes' })).toBeTruthy();
-    expect(screen.getByText('Buscar plato')).toBeTruthy();
+    expect(within(screen.getByTestId('barra-anotar-comida')).getByRole('button', { name: 'Buscar plato en la lista de platos comunes' })).toBeTruthy();
   });
 
   test('CA-3: «Arroz con pollo» con 1½ y «Comida» guarda 900 kcal aproximadas y se ve en el día', async () => {

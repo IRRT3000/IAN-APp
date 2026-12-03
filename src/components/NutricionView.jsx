@@ -26,7 +26,6 @@ import {
   Seccion,
   Tocable,
 } from './base';
-import BotonIA, { NotaPrivacidadIA } from './base/BotonIA';
 import { obtenerEstadoClaveIA, releerClaveIA, useClaveIA } from '../utils/useClaveIA';
 import { comidasDelDiaAnterior, comidasRecientes, diaAnterior } from '../utils/comidasRecientes';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
@@ -44,10 +43,12 @@ import {
 } from '../services/misComidas';
 import { DETALLES_APROXIMADO, escalarPlato } from '../utils/buscarPlatos';
 import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
-import { TIPOS_COMIDA, momentoPorHora, ordenarComidasDelDia } from '../utils/momentoComida';
+import { TIPOS_COMIDA, agruparPorMomento, momentoPorHora, ordenarComidasDelDia } from '../utils/momentoComida';
 import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
+import BarraAnotarComida from './nutricion/BarraAnotarComida';
+import HojaAnotarComida from './nutricion/HojaAnotarComida';
 import { useExigirClave } from './nutricion/useExigirClave';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { formatearDecimal } from '../utils/formatoNumero';
@@ -93,10 +94,8 @@ import { estadoMeta } from '../utils/estadoMeta';
 import { esAproximado, textoExcesoKcal } from '../utils/textosNutricion';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
-import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
-
-const textoComidas = (n) => (n === 1 ? '1 comida' : `${n} comidas`);
 
 export default function NutricionView({
   comidasExternas,
@@ -285,6 +284,17 @@ export default function NutricionView({
     // Spec 211: en el orden del día (Desayuno, Comida, Snack, Cena), no de la más nueva a la más antigua.
     () => ordenarComidasDelDia(listaComidas.filter((item) => item.fecha === fechaSeleccionada)),
     [listaComidas, fechaSeleccionada]
+  );
+  // Spec 293 (CA-5): con comidas, la lista va por momento (encabezado y sus comidas); sin comidas, el vacío de siempre.
+  const filasLista = useMemo(
+    () =>
+      comidasDelDia.length === 0
+        ? []
+        : agruparPorMomento(comidasDelDia).flatMap((g) => [
+            { clave: `m-${g.momento}`, encabezado: true, momento: g.momento, kcal: g.kcal, vacio: g.comidas.length === 0 },
+            ...g.comidas,
+          ]),
+    [comidasDelDia]
   );
 
   // Spec 052: comidas del día anterior al elegido, para copiarlas si el elegido está vacío.
@@ -831,14 +841,12 @@ export default function NutricionView({
     setBorradorFoto(null);
   };
 
-  const sinClave = tieneClave === false;
   const deshabilitarCaptura = modalAnalisisVisible;
   const botonFoto = {
     icono: 'camera',
     texto: 'Foto de la comida',
     etiqueta: 'Foto de la comida: escanear con la cámara',
     onPress: tomarFoto,
-    ia: true,
   };
   const botonManual = {
     icono: 'edit-3',
@@ -851,7 +859,6 @@ export default function NutricionView({
     texto: 'Galería',
     etiqueta: 'Galería: elegir foto de comida',
     onPress: seleccionarDeGaleria,
-    ia: true,
   };
   // Spec 051: en un día pasado solo se registra a mano (la foto es del plato de ahora).
   const botonManualPasado = {
@@ -859,31 +866,39 @@ export default function NutricionView({
     texto: 'Añadir comida a mano',
     etiqueta: `Añadir comida a mano al ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`,
   };
-  // Spec 054: mientras no se sabe si hay clave, el registro a mano ya se puede usar y
-  // Foto y Galería esperan en un hueco de su misma altura (sin destellos ni saltos).
+  // Spec 054: mientras no se sabe si hay clave, el registro a mano ya se puede usar.
+  // Spec 293 (CA-7): Foto, Galería y Manual viven en la hoja «Anotar comida»; en un día pasado o sin saber aún si hay
+  // clave, la hoja solo ofrece Manual con el nombre de siempre.
   const claveDesconocida = tieneClave === null;
   const botonManualCargando = { ...botonManual, texto: 'Añadir comida a mano' };
-  const principal = !esHoy
-    ? botonManualPasado
-    : claveDesconocida
-      ? botonManualCargando
-      : sinClave
-        ? botonManual
-        : botonFoto;
-  // Como secundario, «Foto» a secas: «Foto de la comida» no cabe en media fila con letra grande.
-  const secundarios = !esHoy || claveDesconocida
-    ? []
-    : sinClave
-      ? [{ ...botonFoto, texto: 'Foto' }, botonGaleria]
-      : [botonGaleria, botonManual];
-  const reservarSecundarios = esHoy && claveDesconocida;
+  const hojaConFoto = esHoy && !claveDesconocida;
+  const manualHoja = !esHoy ? botonManualPasado : claveDesconocida ? botonManualCargando : botonManual;
+  const [hojaAnotarVisible, setHojaAnotarVisible] = useState(false);
+  const abrirHojaAnotar = () => setHojaAnotarVisible(true);
+  const cerrarHojaAnotar = () => setHojaAnotarVisible(false);
+  // La hoja se cierra antes de abrir la cámara, la galería o el registro a mano (las hojas no se apilan).
+  const temporizadorHojaRef = useRef(null);
+  useEffect(() => () => clearTimeout(temporizadorHojaRef.current), []);
+  const trasCerrarHoja = (fn) => {
+    cerrarHojaAnotar();
+    clearTimeout(temporizadorHojaRef.current);
+    temporizadorHojaRef.current = setTimeout(fn, RETARDO_TRAS_ALERTA_MS);
+  };
+  // Spec 293 (CA-5): el «+» de cada momento abre la comida manual con ese momento.
+  const anadirAMomento = (momento) => {
+    setMomentoSugerido(momento);
+    setModalManual({ visible: true, comida: null });
+  };
+  // Spec 293 (CA-7): la lista deja abajo el hueco de las pestañas y de la barra «Anotar comida», como Físico.
+  const altoFijoAbajo = altoBarraPestanas(insets.bottom) + ALTO_BARRA_ACCION_FIJA;
   // Spec 160 (CA-1/CA-3): sin comidas en el día (no «totales en 0»: una comida manual de 0 kcal cuenta), en vez
-  // de «0 kcal» y tres macros en 0, una línea que invita a registrar y lleva a la misma acción que el botón principal.
+  // de «0 kcal» y tres macros en 0, una línea que invita a registrar: hoy abre la hoja «Anotar comida»; en un día
+  // pasado, el registro a mano.
   const sinComidasDia = comidasDelDia.length === 0;
   const textoSinComidas = esHoy ? 'Registra tu primera comida de hoy' : 'Sin comidas este día';
   const etiquetaSinComidas = esHoy
     ? 'Registrar tu primera comida de hoy'
-    : `Sin comidas este día. ${principal.etiqueta}`;
+    : `Sin comidas este día. ${botonManualPasado.etiqueta}`;
   // Spec 168 (CA-2): «Meta» deja la esquina y va junto a las calorías, en las dos ramas de la tarjeta.
   const enlaceMeta = (
     <Tocable
@@ -947,7 +962,7 @@ export default function NutricionView({
                 accessibilityLabel={etiquetaSinComidas}
                 aria-disabled={deshabilitarCaptura}
                 disabled={deshabilitarCaptura}
-                onPress={principal.onPress}
+                onPress={esHoy ? abrirHojaAnotar : abrirManualVacio}
                 style={styles.accionSinComidas}
               >
                 <Text style={styles.textoSinComidas}>{textoSinComidas}</Text>
@@ -1076,86 +1091,6 @@ export default function NutricionView({
       </EntradaSuave>
 
       <>
-
-        <Boton
-          variante="primario"
-          tamano="grande"
-          anchoCompleto
-          icono={principal.icono}
-          texto={principal.texto}
-          etiqueta={principal.etiqueta}
-          onPress={principal.onPress}
-          deshabilitado={deshabilitarCaptura}
-          style={styles.bloquePequeno}
-        />
-        {secundarios.length > 0 ? (
-          <View style={styles.filaSecundarios}>
-            {secundarios.map((b) =>
-              // Spec 115: sin clave, Foto y Galería llevan la marca del botón de IA apagado y conservan su aviso
-              // con «Registrar a mano» (Spec 102).
-              b.ia && sinClave ? (
-                <BotonIA
-                  key={b.etiqueta}
-                  texto={b.texto}
-                  etiquetaAccesible={b.etiqueta}
-                  disponible={false}
-                  onPressSinClave={b.onPress}
-                  style={styles.botonSecundario}
-                />
-              ) : (
-                <Boton
-                  key={b.etiqueta}
-                  variante="secundario"
-                  tamano="mediano"
-                  icono={b.icono}
-                  texto={b.texto}
-                  etiqueta={b.etiqueta}
-                  onPress={b.onPress}
-                  deshabilitado={deshabilitarCaptura}
-                  style={styles.botonSecundario}
-                />
-              )
-            )}
-          </View>
-        ) : null}
-        <NotaPrivacidadIA apartado="nutricion" activa={esHoy && tieneClave === true} style={styles.notaPrivacidad} />
-        {reservarSecundarios ? (
-          <View
-            testID="reserva-acciones-nutricion"
-            style={[styles.filaSecundarios, styles.reservaSecundarios]}
-            aria-hidden
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-        ) : null}
-        {/* Spec 122 (M4): fila propia de ancho completo, siempre visible (también en días pasados y sin clave). */}
-        <Boton
-          variante="secundario"
-          tamano="mediano"
-          anchoCompleto
-          icono="search"
-          texto="Buscar plato"
-          etiqueta="Buscar plato en la lista de platos comunes"
-          onPress={abrirBuscar}
-          deshabilitado={deshabilitarCaptura}
-          style={styles.bloqueBuscar}
-        />
-        {esHoy && sinClave ? (
-          <View style={styles.bloqueAvisoClave}>
-            <Text style={styles.avisoClave}>
-              Para analizar fotos con IA, actívala gratis en Configuración.
-            </Text>
-            <Boton
-              variante="fantasma"
-              tamano="mediano"
-              texto="Ir a Configuración"
-              etiqueta="Ir a Configuración para activar el análisis con IA"
-              onPress={() => onAbrirConfiguracion?.()}
-              style={styles.botonAvisoClave}
-            />
-          </View>
-        ) : null}
-
         {recientes.length > 0 ? (
           <>
             <EncabezadoSeccion etiqueta="Recientes" style={styles.encabezadoSeccion} />
@@ -1197,10 +1132,6 @@ export default function NutricionView({
         ) : null}
       </>
 
-      <EncabezadoSeccion
-        etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)} · ${textoComidas(comidasDelDia.length)}`}
-        style={styles.encabezadoSeccion}
-      />
       {/* Spec 140 (CA-1): Carla no sabía que tocar una comida la edita o la guarda en Mis comidas. */}
       {comidasDelDia.length > 0 ? (
         <Text style={styles.pistaComidas}>Toca una comida para editarla o guardarla en Mis comidas.</Text>
@@ -1268,16 +1199,40 @@ export default function NutricionView({
     <View style={styles.contenedor}>
       <FlatList
         testID="lista-nutricion"
-        data={comidasDelDia}
-        keyExtractor={(item) => String(item.id)}
-        style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
-        contentContainerStyle={styles.listaContenido}
+        data={filasLista}
+        keyExtractor={(item) => item.clave ?? String(item.id)}
+        style={estiloScrollFocoWeb(altoFijoAbajo)}
+        // Spec 293 (CA-7): hueco para las pestañas y la barra «Anotar comida».
+        contentContainerStyle={{ paddingBottom: altoFijoAbajo + TOKENS.spacing.xl }}
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
         ListHeaderComponent={cabeceraLista}
         ListFooterComponent={pieLista}
         renderItem={({ item }) => {
+          // Spec 293 (CA-5): encabezado de cada momento con su total y un «+» (no en «Otras», que no es un momento).
+          if (item.encabezado) {
+            const conAnadir = TIPOS_COMIDA.includes(item.momento);
+            return (
+              <View style={styles.grupoMomento}>
+                <View style={styles.filaMomento}>
+                  <Text style={styles.tituloMomento} accessibilityRole="header" aria-level={3}>
+                    {item.vacio ? item.momento : `${item.momento} · ${item.kcal} kcal`}
+                  </Text>
+                  {conAnadir ? (
+                    <Boton
+                      variante="fantasma"
+                      tamano="mediano"
+                      icono="plus"
+                      etiqueta={`Añadir a ${item.momento}`}
+                      onPress={() => anadirAMomento(item.momento)}
+                    />
+                  ) : null}
+                </View>
+                {item.vacio ? <Text style={styles.momentoVacio}>Sin comidas aún</Text> : null}
+              </View>
+            );
+          }
           const foto = item.uriFoto || item.fotoUri;
           const tituloComida = item.nombre || item.descripcion || item.tipo;
           const prot = item.proteinas ?? item.macros?.proteinas ?? 0;
@@ -1303,12 +1258,11 @@ export default function NutricionView({
                     <FotoPersistida uri={foto} style={styles.miniaturaComida} resizeMode="cover" />
                   ) : null}
                   <View style={styles.infoTarjetaComida}>
-                    <Text style={styles.tipoComida}>{item.tipo}</Text>
                     <Text style={styles.descripcionComida}>{tituloComida}</Text>
                     <Text style={styles.textoMacrosDesglose}>
                       {sinCalorias
                         ? 'Sin calorías'
-                        : `P ${formatearDecimal(prot)} g · C ${formatearDecimal(carb)} g · G ${formatearDecimal(gras)} g`}
+                        : `P ${formatearDecimal(prot)} · C ${formatearDecimal(carb)} · G ${formatearDecimal(gras)}`}
                     </Text>
                   </View>
                   {sinCalorias ? null : (
@@ -1318,7 +1272,7 @@ export default function NutricionView({
                     </View>
                   )}
                 </CuerpoTarjeta>
-                <BotonBorrar que={tituloComida || 'comida'} onBorrar={() => borrarComida(item)} />
+                <BotonBorrar soloIcono que={tituloComida || 'comida'} onBorrar={() => borrarComida(item)} />
               </View>
 
               {/* Spec 122 (M5): un plato de la lista lleva «aproximado» en vez de la nota de la IA. */}
@@ -1337,18 +1291,30 @@ export default function NutricionView({
           !cargado ? null : esHoy ? (
             <EstadoVacio
               icono="pie-chart"
-              frase={`Aún no hay comidas hoy. Pulsa «${principal.texto}» para registrar la primera.`}
+              frase={`Aún no hay comidas hoy. Pulsa «Anotar comida» para registrar la primera.`}
               vistaPrevia={2}
             />
           ) : (
             <EstadoVacio
               icono="pie-chart"
-              frase={`Sin comidas este día. Pulsa «${botonManualPasado.texto}» para registrar una.`}
+              frase={`Sin comidas este día. Pulsa «Anotar comida» para registrar una.`}
             />
           )
         }
       />
+      <BarraAnotarComida onAnotar={abrirHojaAnotar} onBuscar={abrirBuscar} deshabilitado={deshabilitarCaptura} />
       <BarraCompacta titulo="Nutrición" visible={compacta} accion={accionAjustes} />
+
+      <HojaAnotarComida
+        visible={hojaAnotarVisible}
+        onCerrar={cerrarHojaAnotar}
+        conFoto={hojaConFoto}
+        tieneClave={tieneClave}
+        foto={{ ...botonFoto, onPress: () => trasCerrarHoja(tomarFoto) }}
+        galeria={{ ...botonGaleria, onPress: () => trasCerrarHoja(seleccionarDeGaleria) }}
+        manual={{ ...manualHoja, onPress: () => trasCerrarHoja(abrirManualVacio) }}
+        onIrAConfiguracion={() => trasCerrarHoja(() => onAbrirConfiguracion?.())}
+      />
 
       <ModalComidaManual
         key={`manual-${modalManual.comida?.id ?? 'nueva'}-${modalManual.visible}`}
@@ -1429,7 +1395,6 @@ const T = TOKENS.typography;
 const styles = StyleSheet.create({
   contenedor: { flex: 1, backgroundColor: C.canvas },
   bloque: { marginBottom: TOKENS.layout.cardGap },
-  bloquePequeno: { marginBottom: TOKENS.spacing.sm },
   // Spec 093: texto y «Completar perfil» cuando no hay meta que mostrar.
   bloqueSinMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: TOKENS.spacing.ms },
   enlaceSinMeta: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center' },
@@ -1454,25 +1419,8 @@ const styles = StyleSheet.create({
   cifraMacro: { color: C.textPrimary },
   infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
-  filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
-  botonSecundario: { flex: 1 },
-  notaPrivacidad: { marginTop: -TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
-  reservaSecundarios: { minHeight: TOKENS.touchTarget.minSize },
-  bloqueAvisoClave: { marginBottom: TOKENS.layout.cardGap },
-  bloqueBuscar: { marginBottom: TOKENS.layout.cardGap },
-  etiquetaAproximado: {
-    ...T.caption,
-    color: C.textMuted,
-    alignSelf: 'flex-start',
-    marginTop: TOKENS.spacing.sm,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderDefault,
-    borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: TOKENS.spacing.xs,
-  },
-  avisoClave: { ...T.callout, color: C.textSecondary },
-  // Botón de texto alineado con el aviso: el padding horizontal del botón queda fuera del margen.
-  botonAvisoClave: { alignSelf: 'flex-start', marginLeft: -TOKENS.spacing.md },
+  // Spec 293 (CA-6): «aproximado» como texto, sin borde.
+  etiquetaAproximado: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.xs },
   encabezadoSeccion: { marginTop: TOKENS.spacing.xs },
   pistaComidas: { ...T.caption, color: C.textSecondary, marginBottom: TOKENS.spacing.sm },
   scrollRecientes: { marginBottom: TOKENS.layout.cardGap },
@@ -1494,16 +1442,16 @@ const styles = StyleSheet.create({
   tituloFilaMeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   textoFilaMeta: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   subtextoFilaMeta: { ...T.caption, color: C.textSecondary },
-  listaContenido: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
-  },
+  // Spec 293 (CA-5): encabezado de cada momento con su «+».
+  grupoMomento: { marginTop: TOKENS.spacing.md },
+  filaMomento: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
+  tituloMomento: { ...T.headline, color: C.textPrimary, flexShrink: 1, fontVariant: ['tabular-nums'] },
+  momentoVacio: { ...T.callout, color: C.textMuted, paddingBottom: TOKENS.spacing.sm },
+  // Spec 293 (CA-6): cada comida es una fila sin caja, con una línea fina debajo.
   tarjetaComida: {
-    backgroundColor: C.surface,
-    borderRadius: TOKENS.radii.lg,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderDefault,
-    padding: TOKENS.spacing.ms,
-    marginBottom: TOKENS.layout.cardGap,
+    paddingVertical: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderDefault,
   },
   filaTarjeta: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
   cuerpoTarjetaComida: {
@@ -1520,18 +1468,12 @@ const styles = StyleSheet.create({
     backgroundColor: C.surfaceElevated,
   },
   infoTarjetaComida: { flex: 1 },
-  tipoComida: { ...T.label, color: C.textMuted },
   descripcionComida: { ...T.headline, color: C.textPrimary },
   textoMacrosDesglose: { ...T.caption, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
   bloqueKcalComida: { alignItems: 'flex-end', marginLeft: TOKENS.spacing.sm },
   valorKcalComida: { ...T.metricM, color: C.textPrimary },
   unidadKcalComida: { ...T.caption, color: C.textSecondary },
-  bloqueDetallesIA: {
-    marginTop: TOKENS.spacing.ms,
-    paddingTop: TOKENS.spacing.ms,
-    borderTopWidth: TOKENS.borders.width,
-    borderTopColor: C.borderSubtle,
-  },
+  bloqueDetallesIA: { marginTop: TOKENS.spacing.sm, paddingLeft: TOKENS.spacing.md },
   etiquetaDetallesIA: { ...T.label, color: C.textMuted, marginBottom: 4 },
   textoDetallesIA: { ...T.callout, color: C.textSecondary },
 });

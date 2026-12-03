@@ -13,6 +13,7 @@ import * as sonidos from '../src/services/sonidos';
 import * as alertas from '../src/utils/alertUtils';
 import { STORAGE_KEY_META_NUTRICION, obtenerFechaLocal } from '../src/services/storage';
 import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
+import { abrirHojaAnotar, elegirEnHojaAnotar, esperarTrasHoja } from '../test-utils/anotarComida';
 
 const CLAVE_FICTICIA = 'clave-ficticia-de-prueba';
 const PERFIL = {
@@ -58,7 +59,8 @@ describe('CA-1: Foto y Galería sin clave', () => {
     ['Galería', sinClave('Galería: elegir foto de comida')],
   ])('%s: no abre nada y avisa con tres botones en orden', async (_, nombre) => {
     await montar();
-    await fireEvent.press(screen.getByRole('button', { name: nombre }));
+    // Spec 293 (CA-7): Foto y Galería viven en la hoja «Anotar comida».
+    await elegirEnHojaAnotar(nombre);
     await act(async () => {});
     expect(ImagePicker.requestCameraPermissionsAsync).not.toHaveBeenCalled();
     expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
@@ -72,7 +74,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
 
   it('«Registrar a mano» abre el formulario manual vacío', async () => {
     await montar();
-    await fireEvent.press(screen.getByRole('button', { name: sinClave('Foto de la comida: escanear con la cámara') }));
+    await elegirEnHojaAnotar(sinClave('Foto de la comida: escanear con la cámara'));
     await act(async () => {});
     await act(async () => botonesDeAlerta()[1].onPress());
     const nombre = await waitFor(() => screen.getByLabelText('Nombre del plato, obligatorio'));
@@ -84,7 +86,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
   it('«Ir a Configuración» llama a onAbrirConfiguracion una vez', async () => {
     const onAbrirConfiguracion = jest.fn();
     await montar({ onAbrirConfiguracion });
-    await fireEvent.press(screen.getByRole('button', { name: sinClave('Galería: elegir foto de comida') }));
+    await elegirEnHojaAnotar(sinClave('Galería: elegir foto de comida'));
     await act(async () => {});
     await act(async () => botonesDeAlerta()[2].onPress());
     await waitFor(() => expect(onAbrirConfiguracion).toHaveBeenCalledTimes(1));
@@ -94,9 +96,9 @@ describe('CA-1: Foto y Galería sin clave', () => {
     let resolver;
     await montar();
     espiaClave.mockImplementation(() => new Promise((r) => (resolver = r)));
-    const boton = screen.getByRole('button', { name: sinClave('Foto de la comida: escanear con la cámara') });
-    await fireEvent.press(boton);
-    await fireEvent.press(boton);
+    // Spec 293: la hoja se cierra en cada toque; el segundo llega al reabrirla mientras se lee la clave.
+    await elegirEnHojaAnotar(sinClave('Foto de la comida: escanear con la cámara'));
+    await elegirEnHojaAnotar(sinClave('Foto de la comida: escanear con la cámara'));
     await act(async () => resolver(null));
     expect(espiaAlerta).toHaveBeenCalledTimes(1);
   });
@@ -104,7 +106,7 @@ describe('CA-1: Foto y Galería sin clave', () => {
   it('si leer la clave falla, se trata como sin clave', async () => {
     await montar();
     espiaClave.mockRejectedValue(new Error('almacén roto'));
-    await fireEvent.press(screen.getByRole('button', { name: sinClave('Galería: elegir foto de comida') }));
+    await elegirEnHojaAnotar(sinClave('Galería: elegir foto de comida'));
     await act(async () => {});
     expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();
     expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO);
@@ -121,16 +123,16 @@ describe('Spec 102: candado durante la acción', () => {
     await montar();
     let cerrar;
     abrir.mockImplementationOnce(() => new Promise((r) => (cerrar = r)));
-    const boton = screen.getByRole('button', { name: nombre });
-    await fireEvent.press(boton);
+    // Spec 293: cada toque llega desde la hoja «Anotar comida», que se cierra al elegir.
+    await elegirEnHojaAnotar(nombre);
     await act(async () => {});
     expect(abrir).toHaveBeenCalledTimes(1);
-    await fireEvent.press(boton);
+    await elegirEnHojaAnotar(nombre);
     await act(async () => {});
     expect(abrir).toHaveBeenCalledTimes(1);
     await act(async () => cerrar({ canceled: true }));
     // Al cerrarse la cámara o el selector, el candado se suelta.
-    await fireEvent.press(boton);
+    await elegirEnHojaAnotar(nombre);
     await act(async () => {});
     expect(abrir).toHaveBeenCalledTimes(2);
     expect(espiaAlerta).not.toHaveBeenCalled();
@@ -141,45 +143,50 @@ describe('CA-2: con clave', () => {
   it('«Galería» abre el selector y no sale ninguna alerta', async () => {
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);
     await montar();
-    await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir foto de comida' }));
+    await elegirEnHojaAnotar('Galería: elegir foto de comida');
     await act(async () => {});
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
     expect(espiaAlerta).not.toHaveBeenCalled();
   });
 
-  it('la clave se borró con la app abierta: el toque lo detecta y reordena los botones', async () => {
+  it('la clave se borró con la app abierta: el toque lo detecta y la hoja pasa a «sin clave»', async () => {
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);
     await montar();
-    expect(screen.getByText('Foto de la comida')).toBeTruthy();
     espiaClave.mockResolvedValue(null);
-    await fireEvent.press(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' }));
+    await elegirEnHojaAnotar('Foto de la comida: escanear con la cámara');
     await act(async () => {});
     expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
     expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO);
+    // Spec 293: al reabrir la hoja, Foto sale apagada y con el aviso.
+    await abrirHojaAnotar();
     expect(screen.getByText(AVISO_FIJO)).toBeTruthy();
-    expect(screen.queryByText('Foto de la comida')).toBeNull();
+    expect(screen.getByRole('button', { name: sinClave('Foto de la comida: escanear con la cámara') })).toBeTruthy();
   });
 });
 
 describe('CA-3: clave nueva sin cambiar de pestaña', () => {
-  it('al subir versionConfiguracion se relee la clave y la foto pasa a principal', async () => {
+  // Spec 293: Foto vive en la hoja «Anotar comida»; se comprueba su estado con la hoja abierta.
+  const FOTO = 'Foto de la comida: escanear con la cámara';
+  it('al subir versionConfiguracion se relee la clave y la foto pasa a estar disponible', async () => {
     const { rerender } = await montar({ versionConfiguracion: 0 });
-    expect(screen.queryByText('Foto de la comida')).toBeNull();
+    await abrirHojaAnotar();
+    expect(screen.queryByRole('button', { name: FOTO })).toBeNull();
     expect(screen.getByText(AVISO_FIJO)).toBeTruthy();
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);
     await rerender(<NutricionView perfilUsuario={PERFIL} comidasExternas={[]} versionConfiguracion={1} />);
     await act(async () => {});
-    expect(screen.getByText('Foto de la comida')).toBeTruthy();
+    expect(screen.getByRole('button', { name: FOTO })).toBeTruthy();
     expect(screen.queryByText(AVISO_FIJO)).toBeNull();
   });
 
-  it('quien borró la clave ve «Manual» como principal al volver', async () => {
+  it('quien borró la clave ve la foto apagada al volver', async () => {
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);
     const { rerender } = await montar({ versionConfiguracion: 0 });
     espiaClave.mockResolvedValue(null);
     await rerender(<NutricionView perfilUsuario={PERFIL} comidasExternas={[]} versionConfiguracion={1} />);
     await act(async () => {});
-    expect(screen.queryByText('Foto de la comida')).toBeNull();
+    await abrirHojaAnotar();
+    expect(screen.queryByRole('button', { name: FOTO })).toBeNull();
     expect(screen.getByText(AVISO_FIJO)).toBeTruthy();
   });
 });
@@ -188,27 +195,31 @@ describe('CA-4: aviso fijo', () => {
   it('sin clave y viendo hoy: texto nuevo y botón «Ir a Configuración»', async () => {
     const onAbrirConfiguracion = jest.fn();
     await montar({ onAbrirConfiguracion });
+    // Spec 293: el aviso vive en la hoja «Anotar comida», que se cierra antes de ir a Configuración.
+    await abrirHojaAnotar();
     expect(screen.getByText(AVISO_FIJO)).toBeTruthy();
     const ir = screen.getByRole('button', { name: 'Ir a Configuración para activar el análisis con IA' });
     await fireEvent.press(ir);
+    await esperarTrasHoja();
     expect(onAbrirConfiguracion).toHaveBeenCalledTimes(1);
   });
 
   it('con clave no aparece', async () => {
     espiaClave.mockResolvedValue(CLAVE_FICTICIA);
     await montar();
+    await abrirHojaAnotar();
     expect(screen.queryByText(AVISO_FIJO)).toBeNull();
     expect(screen.queryByRole('button', { name: /Ir a Configuración/ })).toBeNull();
   });
 
   it('en un día pasado no aparece', async () => {
     await montar();
-    expect(screen.getByText(AVISO_FIJO)).toBeTruthy();
     const d = new Date();
     const ayer = obtenerFechaLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
     // Spec 141: la tira va de lunes a domingo; si ayer cae en la semana anterior, se cambia de semana.
     await pulsarDiaEnTira(ayer);
     await act(async () => {});
+    await abrirHojaAnotar();
     expect(screen.queryByText(AVISO_FIJO)).toBeNull();
     expect(screen.queryByRole('button', { name: /Ir a Configuración/ })).toBeNull();
   });

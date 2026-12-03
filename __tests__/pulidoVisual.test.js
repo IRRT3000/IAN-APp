@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, screen } from '@testing-library/react-native';
 import EntrenamientosView from '../src/components/EntrenamientosView';
 import NutricionView from '../src/components/NutricionView';
+import { abrirHojaAnotar } from '../test-utils/anotarComida';
 import { crearRenderPasoNacimiento } from '../src/components/onboarding/renderPasoNacimiento';
 import { styles as estilosOnboarding } from '../src/components/onboarding/estilos';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
@@ -55,26 +56,27 @@ describe('CA-1: sin estado vacío mientras no han cargado los datos', () => {
 });
 
 describe('CA-2: Nutrición con la clave aún sin conocer', () => {
-  it('no pinta Foto ni Galería; «Añadir comida a mano» sí y el hueco se reserva', async () => {
+  // Spec 293 (CA-7): Foto y Galería viven en la hoja «Anotar comida»; sin saber aún si hay clave, la hoja solo ofrece
+  // «Añadir comida a mano» (ya no hay botones en la pantalla ni hueco reservado para ellos).
+  it('la hoja no pinta Foto ni Galería; «Añadir comida a mano» sí, y aparecen al conocer la clave', async () => {
     let resolverClave;
     jest
       .spyOn(apiKeyStorage, 'cargarApiKeyGemini')
       .mockImplementation(() => new Promise((resolve) => (resolverClave = resolve)));
     await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
     await act(async () => {});
+    await abrirHojaAnotar();
 
     expect(screen.queryByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Galería: elegir foto de comida' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' })).toBeTruthy();
     expect(screen.getByText('Añadir comida a mano')).toBeTruthy();
-    expect(screen.getByTestId('reserva-acciones-nutricion', { includeHiddenElements: true })).toBeTruthy();
 
     await act(async () => {
       resolverClave('clave-ficticia-de-prueba');
     });
     expect(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Galería: elegir foto de comida' })).toBeTruthy();
-    expect(screen.queryByTestId('reserva-acciones-nutricion', { includeHiddenElements: true })).toBeNull();
   });
 });
 

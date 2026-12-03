@@ -78,13 +78,15 @@ describe('CA-1 / CA-3: Nutrición sin comidas del día', () => {
     expect(screen.queryByLabelText(/^Calorías: 0 de 2000 kilocalorías/)).toBeNull();
     expect(screen.queryByLabelText(/^Proteínas: 0 gramos/)).toBeNull();
     expect(screen.queryByText('0 / 150 g')).toBeNull();
-    // El resto sigue: botón principal de registrar y el agua.
-    expect(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' })).toBeTruthy();
+    // El resto sigue: botón principal de registrar (Spec 293: «Anotar comida» en la barra fija) y el agua.
+    expect(screen.getByRole('button', { name: 'Anotar comida' })).toBeTruthy();
   });
 
-  test('tocar la línea abre el mismo registro que el botón principal', async () => {
+  test('tocar la línea abre lo mismo que el botón principal (Spec 293: la hoja «Anotar comida»)', async () => {
     await montarNutricion();
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar tu primera comida de hoy' }));
+    expect(await screen.findByRole('header', { name: 'Anotar comida' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     expect(await screen.findByLabelText('Nombre del plato, obligatorio')).toBeTruthy();
   });
 

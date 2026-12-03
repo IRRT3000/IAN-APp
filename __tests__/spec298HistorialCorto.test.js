@@ -110,7 +110,8 @@ describe('CA-3: solo las filas de solo peso usan soloIcono', () => {
     expect(screen.queryByText('Borrar')).toBeNull();
   });
 
-  test('estático: un único <BotonBorrar soloIcono> en la app, el de las filas de solo peso', () => {
+  // Spec 293 (CA-6): las filas de comida de Nutrición también usan la papelera sola.
+  test('estático: <BotonBorrar soloIcono> solo en las filas de solo peso y en las de comida', () => {
     const raiz = path.join(process.cwd(), 'src');
     const usos = [];
     const recorrer = (dir) => {
@@ -124,6 +125,6 @@ describe('CA-3: solo las filas de solo peso usan soloIcono', () => {
       }
     };
     recorrer(raiz);
-    expect(usos).toEqual([path.join('components', 'cambioFisico', 'renderizarTarjetaCambio.js')]);
+    expect(usos.sort()).toEqual([path.join('components', 'NutricionView.jsx'), path.join('components', 'cambioFisico', 'renderizarTarjetaCambio.js')].sort());
   });
 });

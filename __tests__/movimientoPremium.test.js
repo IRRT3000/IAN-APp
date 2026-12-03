@@ -16,6 +16,7 @@ import { mostrarConfirmacion } from '../src/utils/confirmacionGuardado';
 import { fijarHapticosActivos } from '../src/utils/estadoHapticos';
 import { __reiniciarToqueLigeroParaTests } from '../src/services/haptics';
 import { __reiniciarMovimientoParaTests } from '../src/utils/movimiento';
+import { elegirEnHojaAnotar } from '../test-utils/anotarComida';
 
 const sistemaReduce = (reduce) => {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduce);
@@ -143,7 +144,8 @@ describe('CA-3: Nutrición muestra la confirmación al guardar a mano', () => {
         <ConfirmacionGuardado insetsBottom={0} />
       </>
     );
-    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
+    // Spec 293 (CA-7): «Manual» vive en la hoja «Anotar comida».
+    await elegirEnHojaAnotar('Manual: registrar comida a mano, sin foto');
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Avena');
     // Spec 102: con calorías (sin ellas la confirmación es «Comida guardada, sin calorías»).
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '350');

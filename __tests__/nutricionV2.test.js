@@ -11,6 +11,7 @@ import * as sonidos from '../src/services/sonidos';
 import * as alertas from '../src/utils/alertUtils';
 import { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, cargarComidas, obtenerFechaLocal } from '../src/services/storage';
 import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
+import { abrirHojaAnotar } from '../test-utils/anotarComida';
 
 const PERFIL = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01', objetivo: 'Mantenimiento' };
 const HOY = obtenerFechaLocal();
@@ -36,30 +37,29 @@ beforeEach(async () => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('CA-2: encabezado y acción principal', () => {
-  it('con clave: título v2, sin jerga ni ISO, foto como principal', async () => {
+  it('con clave: título v2, sin jerga ni ISO, «Anotar comida» como principal y la foto en su hoja', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-ficticia-de-prueba');
     await montar();
     expect(screen.getByRole('header', { name: 'Nutrición' })).toBeTruthy();
     expect(screen.queryByText(/Nutrición Editorial|Calibrado IA|Ojo Nutricional/)).toBeNull();
     expect(screen.queryByText(new RegExp(HOY))).toBeNull();
+    // Spec 054 y 293: el vacío nombra la acción principal visible, «Anotar comida» de la barra fija.
+    expect(screen.getByText('Aún no hay comidas hoy. Pulsa «Anotar comida» para registrar la primera.')).toBeTruthy();
+    await abrirHojaAnotar();
     expect(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeTruthy();
     expect(screen.getByText('Foto de la comida')).toBeTruthy();
     expect(screen.queryByText(/actívala gratis en Configuración/)).toBeNull();
-    // Spec 054: el vacío nombra la acción principal visible.
-    expect(screen.getByText('Aún no hay comidas hoy. Pulsa «Foto de la comida» para registrar la primera.')).toBeTruthy();
   });
 
-  it('sin clave: «Manual» pasa a principal y se avisa', async () => {
+  it('sin clave: la hoja ofrece Foto y Galería apagadas, Manual y el aviso', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue(null);
     await montar();
+    await abrirHojaAnotar();
     expect(screen.getByText('Para analizar fotos con IA, actívala gratis en Configuración.')).toBeTruthy();
-    // El principal va antes que los secundarios en el árbol.
     const nombres = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
-    const iManual = nombres.indexOf('Manual: registrar comida a mano, sin foto');
+    expect(nombres).toContain('Manual: registrar comida a mano, sin foto');
     // Spec 115: sin clave, «Foto» es el botón de IA apagado (el nombre añade el motivo).
-    const iCamara = nombres.indexOf('Foto de la comida: escanear con la cámara. No disponible: activa la IA gratis en Configuración.');
-    expect(iManual).toBeGreaterThanOrEqual(0);
-    expect(iManual).toBeLessThan(iCamara);
+    expect(nombres).toContain('Foto de la comida: escanear con la cámara. No disponible: activa la IA gratis en Configuración.');
   });
 });
 
@@ -111,6 +111,7 @@ describe('CA-3: recientes', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));
     expect(screen.getByText(/^Pollo con arroz · 800 kcal · el .+$/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(screen.getByText(/· 1 comida$/)).toBeTruthy();
+    // Spec 293 (CA-5): la comida de ese día sale bajo su momento.
+    expect(screen.getByRole('header', { name: 'Comida · 800 kcal' })).toBeTruthy();
   });
 });

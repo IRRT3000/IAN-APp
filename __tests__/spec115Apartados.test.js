@@ -21,6 +21,7 @@ import { obtenerFechaLocal, STORAGE_KEY_META_NUTRICION } from '../src/services/s
 import { claveAnalisisSesion, __reiniciarAnalisisSesionParaTests } from '../src/services/analisisSesion';
 import { CLAVE_PREFERENCIAS } from '../src/services/sonidos';
 import { TITULO_SIN_CLAVE_IA, MENSAJE_SIN_CLAVE_IA } from '../src/utils/textosIA';
+import { abrirHojaAnotar, esperarTrasHoja } from '../test-utils/anotarComida';
 
 const SecureStore = require('expo-secure-store');
 
@@ -106,16 +107,19 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
       await render(crear(onConf));
       await vaciar();
       if (apartado === 'Físico') await abrirChequeoReciente();
+      // Spec 293 (CA-7): la foto de Nutrición vive en la hoja «Anotar comida».
+      if (apartado === 'Nutrición') await abrirHojaAnotar();
       const boton = await waitFor(() => screen.getByRole('button', { name: `${nombre}${SUFIJO}` }));
       expect(boton.props.accessibilityState?.disabled).toBe(true);
       // Spec 167 (CA-1): sin nota visible; el botón lleva el destello y la marca «IA».
       expect(screen.queryByText('Actívala gratis en Configuración')).toBeNull();
       expect(within(boton).getAllByTestId('destello-ia', { includeHiddenElements: true }).length).toBe(1);
-      // Spec 291 (CA-4) y Spec 292 (CA-5): las filas de Estudio y Entrenos no llevan la marca «IA»; su detalle dice
-      // «Conecta la IA en Configuración».
-      if (apartado === 'Estudio' || apartado === 'Entrenos') expect(within(boton).getByText('Conecta la IA en Configuración')).toBeTruthy();
+      // Spec 291 (CA-4), Spec 292 (CA-5) y Spec 293 (CA-7): las filas de Estudio, Entrenos y la hoja de Nutrición no
+      // llevan la marca «IA»; su detalle dice «Conecta la IA en Configuración».
+      if (apartado === 'Estudio' || apartado === 'Entrenos' || apartado === 'Nutrición') expect(within(boton).getByText('Conecta la IA en Configuración')).toBeTruthy();
       else expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
       await fireEvent.press(boton);
+      if (apartado === 'Nutrición') await esperarTrasHoja();
       await vaciar();
       expect(espiaAlerta).toHaveBeenCalledTimes(1);
       expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO_SIN_CLAVE_IA);

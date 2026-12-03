@@ -23,6 +23,24 @@ export function ordenarComidasDelDia(lista) {
 }
 
 /**
+ * Spec 293 (CA-5): comidas de un día agrupadas por momento, en el orden de `ORDEN_MOMENTO_DIA`. Siempre los cuatro
+ * momentos (vacíos incluidos) con sus comidas en el orden del día y la suma de kcal; las comidas sin momento válido
+ * van en un grupo «Otras» al final, solo si hay alguna. No muta la lista.
+ * @returns {{ momento: string, comidas: object[], kcal: number }[]}
+ */
+export function agruparPorMomento(comidas) {
+  const ordenadas = ordenarComidasDelDia(comidas);
+  const grupo = (momento, lista) => ({
+    momento,
+    comidas: lista,
+    kcal: Math.round(lista.reduce((suma, c) => suma + (Number(c?.calorias) || 0), 0)),
+  });
+  const grupos = ORDEN_MOMENTO_DIA.map((m) => grupo(m, ordenadas.filter((c) => c?.tipo === m)));
+  const otras = ordenadas.filter((c) => !ORDEN_MOMENTO_DIA.includes(c?.tipo));
+  return otras.length > 0 ? [...grupos, grupo('Otras', otras)] : grupos;
+}
+
+/**
  * Sugerencia por la hora local: 05:00–10:59 Desayuno, 11:00–12:59 Snack, 13:00–16:59 Comida,
  * 17:00–18:59 Snack y 19:00–04:59 Cena.
  * @param {Date} [fecha=new Date()]

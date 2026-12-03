@@ -9,6 +9,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as gemini from '../src/services/gemini';
 import NutricionView from '../src/components/NutricionView';
 import ModalAnalisisComida from '../src/components/ModalAnalisisComida';
+import { abrirHojaAnotar, esperarTrasHoja } from '../test-utils/anotarComida';
 
 jest.mock('../src/services/apiKeyStorage', () => ({
   ...jest.requireActual('../src/services/apiKeyStorage'),
@@ -65,8 +66,11 @@ describe('CA-3: «Cambiar foto» conserva lo escrito y analiza la foto nueva', (
       .mockResolvedValue({ nombre: 'Pollo', calorias: 500, proteinas: 40, carbohidratos: 50, grasas: 10, detalles: '' });
 
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
+    // Spec 293 (CA-7): Galería vive en la hoja «Anotar comida».
+    await abrirHojaAnotar();
     await waitFor(() => expect(screen.getByLabelText('Galería: elegir foto de comida')).toBeTruthy());
     await fireEvent.press(screen.getByLabelText('Galería: elegir foto de comida'));
+    await esperarTrasHoja();
     await act(async () => {});
 
     await fireEvent.changeText(screen.getByLabelText('Detalles de la comida, opcional'), 'frito con aceite');
@@ -97,8 +101,10 @@ describe('CA-3: más casos de «Cambiar foto»', () => {
       .mockResolvedValueOnce({ canceled: true, assets: null });
     const galeriaAntes = ImagePicker.launchImageLibraryAsync.mock.calls.length;
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
+    await abrirHojaAnotar();
     await waitFor(() => expect(screen.getByLabelText('Foto de la comida: escanear con la cámara')).toBeTruthy());
     await fireEvent.press(screen.getByLabelText('Foto de la comida: escanear con la cámara'));
+    await esperarTrasHoja();
     await act(async () => {});
     await fireEvent.press(screen.getByLabelText('Cambiar foto'));
     await act(async () => {});
