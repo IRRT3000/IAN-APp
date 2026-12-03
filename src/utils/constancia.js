@@ -106,7 +106,8 @@ export function textoVentana(v, verbo = 'Activo') {
   // Spec 136 (I2): con un solo día en la ventana, «Activo hoy» y no «Activo 1 de 1 día».
   if (v.total === 1) return `${verbo} hoy`;
   // Spec 182: «desde tu primer registro» (con «desde que empezaste» se leía como el primer día de entreno de la vida).
-  if (v.desdeInicio) return `${verbo} ${v.activos} de ${conNumero(v.total, 'día', 'días')} desde tu primer registro`;
+  // Spec 282: sin denominador mientras la ventana es corta (anotar días hacia atrás no la empeora).
+  if (v.desdeInicio) return `${verbo} ${conNumero(v.activos, 'día', 'días')} desde tu primer registro`;
   return `${verbo} ${v.activos} de los últimos ${conNumero(v.total, 'día', 'días')}`;
 }
 
@@ -157,6 +158,8 @@ export function textoDiasActivosVentana(fechas, hoy, primera = null) {
   if (!v || !(v.activos > 0)) return null;
   // Spec 182: con un solo día en la ventana, «1 día activo» y no «1 de 1 día activo».
   if (v.total === 1) return conNumero(v.activos, 'día activo', 'días activos');
+  // Spec 282 (CA-3): sin «de N» mientras la ventana es corta.
+  if (v.desdeInicio) return conNumero(v.activos, 'día activo', 'días activos');
   return `${v.activos} de ${conNumero(v.total, 'día activo', 'días activos')}`;
 }
 

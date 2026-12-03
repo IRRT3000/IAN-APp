@@ -56,6 +56,9 @@ import { diasEntre } from '../utils/tendenciaPeso';
 // Spec 143: caminar con un toque desde Inicio.
 import { anotarCaminata, caminoHoy as hayCaminataHoy, textoCaminataAnotada } from '../services/caminata';
 import { AVISO_AREA_ENTRENO } from '../services/preferenciaAreas';
+// Spec 282 (CA-1): el día de descanso del plan en casa.
+import { cargarPlanCero } from '../services/planCero';
+import { resumenPlan } from '../utils/planCero';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
@@ -298,6 +301,19 @@ export default function MenuBienvenida({
       vivo = false;
     };
   }, []);
+  // Spec 282 (CA-1): el plan en casa (solo lectura); Inicio se monta en cada visita, así que basta leerlo al montar.
+  const [planCero, setPlanCero] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    cargarPlanCero()
+      .then((e) => {
+        if (vivo) setPlanCero(e);
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
   const anillos = [
     {
       clave: 'entreno',
@@ -456,6 +472,11 @@ export default function MenuBienvenida({
       metasPendientes: perfilUsuario?.metasPendientes === true,
       // Spec 202: entreno a medias.
       entrenoEnCurso,
+      // Spec 282 (CA-1, CA-2): día de descanso del plan y días que quedan en la semana (hoy incluido).
+      descansoPlanHoy: resumenPlan(planCero, fechaHoy)?.descansoHoy === true,
+      diasQuedanSemana: Array.isArray(motivacion.semana?.dias)
+        ? motivacion.semana.dias.filter((x) => x.fecha >= fechaHoy).length
+        : undefined,
     },
     new Date().getHours()
   );

@@ -74,6 +74,8 @@ export function progresoPerfil({ perfil = null, hayPeso = false } = {}) {
  * @param {boolean} [d.metasPendientes] - Spec 187: el alta se cerró antes de las preguntas de metas
  * @param {{ ejercicio: string, rutina?: Object }|null} [d.entrenoEnCurso] - Spec 202: borrador de Live Mode
  * @param {boolean} [d.entrenaDesdeAntes] - Spec 204: ya entrenaba antes de usar la app (ver `entrenaDesdeAntes`)
+ * @param {boolean} [d.descansoPlanHoy] - Spec 282: el plan en curso dice que hoy toca descansar
+ * @param {number} [d.diasQuedanSemana] - Spec 282: días que quedan en la semana, hoy incluido
  * @param {number} hora - 0 a 23, hora local
  * @returns {{ id: string, texto: string, accion: { id: string, texto: string, icono: string }, progreso?: { hechos: number, total: number } }}
  */
@@ -159,11 +161,18 @@ export function siguienteAccion(d, hora) {
   }
   const meta = Number(d.metaSemanal) || 0;
   const entrenados = Number(d.diasEntrenadosSemana) || 0;
-  if (activa('entreno') && (Number(d.ejerciciosHoy) || 0) === 0 && meta > 0 && entrenados < meta) {
+  // Spec 282 (CA-1): el día de descanso del plan se salta esta regla, como un día ya entrenado.
+  if (activa('entreno') && (Number(d.ejerciciosHoy) || 0) === 0 && meta > 0 && entrenados < meta && d.descansoPlanHoy !== true) {
     const faltan = meta - entrenados;
+    // Spec 282 (CA-2): nunca pide más días de los que quedan en la semana.
+    const quedan = Number.isInteger(d.diasQuedanSemana) && d.diasQuedanSemana >= 1 && d.diasQuedanSemana <= 7 ? d.diasQuedanSemana : null;
+    const texto =
+      quedan !== null && faltan > quedan
+        ? `Aún no entrenas hoy. ${plural(quedan, 'Queda', 'Quedan')} ${conNumero(quedan, 'día', 'días')} en la semana.`
+        : `Aún no entrenas hoy. Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')} esta semana.`;
     return {
       id: 'entreno',
-      texto: `Aún no entrenas hoy. Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')} esta semana.`,
+      texto,
       accion: { id: 'entreno', texto: 'Empezar ejercicio', icono: 'activity' },
     };
   }

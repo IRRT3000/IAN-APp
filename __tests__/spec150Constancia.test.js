@@ -41,7 +41,7 @@ describe('Spec 150 · lógica', () => {
     expect(textoDiasActivosSemanas(4)).toBe('4 días activos en 8 semanas');
     expect(textoDiasActivosSemanas(1)).toBe('1 día activo en 8 semanas');
     // Sin historial previo, la ventana empieza el primer día activo.
-    expect(textoDiasActivosVentana([sumarDias(HOY, -1), HOY], HOY)).toBe('2 de 2 días activos');
+    expect(textoDiasActivosVentana([sumarDias(HOY, -1), HOY], HOY)).toBe('2 días activos'); // Spec 282 (CA-3): sin «de N» con la ventana corta
     expect(textoDiasActivosVentana([], HOY)).toBeNull();
   });
 

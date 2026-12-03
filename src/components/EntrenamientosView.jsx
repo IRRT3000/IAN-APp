@@ -394,10 +394,11 @@ export default function EntrenamientosView({
     cuenta: motivacion.semana?.cuenta,
   });
   // Spec 116 (RF-1): días con entreno (fuerza o cardio) en los últimos 14; con 0 no se muestra.
-  const lineaVentanaEntrenos = useMemo(
-    () => textoVentana(ventanaActividad({ fechas: fechasEntreno(entrenamientos), hoy: hoyDinamico }), 'Entrenaste'),
-    [entrenamientos, hoyDinamico]
-  );
+  // Spec 282 (CA-5): no mientras la ventana es corta (ya está la fila de la semana).
+  const lineaVentanaEntrenos = useMemo(() => {
+    const v = ventanaActividad({ fechas: fechasEntreno(entrenamientos), hoy: hoyDinamico });
+    return v?.desdeInicio ? null : textoVentana(v, 'Entrenaste');
+  }, [entrenamientos, hoyDinamico]);
   // Spec 053: microcelebración al cumplir la meta semanal con un registro (también de un día pasado).
   // Spec 059, RF-3: si el mismo guardado fue récord, la meta no vuelve a vibrar ni a sonar.
   // Spec 123 (B4): solo se celebra cuando la meta cuenta entrenos (con otra cuenta, «Meta cumplida» sin animación).
