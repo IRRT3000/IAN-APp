@@ -23,6 +23,7 @@ import {
 } from '../../services/haptics';
 import { anunciar } from '../../utils/accesibilidad';
 import { avisoMetaPorPeso } from '../../utils/useMetaNutricionActiva';
+import { esMenorConPerfilReal } from '../../utils/metaNutricional';
 import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { mostrarConfirmacion } from '../../utils/confirmacionGuardado';
 import { reproducirSonido } from '../../services/sonidos';
@@ -58,6 +59,22 @@ export function useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, an
     // está elegido (RF-d4), salvo el que el usuario ya eligió aquí (Spec 107, RF-5: `objetivoElegido`).
     const anterior = (perfilReal || perfilActivo?.objetivoElegido === true) ? (perfilActivo?.objetivo ?? null) : null;
     if (anterior && nuevoObjetivo === anterior) return;
+    // Spec 274 (CA-5): siendo menor, se pregunta antes de pasar a «Bajar de peso».
+    if (nuevoObjetivo === 'Definición' && esMenorConPerfilReal(perfilActivo)) {
+      mostrarAlerta(
+        'Bajar de peso con menos de 18 años',
+        'Usaremos un ajuste suave. Antes de hacer dieta, consúltalo con un profesional de la salud.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Cambiar objetivo', onPress: () => aplicarObjetivo(nuevoObjetivo, anterior) },
+        ]
+      );
+      return;
+    }
+    await aplicarObjetivo(nuevoObjetivo, anterior);
+  };
+
+  const aplicarObjetivo = async (nuevoObjetivo, anterior) => {
     vibrarSeleccionBascula();
     const actualizado = await actualizarObjetivoPerfil(nuevoObjetivo);
     // Ante un fallo, `actualizarObjetivoPerfil` devuelve el perfil por defecto (sin `actualizadoEn`): ni se

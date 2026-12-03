@@ -1,0 +1,20 @@
+import {abrir,texto,ls,cola,clic,escribe,botones,hacerEjercicio,SHOTS} from './lib-andres.mjs';
+const {context,page,errs}=await abrir(new Date(2026,11,8,18,0));
+await clic(page,'Entrenos',{w:1500});
+await page.getByLabel(/Semana anterior/i).click(); await page.waitForTimeout(800);
+const reg=async(dia,ej,series)=>{
+  await clic(page,dia);
+  await page.getByText('Añadir ejercicio',{exact:true}).first().click(); await page.waitForTimeout(1000);
+  await page.getByText(ej,{exact:true}).first().click(); await page.waitForTimeout(1000);
+  await hacerEjercicio(page,series,{descanso:1000});
+  await clic(page,/Terminar y guardar ejercicio/,{w:1200});
+};
+await reg(/^M\s*1$/,'Dominadas pronadas',[[null,8],[null,7],[null,6]]);
+await reg(/^V\s*4$/,'Dominadas pronadas',[[null,8],[null,8],[null,7]]);
+await reg(/^V\s*4$/,'Remo con barra pronado',[[60,8],[60,8],[60,8]]);
+await reg(/^M\s*1$/,'Remo con barra pronado',[[57.5,8],[57.5,8],[57.5,8]]);
+let t=await texto(page); console.log(t.slice(t.lastIndexOf('Viendo el')).replace(/\n+/g,' | ').slice(0,900));
+await page.screenshot({path:'/tmp/claude-0/a11.png'});
+const L=await ls(page); const E=JSON.parse(L['@fitness_tracker_entrenamientos_v1']); console.log(JSON.stringify(E.filter(e=>/Dominadas/.test(e.ejercicio))));
+console.log(errs);
+await context.close();

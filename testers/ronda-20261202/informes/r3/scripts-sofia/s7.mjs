@@ -1,0 +1,15 @@
+import {open,tail,inputs,c,typ,ls,text,SHOT} from './h.mjs';
+const {ctx,page}=await open(2026,11,7,20,3);
+await c(page,'Estudio'); await page.waitForTimeout(800);
+await c(page,'Nueva sesión'); await page.waitForTimeout(1000);
+await c(page,'Nueva materia');
+await typ(page,'Nombre de la nueva materia','Química'); await c(page,'Escuela'); await c(page,'Añadir');
+await typ(page,'Tema estudiado','Estequiometría y mol');
+await c(page,'Más o menos'); await c(page,'45m');
+await typ(page,'Apuntes de la sesión','1 mol = 6.022e23 partículas. Masa molar del agua 18 g/mol.');
+await page.screenshot({path:'/tmp/claude-0/s7.png'});
+await c(page,'Guardar sesión'); await page.waitForTimeout(1500);
+let t=await text(page); console.log(t.slice(0,1500));
+const s=await ls(page); for(const k in s) if(/estud|materia/i.test(k)) console.log(k,s[k].slice(0,800));
+await page.screenshot({path:'/tmp/claude-0/s7b.png'});
+await ctx.close();

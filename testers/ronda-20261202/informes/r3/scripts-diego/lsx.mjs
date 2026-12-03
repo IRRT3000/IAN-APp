@@ -1,0 +1,1 @@
+export default async (page)=>{ const re=new RegExp(process.env.RE||'.'); const k=process.env.K; const v=await page.evaluate(k=>localStorage.getItem(k),k); const a=JSON.parse(v); console.log(JSON.stringify(Array.isArray(a)?a.filter(x=>re.test(JSON.stringify(x))):a)); }

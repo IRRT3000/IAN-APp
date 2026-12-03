@@ -1,0 +1,10 @@
+import {open,tail,inputs,c,typ,ls,text,SHOT} from './h.mjs';
+const {ctx,page}=await open(2026,11,7,20,41);
+await c(page,'Nutrición'); await page.waitForTimeout(800);
+await c(page,'2 quesadillas con frijoles'); await page.waitForTimeout(800);
+await typ(page,'Calorías en kilocalorías','700'); await typ(page,'Proteínas en gramos','28');
+await c(page,'Guardar cambios'); await page.waitForTimeout(1500);
+let t=await text(page); console.log(t.slice(0,500));
+const s=await ls(page); for(const k in s) if(/comida|agua/i.test(k)) console.log(k,s[k].slice(0,600));
+await page.screenshot({path:SHOT+'/05-nutricion-sin-ia.png'});
+await ctx.close();

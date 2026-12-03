@@ -116,7 +116,7 @@ describe('CA-4: cardio y meta', () => {
 });
 
 describe('CA-5: aviso de meta ajustada por el peso', () => {
-  const despues = { ...LUPITA, pesoKgActual: 71.1 };
+  const despues = { ...LUPITA, pesoKgActual: 66 };
   test('si las kcal automáticas cambian, dice la meta nueva', () => {
     const antes = resolverMetaParaMostrar(LUPITA, { modo: 'auto' }).calorias;
     const nueva = resolverMetaParaMostrar(despues, { modo: 'auto' }).calorias;

@@ -1,0 +1,11 @@
+import {open,tail,inputs,c,typ,ls,text,SHOT} from './h.mjs';
+const {ctx,page}=await open(2026,11,8,19,33);
+await c(page,'Estudio'); await page.waitForTimeout(800);
+await c(page,'Terminar'); await page.waitForTimeout(1000);
+await typ(page,'Tema estudiado','Balanceo de ecuaciones'); await c(page,'No tanto');
+await c(page,'Guardar sesión'); await page.waitForTimeout(1200);
+const s=await ls(page); console.log(s['@fitness_tracker_sesiones_estudio_v1:2026-12']);
+await c(page,'Plan de repaso'); await page.waitForTimeout(2500);
+let t=await text(page); console.log(t.slice(t.indexOf('Plan de repaso')).slice(0,800));
+await page.screenshot({path:'/tmp/claude-0/s10.png'});
+await ctx.close();

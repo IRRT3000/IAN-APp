@@ -1,0 +1,11 @@
+import {open,tail,inputs,c,typ,ls,text,SHOT} from './h.mjs';
+const {ctx,page}=await open(2026,11,7,7,54);
+await c(page,'Terminar mis metas');
+await c(page,'Empecé hoy (Usar fecha actual)'); await c(page,'Continuar');
+await c(page,'Ligera'); await c(page,'Continuar');
+await c(page,'3'); await c(page,'Continuar');
+await c(page,'No hago pesas'); await c(page,'Continuar');
+await c(page,'No lo sé'); await c(page,'Continuar');
+await page.screenshot({path:SHOT+"/02-metas-menor.png"}); await c(page,"Guardar metas"); await page.waitForTimeout(1000); await tail(page,30); const s=await ls(page); console.log(s["@fitness_tracker_perfil_v1"]); console.log(Object.keys(s));
+await page.screenshot({path:'/tmp/claude-0/s3.png'});
+await ctx.close();

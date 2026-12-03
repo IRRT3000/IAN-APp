@@ -10,7 +10,13 @@ import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { LIMITES_META_NUTRICION } from '../services/storage';
 import { anunciarError } from '../utils/accesibilidad';
-import { TEXTO_CONSULTAR_MEDICO, consultarMedico, reescalarMacros } from '../utils/metaNutricional';
+import {
+  TEXTO_CONSULTAR_MEDICO,
+  consultarMedico,
+  esMenorConPerfilReal,
+  kcalMinimaMetaPropia,
+  reescalarMacros,
+} from '../utils/metaNutricional';
 import { estilosFormulario as styles } from './nutricion/estilosFormulario';
 import { Chip, Tocable } from './base';
 import { METAS_AGUA_ML } from '../utils/metaAgua';
@@ -32,9 +38,14 @@ const CAMPOS = [
 const aNumero = (texto) => Number(String(texto ?? '').replace(',', '.').trim());
 
 /** Devuelve el mensaje de error o '' si los valores están en rango. */
-export function validarMetaEditada(valores) {
+export function validarMetaEditada(valores, { kcalMin } = {}) {
   const kcal = aNumero(valores.calorias);
   const { calorias: lk, macro: lm } = LIMITES_META_NUTRICION;
+  // Spec 274 (CA-2): un menor no baja del 90 % de su gasto.
+  const min = Number.isFinite(kcalMin) ? kcalMin : lk.min;
+  if (kcal < min && min > lk.min) {
+    return `Por tener menos de 18 años, la meta no baja de ${min} kcal.`;
+  }
   if (!Number.isFinite(kcal) || kcal < lk.min || kcal > lk.max) {
     return `Las calorías deben estar entre ${lk.min} y ${lk.max}.`;
   }
@@ -66,6 +77,9 @@ export default function ModalMetaNutricion({
     carbohidratos: String(metaActiva?.carbohidratos ?? ''),
     grasas: String(metaActiva?.grasas ?? ''),
   });
+  // Spec 274 (CA-2, CA-3): mínimo de la meta propia para menores (sin estado, del perfil).
+  const menor = esMenorConPerfilReal(perfilUsuario);
+  const kcalMin = menor ? kcalMinimaMetaPropia(perfilUsuario) : undefined;
   // Spec 096 (M3): foto de las cifras al abrir para saber si hay cambios (sin leer refs en el render).
   const [valoresAlAbrir] = useState(() => valores);
   const [error, setError] = useState('');
@@ -157,7 +171,7 @@ export default function ModalMetaNutricion({
       ejecutar({ meta: null, aguaMl: aguaElegida });
       return;
     }
-    const mensaje = validarMetaEditada(valores);
+    const mensaje = validarMetaEditada(valores, { kcalMin });
     if (mensaje) {
       setError(mensaje);
       anunciarError(mensaje);
@@ -252,6 +266,11 @@ export default function ModalMetaNutricion({
                 {TEXTO_METAS_MEDICO}
               </Text>
               <Text style={styles.etiquetaCampo}>Meta propia</Text>
+              {menor ? (
+                <Text style={styles.textoAyuda} testID="linea-meta-menor">
+                  {`Tienes menos de 18 años: tu meta no baja de ${kcalMin} kcal. Antes de hacer dieta, consúltalo con un profesional de la salud.`}
+                </Text>
+              ) : null}
               <View style={styles.gridMacros}>
                 {CAMPOS.map((campo) => (
                   <View key={campo.clave} style={styles.cajaMacro}>

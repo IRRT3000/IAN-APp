@@ -1,0 +1,11 @@
+import {abrir,texto,ls,clic,comidaManual} from './lib-andres.mjs';
+const [d,h]=process.argv.slice(2).map(Number);
+const {context,page,errs}=await abrir(new Date(2026,11,d,h,0));
+await clic(page,'Nutrición',{w:1500});
+const comidas=JSON.parse(process.argv[4]);
+for(const [n,m,v] of comidas) await comidaManual(page,n,m,v);
+for(const a of JSON.parse(process.argv[5]||'[]')) await clic(page,a);
+let t=await texto(page); console.log(t.slice(t.indexOf('Calorías'),t.indexOf('Revisión')).replace(/\n+/g,' '));
+console.log(t.slice(t.indexOf('Agua\n'),t.indexOf('Agua\n')+25).replace(/\n+/g,' '));
+console.log(errs);
+await context.close();

@@ -122,6 +122,22 @@ export function esMenorDeEdad(perfil, fechaReferencia = new Date()) {
   return edadDelPerfil(perfil, fechaReferencia) < EDAD_ADULTA;
 }
 
+/** Spec 274: menor solo con el alta completada y una fecha de nacimiento real (no la de PERFIL_USUARIO_BASE). */
+export function esMenorConPerfilReal(perfil, fechaReferencia = new Date()) {
+  return (
+    perfil?.onboardingCompletado === true &&
+    fechaNacimientoValida(perfil.fechaNacimiento) &&
+    esMenorDeEdad(perfil, fechaReferencia)
+  );
+}
+
+/** Spec 274 (CA-1): mínimo de la meta propia; para menores, el 90 % del gasto como en «Tus metas». */
+export function kcalMinimaMetaPropia(perfil, fechaReferencia = new Date()) {
+  if (!esMenorConPerfilReal(perfil, fechaReferencia)) return LIMITES_KCAL.min;
+  const { gasto } = detalleMetaNutricional(perfil, fechaReferencia);
+  return Math.max(LIMITES_KCAL.min, Math.ceil((gasto * 0.9) / 10) * 10);
+}
+
 /** Ritmos que se ofrecen: los del objetivo, o solo 0,25 kg/semana para menores; [] sin ritmo. */
 export function ritmosPermitidos(objetivo, menor) {
   const lista = RITMOS_POR_OBJETIVO[objetivo] || [];

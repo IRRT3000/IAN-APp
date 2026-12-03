@@ -1,0 +1,1 @@
+export default async (page,L)=>{ const r=await page.evaluate(()=>{const a=JSON.parse(localStorage.getItem('@fitness_tracker_sesiones_estudio_v1:2026-12')); const ap=a[0].apuntes; const c=ap.charCodeAt(ap.length-1); return {n:a.length,len:ap.length,last:c.toString(16),tail:ap.slice(-12)};}); console.log(r); };
