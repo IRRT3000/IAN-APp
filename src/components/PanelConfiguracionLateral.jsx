@@ -97,6 +97,7 @@ export default function PanelConfiguracionLateral({
   onAbrirOnboardingPerfil,
   onAbrirEdicionPerfil,
   onDatosRestaurados,
+  // Spec 285: ya no se usa aquí; las metas viven en Nutrición.
   onRecalcularMetas,
   // Spec 093: sin alta completa, «Completar perfil» abre el alta completa.
   onCompletarPerfil,
@@ -716,21 +717,6 @@ export default function PanelConfiguracionLateral({
                     </Tocable>
                     )}
 
-                    {/* Spec 069: recalcular calorías, macros y agua con las preguntas de metas. */}
-                    {typeof onRecalcularMetas === 'function' && !completarPerfilDisponible ? (
-                      <Tocable
-                        accessibilityRole="button"
-                        accessibilityLabel="Recalcular mis metas"
-                        style={[styles.botonRecalibrarPasaporte, styles.botonRecalcularMetas]}
-                        onPress={() => {
-                          vibrarInicioPresionBorrado();
-                          onRecalcularMetas();
-                        }}
-                      >
-                        <Feather name="target" size={14} color={TOKENS.colors.textPrimary} style={{ marginRight: 8 }} />
-                        <Text style={styles.textoBotonRecalibrarPasaporte}>Recalcular mis metas</Text>
-                      </Tocable>
-                    ) : null}
                   </View>
 
                   {/* Spec 103: tamaño de texto y «Quitar animaciones» */}
@@ -1403,7 +1389,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
-  botonRecalcularMetas: { marginTop: TOKENS.spacing.sm },
   textoBotonRecalibrarPasaporte: {
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.fontSize.xs,
