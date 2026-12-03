@@ -23,3 +23,16 @@ export const plural = (n, singular, pluralTexto) => (Number(n) === 1 ? singular 
  */
 export const conNumero = (n, singular, pluralTexto) =>
   `${formatearDecimal(n, { decimales: 0 })} ${plural(n, singular, pluralTexto)}`;
+
+/** Spec 284 (CA-3): cifra de días con medios, «2,5» o «3». */
+export const cifraDias = (n) => formatearDecimal(n, { decimales: 1 });
+
+/** Spec 284 (CA-3): «medio día», «1 día», «3 días» o «1,5 días». */
+export const textoCantidadDias = (n) => {
+  const v = Number(n) || 0;
+  if (v === 0.5) return 'medio día';
+  return Number.isInteger(v) ? conNumero(v, 'día', 'días') : `${cifraDias(v)} días`;
+};
+
+/** Spec 284 (CA-3): «falta» con 1 o menos (medio día incluido), «faltan» con más. */
+export const verboFaltar = (n) => (Number(n) <= 1 ? 'falta' : 'faltan');

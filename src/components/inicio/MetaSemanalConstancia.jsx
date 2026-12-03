@@ -11,7 +11,7 @@ import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { anunciar } from '../../utils/accesibilidad';
 import { METAS_VALIDAS } from '../../utils/motivacionEntrenos';
-import { conNumero } from '../../utils/plural';
+import { cifraDias, conNumero, textoCantidadDias } from '../../utils/plural';
 import { textoEstadoSemana } from '../TarjetaMotivacion';
 
 const C = TOKENS.colors;
@@ -31,8 +31,8 @@ export function lineaMetaSemanal(semana) {
   const alcanzada = semana.meta > 0 && semana.diasEntrenados >= semana.meta;
   const verbo = verboSemana(semana.cuenta);
   return alcanzada
-    ? `${verbo} ${textoDias(semana.diasEntrenados)} esta semana`
-    : `${verbo} ${semana.diasEntrenados} de ${textoDias(semana.meta)} esta semana`;
+    ? `${verbo} ${textoCantidadDias(semana.diasEntrenados)} esta semana`
+    : `${verbo} ${cifraDias(semana.diasEntrenados)} de ${textoDias(semana.meta)} esta semana`;
 }
 
 export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMeta }) {

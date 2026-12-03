@@ -5,11 +5,11 @@
 - Pendiente de antes: 273b modo corporal con implemento ≠ Corporal (decisión conservadora: precargar 0 kg).
 ## PENDIENTE-IAN
 - R3-2: botones de IA sin clave se ven activos (decisión de la Spec 167). ¿Añadir una pista visible? (propuesta 7)
-- R3-7: proponer subir peso a quien ya sube cada sesión (propuesta 8, cambia el CA-3 de la 271)
+- R3-7: decidido por Ian (sí) → Spec 284
 - R3-15: Estudio activado por defecto para usuarios de fitness (propuesta 10)
-- R3-31: ¿una caminata cuenta como día de entreno para la meta semanal? (propuesta 19; la Spec 143 cuenta con ello)
+- R3-31: decidido por Ian (medio día) → Spec 284
 - R4-13: aviso de meta de kcal muy baja para adultos, y su umbral (propuesta 14)
-- Spec 283: en «Editar perfil», «Peso de hoy» pasa a ser el peso actual y el del alta queda fijo
+- Spec 283: Ian confirmó «Peso de hoy» = peso actual
 - No se pudo consultar a dis-ux (sin herramienta Agent en esta sesión); los ux se decidieron con sus criterios (esfuerzo S/M sobre algo que ya existe).
 ## Rondas
 - IA: clave recibida 04:11 UTC (en ~/.ixn/gk, fuera del repo); se usa desde la ronda 4. Borrar al cerrar.

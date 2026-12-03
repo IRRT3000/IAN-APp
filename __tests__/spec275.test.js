@@ -241,7 +241,7 @@ describe('CA-2: Entrenos pasa `objetivoProgresion` a Live Mode', () => {
   beforeEach(() => LiveModeModal.mockClear());
 
   it('con 4 sesiones de banca, el objetivo de la regla de la 271', async () => {
-    const lista = [reg(haceDias(12), x3(60)), reg(haceDias(9), x3(65)), reg(haceDias(6), x3(67.5)), reg(haceDias(3), x3(70))];
+    const lista = [reg(haceDias(12), x3(60)), reg(haceDias(9), x3(62.5)), reg(haceDias(6), x3(65)), reg(haceDias(3), x3(70))];
     await abrirLiveMode(lista);
     expect(propsLiveMode().visible).toBe(true);
     expect(decidirProgresion({ entrenamientos: lista, nombre: 'Press banca', rutinas: [RUTINA], menor: false }).tipo).toBe('subirReps');

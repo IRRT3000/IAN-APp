@@ -220,9 +220,10 @@ export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor 
     return trabajo.length < objSeries ? { faltanSeries: true, hechas: trabajo.length, objetivo: objSeries } : null;
   };
   const completada = (sesion) => faltante(sesion) === null;
+  // Spec 284 (CA-7): la primera serie parte de lo hecho la última vez si superó el objetivo; nunca pide menos.
   const subirRepsPrimera = (codigo, extra = {}) => {
-    const primera = objReps + paso;
-    if (primera > tope) return repetir(motivoDe('topeReps', { tope, ...extra }));
+    const primera = Math.max(objReps, trabajoUltima[0]?.repeticiones ?? objReps) + paso;
+    if (primera > tope) return repetirComoLaUltima(motivoDe('topeReps', { tope, ...extra }));
     const reps = iguales(objReps).map((r, i) => (i === 0 ? primera : r));
     return { ...conPrevias, tipo: 'subirReps', series: armar(peso, reps), motivo: motivoDe(codigo, { soloPrimera: true, ...extra }) };
   };
@@ -244,9 +245,14 @@ export function decidirProgresion({ entrenamientos, nombre, rutinas = [], menor 
     }
   }
 
+  // Spec 284 (CA-6): en carga, la penúltima puede tener menos peso que la última, pero al menos el 95 % (sin
+  // descargas); con más peso no cuenta. Índice 0 penúltima, 1 última.
   const ultimas = validas.slice(-SESIONES_PARA_SUBIR);
-  const dosCompletadas =
-    ultimas.every(completada) && (modo !== 'carga' || ultimas.every((s) => pesoMaximo(s) === peso));
+  const pesoValePara2 = (s, i) => {
+    if (i === ultimas.length - 1) return pesoMaximo(s) === peso;
+    return pesoMaximo(s) <= peso && pesoMaximo(s) >= peso * (1 - TOPE_SUBIDA) - EPS;
+  };
+  const dosCompletadas = ultimas.every(completada) && (modo !== 'carga' || ultimas.every(pesoValePara2));
   if (dosCompletadas) {
     if (modo !== 'carga') {
       const reps = iguales(objReps + paso);

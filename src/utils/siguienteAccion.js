@@ -2,7 +2,7 @@
  * «Siguiente acción» de Inicio (Spec 076, RF-2): una sola sugerencia por reglas simples, sin IA.
  * Función pura: recibe la hora (0–23) en lugar de leer el reloj.
  */
-import { conNumero, plural } from './plural';
+import { conNumero, plural, textoCantidadDias, verboFaltar } from './plural';
 import { normalizarNombre } from './progresoEjercicio';
 import { posicionOriginalRutina } from './rutinas';
 import { diasEntre } from './inicioAhora';
@@ -169,7 +169,7 @@ export function siguienteAccion(d, hora) {
     const texto =
       quedan !== null && faltan > quedan
         ? `Aún no entrenas hoy. ${plural(quedan, 'Queda', 'Quedan')} ${conNumero(quedan, 'día', 'días')} en la semana.`
-        : `Aún no entrenas hoy. Te ${plural(faltan, 'falta', 'faltan')} ${conNumero(faltan, 'día', 'días')} esta semana.`;
+        : `Aún no entrenas hoy. Te ${verboFaltar(faltan)} ${textoCantidadDias(faltan)} esta semana.`;
     return {
       id: 'entreno',
       texto,
