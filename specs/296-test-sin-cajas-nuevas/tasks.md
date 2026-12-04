@@ -9,3 +9,7 @@
 - [ ] Revisión final del código (`revisor-critico`).
 - [x] Gate: lint 0 errores (387 avisos previos), 359 suites y 5677 tests en verde, bundle:check limpio.
 - Tests o snapshots actualizados por el cambio: ninguno (el test es solo de lectura).
+## Correcciones tras la revisión de código
+- Motivos corregidos: las insignias de `ResumenEstudioCard` (`chipMetricaTiempo`, `chipMateria`, `chipDominado`) pasan a «pendiente» (no son controles); `selectorAnio` es el contenedor del selector de año; `BotonIA:sinClave` es el estado sin clave.
+- El test exige motivo no vacío en cada entrada (CA-2) y da un consejo distinto por lista, con concordancia correcta.
+- Límites conocidos (no se corrigen aquí): el recorrido de llaves no entiende literales regex ni apóstrofos sueltos en texto JSX antes de los estilos; no ve fondos que llegan por spread ni estilos en línea; `<Tarjeta` se controla por archivo, no por uso.

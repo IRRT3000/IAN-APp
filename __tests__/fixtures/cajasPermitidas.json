@@ -41,9 +41,9 @@
     "src/components/ResumenEstudioCard.jsx:etiquetaVeredictoBadge": "pendiente: indicador o aviso a revisar",
     "src/components/ResumenEstudioCard.jsx:rielBarraProgreso": "pista o relleno de barra",
     "src/components/ResumenEstudioCard.jsx:fillBarraProgreso": "pista o relleno de barra",
-    "src/components/ResumenEstudioCard.jsx:chipMetricaTiempo": "control (botón, chip, campo o selector)",
-    "src/components/ResumenEstudioCard.jsx:chipMateria": "control (botón, chip, campo o selector)",
-    "src/components/ResumenEstudioCard.jsx:chipDominado": "control (botón, chip, campo o selector)",
+    "src/components/ResumenEstudioCard.jsx:chipMetricaTiempo": "pendiente: insignia decorativa (no se toca), a quitar en otra spec",
+    "src/components/ResumenEstudioCard.jsx:chipMateria": "pendiente: insignia decorativa (no se toca), a quitar en otra spec",
+    "src/components/ResumenEstudioCard.jsx:chipDominado": "pendiente: insignia decorativa (no se toca), a quitar en otra spec",
     "src/components/ResumenEstudioCard.jsx:botonToggleDetalle": "control (botón, chip, campo o selector)",
     "src/components/ResumenEstudioCard.jsx:badgeHistorialLectura": "pendiente: indicador o aviso a revisar",
     "src/components/SesionEstudioModal.jsx:chipMateria": "control (botón, chip, campo o selector)",
@@ -125,7 +125,7 @@
     "src/components/heatmap/DaySummaryModal.jsx:botonCerrar": "control (botón, chip, campo o selector)",
     "src/components/heatmap/HeatmapDayCell.jsx:puntoFoto": "pendiente: indicador o aviso a revisar",
     "src/components/heatmap/MapaCalorAnual.jsx:contenedor": "pendiente: caja decorativa a quitar en otra spec",
-    "src/components/heatmap/MapaCalorAnual.jsx:selectorAnio": "control (botón, chip, campo o selector)",
+    "src/components/heatmap/MapaCalorAnual.jsx:selectorAnio": "contenedor del selector de año (agrupa sus botones)",
     "src/components/heatmap/MonthBlock.jsx:contenedorMes": "pendiente: caja decorativa a quitar en otra spec",
     "src/components/inicio/CampoOtrosMinutos.jsx:input": "control (botón, chip, campo o selector)",
     "src/components/inicio/HojaRegistro.jsx:hoja": "contenedor de hoja o modal",
@@ -161,9 +161,9 @@
     "src/components/nutricion/TarjetaAgua.jsx": "pendiente: uso de <Tarjeta a quitar en otra spec"
   },
   "discontinuos": {
-    "src/components/GestionMateriasModal.jsx:botonCrearNueva": "control: botón de crear nuevo con borde discontinuo",
-    "src/components/SesionEstudioModal.jsx:botonAgregarMateriaChip": "control: botón de crear nuevo con borde discontinuo",
-    "src/components/base/BotonIA.jsx:sinClave": "control: botón de crear nuevo con borde discontinuo",
-    "src/components/cambioFisico/estilosParte3.js:casillaNuevas": "control: botón de crear nuevo con borde discontinuo"
+    "src/components/GestionMateriasModal.jsx:botonCrearNueva": "control: estado sin clave del botón de IA, borde discontinuo",
+    "src/components/SesionEstudioModal.jsx:botonAgregarMateriaChip": "control: estado sin clave del botón de IA, borde discontinuo",
+    "src/components/base/BotonIA.jsx:sinClave": "control: estado sin clave del botón de IA, borde discontinuo",
+    "src/components/cambioFisico/estilosParte3.js:casillaNuevas": "control: estado sin clave del botón de IA, borde discontinuo"
   }
 }

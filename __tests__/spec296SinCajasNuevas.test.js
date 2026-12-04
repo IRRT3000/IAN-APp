@@ -98,32 +98,33 @@ const analizar = () => {
 
 const resultado = analizar();
 
-const comparar = (encontradas, lista, que) => {
+const comparar = (encontradas, lista, { que, nueva, nombreLista, consejo }) => {
   const nuevas = [...encontradas].filter((k) => !(k in lista));
   const sobrantes = Object.keys(lista).filter((k) => !encontradas.has(k));
   const mensajes = [
     ...nuevas.map(
       (k) =>
-        `${que} nueva en ${k}. Quítala (sin fondo de superficie, borde ni esquinas) o, si es un control o el contenedor de una hoja, añádela con su motivo a __tests__/fixtures/cajasPermitidas.json.`
+        `${que} ${nueva} en ${k}. ${consejo} Si es un control o el contenedor de una hoja, añádelo con su motivo a __tests__/fixtures/cajasPermitidas.json (nunca con motivo «pendiente»: esas solo se quitan).`
     ),
     ...sobrantes.map(
-      (k) => `${k} está en la lista de ${que.toLowerCase()}s permitidas pero ya no existe en el código: bórrala de __tests__/fixtures/cajasPermitidas.json.`
+      (k) => `${k} está en __tests__/fixtures/cajasPermitidas.json (${nombreLista}) pero ya no existe en el código: quita esa entrada.`
     ),
   ];
-  expect(mensajes).toEqual([]);
+  const sinMotivo = Object.entries(lista).filter(([, motivo]) => !String(motivo).trim()).map(([k]) => `${k} no tiene motivo en __tests__/fixtures/cajasPermitidas.json.`);
+  expect([...mensajes, ...sinMotivo]).toEqual([]);
 };
 
 describe('Spec 296: sin cajas nuevas', () => {
   it('CA-1 a CA-4: las cajas de src/ coinciden con la lista de permitidas', () => {
-    comparar(resultado.cajas, permitidas.cajas, 'Caja');
+    comparar(resultado.cajas, permitidas.cajas, { que: 'Caja', nueva: 'nueva', nombreLista: 'cajas', consejo: 'Quítala: sin fondo de superficie con borde o esquinas (usa Seccion, FilaLista o una raya).' });
   });
 
   it('CA-5: los usos de <Tarjeta coinciden con la lista de permitidas', () => {
-    comparar(resultado.tarjetas, permitidas.tarjetas, 'Tarjeta');
+    comparar(resultado.tarjetas, permitidas.tarjetas, { que: 'Uso de <Tarjeta', nueva: 'nuevo', nombreLista: 'usos de Tarjeta', consejo: 'Usa Seccion o FilaLista en lugar de <Tarjeta.' });
   });
 
   it('CA-5: los bordes discontinuos coinciden con la lista de permitidas', () => {
-    comparar(resultado.discontinuos, permitidas.discontinuos, 'Discontinuo');
+    comparar(resultado.discontinuos, permitidas.discontinuos, { que: 'Borde discontinuo', nueva: 'nuevo', nombreLista: 'bordes discontinuos', consejo: "Quita borderStyle: 'dashed'." });
   });
 
   it('todo fondo de superficie usa un alias que el test reconoce', () => {
