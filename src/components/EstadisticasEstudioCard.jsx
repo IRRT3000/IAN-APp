@@ -74,6 +74,8 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
   const media = primeraDesde ? mediaSemanal(semanas, { desde: primeraDesde }) : 0;
   const visibles = materias.slice(0, MAX_MATERIAS);
   const lunes = inicioSemana(ancla);
+  // Spec 314 (CA-3): con una sola semana de datos, la media repetiría la cifra de la semana.
+  const unaSemana = primeraDesde === lunes;
   const lunesLeido = etiquetaFecha(lunes, { conAnio: lunes.slice(0, 4) !== String(fechaHoy).slice(0, 4) });
   const tituloSemana = esSemanaActual ? 'Esta semana' : `Sem. del ${fechaCorta(lunes)}`;
   const etiquetaSemana = esSemanaActual
@@ -97,11 +99,13 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
           valor={formatearDuracion(estaSemana)}
           etiqueta={etiquetaSemana}
         />
-        <Cifra
-          titulo="Media semanal"
-          valor={formatearDuracion(media)}
-          etiqueta={`Media: ${formatearDuracionLarga(media)} por semana`}
-        />
+        {unaSemana ? null : (
+          <Cifra
+            titulo="Media semanal"
+            valor={formatearDuracion(media)}
+            etiqueta={`Media: ${formatearDuracionLarga(media)} por semana`}
+          />
+        )}
       </View>
 
       {/* Spec 308 (CA-7c): el valor de la semana elegida (la última) va en su fila sobre la gráfica, a la derecha y sin recortar. */}

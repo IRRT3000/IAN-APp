@@ -177,7 +177,7 @@ describe('Spec 256 — CA-5 y CA-6', () => {
 
   test('análisis de sesión: citar el peso de cada serie tal cual', () => {
     const p = construirPromptAnalisisSesion(SESION);
-    expect(p).toContain('Cita el peso de cada serie tal como está en los datos');
+    expect(p).toContain('Si citas el peso de una serie, cítalo tal como está en los datos');
     expect(p).toContain('no digas que todas las series fueron con el mismo peso si no es así');
   });
 });

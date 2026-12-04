@@ -1532,7 +1532,7 @@ export default function LiveModeModal({
               setCalculadoraVisible(true);
             }}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            accessibilityLabel="Abrir calculadora de conversión de peso"
+            accessibilityLabel="Convertir: abrir la calculadora de peso"
           >
             <Feather name="repeat" size={18} color={TOKENS.colors.textSecondary} />
             {/* Spec 312 (CA-3): el icono lleva su texto. */}

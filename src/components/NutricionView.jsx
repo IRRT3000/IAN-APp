@@ -908,7 +908,7 @@ export default function NutricionView({
   const etiquetaSinComidas = esHoy
     ? 'Registrar tu primera comida de hoy'
     : `Sin comidas este día. ${botonManualPasado.etiqueta}`;
-  // Spec 168 (CA-2): «Meta» deja la esquina y va junto a las calorías, en las dos ramas de la tarjeta.
+  // Spec 168 (CA-2): el enlace va junto a las calorías, en las dos ramas. Spec 314 (CA-4): «Editar meta» con icono y 44 de alto.
   const enlaceMeta = (
     <Tocable
       accessibilityRole="button"
@@ -917,7 +917,8 @@ export default function NutricionView({
       onPress={() => setModalMetaVisible(true)}
       style={styles.enlaceMeta}
     >
-      <Text style={styles.textoEnlaceMeta}>Meta</Text>
+      <Feather name="edit-2" size={14} color={C.textPrimary} />
+      <Text style={styles.textoEnlaceMeta}>Editar meta</Text>
     </Tocable>
   );
 
@@ -1484,7 +1485,14 @@ const styles = StyleSheet.create({
   // Spec 293 (CA-1): la cifra cede ancho al enlace «Meta»; mientras carga se reserva su alto.
   cifraKcal: { flexShrink: 1 },
   reservaCifraKcal: { minHeight: T.metricXL.lineHeight },
-  enlaceMeta: { marginLeft: TOKENS.spacing.ms },
+  enlaceMeta: {
+    marginLeft: TOKENS.spacing.ms,
+    minHeight: TOKENS.touchTarget.minSize,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: TOKENS.spacing.xs,
+  },
   textoEnlaceMeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   accionSinComidas: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', marginTop: TOKENS.spacing.xs },
   textoSinComidas: { ...T.headline, color: C.textPrimary },

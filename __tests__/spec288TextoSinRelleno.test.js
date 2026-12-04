@@ -122,6 +122,21 @@ describe('Estudio (CA-5)', () => {
     );
     expect(screen.queryByText('lun a dom')).toBeNull();
     expect(screen.queryByText('por semana')).toBeNull();
+    // Spec 314 (CA-3): con una sola semana de datos no hay «Media semanal».
+    expect(screen.queryByText('Media semanal')).toBeNull();
+  });
+
+  it('con dos semanas de datos, «Media semanal» y la etiqueta accesible completa', async () => {
+    await render(
+      <EstadisticasEstudioCard
+        sesiones={[
+          { id: 's0', fecha: '2026-11-18', minutos: 60, materiaId: 'm1' },
+          { id: 's1', fecha: '2026-11-28', minutos: 60, materiaId: 'm1' },
+        ]}
+        obtenerMateriaPorId={(id) => ({ id, nombre: 'Matemáticas' })}
+        fechaHoy="2026-11-28"
+      />
+    );
     expect(screen.getByText('Media semanal')).toBeTruthy();
     expect(screen.getByLabelText('Media: 1 hora por semana')).toBeTruthy();
   });

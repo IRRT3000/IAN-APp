@@ -73,7 +73,7 @@ describe('CA-2 y CA-5: las acciones viejas siguen con su nombre, ahora en el con
   it('Nutrición: «Meta» en la tarjeta de calorías abre el editor', async () => {
     await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
     await act(async () => {});
-    expect(screen.getByText('Meta')).toBeTruthy();
+    expect(screen.getByText('Editar meta')).toBeTruthy(); // Spec 314 (CA-4)
     await fireEvent.press(screen.getByRole('button', { name: 'Editar meta diaria' }));
     expect(await screen.findByLabelText('Guardar meta')).toBeTruthy();
   });

@@ -167,6 +167,6 @@ describe('CA-4 y CA-5: prompts más breves', () => {
     expect(prompt).toContain(
       '13. Los puntos interpretan la sesión (progreso, constancia, qué cambió) y no repiten la lista de series ni el total de kilos que ya se ven en la pantalla.'
     );
-    expect(prompt).toContain('9. Cita el peso de cada serie tal como está en los datos');
+    expect(prompt).toContain('9. Si citas el peso de una serie, cítalo tal como está en los datos');
   });
 });

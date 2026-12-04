@@ -305,7 +305,8 @@ export default function HojaRegistro({
             {pestanaVisible('estudio') ? <FilaOpcion opcion={estudio} onPress={elegir('estudio')} /> : null}
             <FilaOpcion opcion={checkin} onPress={elegir('checkin')} deshabilitado={!checkinDisponible} />
           </ScrollView>
-          {quedaMas ? (
+          {/* Spec 314 (CA-10): con la franja «Sumaste…» la pista no se pinta; en Android la tapaba. */}
+          {quedaMas && !sumado ? (
             <View style={styles.pistaMas} testID="pista-desliza">
               <Feather name="chevron-down" size={16} color={TOKENS.colors.textMuted} />
               <Text style={styles.textoPistaMas}>Desliza para ver más</Text>

@@ -168,7 +168,11 @@ export default function MenuBienvenida({
   const [anulacionCheckin, setAnulacionCheckin] = useState(false);
   const irACheckin = () => {
     setAnulacionCheckin(true);
-    scrollRef.current?.scrollTo?.({ y: Math.max(0, yCheckinRef.current - TOKENS.spacing.md), animated: !reducir });
+    // Spec 314 (CA-6): resta también la cabecera compacta para que el título de la tarjeta quede visible.
+    scrollRef.current?.scrollTo?.({
+      y: Math.max(0, yCheckinRef.current - TOKENS.touchTarget.barHeight - TOKENS.spacing.md),
+      animated: !reducir,
+    });
     setPedirEdicionCheckin((n) => n + 1);
   };
   const descubrimientos = useMemo(

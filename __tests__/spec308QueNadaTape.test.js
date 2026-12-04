@@ -16,7 +16,7 @@ import { mostrarConfirmacion } from '../src/utils/confirmacionGuardado';
 import { textoCifraAnillo } from '../src/utils/anillosInicio';
 import { __reiniciarCandadoAguaParaTests } from '../src/utils/useSumarVaso';
 import { PALETA_CLARA, TOKENS } from '../src/theme/tokens';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../src/utils/barraPestanas';
+import { altoBarraPestanas } from '../src/utils/barraPestanas';
 
 jest.mock('../src/utils/alertUtils', () => ({ mostrarAlerta: jest.fn() }));
 
@@ -41,13 +41,15 @@ beforeEach(async () => {
 
 // Spec 312 (CA-2): el aviso pasó de arriba (tapaba título y fecha) a abajo, sobre la barra de acción fija.
 describe('CA-1: el aviso de guardado no tapa (Spec 312: abajo, sobre la barra fija)', () => {
-  test('la cápsula se coloca encima de la barra de pestañas y de la barra de acción fija', async () => {
+  test('Spec 314: la cápsula se pinta sobre la barra de pestañas', async () => {
     const vista = await render(<ConfirmacionGuardado insetsBottom={24} />);
     await act(async () => {
       mostrarConfirmacion('Comida guardada');
     });
     const estilo = plano(vista.toJSON().props.style);
-    expect(estilo.bottom).toBe(altoBarraPestanas(24) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.sm);
+    // Spec 314 (CA-1): ahora se pinta sobre la barra de pestañas, en su alto visible.
+    expect(estilo.bottom).toBe(24);
+    expect(estilo.height).toBe(altoBarraPestanas(24) - 24);
     expect(estilo.top).toBeUndefined();
   });
 

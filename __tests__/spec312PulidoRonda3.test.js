@@ -14,7 +14,7 @@ import BotonInfo from '../src/components/base/BotonInfo';
 import SelectorMomento from '../src/components/nutricion/SelectorMomento';
 import TarjetaUltimaSesion from '../src/components/entrenamientos/TarjetaUltimaSesion';
 import { mostrarConfirmacion } from '../src/utils/confirmacionGuardado';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../src/utils/barraPestanas';
+import { altoBarraPestanas } from '../src/utils/barraPestanas';
 import { ORDEN_MOMENTO_DIA } from '../src/utils/momentoComida';
 import { TOKENS } from '../src/theme/tokens';
 
@@ -43,13 +43,15 @@ describe('CA-1: texto completo en Android', () => {
 });
 
 describe('CA-2: el aviso de guardado va abajo, sobre la barra fija', () => {
-  test('bottom = pestañas + barra de acción fija + spacing.sm, sin top', async () => {
+  test('Spec 314: bottom = inset (mín. 8) y alto visible de la barra de pestañas, sin top', async () => {
     const vista = await render(<ConfirmacionGuardado insetsBottom={16} />);
     await act(async () => {
       mostrarConfirmacion('Peso guardado');
     });
     const estilo = plano(vista.toJSON().props.style);
-    expect(estilo.bottom).toBe(altoBarraPestanas(16) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.sm);
+    // Spec 314 (CA-1): ahora se pinta sobre la barra de pestañas, en su alto visible.
+    expect(estilo.bottom).toBe(16);
+    expect(estilo.height).toBe(altoBarraPestanas(16) - 16);
     expect(estilo.top).toBeUndefined();
   });
 });

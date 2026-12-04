@@ -533,7 +533,7 @@ export default function ModalComidaManual({
                     <TextInput
                       accessibilityLabel={campo.etiqueta}
                       aria-invalid={Boolean(erroresCampos[campo.clave]) || undefined}
-                      style={styles.inputMacro}
+                      style={[styles.inputMacro, valores[campo.clave] === '' && propios.inputMacroVacio]}
                       keyboardType={campo.teclado}
                       value={valores[campo.clave]}
                       onChangeText={(texto) => cambiarValor(campo.clave, texto)}
@@ -640,6 +640,8 @@ export default function ModalComidaManual({
 }
 
 const propios = StyleSheet.create({
+  // Spec 314 (CA-5): vacío, el ejemplo «Ej. 450» va sin negrita para no parecer un valor.
+  inputMacroVacio: { fontWeight: '400' },
   multilinea: { minHeight: 72, textAlignVertical: 'top', paddingTop: TOKENS.spacing.sm },
   iconoIA: { marginRight: TOKENS.spacing.xs },
   botonIA: { flex: 0, marginRight: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: TOKENS.spacing.md },
