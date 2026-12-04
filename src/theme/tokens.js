@@ -89,9 +89,9 @@ export const TOKENS = {
     // Spec 104: el borde de los niveles 0 a 2 es borderControl (#706D67, ≥ 3:1 sobre surface).
     heatmap: {
       level0: { bg: '#121211', border: '#706D67', text: '#8A8780' },
-      level1: { bg: '#2C2B28', border: '#706D67', text: '#D6D3CC' },
-      level2: { bg: '#4F4D48', border: '#706D67', text: '#EDEBE6' },
-      level3: { bg: '#9C9890', border: '#B5B2AB', text: '#0B0B0A' },
+      level1: { bg: '#34332F', border: '#706D67', text: '#D6D3CC' },
+      level2: { bg: '#5E5B55', border: '#706D67', text: '#EDEBE6' },
+      level3: { bg: '#A29E96', border: '#B5B2AB', text: '#0B0B0A' },
       level4: { bg: '#EDEBE6', border: '#EDEBE6', text: '#0B0B0A' },
       // Spec 110 (RF-5): borde de los días con actividad (niveles 1 a 4), neutro y claro: ~8:1 sobre el
       // fondo del nivel 0 y de la tarjeta. Así el nivel 1 se distingue del día vacío sin tocar los fondos.
@@ -259,8 +259,8 @@ export const PALETA_CLARA = {
   },
   heatmap: {
     level0: { bg: '#FFFFFF', border: '#7D7972', text: '#5F5C56' },
-    level1: { bg: '#E9E7E2', border: '#7D7972', text: '#3A3834' },
-    level2: { bg: '#C9C5BD', border: '#7D7972', text: '#1A1917' },
+    level1: { bg: '#DAD7D1', border: '#7D7972', text: '#3A3834' },
+    level2: { bg: '#B3AEA5', border: '#7D7972', text: '#1A1917' },
     level3: { bg: '#6E6A63', border: '#4F4C47', text: '#FFFFFF' },
     level4: { bg: '#1A1917', border: '#1A1917', text: '#FFFFFF' },
     bordeActividad: '#4F4C47',

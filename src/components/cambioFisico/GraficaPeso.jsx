@@ -44,6 +44,20 @@ export function escalaConRangoMinimo(min, max) {
   return { min: centro - RANGO_MIN_ESCALA_KG / 2, max: centro + RANGO_MIN_ESCALA_KG / 2 };
 }
 
+/**
+ * Spec 310 (CA-1): redondea hacia fuera la escala de `escalaConRangoMinimo` con un paso de 0,5, 1, 2 o 5 kg
+ * según el rango, y da 3 marcas (mínimo, medio y máximo); el medio cae en un múltiplo del paso.
+ */
+export function ejeRedondo(min, max) {
+  const base = escalaConRangoMinimo(min, max);
+  const rango = base.max - base.min;
+  const paso = rango <= 2 ? 0.5 : rango <= 6 ? 1 : rango <= 15 ? 2 : 5;
+  const abajo = Math.floor(base.min / paso + 1e-9) * paso;
+  let arriba = Math.ceil(base.max / paso - 1e-9) * paso;
+  if (Math.round((arriba - abajo) / paso) % 2 !== 0) arriba += paso;
+  return { min: abajo, max: arriba, marcas: [abajo, (abajo + arriba) / 2, arriba] };
+}
+
 /** Spec 110 (I5): ancho de la gráfica hasta el primer `onLayout`. */
 export const ANCHO_GRAFICA_INICIAL = 300;
 const ALTO_GRAFICA = TOKENS.layout.graficaAlto;
@@ -175,7 +189,7 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
       const t = tendenciaPorFecha.get(p.fecha);
       return t ? [p.pesoKg, t.tendenciaKg] : [p.pesoKg];
     });
-    return valores.length > 0 ? escalaConRangoMinimo(Math.min(...valores), Math.max(...valores)) : { min: 0, max: 0 };
+    return valores.length > 0 ? ejeRedondo(Math.min(...valores), Math.max(...valores)) : { min: 0, max: 0, marcas: [] };
   }, [muestras, tendenciaPorFecha]);
 
   const alMedir = (e) => {
@@ -217,6 +231,8 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
   // Spec 306 (CA-7): fechas de inicio y fin bajo la gráfica, y máximo y mínimo de la escala a la izquierda.
   const fechaInicio = puntos.length >= 2 ? fechaCortaEje(puntos[0].fecha) : '';
   const fechaFin = puntos.length >= 2 ? fechaCortaEje(puntos[puntos.length - 1].fecha) : '';
+  // Spec 310 (CA-1): fecha intermedia (la muestra central); con 2 muestras no hay.
+  const fechaMedia = n >= 3 ? fechaCortaEje(muestras[Math.floor((n - 1) / 2)].fecha) : '';
   const textoEje = `Escala de ${formatearKg(escala.min)} a ${formatearKg(escala.max)} kilos, del ${fechaInicio} al ${fechaFin}`;
   const alMedirEje = (e) => {
     const ancho = e?.nativeEvent?.layout?.width;
@@ -247,29 +263,40 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
             >
               <View style={styles.filaGrafica}>
                 <View testID="eje-peso" style={styles.eje} onLayout={alMedirEje}>
-                  <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-                    {formatearKg(escala.max)}
-                  </Text>
-                  <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-                    {formatearKg(escala.min)}
-                  </Text>
+                  {[...escala.marcas].reverse().map((marca) => (
+                    <Text key={marca} style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                      {formatearKg(marca)}
+                    </Text>
+                  ))}
                 </View>
                 <Svg width={anchoSvg} height={ALTO_GRAFICA} aria-hidden>
                   <Polyline
                     testID="linea-peso-real"
                     points={muestras.map((p, i) => `${xDe(i)},${yDe(p.pesoKg)}`).join(' ')}
                     fill="none"
-                    stroke={TOKENS.colors.borderControl}
-                    strokeWidth={TOKENS.borders.width}
+                    stroke={TOKENS.colors.textPrimary}
+                    strokeWidth={TOKENS.borders.widthFocus}
                     strokeLinejoin="round"
                   />
+                  {/* Spec 310 (CA-1): un punto por pesaje; la tendencia, más fina y discontinua. */}
+                  {muestras.map((p, i) => (
+                    <Circle
+                      key={`${p.fecha}-${i}`}
+                      testID="punto-pesaje"
+                      cx={xDe(i)}
+                      cy={yDe(p.pesoKg)}
+                      r={TOKENS.spacing.xs}
+                      fill={TOKENS.colors.textPrimary}
+                    />
+                  ))}
                   {conTendenciaEn.length > 1 ? (
                     <Polyline
                       testID="linea-peso-tendencia"
                       points={conTendenciaEn.map(({ i, t }) => `${xDe(i)},${yDe(t.tendenciaKg)}`).join(' ')}
                       fill="none"
-                      stroke={TOKENS.colors.textPrimary}
-                      strokeWidth={TOKENS.borders.widthFocus}
+                      stroke={TOKENS.colors.textSecondary}
+                      strokeWidth={TOKENS.borders.width}
+                      strokeDasharray={`${TOKENS.spacing.xs} ${TOKENS.spacing.xs}`}
                       strokeLinejoin="round"
                       strokeLinecap="round"
                     />
@@ -280,7 +307,7 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
                       cx={xDe(ultimaTendencia.i)}
                       cy={yDe(ultimaTendencia.t.tendenciaKg)}
                       r={TOKENS.spacing.xs}
-                      fill={TOKENS.colors.textPrimary}
+                      fill={TOKENS.colors.textSecondary}
                     />
                   ) : null}
                 </Svg>
@@ -289,6 +316,11 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
                 <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                   {fechaInicio}
                 </Text>
+                {fechaMedia ? (
+                  <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                    {fechaMedia}
+                  </Text>
+                ) : null}
                 <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                   {fechaFin}
                 </Text>
@@ -362,7 +394,7 @@ const styles = StyleSheet.create({
     columnGap: TOKENS.spacing.sm,
     marginTop: TOKENS.spacing.sm,
   },
-  selector: { flexDirection: 'row', marginLeft: 'auto' },
+  selector: { flexDirection: 'row', marginLeft: 'auto', gap: TOKENS.spacing.sm },
   opcion: {
     minHeight: TOKENS.touchTarget.minSize,
     minWidth: TOKENS.touchTarget.minSize,

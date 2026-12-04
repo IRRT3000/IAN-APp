@@ -12,7 +12,8 @@ import { BotonIA, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { contextoRepaso } from '../../utils/planRepaso';
 import { leerUltimoPlanRepaso, pedirPlanRepaso } from '../../services/planRepaso';
-import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro, fechaCortaDiaMes } from '../../utils/etiquetasFecha';
+import { sumarDias } from '../../utils/tendenciaPeso';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
 import { vibrarError, vibrarExito } from '../../services/haptics';
@@ -22,6 +23,14 @@ const C = TOKENS.colors;
 const T = TOKENS.typography;
 export const MOTIVO_SIN_SESIONES_REPASO = 'Registra una sesión de estudio para tener un plan';
 const ETIQUETA_CUANDO = { hoy: 'Hoy', mañana: 'Mañana', 'esta semana': 'Esta semana' };
+
+/** Spec 310 (CA-4): en un plan de otro día, «Hoy» y «Mañana» pasan a fechas cortas desde el día del plan. */
+export function etiquetaCuandoDeOtroDia(cuando, fechaPlan) {
+  if (cuando === 'hoy') return `Del ${fechaCortaDiaMes(fechaPlan)}`;
+  if (cuando === 'mañana') return `Del ${fechaCortaDiaMes(sumarDias(fechaPlan, 1))}`;
+  if (cuando === 'esta semana') return `Semana del ${fechaCortaDiaMes(fechaPlan)}`;
+  return cuando;
+}
 
 export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = [], onIrAConfiguracion }) {
   const [estado, setEstado] = useState({ fecha: null, entrada: null });
@@ -98,10 +107,11 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
               {`Plan del ${etiquetaFechaConAnioSiOtro(entrada.fecha, fechaHoy, { conDiaSemana: false })}`}
             </Text>
           ) : null}
+          {esDeOtroDia ? <Text style={styles.fechaPlan}>Es de otro día: pide uno nuevo para hoy</Text> : null}
           {entrada.plan.items.map((item, i) => (
             <View key={`r-${i}`} style={styles.item}>
               <Text style={styles.cuando}>
-                {`${ETIQUETA_CUANDO[item.cuando] ?? item.cuando}${item.minutos ? ` · ${item.minutos} min` : ''}`}
+                {`${esDeOtroDia ? etiquetaCuandoDeOtroDia(item.cuando, entrada.fecha) : ETIQUETA_CUANDO[item.cuando] ?? item.cuando}${item.minutos ? ` · ${item.minutos} min` : ''}`}
               </Text>
               <Text style={styles.tema}>{`${item.materia}: ${item.tema}`}</Text>
               <Text style={styles.motivo}>{item.motivo}</Text>

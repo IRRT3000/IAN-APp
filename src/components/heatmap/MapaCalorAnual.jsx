@@ -45,6 +45,7 @@ export default function MapaCalorAnual({
 
   const puedeAvanzarAnio = year < anioActualLocal;
   const mesesIndices = mesesDesdePrimerRegistro(resumenAnual, year);
+  const pocosMeses = mesesIndices.length <= 3;
 
   const handlePrevYear = () => {
     if (typeof onYearChange === 'function') {
@@ -117,6 +118,9 @@ export default function MapaCalorAnual({
             resumenAnual={resumenAnual}
             fechaHoy={fechaHoy}
             onSelectDay={handleSelectDay}
+            // Spec 310 (CA-3): con 3 meses o menos, celdas grandes y sin caja propia (como el mes de Inicio).
+            anchoCompleto={pocosMeses}
+            tamanoGrande={pocosMeses}
           />
         ))}
       </View>

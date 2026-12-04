@@ -40,7 +40,7 @@ describe('CA-5: borde de actividad del mapa', () => {
 
   test('los fondos no cambian y siguen de más oscuro a más claro', () => {
     expect(H.level0.bg).toBe('#121211');
-    expect(H.level1.bg).toBe('#2C2B28');
+    expect(H.level1.bg).toBe('#34332F'); // Spec 310 (CA-2): nivel 1 más claro para distinguirse del 0.
     const lum = [0, 1, 2, 3, 4].map((n) => luminanciaRelativa(PALETA_NIVELES_VASO[n].fondo));
     lum.slice(1).forEach((l, i) => expect(l).toBeGreaterThan(lum[i]));
   });

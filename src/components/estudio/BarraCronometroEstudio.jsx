@@ -11,7 +11,13 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from '../base/Texto';
 import Pulsable from '../base/Pulsable';
 import { TOKENS } from '../../theme/tokens';
-import { estaEnPausa, formatearCronometro, textoCronometroLeido } from '../../utils/cronometroEstudio';
+import {
+  TEXTO_SIGUES_ESTUDIANDO,
+  estaEnPausa,
+  formatearCronometro,
+  pareceOlvidado,
+  textoCronometroLeido,
+} from '../../utils/cronometroEstudio';
 import { useAhoraCronometro } from '../../utils/useAhoraCronometro';
 export const ANCHO_TERMINAR_SOLO_ICONO = 360;
 
@@ -59,6 +65,8 @@ function BarraCronometroEstudio({
   const enPausa = estaEnPausa(estado);
   // Spec 114: el tick lo da el hook compartido con la franja de Inicio.
   const transcurrido = useAhoraCronometro(estado, marcaMs);
+  // Spec 310 (CA-5): más de 3 h sin pausa, se pregunta si sigue estudiando.
+  const olvidado = pareceOlvidado(estado, transcurrido);
 
   // Spec 108 (I8): en la web, cuando el usuario acaba de iniciar el cronómetro, el foco va a «Pausar»
   // (el botón «Cronómetro» que tenía el foco ya no existe). Al montar con uno que ya corría, no.
@@ -75,7 +83,9 @@ function BarraCronometroEstudio({
     return () => clearTimeout(id);
   }, [enfocarPausa, enPausa, onPausaEnfocada]);
 
-  const leido = `Tiempo de estudio: ${textoCronometroLeido(transcurrido, enPausa)}${notaTope ? `. ${notaTope}` : ''}`;
+  const leido = `Tiempo de estudio: ${textoCronometroLeido(transcurrido, enPausa)}${olvidado ? `. ${TEXTO_SIGUES_ESTUDIANDO}` : ''}${
+    notaTope ? `. ${notaTope}` : ''
+  }`;
   return (
     <View style={styles.fila} testID="barra-cronometro-estudio">
       <View style={styles.bloqueTiempo}>
@@ -99,6 +109,18 @@ function BarraCronometroEstudio({
             aria-hidden
           >
             En pausa
+          </Text>
+        ) : null}
+        {olvidado ? (
+          <Text
+            testID="cronometro-sigues"
+            style={styles.enPausa}
+            numberOfLines={1}
+            maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+            importantForAccessibility="no"
+            aria-hidden
+          >
+            {TEXTO_SIGUES_ESTUDIANDO}
           </Text>
         ) : null}
       </View>

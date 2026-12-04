@@ -39,7 +39,7 @@ import { etiquetaFechaConAnioSiOtro, fechaCortaDiaMes, fechaEncabezado } from '.
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
-import { ultimaMateriaUsada } from '../utils/cronometroEstudio';
+import { OLVIDO_MS, TEXTO_AVISO_OLVIDO, ultimaMateriaUsada } from '../utils/cronometroEstudio';
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -683,6 +683,8 @@ export default function EstudioView({
           fechaHoy={fechaHoy}
           materias={materiasExternas}
           minutosIniciales={desdeCronometro?.minutos ?? null}
+          // Spec 310 (CA-5): al terminar un cronómetro de más de 3 h, aviso sobre el campo de minutos.
+          avisoMinutos={desdeCronometro?.minutos > OLVIDO_MS / 60000 ? TEXTO_AVISO_OLVIDO : null}
           materiaInicial={desdeCronometro?.materiaId ?? null}
           onCerrar={() => {
             setModalSesionVisible(false);

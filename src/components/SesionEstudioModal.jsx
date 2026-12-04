@@ -52,6 +52,7 @@ export default function SesionEstudioModal({
   onCrearMateria,
   minutosIniciales = null,
   materiaInicial = null,
+  avisoMinutos = null,
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
@@ -570,6 +571,10 @@ export default function SesionEstudioModal({
                 <TextoErrorCampo key={`minutos-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.minutos}</TextoErrorCampo>
               ) : null}
             </View>
+            {/* Spec 310 (CA-5): cronómetro de más de 3 h; se avisa antes de guardar. */}
+            <TextoErrorCampo testID="aviso-minutos-cronometro" style={styles.textoErrorCampo}>
+              {avisoMinutos}
+            </TextoErrorCampo>
 
             <View
               style={styles.filaChipsMinutos}

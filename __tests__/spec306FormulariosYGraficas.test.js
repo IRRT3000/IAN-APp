@@ -237,7 +237,8 @@ describe('CA-7: el peso de Físico se lee a la primera', () => {
     expect(linea.props.accessibilityLabel).toMatch(/^Tendencia: .* kilos, bajando .* kilos por semana$/);
     // Ejes: máximo y mínimo a la izquierda; fechas de inicio y fin abajo.
     const eje = screen.getByTestId('eje-peso');
-    const [max, min] = eje.children.map((t) => t.props.children);
+    // Spec 310 (CA-1): tres marcas (máximo, medio y mínimo).
+    const [max, , min] = eje.children.map((t) => t.props.children);
     expect(Number(String(max).replace(',', '.'))).toBeGreaterThan(Number(String(min).replace(',', '.')));
     expect(screen.getByText('01/11')).toBeTruthy();
     expect(screen.getByText('28/11')).toBeTruthy();

@@ -8,13 +8,19 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Boton, Tarjeta, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
-import { estaEnPausa, formatearCronometro, textoCronometroLeido } from '../../utils/cronometroEstudio';
+import {
+  TEXTO_SIGUES_ESTUDIANDO,
+  estaEnPausa,
+  formatearCronometro,
+  pareceOlvidado,
+  textoCronometroLeido,
+} from '../../utils/cronometroEstudio';
 import { useAhoraCronometro } from '../../utils/useAhoraCronometro';
 
 function FranjaCronometro({ estado, marcaMs = 0, enTope = false, onPausar, onReanudar, onAbrirEstudio }) {
   const transcurrido = useAhoraCronometro(estado, marcaMs);
   const enPausa = estaEnPausa(estado);
-  const titulo = enPausa ? 'Estudio en pausa' : 'Estudiando';
+  const titulo = enPausa ? 'Estudio en pausa' : pareceOlvidado(estado, transcurrido) ? TEXTO_SIGUES_ESTUDIANDO : 'Estudiando';
   const notaTope = enTope ? 'Llegaste al máximo de 12 horas' : '';
   const leido = `${titulo}: ${textoCronometroLeido(transcurrido, enPausa)}${notaTope ? `. ${notaTope}` : ''}`;
   return (
