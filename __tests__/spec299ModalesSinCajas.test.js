@@ -1,5 +1,5 @@
 /**
- * Spec 299: modales sin cajas dentro. Parte A (Estudio y Entrenos), CA-1 a CA-4.
+ * Spec 299: modales sin cajas dentro. Parte A (Estudio y Entrenos) y Parte B (Nutrición, calendario y catálogo), CA-1 a CA-4.
  * Lectura estática de los bloques de `StyleSheet` (extractor de spec297EnVivoSinCajas) y renders mínimos.
  */
 import '../test-utils/setupComponentes';
@@ -12,6 +12,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import DetalleSesionEstudioModal from '../src/components/DetalleSesionEstudioModal';
 import GestionMateriasModal from '../src/components/GestionMateriasModal';
 import CalculadoraPesoModal from '../src/components/CalculadoraPesoModal';
+import ModalMetaNutricion from '../src/components/ModalMetaNutricion';
 import { TOKENS } from '../src/theme/tokens';
 
 const C = TOKENS.colors;
@@ -31,6 +32,12 @@ const CALCULADORA = leer('CalculadoraPesoModal.jsx');
 const PROGRESO = leer('entrenamientos/ModalProgresoEjercicio.jsx');
 const HOJA_SESION = leer('entrenamientos/HojaSesionEjercicio.jsx');
 const COMO_SE_HACE = leer('entrenamientos/HojaComoSeHace.jsx');
+const ANALISIS = leer('ModalAnalisisComida.jsx');
+const FORMULARIO = leer('nutricion/estilosFormulario.js');
+const COMIDA_MANUAL = leer('ModalComidaManual.jsx');
+const META_NUTRICION = leer('ModalMetaNutricion.jsx');
+const RESUMEN_DIA = leer('heatmap/DaySummaryModal.jsx');
+const CATALOGO = leer('CatalogoEjerciciosModal.jsx');
 
 // Fondo de superficie, radio o borde completo: lo que hace caja.
 const SIN_CAJA = /backgroundColor|borderRadius|\bborderWidth|\bborderColor/;
@@ -53,6 +60,21 @@ const SIN_CAJA_PARTE_A = [
   [PROGRESO, 'ficha'],
   [HOJA_SESION, 'cifra'],
   [COMO_SE_HACE, 'seguridad'],
+];
+
+// Parte B. `contenedorFoto` (solo radio de la imagen) y `miniTarjetaReciente` (chip, control) se prueban aparte.
+const SIN_CAJA_PARTE_B = [
+  [ANALISIS, 'cajaMacro'],
+  [ANALISIS, 'bloqueDetallesIA'],
+  [ANALISIS, 'bloqueError'],
+  [ANALISIS, 'fotoMiniatura', /backgroundColor|\bborderWidth|\bborderColor/],
+  [FORMULARIO, 'cajaMacro'],
+  [FORMULARIO, 'bloqueError'],
+  [RESUMEN_DIA, 'seccionVaso'],
+  [RESUMEN_DIA, 'contenedorDesglose'],
+  [RESUMEN_DIA, 'iconoHabitoContenedor'],
+  [RESUMEN_DIA, 'bloqueSoloLectura'],
+  [CATALOGO, 'tarjetaEjercicio'],
 ];
 
 beforeEach(() => AsyncStorage.clear());
@@ -148,5 +170,83 @@ describe('Spec 299 Parte A: render', () => {
     let nodo = screen.getByLabelText('Peso en kilogramos');
     while (nodo && !plano(nodo.props.style).borderBottomWidth) nodo = nodo.parent;
     expect(plano(nodo?.props.style).borderBottomColor).toBe(C.borderControl);
+  });
+});
+
+describe('Spec 299 Parte B: estilos sin caja', () => {
+  it('CA-1: ningún estilo del inventario lleva fondo, radio ni borde completo', () => {
+    SIN_CAJA_PARTE_B.forEach(([codigo, nombre, patron = SIN_CAJA]) => {
+      const bloque = bloqueEstilo(codigo, nombre);
+      expect([nombre, bloque !== null]).toEqual([nombre, true]);
+      expect([nombre, patron.test(bloque)]).toEqual([nombre, false]);
+    });
+  });
+
+  it('CA-1: la foto conserva solo el radio que recorta la imagen', () => {
+    const foto = bloqueEstilo(ANALISIS, 'contenedorFoto');
+    expect(foto).not.toMatch(/backgroundColor|\bborderWidth|\bborderColor/);
+    expect(foto).toMatch(/borderRadius/);
+  });
+
+  it('CA-1: las macros llevan raya inferior en borderControl; su error, en danger', () => {
+    for (const bloque of [bloqueEstilo(ANALISIS, 'cajaMacro'), bloqueEstilo(FORMULARIO, 'cajaMacro')]) {
+      expect(bloque).toMatch(/borderBottomWidth: TOKENS\.borders\.widthFocus/);
+      expect(bloque).toMatch(/borderBottomColor: TOKENS\.colors\.borderControl/);
+    }
+    expect(COMIDA_MANUAL).toMatch(/cajaConError: \{ borderBottomColor: TOKENS\.colors\.danger \}/);
+  });
+
+  it('CA-1: detalles de la IA con raya izquierda; filas y secciones con línea fina', () => {
+    expect(bloqueEstilo(ANALISIS, 'bloqueDetallesIA')).toMatch(/borderLeftWidth: TOKENS\.borders\.widthFocus/);
+    expect(bloqueEstilo(CATALOGO, 'tarjetaEjercicio')).toMatch(/borderBottomWidth: StyleSheet\.hairlineWidth/);
+    expect(bloqueEstilo(RESUMEN_DIA, 'contenedorDesglose')).toMatch(/borderTopWidth: StyleSheet\.hairlineWidth/);
+    expect(bloqueEstilo(RESUMEN_DIA, 'bloqueSoloLectura')).toMatch(/borderTopWidth: StyleSheet\.hairlineWidth/);
+  });
+
+  it('CA-1: el reciente del catálogo es un chip suave sin borde', () => {
+    const chip = bloqueEstilo(CATALOGO, 'miniTarjetaReciente');
+    expect(chip).toMatch(/backgroundColor: TOKENS\.colors\.surfaceElevated/);
+    expect(chip).not.toMatch(/\bborderWidth|\bborderColor/);
+    expect(chip).toMatch(/minHeight: TOKENS\.touchTarget\.minHeight/);
+  });
+
+  it('CA-2: contenedores de hoja, pista de la barra y botones intactos', () => {
+    expect(bloqueEstilo(FORMULARIO, 'tarjetaModal')).toMatch(/backgroundColor: TOKENS\.colors\.surface/);
+    expect(bloqueEstilo(FORMULARIO, 'botonCerrar')).toMatch(/backgroundColor: TOKENS\.colors\.surfaceElevated/);
+    expect(bloqueEstilo(FORMULARIO, 'inputSimple')).toMatch(/borderRadius/);
+    expect(bloqueEstilo(ANALISIS, 'botonCerrar')).toMatch(/backgroundColor: TOKENS\.colors\.surfaceElevated/);
+    const barra = bloqueEstilo(RESUMEN_DIA, 'contenedorBarra');
+    expect(barra).toMatch(/backgroundColor/);
+    expect(barra).toMatch(/borderRadius/);
+    expect(bloqueEstilo(RESUMEN_DIA, 'botonCerrar')).toMatch(/backgroundColor: TOKENS\.colors\.surfaceElevated/);
+  });
+
+  it('CA-3: los errores siguen con icono y texto, no solo color', () => {
+    expect(bloqueEstilo(FORMULARIO, 'textoError')).toMatch(/flex: 1/);
+    expect(META_NUTRICION).toMatch(/<View style=\{styles\.bloqueError\}>\s*<Feather name="alert-circle"/);
+    expect(ANALISIS).toMatch(/name="alert-circle"/);
+  });
+
+  it('CA-4: sin hex ni rgba en los estilos tocados', () => {
+    [...SIN_CAJA_PARTE_B, [ANALISIS, 'contenedorFoto'], [CATALOGO, 'miniTarjetaReciente']].forEach(([codigo, nombre]) => {
+      expect(bloqueEstilo(codigo, nombre)).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba\(/);
+    });
+  });
+});
+
+describe('Spec 299 Parte B: render', () => {
+  it('CA-3: el error de la meta se muestra como texto danger con su icono', async () => {
+    const META = { calorias: 2760, proteinas: 160, carbohidratos: 358, grasas: 77 };
+    await render(<ModalMetaNutricion visible metaActiva={META} metaAutomatica={META} onCerrar={jest.fn()} onGuardar={jest.fn()} />);
+    await fireEvent.changeText(screen.getByLabelText('Meta de calorías en kilocalorías'), '100');
+    await fireEvent.press(screen.getByLabelText('Guardar meta'));
+    const texto = screen.getByText(/Las calorías deben estar entre/);
+    expect(plano(texto.props.style).color).toBe(C.danger);
+    const fila = texto.parent;
+    expect(plano(fila.props.style).backgroundColor).toBeUndefined();
+    // El primer hijo es el glifo de alert-circle (Feather se dibuja como Text) en danger.
+    expect(fila.children).toHaveLength(2);
+    expect(plano(fila.children[0].props.style).color).toBe(C.danger);
+    expect(plano(fila.children[0].props.style).fontFamily).toBe('feather');
   });
 });

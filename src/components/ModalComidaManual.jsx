@@ -640,7 +640,7 @@ const propios = StyleSheet.create({
   lista: { marginTop: TOKENS.spacing.md },
   errorCampo: { ...TOKENS.typography.caption, color: TOKENS.colors.danger, marginTop: TOKENS.spacing.xs },
   // Spec 104: el borde lo dibuja la caja de la macro, así que el error la pone en rojo a ella.
-  cajaConError: { borderColor: TOKENS.colors.danger },
+  cajaConError: { borderBottomColor: TOKENS.colors.danger }, // Spec 299: la raya del campo
   botonEscanear: { marginBottom: TOKENS.spacing.md },
   filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },

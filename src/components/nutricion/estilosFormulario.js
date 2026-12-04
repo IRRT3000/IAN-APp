@@ -76,13 +76,12 @@ export const estilosFormulario = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
+  // Spec 299: cada macro es un campo con raya inferior, en dos columnas.
   cajaMacro: {
     width: '48%',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderControl,
-    borderWidth: 1,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
+    paddingVertical: TOKENS.spacing.sm,
     marginBottom: TOKENS.spacing.sm,
   },
   etiquetaMacroInput: {
@@ -102,17 +101,17 @@ export const estilosFormulario = StyleSheet.create({
     fontSize: TOKENS.fontSize.xs,
     marginBottom: TOKENS.spacing.sm,
   },
+  // Spec 299: el error como texto danger con su icono, sin caja.
   bloqueError: {
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderColor: TOKENS.colors.danger,
-    borderWidth: 1,
-    borderRadius: TOKENS.radii.sm,
-    padding: TOKENS.spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.xs,
     marginBottom: TOKENS.spacing.sm,
   },
   textoError: {
     color: TOKENS.colors.danger,
     fontSize: TOKENS.fontSize.xs,
+    flex: 1,
   },
   footerAcciones: {
     flexDirection: 'row',

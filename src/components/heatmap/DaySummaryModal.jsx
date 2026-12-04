@@ -390,12 +390,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
+  // Spec 299: secciones sin caja, separadas por su título y líneas finas.
   seccionVaso: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     marginBottom: 16,
   },
   filaVasoHeader: {
@@ -427,11 +423,8 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   contenedorDesglose: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: TOKENS.colors.borderSubtle,
     marginBottom: 16,
   },
   filaHabito: {
@@ -444,10 +437,6 @@ const styles = StyleSheet.create({
   iconoHabitoContenedor: {
     width: 34,
     height: 34,
-    borderRadius: 8,
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -549,11 +538,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   bloqueSoloLectura: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    padding: 10,
-    borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: TOKENS.colors.borderSubtle,
+    paddingVertical: 10,
     marginBottom: 12,
   },
   textoSoloLectura: {

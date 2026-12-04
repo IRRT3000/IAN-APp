@@ -306,6 +306,7 @@ export default function ModalMetaNutricion({
               </View>
               {error ? (
                 <View style={styles.bloqueError}>
+                  <Feather name="alert-circle" size={14} color={TOKENS.colors.danger} />
                   <Text style={styles.textoError}>{error}</Text>
                 </View>
               ) : null}

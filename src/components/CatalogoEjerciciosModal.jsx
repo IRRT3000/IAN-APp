@@ -658,16 +658,14 @@ const styles = StyleSheet.create({
   listaEjercicios: {
     padding: 16,
   },
+  // Spec 299: fila con línea fina, sin caja.
   tarjetaEjercicio: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    padding: 14,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
   },
   miniatura: {
     marginRight: TOKENS.spacing.sm + TOKENS.spacing.xs,
@@ -854,10 +852,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 160,
     minHeight: TOKENS.touchTarget.minHeight,
-    backgroundColor: TOKENS.colors.surface,
+    // Spec 299: chip suave sin borde (control); surfaceInteractive queda para el pulsado.
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     paddingVertical: 6,
     paddingHorizontal: 8,
   },
