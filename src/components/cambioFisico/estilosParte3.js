@@ -10,12 +10,14 @@ export const estilosParte3 = {
   filaMomentosDia: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    // Spec 307 (CA-1): los chips saltan de línea en vez de cortarse.
+    flexWrap: 'wrap',
     gap: 4,
   },
 
   chipMomentoModal: {
-    flex: 1,
     paddingVertical: 6,
+    paddingHorizontal: TOKENS.spacing.sm,
     alignItems: 'center',
     borderRadius: TOKENS.radii.xs,
     borderWidth: 1,

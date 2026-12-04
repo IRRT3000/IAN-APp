@@ -14,9 +14,14 @@
  * Spec 169: con las fuentes cargadas, elige la familia con el estilo SIN escalar (≥ 20 px → Barlow
  * Condensed; menor → Inter Tight; el peso elige la variante) y quita `fontWeight`. Un `fontFamily`
  * propio se respeta, y un estilo sin tamaño ni peso (texto anidado) hereda la del padre.
+ *
+ * Spec 307 (CA-2): en Android la estrategia de corte por defecto («highQuality») mide la línea con
+ * la fuente propia de forma distinta a como la dibuja y recorta el final («650 / 207», «Sesiones de
+ * ho»). Por eso, solo en Android y si el componente no elige otra, `textBreakStrategy="simple"`.
+ * La web y iOS no reciben la prop.
  */
 import React, { useMemo } from 'react';
-import { StyleSheet, Text as TextNativo, TextInput as TextInputNativo } from 'react-native';
+import { Platform, StyleSheet, Text as TextNativo, TextInput as TextInputNativo } from 'react-native';
 import { useFactorTexto } from '../../utils/estadoPantalla';
 import { escalarEstilo } from '../../utils/escalaTexto';
 import { familiaPara, fuentesListas } from '../../theme/fuentes';
@@ -38,9 +43,11 @@ const useEstiloEscalado = (style, maxFontSizeMultiplier) => {
   );
 };
 
+const CORTE_ANDROID = { textBreakStrategy: 'simple' };
+
 export function Text(props) {
   const escalado = useEstiloEscalado(props.style, props.maxFontSizeMultiplier);
-  return <TextNativo {...props} style={escalado.style} maxFontSizeMultiplier={escalado.maxFontSizeMultiplier} />;
+  return <TextNativo {...(Platform.OS === 'android' ? CORTE_ANDROID : null)} {...props} style={escalado.style} maxFontSizeMultiplier={escalado.maxFontSizeMultiplier} />;
 }
 
 export function TextInput(props) {

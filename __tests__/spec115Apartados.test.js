@@ -150,7 +150,7 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
     await act(async () => espiaAlerta.mock.calls[0][2].find((b) => b.text === 'Galería').onPress());
     espiaAlerta.mockClear();
     await vaciar();
-    await fireEvent.press(screen.getByText(/Continuar a Báscula y Hora/));
+    await fireEvent.press(screen.getByText(/Continuar a báscula y hora/));
     await vaciar();
     const boton = screen.getByRole('button', { name: `Analizar con Gemini${SUFIJO}` });
     await fireEvent.press(boton);

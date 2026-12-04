@@ -144,7 +144,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                           style={styles.iconoContinuarBascula}
                         />
                         <Text style={[styles.textoBotonContinuarBascula, analizando && styles.textoDeshabilitado]}>
-                          Continuar a Báscula y Hora ({fotosSeleccionadas.length})
+                          Continuar a báscula y hora ({fotosSeleccionadas.length})
                         </Text>
                       </Tocable>
   

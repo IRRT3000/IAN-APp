@@ -1007,6 +1007,8 @@ export default function LiveModeModal({
       anunciarError(mensaje);
       return;
     }
+    // Spec 307 (CA-6e): la serie ya está hecha; el teclado se cierra y deja ver el descanso.
+    Keyboard.dismiss();
     // Spec 199 (CA-1): la siguiente serie sin marcar se ve sobre el pie (también cuando crezca con el descanso).
     pedirMostrarSiguiente();
     // Spec 218 (CA-3): los ± dejan la serie hecha y pasan a la siguiente.

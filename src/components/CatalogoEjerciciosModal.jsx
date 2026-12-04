@@ -225,7 +225,10 @@ export default function CatalogoEjerciciosModal({
   const abrirModalCrear = (nombreSugerido = '') => {
     const nombre = nombreSugerido || busqueda.trim();
     setNuevoNombre(nombre);
-    setInicialCrear({ nombre: nombre.trim(), grupo: nuevoGrupo, implemento: nuevoImplemento });
+    // Spec 307 (CA-6i): con un grupo filtrado, el ejercicio nuevo empieza en ese grupo.
+    const grupo = GRUPOS_MUSCULARES_REGISTRO.includes(grupoFiltro) ? grupoFiltro : nuevoGrupo;
+    setNuevoGrupo(grupo);
+    setInicialCrear({ nombre: nombre.trim(), grupo, implemento: nuevoImplemento });
     setErrorCreacion('');
     setSubModalVisible(true);
   };
@@ -475,9 +478,10 @@ export default function CatalogoEjerciciosModal({
           statusBarTranslucent
           onRequestClose={pedirCierreCrear}
         >
+          {/* Spec 307 (CA-6i): en Android `height` encoge la ventana y «Crear y Seleccionar» queda sobre el teclado. */}
           <KeyboardAvoidingView
             style={styles.overlaySubModal}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           >
             <View style={styles.cajaSubModal}>
               <ScrollView

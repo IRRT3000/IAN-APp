@@ -1221,7 +1221,8 @@ export default function EntrenamientosView({
                       : [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                           { etiqueta: 'Series', valor: String(resumenDia.series) },
-                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
+                          // Spec 307 (CA-6h): en una línea, para que con cardio no se parta ni desalinee la fila.
+                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg', lineasEtiqueta: 1 },
                           // Spec 192: el cardio del día también cuenta con pesas.
                           ...metricaCardio,
                         ]

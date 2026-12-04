@@ -108,7 +108,8 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
             </View>
             <View style={styles.liveAgeBadge}>
               <Text style={styles.liveAgeValueText}>
-                {`${edadCalculada !== null ? edadCalculada : '--'} AÑOS`}
+                {/* Spec 307 (CA-6a): minúsculas normales y raya larga sin fecha. */}
+                {`${edadCalculada !== null ? edadCalculada : '—'} años`}
               </Text>
             </View>
           </Animated.View>

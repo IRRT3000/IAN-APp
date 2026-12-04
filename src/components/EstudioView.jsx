@@ -39,7 +39,7 @@ import { etiquetaFechaConAnioSiOtro, fechaCortaDiaMes, fechaEncabezado } from '.
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
-import { minutosDeCronometro, ultimaMateriaUsada } from '../utils/cronometroEstudio';
+import { ultimaMateriaUsada } from '../utils/cronometroEstudio';
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -334,7 +334,9 @@ export default function EstudioView({
 
   const handleDescartarCronometro = useCallback(() => {
     vibrarSeleccionBascula();
-    mostrarAlerta('¿Descartar el cronómetro?', `Se perderán ${minutosDeCronometro(transcurridoCrono())} min medidos.`, [
+    // Spec 307 (CA-6c): aquí no se redondea hacia arriba (a los 2:34, «2 min»); el formulario redondea como siempre.
+    const minutosMedidos = Math.floor((Number(transcurridoCrono()) || 0) / 60000);
+    mostrarAlerta('¿Descartar el cronómetro?', `Se perderán ${minutosMedidos} min medidos.`, [
       { text: 'Seguir', style: 'cancel' },
       { text: 'Descartar', style: 'destructive', onPress: () => descartarCrono() },
     ]);

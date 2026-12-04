@@ -129,7 +129,7 @@ describe('Caracterización CambioFisicoView (Spec 022)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
     await act(async () => alerta.mock.calls[0][2].find((b) => b.text === 'Galería').onPress());
     await avanzarTiempo();
-    await fireEvent.press(screen.getByText(/Continuar a Báscula y Hora/));
+    await fireEvent.press(screen.getByText(/Continuar a báscula y hora/));
     await avanzarTiempo();
     expect(screen.getByText('Analizar con Gemini')).toBeTruthy();
     expect(toJSON()).toMatchSnapshot();

@@ -17,6 +17,7 @@ import {
   diasEntre,
   estimarFechaMeta,
   fechaCortaConAnio,
+  diasDelRitmo,
   formatearRitmo,
   ritmoSemanal,
   serieTendencia,
@@ -96,11 +97,13 @@ export function textoFechaMeta(estimacion, metaKg) {
  * Spec 290 (CA-5): «Bajas 0,4 kg por semana.», «Subes …» o «Te mantienes estable.», y detrás la frase de la meta
  * con su punto. Sin ritmo, solo la meta (o nada).
  */
-export function fraseRitmo(ritmo, textoMeta) {
+export function fraseRitmo(ritmo, textoMeta, diasRitmo = null) {
   let ritmoTexto = '';
   if (ritmo !== null && ritmo !== undefined) {
+    // Spec 307 (CA-6d): con los días del ritmo, se nombra el periodo para no contradecir el cambio del rango.
+    const periodo = typeof diasRitmo === 'number' && diasRitmo > 0 ? ` en los últimos ${diasRitmo} días` : '';
     if (ritmo === 0 || formatearRitmo(ritmo) === '0') ritmoTexto = 'Te mantienes estable.';
-    else ritmoTexto = `${ritmo < 0 ? 'Bajas' : 'Subes'} ${formatearRitmo(ritmo)} kg por semana.`;
+    else ritmoTexto = `${ritmo < 0 ? 'Bajas' : 'Subes'} ${formatearRitmo(ritmo)} kg por semana${periodo}.`;
   }
   const meta = textoMeta ? `${textoMeta}.` : '';
   return [ritmoTexto, meta].filter(Boolean).join(' ');
@@ -143,6 +146,7 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
   const diasDesdeUltimo = ultimoTendencia ? diasEntre(ultimoTendencia.fecha, fechaHoy) : 0;
   const datoViejo = diasDesdeUltimo > DIAS_DATO_VIEJO;
   const ritmo = useMemo(() => ritmoSemanal(tendencia), [tendencia]);
+  const diasRitmo = useMemo(() => diasDelRitmo(tendencia), [tendencia]);
   // Spec 105 (D4): sin 14 días entre el primer y el último peso, lo que depende del ritmo (fecha, «lejos»,
   // estable, sentido contrario) no se muestra; «Ya estás en tu meta» no depende del ritmo y sí se muestra.
   const diasHistorial = ultimoTendencia ? diasEntre(tendencia[0].fecha, ultimoTendencia.fecha) : 0;
@@ -163,7 +167,7 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
   const lineaMeta = estimacion?.estado === 'estable' ? '' : textoFechaMeta(estimacion, pesoObjetivo);
   const frase = datoViejo
     ? `Tu último peso es de hace ${diasDesdeUltimo} días. Anota uno nuevo para ver tu ritmo.`
-    : fraseRitmo(ritmo, lineaMeta);
+    : fraseRitmo(ritmo, lineaMeta, diasRitmo);
 
   // Escala de la gráfica: pesos y tendencias visibles juntos (MÍN y MÁX siguen siendo solo pesos).
   const escala = useMemo(() => {

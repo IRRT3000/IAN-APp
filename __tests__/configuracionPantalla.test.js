@@ -222,7 +222,7 @@ describe('CA-7: abrir para Gemini desplaza la lista hasta ella', () => {
   test.each([
     [false, true],
     [true, false],
-  ])('quitarAnimaciones = %s → animated %s, una sola vez', async (quitar, animado) => {
+  ])('quitarAnimaciones = %s → animated %s; Spec 307: sigue a Gemini si su Y cambia al poco', async (quitar, animado) => {
     simularSistema(false);
     fijarQuitarAnimaciones(quitar);
     const { ScrollView } = require('react-native');
@@ -232,8 +232,7 @@ describe('CA-7: abrir para Gemini desplaza la lista hasta ella', () => {
     const caja = contenedorConLayout(cabeceraGemini(true));
     await act(async () => caja.props.onLayout({ nativeEvent: { layout: { y: 640, height: 80 } } }));
     await act(async () => caja.props.onLayout({ nativeEvent: { layout: { y: 650, height: 80 } } }));
-    expect(scrollTo).toHaveBeenCalledTimes(1);
-    expect(scrollTo).toHaveBeenCalledWith({ y: 640, animated: animado });
+    expect(scrollTo.mock.calls).toEqual([[{ y: 640, animated: animado }], [{ y: 650, animated: animado }]]);
   });
 
   test('sin seccionInicial no desplaza', async () => {

@@ -2571,7 +2571,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       ]
                     }
                   >
-                    Continuar a Báscula y Hora (
+                    Continuar a báscula y hora (
                     1
                     )
                   </Text>
@@ -3124,7 +3124,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       ]
                     }
                   >
-                    Continuar a Báscula y Hora (
+                    Continuar a báscula y hora (
                     1
                     )
                   </Text>
@@ -3943,6 +3943,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             "borderColor": "#2B2A27",
             "borderRadius": 16,
             "borderWidth": 1,
+            "maxHeight": "92%",
             "padding": 20,
             "width": "100%",
           }
@@ -3950,15 +3951,10 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
       >
         <RCTScrollView
           bounces={false}
-          contentContainerStyle={
-            {
-              "flexGrow": 1,
-            }
-          }
           showsVerticalScrollIndicator={false}
           style={
             {
-              "maxHeight": "85%",
+              "flexShrink": 1,
             }
           }
         >
@@ -4073,11 +4069,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   </View>
                   <Text
                     maxFontSizeMultiplier={1.4}
+                    numberOfLines={2}
                     style={
                       {
                         "color": "#A9A6A0",
                         "fontSize": 12,
                         "fontWeight": "600",
+                        "maxWidth": 108,
+                        "textAlign": "center",
                       }
                     }
                   >
@@ -4866,6 +4865,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 style={
                   {
                     "flexDirection": "row",
+                    "flexWrap": "wrap",
                     "gap": 4,
                     "justifyContent": "space-between",
                   }
@@ -4908,8 +4908,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "borderColor": "#EDEBE6",
                       "borderRadius": 4,
                       "borderWidth": 1,
-                      "flex": 1,
                       "opacity": 1,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 6,
                     }
                   }
@@ -4968,8 +4968,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "borderColor": "#2B2A27",
                       "borderRadius": 4,
                       "borderWidth": 1,
-                      "flex": 1,
                       "opacity": 1,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 6,
                     }
                   }
@@ -5028,8 +5028,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "borderColor": "#2B2A27",
                       "borderRadius": 4,
                       "borderWidth": 1,
-                      "flex": 1,
                       "opacity": 1,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 6,
                     }
                   }
@@ -5088,8 +5088,8 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                       "borderColor": "#2B2A27",
                       "borderRadius": 4,
                       "borderWidth": 1,
-                      "flex": 1,
                       "opacity": 1,
+                      "paddingHorizontal": 8,
                       "paddingVertical": 6,
                     }
                   }
@@ -5113,151 +5113,151 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 </View>
               </View>
             </View>
-            <View
+          </View>
+        </RCTScrollView>
+        <View
+          style={
+            {
+              "flexDirection": "row",
+              "gap": 8,
+              "justifyContent": "space-between",
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Cancelar"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1C1B19",
+                "borderColor": "#2B2A27",
+                "borderRadius": 12,
+                "borderWidth": 1,
+                "flex": 1,
+                "height": 48,
+                "justifyContent": "center",
+                "opacity": 1,
+              }
+            }
+          >
+            <Text
+              maxFontSizeMultiplier={1.4}
               style={
                 {
-                  "flexDirection": "row",
-                  "gap": 8,
-                  "justifyContent": "space-between",
+                  "color": "#A9A6A0",
+                  "fontSize": 13,
+                  "fontWeight": "700",
                 }
               }
             >
-              <View
-                accessibilityLabel="Cancelar"
-                accessibilityRole="button"
-                accessibilityState={
-                  {
-                    "busy": undefined,
-                    "checked": undefined,
-                    "disabled": undefined,
-                    "expanded": undefined,
-                    "selected": undefined,
-                  }
-                }
-                accessibilityValue={
-                  {
-                    "max": undefined,
-                    "min": undefined,
-                    "now": undefined,
-                    "text": undefined,
-                  }
-                }
-                accessible={true}
-                collapsable={false}
-                focusable={true}
-                onClick={[Function]}
-                onResponderGrant={[Function]}
-                onResponderMove={[Function]}
-                onResponderRelease={[Function]}
-                onResponderTerminate={[Function]}
-                onResponderTerminationRequest={[Function]}
-                onStartShouldSetResponder={[Function]}
-                style={
-                  {
-                    "alignItems": "center",
-                    "backgroundColor": "#1C1B19",
-                    "borderColor": "#2B2A27",
-                    "borderRadius": 12,
-                    "borderWidth": 1,
-                    "flex": 1,
-                    "height": 48,
-                    "justifyContent": "center",
-                    "opacity": 1,
-                  }
-                }
-              >
-                <Text
-                  maxFontSizeMultiplier={1.4}
-                  style={
-                    {
-                      "color": "#A9A6A0",
-                      "fontSize": 13,
-                      "fontWeight": "700",
-                    }
-                  }
-                >
-                  Cancelar
-                </Text>
-              </View>
-              <View
-                accessibilityLabel="Analizar con Gemini"
-                accessibilityRole="button"
-                accessibilityState={
-                  {
-                    "busy": undefined,
-                    "checked": undefined,
-                    "disabled": false,
-                    "expanded": undefined,
-                    "selected": undefined,
-                  }
-                }
-                accessibilityValue={
-                  {
-                    "max": undefined,
-                    "min": undefined,
-                    "now": undefined,
-                    "text": undefined,
-                  }
-                }
-                accessible={true}
-                collapsable={false}
-                focusable={true}
-                onClick={[Function]}
-                onResponderGrant={[Function]}
-                onResponderMove={[Function]}
-                onResponderRelease={[Function]}
-                onResponderTerminate={[Function]}
-                onResponderTerminationRequest={[Function]}
-                onStartShouldSetResponder={[Function]}
-                style={
-                  {
-                    "alignItems": "center",
-                    "backgroundColor": "#EDEBE6",
-                    "borderRadius": 12,
-                    "flex": 1.5,
-                    "height": 52,
-                    "justifyContent": "center",
-                    "opacity": 1,
-                  }
-                }
-              >
-                <Text
-                  maxFontSizeMultiplier={1.4}
-                  style={
-                    [
-                      {
-                        "color": "#000000",
-                        "fontSize": 13,
-                        "fontWeight": "700",
-                      },
-                      false,
-                    ]
-                  }
-                >
-                  Analizar con Gemini
-                </Text>
-              </View>
-            </View>
+              Cancelar
+            </Text>
+          </View>
+          <View
+            accessibilityLabel="Analizar con Gemini"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#EDEBE6",
+                "borderRadius": 12,
+                "flex": 1.5,
+                "height": 52,
+                "justifyContent": "center",
+                "opacity": 1,
+              }
+            }
+          >
             <Text
               maxFontSizeMultiplier={1.4}
               style={
                 [
                   {
-                    "color": "#8A8780",
-                    "fontSize": 12,
-                    "fontWeight": "400",
-                    "letterSpacing": 0.1,
-                    "lineHeight": 16,
-                    "marginTop": 4,
+                    "color": "#000000",
+                    "fontSize": 13,
+                    "fontWeight": "700",
                   },
-                  undefined,
+                  false,
                 ]
               }
             >
-              Se envía a Google Gemini solo lo necesario para este análisis.
+              Analizar con Gemini
             </Text>
           </View>
-        </RCTScrollView>
+        </View>
+        <Text
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
+              {
+                "color": "#8A8780",
+                "fontSize": 12,
+                "fontWeight": "400",
+                "letterSpacing": 0.1,
+                "lineHeight": 16,
+                "marginTop": 4,
+              },
+              undefined,
+            ]
+          }
+        >
+          Se envía a Google Gemini solo lo necesario para este análisis.
+        </Text>
       </View>
     </View>
   </Modal>

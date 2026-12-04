@@ -155,7 +155,7 @@ describe('CA-5: frase de ritmo', () => {
   test('un solo Text con borde izquierdo de 2 px en borderStrong y la ayuda debajo', async () => {
     await render(<GraficaPeso registros={BAJANDO} hoy={HOY} pesoObjetivo={76} />);
     const frase = screen.getByTestId('frase-ritmo');
-    expect(frase.props.children).toMatch(/^Bajas .* kg por semana\. A este ritmo llegas a 76 kg hacia el .*\.$/);
+    expect(frase.props.children).toMatch(/^Bajas .* kg por semana en los últimos \d+ días\. A este ritmo llegas a 76 kg hacia el .*\.$/);
     expect(estilo(frase).borderLeftWidth).toBe(TOKENS.borders.widthFocus);
     expect(estilo(frase).borderLeftColor).toBe(TOKENS.colors.borderStrong);
     expect(screen.getByText('Tu peso sin los altibajos de cada día: cambia poco a poco.')).toBeTruthy();

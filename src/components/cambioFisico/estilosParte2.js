@@ -152,6 +152,21 @@ export const estilosParte2 = {
     padding: 20,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
+    // Spec 307 (CA-1): tope relativo a la pantalla para que el ScrollView encoja y los botones se vean.
+    maxHeight: '92%',
+  },
+
+  // Spec 307 (CA-1): solo el contenido se desplaza; encoge si no cabe y no deja hueco debajo.
+  scrollModalBascula: {
+    flexShrink: 1,
+  },
+
+  // Spec 307 (CA-1): sin clave de IA, aclara que las fotos van con su análisis.
+  notaFotosSinIA: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: TOKENS.fontSize.xs,
+    marginTop: TOKENS.spacing.sm,
+    textAlign: 'center',
   },
 
   tituloModal: {
@@ -218,6 +233,9 @@ export const estilosParte2 = {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
+    // Spec 307 (CA-1): dentro del anillo de 140 de ancho, centrado y hasta 2 líneas.
+    maxWidth: 140 - TOKENS.spacing.xl,
+    textAlign: 'center',
   },
 
   filaBotonesPeso: {

@@ -88,6 +88,8 @@ export const TEXTO_CLAVE_GUARDADA = ES_WEB
   : 'Clave validada y guardada en el almacenamiento seguro de tu teléfono.';
 // Spec 137 (W3): duración del cierre animado del panel (deslizamiento y fundido del fondo).
 const DURACION_CIERRE_MS = 200;
+// Spec 307 (CA-4): tiempo durante el que la lista sigue a Gemini si las secciones de arriba crecen.
+export const VENTANA_SEGUIR_GEMINI_MS = 1500;
 
 export default function PanelConfiguracionLateral({
   visible,
@@ -497,11 +499,19 @@ export default function PanelConfiguracionLateral({
   );
 
   // Spec 103: al abrir desde «Ir a Configuración» de Nutrición, la lista baja hasta Gemini una vez.
+  // Spec 307 (CA-4): en Android las secciones de arriba (Recordatorios) cargan después y empujan Gemini
+  // hacia abajo; el primer scroll quedaba en Recordatorios. Durante un momento tras el primer scroll se
+  // sigue a Gemini si su Y cambia, salvo que la persona ya haya arrastrado la lista.
   const alMedirGemini = (evento) => {
     if (!desplazarAGeminiRef.current) return;
     const y = evento?.nativeEvent?.layout?.y;
     if (typeof y !== 'number') return;
-    desplazarAGeminiRef.current = false;
+    if (desplazarAGeminiRef.current === true) {
+      desplazarAGeminiRef.current = Date.now();
+    } else if (Date.now() - desplazarAGeminiRef.current > VENTANA_SEGUIR_GEMINI_MS) {
+      desplazarAGeminiRef.current = false;
+      return;
+    }
     scrollRef.current?.scrollTo?.({ y, animated: !reducir });
   };
 
@@ -584,6 +594,9 @@ export default function PanelConfiguracionLateral({
                   ]}
                   showsVerticalScrollIndicator={false}
                   keyboardShouldPersistTaps="handled"
+                  onScrollBeginDrag={() => {
+                    desplazarAGeminiRef.current = false;
+                  }}
                 >
                   {/* Tarjeta Pasaporte Biométrico (Spec 010) */}
                   <EncabezadoSeccion etiqueta="Perfil" />

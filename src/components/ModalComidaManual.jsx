@@ -453,7 +453,7 @@ export default function ModalComidaManual({
               <Text style={styles.etiquetaCampo}>Nombre del plato</Text>
               <TextInput
                 accessibilityLabel="Nombre del plato, obligatorio"
-                style={styles.inputSimple}
+                style={[styles.inputSimple, propios.campoNombre]}
                 value={nombre}
                 onChangeText={setNombre}
                 maxLength={LIMITE_NOMBRE_COMIDA}
@@ -646,6 +646,9 @@ const propios = StyleSheet.create({
   // Spec 104: el borde lo dibuja la caja de la macro, así que el error la pone en rojo a ella.
   cajaConError: { borderBottomColor: TOKENS.colors.danger }, // Spec 299: la raya del campo
   botonEscanear: { marginBottom: TOKENS.spacing.md },
+  // Spec 307 (CA-6f): en Android el campo de una línea crecía con el texto y se cortaba por la derecha;
+  // se ata al ancho de la tarjeta.
+  campoNombre: { alignSelf: 'stretch', maxWidth: '100%' },
   filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
   avisoMacros: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.sm },

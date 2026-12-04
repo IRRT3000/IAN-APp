@@ -42,7 +42,7 @@ beforeEach(async () => {
 describe('GraficaPeso con tendencia y meta', () => {
   it('sin meta muestra la frase de ritmo, la línea de tendencia y la fila «Meta de peso» sin meta', async () => {
     await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
-    expect(screen.getByText(/^Bajas .* kg por semana\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Bajas .* kg por semana en los últimos \d+ días\.$/)).toBeTruthy();
     expect(screen.getByTestId('linea-peso-tendencia', { includeHiddenElements: true })).toBeTruthy();
     await montarVista();
     expect(await screen.findByRole('button', { name: FILA_SIN_META })).toBeTruthy();
@@ -50,7 +50,7 @@ describe('GraficaPeso con tendencia y meta', () => {
 
   it('con meta muestra la fecha estimada detrás del ritmo', async () => {
     await render(<GraficaPeso registros={BAJANDO} hoy={HOY} pesoObjetivo={76} />);
-    expect(screen.getByText(/^Bajas .* kg por semana\. A este ritmo llegas a 76 kg hacia el .*\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Bajas .* kg por semana en los últimos \d+ días\. A este ritmo llegas a 76 kg hacia el .*\.$/)).toBeTruthy();
   });
 
   it('con meta guardada la fila y la frase la muestran (un solo sitio de lectura)', async () => {

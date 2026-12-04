@@ -111,7 +111,7 @@ describe('CA-2: sin valores por defecto', () => {
   test.each([
     ['sin perfil', undefined],
     ['con un perfil saltado (Spec 093)', { ...storage.PERFIL_USUARIO_BASE, onboardingSaltado: true }],
-  ])('%s: nada elegido, campos vacíos y edad «-- AÑOS»', async (_caso, perfilInicial) => {
+  ])('%s: nada elegido, campos vacíos y edad «— años»', async (_caso, perfilInicial) => {
     await montar({ perfilInicial });
     await pulsarTexto('Empezar');
     await pulsarTexto('Continuar');
@@ -123,7 +123,7 @@ describe('CA-2: sin valores por defecto', () => {
 
     // Nacimiento
     ['Día de nacimiento', 'Mes de nacimiento', 'Año de nacimiento'].forEach((e) => expect(valorDe(e)).toBe(''));
-    expect(screen.getByText('-- AÑOS')).toBeTruthy();
+    expect(screen.getByText('— años')).toBeTruthy();
     expect(screen.queryAllByText(DATOS_INVENTADOS)).toHaveLength(0);
     await rellenarYContinuar(1, { ...DATOS_ALTA, nacimiento: { dia: '14', mes: '3', anio: '1990' } });
 

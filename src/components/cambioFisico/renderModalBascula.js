@@ -27,7 +27,8 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
         >
           <View style={styles.fondoModal}>
             <View style={styles.contenedorModal}>
-              <ScrollView style={{ maxHeight: '85%' }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} bounces={false}>
+              {/* Spec 307 (CA-1): solo el contenido se desplaza; los botones quedan siempre al pie de la ventana. */}
+              <ScrollView style={styles.scrollModalBascula} showsVerticalScrollIndicator={false} bounces={false}>
               <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>
                 Contexto del chequeo ({fotosSeleccionadas.length} foto
                 {fotosSeleccionadas.length === 1 ? '' : 's'})
@@ -50,7 +51,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                       </Text>
                       <Text style={styles.unidadPesoCircular}>kg</Text>
                     </View>
-                    <Text style={styles.textoDiferenciaBascula}>
+                    <Text style={styles.textoDiferenciaBascula} numberOfLines={2}>
                       {pesoAjustado ? textoDiferenciaBase : 'Ajusta tu peso con los botones antes de analizar.'}
                     </Text>
                   </View>
@@ -157,6 +158,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   })}
                 </View>
               </View>
+              </ScrollView>
   
               <View style={styles.filaBotonesModal}>
                 <Tocable
@@ -197,7 +199,10 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                 )}
               </View>
               <NotaPrivacidadIA apartado="fisico" activa={Boolean(claveIA?.disponible && modalVisible)} />
-              </ScrollView>
+              {/* Spec 307 (CA-1): sin clave, que nadie piense que las fotos se perdieron. */}
+              {claveIA?.disponible !== true && claveIA?.cargando === false ? (
+                <Text style={styles.notaFotosSinIA}>Las fotos se guardan junto con su análisis de IA.</Text>
+              ) : null}
             </View>
           </View>
         </ModalAccesible>
