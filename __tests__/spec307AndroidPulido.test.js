@@ -238,7 +238,8 @@ describe('CA-6: detalles', () => {
   test('(f) el nombre de «Registrar comida» se ata al ancho de la tarjeta', () => {
     const modal = leer('src/components/ModalComidaManual.jsx');
     expect(modal).toMatch(/style=\{\[styles\.inputSimple, propios\.campoNombre\]\}/);
-    expect(modal).toMatch(/campoNombre: \{ alignSelf: 'stretch', maxWidth: '100%' \}/);
+    // Spec 308 (CA-5): sin maxWidth en porcentaje (dejaba el borde derecho 1–2 px fuera).
+    expect(modal).toMatch(/campoNombre: \{ alignSelf: 'stretch' \}/);
   });
 
   test('(g) la ayuda del mapa no dice «más claro»', () => {
@@ -247,9 +248,9 @@ describe('CA-6: detalles', () => {
     expect(mapa.explicacion).not.toMatch(/más claro/);
   });
 
-  test('(h) «Kilos movidos» va en una línea', () => {
+  test('(h) «Kilos movidos» limita sus líneas (Spec 308: hasta 2, con la fila alineada arriba)', () => {
     const entrenos = leer('src/components/EntrenamientosView.jsx');
-    expect(entrenos).toMatch(/etiqueta: 'Kilos movidos', .*lineasEtiqueta: 1/);
+    expect(entrenos).toMatch(/etiqueta: 'Kilos movidos', .*lineasEtiqueta: 2/);
     expect(leer('src/components/base/Metrica.jsx')).toMatch(/numberOfLines=\{lineasEtiqueta\}/);
   });
 

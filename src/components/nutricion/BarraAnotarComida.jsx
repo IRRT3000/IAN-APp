@@ -10,13 +10,14 @@ import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
 import { altoBarraPestanas, paddingBarraAccion, useVentanaBaja } from '../../utils/barraPestanas';
 
-export default function BarraAnotarComida({ onAnotar, onBuscar, deshabilitado = false }) {
+export default function BarraAnotarComida({ onAnotar, onBuscar, deshabilitado = false, onLayout }) {
   const insets = useSafeInsets();
   // Spec 269 (CA-9): con pestañas compactas, la barra queda pegada a ellas y con menos padding.
   const baja = useVentanaBaja();
   return (
     <View
       testID="barra-anotar-comida"
+      onLayout={onLayout}
       style={[styles.barra, { bottom: altoBarraPestanas(insets.bottom, baja), paddingVertical: paddingBarraAccion(baja) }]}
     >
       <Boton

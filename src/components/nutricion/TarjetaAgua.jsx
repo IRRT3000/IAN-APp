@@ -38,7 +38,7 @@ export { formatearCantidadAgua };
 export const textoAgua = (ml, meta = META_AGUA_POR_DEFECTO) =>
   `${formatearCantidadAgua(ml)} de ${formatearCantidadAgua(meta)}`;
 
-export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null, metaCargada = true, incrustada = false }) {
+export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null, metaCargada = true, incrustada = false, onEnfocarOtraCantidad }) {
   const [ml, setMl] = useState(0);
   const [cargado, setCargado] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -197,7 +197,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         />
       </View>
       {otraAbierta && ml < MAX_AGUA_ML ? (
-        <CampoOtraCantidadAgua deshabilitado={bloqueado} onSumar={cambiar} autoFocus />
+        <CampoOtraCantidadAgua deshabilitado={bloqueado} onSumar={cambiar} autoFocus onFocus={onEnfocarOtraCantidad} />
       ) : null}
     </>
   );

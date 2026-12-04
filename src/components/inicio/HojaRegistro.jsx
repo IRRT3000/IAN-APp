@@ -95,6 +95,8 @@ export default function HojaRegistro({
   // Spec 143: mensaje de la última caminata, campo «Otra cantidad» y candado síncrono (CA-5).
   const [caminado, setCaminado] = useState('');
   const [otrosMinutosAbierto, setOtrosMinutosAbierto] = useState(false);
+  // Spec 308 (CA-3): alto real de la franja «Sumaste…» (crece con la letra grande).
+  const [altoFranja, setAltoFranja] = useState(TOKENS.touchTarget.minSize);
   const [guardandoCaminata, setGuardandoCaminata] = useState(false);
   const caminandoRef = useRef(false);
 
@@ -191,7 +193,12 @@ export default function HojaRegistro({
             </Pressable>
           </View>
           {/* Spec 304 (CA-3): flexShrink para que el contenido se desplace dentro del maxHeight de la hoja. */}
-          <ScrollView style={styles.desplazable} showsVerticalScrollIndicator={false}>
+          {/* Spec 308 (CA-3): hueco final siempre reservado (alto medido de la franja): al aparecer «Sumaste…» la hoja no crece ni salta. */}
+          <ScrollView
+            style={styles.desplazable}
+            contentContainerStyle={{ paddingBottom: altoFranja }}
+            showsVerticalScrollIndicator={false}
+          >
             {pestanaVisible('nutricion') ? <FilaOpcion opcion={comida} onPress={elegir('comida')} /> : null}
             {pestanaVisible('tracker') ? <FilaOpcion opcion={entreno} onPress={elegir('entreno')} /> : null}
             {mostrarCaminar ? (
@@ -220,6 +227,7 @@ export default function HojaRegistro({
                       />
                     ))}
                     <BotonOtraCantidad
+                      chip
                       abierta={otrosMinutosAbierto}
                       deshabilitado={false}
                       etiqueta="Otra cantidad de minutos caminados"
@@ -271,6 +279,7 @@ export default function HojaRegistro({
                   onPress={() => alSumar(500)}
                 />
                 <BotonOtraCantidad
+                  chip
                   abierta={otraAbierta}
                   deshabilitado={enTope}
                   onPress={() => setOtraAbierta((v) => !v)}
@@ -280,23 +289,24 @@ export default function HojaRegistro({
             {otraAbierta && !enTope ? (
               <CampoOtraCantidadAgua deshabilitado={guardando} onSumar={alSumar} autoFocus />
             ) : null}
-            {/* Spec 304 (CA-3): la franja tiene su alto reservado y no empuja el resto al aparecer. */}
-            <View style={styles.filaSumado} testID="franja-sumado">
-              {sumado ? (
-                <>
-                  <Text style={styles.sumado} accessibilityLiveRegion="polite">
-                    {sumado}
-                  </Text>
-                  {deshacerAgua ? (
-                    <Boton variante="fantasma" tamano="pequeno" texto="Deshacer" etiqueta={`Deshacer: ${sumado}`} onPress={alDeshacerAgua} />
-                  ) : null}
-                </>
-              ) : null}
-            </View>
-
             {pestanaVisible('estudio') ? <FilaOpcion opcion={estudio} onPress={elegir('estudio')} /> : null}
             <FilaOpcion opcion={checkin} onPress={elegir('checkin')} deshabilitado={!checkinDisponible} />
           </ScrollView>
+          {/* Spec 308 (CA-3): la franja va superpuesta al pie de la hoja, sobre el hueco fijo del final; no empuja nada. */}
+          {sumado ? (
+            <View
+              style={[styles.filaSumado, { bottom: insets.bottom + TOKENS.spacing.md }]}
+              testID="franja-sumado"
+              onLayout={(e) => setAltoFranja(Math.max(TOKENS.touchTarget.minSize, Math.ceil(e.nativeEvent.layout.height)))}
+            >
+              <Text style={styles.sumado} accessibilityLiveRegion="polite">
+                {sumado}
+              </Text>
+              {deshacerAgua ? (
+                <Boton variante="fantasma" tamano="pequeno" texto="Deshacer" etiqueta={`Deshacer: ${sumado}`} onPress={alDeshacerAgua} />
+              ) : null}
+            </View>
+          ) : null}
         </View>
       </View>
     </ModalAccesible>
@@ -354,6 +364,10 @@ const styles = StyleSheet.create({
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   ayuda: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary },
   filaSumado: {
+    position: 'absolute',
+    left: TOKENS.spacing.md,
+    right: TOKENS.spacing.md,
+    backgroundColor: TOKENS.colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

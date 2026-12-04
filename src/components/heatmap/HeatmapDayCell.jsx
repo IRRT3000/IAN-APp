@@ -81,6 +81,7 @@ function HeatmapDayCell({
           borderWidth: isToday ? (tamanoGrande ? 2 : 1.5) : 1,
         },
         isFuture && styles.celdaFutura,
+        isFuture && !tamanoGrande && styles.celdaFuturaCompacta,
       ]}
     >
       {/* Spec 110 (RF-5): hoy lleva el borde de foco por fuera; si además tiene actividad, un anillo
@@ -179,6 +180,8 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
     borderColor: TOKENS.colors.borderSubtle,
   },
+  // Spec 308 (CA-7d): en «Tu año» la celda no lleva número; un borde sólido más visible para que se lea en oscuro.
+  celdaFuturaCompacta: { borderColor: TOKENS.colors.borderStrong },
   textoDia: {
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',

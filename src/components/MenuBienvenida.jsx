@@ -248,9 +248,15 @@ export default function MenuBienvenida({
   };
   // Spec 093: hueco = barra de pestañas real + barra «Registrar» + aire (igual que Estudio).
   // Spec 304 (CA-2): el aire pasa a spacing.xl para que el último elemento se vea entero.
+  // Spec 308 (CA-2): el alto de la barra es el medido (con letra grande crece); la constante es el inicial.
   const insets = useSafeInsets();
+  const [altoBarraRegistrar, setAltoBarraRegistrar] = useState(ALTO_BARRA_REGISTRAR);
+  const medirBarraRegistrar = (e) => {
+    const alto = Math.round(e.nativeEvent.layout.height);
+    if (alto > 0) setAltoBarraRegistrar(alto);
+  };
   const huecoRegistrar = {
-    paddingBottom: altoBarraPestanas(insets.bottom) + ALTO_BARRA_REGISTRAR + TOKENS.spacing.xl,
+    paddingBottom: altoBarraPestanas(insets.bottom) + altoBarraRegistrar + TOKENS.spacing.xl,
   };
 
   const metaProteinas = Number(meta?.proteinas) > 0 ? Number(meta.proteinas) : 0;
@@ -672,7 +678,7 @@ export default function MenuBienvenida({
 
   return (
     <View style={styles.raiz}>
-    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? ALTO_BARRA_REGISTRAR : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
+    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? altoBarraRegistrar : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo={titulo}
@@ -895,7 +901,7 @@ export default function MenuBienvenida({
     <BarraCompacta titulo={titulo} visible={compacta} accion={accionAjustes} />
 
     {/* Spec 078 y 093: barra fija «Registrar» y su hoja de registro rápido. */}
-    {puedeRegistrar ? <BotonRegistrar onPress={() => setHojaRegistroVisible(true)} /> : null}
+    {puedeRegistrar ? <BotonRegistrar onPress={() => setHojaRegistroVisible(true)} onLayout={medirBarraRegistrar} /> : null}
     {puedeRegistrar ? (
       <HojaRegistro
         visible={hojaRegistroVisible}

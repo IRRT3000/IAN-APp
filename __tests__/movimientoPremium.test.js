@@ -103,7 +103,7 @@ describe('CA-3: confirmación de guardado', () => {
   test('aparece con el texto, no bloquea y se va a los 1,6 s', async () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
     sistemaReduce(false);
-    const vista = await render(<ConfirmacionGuardado insetsBottom={0} />);
+    const vista = await render(<ConfirmacionGuardado insetsTop={0} />);
     await act(async () => {
       mostrarConfirmacion('Comida guardada');
     });
@@ -141,7 +141,7 @@ describe('CA-3: Nutrición muestra la confirmación al guardar a mano', () => {
     await render(
       <>
         <NutricionView perfilUsuario={perfil} />
-        <ConfirmacionGuardado insetsBottom={0} />
+        <ConfirmacionGuardado insetsTop={0} />
       </>
     );
     // Spec 293 (CA-7): «Manual» vive en la hoja «Anotar comida».

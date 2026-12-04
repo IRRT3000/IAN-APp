@@ -1221,12 +1221,13 @@ export default function EntrenamientosView({
                       : [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                           { etiqueta: 'Series', valor: String(resumenDia.series) },
-                          // Spec 307 (CA-6h): en una línea, para que con cardio no se parta ni desalinee la fila.
-                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg', lineasEtiqueta: 1 },
+                          // Spec 308 (CA-5): hasta 2 líneas para verse completa con 4 columnas (la fila va alineada arriba).
+                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg', lineasEtiqueta: 2 },
                           // Spec 192: el cardio del día también cuenta con pesas.
                           ...metricaCardio,
                         ]
                   }
+                  style={styles.filaMetricasArriba}
                 />
                 {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
                 {recordReciente && recordReciente.fecha === fechaSeleccionada ? (
@@ -1478,6 +1479,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.canvas,
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
+  filaMetricasArriba: { alignItems: 'flex-start' },
   filaSecundarios: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   filaSecundariosApilada: { flexDirection: 'column', alignItems: 'flex-start' },
   bloqueSemana: { marginBottom: TOKENS.spacing.md },

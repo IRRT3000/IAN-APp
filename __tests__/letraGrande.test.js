@@ -94,10 +94,12 @@ describe('CA-g2: barra de Estudio', () => {
   };
   const direccion = () => StyleSheet.flatten(screen.getByTestId('fila-barra-estudio').props.style).flexDirection;
 
-  test('con el tamaño de texto en 1,3 se apilan', async () => {
+  test('con el tamaño de texto en 1,3 siguen en una fila y «Cronómetro» va solo con icono (Spec 308 CA-2)', async () => {
     fijarTamanoTexto('muy_grande');
     await montar();
-    expect(direccion()).toBe('column');
+    expect(direccion()).toBe('row');
+    expect(screen.queryByText('Cronómetro')).toBeNull();
+    expect(screen.getByLabelText('Cronómetro de estudio: iniciar')).toBeTruthy();
   });
 
   test('con letra normal: a 390 en fila con texto; a 280 en fila con «Cronómetro» de solo icono 52 × 52', async () => {

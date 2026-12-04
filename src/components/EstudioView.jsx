@@ -252,8 +252,7 @@ export default function EstudioView({
     }
   }, []);
   const barraEstrecha = medidaBarra.ancho > 0 && medidaBarra.ancho < ANCHO_MIN_BARRA_EN_FILA;
-  const apilarBarra = escalaTexto > 1;
-  const cronoSoloIcono = !apilarBarra && barraEstrecha;
+  const cronoSoloIcono = barraEstrecha || escalaTexto > 1; // Spec 308 CA-2: siempre en una fila
   const altoBarraFija = medidaBarra.alto > 0 ? medidaBarra.alto : ALTO_BARRA_ACCION_FIJA;
 
   const esHoy = fechaSeleccionada === fechaHoy;
@@ -353,6 +352,39 @@ export default function EstudioView({
     listaRef.current?.scrollToOffset({ offset: 0, animated: false });
     reiniciar();
   }, [claveTransicion, reiniciar]);
+  // Spec 308 (CA-2): si el resultado de IA queda bajo la barra fija al llegar, la lista se desplaza hasta él.
+  const resumenRef = useRef(null);
+  const offsetListaRef = useRef(0);
+  const analizandoPrevioRef = useRef(analizando);
+  const altoOcultoAbajo = altoBarraPestanas(insets.bottom, baja) + altoBarraFija;
+  useEffect(() => {
+    const termino = analizandoPrevioRef.current && !analizando;
+    analizandoPrevioRef.current = analizando;
+    if (!termino || !entradaResumen) return undefined;
+    const id = setTimeout(() => {
+      const lista = listaRef.current?.getNativeScrollRef?.();
+      const tarjeta = resumenRef.current;
+      if (!lista?.measureInWindow || !tarjeta?.measureInWindow) return;
+      lista.measureInWindow((_x, yLista, _ancho, altoLista) => {
+        tarjeta.measureInWindow((_x2, yTarjeta, _ancho2, altoTarjeta) => {
+          const exceso = yTarjeta + altoTarjeta + TOKENS.spacing.md - (yLista + altoLista - altoOcultoAbajo);
+          // Sin pasar el borde de arriba de la tarjeta por encima de la lista.
+          const desplazar = Math.min(exceso, yTarjeta - yLista);
+          if (desplazar > 0) {
+            listaRef.current?.scrollToOffset({ offset: offsetListaRef.current + desplazar, animated: true });
+          }
+        });
+      });
+    }, 0);
+    return () => clearTimeout(id);
+  }, [analizando, entradaResumen, altoOcultoAbajo]);
+  const alDesplazarLista = useCallback(
+    (evento) => {
+      offsetListaRef.current = evento.nativeEvent.contentOffset.y;
+      onScroll(evento);
+    },
+    [onScroll]
+  );
   const accionAjustes =
     typeof onAbrirAjustes === 'function'
       ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
@@ -542,6 +574,7 @@ export default function EstudioView({
                   <Seccion titulo="Con IA">
                     {/* Spec 043: sin sesiones ni resumen guardado no se muestra (antes era un aviso vacío). */}
                     {sesionesDelDia.length > 0 || entradaResumen ? (
+                    <View ref={resumenRef} collapsable={false}>
                     <ResumenEstudioCard
                       esHoy={esHoy}
                       hayDatos={datosCargados}
@@ -552,6 +585,7 @@ export default function EstudioView({
                       onAnalizar={manejarAnalizar}
                       onAbrirConfiguracion={onAbrirConfiguracion}
                     />
+                    </View>
                     ) : null}
                     {/* Spec 117 (I5): plan de repaso de 14 días. */}
                     <TarjetaPlanRepaso
@@ -581,7 +615,7 @@ export default function EstudioView({
             // Spec 105c: en la web, el foco por Tab no queda detrás de la barra fija ni de las pestañas.
             style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom, baja) + altoBarraFija)}
             showsVerticalScrollIndicator={false}
-            onScroll={onScroll}
+            onScroll={alDesplazarLista}
             scrollEventThrottle={16}
           />
         </Animated.View>
@@ -611,7 +645,7 @@ export default function EstudioView({
             onPausaEnfocada={limpiarEnfocarPausa}
           />
         ) : (
-          <View testID="fila-barra-estudio" style={[styles.filaBarra, apilarBarra && styles.filaBarraApilada]}>
+          <View testID="fila-barra-estudio" style={styles.filaBarra}>
             <Boton
               variante="primario"
               tamano="grande"
@@ -623,8 +657,7 @@ export default function EstudioView({
                   : `Nueva sesión de estudio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`
               }
               onPress={handleAbrirNuevaSesion}
-              anchoCompleto={apilarBarra}
-              style={apilarBarra ? null : styles.botonNuevaSesion}
+              style={styles.botonNuevaSesion}
             />
             {esHoy && crono.cargado ? (
               <Boton
@@ -634,7 +667,6 @@ export default function EstudioView({
                 texto={cronoSoloIcono ? undefined : 'Cronómetro'}
                 etiqueta="Cronómetro de estudio: iniciar"
                 onPress={iniciarCronometro}
-                anchoCompleto={apilarBarra}
               />
             ) : null}
           </View>
@@ -751,7 +783,6 @@ const styles = StyleSheet.create({
   filaMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   textoMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
-  filaBarraApilada: { flexDirection: 'column' },
   botonNuevaSesion: { flex: 1 },
   areaListaAnimada: {
     flex: 1,

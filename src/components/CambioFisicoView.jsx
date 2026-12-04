@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, View, useWindowDimensions } from 'react-native';
 import ModalAnotarPeso from './cambioFisico/ModalAnotarPeso';
 import ModalPesoObjetivo from './cambioFisico/ModalPesoObjetivo';
 import BarraAnotarPeso from './cambioFisico/BarraAnotarPeso';
@@ -119,6 +119,8 @@ export default function CambioFisicoView({
   const huecoBarra = { paddingBottom: altoFijoAbajo + TOKENS.spacing.md };
   const extraLista = useMemo(() => ({ claveIA, expandidos, verTodoHistorial }), [claveIA, expandidos, verTodoHistorial]);
 
+  // Spec 308 (CA-4): a menos de 400 px los botones de la báscula van en columna.
+  const { width: anchoVentana } = useWindowDimensions();
   // Las funciones de render leen sus variables de este contexto al ejecutarse (Spec 022).
   const ctxRender = {};
   const renderizarTarjetaCambio = crearRenderizarTarjetaCambio(ctxRender);
@@ -139,7 +141,7 @@ export default function CambioFisicoView({
           pesoBasePerfil
         )} kg)`;
 
-  Object.assign(ctxRender, { abrirHojaObjetivo, abrirModalMeta, abrirModalPeso, alternarExpandido, alternarVerTodoHistorial, verTodoHistorial, claveIA, expandidos, objetivoActivo, irAConfiguracionIA, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, comparandoId, confirmarYAnalizarCambioFisico, edadInfo, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilReal, pesoAjustado, pesoObjetivo, pesoSeleccionadoKg, quitarFotoSeleccionada, setModalVisible, setMomentoDia, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, totalChequeos });
+  Object.assign(ctxRender, { anchoVentana, abrirHojaObjetivo, abrirModalMeta, abrirModalPeso, alternarExpandido, alternarVerTodoHistorial, verTodoHistorial, claveIA, expandidos, objetivoActivo, irAConfiguracionIA, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, comparandoId, confirmarYAnalizarCambioFisico, edadInfo, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilReal, pesoAjustado, pesoObjetivo, pesoSeleccionadoKg, quitarFotoSeleccionada, setModalVisible, setMomentoDia, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, totalChequeos });
 
   return (
     <View style={styles.contenedor}>

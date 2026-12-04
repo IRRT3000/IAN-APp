@@ -647,8 +647,8 @@ const propios = StyleSheet.create({
   cajaConError: { borderBottomColor: TOKENS.colors.danger }, // Spec 299: la raya del campo
   botonEscanear: { marginBottom: TOKENS.spacing.md },
   // Spec 307 (CA-6f): en Android el campo de una línea crecía con el texto y se cortaba por la derecha;
-  // se ata al ancho de la tarjeta.
-  campoNombre: { alignSelf: 'stretch', maxWidth: '100%' },
+  // se ata al ancho de la tarjeta. Spec 308 (CA-5): sin `maxWidth: '100%'`, que al redondear lo hacía 1–2 px más ancho.
+  campoNombre: { alignSelf: 'stretch' },
   filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
   avisoMacros: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.sm },

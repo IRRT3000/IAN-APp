@@ -5117,11 +5117,14 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
         </RCTScrollView>
         <View
           style={
-            {
-              "flexDirection": "row",
-              "gap": 8,
-              "justifyContent": "space-between",
-            }
+            [
+              {
+                "flexDirection": "row",
+                "gap": 8,
+                "justifyContent": "space-between",
+              },
+              false,
+            ]
           }
         >
           <View

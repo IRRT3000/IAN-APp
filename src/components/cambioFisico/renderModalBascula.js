@@ -16,7 +16,7 @@ import { formatearDecimal } from '../../utils/formatoNumero';
 import BotonIA, { NotaPrivacidadIA } from '../base/BotonIA';
 
 export const crearRenderModalBascula = (ctx) => (...args) => {
-  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, analizando, claveIA, confirmarYAnalizarCambioFisico, irAConfiguracionIA, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
+  const { anchoVentana, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, analizando, claveIA, confirmarYAnalizarCambioFisico, irAConfiguracionIA, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
   const renderModalBascula = () => (
         <ModalAccesible
           visible={modalVisible}
@@ -160,10 +160,11 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
               </View>
               </ScrollView>
   
-              <View style={styles.filaBotonesModal}>
+              {/* Spec 308 (CA-4): a menos de 400 px, cada botón en su fila para que «Analizar con Gemini» se lea entero. */}
+              <View style={[styles.filaBotonesModal, anchoVentana < 400 && styles.filaBotonesModalApilada]}>
                 <Tocable
                   accessibilityRole="button" accessibilityLabel="Cancelar"
-                  style={styles.botonCancelarModal}
+                  style={[styles.botonCancelarModal, anchoVentana < 400 && styles.botonModalApilado]}
                   onPress={() => setModalVisible(false)}
                 >
                   <Text style={styles.textoCancelarModal}>Cancelar</Text>
@@ -178,7 +179,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     cargando={claveIA?.cargando !== false}
                     tamano="grande"
                     onIrAConfiguracion={irAConfiguracionIA}
-                    style={styles.botonIAModal}
+                    style={[styles.botonIAModal, anchoVentana < 400 && styles.botonModalApilado]}
                   />
                 ) : (
                   <Tocable
@@ -186,6 +187,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     aria-disabled={analizando || !pesoAjustado}
                     style={[
                       styles.botonConfirmarModal,
+                      anchoVentana < 400 && styles.botonModalApilado,
                       (analizando || !pesoAjustado) && styles.botonDeshabilitado,
                     ]}
                     disabled={analizando || !pesoAjustado}

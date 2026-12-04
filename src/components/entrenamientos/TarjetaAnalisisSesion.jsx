@@ -12,7 +12,7 @@
  *   veredicto, las viñetas y la «Próxima vez» entran por partes. Se anuncia «Analizando tu sesión» y «Análisis listo».
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
@@ -24,6 +24,7 @@ import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
 import { vibrarError, vibrarExito } from '../../services/haptics';
 import { reproducirSonido } from '../../services/sonidos';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -38,6 +39,10 @@ export default function TarjetaAnalisisSesion({
 }) {
   // Spec 148: datos de la imagen (se calculan al pulsar «Compartir», no en cada render).
   const [compartiendo, setCompartiendo] = useState(null);
+  // Spec 308 (CA-4): a menos de 400 px o con letra grande, las acciones se apilan para verse completas.
+  const { width } = useWindowDimensions();
+  const escala = useEscalaEfectiva();
+  const apilarAcciones = width < 400 || escala > 1;
   const [estado, setEstado] = useState({ fecha: null, entrada: null });
   // «Cerrar» vale para el día en que se pulsó (al cambiar de día, la tarjeta vuelve a verse).
   const [cerradaEn, setCerradaEn] = useState(null);
@@ -183,7 +188,7 @@ export default function TarjetaAnalisisSesion({
           <Text style={styles.nota}>Cambiaste los ejercicios o las series de este día después del análisis.</Text>
         ) : null}
       </View>
-      <View style={styles.acciones}>
+      <View style={[styles.acciones, apilarAcciones && styles.accionesApiladas]}>
         {conCerrar ? (
           <Boton
             variante="fantasma"
@@ -194,7 +199,7 @@ export default function TarjetaAnalisisSesion({
               // Al reabrir «Ver análisis» no se repite la entrada por partes.
               setLlegada((l) => ({ ...l, fecha: null }));
             }}
-            style={styles.accion}
+            style={apilarAcciones ? null : styles.accion}
           />
         ) : null}
         {puedeCompartir ? (
@@ -206,7 +211,7 @@ export default function TarjetaAnalisisSesion({
             onPress={() =>
               setCompartiendo({ fecha, datosSesion: datosSesionParaCompartir({ registros: registrosDelDia, entrenamientos }) })
             }
-            style={styles.accion}
+            style={apilarAcciones ? null : styles.accion}
           />
         ) : null}
         {fuerza.length > 0 ? (
@@ -218,7 +223,7 @@ export default function TarjetaAnalisisSesion({
             ocupado={analizandoFecha === fecha}
             onPress={analizar}
             onIrAConfiguracion={onIrAConfiguracion}
-            style={styles.accion}
+            style={apilarAcciones ? null : styles.accion}
           />
         ) : null}
       </View>
@@ -256,4 +261,5 @@ const styles = StyleSheet.create({
   nota: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
   accion: { flexGrow: 1, flexBasis: 140 },
+  accionesApiladas: { flexDirection: 'column' },
 });

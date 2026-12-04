@@ -138,7 +138,10 @@ describe('CA-6: el nombre empieza por el texto visible', () => {
       />
     );
     await act(async () => {});
-    comprobarBotones(['Nueva sesión de estudio', 'Cronómetro de estudio: iniciar']);
+    // Spec 308 (CA-2): con letra grande (fontScale 2 del entorno de pruebas) «Cronómetro» va solo con icono
+    // y conserva su nombre accesible.
+    comprobarBotones(['Nueva sesión de estudio']);
+    expect(screen.getByRole('button', { name: 'Cronómetro de estudio: iniciar' })).toBeTruthy();
   });
 
   test('Sesión en vivo (Spec 120): ± del peso y de las reps', async () => {

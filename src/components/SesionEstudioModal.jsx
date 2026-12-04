@@ -470,19 +470,23 @@ export default function SesionEstudioModal({
                   </Tocable>
                   </View>
 
+                  {/* Spec 308 (CA-7a): con el nombre vacío, «Añadir» se ve y queda desactivado. */}
                   <Tocable
                     accessibilityRole="button" accessibilityLabel="Guardar nueva materia"
-                    style={styles.botonConfirmarNuevaMateria}
+                    aria-disabled={!nombreNuevaMateria.trim() || undefined}
+                    disabled={!nombreNuevaMateria.trim()}
+                    estiloDesactivado={false}
+                    style={[styles.botonConfirmarNuevaMateria, !nombreNuevaMateria.trim() && styles.botonNuevaMateriaDesactivado]}
                     onPress={handleGuardarNuevaMateriaRapida}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Feather
                       name="check"
                       size={16}
-                      color={TOKENS.colors.onAccent}
+                      color={nombreNuevaMateria.trim() ? TOKENS.colors.onAccent : TOKENS.colors.textMuted}
                     />
                     {/* Spec 223 */}
-                    <Text style={styles.textoConfirmarNuevaMateria}>Añadir</Text>
+                    <Text style={[styles.textoConfirmarNuevaMateria, !nombreNuevaMateria.trim() && styles.textoNuevaMateriaDesactivado]}>Añadir</Text>
                   </Tocable>
                 </View>
 
@@ -918,6 +922,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   textoConfirmarNuevaMateria: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.onAccent },
+  botonNuevaMateriaDesactivado: { backgroundColor: TOKENS.colors.accentDisabled },
+  textoNuevaMateriaDesactivado: { color: TOKENS.colors.textMuted },
   inputTexto: {
     minHeight: 48,
     backgroundColor: TOKENS.colors.surface,

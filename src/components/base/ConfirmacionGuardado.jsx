@@ -1,5 +1,5 @@
 /**
- * Cápsula «Comida guardada» que aparece encima de la barra de pestañas (Spec 075, RF-3).
+ * Cápsula «Comida guardada» que aparece arriba, bajo la zona segura (Spec 075, RF-3; Spec 308 CA-1).
  * No bloquea los toques ni se lee (el anuncio ya lo hace quien guarda). Se va sola a los 1,6 s.
  * Entra con resorte; con «reducir movimiento», con un fundido de 150 ms.
  */
@@ -11,11 +11,10 @@ import { Text } from './Texto';
 import { TOKENS } from '../../theme/tokens';
 import { suscribirConfirmacion } from '../../utils/confirmacionGuardado';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
-import { altoBarraPestanas } from '../../utils/barraPestanas';
 
 export const DURACION_CONFIRMACION_MS = 1600;
 
-export default function ConfirmacionGuardado({ insetsBottom = 0 }) {
+export default function ConfirmacionGuardado({ insetsTop = 0 }) {
   const { reducir } = usePreferenciaMovimiento();
   const [aviso, setAviso] = useState(null);
   const temporizadorRef = useRef(null);
@@ -42,7 +41,7 @@ export default function ConfirmacionGuardado({ insetsBottom = 0 }) {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.capa, { bottom: altoBarraPestanas(insetsBottom) + TOKENS.spacing.md }]}
+      style={[styles.capa, { top: insetsTop + TOKENS.spacing.md }]}
     >
       <View style={styles.capsula}>
         <Feather name="check" size={16} color={TOKENS.colors.accent} />

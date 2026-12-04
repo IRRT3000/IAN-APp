@@ -769,8 +769,8 @@ function AppPrincipal() {
             ocultas={pestanasOcultas}
           />
         ) : null}
-        {/* Spec 075: «Comida guardada», «Peso guardado»… encima de la barra (no en Live Mode). */}
-        {!enLiveMode ? <ConfirmacionGuardado insetsBottom={insets.bottom} /> : null}
+        {/* Spec 075: «Comida guardada», «Peso guardado»… arriba, bajo la zona segura (Spec 308; no en Live Mode). */}
+        {!enLiveMode ? <ConfirmacionGuardado insetsTop={insets.top} /> : null}
         {/* Spec 094: «Comida borrada · Deshacer» durante 5 s (15 s con lector de pantalla). */}
         {!enLiveMode ? <AvisoDeshacer insetsTop={insets.top} /> : null}
       </View>

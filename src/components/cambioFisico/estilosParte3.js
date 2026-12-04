@@ -51,6 +51,9 @@ export const estilosParte3 = {
     justifyContent: 'space-between',
     gap: 8,
   },
+  // Spec 308 (CA-4): en columna, cada botón con su alto propio (sin el flex de la fila).
+  filaBotonesModalApilada: { flexDirection: 'column' },
+  botonModalApilado: { flex: 0 },
 
   botonCancelarModal: {
     flex: 1,

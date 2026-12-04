@@ -104,6 +104,19 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
         />
       </View>
 
+      {/* Spec 308 (CA-7c): el valor de la semana elegida (la última) va en su fila sobre la gráfica, a la derecha y sin recortar. */}
+      {semanas.length > 0 ? (
+        <Text
+          testID="valor-semana-elegida"
+          style={styles.valorBarra}
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+        >
+          {formatearDuracion(semanas[semanas.length - 1].minutos)}
+        </Text>
+      ) : null}
       <View style={styles.grafica} accessible accessibilityRole="image" accessibilityLabel={resumen}>
         {semanas.map((s, indice) => {
           const actual = indice === semanas.length - 1;
@@ -117,17 +130,6 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
               importantForAccessibility="no-hide-descendants"
             >
               <View style={styles.zonaBarra}>
-                {/* Spec 306 (CA-8): la semana elegida (la última de la serie) lleva su valor encima de la barra. */}
-                {actual ? (
-                  <Text
-                    testID="valor-semana-elegida"
-                    style={styles.valorBarra}
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-                  >
-                    {formatearDuracion(s.minutos)}
-                  </Text>
-                ) : null}
                 <View testID={`barra-semana-${indice}`} style={[styles.barra, actual && styles.barraActual, { height: altura }]} />
               </View>
               <Text
@@ -185,7 +187,7 @@ const styles = StyleSheet.create({
   cifraDetalle: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs },
   grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: TOKENS.spacing.xs, marginBottom: TOKENS.spacing.md },
   columna: { flex: 1, alignItems: 'center' },
-  // Spec 306 (CA-8): línea base fina en todas las semanas y hueco arriba para el valor de la semana elegida.
+  // Spec 306 (CA-8): línea base fina en todas las semanas y aire arriba (la barra más alta no toca el borde).
   zonaBarra: {
     height: ALTURA_MAXIMA + TOKENS.typography.caption.lineHeight + TOKENS.spacing.xs,
     justifyContent: 'flex-end',
@@ -198,18 +200,15 @@ const styles = StyleSheet.create({
     maxWidth: TOKENS.spacing.lg,
     alignSelf: 'center',
     borderRadius: TOKENS.radii.xs,
-    backgroundColor: TOKENS.colors.borderStrong,
+    // Spec 308 (CA-7c): ≥ 3:1 sobre el fondo en oscuro (4,1) y en claro (3,9).
+    backgroundColor: TOKENS.colors.borderControl,
   },
-  // Más ancho que la columna: crece hacia dentro, como la última fecha.
   valorBarra: {
     fontSize: TOKENS.fontSize.xs,
     lineHeight: TOKENS.typography.caption.lineHeight,
     color: TOKENS.colors.textSecondary,
     fontVariant: ['tabular-nums'],
-    width: TOKENS.spacing.xxl * 2,
-    alignSelf: 'flex-end',
     textAlign: 'right',
-    marginBottom: TOKENS.spacing.xs,
   },
   barraActual: { backgroundColor: TOKENS.colors.accentWhite },
   fecha: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs, width: TOKENS.spacing.xxl, textAlign: 'center' },

@@ -1781,14 +1781,14 @@ export default function LiveModeModal({
                 </View>
                 {/* Spec 234: en la web no hay barra de teclado; los ± van justo debajo de la serie del campo enfocado. */}
                 {Platform.OS === 'web' && !esEdicion && idxAjuste === idx ? (
+                  // Spec 308 (CA-4): peso arriba y reps abajo, cada grupo en su fila; sin ± de peso en corporal sin peso.
                   <View style={styles.ajusteWebFila} testID="ajuste-serie-web">
-                    {!sinColumnaPeso ? (
+                    {!sinColumnaPeso && !(corporal && !String(series[idx]?.peso ?? '').trim()) ? (
                       <BotonesAjusteSerie
                         campo="peso"
                         serie={idx + 1}
                         onAjustar={(signo) => ajustarCampo(idx, 'peso', signo)}
                         estirar
-                        style={styles.ajusteWebGrupo}
                       />
                     ) : null}
                     <BotonesAjusteSerie
@@ -1797,7 +1797,6 @@ export default function LiveModeModal({
                       segundos={series[idx]?.segundos === true || itemRutina?.segundos === true}
                       onAjustar={(signo) => ajustarCampo(idx, 'repeticiones', signo)}
                       estirar
-                      style={styles.ajusteWebGrupo}
                     />
                   </View>
                 ) : null}
@@ -2149,8 +2148,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.accent,
     borderColor: TOKENS.colors.accent,
   },
-  ajusteWebFila: { flexDirection: 'row', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
-  ajusteWebGrupo: { flex: 1 },
+  ajusteWebFila: { flexDirection: 'column', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
   colInput: {
     flex: 1,
     paddingHorizontal: 6,

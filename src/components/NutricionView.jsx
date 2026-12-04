@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   ScrollView,
   Platform,
   StyleSheet,
@@ -892,7 +893,13 @@ export default function NutricionView({
     setModalManual({ visible: true, comida: null });
   };
   // Spec 293 (CA-7): la lista deja abajo el hueco de las pestañas y de la barra «Anotar comida», como Físico.
-  const altoFijoAbajo = altoBarraPestanas(insets.bottom) + ALTO_BARRA_ACCION_FIJA;
+  // Spec 308 (CA-2): el alto de la barra es el medido (con letra grande crece); la constante es el inicial.
+  const [altoBarraAnotar, setAltoBarraAnotar] = useState(ALTO_BARRA_ACCION_FIJA);
+  const medirBarraAnotar = (e) => {
+    const alto = Math.round(e.nativeEvent.layout.height);
+    if (alto > 0) setAltoBarraAnotar(alto);
+  };
+  const altoFijoAbajo = altoBarraPestanas(insets.bottom) + altoBarraAnotar;
   // Spec 160 (CA-1/CA-3): sin comidas en el día (no «totales en 0»: una comida manual de 0 kcal cuenta), en vez
   // de «0 kcal» y tres macros en 0, una línea que invita a registrar: hoy abre la hoja «Anotar comida»; en un día
   // pasado, el registro a mano.
@@ -916,6 +923,41 @@ export default function NutricionView({
 
   // Spec 287: título y semana dentro de la lista; al bajar aparece la barra compacta.
   const { compacta, onScroll } = useCabeceraEncogible();
+  // Spec 308 (CA-6): en Android, con el teclado abierto se oculta la barra «Anotar comida» y, si el campo
+  // «Otra cantidad» de agua queda bajo el teclado, la lista se desplaza hasta que se ve con «Sumar».
+  const listaRef = useRef(null);
+  const offsetListaRef = useRef(0);
+  const campoAguaRef = useRef(null);
+  const [tecladoAbierto, setTecladoAbierto] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const alMostrar = Keyboard.addListener('keyboardDidShow', (e) => {
+      setTecladoAbierto(true);
+      const campo = campoAguaRef.current;
+      campoAguaRef.current = null;
+      const bordeTeclado = e?.endCoordinates?.screenY;
+      if (!campo?.measureInWindow || !Number.isFinite(bordeTeclado)) return;
+      campo.measureInWindow((_x, y, _ancho, alto) => {
+        const exceso = y + alto + TOKENS.spacing.md - bordeTeclado;
+        if (exceso > 0) listaRef.current?.scrollToOffset({ offset: offsetListaRef.current + exceso, animated: true });
+      });
+    });
+    const alOcultar = Keyboard.addListener('keyboardDidHide', () => setTecladoAbierto(false));
+    return () => {
+      alMostrar.remove();
+      alOcultar.remove();
+    };
+  }, []);
+  const alEnfocarAgua = useCallback((vista) => {
+    campoAguaRef.current = vista;
+  }, []);
+  const alDesplazarLista = useCallback(
+    (evento) => {
+      offsetListaRef.current = evento.nativeEvent.contentOffset.y;
+      onScroll(evento);
+    },
+    [onScroll]
+  );
   const accionAjustes =
     typeof onAbrirAjustes === 'function'
       ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
@@ -1093,6 +1135,7 @@ export default function NutricionView({
             perfil={perfilUsuario}
             metaGuardada={metaAgua.guardada}
             metaCargada={metaAgua.cargada}
+            onEnfocarOtraCantidad={alEnfocarAgua}
           />
 
           {/* Spec 152 (CA-4): la nota técnica pasa a un ícono de información; el texto completo sigue en la hoja. */}
@@ -1220,6 +1263,7 @@ export default function NutricionView({
   return (
     <View style={styles.contenedor}>
       <FlatList
+        ref={listaRef}
         testID="lista-nutricion"
         data={filasLista}
         keyExtractor={(item) => item.clave ?? String(item.id)}
@@ -1227,7 +1271,7 @@ export default function NutricionView({
         // Spec 293 (CA-7): hueco para las pestañas y la barra «Anotar comida».
         contentContainerStyle={{ paddingBottom: altoFijoAbajo + TOKENS.spacing.xl }}
         showsVerticalScrollIndicator={false}
-        onScroll={onScroll}
+        onScroll={alDesplazarLista}
         scrollEventThrottle={16}
         ListHeaderComponent={cabeceraLista}
         ListFooterComponent={pieLista}
@@ -1325,7 +1369,14 @@ export default function NutricionView({
           )
         }
       />
-      <BarraAnotarComida onAnotar={abrirHojaAnotar} onBuscar={abrirBuscar} deshabilitado={deshabilitarCaptura} />
+      {!tecladoAbierto ? (
+        <BarraAnotarComida
+          onAnotar={abrirHojaAnotar}
+          onBuscar={abrirBuscar}
+          deshabilitado={deshabilitarCaptura}
+          onLayout={medirBarraAnotar}
+        />
+      ) : null}
       <BarraCompacta titulo="Nutrición" visible={compacta} accion={accionAjustes} />
 
       <HojaAnotarComida

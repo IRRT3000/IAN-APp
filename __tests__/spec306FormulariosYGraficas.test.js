@@ -273,7 +273,8 @@ describe('CA-8: la gráfica semanal de Estudio no parece un fallo', () => {
     );
     const valor = screen.getByTestId('valor-semana-elegida', { includeHiddenElements: true });
     expect(valor.props.children).toBe('45 min');
-    expect(valor.props.numberOfLines).toBe(1);
+    // Spec 308 (CA-7c): en su fila sobre la gráfica, sin numberOfLines que lo recorte.
+    expect(valor.props.numberOfLines).toBeUndefined();
     expect(plano(valor.props.style)).toMatchObject({ fontSize: TOKENS.fontSize.xs, color: C.textSecondary });
     for (let i = 0; i < 8; i += 1) {
       const barra = screen.getByTestId(`barra-semana-${i}`, { includeHiddenElements: true });

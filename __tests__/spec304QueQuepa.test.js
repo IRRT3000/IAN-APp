@@ -53,9 +53,9 @@ describe('CA-1: vacíos sin filas fantasma', () => {
 });
 
 describe('CA-2: nada tapado por lo fijo', () => {
-  test('Inicio: hueco = pestañas + barra Registrar + spacing.xl', () => {
+  test('Inicio: hueco = pestañas + barra Registrar (alto medido, Spec 308) + spacing.xl', () => {
     expect(leer('src/components/MenuBienvenida.jsx')).toMatch(
-      /paddingBottom: altoBarraPestanas\(insets\.bottom\) \+ ALTO_BARRA_REGISTRAR \+ TOKENS\.spacing\.xl/
+      /paddingBottom: altoBarraPestanas\(insets\.bottom\) \+ altoBarraRegistrar \+ TOKENS\.spacing\.xl/
     );
   });
 
@@ -84,7 +84,8 @@ describe('CA-3: la hoja «Registrar» cabe', () => {
   test('el contenido se desplaza dentro del alto máximo de la hoja', async () => {
     await montar();
     const codigo = leer('src/components/inicio/HojaRegistro.jsx');
-    expect(codigo).toMatch(/<ScrollView style=\{styles\.desplazable\}/);
+    // Spec 308 (CA-3): el ScrollView pasa a varias líneas (añade el hueco de la franja).
+    expect(codigo).toMatch(/<ScrollView\s+style=\{styles\.desplazable\}/);
     expect(codigo).toMatch(/desplazable: \{ flexShrink: 1 \}/);
     expect(codigo).toMatch(/maxHeight: Math\.round\(height \* 0\.85\)/);
   });
@@ -97,10 +98,9 @@ describe('CA-3: la hoja «Registrar» cabe', () => {
     expect(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' })).toBeTruthy();
   });
 
-  test('la franja «Sumaste…» tiene alto reservado antes y después de sumar', async () => {
+  test('la franja «Sumaste…» no reserva hueco: solo aparece al sumar, superpuesta (Spec 308 CA-3)', async () => {
     await montar();
-    const franja = screen.getByTestId('franja-sumado');
-    expect(plano(franja.props.style).minHeight).toBe(TOKENS.touchTarget.minSize);
+    expect(screen.queryByTestId('franja-sumado')).toBeNull();
   });
 
   test('sumar agua desde la hoja: una sola confirmación, sin aviso flotante', async () => {
@@ -112,7 +112,7 @@ describe('CA-3: la hoja «Registrar» cabe', () => {
     expect(screen.getByText('Sumaste 250 ml')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Deshacer: Sumaste 250 ml' })).toBeTruthy();
     expect(ofrecer).not.toHaveBeenCalled();
-    expect(plano(screen.getByTestId('franja-sumado').props.style).minHeight).toBe(TOKENS.touchTarget.minSize);
+    expect(plano(screen.getByTestId('franja-sumado').props.style).position).toBe('absolute');
     await act(async () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Deshacer: Sumaste 250 ml' }));
     });

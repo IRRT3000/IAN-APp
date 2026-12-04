@@ -150,7 +150,8 @@ describe('CA-5: elegido y acción, distintos', () => {
     expect(bloque).toMatch(/backgroundColor: TOKENS\.colors\.accent,/);
     expect(bloque).not.toMatch(/accentWhite/);
     expect(fuente).toMatch(/textoConfirmarNuevaMateria: \{[^}]*color: TOKENS\.colors\.onAccent/);
-    expect(fuente).toMatch(/name="check"\s+size=\{16\}\s+color=\{TOKENS\.colors\.onAccent\}/);
+    // Spec 308 (CA-7a): con el nombre vacío el icono pasa a textMuted (botón desactivado).
+    expect(fuente).toMatch(/name="check"\s+size=\{16\}\s+color=\{nombreNuevaMateria\.trim\(\) \? TOKENS\.colors\.onAccent : TOKENS\.colors\.textMuted\}/);
   });
 });
 

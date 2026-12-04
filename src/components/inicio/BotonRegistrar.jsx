@@ -13,13 +13,14 @@ import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, paddingBarraAccion, useVenta
 /** Alto de la barra: botón grande más su padding vertical (sin contar el borde de 1 px). */
 export const ALTO_BARRA_REGISTRAR = ALTO_BARRA_ACCION_FIJA;
 
-export default function BotonRegistrar({ onPress }) {
+export default function BotonRegistrar({ onPress, onLayout }) {
   const insets = useSafeInsets();
   // Spec 269 (CA-9): con pestañas compactas, la barra queda pegada a ellas y con menos padding.
   const baja = useVentanaBaja();
   return (
     <View
       testID="barra-registrar"
+      onLayout={onLayout}
       style={[styles.barra, { bottom: altoBarraPestanas(insets.bottom, baja), paddingVertical: paddingBarraAccion(baja) }]}
     >
       <Boton
