@@ -324,7 +324,7 @@ export default function SesionEstudioModal({
 
           <View style={styles.bloqueTituloModal}>
             <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
-              {esEdicion ? 'Editar Sesión' : 'Nueva Sesión de Estudio'}
+              {esEdicion ? 'Editar sesión' : 'Nueva sesión de estudio'}
             </Text>
             {/* Spec 098: fecha legible («Hoy» o el día elegido, también de semanas anteriores). */}
             <Text style={styles.subtituloModal}>
@@ -544,6 +544,7 @@ export default function SesionEstudioModal({
                     onPress={() => handleSeleccionarComprension(niv)}
                   >
                     <Text
+                      numberOfLines={2}
                       style={[
                         styles.textoOpcionComprension,
                         activo && styles.textoOpcionComprensionActiva,
@@ -934,11 +935,13 @@ const styles = StyleSheet.create({
   contenedorPastillasComprension: {
     flexDirection: 'row',
     gap: 3,
+    // Spec 306 (CA-3): todas las celdas con el alto de la más alta.
+    alignItems: 'stretch',
   },
   // Spec 302 (CA-4): chip tenue; la activa sigue en `accentWhite`.
   opcionComprension: {
     flex: 1,
-    minHeight: 44,
+    minHeight: TOKENS.touchTarget.minSize,
     backgroundColor: TOKENS.colors.surfaceInteractive,
     borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
@@ -951,6 +954,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
+    textAlign: 'center',
   },
   textoOpcionComprensionActiva: {
     color: TOKENS.colors.textInverse,

@@ -117,6 +117,17 @@ function EstadisticasEstudioCard({ sesiones, obtenerMateriaPorId, fechaHoy, fech
               importantForAccessibility="no-hide-descendants"
             >
               <View style={styles.zonaBarra}>
+                {/* Spec 306 (CA-8): la semana elegida (la última de la serie) lleva su valor encima de la barra. */}
+                {actual ? (
+                  <Text
+                    testID="valor-semana-elegida"
+                    style={styles.valorBarra}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
+                  >
+                    {formatearDuracion(s.minutos)}
+                  </Text>
+                ) : null}
                 <View testID={`barra-semana-${indice}`} style={[styles.barra, actual && styles.barraActual, { height: altura }]} />
               </View>
               <Text
@@ -174,8 +185,32 @@ const styles = StyleSheet.create({
   cifraDetalle: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs },
   grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: TOKENS.spacing.xs, marginBottom: TOKENS.spacing.md },
   columna: { flex: 1, alignItems: 'center' },
-  zonaBarra: { height: ALTURA_MAXIMA, justifyContent: 'flex-end', width: '100%' },
-  barra: { width: '100%', borderRadius: TOKENS.radii.xs, backgroundColor: TOKENS.colors.borderStrong },
+  // Spec 306 (CA-8): línea base fina en todas las semanas y hueco arriba para el valor de la semana elegida.
+  zonaBarra: {
+    height: ALTURA_MAXIMA + TOKENS.typography.caption.lineHeight + TOKENS.spacing.xs,
+    justifyContent: 'flex-end',
+    width: '100%',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderDefault,
+  },
+  barra: {
+    width: '100%',
+    maxWidth: TOKENS.spacing.lg,
+    alignSelf: 'center',
+    borderRadius: TOKENS.radii.xs,
+    backgroundColor: TOKENS.colors.borderStrong,
+  },
+  // Más ancho que la columna: crece hacia dentro, como la última fecha.
+  valorBarra: {
+    fontSize: TOKENS.fontSize.xs,
+    lineHeight: TOKENS.typography.caption.lineHeight,
+    color: TOKENS.colors.textSecondary,
+    fontVariant: ['tabular-nums'],
+    width: TOKENS.spacing.xxl * 2,
+    alignSelf: 'flex-end',
+    textAlign: 'right',
+    marginBottom: TOKENS.spacing.xs,
+  },
   barraActual: { backgroundColor: TOKENS.colors.accentWhite },
   fecha: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, marginTop: TOKENS.spacing.xs, width: TOKENS.spacing.xxl, textAlign: 'center' },
   // La última fecha crece hacia dentro para no salirse de la tarjeta.

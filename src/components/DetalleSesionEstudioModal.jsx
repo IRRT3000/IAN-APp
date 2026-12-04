@@ -89,7 +89,7 @@ export default function DetalleSesionEstudioModal({
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
           </Tocable>
-          <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Detalle de Sesión</Text>
+          <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Detalle de sesión</Text>
           <View style={styles.espaciadorCabecera} />
         </View>
 

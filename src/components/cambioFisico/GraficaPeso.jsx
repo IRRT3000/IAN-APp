@@ -1,5 +1,5 @@
 /**
- * Peso de Físico sin caja (Spec 290, CA-1 a CA-5): cifra de tendencia, gráfica de línea SVG, rangos, cifras del
+ * Peso de Físico sin caja (Spec 290, CA-1 a CA-5; Spec 306, CA-7): último peso con su línea de tendencia, gráfica de línea SVG, rangos, cifras del
  * periodo y frase de ritmo. Spec 081: tendencia, ritmo semanal y fecha estimada de la meta de peso.
  */
 import React, { useMemo, useState } from 'react';
@@ -127,6 +127,8 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
   const [dias, setDias] = useState(90);
   // Spec 110 (I5): ancho medido del bloque (el de la gráfica).
   const [anchoGrafica, setAnchoGrafica] = useState(ANCHO_GRAFICA_INICIAL);
+  // Spec 306 (CA-7): ancho medido de la columna del eje (máximo y mínimo), que se resta al de la línea.
+  const [anchoEje, setAnchoEje] = useState(0);
   const fechaHoy = hoy || obtenerFechaLocal();
   const puntos = useMemo(() => seriePeso(registros, { dias, hoy: fechaHoy }), [registros, dias, fechaHoy]);
   const resumen = useMemo(() => resumenPeso(puntos), [puntos]);
@@ -182,17 +184,16 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
 
   // Spec 290 (CA-1): la cifra decide con todo el historial, no con el rango.
   const ultimoPeso = serieTotal[serieTotal.length - 1];
-  const textoUltimoPeso = `${formatearKg(ultimoPeso.pesoKg)} kg`;
   const fechaUltimo = fechaCortaConAnio(ultimoPeso.fecha);
   const fechaUltimoCorta =
     ultimoPeso.fecha.slice(0, 4) === fechaHoy.slice(0, 4) ? fechaUltimo.slice(0, fechaUltimo.lastIndexOf(' ')) : fechaUltimo;
   const conTendencia = serieTotal.length >= 2;
+  // Spec 306 (CA-7): la cifra grande es el último peso anotado; la tendencia va en la línea de debajo.
   const heroe = conTendencia
     ? {
-        valor: formatearKg(ultimoTendencia.tendenciaKg),
-        unidad: 'kg de tendencia',
-        contexto:
-          ultimoPeso.fecha === fechaHoy ? `Hoy pesaste ${textoUltimoPeso}` : `El ${fechaUltimoCorta} pesaste ${textoUltimoPeso}`,
+        valor: formatearKg(ultimoPeso.pesoKg),
+        unidad: 'kg',
+        contexto: ultimoPeso.fecha === fechaHoy ? 'Hoy' : fechaUltimoCorta,
       }
     : { valor: formatearKg(ultimoPeso.pesoKg), unidad: 'kg', contexto: 'Anota otro día para ver tu tendencia' };
 
@@ -201,18 +202,32 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
   const textoCambio = `${cambio > 0 ? '+' : cambio < 0 ? '−' : ''}${formatearKg(Math.abs(cambio))} kg`;
 
   const n = muestras.length;
-  const anchoDibujo = Math.max(0, anchoGrafica - MARGEN_GRAFICA * 2);
+  const anchoSvg = Math.max(0, anchoGrafica - anchoEje);
+  const anchoDibujo = Math.max(0, anchoSvg - MARGEN_GRAFICA * 2);
   const altoDibujo = ALTO_GRAFICA - MARGEN_GRAFICA * 2;
   const rangoKg = escala.max - escala.min || 1;
   const xDe = (i) => MARGEN_GRAFICA + (n > 1 ? (i * anchoDibujo) / (n - 1) : anchoDibujo / 2);
   const yDe = (v) => MARGEN_GRAFICA + (1 - (v - escala.min) / rangoKg) * altoDibujo;
   const conTendenciaEn = muestras.map((p, i) => ({ i, t: tendenciaPorFecha.get(p.fecha) })).filter((x) => x.t);
   const ultimaTendencia = conTendenciaEn.length > 0 ? conTendenciaEn[conTendenciaEn.length - 1] : null;
-  const periodo = puntos.length >= 2 ? `${fechaCortaEje(puntos[0].fecha)} — ${fechaCortaEje(puntos[puntos.length - 1].fecha)}` : '';
+  // Spec 306 (CA-7): fechas de inicio y fin bajo la gráfica, y máximo y mínimo de la escala a la izquierda.
+  const fechaInicio = puntos.length >= 2 ? fechaCortaEje(puntos[0].fecha) : '';
+  const fechaFin = puntos.length >= 2 ? fechaCortaEje(puntos[puntos.length - 1].fecha) : '';
+  const textoEje = `Escala de ${formatearKg(escala.min)} a ${formatearKg(escala.max)} kilos, del ${fechaInicio} al ${fechaFin}`;
+  const alMedirEje = (e) => {
+    const ancho = e?.nativeEvent?.layout?.width;
+    if (!Number.isFinite(ancho) || ancho < 0) return;
+    setAnchoEje((previo) => (Math.abs(previo - ancho) < 0.5 ? previo : ancho));
+  };
 
   return (
     <View testID="bloque-peso" onLayout={alMedir}>
       <CifraHeroe testID="hero-fisico" valor={heroe.valor} unidad={heroe.unidad} contexto={heroe.contexto} />
+      {conTendencia && lineaTendencia ? (
+        <Text testID="linea-tendencia" style={styles.lineaTendencia} accessibilityLabel={lineaTendencia.leido}>
+          {lineaTendencia.texto}
+        </Text>
+      ) : null}
 
       {conTendencia ? (
         <>
@@ -224,46 +239,61 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
               style={styles.grafica}
               accessible
               accessibilityRole="image"
-              accessibilityLabel={`${textoResumenPeso(resumen, rango.frase)}${lineaTendencia ? `. ${lineaTendencia.leido}` : ''}`}
+              accessibilityLabel={`${textoResumenPeso(resumen, rango.frase)}. ${textoEje}${lineaTendencia ? `. ${lineaTendencia.leido}` : ''}`}
             >
-              <Svg width={anchoGrafica} height={ALTO_GRAFICA} aria-hidden>
-                <Polyline
-                  testID="linea-peso-real"
-                  points={muestras.map((p, i) => `${xDe(i)},${yDe(p.pesoKg)}`).join(' ')}
-                  fill="none"
-                  stroke={TOKENS.colors.borderControl}
-                  strokeWidth={TOKENS.borders.width}
-                  strokeLinejoin="round"
-                />
-                {conTendenciaEn.length > 1 ? (
+              <View style={styles.filaGrafica}>
+                <View testID="eje-peso" style={styles.eje} onLayout={alMedirEje}>
+                  <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                    {formatearKg(escala.max)}
+                  </Text>
+                  <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                    {formatearKg(escala.min)}
+                  </Text>
+                </View>
+                <Svg width={anchoSvg} height={ALTO_GRAFICA} aria-hidden>
                   <Polyline
-                    testID="linea-peso-tendencia"
-                    points={conTendenciaEn.map(({ i, t }) => `${xDe(i)},${yDe(t.tendenciaKg)}`).join(' ')}
+                    testID="linea-peso-real"
+                    points={muestras.map((p, i) => `${xDe(i)},${yDe(p.pesoKg)}`).join(' ')}
                     fill="none"
-                    stroke={TOKENS.colors.textPrimary}
-                    strokeWidth={TOKENS.borders.widthFocus}
+                    stroke={TOKENS.colors.borderControl}
+                    strokeWidth={TOKENS.borders.width}
                     strokeLinejoin="round"
-                    strokeLinecap="round"
                   />
-                ) : null}
-                {ultimaTendencia ? (
-                  <Circle
-                    testID="punto-peso-final"
-                    cx={xDe(ultimaTendencia.i)}
-                    cy={yDe(ultimaTendencia.t.tendenciaKg)}
-                    r={TOKENS.spacing.xs}
-                    fill={TOKENS.colors.textPrimary}
-                  />
-                ) : null}
-              </Svg>
+                  {conTendenciaEn.length > 1 ? (
+                    <Polyline
+                      testID="linea-peso-tendencia"
+                      points={conTendenciaEn.map(({ i, t }) => `${xDe(i)},${yDe(t.tendenciaKg)}`).join(' ')}
+                      fill="none"
+                      stroke={TOKENS.colors.textPrimary}
+                      strokeWidth={TOKENS.borders.widthFocus}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
+                  ) : null}
+                  {ultimaTendencia ? (
+                    <Circle
+                      testID="punto-peso-final"
+                      cx={xDe(ultimaTendencia.i)}
+                      cy={yDe(ultimaTendencia.t.tendenciaKg)}
+                      r={TOKENS.spacing.xs}
+                      fill={TOKENS.colors.textPrimary}
+                    />
+                  ) : null}
+                </Svg>
+              </View>
+              <View style={[styles.filaFechas, { marginLeft: anchoEje }]}>
+                <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                  {fechaInicio}
+                </Text>
+                <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                  {fechaFin}
+                </Text>
+              </View>
             </View>
           )}
 
-          {/* Spec 290 (CA-3): periodo a la izquierda y rangos como texto a la derecha. */}
+          {/* Spec 290 (CA-3): rangos como texto a la derecha (Spec 306: las fechas pasan bajo la gráfica). */}
           <View style={styles.filaRangos}>
-            <Text style={styles.periodo} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-              {periodo}
-            </Text>
             <View style={styles.selector} accessibilityRole="radiogroup" accessibilityLabel="Rango de la gráfica de peso">
               {RANGOS_PESO.map((r) => {
                 const activa = r.dias === dias;
@@ -314,7 +344,12 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
 
 const styles = StyleSheet.create({
   ayuda: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.md },
-  grafica: { height: ALTO_GRAFICA, marginTop: TOKENS.spacing.md },
+  lineaTendencia: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
+  grafica: { marginTop: TOKENS.spacing.md },
+  filaGrafica: { flexDirection: 'row', height: ALTO_GRAFICA },
+  eje: { justifyContent: 'space-between', paddingVertical: TOKENS.spacing.xs, paddingRight: TOKENS.spacing.xs },
+  filaFechas: { flexDirection: 'row', justifyContent: 'space-between' },
+  textoEje: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, fontVariant: ['tabular-nums'] },
   filaRangos: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -323,7 +358,6 @@ const styles = StyleSheet.create({
     columnGap: TOKENS.spacing.sm,
     marginTop: TOKENS.spacing.sm,
   },
-  periodo: { ...TOKENS.typography.caption, color: TOKENS.colors.textMuted, fontVariant: ['tabular-nums'] },
   selector: { flexDirection: 'row', marginLeft: 'auto' },
   opcion: {
     minHeight: TOKENS.touchTarget.minSize,

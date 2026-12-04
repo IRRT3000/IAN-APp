@@ -173,7 +173,7 @@ export default function GestionMateriasModal({
           </Tocable>
 
           <View style={styles.bloqueTitulo}>
-            <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de Materias</Text>
+            <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de materias</Text>
             <Text style={styles.subtitulo}>{conNumero(materias.length, 'materia registrada', 'materias registradas')}</Text>
           </View>
 

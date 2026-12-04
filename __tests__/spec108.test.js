@@ -110,7 +110,7 @@ const nodo = ({ tag = 'DIV', atributos = {}, texto = '', padre = null, hijos = [
 describe('CA-4: enlazarTitulo', () => {
   test('pone aria-labelledby con el id del primer encabezado con texto (y le crea uno)', () => {
     const vacio = nodo({ atributos: { role: 'heading' }, texto: '' });
-    const titulo = nodo({ atributos: { role: 'heading' }, texto: 'Catálogo de Ejercicios' });
+    const titulo = nodo({ atributos: { role: 'heading' }, texto: 'Catálogo de ejercicios' });
     const dialogo = nodo({ atributos: { 'aria-modal': 'true' }, hijos: [vacio, titulo] });
     expect(enlazarTitulo(dialogo, { crearId: () => 'titulo-1' })).toBe(titulo);
     expect(titulo.id).toBe('titulo-1');

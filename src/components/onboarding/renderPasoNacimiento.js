@@ -49,7 +49,8 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
             registrarCampo?.(clave, nodo);
           }}
         />
-        {sub ? <Text style={styles.spinnerSubNumber}>{sub}</Text> : null}
+        {/* Spec 306 (CA-5): la línea va en las tres columnas (vacía sin mes) para que − y + queden alineados. */}
+        <Text style={styles.spinnerSubNumber}>{sub || ''}</Text>
       </View>
       <BotonInteractivo
         accessibilityLabel={`Disminuir ${nombreCampo}`}

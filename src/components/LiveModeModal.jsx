@@ -1462,6 +1462,9 @@ export default function LiveModeModal({
     ? 2 * (2 * 16 + anchoTextoEstimado('+2,5 kg', { fontSize: TOKENS.fontSize.md, escala: escalaTexto })) + TOKENS.spacing.sm
     : 0;
   const anchoListo = 2 * 14 + 22 + anchoTextoEstimado(TEXTO_LISTO_TECLADO, { fontSize: TOKENS.fontSize.xs, letterSpacing: 0.1, escala: escalaTexto });
+  // Spec 306 (CA-2): en la web, los ± ya están bajo la serie enfocada o, sin foco, bajo la primera sin marcar; enfocarla
+  // no empuja el descanso ni la pista. Con todas hechas (−1) no se pintan.
+  const idxAjuste = campoActivo?.idx ?? series.findIndex((s) => s?.hecha !== true);
   const listoSoloIcono = hayAjusteTeclado && anchoAjuste + TOKENS.spacing.sm + anchoListo > Math.min(anchoVentana, TOKENS.layout.anchoMaxApp) - 2 * 16;
 
   // Spec 031: la barra inferior es absoluta, así que la franja va dentro de ella (o sobre la barra del teclado).
@@ -1775,7 +1778,7 @@ export default function LiveModeModal({
                   </View>
                 </View>
                 {/* Spec 234: en la web no hay barra de teclado; los ± van justo debajo de la serie del campo enfocado. */}
-                {Platform.OS === 'web' && !esEdicion && campoActivo?.idx === idx ? (
+                {Platform.OS === 'web' && !esEdicion && idxAjuste === idx ? (
                   <View style={styles.ajusteWebFila} testID="ajuste-serie-web">
                     {!sinColumnaPeso ? (
                       <BotonesAjusteSerie

@@ -133,7 +133,7 @@ describe('CA-4: opciones como chips', () => {
     const opcion = bloqueEstilo(codigo, 'opcionComprension');
     expect(opcion).toMatch(/backgroundColor: TOKENS\.colors\.surfaceInteractive/);
     expect(opcion).toMatch(/borderRadius: TOKENS\.radii\.md/);
-    expect(opcion).toMatch(/minHeight: 44/);
+    expect(opcion).toMatch(/minHeight: TOKENS\.touchTarget\.minSize/);
     expect(opcion).not.toMatch(/border(Width|Color)/);
     expect(bloqueEstilo(codigo, 'opcionComprensionActiva')).toMatch(/backgroundColor: TOKENS\.colors\.accentWhite/);
     expect(bloqueEstilo(codigo, 'textoOpcionComprensionActiva')).toMatch(/color: TOKENS\.colors\.textInverse/);

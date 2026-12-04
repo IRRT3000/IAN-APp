@@ -98,7 +98,7 @@ export default function CalculadoraPesoModal({
               {/* Cabecera del Panel */}
               <View style={styles.cabecera}>
                 <View style={styles.bloqueTitulo}>
-                  <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Conversión de Peso</Text>
+                  <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Conversión de peso</Text>
                   <Text style={styles.subtituloModal}>Báscula en tiempo real</Text>
                 </View>
 

@@ -37,7 +37,7 @@ describe('GraficaPeso', () => {
   it('con 3 pesos en 90 días muestra el resumen accesible; Spec 173: 1,7 kg no llena toda la altura', async () => {
     await render(<GraficaPeso registros={TRES} hoy={HOY} />);
     expect(screen.getByRole('radio', { name: 'Últimos 90 días' })).toBeChecked();
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Escala')[0]).toBe(
       'Peso en los últimos 90 días: de 80,1 a 78,4 kilos, 1,7 menos'
     );
     // En SVG la y crece hacia abajo: el peso más alto va más arriba, sin tocar los bordes del dibujo.
@@ -53,7 +53,7 @@ describe('GraficaPeso', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Últimos 30 días' }));
     expect(screen.getByRole('radio', { name: 'Últimos 30 días' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Últimos 90 días' })).not.toBeChecked();
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Escala')[0]).toBe(
       'Peso en los últimos 30 días: de 79 a 78,4 kilos, 0,6 menos'
     );
   });
@@ -73,7 +73,7 @@ describe('GraficaPeso', () => {
 
   it('sin cambio dice que se mantiene y la línea va recta a media altura', async () => {
     await render(<GraficaPeso registros={[r('2026-11-20', 80), r('2026-11-27', 80)]} hoy={HOY} />);
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Escala')[0]).toBe(
       'Peso en los últimos 90 días: se mantiene en 80 kilos'
     );
     const [[, y0], [, y1]] = coordenadas('linea-peso-real');
@@ -91,7 +91,7 @@ describe('GraficaPeso', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Todo el historial' }));
     expect(coordenadas('linea-peso-real')).toHaveLength(MAX_PUNTOS_PESO);
     expect(screen.queryByTestId('linea-peso-real')).toBeNull();
-    expect(screen.getByRole('image').props.accessibilityLabel.split('. Tendencia')[0]).toBe(
+    expect(screen.getByRole('image').props.accessibilityLabel.split('. Escala')[0]).toBe(
       'Peso en todo el historial: de 70 a 73,9 kilos, 3,9 más'
     );
   });

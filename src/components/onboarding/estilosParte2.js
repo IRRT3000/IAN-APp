@@ -21,8 +21,9 @@ export const estilosParte2 = {
     justifyContent: 'center',
   },
 
+  // Spec 306 (CA-5): el campo y la línea del mes en las tres columnas, para que − y + queden a la misma altura.
   spinnerValueBox: {
-    minHeight: 46,
+    minHeight: TOKENS.touchTarget.minSize + TOKENS.typography.caption.lineHeight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -37,6 +38,8 @@ export const estilosParte2 = {
   spinnerSubNumber: {
     color: TOKENS.colors.textMuted,
     fontSize: TOKENS.fontSize.xs,
+    lineHeight: TOKENS.typography.caption.lineHeight,
+    minHeight: TOKENS.typography.caption.lineHeight,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },

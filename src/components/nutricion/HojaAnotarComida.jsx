@@ -44,6 +44,16 @@ export default function HojaAnotarComida({
             </Pressable>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
+            {/* Spec 306 (CA-1): sin clave, Manual va primero, con el alto y el icono de las filas de IA. */}
+            {sinClave ? (
+              <FilaLista
+                icono={manual.icono}
+                titulo={manual.texto}
+                etiqueta={manual.etiqueta}
+                onPress={manual.onPress}
+                holgada
+              />
+            ) : null}
             {conFoto
               ? [foto, galeria].map((b) => (
                   // Spec 115: sin clave, la marca del botón de IA apagado y su aviso con «Registrar a mano» (Spec 102).
@@ -60,13 +70,15 @@ export default function HojaAnotarComida({
                 ))
               : null}
             <NotaPrivacidadIA apartado="nutricion" activa={visible && conFoto && tieneClave === true} />
-            <FilaLista
-              icono={manual.icono}
-              titulo={manual.texto}
-              etiqueta={manual.etiqueta}
-              onPress={manual.onPress}
-              ultima
-            />
+            {sinClave ? null : (
+              <FilaLista
+                icono={manual.icono}
+                titulo={manual.texto}
+                etiqueta={manual.etiqueta}
+                onPress={manual.onPress}
+                ultima
+              />
+            )}
             {sinClave ? (
               <View style={styles.bloqueAvisoClave}>
                 <Text style={styles.avisoClave}>Para analizar fotos con IA, actívala gratis en Configuración.</Text>

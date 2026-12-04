@@ -42,21 +42,23 @@ beforeEach(async () => {
 });
 
 describe('CA-1: cifra principal', () => {
-  test('con 2 o más pesos: tendencia con «kg de tendencia» y «Hoy pesaste X kg»', async () => {
+  // Spec 306 (CA-7): la cifra es el último peso con «Hoy» o la fecha; la tendencia va en la línea de debajo.
+  test('con 2 o más pesos: último peso en «kg» con «Hoy» y la línea de tendencia debajo', async () => {
     await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
     const heroe = screen.getByTestId('hero-fisico');
-    expect(heroe.props.accessibilityLabel).toBe(`${TENDENCIA_FINAL()} kg de tendencia, Hoy pesaste 78 kg`);
+    expect(heroe.props.accessibilityLabel).toBe('78 kg, Hoy');
+    expect(screen.getByTestId('linea-tendencia').props.children).toMatch(new RegExp(`^Tendencia: ${TENDENCIA_FINAL()} kg`));
     expect(TENDENCIA_FINAL()).toMatch(/^\d+,\d$/);
   });
 
-  test('si el último peso no es de hoy: «El {fecha corta} pesaste X kg»', async () => {
+  test('si el último peso no es de hoy: «{peso} kg, {fecha corta}»', async () => {
     await render(<GraficaPeso registros={[r('2026-11-10', 80), r('2026-11-16', 79.6)]} hoy={HOY} />);
-    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toMatch(/, El 16 nov pesaste 79,6 kg$/);
+    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toBe('79,6 kg, 16 nov');
   });
 
   test('de otro año, la fecha corta lleva el año', async () => {
     await render(<GraficaPeso registros={[r('2025-12-20', 80), r('2025-12-30', 79.6)]} hoy="2026-01-15" />);
-    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toMatch(/, El 30 dic 2025 pesaste 79,6 kg$/);
+    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toBe('79,6 kg, 30 dic 2025');
   });
 
   test('con 1 peso: ese peso en «kg» y pide otro día; sin gráfica, cifras ni rangos', async () => {
@@ -111,7 +113,9 @@ describe('CA-3: rangos como texto', () => {
     expect(estilo(indicador).height).toBe(2);
     expect(estilo(indicador).backgroundColor).toBe(TOKENS.colors.accent);
     expect(screen.getAllByTestId('indicador-rango')).toHaveLength(1);
-    expect(screen.getByText('08/11 — 28/11')).toBeTruthy();
+    // Spec 306 (CA-7): las fechas de inicio y fin van bajo la gráfica, cada una en su texto.
+    expect(screen.getByText('08/11')).toBeTruthy();
+    expect(screen.getByText('28/11')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Últimos 30 días' }));
     expect(screen.getByRole('radio', { name: 'Últimos 30 días' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Últimos 90 días' })).not.toBeChecked();

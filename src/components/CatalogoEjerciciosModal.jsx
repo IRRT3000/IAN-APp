@@ -292,7 +292,7 @@ export default function CatalogoEjerciciosModal({
           </Tocable>
 
           <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
-            Catálogo de Ejercicios
+            Catálogo de ejercicios
           </Text>
 
           <Tocable
@@ -487,7 +487,7 @@ export default function CatalogoEjerciciosModal({
               >
                 <View style={styles.cabeceraSubModal}>
                   <Text style={styles.tituloSubModal} accessibilityRole="header" aria-level={2}>
-                    Nuevo Ejercicio
+                    Nuevo ejercicio
                   </Text>
                   <Tocable
                     accessibilityRole="button" accessibilityLabel="Cerrar"

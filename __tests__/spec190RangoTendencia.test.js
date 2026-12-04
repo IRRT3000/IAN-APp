@@ -25,7 +25,8 @@ describe('Spec 190', () => {
   test('CA-2 y CA-3: la tendencia se lee en la gráfica; el glosario usa el nombre nuevo', async () => {
     await render(<GraficaPeso registros={[r('2026-11-27', 84.6), r('2026-11-28', 83.8)]} hoy={HOY} />);
     expect(screen.getByRole('image').props.accessibilityLabel).toMatch(/\. Tendencia: .* kilos$/);
-    expect(screen.getByText('kg de tendencia')).toBeTruthy();
+    // Spec 306 (CA-7): la tendencia vuelve a verse en su línea bajo la cifra del último peso.
+    expect(screen.getByTestId('linea-tendencia').props.children).toMatch(/^Tendencia: .* kg$/);
     expect(screen.queryByText('Tendencia', { includeHiddenElements: true })).toBeNull();
     expect(GLOSARIO.find((t) => t.clave === 'peso-promedio').termino).toBe('Tendencia de peso');
   });

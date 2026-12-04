@@ -611,7 +611,7 @@ export default function PanelConfiguracionLateral({
                         {/* Spec 131: con el alta saltada no hay objetivo elegido; «—» como el resto (Spec 093). */}
                         <Text
                           style={styles.textoBadgeObjetivoPasaporte}
-                          numberOfLines={1}
+                          numberOfLines={2} // Spec 306 (CA-6): el objetivo no se corta en una línea
                           accessibilityLabel={perfilReal ? undefined : 'Objetivo: sin dato'}
                         >
                           {perfilReal ? String(etiquetaObjetivo(objetivoPasaporte)) : '—'}

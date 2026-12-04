@@ -198,7 +198,7 @@ describe('CA-4 y CA-5: Físico, peso de hace 10 días', () => {
 
     // CA-5: la cifra sigue con el peso de hoy (Spec 290: la celda «Peso» pasó a la cifra principal) y el
     // anterior del chequeo de hoy es el chequeo con fotos (su «Comparar» está en el detalle de la fila).
-    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toMatch(/Hoy pesaste 79 kg$/);
+    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toBe('79 kg, Hoy'); // Spec 306 (CA-7): último peso con «Hoy»
     await fireEvent.press(screen.getByRole('button', { name: /, 79 kg, / }));
     const [compararHoy] = screen.getAllByRole('button', { name: 'Comparar con el registro anterior' });
     await fireEvent.press(compararHoy);

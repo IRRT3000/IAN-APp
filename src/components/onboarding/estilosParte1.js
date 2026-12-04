@@ -423,6 +423,8 @@ export const estilosParte1 = {
 
   dateSpinnerColumn: {
     flex: 1,
+    // Spec 306 (CA-5): las tres columnas con el mismo ancho aunque el contenido pida más.
+    minWidth: 0,
     backgroundColor: TOKENS.colors.surface,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,

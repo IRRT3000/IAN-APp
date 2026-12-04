@@ -248,7 +248,7 @@ export default function ModalCardio({
               keyboardType="decimal-pad"
               value={form.distanciaTexto}
               onChangeText={cambiar('distanciaTexto', 'distancia')}
-              placeholder="2,5"
+              placeholder="Ej. 2,5"
               placeholderTextColor={C.textMuted}
             />
             {errores.distancia ? (

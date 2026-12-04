@@ -198,11 +198,11 @@ describe('CA-3: el formulario se abre al llegar', () => {
     };
     const vista = await render(<EstudioConCrono {...props} abrirAlEntrar />);
     await act(async () => {});
-    expect(screen.getByText('Nueva Sesión de Estudio')).toBeTruthy();
+    expect(screen.getByText('Nueva sesión de estudio')).toBeTruthy();
     await vista.unmount();
     await render(<EstudioConCrono {...props} />);
     await act(async () => {});
-    expect(screen.queryByText('Nueva Sesión de Estudio')).toBeNull();
+    expect(screen.queryByText('Nueva sesión de estudio')).toBeNull();
   });
 
   test('Nutrición abre el formulario manual solo con la marca', async () => {

@@ -2911,6 +2911,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
+                        "minWidth": 0,
                         "padding": 12,
                       }
                     }
@@ -3015,7 +3016,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "center",
                           "justifyContent": "center",
-                          "minHeight": 46,
+                          "minHeight": 60,
                         }
                       }
                     >
@@ -3054,6 +3055,21 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                         value=""
+                      />
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#8A8780",
+                            "fontSize": 12,
+                            "fontVariant": [
+                              "tabular-nums",
+                            ],
+                            "fontWeight": "700",
+                            "lineHeight": 16,
+                            "minHeight": 16,
+                          }
+                        }
                       />
                     </View>
                     <View
@@ -3148,6 +3164,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
+                        "minWidth": 0,
                         "padding": 12,
                       }
                     }
@@ -3252,7 +3269,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "center",
                           "justifyContent": "center",
-                          "minHeight": 46,
+                          "minHeight": 60,
                         }
                       }
                     >
@@ -3291,6 +3308,21 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                         value=""
+                      />
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#8A8780",
+                            "fontSize": 12,
+                            "fontVariant": [
+                              "tabular-nums",
+                            ],
+                            "fontWeight": "700",
+                            "lineHeight": 16,
+                            "minHeight": 16,
+                          }
+                        }
                       />
                     </View>
                     <View
@@ -3385,6 +3417,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
+                        "minWidth": 0,
                         "padding": 12,
                       }
                     }
@@ -3489,7 +3522,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "center",
                           "justifyContent": "center",
-                          "minHeight": 46,
+                          "minHeight": 60,
                         }
                       }
                     >
@@ -3528,6 +3561,21 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                         value=""
+                      />
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#8A8780",
+                            "fontSize": 12,
+                            "fontVariant": [
+                              "tabular-nums",
+                            ],
+                            "fontWeight": "700",
+                            "lineHeight": 16,
+                            "minHeight": 16,
+                          }
+                        }
                       />
                     </View>
                     <View
@@ -6456,6 +6504,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
+                        "minWidth": 0,
                         "padding": 12,
                       }
                     }
@@ -6560,7 +6609,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "center",
                           "justifyContent": "center",
-                          "minHeight": 46,
+                          "minHeight": 60,
                         }
                       }
                     >
@@ -6599,6 +6648,21 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                         value=""
+                      />
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#8A8780",
+                            "fontSize": 12,
+                            "fontVariant": [
+                              "tabular-nums",
+                            ],
+                            "fontWeight": "700",
+                            "lineHeight": 16,
+                            "minHeight": 16,
+                          }
+                        }
                       />
                     </View>
                     <View
@@ -6693,6 +6757,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
+                        "minWidth": 0,
                         "padding": 12,
                       }
                     }
@@ -6797,7 +6862,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "center",
                           "justifyContent": "center",
-                          "minHeight": 46,
+                          "minHeight": 60,
                         }
                       }
                     >
@@ -6847,11 +6912,11 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                               "tabular-nums",
                             ],
                             "fontWeight": "700",
+                            "lineHeight": 16,
+                            "minHeight": 16,
                           }
                         }
-                      >
-                        —
-                      </Text>
+                      />
                     </View>
                     <View
                       accessibilityLabel="Disminuir mes de inicio"
@@ -6945,6 +7010,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         "borderWidth": 1,
                         "flex": 1,
                         "gap": 8,
+                        "minWidth": 0,
                         "padding": 12,
                       }
                     }
@@ -7049,7 +7115,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                         {
                           "alignItems": "center",
                           "justifyContent": "center",
-                          "minHeight": 46,
+                          "minHeight": 60,
                         }
                       }
                     >
@@ -7088,6 +7154,21 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                           ]
                         }
                         value=""
+                      />
+                      <Text
+                        maxFontSizeMultiplier={1.4}
+                        style={
+                          {
+                            "color": "#8A8780",
+                            "fontSize": 12,
+                            "fontVariant": [
+                              "tabular-nums",
+                            ],
+                            "fontWeight": "700",
+                            "lineHeight": 16,
+                            "minHeight": 16,
+                          }
+                        }
                       />
                     </View>
                     <View

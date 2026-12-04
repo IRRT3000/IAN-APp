@@ -94,7 +94,8 @@ export const estilosFormulario = StyleSheet.create({
     fontSize: TOKENS.fontSize.lg,
     color: TOKENS.colors.textPrimary,
     padding: 0,
-    minHeight: 32,
+    // Spec 306 (CA-4): el campo de macros mide al menos un objetivo táctil.
+    minHeight: TOKENS.touchTarget.minSize,
   },
   textoAyuda: {
     color: TOKENS.colors.textMuted,
