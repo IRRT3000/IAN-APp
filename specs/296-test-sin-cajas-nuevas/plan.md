@@ -1,0 +1,8 @@
+# Plan de la Spec 296
+
+1. **Extractor.** En el test, leer cada archivo de `src/` (recorrido con `fs`, sin dependencias nuevas). Encontrar los bloques `nombre: { ... }` con un recorrido de llaves (cuenta `{` y `}`; ignora llaves dentro de cadenas) para soportar bloques de una línea, de varias líneas y anidados dentro de `StyleSheet.create({...})` o de objetos de estilo exportados (`estilosParte1.js`, `estilosFormulario.js`). Solo se miran bloques cuyo cuerpo no tiene llaves internas (hojas del árbol).
+2. **Clasificar.** Un bloque es caja si su texto contiene `backgroundColor: TOKENS.colors.<superficie>` (o `colors.<superficie>` / `C.<superficie>` según el alias del archivo; el plan acepta `(TOKENS\.)?colors\.|C\.` delante) con una superficie de la lista de la spec, y además `borderRadius` o `borderWidth` distinto de `0`. Discontinuo: `borderStyle: 'dashed'`. Tarjeta: `<Tarjeta[\s>]` en JSX.
+3. **Generar la lista.** Correr el extractor una vez y escribir `__tests__/fixtures/cajasPermitidas.json` con `{ cajas: { "ruta:estilo": "motivo" }, tarjetas: { "ruta": "motivo" }, discontinuos: { ... } }`. Revisar a mano cada entrada y poner su motivo (control, contenedor de hoja, pista, pendiente). Lo que sea decorativo y fácil de quitar no se quita aquí (fuera de alcance): queda con motivo «pendiente» para verlo en la lista.
+4. **Test.** Tres `it` (cajas, tarjetas, discontinuos): diferencia en los dos sentidos contra la lista, con el mensaje de CA-3 y CA-4. Rutas relativas con `/` para que funcione en Windows.
+5. **CLAUDE.md (CA-7).** Una línea en «Arquitectura», sin pasar de 60 líneas.
+6. Gate.
