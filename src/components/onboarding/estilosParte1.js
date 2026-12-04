@@ -2,6 +2,7 @@
  * Estilos del componente.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
+import { StyleSheet } from 'react-native';
 import { TOKENS } from '../../theme/tokens';
 
 /** Parte 1 de 3 de los estilos (mismo orden que el original). */
@@ -112,10 +113,8 @@ export const estilosParte1 = {
   heroPilarCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     padding: 16,
     gap: TOKENS.spacing.md,
   },
@@ -123,10 +122,6 @@ export const estilosParte1 = {
   heroPilarIconBox: {
     width: 42,
     height: 42,
-    borderRadius: 12,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -287,10 +282,6 @@ export const estilosParte1 = {
 
   // PASO 1: Input Nombre + Sexo + Fecha
   inputSectionCard: {
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.md,
     gap: TOKENS.spacing.ms,
   },
@@ -346,18 +337,16 @@ export const estilosParte1 = {
   },
 
   sexCard: {
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
+    borderWidth: 0,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: 'transparent',
     padding: TOKENS.spacing.md,
     minHeight: 108,
     justifyContent: 'space-between',
   },
 
   sexCardActive: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
+    borderLeftColor: TOKENS.colors.accent,
   },
 
   sexCardTopRow: {
@@ -370,18 +359,11 @@ export const estilosParte1 = {
   sexCardIconCircle: {
     width: 34,
     height: 34,
-    borderRadius: 10,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  sexCardIconCircleActive: {
-    backgroundColor: TOKENS.colors.canvas,
-    borderColor: TOKENS.colors.canvas,
-  },
+  sexCardIconCircleActive: {},
 
   sexCardTitle: {
     color: TOKENS.colors.textPrimary,
@@ -391,7 +373,8 @@ export const estilosParte1 = {
   },
 
   sexCardTitleActive: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.textPrimary,
+    fontWeight: '700',
   },
 
   sexCardMeta: {
@@ -401,17 +384,15 @@ export const estilosParte1 = {
   },
 
   sexCardMetaActive: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.textSecondary,
     fontWeight: '600',
   },
 
   bioCalibrationBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    borderRadius: 12,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
     padding: 12,
     gap: TOKENS.spacing.ms,
   },

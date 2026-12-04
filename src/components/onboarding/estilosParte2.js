@@ -2,6 +2,7 @@
  * Estilos del componente.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
+import { StyleSheet } from 'react-native';
 import { TOKENS } from '../../theme/tokens';
 
 /** Parte 2 de 3 de los estilos (mismo orden que el original). */
@@ -44,10 +45,6 @@ export const estilosParte2 = {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    borderRadius: TOKENS.radii.md,
     paddingHorizontal: 16,
     paddingVertical: TOKENS.spacing.md,
   },
@@ -86,11 +83,10 @@ export const estilosParte2 = {
 
   // PASO 2: Antropometría
   instrumentCard: {
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: 16,
+    paddingHorizontal: 0,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     gap: TOKENS.spacing.md,
   },
 
@@ -159,11 +155,21 @@ export const estilosParte2 = {
     justifyContent: 'center',
   },
 
+  // Spec 300: estilos propios del día elegido (antes reusaba los de objetivo), mismos valores.
+  stepperPillBtnActive: {
+    backgroundColor: TOKENS.colors.accentWhite,
+    borderColor: TOKENS.colors.accentWhite,
+  },
+
   stepperPillBtnText: {
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.fontSize.md,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
+  },
+
+  stepperPillBtnTextActive: {
+    color: TOKENS.colors.textInverse,
   },
 
   stepperPillBtnTextCompact: {
@@ -174,10 +180,6 @@ export const estilosParte2 = {
   },
 
   anthropometryLiveCard: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    borderRadius: TOKENS.radii.md,
     padding: 16,
     gap: TOKENS.spacing.md,
   },
@@ -274,10 +276,6 @@ export const estilosParte2 = {
   },
 
   timelineLiveCard: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    borderRadius: TOKENS.radii.md,
     padding: 16,
     gap: 8,
   },
@@ -349,17 +347,16 @@ export const estilosParte2 = {
   },
 
   objectiveCard: {
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
+    borderWidth: 0,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: 'transparent',
     padding: TOKENS.spacing.md,
+    minHeight: TOKENS.touchTarget.minSize,
     gap: 8,
   },
 
   objectiveCardActive: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
+    borderLeftColor: TOKENS.colors.accent,
   },
 
   objectiveTopRow: {
@@ -385,18 +382,11 @@ export const estilosParte2 = {
   objectiveIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 10,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  objectiveIconBoxActive: {
-    backgroundColor: TOKENS.colors.canvas,
-    borderColor: TOKENS.colors.canvas,
-  },
+  objectiveIconBoxActive: {},
 
   objectiveTitleText: {
     color: TOKENS.colors.textPrimary,
@@ -405,7 +395,8 @@ export const estilosParte2 = {
   },
 
   objectiveTitleTextActive: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.textPrimary,
+    fontWeight: '700',
   },
 
   objectiveRadioOuter: {
@@ -420,8 +411,7 @@ export const estilosParte2 = {
   },
 
   objectiveRadioOuterActive: {
-    backgroundColor: TOKENS.colors.canvas,
-    borderColor: TOKENS.colors.canvas,
+    borderColor: TOKENS.colors.accent,
   },
 
   objectiveSubText: {
@@ -431,15 +421,13 @@ export const estilosParte2 = {
   },
 
   objectiveSubTextActive: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.textSecondary,
     fontWeight: '400',
   },
 
   geminiCalibrationBox: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    borderRadius: TOKENS.radii.md,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
     padding: TOKENS.spacing.md,
     gap: TOKENS.spacing.sm,
   },

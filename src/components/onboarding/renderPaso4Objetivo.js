@@ -79,7 +79,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
                         <Feather
                           name="check"
                           size={13}
-                          color={TOKENS.colors.textPrimary}
+                          color={TOKENS.colors.accent}
                         />
                       )}
                     </View>

@@ -84,10 +84,9 @@ export const estilosParte3 = {
   },
 
   passportCard: {
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1.5,
+    borderTopWidth: TOKENS.borders.widthFocus,
+    borderBottomWidth: TOKENS.borders.widthFocus,
     borderColor: TOKENS.colors.borderStrong,
-    borderRadius: TOKENS.radii.lg,
     padding: 20,
     gap: 16,
   },
@@ -119,12 +118,8 @@ export const estilosParte3 = {
     flexDirection: 'row',
     alignItems: 'center',
     gap: TOKENS.spacing.xs,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     paddingHorizontal: TOKENS.spacing.ms,
     paddingVertical: TOKENS.spacing.xs,
-    borderRadius: 999,
   },
 
   passportStatusText: {
@@ -203,10 +198,12 @@ export const estilosParte3 = {
   errorBannerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.danger,
-    borderRadius: 10,
+    // Spec 300 (CA-7): anula la caja que trae `banner` de `AvisoError`; queda solo la raya izquierda.
+    backgroundColor: 'transparent',
+    borderRadius: 0,
+    borderWidth: 0,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.danger,
     paddingHorizontal: 12,
     paddingVertical: 8,
     // Spec 108: lo pinta `AvisoError`, cuyo icono ya deja 8 a su derecha y que trae su propio margen.
