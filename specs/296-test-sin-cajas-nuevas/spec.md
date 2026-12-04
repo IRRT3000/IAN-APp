@@ -5,6 +5,7 @@ Las Specs 286 a 301 quitaron las cajas decorativas de toda la app. Sin un freno,
 
 ## Qué es una «caja» para el test
 Un bloque de estilo de `StyleSheet.create` (o de un objeto de estilos exportado) en `src/` que tiene un `backgroundColor` de superficie (`surface`, `surfaceElevated`, `surfaceInteractive`, `accentSubtle`, `badgeBg`, `dangerBg`, `accentWhite`, o cualquier otro token de fondo `surface*` que exista en `tokens.js`) y además `borderRadius` o un `borderWidth` mayor que 0. También cuentan los bordes discontinuos (`borderStyle: 'dashed'`) y cada uso del componente `<Tarjeta`.
+Un `borderWidth` con token (p. ej. `TOKENS.borders.width`) cuenta como mayor que 0. El color se reconoce con los alias `TOKENS.colors.`, `colors.` y `C.`; un test aparte falla si un fondo de superficie usa otro alias. Límite conocido: solo se miran bloques sin llaves internas, salvo `shadowOffset: {…}`, que se ignora.
 
 ## Criterios de aceptación
 - **CA-1** Test `__tests__/spec296SinCajasNuevas.test.js` que recorre todos los `.js` y `.jsx` de `src/` y lista las cajas según la definición de arriba como `archivo:nombreDelEstilo`.

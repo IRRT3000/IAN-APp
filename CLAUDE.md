@@ -16,6 +16,7 @@ App móvil local-first en React Native + Expo (SDK actual), también en web. Reg
 - Inmutabilidad estricta (`[...prev, nuevo]`, `{...obj}`).
 - Fechas locales `YYYY-MM-DD`. Prohibido `toISOString()` y `new Date("YYYY-MM-DD")` (pasan a UTC y desfasan días).
 - Respuestas de Gemini siempre en JSON con esquema válido.
+- Sin cajas decorativas nuevas (fondo de superficie con borde o esquinas, `<Tarjeta`, borde discontinuo): las bloquea `__tests__/spec296SinCajasNuevas.test.js`; `__tests__/fixtures/cajasPermitidas.json` solo admite controles y contenedores de hoja o modal.
 
 ## Flujo obligatorio de cada spec y bug
 - plan → revisión del plan → implementación → revisión del código → commit. Prohibido aplicar cambios sin plan aprobado y sin revisión final.
