@@ -700,5 +700,83 @@
   "estado": "en-spec",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
+ },
+ {
+  "id": "A-7",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Físico: «Contexto del chequeo» cortado y sin guardar fotos sin clave",
+  "tipo": "bug",
+  "gravedad": "bloqueante",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Modal cortado con hueco blanco, chips cortados, «En tu peso base (80,5 kg)» sale del círculo; sin clave la única acción es «Analizar con Gemini».",
+  "estado": "verificado",
+  "decision": "Para la Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-8",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Texto cortado en Android (última palabra fuera)",
+  "tipo": "bug",
+  "gravedad": "molesto",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Anillo kcal «0 /», agua «750 ml / 2,5» sin L, Estudio «Sesiones de» sin «hoy»; el lector sí lee todo.",
+  "estado": "verificado",
+  "decision": "Para la Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-9",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Tema no se aplica al tocar Oscuro o Claro en Expo Go",
+  "tipo": "bug",
+  "gravedad": "molesto",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "reloadAppAsync no recarga en Expo Go; se aplica al reabrir. Revisar en APK.",
+  "estado": "verificado",
+  "decision": "Para la Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-10",
+  "tester": "Android (PC de Ian)",
+  "titulo": "«Ir a Configuración» del aviso de IA abre en Recordatorios",
+  "tipo": "ux",
+  "gravedad": "molesto",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Debería llevar a «Clave de Gemini».",
+  "estado": "verificado",
+  "decision": "Para la Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-11",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Tras restaurar respaldo sigue la tarjeta «Rutina terminada» de antes",
+  "tipo": "bug",
+  "gravedad": "molesto",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Entrenos muestra la sesión vieja con «Series 0».",
+  "estado": "verificado",
+  "decision": "Para la Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-12",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Leves Android: MAYÚSCULAS («-- AÑOS», alertas nativas), Title Case, campo de nombre cortado a la derecha en Registrar comida, «Se perderán 3 min» a los 2:34, ritmo de Físico −1,9 kg/11 sem vs 0,09 kg/sem, teclado abierto tras marcar serie",
+  "tipo": "ux",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Ver informe de Android en el hilo.",
+  "estado": "verificado",
+  "decision": "Para la Spec 307",
+  "spec": "307"
  }
 ]
