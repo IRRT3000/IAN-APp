@@ -4,7 +4,7 @@ Dos partes, cada una con su commit. Archivos de más de 500 líneas (`Entrenamie
 
 ## Parte A
 1. **CA-1** `EntrenamientosView.jsx`: localizar los tres atajos (grep `Rutinas`, `Cardio`, `Catálogo` cerca de `variante="fantasma"`) y pasarlos a `variante="secundario"` `tamano="mediano"`; la fila con `gap: TOKENS.spacing.sm` y `flexWrap: 'wrap'` si no lo tiene.
-2. **CA-2** `inicio/TarjetaSiguienteAccion.jsx:36`: `variante="secundario"` en el botón de acción.
+2. **CA-2** `inicio/TarjetaSiguienteAccion.jsx`: el `View` raíz con `borderLeftWidth: TOKENS.borders.widthFocus`, `borderLeftColor: TOKENS.colors.accent`, `paddingLeft: TOKENS.spacing.md`; `variante="secundario"` en el botón de acción (~36).
 3. **CA-3** `MenuBienvenida.jsx:626-631`: añadir `icono` a cada entrada de `filasPendientes` y pasarlo a `FilaLista` (~734, prop `icono` que ya existe).
 4. **CA-4** `inicio/TarjetaCheckin.jsx` (~179-199): `animo` sin `borderBottomWidth`/`borderBottomColor`, con `backgroundColor: C.surfaceInteractive` y `borderRadius: TOKENS.radii.md`; `animoElegido: { backgroundColor: C.accentWhite }`; `textoElegido: { color: C.textInverse }` (lo usan número y nombre). `SesionEstudioModal.jsx` (~940): `opcionComprension` con fondo `surfaceInteractive` y `borderRadius: TOKENS.radii.md` (en vez de `sm`); `opcionComprensionActiva` y su texto activo ya son `accentWhite`/oscuro: comprobar que el texto activo sea `textInverse`. Comprobar `minHeight` (44 o `touchTarget`).
 5. **CA-5** `SelectorSemanal.jsx`: nuevo estilo `celdaSeleccionada` (`backgroundColor: accentWhite`, `borderRadius: radii.md`) aplicado a la `Tocable` cuando `seleccionado`; `textoSeleccionado` pasa a `textInverse`; `puntoSeleccionado` a `textInverse`; `indicadorSeleccionado` a `transparent`. `indicadorHoy` igual.
