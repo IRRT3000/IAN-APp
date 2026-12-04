@@ -664,7 +664,7 @@ export default function EstudioView({
                 variante="secundario"
                 tamano="grande"
                 icono="play"
-                texto={cronoSoloIcono ? undefined : 'Cronómetro'}
+                texto={cronoSoloIcono ? 'Crono' : 'Cronómetro'} // Spec 312 (CA-3): nunca solo el play
                 etiqueta="Cronómetro de estudio: iniciar"
                 onPress={iniciarCronometro}
               />

@@ -88,7 +88,8 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
               style={[styles.passportCard, pasaporteCardBorderStyle]}
             >
               <View style={styles.passportTopHeader}>
-                <View>
+                {/* Spec 312 (CA-8e): el nombre largo salta de línea en vez de cortarse en el borde. */}
+                <View style={styles.passportOwnerBlock}>
                   <Text style={styles.passportSerialLabel}>
                     IXN · PERFIL
                   </Text>

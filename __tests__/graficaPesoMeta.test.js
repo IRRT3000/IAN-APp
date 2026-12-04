@@ -102,7 +102,8 @@ describe('GraficaPeso con tendencia y meta', () => {
     const corto = BAJANDO.slice(-8); // del 21 al 28: 7 días entre el primero y el último
     await render(<GraficaPeso registros={corto} hoy={HOY} pesoObjetivo={76} />);
     expect(screen.getByTestId('frase-ritmo')).toBeTruthy();
-    expect(screen.queryByText(/76 kg/)).toBeNull();
+    // Spec 312 (CA-8g): el eje ya dice «76 kg»; lo que no debe salir es la frase de la meta.
+    expect(screen.queryByText(/llegas a 76 kg/)).toBeNull();
   });
 
   it('Spec 105: con menos de 14 días «Ya estás en tu meta» sí se muestra', async () => {

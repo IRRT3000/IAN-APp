@@ -62,6 +62,7 @@
     "src/components/base/AvisoError.jsx:banner": "pendiente: indicador o aviso a revisar",
     "src/components/base/BotonIA.jsx:premium": "control (botón, chip, campo o selector)",
     "src/components/base/BotonInfo.jsx:tarjeta": "contenedor de hoja o modal",
+    "src/components/base/BotonInfo.jsx:cerrar": "control (botón, chip, campo o selector)",
     "src/components/base/BotonPaso.jsx:paso": "control (botón, chip, campo o selector)",
     "src/components/base/ConfirmacionGuardado.jsx:capsula": "aviso flotante (toast) sobre el contenido",
     "src/components/base/DialogoApp.jsx:tarjeta": "contenedor de hoja o modal",

@@ -108,6 +108,8 @@ export const estilosParte3 = {
     marginBottom: TOKENS.spacing.xs,
   },
 
+  passportOwnerBlock: { flexShrink: 1, marginRight: TOKENS.spacing.sm },
+
   passportOwnerName: {
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.fontSize.xl,

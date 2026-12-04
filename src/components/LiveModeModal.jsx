@@ -1535,6 +1535,8 @@ export default function LiveModeModal({
             accessibilityLabel="Abrir calculadora de conversión de peso"
           >
             <Feather name="repeat" size={18} color={TOKENS.colors.textSecondary} />
+            {/* Spec 312 (CA-3): el icono lleva su texto. */}
+            <Text style={styles.textoCalculadoraCabecera}>Convertir</Text>
           </Tocable>
         </View>
 
@@ -1850,27 +1852,26 @@ export default function LiveModeModal({
                 accessibilityRole="radiogroup"
                 accessibilityLabel="Descanso entre series"
               >
-                {DURACIONES_DESCANSO.filter((s) => s > 0)
-                  .concat(0)
-                  .map((segundos) => {
-                    const activa = duracionDescanso === segundos;
-                    return (
-                      <Tocable
-                        key={`descanso-${segundos}`}
-                        accessibilityRole="radio"
-                        accessibilityLabel={nombreDuracion(segundos)}
-                        aria-checked={activa}
-                        style={[styles.opcionDescanso, activa && styles.opcionDescansoActiva]}
-                        onPress={() => elegirDuracion(segundos)}
+                {/* Spec 312 (CA-7): «Sin descanso» primero, a la vista desde el principio; la fila salta de línea. */}
+                {DURACIONES_DESCANSO.map((segundos) => {
+                  const activa = duracionDescanso === segundos;
+                  return (
+                    <Tocable
+                      key={`descanso-${segundos}`}
+                      accessibilityRole="radio"
+                      accessibilityLabel={nombreDuracion(segundos)}
+                      aria-checked={activa}
+                      style={[styles.opcionDescanso, activa && styles.opcionDescansoActiva]}
+                      onPress={() => elegirDuracion(segundos)}
+                    >
+                      <Text
+                        style={[styles.textoOpcionDescanso, activa && styles.textoOpcionDescansoActiva]}
                       >
-                        <Text
-                          style={[styles.textoOpcionDescanso, activa && styles.textoOpcionDescansoActiva]}
-                        >
-                          {etiquetaDuracion(segundos)}
-                        </Text>
-                      </Tocable>
-                    );
-                  })}
+                        {etiquetaDuracion(segundos)}
+                      </Text>
+                    </Tocable>
+                  );
+                })}
               </View>
             </View>
           ) : null}
@@ -2051,11 +2052,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   botonCalculadoraCabecera: {
-    width: 44,
-    height: 44,
+    minWidth: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
+    flexDirection: 'row',
+    gap: TOKENS.spacing.xs,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  textoCalculadoraCabecera: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary },
   scrollContenido: {
     flex: 1,
   },

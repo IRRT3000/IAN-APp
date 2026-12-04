@@ -50,7 +50,8 @@ describe('CA-1: gráfica de peso legible', () => {
 
   test('3 marcas redondas, 3 fechas, un punto por pesaje y la tendencia más fina y discontinua', async () => {
     await render(<GraficaPeso registros={REGISTROS} hoy={HOY} />);
-    const marcas = screen.getByTestId('eje-peso').children.map((t) => Number(String(t.props.children).replace(',', '.')));
+    // Spec 312 (CA-8g): las marcas llevan « kg».
+    const marcas = screen.getByTestId('eje-peso').children.map((t) => Number(String(t.props.children).replace(' kg', '').replace(',', '.')));
     expect(marcas).toHaveLength(3);
     expect(marcas[0]).toBeGreaterThan(marcas[1]);
     expect(marcas[1]).toBeGreaterThan(marcas[2]);

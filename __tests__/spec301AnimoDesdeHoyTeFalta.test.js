@@ -86,7 +86,7 @@ describe('CA-1: pendiente y sin pedirlo, no sale', () => {
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
   });
 
-  test('sin otra candidata no sale ninguna tarjeta; pedirlo la abre sin «Otra tarjeta»', async () => {
+  test('sin otra candidata no sale ninguna tarjeta; pedirlo la abre sin «Ver otro consejo» (antes «Otra tarjeta», Spec 312)', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-de-prueba');
     jest
       .spyOn(hook, 'useEstadoConsejoDelDia')
@@ -97,7 +97,7 @@ describe('CA-1: pendiente y sin pedirlo, no sale', () => {
     expect(screen.queryByText('Consejo del día')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Falta ánimo: anotar ánimo y sueño' }));
     expect(screen.getByTestId('animos')).toBeTruthy();
-    expect(screen.queryByText('Otra tarjeta')).toBeNull();
+    expect(screen.queryByText('Ver otro consejo')).toBeNull();
   });
 });
 
@@ -109,8 +109,8 @@ describe('CA-2: pedirlo lo abre en edición', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Falta ánimo: anotar ánimo y sueño' }));
     expect(screen.getByTestId('animos')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeTruthy();
-    // «Otra tarjeta» la quita y vuelve a la del día.
-    await fireEvent.press(screen.getByText('Otra tarjeta'));
+    // «Ver otro consejo» (antes «Otra tarjeta», Spec 312) la quita y vuelve a la del día.
+    await fireEvent.press(screen.getByText('Ver otro consejo'));
     sinCheckin();
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
   });

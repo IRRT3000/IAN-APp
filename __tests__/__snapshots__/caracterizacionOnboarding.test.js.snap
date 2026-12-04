@@ -926,7 +926,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 1"
+            accessibilityLabel="Paso 1 de 5"
             accessible={true}
             style={
               {
@@ -962,7 +962,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 1
+              Paso 1 de 5
             </Text>
           </View>
           <View
@@ -1596,7 +1596,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 2"
+            accessibilityLabel="Paso 2 de 5"
             accessible={true}
             style={
               {
@@ -1632,7 +1632,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 2
+              Paso 2 de 5
             </Text>
           </View>
           <View
@@ -2482,7 +2482,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 3"
+            accessibilityLabel="Paso 3 de 5"
             accessible={true}
             style={
               {
@@ -2518,7 +2518,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 3
+              Paso 3 de 5
             </Text>
           </View>
           <View
@@ -3948,7 +3948,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 4"
+            accessibilityLabel="Paso 4 de 5"
             accessible={true}
             style={
               {
@@ -3984,7 +3984,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 4
+              Paso 4 de 5
             </Text>
           </View>
           <View
@@ -5864,7 +5864,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             }
           />
           <View
-            accessibilityLabel="Paso 1"
+            accessibilityLabel="Paso 1 de 6"
             accessible={true}
             style={
               {
@@ -5900,7 +5900,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 1
+              Paso 1 de 6
             </Text>
           </View>
           <View
@@ -7442,7 +7442,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 5"
+            accessibilityLabel="Paso 5 de 5"
             accessible={true}
             style={
               {
@@ -7478,7 +7478,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 5
+              Paso 5 de 5
             </Text>
           </View>
           <View
@@ -8719,7 +8719,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 2"
+            accessibilityLabel="Paso 2 de 6"
             accessible={true}
             style={
               {
@@ -8755,7 +8755,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 2
+              Paso 2 de 6
             </Text>
           </View>
           <View
@@ -9856,7 +9856,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 3"
+            accessibilityLabel="Paso 3 de 6"
             accessible={true}
             style={
               {
@@ -9892,7 +9892,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 3
+              Paso 3 de 6
             </Text>
           </View>
           <View
@@ -11227,7 +11227,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 4"
+            accessibilityLabel="Paso 4 de 6"
             accessible={true}
             style={
               {
@@ -11263,7 +11263,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 4
+              Paso 4 de 6
             </Text>
           </View>
           <View
@@ -12512,7 +12512,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 5"
+            accessibilityLabel="Paso 5 de 6"
             accessible={true}
             style={
               {
@@ -12548,7 +12548,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 5
+              Paso 5 de 6
             </Text>
           </View>
           <View
@@ -13416,7 +13416,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
             </View>
           </View>
           <View
-            accessibilityLabel="Paso 6"
+            accessibilityLabel="Paso 6 de 6"
             accessible={true}
             style={
               {
@@ -13452,7 +13452,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              Paso 6
+              Paso 6 de 6
             </Text>
           </View>
           <View
@@ -14810,7 +14810,14 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 }
               }
             >
-              <View>
+              <View
+                style={
+                  {
+                    "flexShrink": 1,
+                    "marginRight": 8,
+                  }
+                }
+              >
                 <Text
                   maxFontSizeMultiplier={1.4}
                   style={
@@ -15430,7 +15437,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
             }
           />
           <View
-            accessibilityLabel="Paso 1"
+            accessibilityLabel="Paso 1 de 6"
             accessible={true}
             style={
               {
@@ -15466,7 +15473,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo edición: ar
                 }
               }
             >
-              Paso 1
+              Paso 1 de 6
             </Text>
           </View>
           <View

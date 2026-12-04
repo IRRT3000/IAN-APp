@@ -38,7 +38,7 @@ describe('CA-1: tokens v2', () => {
     expect(TOKENS.spacing.ms).toBe(12);
     expect(TOKENS.layout).toEqual({
       screenMargin: 20, cardGap: 12, sectionGap: 32, cardPadding: 16, bottomBarClearance: 80, anchoMaxApp: 540, // Spec 216
-      graficaAlto: 140, // Spec 290
+      graficaAlto: 160, // Spec 290; Spec 312 (CA-8g): 140 → 160
       miniaturaFoto: { ancho: 86, alto: 114 }, // Spec 290 (CA-6)
     });
     expect(TOKENS.touchTarget).toMatchObject({ ctaHeight: 52, iconButtonSize: 44, barHeight: 56 });

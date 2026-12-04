@@ -7,6 +7,8 @@
  * - «Resumen con IA» (`BotonIA`, apartado `inicio`): sin clave, apagado y con «Ir a Configuración», que cierra
  *   la hoja y luego abre Configuración (I4); sin datos de hoy, apagado con su motivo (M4). La respuesta se
  *   guarda por día y también se puede leer en voz alta.
+ * - Spec 312 (CA-8f): un solo «Leer en voz alta», que lee lo visible (el resumen con IA si existe, si no el
+ *   local), y «Cerrar» fuera del desplazable para que se vea con letra grande.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
@@ -116,6 +118,7 @@ export default function HojaResumenDia({ visible, fecha, datos, texto, onCerrar,
   const textoIA = entrada ? `${entrada.resumen.resumen} ${entrada.resumen.animo}` : '';
   const desactualizado = Boolean(entrada && typeof entrada.firma === 'string' && entrada.firma !== firmaResumenDia(texto));
   const sinDatos = !datos?.hayDatos;
+  const idLectura = entrada ? 'ia' : 'local';
 
   return (
     <ModalAccesible
@@ -128,24 +131,13 @@ export default function HojaResumenDia({ visible, fecha, datos, texto, onCerrar,
     >
       <View style={styles.fondo}>
         <View style={styles.tarjeta} testID="hoja-resumen-dia">
-          <ScrollView contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
+          <ScrollView style={styles.desplazable} contentContainerStyle={styles.contenido} showsVerticalScrollIndicator={false}>
             <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
               Resumen del día
             </Text>
             <Text style={styles.texto} testID="texto-resumen-dia">
               {texto}
             </Text>
-            {hayVoz ? (
-              <Boton
-                variante="secundario"
-                icono={leyendo === 'local' ? 'square' : 'volume-2'}
-                texto={leyendo === 'local' ? 'Detener' : 'Leer en voz alta'}
-                etiqueta={leyendo === 'local' ? 'Detener la lectura' : 'Leer en voz alta el resumen del día'}
-                onPress={() => alternarLectura('local', texto)}
-                anchoCompleto
-                style={styles.accion}
-              />
-            ) : null}
 
             {entrada ? (
               <View style={styles.bloqueIA} testID="resumen-dia-ia">
@@ -155,18 +147,25 @@ export default function HojaResumenDia({ visible, fecha, datos, texto, onCerrar,
                 {desactualizado ? (
                   <Text style={styles.nota}>Registraste algo después de este resumen.</Text>
                 ) : null}
-                {hayVoz ? (
-                  <Boton
-                    variante="fantasma"
-                    icono={leyendo === 'ia' ? 'square' : 'volume-2'}
-                    texto={leyendo === 'ia' ? 'Detener' : 'Leer en voz alta'}
-                    etiqueta={leyendo === 'ia' ? 'Detener la lectura' : 'Leer en voz alta el resumen con IA'}
-                    onPress={() => alternarLectura('ia', textoIA)}
-                    anchoCompleto
-                    style={styles.accion}
-                  />
-                ) : null}
               </View>
+            ) : null}
+
+            {hayVoz ? (
+              <Boton
+                variante="secundario"
+                icono={leyendo === idLectura ? 'square' : 'volume-2'}
+                texto={leyendo === idLectura ? 'Detener' : 'Leer en voz alta'}
+                etiqueta={
+                  leyendo === idLectura
+                    ? 'Detener la lectura'
+                    : entrada
+                    ? 'Leer en voz alta el resumen con IA'
+                    : 'Leer en voz alta el resumen del día'
+                }
+                onPress={() => alternarLectura(idLectura, entrada ? textoIA : texto)}
+                anchoCompleto
+                style={styles.accion}
+              />
             ) : null}
 
             <BotonIA
@@ -181,9 +180,10 @@ export default function HojaResumenDia({ visible, fecha, datos, texto, onCerrar,
               style={styles.accion}
               testID="boton-resumen-ia"
             />
-
-            <Boton variante="fantasma" texto="Cerrar" etiqueta="Cerrar el resumen del día" onPress={cerrar} anchoCompleto style={styles.accion} />
           </ScrollView>
+          <View style={styles.pie}>
+            <Boton variante="fantasma" texto="Cerrar" etiqueta="Cerrar el resumen del día" onPress={cerrar} anchoCompleto />
+          </View>
         </View>
       </View>
     </ModalAccesible>
@@ -203,7 +203,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexShrink: 1,
   },
+  desplazable: { flexShrink: 1 },
   contenido: { padding: TOKENS.spacing.md },
+  pie: { paddingHorizontal: TOKENS.spacing.md, paddingBottom: TOKENS.spacing.md },
   titulo: { ...T.tituloHoja, color: C.textPrimary },
   texto: { ...T.body, color: C.textPrimary, marginTop: TOKENS.spacing.sm },
   animo: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },

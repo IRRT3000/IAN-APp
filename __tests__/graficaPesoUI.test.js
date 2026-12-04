@@ -78,7 +78,7 @@ describe('GraficaPeso', () => {
     );
     const [[, y0], [, y1]] = coordenadas('linea-peso-real');
     expect(y0).toBe(y1);
-    expect(y0).toBe(70);
+    expect(y0).toBe(80); // Spec 312 (CA-8g): media altura de 160 (antes 140)
   });
 
   it('con 40 días seguidos en «Todo» hay 24 puntos y la gráfica es una sola imagen', async () => {

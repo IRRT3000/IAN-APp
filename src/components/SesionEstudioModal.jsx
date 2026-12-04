@@ -213,12 +213,19 @@ export default function SesionEstudioModal({
   const crearMateria = async () => {
     setErrorNuevaMateria('');
     try {
-      const actualizadas = await onCrearMateria({
-        nombre: nombreNuevaMateria,
-        categoria: categoriaNuevaMateria,
-      });
+      // Spec 312 (CA-8c): si ya hay una materia activa con ese nombre, se elige esa en vez de mostrar el error.
+      const nombreBuscado = nombreNuevaMateria.trim().toLowerCase();
+      const existente = materias.find(
+        (m) => m.archivada !== true && typeof m.nombre === 'string' && m.nombre.trim().toLowerCase() === nombreBuscado
+      );
+      const actualizadas = existente
+        ? materias
+        : await onCrearMateria({
+            nombre: nombreNuevaMateria,
+            categoria: categoriaNuevaMateria,
+          });
       vibrarSeleccionBascula();
-      const creada = actualizadas[actualizadas.length - 1];
+      const creada = existente ?? actualizadas[actualizadas.length - 1];
       if (creada) {
         // Crear la materia ya la guarda: por sí sola no cuenta como cambio del formulario.
         if (!otrosCambios && materiaId === inicial.materiaId) {
@@ -312,9 +319,8 @@ export default function SesionEstudioModal({
         style={[styles.contenedorModal, { paddingTop: insets.top, paddingBottom: alturaTecladoAndroid }]}
       >
         {/* Cabecera Ergonómica */}
+        {/* Spec 312 (CA-8h): título alineado a la izquierda, como las demás hojas. */}
         <View style={styles.cabeceraModal}>
-          <View style={styles.espaciadorCabecera} />
-
           <View style={styles.bloqueTituloModal}>
             <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
               {esEdicion ? 'Editar sesión' : 'Nueva sesión de estudio'}
@@ -762,7 +768,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bloqueTituloModal: {
-    alignItems: 'center',
+    flex: 1,
   },
   tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   subtituloModal: {
@@ -770,9 +776,6 @@ const styles = StyleSheet.create({
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     marginTop: 2,
-  },
-  espaciadorCabecera: {
-    width: 44,
   },
   scrollFormulario: {
     flex: 1,

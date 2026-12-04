@@ -1,5 +1,6 @@
 /**
- * Cápsula «Comida guardada» que aparece arriba, bajo la zona segura (Spec 075, RF-3; Spec 308 CA-1).
+ * Cápsula «Comida guardada» (Spec 075, RF-3). Spec 312 (CA-2): va abajo, justo encima de la barra de
+ * acción fija (pestañas + ALTO_BARRA_ACCION_FIJA + spacing.sm); arriba tapaba el título y la fecha.
  * No bloquea los toques ni se lee (el anuncio ya lo hace quien guarda). Se va sola a los 1,6 s.
  * Entra con resorte; con «reducir movimiento», con un fundido de 150 ms.
  */
@@ -10,11 +11,12 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import { TOKENS } from '../../theme/tokens';
 import { suscribirConfirmacion } from '../../utils/confirmacionGuardado';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../../utils/barraPestanas';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
 export const DURACION_CONFIRMACION_MS = 1600;
 
-export default function ConfirmacionGuardado({ insetsTop = 0 }) {
+export default function ConfirmacionGuardado({ insetsBottom = 0 }) {
   const { reducir } = usePreferenciaMovimiento();
   const [aviso, setAviso] = useState(null);
   const temporizadorRef = useRef(null);
@@ -41,7 +43,7 @@ export default function ConfirmacionGuardado({ insetsTop = 0 }) {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.capa, { top: insetsTop + TOKENS.spacing.md }]}
+      style={[styles.capa, { bottom: altoBarraPestanas(insetsBottom) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.sm }]}
     >
       <View style={styles.capsula}>
         <Feather name="check" size={16} color={TOKENS.colors.accent} />

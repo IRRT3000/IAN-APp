@@ -74,7 +74,7 @@ const ventana = (texto) => screen.getByLabelText(new RegExp(`^Constancia\\. ${te
 // Spec 158: con otra tarjeta del día delante, «Otra» lleva hasta la que se busca.
 const irATarjeta = async (testID) => {
   for (let i = 0; i < 5 && !screen.queryByTestId(testID); i += 1) {
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otro consejo del día' }));
     await vaciar();
   }
   return screen.getByTestId(testID);

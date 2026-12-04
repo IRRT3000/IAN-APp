@@ -55,11 +55,16 @@ export default function HojaAnotarComida({
               />
             ) : null}
             {conFoto
-              ? [foto, galeria].map((b) => (
+              ? [
+                  { ...foto, icono: 'camera' },
+                  { ...galeria, icono: 'image' },
+                ].map((b) => (
                   // Spec 115: sin clave, la marca del botón de IA apagado y su aviso con «Registrar a mano» (Spec 102).
+                  // Spec 312 (CA-3): cada fila con su icono; el destello de IA va aparte.
                   <BotonIA
                     key={b.etiqueta}
                     forma="fila"
+                    icono={b.icono}
                     texto={b.texto}
                     etiquetaAccesible={b.etiqueta}
                     disponible={tieneClave}

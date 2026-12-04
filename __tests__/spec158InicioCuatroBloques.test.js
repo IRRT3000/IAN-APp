@@ -229,8 +229,8 @@ describe('CA-4: nada se pierde', () => {
     await vaciar();
     expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();
     // Spec 206 (CA-1): el botón dice qué cambia.
-    expect(screen.getByText('Otra tarjeta')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    expect(screen.getByText('Ver otro consejo')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otro consejo del día' }));
     await vaciar();
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
     expect(leerTarjetaDelDia(JUEVES)).toBe('consejo');
@@ -242,7 +242,7 @@ describe('CA-4: nada se pierde', () => {
     const vista = await render(inicio({ resumenAnual }));
     await vaciar();
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otro consejo del día' }));
     await vaciar();
     expect(screen.getByTestId('tarjeta-semana-pasada')).toBeTruthy();
     expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();

@@ -180,7 +180,7 @@ export const TOKENS = {
     /** Spec 216: ancho máximo de la app (App, barra de pestañas y Live Mode). */
     anchoMaxApp: 540,
     /** Spec 290: alto de la gráfica de línea del peso en Físico. */
-    graficaAlto: 140,
+    graficaAlto: 160, // Spec 312 (CA-8g): al menos 160 de alto
     /** Spec 290: casilla y miniaturas de la tira de fotos de Físico. */
     miniaturaFoto: { ancho: 86, alto: 114 },
   },

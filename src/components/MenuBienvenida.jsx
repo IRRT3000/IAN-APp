@@ -840,8 +840,8 @@ export default function MenuBienvenida({
                   variante="fantasma"
                   tamano="mediano"
                   icono="refresh-cw"
-                  texto="Otra tarjeta"
-                  etiqueta="Ver otra tarjeta del día"
+                  texto="Ver otro consejo" // Spec 312 (CA-4): dice qué cambia
+                  etiqueta="Ver otro consejo del día"
                   onPress={dia.otra}
                   style={styles.botonOtra}
                 />

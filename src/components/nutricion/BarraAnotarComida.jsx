@@ -1,6 +1,6 @@
 /**
  * Barra fija «Anotar comida» de Nutrición (Spec 293, CA-7), con el patrón de `cambioFisico/BarraAnotarPeso`:
- * encima de la barra de pestañas, a todo lo ancho y opaca. Al lado, el botón de icono «Buscar plato».
+ * encima de la barra de pestañas, a todo lo ancho y opaca. Al lado, el botón «Buscar» (lupa con texto, Spec 312).
  * Nutrición deja abajo un hueco de su altura (`ALTO_BARRA_ACCION_FIJA`).
  */
 import React from 'react';
@@ -34,6 +34,7 @@ export default function BarraAnotarComida({ onAnotar, onBuscar, deshabilitado = 
         variante="secundario"
         tamano="mediano"
         icono="search"
+        texto="Buscar" // Spec 312 (CA-3): la lupa lleva texto visible
         etiqueta="Buscar plato en la lista de platos comunes"
         deshabilitado={deshabilitado}
         onPress={onBuscar}

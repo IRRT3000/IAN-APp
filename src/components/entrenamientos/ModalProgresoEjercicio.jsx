@@ -354,11 +354,16 @@ export default function ModalProgresoEjercicio({
                       onPress={() => abrirSesion(dia.fecha)}
                       style={({ pressed }) => [styles.filaSesion, pressed && styles.filaSesionPulsada]}
                     >
-                      <Text style={styles.fechaSesion}>{fechaLarga}</Text>
-                      <Text style={styles.serieSesion}>{textoSerie}</Text>
-                      {fichasDePeso ? (
-                        <Text style={styles.rmSesion}>{rm > 0 ? `1RM ${formatearKg(rm)}` : '1RM —'}</Text>
-                      ) : null}
+                      {/* Spec 312 (CA-8a): la fecha en su propia línea; la serie y el 1RM debajo. */}
+                      <View style={styles.cuerpoSesion}>
+                        <Text style={styles.fechaSesion}>{fechaLarga}</Text>
+                        <View style={styles.datosSesion}>
+                          <Text style={styles.serieSesion}>{textoSerie}</Text>
+                          {fichasDePeso ? (
+                            <Text style={styles.rmSesion}>{rm > 0 ? `1RM ${formatearKg(rm)}` : '1RM —'}</Text>
+                          ) : null}
+                        </View>
+                      </View>
                       <Feather name="chevron-right" size={16} color={TOKENS.colors.textMuted} style={styles.chevron} />
                     </Pulsable>
                   );
@@ -476,7 +481,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderSubtle,
   },
-  fechaSesion: { flex: 1.4, fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary },
+  cuerpoSesion: { flex: 1 },
+  datosSesion: { flexDirection: 'row', marginTop: TOKENS.spacing.xs },
+  fechaSesion: { fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary },
   serieSesion: { flex: 1, fontSize: TOKENS.fontSize.sm, fontWeight: '700', color: TOKENS.colors.textPrimary },
   rmSesion: { flex: 1, fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary, textAlign: 'right' },
   filaSesionPulsada: { backgroundColor: TOKENS.colors.surfaceElevated },

@@ -265,7 +265,7 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
                 <View testID="eje-peso" style={styles.eje} onLayout={alMedirEje}>
                   {[...escala.marcas].reverse().map((marca) => (
                     <Text key={marca} style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-                      {formatearKg(marca)}
+                      {`${formatearKg(marca)} kg`}
                     </Text>
                   ))}
                 </View>
@@ -324,6 +324,17 @@ export default function GraficaPeso({ registros, hoy, pesoObjetivo = null }) {
                 <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                   {fechaFin}
                 </Text>
+              </View>
+              {/* Spec 312 (CA-8g): leyenda corta bajo la gráfica. */}
+              <View testID="leyenda-peso" style={[styles.leyenda, { marginLeft: anchoEje }]} aria-hidden>
+                <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                  — Pesajes
+                </Text>
+                {conTendenciaEn.length > 1 ? (
+                  <Text style={styles.textoEje} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                    ‐ ‐ Tendencia
+                  </Text>
+                ) : null}
               </View>
             </View>
           )}
@@ -385,6 +396,7 @@ const styles = StyleSheet.create({
   filaGrafica: { flexDirection: 'row', height: ALTO_GRAFICA },
   eje: { justifyContent: 'space-between', paddingVertical: TOKENS.spacing.xs, paddingRight: TOKENS.spacing.xs },
   filaFechas: { flexDirection: 'row', justifyContent: 'space-between' },
+  leyenda: { flexDirection: 'row', gap: TOKENS.spacing.md, marginTop: TOKENS.spacing.xs },
   textoEje: { fontSize: TOKENS.fontSize.xs, color: TOKENS.colors.textMuted, fontVariant: ['tabular-nums'] },
   filaRangos: {
     flexDirection: 'row',

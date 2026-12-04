@@ -137,7 +137,7 @@ const textosSiguienteAccion = async () => {
   for (let i = 0; i < 6; i += 1) {
     const nodo = screen.queryByTestId('siguiente-accion');
     if (nodo) vistos.push([].concat(nodo.props.children).join(''));
-    const otra = screen.queryByRole('button', { name: 'Ver otra tarjeta del día' });
+    const otra = screen.queryByRole('button', { name: 'Ver otro consejo del día' });
     if (!otra) break;
     await fireEvent.press(otra);
     await vaciar();

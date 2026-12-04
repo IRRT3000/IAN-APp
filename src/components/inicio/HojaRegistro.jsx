@@ -97,6 +97,9 @@ export default function HojaRegistro({
   const [otrosMinutosAbierto, setOtrosMinutosAbierto] = useState(false);
   // Spec 308 (CA-3): alto real de la franja «Sumaste…» (crece con la letra grande).
   const [altoFranja, setAltoFranja] = useState(TOKENS.touchTarget.minSize);
+  // Spec 312 (CA-5): medidas del desplazable para saber si queda contenido debajo.
+  const [medidaScroll, setMedidaScroll] = useState({ vista: 0, contenido: 0, y: 0 });
+  const quedaMas = medidaScroll.vista > 0 && medidaScroll.contenido - (medidaScroll.y + medidaScroll.vista) > 1;
   const [guardandoCaminata, setGuardandoCaminata] = useState(false);
   const caminandoRef = useRef(false);
 
@@ -198,6 +201,16 @@ export default function HojaRegistro({
             style={styles.desplazable}
             contentContainerStyle={{ paddingBottom: altoFranja }}
             showsVerticalScrollIndicator={false}
+            onLayout={(e) => {
+              const vista = e.nativeEvent.layout.height;
+              setMedidaScroll((m) => ({ ...m, vista }));
+            }}
+            onContentSizeChange={(_ancho, contenido) => setMedidaScroll((m) => ({ ...m, contenido }))}
+            onScroll={(e) => {
+              const y = e.nativeEvent.contentOffset.y;
+              setMedidaScroll((m) => ({ ...m, y }));
+            }}
+            scrollEventThrottle={32}
           >
             {pestanaVisible('nutricion') ? <FilaOpcion opcion={comida} onPress={elegir('comida')} /> : null}
             {pestanaVisible('tracker') ? <FilaOpcion opcion={entreno} onPress={elegir('entreno')} /> : null}
@@ -292,6 +305,12 @@ export default function HojaRegistro({
             {pestanaVisible('estudio') ? <FilaOpcion opcion={estudio} onPress={elegir('estudio')} /> : null}
             <FilaOpcion opcion={checkin} onPress={elegir('checkin')} deshabilitado={!checkinDisponible} />
           </ScrollView>
+          {quedaMas ? (
+            <View style={styles.pistaMas} testID="pista-desliza">
+              <Feather name="chevron-down" size={16} color={TOKENS.colors.textMuted} />
+              <Text style={styles.textoPistaMas}>Desliza para ver más</Text>
+            </View>
+          ) : null}
           {/* Spec 308 (CA-3): la franja va superpuesta al pie de la hoja, sobre el hueco fijo del final; no empuja nada. */}
           {sumado ? (
             <View
@@ -363,6 +382,8 @@ const styles = StyleSheet.create({
   textos: { flex: 1 },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   ayuda: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary },
+  pistaMas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: TOKENS.spacing.xs, paddingTop: TOKENS.spacing.xs },
+  textoPistaMas: { ...TOKENS.typography.caption, color: TOKENS.colors.textMuted },
   filaSumado: {
     position: 'absolute',
     left: TOKENS.spacing.md,

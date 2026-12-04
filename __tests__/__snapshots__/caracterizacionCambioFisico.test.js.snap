@@ -459,7 +459,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 accessibilityRole="header"
                 aria-level={2}
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={2}
+                numberOfLines={1}
                 style={
                   {
                     "color": "#8A8780",
@@ -726,7 +726,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 accessibilityRole="header"
                 aria-level={2}
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={2}
+                numberOfLines={1}
                 style={
                   {
                     "color": "#8A8780",
@@ -1708,7 +1708,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               accessibilityRole="header"
               aria-level={2}
               maxFontSizeMultiplier={1.4}
-              numberOfLines={2}
+              numberOfLines={1}
               style={
                 {
                   "color": "#8A8780",
@@ -2756,7 +2756,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 accessibilityRole="header"
                 aria-level={2}
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={2}
+                numberOfLines={1}
                 style={
                   {
                     "color": "#8A8780",
@@ -3230,7 +3230,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 accessibilityRole="header"
                 aria-level={2}
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={2}
+                numberOfLines={1}
                 style={
                   {
                     "color": "#8A8780",
@@ -3350,7 +3350,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               accessibilityRole="header"
               aria-level={2}
               maxFontSizeMultiplier={1.4}
-              numberOfLines={2}
+              numberOfLines={1}
               style={
                 {
                   "color": "#8A8780",
@@ -5541,7 +5541,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 accessibilityRole="header"
                 aria-level={2}
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={2}
+                numberOfLines={1}
                 style={
                   {
                     "color": "#8A8780",
@@ -5701,7 +5701,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 accessibilityRole="header"
                 aria-level={2}
                 maxFontSizeMultiplier={1.4}
-                numberOfLines={2}
+                numberOfLines={1}
                 style={
                   {
                     "color": "#8A8780",
@@ -5821,7 +5821,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
               accessibilityRole="header"
               aria-level={2}
               maxFontSizeMultiplier={1.4}
-              numberOfLines={2}
+              numberOfLines={1}
               style={
                 {
                   "color": "#8A8780",

@@ -159,7 +159,7 @@ export default function TarjetaCheckin({
         />
       </View>
       {abierta && animo !== null && sueno !== null ? (
-        <Pulsable accessibilityRole="button" accessibilityLabel="Listo" onPress={() => setAbierta(false)} style={styles.enlace}>
+        <Pulsable accessibilityRole="button" accessibilityLabel="Listo" onPress={() => setAbierta(false)} style={styles.listo}>
           <Text style={styles.textoEnlace}>Listo</Text>
         </Pulsable>
       ) : null}
@@ -208,4 +208,13 @@ const styles = StyleSheet.create({
   resumen: { ...T.callout, color: C.textPrimary, flex: 1 },
   enlace: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingHorizontal: S.sm, alignSelf: 'flex-end' },
   textoEnlace: { ...T.callout, color: C.textSecondary, fontWeight: '600' },
+  // Spec 312 (CA-4): «Listo» centrado bajo los dos botones de sueño, alineado con ellos.
+  listo: {
+    minHeight: TOKENS.touchTarget.minSize,
+    width: TOKENS.touchTarget.minSize * 2 + S.sm,
+    alignSelf: 'flex-end',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: S.xs,
+  },
 });

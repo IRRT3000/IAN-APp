@@ -16,6 +16,7 @@ import { mostrarConfirmacion } from '../src/utils/confirmacionGuardado';
 import { textoCifraAnillo } from '../src/utils/anillosInicio';
 import { __reiniciarCandadoAguaParaTests } from '../src/utils/useSumarVaso';
 import { PALETA_CLARA, TOKENS } from '../src/theme/tokens';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../src/utils/barraPestanas';
 
 jest.mock('../src/utils/alertUtils', () => ({ mostrarAlerta: jest.fn() }));
 
@@ -38,19 +39,20 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
-describe('CA-1: el aviso de guardado va arriba', () => {
-  test('la cápsula se coloca bajo la zona segura superior, no sobre la barra de pestañas', async () => {
-    const vista = await render(<ConfirmacionGuardado insetsTop={24} />);
+// Spec 312 (CA-2): el aviso pasó de arriba (tapaba título y fecha) a abajo, sobre la barra de acción fija.
+describe('CA-1: el aviso de guardado no tapa (Spec 312: abajo, sobre la barra fija)', () => {
+  test('la cápsula se coloca encima de la barra de pestañas y de la barra de acción fija', async () => {
+    const vista = await render(<ConfirmacionGuardado insetsBottom={24} />);
     await act(async () => {
       mostrarConfirmacion('Comida guardada');
     });
     const estilo = plano(vista.toJSON().props.style);
-    expect(estilo.top).toBe(24 + TOKENS.spacing.md);
-    expect(estilo.bottom).toBeUndefined();
+    expect(estilo.bottom).toBe(altoBarraPestanas(24) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.sm);
+    expect(estilo.top).toBeUndefined();
   });
 
-  test('App le pasa el inset superior', () => {
-    expect(leer('App.js')).toMatch(/<ConfirmacionGuardado insetsTop=\{insets\.top\} \/>/);
+  test('App le pasa el inset inferior', () => {
+    expect(leer('App.js')).toMatch(/<ConfirmacionGuardado insetsBottom=\{insets\.bottom\} \/>/);
   });
 });
 

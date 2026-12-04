@@ -101,8 +101,10 @@ describe('CA-2: texto completo en Android', () => {
     Platform.OS = original;
   });
 
-  test('en Android, Text usa textBreakStrategy «simple» salvo que se pida otra', async () => {
-    Platform.OS = 'android';
+  // Spec 312 (CA-1): el textBreakStrategy «simple» de la Spec 307 seguía recortando en Android al
+  // volver a montar; se quitó. Ninguna plataforma recibe la prop salvo que el componente la pida.
+  test.each(['android', 'ios', 'web'])('en %s Text no añade textBreakStrategy', async (os) => {
+    Platform.OS = os;
     await render(
       <>
         <Text testID="a">650 / 2070</Text>
@@ -111,14 +113,8 @@ describe('CA-2: texto completo en Android', () => {
         </Text>
       </>
     );
-    expect(screen.getByTestId('a').props.textBreakStrategy).toBe('simple');
-    expect(screen.getByTestId('b').props.textBreakStrategy).toBe('balanced');
-  });
-
-  test.each(['ios', 'web'])('en %s no se añade la prop', async (os) => {
-    Platform.OS = os;
-    await render(<Text testID="a">650 / 2070</Text>);
     expect(screen.getByTestId('a').props.textBreakStrategy).toBeUndefined();
+    expect(screen.getByTestId('b').props.textBreakStrategy).toBe('balanced');
   });
 });
 

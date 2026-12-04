@@ -238,7 +238,8 @@ describe('CA-7: el peso de Físico se lee a la primera', () => {
     // Ejes: máximo y mínimo a la izquierda; fechas de inicio y fin abajo.
     const eje = screen.getByTestId('eje-peso');
     // Spec 310 (CA-1): tres marcas (máximo, medio y mínimo).
-    const [max, , min] = eje.children.map((t) => t.props.children);
+    const [max, , min] = eje.children.map((t) => String(t.props.children).replace(' kg', ''));
+    // Spec 312 (CA-8g): las marcas llevan « kg» (se quita arriba).
     expect(Number(String(max).replace(',', '.'))).toBeGreaterThan(Number(String(min).replace(',', '.')));
     expect(screen.getByText('01/11')).toBeTruthy();
     expect(screen.getByText('28/11')).toBeTruthy();

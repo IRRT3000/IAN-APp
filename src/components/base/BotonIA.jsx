@@ -14,6 +14,7 @@
  *   nunca llama a la IA. La falta de clave manda sobre el motivo.
  * - Spec 291 (CA-4): `forma="fila"` pinta cada estado como una fila (destello, título, detalle y chevron) con la
  *   misma lógica; el detalle dice el estado (sin clave, motivo, `textoOcupado` o `detalle`). Sin `forma`, igual.
+ * - Spec 312 (CA-3): en la fila, `icono` (Feather) va a la izquierda y el destello pasa junto al chevron.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -148,7 +149,7 @@ function BotonSinClave({ texto, etiqueta, tamano, anchoCompleto, onPress, testID
 
 // Spec 291 (CA-4): la fila de IA. `apagada` (sin clave o sin datos) lleva `aria-disabled` sin quitar el foco, como
 // `BotonSinClave` (INC-035, Spec 118); `ocupada` no responde y anuncia `aria-busy`.
-function FilaIA({ titulo, detalle, etiqueta, onPress, apagada = false, ocupada = false, deshabilitada = false, testID }) {
+function FilaIA({ titulo, detalle, etiqueta, icono, onPress, apagada = false, ocupada = false, deshabilitada = false, testID }) {
   const ref = useRef(null);
   const sinRespuesta = ocupada || deshabilitada;
   useLayoutEffect(() => {
@@ -175,13 +176,18 @@ function FilaIA({ titulo, detalle, etiqueta, onPress, apagada = false, ocupada =
       onPress={sinRespuesta ? undefined : onPress}
       style={({ pressed }) => [styles.filaIA, pressed && styles.filaIAPulsada]}
     >
-      <DestelloIA tamano={16} color={apagada ? C.textMuted : C.accent} />
+      {icono ? (
+        <Feather name={icono} size={20} color={apagada ? C.textMuted : C.textSecondary} />
+      ) : (
+        <DestelloIA tamano={16} color={apagada ? C.textMuted : C.accent} />
+      )}
       <View style={styles.centroFilaIA}>
         <Text style={styles.tituloFilaIA} numberOfLines={2}>
           {titulo}
         </Text>
         {detalle ? <Text style={styles.detalleFilaIA}>{detalle}</Text> : null}
       </View>
+      {icono ? <DestelloIA tamano={16} color={apagada ? C.textMuted : C.accent} /> : null}
       <Feather name="chevron-right" size={18} color={C.textMuted} />
     </Pulsable>
   );
@@ -215,6 +221,8 @@ export default function BotonIA({
   detalle,
   // Spec 302 (CA-9): segunda línea de la fila sin clave.
   detalleSinClave = DETALLE_FILA_SIN_CLAVE,
+  // Spec 312 (CA-3): icono propio de la fila.
+  icono,
 }) {
   const esFila = forma === 'fila';
   const clave = useClaveIA();
@@ -253,6 +261,7 @@ export default function BotonIA({
       return (
         <View style={style}>
           <FilaIA
+            icono={icono}
             titulo={texto}
             detalle={detalleSinClave}
             etiqueta={etiquetaSinClave(etiquetaAccesible ?? texto)}
@@ -288,6 +297,7 @@ export default function BotonIA({
       return (
         <View style={style}>
           <FilaIA
+            icono={icono}
             titulo={texto}
             detalle={motivo}
             etiqueta={`${base}. No disponible: ${motivo}.`}
@@ -330,6 +340,7 @@ export default function BotonIA({
     return (
       <View style={style}>
         <FilaIA
+          icono={icono}
           titulo={texto}
           detalle={trabajando ? textoOcupado : detalle}
           etiqueta={trabajando ? textoOcupado : etiquetaAccesible ?? texto}

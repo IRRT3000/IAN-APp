@@ -325,13 +325,14 @@ describe('CA-6: cada comida es una fila sin caja', () => {
 });
 
 describe('CA-7: barra fija «Anotar comida» y su hoja', () => {
-  test('la barra lleva el primario con cámara y «Buscar plato» de 44×44; la lista reserva su alto', async () => {
+  // Spec 312 (CA-3): la lupa lleva el texto «Buscar», así que ya no es un cuadrado de 44: alto mínimo 44 y texto visible.
+  test('la barra lleva el primario con cámara y «Buscar» de alto 44 con texto; la lista reserva su alto', async () => {
     await render(<NutricionView perfilUsuario={PERFIL} comidasExternas={[]} />);
     const barra = await screen.findByTestId('barra-anotar-comida');
     const anotar = within(barra).getByRole('button', { name: 'Anotar comida' });
     expect(estiloDe(anotar).backgroundColor).toBe(TOKENS.colors.accent);
     const buscar = within(barra).getByRole('button', { name: 'Buscar plato en la lista de platos comunes' });
-    expect(estiloDe(buscar).width).toBe(TOKENS.touchTarget.minSize);
+    expect(within(buscar).getByText('Buscar')).toBeTruthy();
     expect(estiloDe(buscar).minHeight).toBe(TOKENS.touchTarget.minSize);
     const relleno = StyleSheet.flatten(screen.getByTestId('lista-nutricion').props.contentContainerStyle).paddingBottom;
     expect(relleno).toBeGreaterThan(ALTO_BARRA_ACCION_FIJA);

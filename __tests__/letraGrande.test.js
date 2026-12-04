@@ -102,7 +102,8 @@ describe('CA-g2: barra de Estudio', () => {
     expect(screen.getByLabelText('Cronómetro de estudio: iniciar')).toBeTruthy();
   });
 
-  test('con letra normal: a 390 en fila con texto; a 280 en fila con «Cronómetro» de solo icono 52 × 52', async () => {
+  // Spec 312 (CA-3): el play ya no va solo; en estrecho dice «Crono» (alto 52, ancho según el texto).
+  test('con letra normal: a 390 en fila con texto; a 280 en fila con «Crono» de alto 52', async () => {
     await montar();
     await fireEvent(screen.getByTestId('barra-nueva-sesion'), 'layout', layout(390, 85));
     expect(direccion()).toBe('row');
@@ -112,7 +113,7 @@ describe('CA-g2: barra de Estudio', () => {
     expect(screen.queryByText('Cronómetro')).toBeNull();
     const crono = screen.getByRole('button', { name: 'Cronómetro de estudio: iniciar' });
     const estilo = StyleSheet.flatten(typeof crono.props.style === 'function' ? crono.props.style({ pressed: false }) : crono.props.style);
-    expect(estilo.width).toBe(52);
+    expect(screen.getByText('Crono')).toBeTruthy();
     expect(estilo.minHeight).toBe(52);
   });
 

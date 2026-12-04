@@ -1142,6 +1142,7 @@ export default function NutricionView({
           <BotonInfo
             etiqueta="Más información sobre tu meta"
             titulo="Sobre tu meta"
+            textoBoton="Sobre tu meta"
             style={styles.infoMeta}
             texto={`${
               // Spec 093: sin perfil completo nada es «según tu perfil».
@@ -1305,6 +1306,8 @@ export default function NutricionView({
           const gras = item.grasas ?? item.macros?.grasas ?? 0;
           // Spec 102: sin kcal ni macros, la tarjeta lo dice en vez de «P 0 g · … · 0 kcal».
           const sinCalorias = esSinCalorias({ calorias: item.calorias, proteinas: prot, carbohidratos: carb, grasas: gras });
+          // Spec 312 (CA-8b): con calorías pero sin macros, «Sin macros» en vez de «P 0 · C 0 · G 0».
+          const sinMacros = ![prot, carb, gras].some((v) => Number(v) > 0);
           // Solo el cuerpo es táctil: el botón «Borrar» queda fuera para no anidar botones (Spec 028).
           // Spec 051: editable en cualquier día de la tira.
           const CuerpoTarjeta = Tocable;
@@ -1330,6 +1333,8 @@ export default function NutricionView({
                     <Text style={styles.textoMacrosDesglose}>
                       {sinCalorias
                         ? 'Sin calorías'
+                        : sinMacros
+                        ? 'Sin macros'
                         : `P ${formatearDecimal(prot)} · C ${formatearDecimal(carb)} · G ${formatearDecimal(gras)}`}
                     </Text>
                   </View>
