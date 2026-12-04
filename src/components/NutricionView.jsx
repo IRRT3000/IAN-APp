@@ -813,16 +813,18 @@ export default function NutricionView({
   const verComidas = vistaKcal === 'comidas';
   // Spec 293 (CA-2): macros en una sola línea; «+N g» al pasarse, sin color de error.
   const macrosDia = [
-    ['proteinas', 'Proteína'],
-    ['carbohidratos', 'Carbos'],
-    ['grasas', 'Grasa'],
-  ].map(([clave, corta]) => {
+    ['proteinas', 'Proteína', 'proteina'],
+    ['carbohidratos', 'Carbos', 'carbohidratos'],
+    ['grasas', 'Grasa', 'grasa'],
+  ].map(([clave, corta, tono]) => {
     // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
     const estado = sinMeta ? null : estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
     const porEncima = estado === 'por-encima';
     return {
       clave,
       corta,
+      // Spec 319 (CA-1): tono de dato en curso, leído en render para seguir al tema.
+      color: TOKENS.colors.dato[tono],
       // Spec 302 (CA-6) con la Spec 289: la barra solo va en salvia si el macro está cumplido (pasarse es neutro).
       cumplida: estado === 'cumplida',
       // Spec 106 (RF-6): gramos con coma decimal («192,5»).
@@ -1096,7 +1098,7 @@ export default function NutricionView({
             accessibilityRole="image"
             accessibilityLabel={etiquetaMacros}
           >
-            {macrosDia.map(({ clave, corta, total, meta, exceso, cumplida }) => (
+            {macrosDia.map(({ clave, corta, total, meta, exceso, cumplida, color }) => (
               <View
                 key={clave}
                 style={styles.columnaMacro}
@@ -1105,12 +1107,20 @@ export default function NutricionView({
                 accessibilityElementsHidden
               >
                 <Text style={styles.nombreMacro}>{corta}</Text>
-                <Text style={styles.textoCifraMacro}>
-                  <Text style={styles.cifraMacro}>{sinMeta ? `${total} g` : `${total}/${meta}`}</Text>
-                  {exceso ? ' ' : null}
-                  {exceso ? <Text>{`+${exceso} g`}</Text> : null}
-                </Text>
-                {sinMeta ? null : <BarraProgreso valor={totalesDia[clave]} meta={metaMostrada[clave]} cumplida={cumplida} />}
+                {/* Spec 319 (CA-2): check en salvia junto a la cifra al cumplir. */}
+                <View style={styles.filaCifraMacro}>
+                  <Text style={styles.textoCifraMacro}>
+                    <Text style={styles.cifraMacro}>{sinMeta ? `${total} g` : `${total}/${meta}`}</Text>
+                    {exceso ? ' ' : null}
+                    {exceso ? <Text>{`+${exceso} g`}</Text> : null}
+                  </Text>
+                  {cumplida ? (
+                    <Feather name="check" size={TOKENS.fontSize.sm} color={TOKENS.colors.accent} testID={`check-${clave}`} />
+                  ) : null}
+                </View>
+                {sinMeta ? null : (
+                  <BarraProgreso valor={totalesDia[clave]} meta={metaMostrada[clave]} cumplida={cumplida} color={color} />
+                )}
               </View>
             ))}
           </View>
@@ -1505,7 +1515,9 @@ const styles = StyleSheet.create({
   lineaMacros: { flexDirection: 'row', gap: TOKENS.spacing.md, marginTop: TOKENS.spacing.md },
   columnaMacro: { flex: 1, minWidth: 0, gap: TOKENS.spacing.xs },
   nombreMacro: { ...T.caption, color: C.textSecondary },
-  textoCifraMacro: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
+  // Spec 319 (CA-2): cifra y check en fila.
+  filaCifraMacro: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.xs },
+  textoCifraMacro: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'], flexShrink: 1 },
   cifraMacro: { color: C.textPrimary },
   infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },

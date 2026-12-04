@@ -1,0 +1,7 @@
+# Plan Spec 319
+
+1. `src/components/NutricionView.jsx` (más de 500 líneas: leer por rangos; `macrosDia` en ~815-833): añadir a cada entrada su tono, `['proteinas', 'Proteína', 'proteina']`, `['carbohidratos', 'Carbos', 'carbohidratos']`, `['grasas', 'Grasa', 'grasa']`, y devolver `color: TOKENS.colors.dato[tono]` (usar el mismo acceso a colores que el resto del archivo para respetar el tema).
+2. Mismo archivo, render de macros (~1099-1114): pasar `color={color}` a `BarraProgreso`. Junto a la cifra, si `cumplida`, añadir `<Feather name="check" size={TOKENS.iconSize…} color={accent} />` con el tamaño de icono pequeño de los tokens (si no hay token de icono, usar `TOKENS.fontSize.sm`), dentro de una fila con la cifra; la columna ya está oculta al lector.
+3. Estilo nuevo solo si hace falta para poner cifra y check en fila (`filaCifraMacro: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.xs }`), sin fondo ni borde.
+4. `__tests__/spec289UnSoloAcento.test.js` CA-1: cambiar la comprobación para que en `NutricionView.jsx` solo la barra de macros pueda llevar `color={color}` y ninguna `BarraProgreso` lleve `dato.calorias` ni `dato.agua`; `TarjetaAgua.jsx` sigue sin `dato`. Revisar `spec302Mezcla` (~225-245) por si espera el color por defecto; anotar cada test tocado en `tasks.md`.
+5. Test nuevo `__tests__/spec319ColorEnMacros.test.js` (CA-1 a CA-4) y `npm run gate` una vez al final.

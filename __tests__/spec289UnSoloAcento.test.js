@@ -13,11 +13,30 @@ const barras = (codigo) => codigo.match(/<BarraProgreso[\s\S]*?\/>/g) || [];
 
 const ARCHIVOS_BARRAS = ['src/components/NutricionView.jsx', 'src/components/nutricion/TarjetaAgua.jsx'];
 
-describe('CA-1: las barras de Nutrición no llevan color de dato', () => {
-  test.each(ARCHIVOS_BARRAS)('%s', (ruta) => {
-    const lista = barras(leer(ruta));
-    expect(lista.length).toBeGreaterThan(0);
-    lista.forEach((b) => expect(b).not.toMatch(/color=\{[^}]*dato/));
+// Spec 319 (CA-5): actualizado a propósito. Calorías y agua siguen sin color de dato; los macros llevan su tono.
+describe('CA-1: calorías y agua sin color de dato; macros con su tono (Spec 319)', () => {
+  test('NutricionView: la barra de calorías no lleva color y los macros toman dato.proteina/carbohidratos/grasa', () => {
+    const codigo = leer('src/components/NutricionView.jsx');
+    const lista = barras(codigo);
+    const kcal = lista.find((b) => b.includes('totalesDia.calorias'));
+    expect(kcal).toBeDefined();
+    expect(kcal).not.toMatch(/color=/);
+    lista.forEach((b) => expect(b).not.toMatch(/dato\.(calorias|agua)/));
+    const conColor = lista.filter((b) => /color=/.test(b));
+    expect(conColor).toHaveLength(1);
+    expect(conColor[0]).toMatch(/color=\{color\}/);
+    expect(conColor[0]).toMatch(/metaMostrada\[clave\]/);
+    const macros = codigo.match(/const macrosDia = \[[\s\S]*?\n  \}\);/)[0];
+    expect(macros).toMatch(/'proteina'\]/);
+    expect(macros).toMatch(/'carbohidratos'\]/);
+    expect(macros).toMatch(/'grasa'\]/);
+    expect(macros).toMatch(/dato\[tono\]/);
+  });
+
+  test('TarjetaAgua.jsx no usa color de dato', () => {
+    const codigo = leer('src/components/nutricion/TarjetaAgua.jsx');
+    expect(barras(codigo).length).toBeGreaterThan(0);
+    expect(codigo).not.toMatch(/dato/);
   });
 });
 
