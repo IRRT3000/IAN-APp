@@ -47,7 +47,7 @@
   "confianza": "alta",
   "pantalla": "Entrenos",
   "real": "Muestra 1,5 de 3 entrenos sin explicar el 0,5; Inicio pone 'Hecho'. 'Kilos movidos' en dos líneas desalinea la fila de cifras.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -60,7 +60,7 @@
   "confianza": "alta",
   "pantalla": "Nutrición > Agua",
   "real": "'− 250 ml' desactivado parece botón relleno; '+ 500 ml' y 'Otra cantidad' parecen texto. '+ 250 ml' sale dos veces.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -112,7 +112,7 @@
   "confianza": "alta",
   "pantalla": "Estudio > Nueva sesión > Nueva materia",
   "real": "'Escuela' elegido y 'Añadir' son los dos blancos; no sabes cuál está elegido. Caja discontinua en 'Nueva materia'. Un '—' suelto bajo Mes en Terminar mis metas.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -125,7 +125,7 @@
   "confianza": "alta",
   "pantalla": "Ajustes",
   "real": "Pulgar gris sobre pista gris; 8 interruptores seguidos; el rayo es Calorías en Inicio pero 'Entrenar o caminar' aquí; Comida usa una taza.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -203,7 +203,7 @@
   "confianza": "alta",
   "pantalla": "Alta > Paso 4 Estatura y peso",
   "real": "Muestra IMC 703,1 con la barra llena junto a mensajes de error.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -216,7 +216,7 @@
   "confianza": "alta",
   "pantalla": "Inicio (Consejo del día con IA), Nutrición (Foto/Galería), Estudio (Resumen)",
   "real": "El botón está deshabilitado pero luce igual que uno activo; no responde y no dice nada.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -242,7 +242,7 @@
   "confianza": "alta",
   "pantalla": "Nutrición > Agua",
   "real": "'+ 250 ml' suelto arriba a la derecha; '- 250 ml' en caja gris deshabilitada; '+ 500 ml' y 'Otra cantidad' sin caja; icono 'i' flotando sin etiqueta.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -294,7 +294,7 @@
   "confianza": "alta",
   "pantalla": "Alta (Hombre/Mujer), Estudio (Nueva materia), Cardio",
   "real": "Hombre/Mujer no tienen caja y la selección es una barra y un check pequeño; 'Añadir' tiene el mismo blanco que 'Escuela' seleccionada; 'Hoy' de Cardio parece texto.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -307,7 +307,7 @@
   "confianza": "alta",
   "pantalla": "Calculadora de peso, Progreso, Ánimo y sueño, Estudio",
   "real": "La calculadora usa punto ('0.0', '0.4536'); 'Próxima vez: 140 × 6 · 140 × 6 kg' con kg solo al final; 'Dormiste: Falta' sin sentido; 'Nueva Sesión de Estudio' en Title Case; en 'Tus metas' un guion suelto desalinea la columna Mes.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -359,7 +359,7 @@
   "confianza": "alta",
   "pantalla": "Nutrición, bloque Agua",
   "real": "+250, -250, +500 y 'Otra cantidad' en tres filas alineadas a la derecha; '- 250 ml' con fondo gris y el resto sin fondo; icono 'i' suelto.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -385,7 +385,7 @@
   "confianza": "alta",
   "pantalla": "Alta, pasos 2 y 5",
   "real": "Hombre/Mujer y objetivos flotan sin caja; el elegido solo lleva una línea fina verde y un tick pequeño; texto repetido 3 veces ('Para estimar tus calorías'); iconos arbitrarios; descripción desalineada del título.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -424,7 +424,7 @@
   "confianza": "alta",
   "pantalla": "Nutrición: medidor, Tus metas, diálogo Meta",
   "real": "Tus metas: P 116 g, C 248 g; medidor y diálogo Meta: P 115, C 249.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -450,7 +450,7 @@
   "confianza": "media",
   "pantalla": "Inicio, ánimo y sueño",
   "real": "'Dormiste Falta' ambiguo; botones -/+ sin unidad (medias horas); el primer + salta de vacío a 7 h; al abrir la tarjeta el scroll salta y se pierde el contexto.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -489,7 +489,7 @@
   "confianza": "alta",
   "pantalla": "Alta paso 4 (resumen inferior)",
   "real": "Muestra IMC 28 200 y IMC 0,9 junto al aviso de estatura inválida.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -502,7 +502,7 @@
   "confianza": "alta",
   "pantalla": "Alta paso 2 (Sexo)",
   "real": "El aviso rojo 'Elige tu sexo…' permanece. Hombre/Mujer son solo icono y texto sin forma de botón; el elegido solo gana una barra fina y un check flotante.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -515,7 +515,7 @@
   "confianza": "alta",
   "pantalla": "Anotar comida (Manual) y lista de comidas",
   "real": "Se guarda recortado ('…y un cafelito con') sin avisar.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -528,7 +528,7 @@
   "confianza": "alta",
   "pantalla": "Nutrición",
   "real": "'+ 250 ml' suelto arriba a la derecha, '− 250 ml / + 500 ml / Otra cantidad' en otra fila como texto plano, icono (i) huérfano y tres barras grises tipo esqueleto bajo 'Aún no hay comidas'.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -593,7 +593,7 @@
   "confianza": "alta",
   "pantalla": "Nueva sesión de estudio (materia rápida) y Entreno en vivo",
   "real": "'Escuela' (seleccionado) y 'Añadir' (acción) son idénticos en blanco; 'Sin descanso' cae a una segunda línea y el bloque se desplaza al aparecer los botones −2,5/+2,5.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -645,7 +645,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Android: ninguna de Como el sistema/Oscuro/Claro marcada",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -658,7 +658,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Android: −250 chip y +500/Otra sin fondo; (i) solo",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 303",
   "spec": "303"
  },
@@ -671,7 +671,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Android: «Continuar» sube y tapa Peso de hoy y Peso objetivo",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -697,7 +697,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Android: resumen redondea y el error sale hasta Continuar",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 305",
   "spec": "305"
  },
@@ -843,5 +843,44 @@
   "estado": "verificado",
   "decision": "Para ronda 2",
   "spec": null
+ },
+ {
+  "id": "A-18",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Agua > Otra cantidad: campo y «Sumar» tapados por teclado y barras",
+  "tipo": "bug",
+  "gravedad": "molesto",
+  "confianza": "alta",
+  "pantalla": "Nutrición",
+  "real": "No se ve lo que se escribe; Enter sí suma.",
+  "estado": "verificado",
+  "decision": "Spec 308",
+  "spec": "308"
+ },
+ {
+  "id": "A-19",
+  "tester": "Android (PC de Ian)",
+  "titulo": "«Añadir» de nueva materia vacío parece activo y no hace nada",
+  "tipo": "ux",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "Estudio",
+  "real": "Sin aviso.",
+  "estado": "verificado",
+  "decision": "Spec 308",
+  "spec": "308"
+ },
+ {
+  "id": "A-20",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Título «Tus metas» cortado a «Tus»",
+  "tipo": "bug",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "Nutrición",
+  "real": "Mismo fallo de medición que A-8.",
+  "estado": "verificado",
+  "decision": "Spec 307 CA-2",
+  "spec": "307"
  }
 ]
