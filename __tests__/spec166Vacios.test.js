@@ -67,14 +67,14 @@ describe('EstadoVacio (CA-1, CA-4)', () => {
 describe('Uso de la vista previa (CA-2)', () => {
   const leer = (archivo) => fs.readFileSync(path.join('src', 'components', archivo), 'utf8');
   test.each([
-    ['EntrenamientosView.jsx', /frase="Aún no hay ejercicios hoy\."\s*vistaPrevia=\{2\}/],
     ['NutricionView.jsx', /Aún no hay comidas hoy\.[^\n]*\n\s*vistaPrevia=\{2\}/],
     ['EstudioView.jsx', /vistaPrevia=\{!materiaFiltro && esHoy \? 2 : 0\}/],
   ])('%s pasa la vista previa en el vacío del día', (archivo, patron) => {
     expect(leer(archivo)).toMatch(patron);
   });
 
-  test.each(['CambioFisicoView.jsx', path.join('entrenamientos', 'ModalRutinas.jsx')])('%s no usa vista previa', (archivo) => {
+  // Spec 302 (CA-8): Entrenos vacío ya no pinta filas fantasma.
+  test.each(['EntrenamientosView.jsx', 'CambioFisicoView.jsx', path.join('entrenamientos', 'ModalRutinas.jsx')])('%s no usa vista previa', (archivo) => {
     expect(leer(archivo)).not.toMatch(/vistaPrevia/);
   });
 });

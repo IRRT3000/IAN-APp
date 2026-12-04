@@ -817,11 +817,13 @@ export default function NutricionView({
     ['grasas', 'Grasa'],
   ].map(([clave, corta]) => {
     // Spec 092: proteína es un mínimo; carbohidratos y grasas, un rango (90–110 %).
-    const porEncima =
-      !sinMeta && estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango') === 'por-encima';
+    const estado = sinMeta ? null : estadoMeta(totalesDia[clave], metaMostrada[clave], clave === 'proteinas' ? 'minimo' : 'rango');
+    const porEncima = estado === 'por-encima';
     return {
       clave,
       corta,
+      // Spec 302 (CA-6) con la Spec 289: la barra solo va en salvia si el macro está cumplido (pasarse es neutro).
+      cumplida: estado === 'cumplida',
       // Spec 106 (RF-6): gramos con coma decimal («192,5»).
       total: formatearDecimal(totalesDia[clave]),
       meta: formatearDecimal(metaMostrada[clave]),
@@ -1043,16 +1045,32 @@ export default function NutricionView({
           />
           {textoExceso ? <Text style={styles.textoExceso}>{textoExceso}</Text> : null}
 
-          <Text testID="linea-macros" style={styles.lineaMacros} accessibilityLabel={etiquetaMacros}>
-            {macrosDia.map(({ clave, corta, total, meta, exceso }, i) => (
-              <React.Fragment key={clave}>
-                {`${i > 0 ? ' · ' : ''}${corta} `}
-                <Text style={styles.cifraMacro}>{sinMeta ? `${total} g` : `${total}/${meta}`}</Text>
-                {exceso ? ' ' : null}
-                {exceso ? <Text>{`+${exceso} g`}</Text> : null}
-              </React.Fragment>
+          {/* Spec 302 (CA-6): tres columnas con barra; se leen juntas con la etiqueta del contenedor. */}
+          <View
+            testID="linea-macros"
+            style={styles.lineaMacros}
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={etiquetaMacros}
+          >
+            {macrosDia.map(({ clave, corta, total, meta, exceso, cumplida }) => (
+              <View
+                key={clave}
+                style={styles.columnaMacro}
+                aria-hidden
+                importantForAccessibility="no-hide-descendants"
+                accessibilityElementsHidden
+              >
+                <Text style={styles.nombreMacro}>{corta}</Text>
+                <Text style={styles.textoCifraMacro}>
+                  <Text style={styles.cifraMacro}>{sinMeta ? `${total} g` : `${total}/${meta}`}</Text>
+                  {exceso ? ' ' : null}
+                  {exceso ? <Text>{`+${exceso} g`}</Text> : null}
+                </Text>
+                {sinMeta ? null : <BarraProgreso valor={totalesDia[clave]} meta={metaMostrada[clave]} cumplida={cumplida} />}
+              </View>
             ))}
-          </Text>
+          </View>
           {/* Spec 144: desde 60 años, nota bajo los macros (fuera de la celda accesible de cada macro). */}
           {!sinMeta && consultarMedico(perfilUsuario) ? (
             <Text style={styles.textoConsultarMedico}>{TEXTO_CONSULTAR_MEDICO}</Text>
@@ -1220,7 +1238,7 @@ export default function NutricionView({
             return (
               <View style={styles.grupoMomento}>
                 <View style={styles.filaMomento}>
-                  <Text style={styles.tituloMomento} accessibilityRole="header" aria-level={3}>
+                  <Text style={item.vacio ? styles.tituloMomentoVacio : styles.tituloMomento} accessibilityRole="header" aria-level={3}>
                     {item.vacio ? item.momento : `${item.momento} · ${item.kcal} kcal`}
                   </Text>
                   {conAnadir ? (
@@ -1233,7 +1251,6 @@ export default function NutricionView({
                     />
                   ) : null}
                 </View>
-                {item.vacio ? <Text style={styles.momentoVacio}>Sin comidas aún</Text> : null}
               </View>
             );
           }
@@ -1418,8 +1435,11 @@ const styles = StyleSheet.create({
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   // Spec 144: nota «Consúltalo con tu médico» bajo los macros.
   textoConsultarMedico: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.sm },
-  // Spec 293 (CA-2): macros en una línea; las cifras resaltan sobre las etiquetas.
-  lineaMacros: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.md, fontVariant: ['tabular-nums'] },
+  // Spec 302 (CA-6): macros en tres columnas (nombre, cifra y barra); las cifras resaltan sobre las etiquetas.
+  lineaMacros: { flexDirection: 'row', gap: TOKENS.spacing.md, marginTop: TOKENS.spacing.md },
+  columnaMacro: { flex: 1, minWidth: 0, gap: TOKENS.spacing.xs },
+  nombreMacro: { ...T.caption, color: C.textSecondary },
+  textoCifraMacro: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   cifraMacro: { color: C.textPrimary },
   infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
@@ -1450,7 +1470,8 @@ const styles = StyleSheet.create({
   grupoMomento: { marginTop: TOKENS.spacing.md },
   filaMomento: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
   tituloMomento: { ...T.headline, color: C.textPrimary, flexShrink: 1, fontVariant: ['tabular-nums'] },
-  momentoVacio: { ...T.callout, color: C.textMuted, paddingBottom: TOKENS.spacing.sm },
+  // Spec 302 (CA-7): el momento vacío es solo su título, más apagado.
+  tituloMomentoVacio: { ...T.headline, color: C.textSecondary, flexShrink: 1 },
   // Spec 293 (CA-6): cada comida es una fila sin caja, con una línea fina debajo.
   tarjetaComida: {
     paddingVertical: TOKENS.spacing.md,

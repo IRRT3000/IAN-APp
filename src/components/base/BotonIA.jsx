@@ -213,6 +213,8 @@ export default function BotonIA({
   // Spec 291 (CA-4): `'fila'` pinta una fila; `detalle` es su segunda línea cuando está lista.
   forma = 'boton',
   detalle,
+  // Spec 302 (CA-9): segunda línea de la fila sin clave.
+  detalleSinClave = DETALLE_FILA_SIN_CLAVE,
 }) {
   const esFila = forma === 'fila';
   const clave = useClaveIA();
@@ -252,7 +254,7 @@ export default function BotonIA({
         <View style={style}>
           <FilaIA
             titulo={texto}
-            detalle={DETALLE_FILA_SIN_CLAVE}
+            detalle={detalleSinClave}
             etiqueta={etiquetaSinClave(etiquetaAccesible ?? texto)}
             apagada
             onPress={alPulsarSinClave}

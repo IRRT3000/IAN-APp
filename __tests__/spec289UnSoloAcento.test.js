@@ -50,7 +50,8 @@ describe('CA-2: macro por encima muestra «+N g»', () => {
     );
     const perfil = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01', objetivo: 'Mantenimiento', onboardingCompletado: true };
     const { unmount } = await render(<NutricionView perfilUsuario={perfil} />);
-    expect(await screen.findByText('+17 g')).toBeTruthy();
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(await screen.findByText('+17 g', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('Por encima de la meta')).toBeNull();
     // Spec 293 (CA-2): sin barra de grasas; el exceso va en la etiqueta de la línea de macros.
     expect(screen.getByTestId('linea-macros').props.accessibilityLabel).toMatch(/Grasa 87 de 70 g, 17 g por encima de la meta/);

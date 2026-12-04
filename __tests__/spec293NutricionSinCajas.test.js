@@ -124,16 +124,17 @@ describe('CA-1: cifra de kcal con toque', () => {
 });
 
 describe('CA-2: macros en una línea', () => {
-  test('un solo Text con «+N g» al pasarse y su etiqueta accesible', async () => {
+  test('«+N g» al pasarse y su etiqueta accesible', async () => {
     await sembrar();
     await render(<NutricionView perfilUsuario={PERFIL} />);
     const linea = await screen.findByTestId('linea-macros');
     expect(linea.props.accessibilityLabel).toBe(
       'Proteína 110 de 159 g, Carbos 128 de 368 g, Grasa 95 de 78 g, 17 g por encima de la meta'
     );
-    expect(screen.getByText('110/159')).toBeTruthy();
-    expect(screen.getByText('+17 g')).toBeTruthy();
-    // Sin barras de macros: la única barra del resumen es la de kcal (más la del agua).
+    // Spec 302 (CA-6): tres columnas cuyo texto va oculto (se leen con la etiqueta del contenedor).
+    expect(screen.getByText('110/159', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('+17 g', { includeHiddenElements: true })).toBeTruthy();
+    // Las barras de macros no llevan etiqueta propia ni se leen por separado.
     expect(screen.queryByRole('progressbar', { name: /^Grasas/ })).toBeNull();
   });
 
@@ -251,7 +252,7 @@ describe('CA-5: agruparPorMomento', () => {
 });
 
 describe('CA-5: la lista va por momento', () => {
-  test('encabezados con total, «Sin comidas aún» en los vacíos y «Otras» sin «+»', async () => {
+  test('encabezados con total, vacíos sin texto y «Otras» sin «+»', async () => {
     await sembrarComidas([
       comidaDe('c1', 'Desayuno', 'Avena', 500),
       comidaDe('c2', 'Desayuno', 'Café', 477),
@@ -262,7 +263,8 @@ describe('CA-5: la lista va por momento', () => {
     const encabezados = await screen.findAllByRole('header');
     const textos = encabezados.map((h) => h.props.children).filter((t) => typeof t === 'string' && / · |^(Comida|Snack)$/.test(t));
     expect(textos).toEqual(['Desayuno · 977 kcal', 'Comida', 'Snack', 'Cena · 300 kcal', 'Otras · 80 kcal']);
-    expect(screen.getAllByText('Sin comidas aún')).toHaveLength(2);
+    // Spec 302 (CA-7): el momento vacío es solo su título.
+    expect(screen.queryByText('Sin comidas aún')).toBeNull();
     for (const m of ['Desayuno', 'Comida', 'Snack', 'Cena']) {
       const mas = screen.getByRole('button', { name: `Añadir a ${m}` });
       const estilo = estiloDe(mas);

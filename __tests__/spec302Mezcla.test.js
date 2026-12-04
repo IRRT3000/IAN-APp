@@ -2,6 +2,7 @@
  * Spec 302: la mezcla (lo que pidieron los testers). Parte A: que se vea qué se toca (CA-1 a CA-5).
  * Renders de `TarjetaSiguienteAccion`, `TarjetaCheckin` y `SelectorSemanal`; lectura estática de los estilos
  * y botones donde el render es caro (Entrenos, Inicio completo, «Nueva sesión» de Estudio).
+ * Parte B: que no se vea vacía (CA-6 a CA-9). Renders de Nutrición y de `BotonIA`; estático en Entrenos.
  */
 import '../test-utils/setupComponentes';
 import fs from 'fs';
@@ -9,10 +10,15 @@ import path from 'path';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import TarjetaSiguienteAccion from '../src/components/inicio/TarjetaSiguienteAccion';
 import TarjetaCheckin from '../src/components/inicio/TarjetaCheckin';
 import SelectorSemanal from '../src/components/SelectorSemanal';
+import NutricionView from '../src/components/NutricionView';
+import BotonIA, { DETALLE_FILA_SIN_CLAVE } from '../src/components/base/BotonIA';
+import * as alertas from '../src/utils/alertUtils';
+import * as sonidos from '../src/services/sonidos';
+import { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, obtenerFechaLocal } from '../src/services/storage';
 import { TOKENS } from '../src/theme/tokens';
 
 const C = TOKENS.colors;
@@ -163,5 +169,168 @@ describe('CA-5: día elegido en píldora', () => {
     const codigo = leer('src/components/SelectorSemanal.jsx');
     expect(bloqueEstilo(codigo, 'indicadorHoy')).toMatch(/backgroundColor: TOKENS\.colors\.borderStrong/);
     expect(codigo).toMatch(/item\.esHoy && !seleccionado && styles\.indicadorHoy/);
+  });
+});
+
+// ---------- Parte B ----------
+const PERFIL = {
+  sexo: 'Hombre',
+  pesoKgActual: 80,
+  alturaCm: 180,
+  fechaNacimiento: '1996-01-01',
+  objetivo: 'Mantenimiento',
+  onboardingCompletado: true,
+};
+const SIN_PERFIL = { sexo: 'Hombre', pesoKgActual: 80, alturaCm: 180, fechaNacimiento: '1996-01-01' };
+const OCULTOS = { includeHiddenElements: true };
+const sembrarNutricion = async ({ meta = { modo: 'manual', calorias: 2810, proteinas: 159, carbohidratos: 368, grasas: 78 } } = {}) => {
+  if (meta) await AsyncStorage.setItem(STORAGE_KEY_META_NUTRICION, JSON.stringify(meta));
+  await AsyncStorage.setItem(
+    STORAGE_KEY_COMIDAS,
+    JSON.stringify([
+      { id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Comida', nombre: 'Pollo', calorias: 1866, proteinas: 110, carbohidratos: 128, grasas: 95, uriFoto: '' },
+    ])
+  );
+};
+
+describe('CA-6: macros en tres columnas con barra', () => {
+  beforeEach(() => jest.spyOn(sonidos, 'reproducirSonido').mockImplementation(() => {}));
+  afterEach(() => jest.restoreAllMocks());
+
+  test('con meta: nombre, cifra y barra por columna; exceso como texto; una sola lectura', async () => {
+    await sembrarNutricion();
+    await render(<NutricionView perfilUsuario={PERFIL} />);
+    const linea = await screen.findByTestId('linea-macros');
+    expect(linea.type).toBe('View');
+    expect(linea.props.accessible).toBe(true);
+    expect(linea.props.accessibilityRole).toBe('image');
+    expect(linea.props.accessibilityLabel).toBe(
+      'Proteína 110 de 159 g, Carbos 128 de 368 g, Grasa 95 de 78 g, 17 g por encima de la meta'
+    );
+    expect(plano(linea.props.style).flexDirection).toBe('row');
+    const columnas = linea.children.filter((h) => typeof h !== 'string');
+    expect(columnas).toHaveLength(3);
+    const esperado = [
+      ['Proteína', '110/159', 110, 159],
+      ['Carbos', '128/368', 128, 368],
+      ['Grasa', '95/78', 95, 78],
+    ];
+    columnas.forEach((col, i) => {
+      const [nombre, cifra, valor, meta] = esperado[i];
+      expect(plano(col.props.style).flex).toBe(1);
+      expect(col.props.importantForAccessibility).toBe('no-hide-descendants');
+      expect(col.props.accessibilityElementsHidden).toBe(true);
+      expect(col.props['aria-hidden']).toBe(true);
+      expect(within(col).getByText(nombre, OCULTOS)).toBeTruthy();
+      expect(within(col).getByText(cifra, OCULTOS)).toBeTruthy();
+      const barra = within(col).getByRole('progressbar', OCULTOS);
+      expect(barra.props.accessibilityLabel).toBeUndefined();
+      expect(barra.props['aria-valuenow']).toBe(Math.min(valor, meta));
+      expect(barra.props['aria-valuemax']).toBe(meta);
+      // Altura por defecto de BarraProgreso (fina).
+      expect(plano(barra.props.style).height).toBe(6);
+    });
+    // Exceso como texto junto a la cifra, sin color de error.
+    const exceso = within(columnas[2]).getByText('+17 g', OCULTOS);
+    expect(plano(exceso.props.style).color).not.toBe(C.danger);
+    expect(within(columnas[0]).queryByText(/^\+/, OCULTOS)).toBeNull();
+    // Con la Spec 289: pasarse es neutro (grasa 95/78 sin salvia); solo el macro cumplido va en salvia.
+    const fondos = (nodo) => {
+      const propios = [plano(nodo.props?.style).backgroundColor];
+      return [...propios, ...(nodo.children || []).filter((h) => typeof h !== 'string').flatMap(fondos)];
+    };
+    expect(fondos(columnas[2])).not.toContain(C.accent);
+    expect(fondos(columnas[1])).not.toContain(C.accent);
+  });
+
+  test('sin meta: solo gramos y sin barra', async () => {
+    await sembrarNutricion({ meta: null });
+    await render(<NutricionView perfilUsuario={SIN_PERFIL} onCompletarPerfil={jest.fn()} />);
+    const linea = await screen.findByTestId('linea-macros');
+    expect(linea.props.accessibilityLabel).toBe('Proteína 110 g, Carbos 128 g, Grasa 95 g');
+    expect(within(linea).getByText('110 g', OCULTOS)).toBeTruthy();
+    expect(within(linea).queryAllByRole('progressbar', OCULTOS)).toHaveLength(0);
+  });
+
+  test('estático: estilos de las columnas con tokens', () => {
+    const codigo = leer('src/components/NutricionView.jsx');
+    expect(bloqueEstilo(codigo, 'lineaMacros')).toMatch(/flexDirection: 'row', gap: TOKENS\.spacing\.md/);
+    expect(bloqueEstilo(codigo, 'columnaMacro')).toMatch(/flex: 1, minWidth: 0/);
+    expect(bloqueEstilo(codigo, 'nombreMacro')).toMatch(/T\.caption, color: C\.textSecondary/);
+  });
+});
+
+describe('CA-7: momentos vacíos solo con su título', () => {
+  test('sin «Sin comidas aún»; el título vacío en textSecondary y con su «+»', async () => {
+    jest.spyOn(sonidos, 'reproducirSonido').mockImplementation(() => {});
+    await AsyncStorage.setItem(
+      STORAGE_KEY_COMIDAS,
+      JSON.stringify([{ id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Desayuno', nombre: 'Avena', calorias: 500, uriFoto: '' }])
+    );
+    await render(<NutricionView perfilUsuario={PERFIL} />);
+    const encabezados = await screen.findAllByRole('header');
+    const comida = encabezados.find((h) => h.props.children === 'Comida');
+    const desayuno = encabezados.find((h) => h.props.children === 'Desayuno · 500 kcal');
+    expect(plano(comida.props.style).color).toBe(C.textSecondary);
+    expect(plano(desayuno.props.style).color).toBe(C.textPrimary);
+    expect(screen.queryByText('Sin comidas aún', OCULTOS)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Añadir a Comida' })).toBeTruthy();
+    expect(leer('src/components/NutricionView.jsx')).not.toMatch(/momentoVacio/);
+    jest.restoreAllMocks();
+  });
+});
+
+describe('CA-8: Entrenos vacío', () => {
+  test('sin vista previa; quien ya entrenaba ve «Elegir una rutina» (list) y quien empieza, los planes en casa', () => {
+    const codigo = leer('src/components/EntrenamientosView.jsx');
+    const vacio = codigo.match(/<EstadoVacio\s+icono="activity"\s+frase="Aún no hay ejercicios hoy\."([\s\S]*?)\/>/);
+    expect(vacio).not.toBeNull();
+    expect(codigo).not.toMatch(/vistaPrevia/);
+    expect(vacio[1]).toMatch(
+      /\? \{ icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas \}\s*: \{ icono: 'list', texto: 'Elegir una rutina', onPress: abrirRutinas \}/
+    );
+  });
+});
+
+describe('CA-9: un solo aviso de IA', () => {
+  let espiaAlerta;
+  beforeEach(() => {
+    espiaAlerta = jest.spyOn(alertas, 'mostrarAlerta').mockImplementation(() => {});
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  test('fila sin clave: por defecto «Conecta la IA en Configuración»', async () => {
+    await render(<BotonIA forma="fila" disponible={false} texto="Resumen de hoy" detalle="Analiza tu día" onPress={jest.fn()} />);
+    const boton = screen.getByRole('button', { name: /^Resumen de hoy\. No disponible/ });
+    expect(within(boton).getByText(DETALLE_FILA_SIN_CLAVE)).toBeTruthy();
+    expect(DETALLE_FILA_SIN_CLAVE).toBe('Conecta la IA en Configuración');
+  });
+
+  test('detalleSinClave sustituye la segunda línea; sigue apagada y su toque avisa (lleva a Configuración)', async () => {
+    const onPress = jest.fn();
+    await render(
+      <BotonIA
+        forma="fila"
+        disponible={false}
+        texto="Plan de repaso"
+        detalle="Qué repasar según tus últimos 14 días"
+        detalleSinClave="Qué repasar según tus últimos 14 días"
+        onPress={onPress}
+      />
+    );
+    const boton = screen.getByRole('button', { name: /^Plan de repaso\. No disponible/ });
+    expect(boton.props.accessibilityState?.disabled).toBe(true);
+    expect(within(boton).getByText('Qué repasar según tus últimos 14 días')).toBeTruthy();
+    expect(within(boton).queryByText(DETALLE_FILA_SIN_CLAVE)).toBeNull();
+    await fireEvent.press(boton);
+    expect(espiaAlerta).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test('TarjetaPlanRepaso pasa su mismo detalle como detalleSinClave', () => {
+    const codigo = leer('src/components/estudio/TarjetaPlanRepaso.jsx');
+    expect(codigo).toMatch(
+      /detalle="Qué repasar según tus últimos 14 días"[\s\S]*detalleSinClave="Qué repasar según tus últimos 14 días"/
+    );
   });
 });

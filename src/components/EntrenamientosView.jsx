@@ -1332,13 +1332,13 @@ export default function EntrenamientosView({
             <EstadoVacio
               icono="activity"
               frase="Aún no hay ejercicios hoy."
-              vistaPrevia={2}
               // Spec 179 (F2): quien nunca ha entrenado ve los planes en casa (secundario; el primario sigue arriba).
+              // Spec 302 (CA-8): sin filas fantasma; quien ya entrenaba ve «Elegir una rutina».
               boton={
                 // Spec 204 (CA-3): solo a quien no entrenaba antes.
                 Array.isArray(entrenamientos) && entrenamientos.length === 0 && !entrenaDesdeAntes(perfilUsuario, hoyDinamico)
                   ? { icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas }
-                  : undefined
+                  : { icono: 'list', texto: 'Elegir una rutina', onPress: abrirRutinas }
               }
             />
           ) : (

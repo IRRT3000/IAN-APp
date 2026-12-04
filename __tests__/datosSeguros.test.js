@@ -183,7 +183,8 @@ describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
     const linea = screen.getByTestId('linea-macros');
     expect(linea.props.accessibilityLabel).toMatch(/^Proteína 150 de 100 g, Carbos/);
     expect(linea.props.accessibilityLabel).toMatch(/Grasa 90 de 60 g, 30 g por encima de la meta$/);
-    expect(screen.getByText('+30 g')).toBeTruthy();
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(screen.getByText('+30 g', { includeHiddenElements: true })).toBeTruthy();
     await unmount();
   });
 

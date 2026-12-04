@@ -81,6 +81,8 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
         forma="fila"
         texto={entrada ? 'Volver a armar el plan' : 'Plan de repaso'}
         detalle="Qué repasar según tus últimos 14 días"
+        // Spec 302 (CA-9): sin clave dice lo mismo; el aviso de IA ya lo da la otra fila de Estudio.
+        detalleSinClave="Qué repasar según tus últimos 14 días"
         etiquetaAccesible={entrada ? 'Volver a armar el plan de repaso con IA' : 'Plan de repaso con IA'}
         apartado="estudio"
         motivoNoDisponible={sinSesiones ? MOTIVO_SIN_SESIONES_REPASO : undefined}

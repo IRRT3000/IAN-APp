@@ -118,7 +118,8 @@ describe('CA-4: Nutrición con comidas se ve como antes', () => {
     // Spec 293 (CA-1 y CA-2): «Comiste X de N» bajo la cifra de lo que queda y macros en una línea.
     expect(await screen.findByText('Comiste 500 de 2000')).toBeTruthy();
     expect(screen.getByLabelText('Te quedan 1500 de 2000 kcal. Toca para ver lo comido')).toBeTruthy();
-    expect(screen.getByText('40/150')).toBeTruthy();
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(screen.getByText('40/150', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('Registra tu primera comida de hoy')).toBeNull();
     expect(screen.queryByText('Meta: 2000 kcal')).toBeNull();
   });

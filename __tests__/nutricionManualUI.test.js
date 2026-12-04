@@ -119,7 +119,8 @@ describe('NutricionView sin IA', () => {
     expect(barra.props['aria-valuemax']).toBe(2000);
     // Spec 293 (CA-1 y CA-2): «de N kcal» pasa a «Comiste X de N» y los macros a una sola línea.
     expect(await screen.findByText('Comiste 500 de 2000')).toBeTruthy();
-    expect(screen.getByText('40/150')).toBeTruthy();
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(screen.getByText('40/150', { includeHiddenElements: true })).toBeTruthy();
   });
 
   test('pasarse de la meta muestra el exceso', async () => {

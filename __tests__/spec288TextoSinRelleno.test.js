@@ -76,10 +76,11 @@ describe('Nutrición (CA-1, CA-2, CA-3)', () => {
     // Spec 293 (CA-1 y CA-2): «de N kcal» pasa a «Comiste X de N» y los macros a una línea «40/150».
     expect(screen.getByText('Comiste 500 de 2000')).toBeTruthy();
     expect(screen.queryByText('500 / 2000 kcal')).toBeNull();
-    expect(screen.getByText('40/150')).toBeTruthy();
-    expect(screen.getByText('30/200')).toBeTruthy();
-    expect(screen.getByText('10/60')).toBeTruthy();
-    expect(screen.queryByText(/^\d+(,\d+)? \/ \d+ g$/)).toBeNull();
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(screen.getByText('40/150', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('30/200', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('10/60', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText(/^\d+(,\d+)? \/ \d+ g$/, { includeHiddenElements: true })).toBeNull();
     expect(screen.getByLabelText(/^Proteína 40 de 150 g/)).toBeTruthy();
   });
 
@@ -88,9 +89,10 @@ describe('Nutrición (CA-1, CA-2, CA-3)', () => {
     await montar({});
     expect(screen.getByText('Sin meta de calorías')).toBeTruthy();
     // Spec 293 (CA-2): sin meta, solo los gramos («Proteína 40 g»), sin «de N g».
-    expect(screen.getByText('40 g')).toBeTruthy();
-    expect(screen.queryByText(/^de \d+ g$/)).toBeNull();
-    expect(screen.queryByText(/\d+\/\d+/)).toBeNull();
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(screen.getByText('40 g', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText(/^de \d+ g$/, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/\d+\/\d+/, { includeHiddenElements: true })).toBeNull();
     expect(screen.getByLabelText('Proteína 40 g, Carbos 30 g, Grasa 10 g')).toBeTruthy();
   });
 
