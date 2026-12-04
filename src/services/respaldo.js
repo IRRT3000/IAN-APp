@@ -57,6 +57,7 @@ import {
   esExplicacionProgresoValida,
 } from '../utils/explicacionProgreso';
 import { podarExplicacionesProgreso } from './explicacionProgreso';
+import { borrarResumenRutina } from './resumenRutina';
 import { esMetaEstudioValida } from '../utils/metaEstudio';
 import { CLAVE_RECORDATORIOS_HABITO } from './recordatorios';
 import { sanearConfigHabitos } from '../utils/recordatoriosHabito';
@@ -546,6 +547,9 @@ export const restaurarRespaldo = async (validado) => {
   } catch {
     // no impide la restauración
   }
+  // Spec 307 (CA-5): el resumen «Rutina terminada» no se respalda; el de antes no vale con los datos nuevos
+  // (Entrenos se remonta y lo releería). Nunca lanza.
+  await borrarResumenRutina();
   if (esWeb()) await rotarMiniaturasWeb();
   // Spec 124 (B3): como mucho 30 explicaciones del progreso, las más recientes por `creadoEn` (nunca lanza).
   await podarExplicacionesProgreso();

@@ -162,22 +162,22 @@ export default function GestionMateriasModal({
       <View style={[styles.contenedor, { paddingTop: insets.top }]}>
         {/* Cabecera */}
         <View style={styles.cabecera}>
+          <View style={styles.espaciadorCabecera} />
+
+          <View style={styles.bloqueTitulo}>
+            <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de materias</Text>
+            <Text style={styles.subtitulo}>{conNumero(materias.length, 'materia registrada', 'materias registradas')}</Text>
+          </View>
+
           <Tocable
             style={styles.botonCerrar}
             onPress={pedirCierre}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
-            accessibilityLabel="Cerrar modal de gestión de materias"
+            accessibilityLabel="Cerrar"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
           </Tocable>
-
-          <View style={styles.bloqueTitulo}>
-            <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de Materias</Text>
-            <Text style={styles.subtitulo}>{conNumero(materias.length, 'materia registrada', 'materias registradas')}</Text>
-          </View>
-
-          <View style={styles.espaciadorCabecera} />
         </View>
 
         <ScrollView
@@ -384,11 +384,10 @@ export default function GestionMateriasModal({
                         {mat.nombre}
                       </Text>
                       <View style={styles.filaMetaMateria}>
-                        <View style={styles.badgeCategoriaItem}>
-                          <Text style={styles.textoBadgeCategoriaItem}>
-                            {mat.categoria}
-                          </Text>
-                        </View>
+                        {/* Spec 299: la categoría como texto pequeño, sin insignia. */}
+                        <Text style={styles.textoBadgeCategoriaItem}>
+                          {mat.categoria}
+                        </Text>
                         <Text style={styles.textoSesionesMateria}>
                           {totalSesiones === 1 ? '1 sesión' : `${totalSesiones} sesiones`}
                         </Text>
@@ -503,20 +502,15 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
   },
   botonCerrar: {
-    width: 44,
-    height: 44,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
   bloqueTitulo: {
     alignItems: 'center',
   },
-  titulo: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
+  titulo: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   subtitulo: {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
@@ -549,12 +543,8 @@ const styles = StyleSheet.create({
     fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',
   },
+  // Spec 299: el formulario sin caja; sus campos y botones siguen como controles.
   cajaFormulario: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    padding: 14,
     gap: 10,
   },
   filaHeaderForm: {
@@ -648,13 +638,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
   },
+  // Spec 299: el vacío como texto, sin caja.
   cajaVacia: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     paddingVertical: 32,
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -674,11 +661,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    paddingHorizontal: 14,
+    // Spec 299: fila con línea fina abajo, sin caja.
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     paddingVertical: 12,
     minHeight: 52,
   },
@@ -699,14 +684,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     columnGap: 8,
     rowGap: 4,
-  },
-  badgeCategoriaItem: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: TOKENS.radii.xs,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
   },
   textoBadgeCategoriaItem: {
     color: TOKENS.colors.textSecondary,

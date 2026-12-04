@@ -39,7 +39,7 @@ describe('Botón principal', () => {
 });
 
 describe('Tonos de cada barra en Nutrición (CA-3)', () => {
-  test('macros y agua con su tono; las calorías cumplidas en salvia con su check', async () => {
+  test('agua en blanco cálido (spec 289; macros sin barra, spec 293); las calorías cumplidas en salvia con su check', async () => {
     const AsyncStorage = require('@react-native-async-storage/async-storage');
     const { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, obtenerFechaLocal } = require('../src/services/storage');
     const NutricionView = require('../src/components/NutricionView').default;
@@ -55,10 +55,9 @@ describe('Tonos de cada barra en Nutrición (CA-3)', () => {
       const barra = await screen.findByRole('progressbar', { name: nombre });
       return StyleSheet.flatten(barra.children[0].props.style).backgroundColor;
     };
-    expect(await relleno('Proteínas: 40 de 100 gramos')).toBe(C.dato.proteina);
-    expect(await relleno('Carbohidratos: 30 de 100 gramos')).toBe(C.dato.carbohidratos);
-    expect(await relleno('Grasas: 10 de 50 gramos')).toBe(C.dato.grasa);
-    expect(await relleno(/^Agua:/)).toBe(C.dato.agua);
+    // Spec 293 (CA-2): los macros van en una línea de texto, sin barras.
+    expect(screen.queryByRole('progressbar', { name: /^Proteínas/ })).toBeNull();
+    expect(await relleno(/^Agua:/)).toBe(C.accentWhite);
     expect(await relleno(/^Calorías: 1050 de 1000/)).toBe(C.accent);
     // Spec 092: 105 % está en rango (90–110 %); por encima del 110 % ya no se pinta en salvia.
     // Spec 111: el check de la cifra no se repite; el texto bajo la barra lo dice con el exceso.

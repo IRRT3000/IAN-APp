@@ -130,11 +130,13 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
     await vaciar();
     const textos = JSON.stringify(screen.toJSON());
     const posicion = (t) => textos.indexOf(t);
-    // Orden: anillos → constancia → siguiente acción → tarjeta del día.
+    // Spec 294 (CA-6): anillos → siguiente acción → «Hoy te falta» → constancia → tarjeta del día.
     expect(screen.getByTestId('anillos-fila')).toBeTruthy();
-    expect(posicion('anillos-fila')).toBeLessThan(posicion('tarjeta-constancia'));
-    expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('siguiente-accion'));
-    expect(posicion('siguiente-accion')).toBeLessThan(posicion('boton-consejo-ia'));
+    expect(screen.getByTestId('hoy-te-falta')).toBeTruthy();
+    expect(posicion('anillos-fila')).toBeLessThan(posicion('siguiente-accion'));
+    expect(posicion('siguiente-accion')).toBeLessThan(posicion('hoy-te-falta'));
+    expect(posicion('hoy-te-falta')).toBeLessThan(posicion('tarjeta-constancia'));
+    expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('boton-consejo-ia'));
     // Una sola tarjeta del día (sin clave: el consejo sin clave), sin check-in a la vez ni «Esta semana» suelta.
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
     expect(screen.queryByTestId('animos')).toBeNull();
@@ -158,13 +160,15 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
 });
 
 describe('CA-2: estable durante el día', () => {
-  test('con el check-in pendiente sale el check-in; registrarlo no lo cambia en la visita y la siguiente vuelve a la prioridad', async () => {
+  test('pedido desde «Hoy te falta», el check-in sale; registrarlo no lo cambia en la visita y la siguiente vuelve a la prioridad', async () => {
     // El check-in se guarda en la fecha real del toque: Inicio va en esa misma fecha.
     const hoy = obtenerFechaLocal();
     const vista = await render(inicio({ fechaHoy: hoy }));
     await vaciar();
+    // Spec 301 (CA-1): pendiente ya no sale solo; se pide desde «Hoy te falta».
+    expect(screen.queryByTestId('animos')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Falta ánimo: anotar ánimo y sueño' }));
     expect(screen.getByTestId('animos')).toBeTruthy();
-    expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();
     await fireEvent.press(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));
     await vaciar();
@@ -225,8 +229,8 @@ describe('CA-4: nada se pierde', () => {
     await vaciar();
     expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();
     // Spec 206 (CA-1): el botón dice qué cambia.
-    expect(screen.getByText('Otra tarjeta')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    expect(screen.getByText('Ver otro consejo')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otro consejo del día' }));
     await vaciar();
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
     expect(leerTarjetaDelDia(JUEVES)).toBe('consejo');
@@ -238,7 +242,7 @@ describe('CA-4: nada se pierde', () => {
     const vista = await render(inicio({ resumenAnual }));
     await vaciar();
     expect(screen.getByTestId('boton-consejo-ia')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otro consejo del día' }));
     await vaciar();
     expect(screen.getByTestId('tarjeta-semana-pasada')).toBeTruthy();
     expect(screen.queryByTestId('boton-consejo-ia')).toBeNull();

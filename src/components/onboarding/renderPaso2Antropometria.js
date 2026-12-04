@@ -12,14 +12,20 @@ import { styles } from './estilos';
 import CampoNumeroAlta from './CampoNumeroAlta';
 import { formatearDecimal } from '../../utils/formatoNumero';
 import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
+import { ESTATURA_MAX_CM, ESTATURA_MIN_CM } from '../../utils/validacionAlta';
 
 // Spec 106 (RF-6): coma decimal y sin ceros sobrantes («92 kg», «92,5 kg»).
 const conUnDecimal = (kg) => (typeof kg === 'number' && Number.isFinite(kg) ? formatearDecimal(kg) : '—');
 const TEXTO_RANGO_PESO = `Rango: ${PESO_MIN_KG} – ${PESO_MAX_KG} kg`;
 const conDato = (n) => (typeof n === 'number' && Number.isFinite(n) ? String(n) : '—');
+// Spec 305 (CA-3): fuera de rango, «—» en vez de una cifra redondeada («80,5» no se ve «81 cm»).
+const estaturaResumen = (cm) => {
+  const redondeada = typeof cm === 'number' && Number.isFinite(cm) ? Math.round(cm) : null;
+  return redondeada !== null && redondeada >= ESTATURA_MIN_CM && redondeada <= ESTATURA_MAX_CM ? redondeada : null;
+};
 
 export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
-  const { ajustarEstatura, ajustarPesoInicial, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, cambiarCampo, clasificacionImc, erroresCampos, estaturaCm, imcCalculado, imcFillAnimStyle, metricaCardAnimStyle, mostrarPesoObjetivo, pesoInicialKg, pesoObjetivoKg, ponerTituloPaso, registrarCampo } = ctx;
+  const { ajustarEstatura, ajustarPesoInicial, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, cambiarCampo, clasificacionImc, erroresCampos, estaturaCm, imcCalculado, imcFillAnimStyle, metricaCardAnimStyle, mostrarPesoObjetivo, pesoInicialKg, pesoObjetivoKg, ponerTituloPaso, registrarCampo, validarCampoMedidas } = ctx;
   const guardarRef = (clave) => (nodo) => {
     registrarCampo?.(clave, nodo);
   };
@@ -50,6 +56,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                   decimales={1}
                   invalido={Boolean(erroresCampos?.estaturaCm)}
                   refEntrada={guardarRef('estaturaCm')}
+                  onBlur={() => validarCampoMedidas?.('estaturaCm')}
                 />
                 <Text style={styles.instrumentUnitText}>cm</Text>
               </View>
@@ -96,6 +103,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                   maxLength={5}
                   invalido={Boolean(erroresCampos?.pesoInicialKg)}
                   refEntrada={guardarRef('pesoInicialKg')}
+                  onBlur={() => validarCampoMedidas?.('pesoInicialKg')}
                 />
                 <Text style={styles.instrumentUnitText}>kg</Text>
               </View>
@@ -143,6 +151,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
                     maxLength={5}
                     invalido={Boolean(erroresCampos?.pesoObjetivoKg)}
                     refEntrada={guardarRef('pesoObjetivoKg')}
+                    onBlur={() => validarCampoMedidas?.('pesoObjetivoKg')}
                   />
                   <Text style={styles.instrumentUnitText}>kg</Text>
                 </View>
@@ -163,7 +172,7 @@ export const crearRenderPaso2Antropometria = (ctx) => (...args) => {
               <View style={styles.anthroMetricCol}>
                 <Text style={styles.anthroMetricLabel}>Estatura</Text>
                 {/* Spec 283 (CA-4): la estatura que se guarda (cm enteros). */}
-                <Text style={styles.anthroMetricVal}>{`${conDato(typeof estaturaCm === 'number' ? Math.round(estaturaCm) : estaturaCm)} cm`}</Text>
+                <Text style={styles.anthroMetricVal}>{`${conDato(estaturaResumen(estaturaCm))} cm`}</Text>
               </View>
               <View style={styles.anthroDivider} />
               <View style={styles.anthroMetricCol}>

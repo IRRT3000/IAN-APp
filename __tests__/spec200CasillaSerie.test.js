@@ -17,7 +17,8 @@ jest.mock('../src/services/storage', () => ({
 
 const BANCA = { id: 'e1', nombre: 'Press de banca', grupoMuscular: 'Pecho', implemento: 'Barra' };
 const CURL = { id: 'e2', nombre: 'Curl martillo con mancuernas', grupoMuscular: 'Brazo', implemento: 'Mancuerna' };
-const PISTA = 'Toca el número al terminar la serie';
+// Spec 309 (CA-8): pista nueva.
+const PISTA = 'Toca el número de la serie (1, 2, 3…) al terminarla';
 
 beforeEach(() => AsyncStorage.clear());
 

@@ -6,118 +6,60 @@ import { TOKENS } from '../../theme/tokens';
 
 /** Parte 2 de 3 de los estilos (mismo orden que el original). */
 export const estilosParte2 = {
-  chipContexto: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: TOKENS.spacing.sm,
-    paddingVertical: 2,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
-  },
-
-  textoChipContexto: {
-    color: TOKENS.colors.textSecondary,
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '600',
-  },
-
-  circuloVeredicto: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: TOKENS.spacing.ms,
-    paddingVertical: TOKENS.spacing.sm,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-
-  etiquetaVeredicto: {
-    color: TOKENS.colors.textMuted,
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-
-  valorVeredicto: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
-  },
-
-  escalaVeredicto: {
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '600',
-    color: TOKENS.colors.textSecondary,
-  },
-
+  // Spec 290 (CA-7): detalle del chequeo sin cajas ni fondos de bloque.
   tiraFotosRegistro: {
     marginVertical: TOKENS.spacing.ms,
   },
 
+  // 60 px: hueco grande más el mediano.
   miniaturaTarjeta: {
-    width: 60,
-    height: 60,
+    width: TOKENS.spacing.xxl + TOKENS.spacing.ms,
+    height: TOKENS.spacing.xxl + TOKENS.spacing.ms,
     borderRadius: TOKENS.radii.xs,
     marginRight: TOKENS.spacing.sm,
-    borderWidth: 1,
+    borderWidth: TOKENS.borders.width,
     borderColor: TOKENS.colors.borderDefault,
   },
 
   bloqueResumenSimple: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    padding: TOKENS.spacing.ms,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
+    marginBottom: TOKENS.spacing.ms,
   },
 
   etiquetaBloque: {
+    ...TOKENS.typography.label,
     color: TOKENS.colors.textMuted,
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    marginBottom: 4,
+    marginBottom: TOKENS.spacing.xs,
   },
 
   textoResumenSimple: {
+    ...TOKENS.typography.callout,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.xs,
-    lineHeight: 16,
   },
 
   bloqueBalanceDia: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    padding: TOKENS.spacing.ms,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderSubtle,
+    marginBottom: TOKENS.spacing.ms,
   },
 
   filaTituloBalance: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: TOKENS.spacing.xs,
   },
 
+  iconoDetalle: { marginRight: TOKENS.spacing.sm },
+
   etiquetaBalanceDia: {
+    ...TOKENS.typography.label,
     color: TOKENS.colors.textSecondary,
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '700',
-    letterSpacing: 0.5,
   },
 
   textoBalanceDia: {
+    ...TOKENS.typography.callout,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.xs,
-    lineHeight: 16,
   },
 
   filaPuntosClave: {
-    marginBottom: 8,
+    marginBottom: TOKENS.spacing.ms,
   },
 
   chipPuntoClave: {
@@ -125,46 +67,39 @@ export const estilosParte2 = {
   },
 
   textoPuntoClave: {
+    ...TOKENS.typography.callout,
     color: TOKENS.colors.textSecondary,
-    fontSize: TOKENS.fontSize.xs,
-    lineHeight: 15,
   },
 
   bloqueComparacionResultado: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    padding: TOKENS.spacing.ms,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
+    paddingLeft: TOKENS.spacing.md,
+    marginBottom: TOKENS.spacing.ms,
   },
 
   tituloComparacionResultado: {
+    ...TOKENS.typography.label,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.xs,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    marginBottom: 4,
+    marginBottom: TOKENS.spacing.xs,
   },
 
   textoEvolucion: {
+    ...TOKENS.typography.callout,
     color: TOKENS.colors.textSecondary,
-    fontSize: TOKENS.fontSize.xs,
-    lineHeight: 15,
-    marginBottom: 4,
+    marginBottom: TOKENS.spacing.xs,
   },
 
   itemRecomendacion: {
+    ...TOKENS.typography.callout,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.xs,
-    lineHeight: 14,
   },
 
   filaAccionesTarjeta: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: TOKENS.spacing.sm,
   },
 
   // Spec 115: el botón de IA sin clave puede encogerse junto a «Borrar».
@@ -177,7 +112,7 @@ export const estilosParte2 = {
     borderRadius: TOKENS.radii.xs,
     paddingHorizontal: TOKENS.spacing.ms,
     paddingVertical: TOKENS.spacing.sm,
-    borderWidth: 1,
+    borderWidth: TOKENS.borders.width,
     borderColor: TOKENS.colors.borderDefault,
   },
 
@@ -193,10 +128,7 @@ export const estilosParte2 = {
   },
 
   insigniaPrimerRegistro: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.xs,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: TOKENS.spacing.xs,
   },
 
   textoPrimerRegistro: {
@@ -220,12 +152,26 @@ export const estilosParte2 = {
     padding: 20,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
+    // Spec 307 (CA-1): tope relativo a la pantalla para que el ScrollView encoja y los botones se vean.
+    maxHeight: '92%',
+  },
+
+  // Spec 307 (CA-1): solo el contenido se desplaza; encoge si no cabe y no deja hueco debajo.
+  scrollModalBascula: {
+    flexShrink: 1,
+  },
+
+  // Spec 307 (CA-1): sin clave de IA, aclara que las fotos van con su análisis.
+  notaFotosSinIA: {
+    color: TOKENS.colors.textSecondary,
+    fontSize: TOKENS.fontSize.xs,
+    marginTop: TOKENS.spacing.sm,
+    textAlign: 'center',
   },
 
   tituloModal: {
+    ...TOKENS.typography.tituloHoja,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
     marginBottom: 2,
   },
 
@@ -286,6 +232,9 @@ export const estilosParte2 = {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
+    // Spec 307 (CA-1): dentro del anillo de 140 de ancho, centrado y hasta 2 líneas.
+    maxWidth: 140 - TOKENS.spacing.xl,
+    textAlign: 'center',
   },
 
   filaBotonesPeso: {

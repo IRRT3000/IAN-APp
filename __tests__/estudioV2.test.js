@@ -52,12 +52,14 @@ describe('CA-1: Estudio v2', () => {
     expect(screen.getByText('Aún no hay sesiones hoy.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Registrar sesión' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Nueva sesión de estudio' })).toBeTruthy();
-    expect(screen.queryByText('Resumen de estudio de hoy')).toBeNull();
+    // Spec 291 (CA-5): el resumen es la fila «Resumen de hoy».
+    expect(screen.queryByText('Resumen de hoy')).toBeNull();
   });
 
-  it('con una sesión hoy aparece el resumen con IA', async () => {
-    await montar({ sesionesExternas: [sesion('s1', HOY)] });
-    expect(screen.getByText('Resumen de estudio de hoy')).toBeTruthy();
+  it('con una sesión hoy con apuntes aparece el resumen con IA', async () => {
+    // Spec 317 (CA-2): sin apuntes la fila ya no sale; con apuntes, sí.
+    await montar({ sesionesExternas: [{ ...sesion('s1', HOY), apuntes: 'Causas de la Revolución' }] });
+    expect(screen.getByText('Resumen de hoy')).toBeTruthy();
   });
 
   it('día pasado: banner y vacío propio; un resumen guardado se ve aunque no haya sesiones', async () => {

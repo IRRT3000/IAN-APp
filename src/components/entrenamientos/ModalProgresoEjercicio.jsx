@@ -204,7 +204,7 @@ export default function ModalProgresoEjercicio({
             </View>
             <Tocable
               accessibilityRole="button"
-              accessibilityLabel="Cerrar progreso"
+              accessibilityLabel="Cerrar"
               style={styles.botonCerrar}
               onPress={onCerrar}
             >
@@ -354,11 +354,16 @@ export default function ModalProgresoEjercicio({
                       onPress={() => abrirSesion(dia.fecha)}
                       style={({ pressed }) => [styles.filaSesion, pressed && styles.filaSesionPulsada]}
                     >
-                      <Text style={styles.fechaSesion}>{fechaLarga}</Text>
-                      <Text style={styles.serieSesion}>{textoSerie}</Text>
-                      {fichasDePeso ? (
-                        <Text style={styles.rmSesion}>{rm > 0 ? `1RM ${formatearKg(rm)}` : '1RM —'}</Text>
-                      ) : null}
+                      {/* Spec 312 (CA-8a): la fecha en su propia línea; la serie y el 1RM debajo. */}
+                      <View style={styles.cuerpoSesion}>
+                        <Text style={styles.fechaSesion}>{fechaLarga}</Text>
+                        <View style={styles.datosSesion}>
+                          <Text style={styles.serieSesion}>{textoSerie}</Text>
+                          {fichasDePeso ? (
+                            <Text style={styles.rmSesion}>{rm > 0 ? `1RM ${formatearKg(rm)}` : '1RM —'}</Text>
+                          ) : null}
+                        </View>
+                      </View>
                       <Feather name="chevron-right" size={16} color={TOKENS.colors.textMuted} style={styles.chevron} />
                     </Pulsable>
                   );
@@ -426,7 +431,7 @@ const styles = StyleSheet.create({
   },
   cabeceraTextos: { flex: 1, marginRight: TOKENS.spacing.sm },
   etiquetaCabecera: { ...TOKENS.typography.labelCategory },
-  titulo: { ...TOKENS.typography.title },
+  titulo: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   filaNota: { flexDirection: 'row', alignItems: 'flex-start', marginTop: TOKENS.spacing.xs },
   iconoNota: { marginTop: 2, marginRight: TOKENS.spacing.xs },
   textoNota: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flex: 1 },
@@ -444,10 +449,9 @@ const styles = StyleSheet.create({
   filaFichasApiladas: { flexDirection: 'column' },
   // Spec 126 (RF-3): `flex: 1` solo en fila; en columna (flexBasis 0) la ficha se quedaría sin alto.
   fichaEnFila: { flex: 1 },
+  // Spec 299: cifras en columnas, sin caja.
   ficha: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm,
+    paddingVertical: TOKENS.spacing.sm,
   },
   fichaTitulo: { ...TOKENS.typography.metricLabel },
   fichaValor: { ...TOKENS.typography.metricValue, fontSize: TOKENS.fontSize.lg, marginTop: TOKENS.spacing.xs },
@@ -477,7 +481,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderSubtle,
   },
-  fechaSesion: { flex: 1.4, fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary },
+  cuerpoSesion: { flex: 1 },
+  datosSesion: { flexDirection: 'row', marginTop: TOKENS.spacing.xs },
+  fechaSesion: { fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary },
   serieSesion: { flex: 1, fontSize: TOKENS.fontSize.sm, fontWeight: '700', color: TOKENS.colors.textPrimary },
   rmSesion: { flex: 1, fontSize: TOKENS.fontSize.sm, color: TOKENS.colors.textSecondary, textAlign: 'right' },
   filaSesionPulsada: { backgroundColor: TOKENS.colors.surfaceElevated },

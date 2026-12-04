@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Platform,
@@ -22,15 +22,28 @@ import {
   useVentanaBaja,
 } from '../utils/barraPestanas';
 import { TOKENS } from '../theme/tokens';
-import { BannerHistorial, Boton, EncabezadoPantalla, Esqueleto, EstadoVacio, Tocable } from './base';
-import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
+import {
+  BannerHistorial,
+  BarraCompacta,
+  BarraProgreso,
+  Boton,
+  CifraHeroe,
+  EncabezadoPantalla,
+  EncabezadoSeccion,
+  Esqueleto,
+  EstadoVacio,
+  Seccion,
+  Tocable,
+} from './base';
+import { etiquetaFechaConAnioSiOtro, fechaCortaDiaMes, fechaEncabezado } from '../utils/etiquetasFecha';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
-import { minutosDeCronometro, ultimaMateriaUsada } from '../utils/cronometroEstudio';
+import { OLVIDO_MS, TEXTO_AVISO_OLVIDO, ultimaMateriaUsada } from '../utils/cronometroEstudio';
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import { useEscalaEfectiva } from '../utils/escalaTexto';
 import { useEstudio } from '../utils/useEstudio';
 import SelectorSemanal from './SelectorSemanal';
@@ -39,12 +52,13 @@ import SesionEstudioModal from './SesionEstudioModal';
 import DetalleSesionEstudioModal from './DetalleSesionEstudioModal';
 import GestionMateriasModal from './GestionMateriasModal';
 import ResumenEstudioCard from './ResumenEstudioCard';
+import { hayApuntesHoy } from '../utils/resumenEstudio';
 import TarjetaPlanRepaso from './estudio/TarjetaPlanRepaso';
 import EstadisticasEstudioCard from './EstadisticasEstudioCard';
 import HojaMetaEstudio from './estudio/HojaMetaEstudio';
 import HojaMateriaCronometro from './estudio/HojaMateriaCronometro';
 import { materiasActivas } from '../utils/validacionEstudio';
-import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
+import { META_ESTUDIO_POR_DEFECTO, minutosDelDia } from '../utils/metaEstudio';
 
 /**
  * Spec 105g: ancho mínimo de la barra para «Nueva sesión» y «Cronómetro» con texto en una fila. Por debajo
@@ -66,7 +80,6 @@ const CONFIG_RESORTE = {
 const PastillaFiltro = React.memo(function PastillaFiltro({
   etiqueta,
   esActiva,
-  categoria,
   onPress,
 }) {
   const scale = useSharedValue(1);
@@ -89,10 +102,10 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
   };
 
   return (
-    <Animated.View style={[styles.envoltorioPastilla, estiloAnimado]}>
+    <Animated.View style={estiloAnimado}>
       <Tocable
         accessibilityLabel={`Filtrar por ${etiqueta}`}
-        style={[styles.pastillaFiltro, esActiva && styles.pastillaFiltroActiva]}
+        style={styles.pastillaFiltro}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
@@ -100,21 +113,6 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
         aria-selected={esActiva}
         hitSlop={{ top: 4, bottom: 4, left: 0, right: 0 }}
       >
-        {categoria ? (
-          <View
-            style={[
-              styles.puntoCategoriaPastilla,
-              { backgroundColor: categoria === 'Escuela' ? TOKENS.colors.textPrimary : TOKENS.colors.textSecondary },
-            ]}
-          />
-        ) : (
-          <Feather
-            name="grid"
-            size={12}
-            color={esActiva ? TOKENS.colors.textInverse : TOKENS.colors.textSecondary}
-            style={{ marginRight: 6 }}
-          />
-        )}
         <Text
           style={[
             styles.textoPastillaFiltro,
@@ -124,6 +122,8 @@ const PastillaFiltro = React.memo(function PastillaFiltro({
         >
           {etiqueta}
         </Text>
+        {/* Spec 291 (CA-2): la pestaña elegida lleva una raya salvia de 2 px debajo. */}
+        {esActiva ? <View style={styles.indicadorPestana} /> : null}
       </Tocable>
     </Animated.View>
   );
@@ -253,8 +253,7 @@ export default function EstudioView({
     }
   }, []);
   const barraEstrecha = medidaBarra.ancho > 0 && medidaBarra.ancho < ANCHO_MIN_BARRA_EN_FILA;
-  const apilarBarra = escalaTexto > 1;
-  const cronoSoloIcono = !apilarBarra && barraEstrecha;
+  const cronoSoloIcono = barraEstrecha || escalaTexto > 1; // Spec 308 CA-2: siempre en una fila
   const altoBarraFija = medidaBarra.alto > 0 ? medidaBarra.alto : ALTO_BARRA_ACCION_FIJA;
 
   const esHoy = fechaSeleccionada === fechaHoy;
@@ -264,6 +263,10 @@ export default function EstudioView({
   );
 
   const sesionesAMostrar = materiaFiltro ? sesionesDeMateria : sesionesDelDia;
+  // Spec 291 (CA-1): la cifra del día son los minutos estudiados en el día elegido.
+  const minutosDia = useMemo(() => minutosDelDia(sesionesDelDia, fechaSeleccionada), [sesionesDelDia, fechaSeleccionada]);
+  const metaCumplida = metaEstudioMin > 0 && minutosDia >= metaEstudioMin;
+  const fechaCortaDia = fechaCortaDiaMes(fechaSeleccionada);
 
 
   // Manejadores
@@ -331,7 +334,9 @@ export default function EstudioView({
 
   const handleDescartarCronometro = useCallback(() => {
     vibrarSeleccionBascula();
-    mostrarAlerta('¿Descartar el cronómetro?', `Se perderán ${minutosDeCronometro(transcurridoCrono())} min medidos.`, [
+    // Spec 307 (CA-6c): aquí no se redondea hacia arriba (a los 2:34, «2 min»); el formulario redondea como siempre.
+    const minutosMedidos = Math.floor((Number(transcurridoCrono()) || 0) / 60000);
+    mostrarAlerta('¿Descartar el cronómetro?', `Se perderán ${minutosMedidos} min medidos.`, [
       { text: 'Seguir', style: 'cancel' },
       { text: 'Descartar', style: 'destructive', onPress: () => descartarCrono() },
     ]);
@@ -341,18 +346,60 @@ export default function EstudioView({
     ? `materia-${materiaFiltro}`
     : `dia-${fechaSeleccionada}`;
 
-  const cabecera = (
+  // Spec 287: la cabecera va dentro de la lista; al cambiar de día o de materia la lista vuelve arriba.
+  const { compacta, onScroll, reiniciar } = useCabeceraEncogible();
+  const listaRef = useRef(null);
+  useEffect(() => {
+    listaRef.current?.scrollToOffset({ offset: 0, animated: false });
+    reiniciar();
+  }, [claveTransicion, reiniciar]);
+  // Spec 308 (CA-2): si el resultado de IA queda bajo la barra fija al llegar, la lista se desplaza hasta él.
+  const resumenRef = useRef(null);
+  const offsetListaRef = useRef(0);
+  const analizandoPrevioRef = useRef(analizando);
+  const altoOcultoAbajo = altoBarraPestanas(insets.bottom, baja) + altoBarraFija;
+  useEffect(() => {
+    const termino = analizandoPrevioRef.current && !analizando;
+    analizandoPrevioRef.current = analizando;
+    if (!termino || !entradaResumen) return undefined;
+    const id = setTimeout(() => {
+      const lista = listaRef.current?.getNativeScrollRef?.();
+      const tarjeta = resumenRef.current;
+      if (!lista?.measureInWindow || !tarjeta?.measureInWindow) return;
+      lista.measureInWindow((_x, yLista, _ancho, altoLista) => {
+        tarjeta.measureInWindow((_x2, yTarjeta, _ancho2, altoTarjeta) => {
+          const exceso = yTarjeta + altoTarjeta + TOKENS.spacing.md - (yLista + altoLista - altoOcultoAbajo);
+          // Sin pasar el borde de arriba de la tarjeta por encima de la lista.
+          const desplazar = Math.min(exceso, yTarjeta - yLista);
+          if (desplazar > 0) {
+            listaRef.current?.scrollToOffset({ offset: offsetListaRef.current + desplazar, animated: true });
+          }
+        });
+      });
+    }, 0);
+    return () => clearTimeout(id);
+  }, [analizando, entradaResumen, altoOcultoAbajo]);
+  const alDesplazarLista = useCallback(
+    (evento) => {
+      offsetListaRef.current = evento.nativeEvent.contentOffset.y;
+      onScroll(evento);
+    },
+    [onScroll]
+  );
+  const accionAjustes =
+    typeof onAbrirAjustes === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+      : undefined;
+
+  // Spec 291: arriba, título y semana; las pestañas de materia van debajo de la cifra del día.
+  const cabeceraArriba = (
     <>
         {/* 1. Cabecera (Spec 043) */}
         <EncabezadoPantalla
           sinInsetSuperior
           titulo="Estudio"
           subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada, fechaHoy)}
-          accion={
-            typeof onAbrirAjustes === 'function'
-              ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-              : undefined
-          }
+          accion={accionAjustes}
         />
 
         {/* 2. Selector Semanal (Visible en modo por día) */}
@@ -364,7 +411,11 @@ export default function EstudioView({
             navegable
           />
         ) : null}
+    </>
+  );
 
+  const pestanasMaterias = (
+    <>
         {/* 3. Filtros Horizontales por Materia. Spec 109: sus pestañas van en un tablist (flechas). */}
         <View
           style={styles.contenedorFiltros}
@@ -387,7 +438,6 @@ export default function EstudioView({
               <PastillaFiltro
                 key={mat.id}
                 etiqueta={mat.nombre}
-                categoria={mat.categoria}
                 esActiva={materiaFiltro === mat.id}
                 onPress={() => setMateriaFiltro(mat.id)}
               />
@@ -404,10 +454,10 @@ export default function EstudioView({
                 setModalGestionMateriasVisible(true);
               }}
             >
-              <Feather name="sliders" size={12} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
               <Text style={styles.textoPastillaFiltro} numberOfLines={1}>
                 Materias
               </Text>
+              <Feather name="chevron-right" size={14} color={TOKENS.colors.textSecondary} />
             </Tocable>
           </ScrollView>
         </View>
@@ -416,8 +466,13 @@ export default function EstudioView({
 
   return (
     <View style={styles.contenedor}>
-      {/* 1-3. Cabecera, semana y filtros. Spec 269 (CA-9): con poco alto en la web van dentro de la lista. */}
-      {baja && datosCargados ? null : cabecera}
+      {/* 1-3. Cabecera, semana y filtros. Spec 287: mientras carga van sobre el esqueleto; luego, dentro de la lista. */}
+      {!datosCargados ? (
+        <>
+          {cabeceraArriba}
+          {pestanasMaterias}
+        </>
+      ) : null}
 
       {/* 4. Cuerpo de Sesiones con FadeIn */}
       {!datosCargados ? (
@@ -429,12 +484,13 @@ export default function EstudioView({
           </Text>
         </View>
       ) : (
+        // Spec 287: sin key para no remontar la cabecera.
         <Animated.View
-          key={claveTransicion}
           entering={FadeIn.duration(180)}
           style={styles.areaListaAnimada}
         >
           <FlatList
+            ref={listaRef}
             testID="lista-estudio"
             data={sesionesAMostrar}
             keyExtractor={(item) => item.id}
@@ -455,7 +511,38 @@ export default function EstudioView({
             // para dejar sitio a las sesiones en pantallas pequeñas o con letra grande.
             ListHeaderComponent={
               <>
-                {baja ? cabecera : null}
+                {cabeceraArriba}
+                {/* Spec 114 (RF-1) y Spec 291 (CA-1): minutos del día con su meta propia. */}
+                {!materiaFiltro ? (
+                  <View style={styles.bloqueMeta} testID="fila-meta-estudio">
+                    <CifraHeroe
+                      testID="hero-estudio"
+                      valor={String(minutosDia)}
+                      unidad={esHoy ? 'min hoy' : `min el ${fechaCortaDia}`}
+                      cumplida={metaCumplida}
+                    />
+                    <View style={styles.filaMeta}>
+                      <Text style={styles.textoMeta}>{`de ${metaEstudioMin} min`}</Text>
+                      <Boton
+                        variante="fantasma"
+                        tamano="pequeno"
+                        texto="Cambiar"
+                        etiqueta="Cambiar meta diaria de estudio"
+                        onPress={() => {
+                          vibrarSeleccionBascula();
+                          setHojaMetaVisible(true);
+                        }}
+                      />
+                    </View>
+                    <BarraProgreso
+                      valor={minutosDia}
+                      meta={metaEstudioMin}
+                      cumplida={metaCumplida}
+                      etiquetaAccesible="Meta diaria de estudio"
+                    />
+                  </View>
+                ) : null}
+                {pestanasMaterias}
                 {!materiaFiltro && !esHoy ? (
                   <BannerHistorial
                     fecha={fechaSeleccionada}
@@ -464,21 +551,36 @@ export default function EstudioView({
                     style={styles.banner}
                   />
                 ) : null}
-
-                {/* Spec 114 (RF-1): meta diaria propia. */}
-                <View style={styles.filaMeta} testID="fila-meta-estudio">
-                  <Text style={styles.textoMeta}>{`Meta diaria: ${metaEstudioMin} min`}</Text>
-                  <Boton
-                    variante="fantasma"
-                    tamano="pequeno"
-                    texto="Cambiar"
-                    etiqueta={`Cambiar la meta diaria de estudio, ahora ${metaEstudioMin} minutos`}
-                    onPress={() => {
-                      vibrarSeleccionBascula();
-                      setHojaMetaVisible(true);
-                    }}
-                  />
-                </View>
+                {/* Spec 291 (CA-5) y Spec 317 (CA-1): resumen del día y plan de repaso como filas bajo «Con IA», antes de las sesiones. */}
+                {!materiaFiltro ? (
+                  <Seccion titulo="Con IA">
+                    {/* Spec 043 y Spec 317 (CA-2): solo con resumen guardado o, hoy, con apuntes que analizar. */}
+                    {entradaResumen || (esHoy && hayApuntesHoy(sesionesDelDia)) ? (
+                    <View ref={resumenRef} collapsable={false}>
+                    <ResumenEstudioCard
+                      esHoy={esHoy}
+                      hayDatos={datosCargados}
+                      sesionesHoy={sesionesDelDia}
+                      entradaResumen={entradaResumen}
+                      analizando={analizando}
+                      progreso={progreso}
+                      onAnalizar={manejarAnalizar}
+                      onAbrirConfiguracion={onAbrirConfiguracion}
+                    />
+                    </View>
+                    ) : null}
+                    {/* Spec 117 (I5): plan de repaso de 14 días. */}
+                    <TarjetaPlanRepaso
+                      fechaHoy={fechaHoy}
+                      sesiones={sesionesExternas}
+                      materias={materiasExternas}
+                      onIrAConfiguracion={onAbrirConfiguracion}
+                    />
+                  </Seccion>
+                ) : null}
+                <EncabezadoSeccion
+                  etiqueta={materiaFiltro ? 'Sesiones' : esHoy ? 'Sesiones de hoy' : `Sesiones del ${fechaCortaDia}`}
+                />
               </>
             }
             ListEmptyComponent={
@@ -491,7 +593,6 @@ export default function EstudioView({
                       ? 'Aún no hay sesiones hoy.'
                       : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
                 }
-                vistaPrevia={!materiaFiltro && esHoy ? 2 : 0}
               />
             }
             ListFooterComponent={
@@ -504,41 +605,25 @@ export default function EstudioView({
                     fechaHoy={fechaHoy}
                     fechaReferencia={fechaSeleccionada}
                   />
-                  {/* Spec 043: sin sesiones ni resumen guardado no se muestra (antes era un aviso vacío). */}
-                  {sesionesDelDia.length > 0 || entradaResumen ? (
-                  <ResumenEstudioCard
-                    esHoy={esHoy}
-                    hayDatos={datosCargados}
-                    sesionesHoy={sesionesDelDia}
-                    entradaResumen={entradaResumen}
-                    analizando={analizando}
-                    progreso={progreso}
-                    onAnalizar={manejarAnalizar}
-                    onAbrirConfiguracion={onAbrirConfiguracion}
-                  />
-                  ) : null}
-                  {/* Spec 117 (I5): plan de repaso de 14 días, en su propia tarjeta. */}
-                  <TarjetaPlanRepaso
-                    fechaHoy={fechaHoy}
-                    sesiones={sesionesExternas}
-                    materias={materiasExternas}
-                    onIrAConfiguracion={onAbrirConfiguracion}
-                  />
                 </>
               ) : null
             }
             contentContainerStyle={[
-              styles.listaContenido,
+              // Spec 309 (CA-6): sin el salto de 4 px; la cabecera queda como en Entrenos.
               // Spec 093: hueco = bottom de la barra + su alto + spacing.md, para que nada quede detrás.
               // Spec 105g: el alto es el medido (con letra grande la barra crece).
-              { paddingBottom: altoBarraPestanas(insets.bottom, baja) + altoBarraFija + TOKENS.spacing.md },
+              // Spec 304 (CA-2): el aire pasa a spacing.xl, como en Nutrición.
+              { paddingBottom: altoBarraPestanas(insets.bottom, baja) + altoBarraFija + TOKENS.spacing.xl },
             ]}
             // Spec 105c: en la web, el foco por Tab no queda detrás de la barra fija ni de las pestañas.
             style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom, baja) + altoBarraFija)}
             showsVerticalScrollIndicator={false}
+            onScroll={alDesplazarLista}
+            scrollEventThrottle={16}
           />
         </Animated.View>
       )}
+      <BarraCompacta titulo="Estudio" visible={compacta} accion={accionAjustes} />
 
       {/* 5. Botón Primario Sticky en Thumb-Zone (54dp) */}
       <View
@@ -563,7 +648,7 @@ export default function EstudioView({
             onPausaEnfocada={limpiarEnfocarPausa}
           />
         ) : (
-          <View testID="fila-barra-estudio" style={[styles.filaBarra, apilarBarra && styles.filaBarraApilada]}>
+          <View testID="fila-barra-estudio" style={styles.filaBarra}>
             <Boton
               variante="primario"
               tamano="grande"
@@ -575,18 +660,16 @@ export default function EstudioView({
                   : `Nueva sesión de estudio el ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, fechaHoy)}`
               }
               onPress={handleAbrirNuevaSesion}
-              anchoCompleto={apilarBarra}
-              style={apilarBarra ? null : styles.botonNuevaSesion}
+              style={styles.botonNuevaSesion}
             />
             {esHoy && crono.cargado ? (
               <Boton
                 variante="secundario"
                 tamano="grande"
                 icono="play"
-                texto={cronoSoloIcono ? undefined : 'Cronómetro'}
+                texto={cronoSoloIcono ? 'Crono' : 'Cronómetro'} // Spec 312 (CA-3): nunca solo el play
                 etiqueta="Cronómetro de estudio: iniciar"
                 onPress={iniciarCronometro}
-                anchoCompleto={apilarBarra}
               />
             ) : null}
           </View>
@@ -603,6 +686,8 @@ export default function EstudioView({
           fechaHoy={fechaHoy}
           materias={materiasExternas}
           minutosIniciales={desdeCronometro?.minutos ?? null}
+          // Spec 310 (CA-5): al terminar un cronómetro de más de 3 h, aviso sobre el campo de minutos.
+          avisoMinutos={desdeCronometro?.minutos > OLVIDO_MS / 60000 ? TEXTO_AVISO_OLVIDO : null}
           materiaInicial={desdeCronometro?.materiaId ?? null}
           onCerrar={() => {
             setModalSesionVisible(false);
@@ -670,29 +755,25 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.canvas,
   },
   contenedorFiltros: {
-    marginBottom: 8,
-    marginTop: 4,
+    marginBottom: TOKENS.spacing.sm,
+    marginTop: TOKENS.spacing.xs,
   },
+  // Spec 291 (CA-2): pestañas de texto, sin fondo ni borde.
   scrollFiltrosContent: {
-    paddingVertical: 2,
-    gap: 8,
-  },
-  envoltorioPastilla: {
-    marginRight: 2,
+    gap: TOKENS.spacing.md,
   },
   pastillaFiltro: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 36,
-    paddingHorizontal: 14,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
+    minHeight: TOKENS.touchTarget.minSize,
   },
-  pastillaFiltroActiva: {
-    backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
+  indicadorPestana: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: TOKENS.borders.widthFocus,
+    backgroundColor: TOKENS.colors.accent,
   },
   textoPastillaFiltro: {
     ...TOKENS.typography.callout,
@@ -700,25 +781,16 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
   },
   textoPastillaFiltroActiva: {
-    color: TOKENS.colors.textInverse,
+    color: TOKENS.colors.textPrimary,
   },
   banner: { marginBottom: TOKENS.spacing.sm },
+  bloqueMeta: { marginTop: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   filaMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   textoMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
   filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
-  filaBarraApilada: { flexDirection: 'column' },
   botonNuevaSesion: { flex: 1 },
-  puntoCategoriaPastilla: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 6,
-  },
   areaListaAnimada: {
     flex: 1,
-  },
-  listaContenido: {
-    paddingTop: 4,
   },
   estadoCargando: {
     flex: 1,

@@ -100,6 +100,6 @@ export const GLOSARIO = Object.freeze([
   {
     clave: 'mapa',
     termino: 'Colores del mapa',
-    explicacion: `Cada cuadro es un día. Cuanto más claro, más completaste ese día. Niveles del 0 al 4: ${NIVELES}.`,
+    explicacion: `Cada cuadro es un día. Cuanto más intenso el color, más completaste ese día. Niveles del 0 al 4: ${NIVELES}.`,
   },
 ]);

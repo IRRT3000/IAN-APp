@@ -47,12 +47,18 @@ export const OPCIONES_TEMA = [
   { valor: 'claro', etiqueta: 'Claro' },
 ];
 export const NOTA_TEMA = 'La app se vuelve a abrir para aplicar el tema.';
+// Spec 307 (CA-3): en Expo Go la recarga no siempre ocurre; si a los 2 s sigue aquí, se dice cómo verlo.
+export const AVISO_TEMA_SIN_RECARGA = 'Cierra y vuelve a abrir IXN para ver el tema nuevo.';
+export const ESPERA_RECARGA_TEMA_MS = 2000;
 
 export default function SeccionPantalla() {
-  const [tema, setTema] = useState(null);
+  // Spec 303 (CA-7): sin preferencia guardada, «Como el sistema» se ve marcada desde el principio.
+  const [tema, setTema] = useState('sistema');
+  const cargado = useRef(false);
   useEffect(() => {
     let activo = true;
     leerPreferenciaTema().then((valor) => {
+      cargado.current = true;
       if (activo) setTema(valor);
     });
     return () => {
@@ -61,8 +67,11 @@ export default function SeccionPantalla() {
   }, []);
   // Spec 252 (CA-5): guarda y reabre la app, porque los estilos se crean al cargar cada pantalla.
   const cambiando = useRef(false);
+  const [sinRecarga, setSinRecarga] = useState(false);
+  const temporizadorRecarga = useRef(null);
+  useEffect(() => () => clearTimeout(temporizadorRecarga.current), []);
   const cambiarTema = async (valor) => {
-    if (valor === tema || cambiando.current) return;
+    if ((cargado.current && valor === tema) || cambiando.current) return;
     cambiando.current = true;
     try {
       await guardarTema(valor);
@@ -72,9 +81,16 @@ export default function SeccionPantalla() {
       return;
     }
     setTema(valor);
+    // Spec 307 (CA-3): si la app no se recarga en 2 s, aviso visible (se limpia al desmontar).
+    clearTimeout(temporizadorRecarga.current);
+    temporizadorRecarga.current = setTimeout(() => {
+      cambiando.current = false;
+      setSinRecarga(true);
+    }, ESPERA_RECARGA_TEMA_MS);
     try {
       await reloadAppAsync('Tema cambiado');
     } catch {
+      clearTimeout(temporizadorRecarga.current);
       cambiando.current = false;
       mostrarAlerta('Tema guardado', 'Se verá la próxima vez que abras IXN.');
     }
@@ -107,6 +123,11 @@ export default function SeccionPantalla() {
         ))}
       </View>
       <Text style={styles.nota}>{NOTA_TEMA}</Text>
+      {sinRecarga ? (
+        <Text style={styles.avisoTema} role="alert" accessibilityLiveRegion="polite">
+          {AVISO_TEMA_SIN_RECARGA}
+        </Text>
+      ) : null}
 
       <Text style={[styles.titulo, styles.tituloTamano]}>Tamaño de texto</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel="Tamaño de texto" style={styles.chips}>
@@ -155,11 +176,9 @@ export default function SeccionPantalla() {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: C.surfaceElevated,
-    borderWidth: 1,
-    borderColor: C.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderSubtle,
     marginBottom: 20,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
@@ -180,4 +199,5 @@ const styles = StyleSheet.create({
   tituloTamano: { marginTop: TOKENS.spacing.md },
   titulo: { color: C.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600' },
   nota: { color: C.textMuted, fontSize: TOKENS.fontSize.xs, marginTop: TOKENS.spacing.sm },
+  avisoTema: { color: C.textPrimary, fontSize: TOKENS.fontSize.xs, fontWeight: '600', marginTop: TOKENS.spacing.sm },
 });

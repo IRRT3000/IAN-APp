@@ -94,13 +94,16 @@ describe('CA-g2: barra de Estudio', () => {
   };
   const direccion = () => StyleSheet.flatten(screen.getByTestId('fila-barra-estudio').props.style).flexDirection;
 
-  test('con el tamaño de texto en 1,3 se apilan', async () => {
+  test('con el tamaño de texto en 1,3 siguen en una fila y «Cronómetro» va solo con icono (Spec 308 CA-2)', async () => {
     fijarTamanoTexto('muy_grande');
     await montar();
-    expect(direccion()).toBe('column');
+    expect(direccion()).toBe('row');
+    expect(screen.queryByText('Cronómetro')).toBeNull();
+    expect(screen.getByLabelText('Cronómetro de estudio: iniciar')).toBeTruthy();
   });
 
-  test('con letra normal: a 390 en fila con texto; a 280 en fila con «Cronómetro» de solo icono 52 × 52', async () => {
+  // Spec 312 (CA-3): el play ya no va solo; en estrecho dice «Crono» (alto 52, ancho según el texto).
+  test('con letra normal: a 390 en fila con texto; a 280 en fila con «Crono» de alto 52', async () => {
     await montar();
     await fireEvent(screen.getByTestId('barra-nueva-sesion'), 'layout', layout(390, 85));
     expect(direccion()).toBe('row');
@@ -110,17 +113,18 @@ describe('CA-g2: barra de Estudio', () => {
     expect(screen.queryByText('Cronómetro')).toBeNull();
     const crono = screen.getByRole('button', { name: 'Cronómetro de estudio: iniciar' });
     const estilo = StyleSheet.flatten(typeof crono.props.style === 'function' ? crono.props.style({ pressed: false }) : crono.props.style);
-    expect(estilo.width).toBe(52);
+    expect(screen.getByText('Crono')).toBeTruthy();
     expect(estilo.minHeight).toBe(52);
   });
 
+  // Spec 304 (CA-2): el aire bajo la barra pasa de spacing.md a spacing.xl.
   test('el hueco de la lista usa el alto medido de la barra', async () => {
     fijarTamanoTexto('muy_grande');
     await montar();
     const relleno = () => StyleSheet.flatten(screen.getByTestId('lista-estudio').props.contentContainerStyle).paddingBottom;
-    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.md);
+    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.xl);
     await fireEvent(screen.getByTestId('barra-nueva-sesion'), 'layout', layout(390, 160));
-    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + 160 + TOKENS.spacing.md);
+    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + 160 + TOKENS.spacing.xl);
   });
 });
 

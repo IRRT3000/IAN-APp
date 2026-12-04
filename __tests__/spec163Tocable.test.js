@@ -68,7 +68,8 @@ describe('Spec 163', () => {
     );
     // input y textarea fuera a propósito: :focus-visible también se activa al tocarlos y ya tienen borde de foco.
     ['input', 'textarea'].forEach((sel) => expect(html).not.toContain(`${sel}:focus-visible`));
-    expect(html).toMatch(/outline:\s*2px solid #EDEBE6;\s*outline-offset:\s*2px;/);
+    // Spec 314 (CA-2): anillo de dos tonos.
+    expect(html).toMatch(/outline:\s*2px solid #1A1917;\s*outline-offset:\s*2px;\s*box-shadow:\s*0 0 0 2px #EDEBE6;/);
     // Spec 137 sigue igual.
     expect(html).toMatch(/\[role="heading"\]\[tabindex="-1"\]:focus \{\s*outline: none;/);
   });

@@ -82,7 +82,7 @@ describe('CA-2: media semanal en Nutrición', () => {
     ]);
     await montar();
     expect(
-      screen.getByText('Media de esta semana: 2100 kcal y 120 g de proteína (2 días completos)')
+      screen.getByText('Media de esta semana: 2100 kcal y 120 g de proteína (2 días)')
     ).toBeTruthy();
   });
 
@@ -102,7 +102,7 @@ describe('CA-2: media semanal en Nutrición', () => {
     await montar();
     await elegirDia('2026-11-20');
     expect(
-      screen.getByText('Media de esa semana: 2000 kcal y 110 g de proteína (2 días completos)')
+      screen.getByText('Media de esa semana: 2000 kcal y 110 g de proteína (2 días)')
     ).toBeTruthy();
     expect(screen.queryByText(/^Media de esta semana/)).toBeNull();
   });

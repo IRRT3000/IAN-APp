@@ -9,6 +9,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Tocable from './base/Tocable';
+import DestelloIA from './base/DestelloIA';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
@@ -31,7 +32,7 @@ import Boton from './base/Boton';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import { numeroEstricto } from '../utils/entradaNumerica';
 import { mostrarAlerta } from '../utils/alertUtils';
-import { Chip } from './base';
+import { Chip, ContadorCaracteres } from './base';
 import { FACTORES_PORCION, escalarPlato, textoFactor } from '../utils/buscarPlatos';
 
 export const AVISO_NO_ES_COMIDA =
@@ -419,7 +420,7 @@ export default function ModalComidaManual({
               </Text>
               <Tocable
                 accessibilityRole="button"
-                accessibilityLabel={escaneando ? 'Cerrar el escáner' : 'Cerrar sin guardar'}
+                accessibilityLabel="Cerrar"
                 style={styles.botonCerrar}
                 onPress={cerrar}
               >
@@ -451,15 +452,22 @@ export default function ModalComidaManual({
                 />
               ) : null}
               <Text style={styles.etiquetaCampo}>Nombre del plato</Text>
-              <TextInput
-                accessibilityLabel="Nombre del plato, obligatorio"
-                style={styles.inputSimple}
-                value={nombre}
-                onChangeText={setNombre}
-                maxLength={LIMITE_NOMBRE_COMIDA}
-                placeholder="Ej. Pollo con arroz"
-                placeholderTextColor={TOKENS.colors.textMuted}
-              />
+              {/* Spec 311 (CA-2): el borde lo dibuja el View; así Android pinta el lado derecho aunque el texto se desplace. */}
+              <View style={[styles.inputSimple, propios.campoNombre, propios.marcoNombre]}>
+                <TextInput
+                  accessibilityLabel="Nombre del plato, obligatorio"
+                  style={propios.textoNombre}
+                  value={nombre}
+                  onChangeText={setNombre}
+                  maxLength={LIMITE_NOMBRE_COMIDA}
+                  placeholder="Ej. Pollo con arroz"
+                  placeholderTextColor={TOKENS.colors.textMuted}
+                />
+              </View>
+              {/* Spec 305 (CA-8): cerca del tope se ve cuánto queda (el tope lo pone `maxLength`, sin recorte al guardar). */}
+              {nombre.length >= LIMITE_NOMBRE_COMIDA * 0.8 ? (
+                <ContadorCaracteres actual={nombre.length} max={LIMITE_NOMBRE_COMIDA} />
+              ) : null}
 
               {conIA ? (
                 <>
@@ -484,7 +492,7 @@ export default function ModalComidaManual({
                     onPress={calcularConIA}
                     style={[styles.botonSecundario, propios.botonIA, !puedeCalcular && propios.botonIAApagado]}
                   >
-                    <Feather name="zap" size={16} color={TOKENS.colors.textPrimary} style={propios.iconoIA} />
+                    <DestelloIA tamano={16} style={propios.iconoIA} />
                     <Text style={styles.textoBotonSecundario}>{calculando ? 'Calculando…' : 'Calcular con IA'}</Text>
                   </Tocable>
                   {errorIA ? (
@@ -525,7 +533,7 @@ export default function ModalComidaManual({
                     <TextInput
                       accessibilityLabel={campo.etiqueta}
                       aria-invalid={Boolean(erroresCampos[campo.clave]) || undefined}
-                      style={styles.inputMacro}
+                      style={[styles.inputMacro, valores[campo.clave] === '' && propios.inputMacroVacio]}
                       keyboardType={campo.teclado}
                       value={valores[campo.clave]}
                       onChangeText={(texto) => cambiarValor(campo.clave, texto)}
@@ -632,6 +640,8 @@ export default function ModalComidaManual({
 }
 
 const propios = StyleSheet.create({
+  // Spec 314 (CA-5): vacío, el ejemplo «Ej. 450» va sin negrita para no parecer un valor.
+  inputMacroVacio: { fontWeight: '400' },
   multilinea: { minHeight: 72, textAlignVertical: 'top', paddingTop: TOKENS.spacing.sm },
   iconoIA: { marginRight: TOKENS.spacing.xs },
   botonIA: { flex: 0, marginRight: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: TOKENS.spacing.md },
@@ -640,8 +650,18 @@ const propios = StyleSheet.create({
   lista: { marginTop: TOKENS.spacing.md },
   errorCampo: { ...TOKENS.typography.caption, color: TOKENS.colors.danger, marginTop: TOKENS.spacing.xs },
   // Spec 104: el borde lo dibuja la caja de la macro, así que el error la pone en rojo a ella.
-  cajaConError: { borderColor: TOKENS.colors.danger },
+  cajaConError: { borderBottomColor: TOKENS.colors.danger }, // Spec 299: la raya del campo
   botonEscanear: { marginBottom: TOKENS.spacing.md },
+  // Spec 307 (CA-6f): en Android el campo de una línea crecía con el texto y se cortaba por la derecha;
+  // se ata al ancho de la tarjeta. Spec 308 (CA-5): sin `maxWidth: '100%'`, que al redondear lo hacía 1–2 px más ancho.
+  campoNombre: { alignSelf: 'stretch' },
+  marcoNombre: { justifyContent: 'center', paddingHorizontal: 0 },
+  textoNombre: {
+    color: TOKENS.colors.textPrimary,
+    fontSize: TOKENS.fontSize.md,
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingHorizontal: TOKENS.spacing.sm + 4,
+  },
   filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
   avisoMacros: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.sm },

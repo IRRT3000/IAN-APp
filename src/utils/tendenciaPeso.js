@@ -64,11 +64,8 @@ export function serieTendencia(puntos) {
   });
 }
 
-/**
- * Kg por semana (2 decimales) entre el último punto y el candidato con ≥ 7 días de separación más cercano a
- * 14 días (en empate, el más antiguo). null con menos de 3 puntos o sin candidato.
- */
-export function ritmoSemanal(serie) {
+// Spec 307: punto de comparación del ritmo (compartido con `diasDelRitmo`).
+function candidatoRitmo(serie) {
   if (!Array.isArray(serie) || serie.length < 3) return null;
   const ultimo = serie[serie.length - 1];
   let elegido = null;
@@ -84,10 +81,24 @@ export function ritmoSemanal(serie) {
       elegido = { p, d };
     }
   }
+  return elegido ? { ...elegido, ultimo } : null;
+}
+
+/**
+ * Kg por semana (2 decimales) entre el último punto y el candidato con ≥ 7 días de separación más cercano a
+ * 14 días (en empate, el más antiguo). null con menos de 3 puntos o sin candidato.
+ */
+export function ritmoSemanal(serie) {
+  const elegido = candidatoRitmo(serie);
   if (!elegido) return null;
-  const ritmo = (ultimo.tendenciaExacta - elegido.p.tendenciaExacta) / (elegido.d / 7);
+  const ritmo = (elegido.ultimo.tendenciaExacta - elegido.p.tendenciaExacta) / (elegido.d / 7);
   const r = redondear2(ritmo);
   return r === 0 ? 0 : r; // evita -0
+}
+
+/** Spec 307 (CA-6d): días que abarca el ritmo de `ritmoSemanal` (para nombrar el periodo), o null. */
+export function diasDelRitmo(serie) {
+  return candidatoRitmo(serie)?.d ?? null;
 }
 
 /**

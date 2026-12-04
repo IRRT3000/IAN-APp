@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  titulo: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.md },
+  titulo: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.md },
   scroll: { flexShrink: 1 },
   scrollContenido: { alignItems: 'center' },
   error: { ...TOKENS.typography.callout, color: TOKENS.colors.danger, marginTop: TOKENS.spacing.sm },

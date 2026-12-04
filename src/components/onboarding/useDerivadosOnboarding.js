@@ -6,7 +6,8 @@
  */
 import { CATALOGO_OBJETIVOS, PASO_MEDIDAS, PASO_NACIMIENTO, SPRING_SNAPPY, fechaEnRangoAlta, formatearFechaLegible, obtenerMaxDiasMes } from './base';
 import { calcularEdadExacta, calcularTiempoEntrenando, obtenerFechaLocal } from '../../services/storage';
-import { fechaISOoNull, partesFechaISO } from '../../utils/validacionAlta';
+import { ESTATURA_MAX_CM, ESTATURA_MIN_CM, fechaISOoNull, partesFechaISO } from '../../utils/validacionAlta';
+import { PESO_MAX_KG, PESO_MIN_KG } from '../../utils/entradaNumerica';
 import { useCallback, useEffect, useMemo } from 'react';
 import { withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
@@ -56,6 +57,10 @@ export function useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaIni
   // Cálculo de IMC de referencia y barra proporcional en Paso 2
   const imcCalculado = useMemo(() => {
     if (typeof estaturaCm !== 'number' || typeof pesoInicialKg !== 'number') return null;
+    // Spec 305 (CA-1): solo con estatura (redondeada, como se valida y guarda) y peso en rango.
+    const estaturaRedondeada = Math.round(estaturaCm);
+    if (estaturaRedondeada < ESTATURA_MIN_CM || estaturaRedondeada > ESTATURA_MAX_CM) return null;
+    if (pesoInicialKg < PESO_MIN_KG || pesoInicialKg > PESO_MAX_KG) return null;
     const alturaM = estaturaCm / 100;
     if (!alturaM || alturaM <= 0 || !(pesoInicialKg > 0)) return null;
     const imc = Number((pesoInicialKg / (alturaM * alturaM)).toFixed(1));

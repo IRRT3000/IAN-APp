@@ -103,6 +103,8 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
                 {campo('diaInicio', 'Día de inicio', diaInicio, 2, PLACEHOLDER_FECHA.dia)}
+                {/* Spec 306 (CA-5): línea vacía como la del mes, para alinear − y + en las tres columnas. */}
+                <Text style={styles.spinnerSubNumber}>{''}</Text>
               </View>
               <BotonInteractivo
                 accessibilityLabel="Disminuir día de inicio"
@@ -128,7 +130,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
               <View style={styles.spinnerValueBox}>
                 {campo('mesInicio', 'Mes de inicio', mesInicio, 2, PLACEHOLDER_FECHA.mes)}
                 <Text style={styles.spinnerSubNumber}>
-                  {MESES_CORTOS[mesInicio - 1] || '—'}
+                  {MESES_CORTOS[mesInicio - 1] || ''}
                 </Text>
               </View>
               <BotonInteractivo
@@ -154,6 +156,7 @@ export const crearRenderPaso3Antiguedad = (ctx) => (...args) => {
               </BotonInteractivo>
               <View style={styles.spinnerValueBox}>
                 {campo('anioInicio', 'Año de inicio', anioInicio, 4, PLACEHOLDER_FECHA.anio)}
+                <Text style={styles.spinnerSubNumber}>{''}</Text>
               </View>
               <BotonInteractivo
                 accessibilityLabel="Disminuir año de inicio"

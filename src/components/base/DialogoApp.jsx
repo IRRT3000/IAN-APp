@@ -31,11 +31,13 @@ export const VARIANTES_DIALOGO = {
     texto: C.onAccent,
     borde: C.accent,
   },
+  // Spec 286: sin borde visible, igual que el secundario de `Boton.jsx`.
   secundario: {
-    fondo: C.surfaceElevated,
-    fondoPulsado: C.surfaceInteractive,
+    fondo: C.surfaceInteractive,
+    fondoPulsado: C.borderDefault,
     texto: C.textPrimary,
-    borde: C.borderStrong,
+    borde: C.surfaceInteractive,
+    bordePulsado: C.borderDefault,
   },
   peligro: {
     fondo: C.dangerBg,
@@ -164,7 +166,7 @@ function DialogoAppWeb() {
                     styles.boton,
                     {
                       backgroundColor: pressed ? v.fondoPulsado : v.fondo,
-                      borderColor: v.borde,
+                      borderColor: pressed ? (v.bordePulsado ?? v.borde) : v.borde,
                     },
                   ]}
                 >
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.lg,
     gap: TOKENS.spacing.sm,
   },
-  titulo: { ...T.headline, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   mensaje: { ...T.body, color: C.textSecondary },
   botones: {
     flexDirection: 'row',

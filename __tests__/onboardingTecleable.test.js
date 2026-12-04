@@ -25,6 +25,7 @@ import {
   rellenarYContinuar,
 } from '../test-utils/altaOnboarding';
 
+// Spec 312 (CA-8d): la cabecera dice «Paso N de M»; aquí se comprueba N con cualquier total.
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
 const ANIO = AHORA.getFullYear();
 
@@ -111,7 +112,7 @@ describe('CA-2: sin valores por defecto', () => {
   test.each([
     ['sin perfil', undefined],
     ['con un perfil saltado (Spec 093)', { ...storage.PERFIL_USUARIO_BASE, onboardingSaltado: true }],
-  ])('%s: nada elegido, campos vacíos y edad «-- AÑOS»', async (_caso, perfilInicial) => {
+  ])('%s: nada elegido, campos vacíos y edad «— años»', async (_caso, perfilInicial) => {
     await montar({ perfilInicial });
     await pulsarTexto('Empezar');
     await pulsarTexto('Continuar');
@@ -123,7 +124,7 @@ describe('CA-2: sin valores por defecto', () => {
 
     // Nacimiento
     ['Día de nacimiento', 'Mes de nacimiento', 'Año de nacimiento'].forEach((e) => expect(valorDe(e)).toBe(''));
-    expect(screen.getByText('-- AÑOS')).toBeTruthy();
+    expect(screen.getByText('— años')).toBeTruthy();
     expect(screen.queryAllByText(DATOS_INVENTADOS)).toHaveLength(0);
     await rellenarYContinuar(1, { ...DATOS_ALTA, nacimiento: { dia: '14', mes: '3', anio: '1990' } });
 
@@ -161,11 +162,11 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
       ['Paso 5', 'Elige tu objetivo para calcular tu meta.'],
     ];
     for (const [paso, mensaje] of casos) {
-      expect(screen.getByText(paso)).toBeTruthy();
+      expect(screen.getByText(new RegExp(`^${paso} de \\d+$`))).toBeTruthy();
       anunciarError.mockClear();
       await pulsarTexto(paso === 'Paso 5' ? 'Guardar perfil' : 'Continuar');
       expect(screen.getByText(mensaje)).toBeTruthy();
-      expect(screen.getByText(paso)).toBeTruthy();
+      expect(screen.getByText(new RegExp(`^${paso} de \\d+$`))).toBeTruthy();
       expect(anunciarError).toHaveBeenCalledTimes(1);
       expect(anunciarError).toHaveBeenCalledWith(mensaje);
       if (paso === 'Paso 3') expect(invalido('Año de nacimiento')).toBe(true);
@@ -184,7 +185,7 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
     anunciarError.mockClear();
     await pulsarTexto('Continuar');
     expect(screen.getByText('Escribe el día, el mes y el año de inicio.')).toBeTruthy();
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
     expect(anunciarError).toHaveBeenCalledTimes(1);
     expect(guardado).not.toHaveBeenCalled();
   });
@@ -213,7 +214,7 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
     await pulsarTexto('Continuar');
     expect(screen.getByText('Abril tiene 30 días.')).toBeTruthy();
     expect(invalido('Día de nacimiento')).toBe(true);
-    expect(screen.getByText('Paso 3')).toBeTruthy();
+    expect(screen.getByText(/^Paso 3 de \d+$/)).toBeTruthy();
   });
 
   test('una estatura fuera de rango no avanza y dice el rango', async () => {
@@ -226,7 +227,7 @@ describe('CA-3: «Continuar» sin responder no avanza', () => {
     await pulsarTexto('Continuar');
     expect(screen.getByText('La estatura va de 120 a 230 cm.')).toBeTruthy();
     expect(invalido('Estatura en centímetros')).toBe(true);
-    expect(screen.getByText('Paso 4')).toBeTruthy();
+    expect(screen.getByText(/^Paso 4 de \d+$/)).toBeTruthy();
   });
 });
 
@@ -314,7 +315,7 @@ describe('CA-6: peso objetivo opcional', () => {
     await pulsarTexto('Continuar');
     expect(screen.getByText('El peso objetivo va de 20 a 300 kg.')).toBeTruthy();
     expect(invalido('Peso objetivo en kilos, opcional')).toBe(true);
-    expect(screen.getByText('Paso 4')).toBeTruthy();
+    expect(screen.getByText(/^Paso 4 de \d+$/)).toBeTruthy();
   });
 
   test('si falla, sale el error, no se guarda el perfil y no se avanza', async () => {
@@ -324,7 +325,7 @@ describe('CA-6: peso objetivo opcional', () => {
     // Spec 249: Objetivo es el Paso 5 (sin el paso de experiencia).
     await guardarObjetivo();
     expect(screen.getByText('No se pudo guardar el peso objetivo. Inténtalo de nuevo o déjalo vacío.')).toBeTruthy();
-    expect(screen.getByText('Paso 5')).toBeTruthy();
+    expect(screen.getByText(/^Paso 5 de \d+$/)).toBeTruthy();
     expect(guardado).not.toHaveBeenCalled();
   });
 
@@ -341,7 +342,7 @@ describe('CA-6: peso objetivo opcional', () => {
 describe('CA-7: con un perfil completo se cargan sus valores', () => {
   test('modoEdicion muestra 1995, 165 y «60,5»', async () => {
     await montar({ modoEdicion: true, perfilInicial: PERFIL_COMPLETO });
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
     await pulsarTexto('Continuar');
     expect(screen.getByLabelText('Seleccionar Mujer')).toBeChecked();
     await pulsarTexto('Continuar');

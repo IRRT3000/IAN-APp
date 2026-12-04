@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { StyleSheet, processColor } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import EstadoVacio, { filasVistaPrevia } from '../src/components/base/EstadoVacio';
+import EstadoVacio from '../src/components/base/EstadoVacio';
 import AnilloProgreso from '../src/components/base/AnilloProgreso';
 import { TOKENS } from '../src/theme/tokens';
 
@@ -18,20 +18,17 @@ const mismoColor = (valor, esperado) =>
   expect(typeof valor === 'string' ? valor : valor.payload).toBe(typeof valor === 'string' ? esperado : processColor(esperado));
 
 describe('EstadoVacio (CA-1, CA-4)', () => {
-  test('bloque con borde discontinuo de 1 px, radio lg y frase en textSecondary', async () => {
+  // Spec 295 (CA-3): el bloque ya no lleva borde discontinuo ni radio.
+  test('bloque sin borde ni radio y frase en textSecondary', async () => {
     await render(<EstadoVacio icono="activity" frase="Aún no hay ejercicios hoy." />);
     const frase = screen.getByText('Aún no hay ejercicios hoy.');
     expect(StyleSheet.flatten(frase.props.style).color).toBe(C.textSecondary);
     const json = screen.toJSON();
     const estilo = StyleSheet.flatten(json.props.style);
-    expect(estilo).toEqual(
-      expect.objectContaining({
-        borderWidth: 1,
-        borderStyle: 'dashed',
-        borderColor: C.borderDefault,
-        borderRadius: TOKENS.radii.lg,
-      })
-    );
+    expect(estilo.borderWidth).toBeUndefined();
+    expect(estilo.borderStyle).toBeUndefined();
+    expect(estilo.borderColor).toBeUndefined();
+    expect(estilo.borderRadius).toBeUndefined();
     expect(estilo.alignItems).not.toBe('center');
   });
 
@@ -40,23 +37,11 @@ describe('EstadoVacio (CA-1, CA-4)', () => {
     expect(screen.queryByTestId('estado-vacio-vista-previa', { includeHiddenElements: true })).toBeNull();
   });
 
-  test('con vista previa dibuja N filas ocultas al lector y la frase sigue legible', async () => {
+  // Spec 304 (CA-1): la prop vistaPrevia ya no existe; aunque se pase, no hay filas fantasma.
+  test('aunque se pase vistaPrevia no dibuja filas fantasma', async () => {
     await render(<EstadoVacio frase="Aún no hay comidas hoy." vistaPrevia={2} />);
-    const previa = screen.getByTestId('estado-vacio-vista-previa', { includeHiddenElements: true });
-    expect(previa.props['aria-hidden']).toBe(true);
-    expect(previa.props.accessibilityElementsHidden).toBe(true);
-    expect(previa.props.importantForAccessibility).toBe('no-hide-descendants');
-    expect(screen.getAllByTestId('estado-vacio-fila', { includeHiddenElements: true })).toHaveLength(2);
-    expect(screen.queryByTestId('estado-vacio-vista-previa')).toBeNull();
+    expect(screen.queryByTestId('estado-vacio-vista-previa', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByText('Aún no hay comidas hoy.')).toBeTruthy();
-  });
-
-  test('la vista previa se limita a 0–3 filas', () => {
-    expect(filasVistaPrevia(5)).toBe(3);
-    expect(filasVistaPrevia(-1)).toBe(0);
-    expect(filasVistaPrevia(undefined)).toBe(0);
-    expect(filasVistaPrevia('x')).toBe(0);
-    expect(filasVistaPrevia(1)).toBe(1);
   });
 
   test('el botón opcional sigue funcionando', async () => {
@@ -69,15 +54,13 @@ describe('EstadoVacio (CA-1, CA-4)', () => {
 
 describe('Uso de la vista previa (CA-2)', () => {
   const leer = (archivo) => fs.readFileSync(path.join('src', 'components', archivo), 'utf8');
-  test.each([
-    ['EntrenamientosView.jsx', /frase="Aún no hay ejercicios hoy\."\s*vistaPrevia=\{2\}/],
-    ['NutricionView.jsx', /Aún no hay comidas hoy\.[^\n]*\n\s*vistaPrevia=\{2\}/],
-    ['EstudioView.jsx', /vistaPrevia=\{!materiaFiltro && esHoy \? 2 : 0\}/],
-  ])('%s pasa la vista previa en el vacío del día', (archivo, patron) => {
-    expect(leer(archivo)).toMatch(patron);
+  // Spec 304 (CA-1): Nutrición y Estudio ya no pasan vista previa.
+  test.each(['NutricionView.jsx', 'EstudioView.jsx'])('%s ya no pasa vista previa', (archivo) => {
+    expect(leer(archivo)).not.toMatch(/vistaPrevia/);
   });
 
-  test.each(['CambioFisicoView.jsx', path.join('entrenamientos', 'ModalRutinas.jsx')])('%s no usa vista previa', (archivo) => {
+  // Spec 302 (CA-8): Entrenos vacío ya no pinta filas fantasma.
+  test.each(['EntrenamientosView.jsx', 'CambioFisicoView.jsx', path.join('entrenamientos', 'ModalRutinas.jsx')])('%s no usa vista previa', (archivo) => {
     expect(leer(archivo)).not.toMatch(/vistaPrevia/);
   });
 });

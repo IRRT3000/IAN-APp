@@ -1,11 +1,13 @@
 /**
- * Tendencia y meta de peso en la tarjeta «Evolución del peso» (Spec 081, CA-5).
+ * Tendencia y meta de peso de Físico (Spec 081, CA-5). Spec 290: la frase de ritmo (`fraseRitmo`) sustituye a la
+ * línea «Tendencia: … kg por semana» y la meta se fija desde la fila «Meta de peso» del perfil (`usePesoObjetivo`).
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import GraficaPeso, { textoFechaMeta, textoTendencia } from '../src/components/cambioFisico/GraficaPeso';
+import CambioFisicoView from '../src/components/CambioFisicoView';
 import { CLAVE_PREFERENCIAS } from '../src/services/sonidos';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 
@@ -20,42 +22,61 @@ const BAJANDO = Array.from({ length: 21 }, (_, i) => r(sumarDias('2026-11-08', i
 
 const leerPrefs = async () => JSON.parse((await AsyncStorage.getItem(CLAVE_PREFERENCIAS)) || '{}');
 
+// Spec 290: la meta vive en la vista (fila «Meta de peso» y su modal).
+const montarVista = async (registros = BAJANDO) => {
+  await render(
+    <CambioFisicoView
+      cambiosExternos={registros}
+      onCambioFisicoActualizado={jest.fn()}
+      onPerfilActualizado={jest.fn()}
+    />
+  );
+  await act(async () => {});
+};
+const FILA_SIN_META = 'Meta de peso, Sin meta';
+
 beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
 describe('GraficaPeso con tendencia y meta', () => {
-  it('sin meta muestra la tendencia, el ritmo y «Fijar meta de peso»', async () => {
+  it('sin meta muestra la frase de ritmo, la línea de tendencia y la fila «Meta de peso» sin meta', async () => {
     await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
-    expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
-    expect(screen.getByText(/^Tendencia: .* kg · −.* kg por semana$/)).toBeTruthy();
-    expect(screen.getAllByTestId(/^tendencia-peso-/, { includeHiddenElements: true }).length).toBeGreaterThan(0);
+    expect(screen.getByText(/^Bajas .* kg por semana en los últimos \d+ días\.$/)).toBeTruthy();
+    expect(screen.getByTestId('linea-peso-tendencia', { includeHiddenElements: true })).toBeTruthy();
+    await montarVista();
+    expect(await screen.findByRole('button', { name: FILA_SIN_META })).toBeTruthy();
   });
 
-  it('con meta guardada muestra la fecha estimada', async () => {
+  it('con meta muestra la fecha estimada detrás del ritmo', async () => {
+    await render(<GraficaPeso registros={BAJANDO} hoy={HOY} pesoObjetivo={76} />);
+    expect(screen.getByText(/^Bajas .* kg por semana en los últimos \d+ días\. A este ritmo llegas a 76 kg hacia el .*\.$/)).toBeTruthy();
+  });
+
+  it('con meta guardada la fila y la frase la muestran (un solo sitio de lectura)', async () => {
     await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
-    await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
-    expect(await screen.findByRole('button', { name: 'Meta: 76 kg, cambiar la meta de peso' })).toBeTruthy();
-    expect(screen.getByText(/^A este ritmo llegas a 76 kg hacia el /)).toBeTruthy();
+    await montarVista();
+    expect(await screen.findByRole('button', { name: 'Meta de peso, 76 kg' })).toBeTruthy();
+    expect(screen.getByText(/A este ritmo llegas a 76 kg hacia el /)).toBeTruthy();
   });
 
-  it('el modal guarda la meta y la tarjeta se actualiza; «Quitar meta» la borra', async () => {
-    await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Fijar meta de peso' }));
+  it('el modal guarda la meta y la fila se actualiza; «Quitar meta» la borra', async () => {
+    await montarVista();
+    await fireEvent.press(await screen.findByRole('button', { name: FILA_SIN_META }));
     await fireEvent.changeText(screen.getByLabelText('Meta de peso en kilogramos'), '76,5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar meta de peso' }));
-    expect(await screen.findByRole('button', { name: 'Meta: 76,5 kg, cambiar la meta de peso' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Meta de peso, 76,5 kg' })).toBeTruthy();
     expect((await leerPrefs()).pesoObjetivoKg).toBe(76.5);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Meta: 76,5 kg, cambiar la meta de peso' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Meta de peso, 76,5 kg' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Quitar meta de peso' }));
-    expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: FILA_SIN_META })).toBeTruthy();
     expect((await leerPrefs()).pesoObjetivoKg).toBeUndefined();
   });
 
   it('una meta fuera de rango muestra el error y no guarda', async () => {
-    await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Fijar meta de peso' }));
+    await montarVista();
+    await fireEvent.press(await screen.findByRole('button', { name: FILA_SIN_META }));
     await fireEvent.changeText(screen.getByLabelText('Meta de peso en kilogramos'), '5');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar meta de peso' }));
     expect(screen.getByText('La meta debe estar entre 20 y 300 kg.')).toBeTruthy();
@@ -64,44 +85,41 @@ describe('GraficaPeso con tendencia y meta', () => {
 
   it('con el último peso de hace más de 21 días oculta el ritmo y pide uno nuevo', async () => {
     const viejos = [r('2026-09-01', 80), r('2026-09-10', 79.5), r('2026-09-20', 79)];
-    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
-    await render(<GraficaPeso registros={viejos} hoy={HOY} />);
+    await render(<GraficaPeso registros={viejos} hoy={HOY} pesoObjetivo={76} />);
     await fireEvent.press(screen.getByRole('radio', { name: 'Todo el historial' }));
     await waitFor(() => expect(screen.getByText(/^Tu último peso es de hace 69 días/)).toBeTruthy());
     expect(screen.queryByText(/kg por semana/)).toBeNull();
     expect(screen.queryByText(/^A este ritmo/)).toBeNull();
   });
 
-  it('con un valor roto en las preferencias sale «Fijar meta de peso»', async () => {
+  it('con un valor roto en las preferencias la fila dice «Sin meta»', async () => {
     await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 'abc' }));
-    await render(<GraficaPeso registros={BAJANDO} hoy={HOY} />);
-    expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
+    await montarVista();
+    expect(await screen.findByRole('button', { name: FILA_SIN_META })).toBeTruthy();
   });
 
   it('Spec 105 (CA-d2): con 7 días de pesos no hay frase de meta; con 14, sí', async () => {
-    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
     const corto = BAJANDO.slice(-8); // del 21 al 28: 7 días entre el primero y el último
-    await render(<GraficaPeso registros={corto} hoy={HOY} />);
-    expect(await screen.findByRole('button', { name: 'Meta: 76 kg, cambiar la meta de peso' })).toBeTruthy();
-    expect(screen.queryByText(/meta de 76 kg/)).toBeNull();
+    await render(<GraficaPeso registros={corto} hoy={HOY} pesoObjetivo={76} />);
+    expect(screen.getByTestId('frase-ritmo')).toBeTruthy();
+    // Spec 312 (CA-8g): el eje ya dice «76 kg»; lo que no debe salir es la frase de la meta.
+    expect(screen.queryByText(/llegas a 76 kg/)).toBeNull();
   });
 
   it('Spec 105: con menos de 14 días «Ya estás en tu meta» sí se muestra', async () => {
-    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 78 }));
     const corto = [r('2026-11-25', 78.1), r('2026-11-26', 78), r('2026-11-27', 78)];
-    await render(<GraficaPeso registros={corto} hoy={HOY} />);
-    expect(await screen.findByText('Ya estás en tu meta de 78 kg')).toBeTruthy();
+    await render(<GraficaPeso registros={corto} hoy={HOY} pesoObjetivo={78} />);
+    expect(screen.getByText('Ya estás en tu meta de 78 kg.')).toBeTruthy();
   });
 
   it('Spec 105 (CA-d2): con 14 días de pesos sí hay frase de meta', async () => {
-    await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ pesoObjetivoKg: 76 }));
-    await render(<GraficaPeso registros={BAJANDO.slice(-15)} hoy={HOY} />);
-    expect(await screen.findByText(/^A este ritmo llegas a 76 kg hacia el /)).toBeTruthy();
+    await render(<GraficaPeso registros={BAJANDO.slice(-15)} hoy={HOY} pesoObjetivo={76} />);
+    expect(screen.getByText(/A este ritmo llegas a 76 kg hacia el /)).toBeTruthy();
   });
 
-  it('con un solo punto el botón de meta sigue visible', async () => {
-    await render(<GraficaPeso registros={[r('2026-11-27', 78.4)]} hoy={HOY} />);
-    expect(await screen.findByRole('button', { name: 'Fijar meta de peso' })).toBeTruthy();
+  it('con un solo punto la fila de meta sigue visible', async () => {
+    await montarVista([r('2026-11-27', 78.4)]);
+    expect(await screen.findByRole('button', { name: FILA_SIN_META })).toBeTruthy();
   });
 
   it('textos de la tendencia y de la meta', () => {

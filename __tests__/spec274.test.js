@@ -17,6 +17,7 @@ import {
   avisoMetaPorPeso,
   resolverMetaParaMostrar,
 } from '../src/utils/useMetaNutricionActiva';
+import { RETARDO_TRAS_ALERTA_MS } from '../src/utils/textosIA';
 
 const { PERFIL_USUARIO_BASE, STORAGE_KEY_PERFIL, cargarPerfilUsuario } = storage;
 
@@ -162,8 +163,12 @@ describe('CA-5: pregunta antes de «Bajar de peso» siendo menor', () => {
     await act(async () => {});
   };
   const pulsarBajar = async () => {
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' }));
-    await act(async () => {});
+    // Spec 290 (CA-8): el objetivo se elige en la hoja de la fila «Objetivo»; se aplica tras cerrarla.
+    await fireEvent.press(screen.getByRole('button', { name: /^Objetivo, / }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Bajar de peso' }));
+    await act(async () => {
+      await new Promise((resolver) => setTimeout(resolver, RETARDO_TRAS_ALERTA_MS + 10));
+    });
   };
   const espias = [];
   const espiar = (...args) => {

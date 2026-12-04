@@ -4,7 +4,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Tarjeta, Text } from '../base';
+import { Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 
 export const pieDescubrimientos = (dias) =>
@@ -14,7 +14,7 @@ export default function TarjetaDescubrimientos({ descubrimientos }) {
   const lista = descubrimientos?.lista ?? [];
   if (lista.length === 0) return null;
   return (
-    <Tarjeta>
+    <View>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
         Descubrimientos
       </Text>
@@ -25,7 +25,7 @@ export default function TarjetaDescubrimientos({ descubrimientos }) {
         </View>
       ))}
       <Text style={styles.pie}>{pieDescubrimientos(descubrimientos.dias)}</Text>
-    </Tarjeta>
+    </View>
   );
 }
 

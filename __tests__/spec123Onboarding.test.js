@@ -15,6 +15,7 @@ import { PASO_PROTEINA, pasosDelFlujo, textoDuracionAlta } from '../src/componen
 import { AREAS_SALUD, TODAS_LAS_AREAS, cargarAreas, guardarAreas, recargarAreas } from '../src/services/preferenciaAreas';
 import { avanzarTiempo, pulsarEtiqueta, pulsarTexto, rellenarYContinuar } from '../test-utils/altaOnboarding';
 
+// Spec 312 (CA-8d): la cabecera dice «Paso N de M»; aquí se comprueba N con cualquier total.
 const AHORA = new Date(2026, 10, 23, 10, 0, 0);
 const ENLACE = 'No entreno: solo quiero cuidar mi salud';
 const SIN_ENTRENO = ['comida', 'agua', 'estudio', 'animo', 'sueno'];
@@ -74,12 +75,12 @@ describe('CA-6: «Terminar mis metas» con «No entreno»', () => {
     const onCompletado = jest.fn();
     await montarTerminar({ onCompletado });
     await hastaExperiencia();
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
 
     await pulsarEtiqueta(ENLACE);
     expect(screen.getByText('¿Cuánto te mueves fuera del gimnasio?')).toBeTruthy();
     // Spec 126 (RF-6): sin la proteína ni los días, «Terminar mis metas» tiene 4 pasos.
-    expect(screen.getByText('Paso 2')).toBeTruthy();
+    expect(screen.getByText(/^Paso 2 de \d+$/)).toBeTruthy();
     expect(anunciar).toHaveBeenLastCalledWith('Paso 2');
     expect(await cargarAreas()).toEqual(AREAS_SALUD);
 
@@ -87,9 +88,9 @@ describe('CA-6: «Terminar mis metas» con «No entreno»', () => {
     expect(screen.queryByText('¿Cuántos días entrenas a la semana?')).toBeNull();
     expect(screen.queryByText('¿Cuánta proteína quieres comer?')).toBeNull();
     expect(screen.getByText('¿Sabes tu porcentaje de grasa?')).toBeTruthy();
-    expect(screen.getByText('Paso 3')).toBeTruthy();
+    expect(screen.getByText(/^Paso 3 de \d+$/)).toBeTruthy();
     await pulsarTexto('Continuar');
-    expect(screen.getByText('Paso 4')).toBeTruthy();
+    expect(screen.getByText(/^Paso 4 de \d+$/)).toBeTruthy();
     await pulsarTexto('Guardar metas');
     expect(onCompletado).toHaveBeenCalledTimes(1);
     // La preferencia de proteína queda automática.
@@ -104,14 +105,14 @@ describe('CA-6: «Terminar mis metas» con «No entreno»', () => {
     await montarTerminar();
     await hastaExperiencia();
     await pulsarEtiqueta(ENLACE);
-    expect(screen.getByText('Paso 2')).toBeTruthy();
+    expect(screen.getByText(/^Paso 2 de \d+$/)).toBeTruthy();
     await pulsarEtiqueta('Atrás');
     await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
     await pulsarTexto('Continuar');
     await rellenarYContinuar(1); // actividad
     expect(screen.getByText('¿Cuántos días entrenas a la semana?')).toBeTruthy();
-    expect(screen.getByText('Paso 3')).toBeTruthy();
+    expect(screen.getByText(/^Paso 3 de \d+$/)).toBeTruthy();
     // Sin preselección con metas pendientes (Spec 189): ni el 0 de «No entreno» ni el valor por defecto.
     const radios = screen.getAllByRole('radio', { name: /^\d días?$/ });
     expect(radios).toHaveLength(8);
@@ -131,7 +132,7 @@ describe('CA-6: «Terminar mis metas» con «No entreno»', () => {
     await pulsarEtiqueta('Atrás');
     expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
     await pulsarEtiqueta(ENLACE);
-    expect(screen.getByText('Paso 2')).toBeTruthy();
+    expect(screen.getByText(/^Paso 2 de \d+$/)).toBeTruthy();
     await pulsarEtiqueta('Atrás');
     await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
     await pulsarTexto('Continuar');
@@ -159,7 +160,7 @@ describe('CA-6: «Terminar mis metas» con «No entreno»', () => {
     expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
     await pulsarEtiqueta('Empecé hoy (Usar fecha actual)');
     expect(await cargarAreas()).toEqual(TODAS_LAS_AREAS);
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
   });
 
   // Spec 249: mismo caso en «Terminar mis metas».
@@ -203,7 +204,7 @@ describe('CA-6: Entreno desmarcado', () => {
 
   test('«Recalcular» con Entreno desmarcado no pregunta la proteína', async () => {
     await montar({ modo: 'metas', perfilInicial: PERFIL_COMPLETO, areasActivas: SIN_ENTRENO });
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
     await rellenarYContinuar(1);
     expect(screen.getByText('¿Sabes tu porcentaje de grasa?')).toBeTruthy();
   });

@@ -89,9 +89,9 @@ export const TOKENS = {
     // Spec 104: el borde de los niveles 0 a 2 es borderControl (#706D67, ≥ 3:1 sobre surface).
     heatmap: {
       level0: { bg: '#121211', border: '#706D67', text: '#8A8780' },
-      level1: { bg: '#2C2B28', border: '#706D67', text: '#D6D3CC' },
-      level2: { bg: '#4F4D48', border: '#706D67', text: '#EDEBE6' },
-      level3: { bg: '#9C9890', border: '#B5B2AB', text: '#0B0B0A' },
+      level1: { bg: '#34332F', border: '#706D67', text: '#D6D3CC' },
+      level2: { bg: '#5E5B55', border: '#706D67', text: '#EDEBE6' },
+      level3: { bg: '#A29E96', border: '#B5B2AB', text: '#0B0B0A' },
       level4: { bg: '#EDEBE6', border: '#EDEBE6', text: '#0B0B0A' },
       // Spec 110 (RF-5): borde de los días con actividad (niveles 1 a 4), neutro y claro: ~8:1 sobre el
       // fondo del nivel 0 y de la tarjeta. Así el nivel 1 se distingue del día vacío sin tocar los fondos.
@@ -136,6 +136,8 @@ export const TOKENS = {
     title1: { fontSize: FONT_SIZE.xxl, lineHeight: 36, fontWeight: '700', letterSpacing: -0.4 },
     title2: { fontSize: FONT_SIZE.xl, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
     headline: { fontSize: FONT_SIZE.lg, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
+    // Spec 309 (CA-1): título único de hojas, modales y diálogos (igual a `headline`).
+    tituloHoja: { fontSize: FONT_SIZE.lg, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
     body: { fontSize: FONT_SIZE.base, lineHeight: 24, fontWeight: '400', letterSpacing: 0 },
     callout: { fontSize: FONT_SIZE.md, lineHeight: 20, fontWeight: '400', letterSpacing: 0 },
     caption: { fontSize: FONT_SIZE.xs, lineHeight: 16, fontWeight: '400', letterSpacing: 0.1 },
@@ -177,6 +179,10 @@ export const TOKENS = {
     bottomBarClearance: 80,
     /** Spec 216: ancho máximo de la app (App, barra de pestañas y Live Mode). */
     anchoMaxApp: 540,
+    /** Spec 290: alto de la gráfica de línea del peso en Físico. */
+    graficaAlto: 160, // Spec 312 (CA-8g): al menos 160 de alto
+    /** Spec 290: casilla y miniaturas de la tira de fotos de Físico. */
+    miniaturaFoto: { ancho: 86, alto: 114 },
   },
 
   borders: {
@@ -253,8 +259,8 @@ export const PALETA_CLARA = {
   },
   heatmap: {
     level0: { bg: '#FFFFFF', border: '#7D7972', text: '#5F5C56' },
-    level1: { bg: '#E9E7E2', border: '#7D7972', text: '#3A3834' },
-    level2: { bg: '#C9C5BD', border: '#7D7972', text: '#1A1917' },
+    level1: { bg: '#DAD7D1', border: '#7D7972', text: '#3A3834' },
+    level2: { bg: '#B3AEA5', border: '#7D7972', text: '#1A1917' },
     level3: { bg: '#6E6A63', border: '#4F4C47', text: '#FFFFFF' },
     level4: { bg: '#1A1917', border: '#1A1917', text: '#FFFFFF' },
     bordeActividad: '#4F4C47',

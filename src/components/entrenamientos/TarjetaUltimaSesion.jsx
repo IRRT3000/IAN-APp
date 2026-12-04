@@ -1,5 +1,6 @@
 /**
  * Tarjeta «La última vez» de Live Mode (Spec 036, RF-2). Sin lógica: Live Mode decide cuándo se ve.
+ * Spec 312 (CA-7): a todo el ancho, el texto arriba y «Usar objetivo» y «Repetir» debajo en una fila.
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -93,46 +94,44 @@ export default function TarjetaUltimaSesion({
         ) : null}
         {estancado ? <Text style={styles.explicacion}>{TEXTO_ESTANCAMIENTO}</Text> : null}
       </View>
-      {objetivo && typeof onUsarObjetivo === 'function' ? (
+      <View style={styles.filaBotones}>
+        {objetivo && typeof onUsarObjetivo === 'function' ? (
+          <Tocable
+            accessibilityRole="button"
+            accessibilityLabel={`Usar el objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}
+            style={styles.boton}
+            onPress={onUsarObjetivo}
+            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+          >
+            <Feather name="trending-up" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
+            <Text style={styles.textoBoton}>Usar objetivo</Text>
+          </Tocable>
+        ) : null}
         <Tocable
           accessibilityRole="button"
-          accessibilityLabel={`Usar el objetivo de hoy: ${resumenSeriesCorto(objetivo.series)}`}
-          style={[styles.boton, styles.botonSecundario]}
-          onPress={onUsarObjetivo}
+          accessibilityLabel={etiquetaRepetir(ultimaSesion)}
+          style={styles.boton}
+          onPress={onRepetir}
           hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
         >
-          <Feather name="trending-up" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
-          <Text style={[styles.textoBoton, styles.textoBotonSecundario]}>Usar objetivo</Text>
+          <Feather name="rotate-ccw" size={16} color={TOKENS.colors.textPrimary} style={{ marginRight: 6 }} />
+          <Text style={styles.textoBoton}>Repetir</Text>
         </Tocable>
-      ) : null}
-      <Tocable
-        accessibilityRole="button"
-        accessibilityLabel={etiquetaRepetir(ultimaSesion)}
-        style={styles.boton}
-        onPress={onRepetir}
-        hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-      >
-        <Feather name="rotate-ccw" size={16} color={TOKENS.colors.textInverse} style={{ marginRight: 6 }} />
-        <Text style={styles.textoBoton}>Repetir</Text>
-      </Tocable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
     gap: TOKENS.spacing.sm,
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: TOKENS.spacing.md,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
+    paddingLeft: TOKENS.spacing.md,
     marginBottom: TOKENS.layout.cardGap,
   },
-  bloqueTexto: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
+  bloqueTexto: { alignSelf: 'stretch' },
+  filaBotones: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginLeft: -TOKENS.spacing.md },
   filaTitulo: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', flexShrink: 1, color: TOKENS.colors.textSecondary },
   resumen: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
@@ -143,17 +142,9 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     minWidth: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.pill,
-    backgroundColor: TOKENS.colors.accentWhite,
   },
-  textoBoton: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textInverse },
+  textoBoton: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textPrimary },
   bloqueObjetivo: { marginTop: TOKENS.spacing.sm },
   objetivo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary, fontVariant: ['tabular-nums'] },
   explicacion: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
-  botonSecundario: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: TOKENS.borders.width,
-    borderColor: TOKENS.colors.borderStrong,
-  },
-  textoBotonSecundario: { color: TOKENS.colors.textPrimary },
 });

@@ -181,7 +181,7 @@ export default function DaySummaryModal({
                   style={styles.botonCerrarCruz}
                   onPress={onClose}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  accessibilityLabel="Cerrar resumen del día"
+                  accessibilityLabel="Cerrar"
                 >
                   <Feather name="x" size={18} color={TOKENS.colors.textPrimary} />
                 </Tocable>
@@ -370,9 +370,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   fechaTexto: {
+    ...TOKENS.typography.tituloHoja,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
     marginBottom: 3,
   },
   subtituloModal: {
@@ -381,21 +380,17 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   botonCerrarCruz: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
+    borderRadius: TOKENS.touchTarget.minSize / 2,
     backgroundColor: TOKENS.colors.surfaceElevated,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,
   },
+  // Spec 299: secciones sin caja, separadas por su título y líneas finas.
   seccionVaso: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     marginBottom: 16,
   },
   filaVasoHeader: {
@@ -427,11 +422,8 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   contenedorDesglose: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: TOKENS.colors.borderSubtle,
     marginBottom: 16,
   },
   filaHabito: {
@@ -444,10 +436,6 @@ const styles = StyleSheet.create({
   iconoHabitoContenedor: {
     width: 34,
     height: 34,
-    borderRadius: 8,
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -549,11 +537,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   bloqueSoloLectura: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    padding: 10,
-    borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: TOKENS.colors.borderSubtle,
+    paddingVertical: 10,
     marginBottom: 12,
   },
   textoSoloLectura: {

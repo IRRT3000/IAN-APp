@@ -168,8 +168,9 @@ describe('CA-1: meta de estudio propia', () => {
       />
     );
     await act(async () => {});
-    expect(screen.getByText('Meta diaria: 45 min')).toBeTruthy();
-    await fireEvent.press(boton('Cambiar la meta diaria de estudio, ahora 45 minutos'));
+    // Spec 291 (CA-1): «Meta diaria: 45 min» pasa a la cifra del día con «de 45 min».
+    expect(screen.getByText('de 45 min')).toBeTruthy();
+    await fireEvent.press(boton('Cambiar meta diaria de estudio'));
     await fireEvent.changeText(screen.getByLabelText('Meta diaria de estudio en minutos, de 5 a 720'), '90');
     await act(async () => {
       await fireEvent.press(boton('Guardar meta'));
@@ -317,7 +318,8 @@ describe('CA-2: archivar materias', () => {
     expect(screen.queryByRole('tab', { name: 'Filtrar por Física' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Filtrar por Todas', selected: true })).toBeTruthy();
     // La sesión de la materia archivada sigue en el día.
-    expect(screen.getAllByText('Ondas').length).toBeGreaterThan(0);
+    // Spec 291 (CA-3): la fila titula «Materia · Tema».
+    expect(screen.getAllByText(/Ondas/).length).toBeGreaterThan(0);
   });
 
   test('respaldo: la materia archivada va y vuelve con `archivada`', async () => {
@@ -615,9 +617,10 @@ describe('CA-6: «¿Qué significa?»', () => {
     await act(async () => {});
     await fireEvent.press(boton('¿Qué significa?'));
     expect(screen.getByRole('header', { name: '¿Qué significa?' })).toBeTruthy();
-    await fireEvent.press(boton('Cerrar «¿Qué significa?»'));
+    // Spec 309 (CA-2): la hoja y el modal se cierran con «Cerrar»; la de la hoja (encima) es la última.
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Cerrar' }).at(-1));
     expect(screen.queryByRole('header', { name: '¿Qué significa?' })).toBeNull();
-    expect(boton('Cerrar progreso')).toBeTruthy();
+    expect(boton('Cerrar')).toBeTruthy();
   });
 });
 

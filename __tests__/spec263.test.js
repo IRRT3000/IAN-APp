@@ -1,6 +1,6 @@
 /**
  * Spec 263: el consejo del día no se queda viejo, no gasta sin verse y funciona sin red.
- * CA-1 (firma de hitos), CA-2 (renovación), CA-3 (el viejo no se ve), CA-5 (tema), CA-6 (ánimo en palabras),
+ * CA-1 (firma de hitos), CA-2 (renovación, hasta 3 por franja desde la Spec 313), CA-3 (el viejo no se ve), CA-5 (tema), CA-6 (ánimo en palabras),
  * CA-7 (meta semanal), CA-8 (descanso sin «Empezar ejercicio»), CA-9 (sin red, un solo modelo),
  * CA-10 (tarjeta sin conexión) y CA-11 (primer entreno). CA-4 está en `consejoInicio.test.js`.
  */
@@ -59,7 +59,7 @@ describe('CA-1: firma de hitos', () => {
   test('los hitos del día sí la cambian', () => {
     const cambios = [
       firma({ hoy: { ejercicios: 1, kcal: 600 } }),
-      firma({ comidasHoy: 2 }),
+      firma({ comidasHoy: 0 }),
       firma({ hoy: { kcal: 600, aguaMl: 500 } }),
       firma({ hoy: { kcal: 600, minutosEstudio: 10 } }),
       firma({ checkinHoy: { animo: 3 } }),
@@ -71,27 +71,34 @@ describe('CA-1: firma de hitos', () => {
   });
 });
 
-describe('CA-2: renovación una vez por franja', () => {
+describe('CA-2: renovación hasta 3 veces por franja (Spec 313)', () => {
   const conClave = () => jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue(CLAVE);
 
-  test('la primera petición y una renovación llaman 1 vez cada una; un tercer cambio, ninguna', async () => {
+  test('la primera petición y tres renovaciones llaman 1 vez cada una; un quinto cambio, ninguna', async () => {
     conClave();
     const pedir = jest.fn(async () => ({ consejo: CONSEJO }));
     const a = contexto();
-    const b = contexto({ comidasHoy: 2 });
-    const c = contexto({ comidasHoy: 3 });
+    const cambios = [
+      contexto({ hoy: { ejercicios: 1, kcal: 600 } }),
+      contexto({ hoy: { ejercicios: 1, kcal: 600, minutosEstudio: 10 } }),
+      contexto({ hoy: { ejercicios: 1, kcal: 600, minutosEstudio: 10, aguaMl: 500 } }),
+    ];
+    const e = contexto({ hoy: { ejercicios: 1, kcal: 600, minutosEstudio: 10, aguaMl: 500 }, checkinHoy: { animo: 3 } });
     await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: a, pedir })).resolves.toEqual(CONSEJO);
     await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: a, pedir })).resolves.toEqual(CONSEJO);
     expect(pedir).toHaveBeenCalledTimes(1);
-    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: b, pedir })).resolves.toEqual(CONSEJO);
-    expect(pedir).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(await AsyncStorage.getItem(STORAGE_KEY_CONSEJO_DIARIO))).toMatchObject({
-      firma: b.firmaHitos,
-      renovaciones: 1,
-    });
-    // Spec 281 (CA-1): agotada la renovación, se queda el consejo guardado.
-    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: c, pedir })).resolves.toEqual(CONSEJO);
-    expect(pedir).toHaveBeenCalledTimes(2);
+    for (const [i, c] of cambios.entries()) {
+      await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: c, pedir })).resolves.toEqual(CONSEJO);
+      expect(pedir).toHaveBeenCalledTimes(i + 2);
+      expect(JSON.parse(await AsyncStorage.getItem(STORAGE_KEY_CONSEJO_DIARIO))).toMatchObject({
+        firma: c.firmaHitos,
+        renovaciones: i + 1,
+      });
+    }
+    // Spec 281 (CA-1): agotadas las renovaciones, se queda el consejo guardado.
+    expect(e.firmaHitos).not.toBe(cambios[2].firmaHitos);
+    await expect(obtenerConsejoDelDia({ fechaHoy: HOY, franja: 'manana', contexto: e, pedir })).resolves.toEqual(CONSEJO);
+    expect(pedir).toHaveBeenCalledTimes(4);
   });
 
   test('una caché de la Spec 254 sin firma cuenta como firma distinta', async () => {
@@ -115,7 +122,7 @@ describe('CA-3: con otros hitos el consejo viejo no se ve', () => {
     const props = { habilitado: true, fechaHoy: HOY, franja: 'manana', contexto: contexto() };
     const { result, rerender } = await renderHook((p) => useEstadoConsejoDelDia(p), { initialProps: props });
     await waitFor(() => expect(result.current.consejo).toEqual(CONSEJO));
-    await rerender({ ...props, contexto: contexto({ comidasHoy: 2 }) });
+    await rerender({ ...props, contexto: contexto({ comidasHoy: 0 }) });
     expect(result.current.consejo).toBeNull();
     expect(result.current.cargando).toBe(true);
     expect(espia).toHaveBeenCalledTimes(2);

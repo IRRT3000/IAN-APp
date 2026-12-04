@@ -49,7 +49,8 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
             registrarCampo?.(clave, nodo);
           }}
         />
-        {sub ? <Text style={styles.spinnerSubNumber}>{sub}</Text> : null}
+        {/* Spec 306 (CA-5): la línea va en las tres columnas (vacía sin mes) para que − y + queden alineados. */}
+        <Text style={styles.spinnerSubNumber}>{sub || ''}</Text>
       </View>
       <BotonInteractivo
         accessibilityLabel={`Disminuir ${nombreCampo}`}
@@ -107,7 +108,8 @@ export const crearRenderPasoNacimiento = (ctx) => (...args) => {
             </View>
             <View style={styles.liveAgeBadge}>
               <Text style={styles.liveAgeValueText}>
-                {`${edadCalculada !== null ? edadCalculada : '--'} AÑOS`}
+                {/* Spec 307 (CA-6a): minúsculas normales y raya larga sin fecha. */}
+                {`${edadCalculada !== null ? edadCalculada : '—'} años`}
               </Text>
             </View>
           </Animated.View>

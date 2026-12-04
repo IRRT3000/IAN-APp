@@ -16,6 +16,9 @@ import GestionMateriasModal from '../src/components/GestionMateriasModal';
 import * as storage from '../src/services/storage';
 import * as accesibilidad from '../src/utils/accesibilidad';
 import * as deshacer from '../src/utils/deshacer';
+import * as alertUtils from '../src/utils/alertUtils';
+import * as ImagePicker from 'expo-image-picker';
+import { RETARDO_TRAS_ALERTA_MS } from '../src/utils/textosIA';
 import { TOKENS } from '../src/theme/tokens';
 
 const { STORAGE_KEY_PERFIL, cargarPerfilUsuario } = storage;
@@ -81,8 +84,19 @@ describe('Físico sin perfil completo', () => {
     await render(<Envoltorio perfilInicial={perfil} />);
     await act(async () => {});
   };
-  const chipsObjetivo = () =>
-    screen.getAllByRole('radio').filter((r) => /^Objetivo /.test(r.props.accessibilityLabel || ''));
+  // Spec 290 (CA-8): los objetivos están en la hoja de la fila «Objetivo»; al elegir, se cierra y se aplica después.
+  const abrirHoja = () => fireEvent.press(screen.getByRole('button', { name: /^Objetivo, / }));
+  const chipsObjetivo = async () => {
+    await abrirHoja();
+    return screen.getAllByRole('radio');
+  };
+  const elegir = async (nombre) => {
+    await abrirHoja();
+    await fireEvent.press(screen.getByRole('radio', { name: nombre }));
+    await act(async () => {
+      await new Promise((resolver) => setTimeout(resolver, RETARDO_TRAS_ALERTA_MS + 10));
+    });
+  };
 
   beforeEach(async () => {
     await AsyncStorage.clear();
@@ -92,17 +106,18 @@ describe('Físico sin perfil completo', () => {
   test('CA-5: tocar «Volumen» lo guarda con la marca y el chip queda marcado; otra vez no hace nada', async () => {
     const anunciar = jest.spyOn(accesibilidad, 'anunciar').mockImplementation(() => {});
     await montar();
-    chipsObjetivo().forEach((c) => expect(c).not.toBeChecked());
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
-    await act(async () => {});
+    (await chipsObjetivo()).forEach((c) => expect(c).not.toBeChecked());
+    await fireEvent.press(screen.getByRole('button', { name: 'Cerrar' }));
+    await elegir('Ganar músculo');
     expect(await cargarPerfilUsuario()).toMatchObject({ objetivo: 'Volumen', objetivoElegido: true });
-    expect(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' })).toBeChecked();
+    await abrirHoja();
+    expect(screen.getByRole('radio', { name: 'Ganar músculo' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cerrar' }));
     expect(anunciar).toHaveBeenCalledWith('Objetivo Ganar músculo guardado');
 
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     AsyncStorage.setItem.mockClear();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
-    await act(async () => {});
+    await elegir('Ganar músculo');
     expect(ofrecer).not.toHaveBeenCalled();
     expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(STORAGE_KEY_PERFIL, expect.anything());
   });
@@ -112,10 +127,8 @@ describe('Físico sin perfil completo', () => {
     const cargarMeta = jest.spyOn(storage, 'cargarMetaNutricion');
     const ofrecer = jest.spyOn(deshacer, 'ofrecerDeshacer');
     await montar();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Ganar músculo' }));
-    await act(async () => {});
-    await fireEvent.press(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' }));
-    await act(async () => {});
+    await elegir('Ganar músculo');
+    await elegir('Bajar de peso');
     expect(ofrecer).toHaveBeenCalledTimes(1);
     expect(ofrecer.mock.calls[0][0].texto).toBe('Objetivo: Bajar de peso');
     expect(cargarMeta).not.toHaveBeenCalled();
@@ -123,20 +136,31 @@ describe('Físico sin perfil completo', () => {
 
   test('CA-5: un perfil sin la marca no tiene ningún chip marcado', async () => {
     await montar({ ...SIN_PERFIL, objetivo: 'Volumen' });
-    chipsObjetivo().forEach((c) => expect(c).not.toBeChecked());
+    expect(screen.getByRole('button', { name: 'Objetivo, Sin elegir' })).toBeTruthy();
+    (await chipsObjetivo()).forEach((c) => expect(c).not.toBeChecked());
   });
 
-  test('CA-6: en nativo está el botón de la cámara', async () => {
+  // Spec 290 (CA-6): «Nuevas» ofrece Cámara y Galería en nativo; en la web abre la galería sin preguntar.
+  test('CA-6: en nativo «Nuevas» ofrece la cámara y la galería', async () => {
+    const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
     await montar();
-    expect(screen.getByRole('button', { name: 'Cámara: tomar foto' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Galería: elegir fotos, hasta 10' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
+    expect(alerta.mock.calls[0][2].map((b) => b.text)).toEqual(['Cámara', 'Galería', 'Cancelar']);
+    alerta.mockRestore();
   });
 
-  test('CA-6: en la web no hay botón de la cámara y queda la galería', async () => {
+  test('CA-6: en la web no hay cámara y «Nuevas» abre la galería', async () => {
     jest.replaceProperty(Platform, 'OS', 'web');
+    const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
+    const galeria = jest.spyOn(ImagePicker, 'launchImageLibraryAsync').mockResolvedValue({ canceled: true });
     await montar();
-    expect(screen.queryByRole('button', { name: 'Cámara: tomar foto' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Galería: elegir fotos, hasta 10' })).toBeTruthy();
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
+    });
+    expect(alerta).not.toHaveBeenCalled();
+    expect(galeria).toHaveBeenCalled();
+    alerta.mockRestore();
+    galeria.mockRestore();
   });
 });
 

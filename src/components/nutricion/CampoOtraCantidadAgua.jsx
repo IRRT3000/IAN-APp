@@ -3,7 +3,7 @@
  * de Nutrición y de la hoja «Registrar». Acepta de 50 a 2000 ml con coma y redondea a ml enteros; con un
  * valor fuera de rango muestra el error en el campo y no suma nada.
  */
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../base/Texto';
 import Boton from '../base/Boton';
@@ -16,9 +16,11 @@ const C = TOKENS.colors;
 const T = TOKENS.typography;
 
 /**
- * @param {{ onSumar: (ml: number) => Promise<boolean>, deshabilitado?: boolean, autoFocus?: boolean }} props
+ * Spec 308 (CA-6): `onFocus` recibe la vista del campo para que la pantalla lo desplace sobre el teclado.
+ * @param {{ onSumar: (ml: number) => Promise<boolean>, deshabilitado?: boolean, autoFocus?: boolean, onFocus?: (vista: any) => void }} props
  */
-export default function CampoOtraCantidadAgua({ onSumar, deshabilitado = false, autoFocus = false }) {
+export default function CampoOtraCantidadAgua({ onSumar, deshabilitado = false, autoFocus = false, onFocus }) {
+  const contenedorRef = useRef(null);
   const [texto, setTexto] = useState('');
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
@@ -39,7 +41,7 @@ export default function CampoOtraCantidadAgua({ onSumar, deshabilitado = false, 
   };
 
   return (
-    <View style={styles.contenedor} testID="campo-otra-cantidad-agua">
+    <View ref={contenedorRef} collapsable={false} style={styles.contenedor} testID="campo-otra-cantidad-agua">
       <Text style={styles.etiqueta}>Otra cantidad (ml)</Text>
       <View style={styles.fila}>
         <TextInput
@@ -58,6 +60,7 @@ export default function CampoOtraCantidadAgua({ onSumar, deshabilitado = false, 
           placeholderTextColor={C.textMuted}
           maxLength={10}
           autoFocus={autoFocus}
+          onFocus={onFocus ? () => onFocus(contenedorRef.current) : undefined}
         />
         <Boton
           variante="secundario"

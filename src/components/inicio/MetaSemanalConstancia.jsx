@@ -2,6 +2,7 @@
  * Spec 158 (CA-4): la meta semanal («Motivación», Spec 034/053/123) fusionada en «Tu constancia».
  * Una línea («2 de 3 días esta semana»), «Cambiar meta» con su selector y la celebración de meta cumplida
  * (icono de logro en el acento, sin háptico). Presentacional: los datos llegan de useMotivacionEntrenos.
+ * Spec 294 (CA-3): sin raya de arriba; las opciones 1–7 son números de texto y la elegida lleva raya salvia.
  */
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -95,12 +96,7 @@ export default function MetaSemanalConstancia({ semana, meta, cargado, cambiarMe
 }
 
 const styles = StyleSheet.create({
-  bloque: {
-    marginTop: TOKENS.spacing.ms,
-    paddingTop: TOKENS.spacing.xs,
-    borderTopWidth: TOKENS.borders.width,
-    borderTopColor: C.borderDefault,
-  },
+  bloque: { marginTop: TOKENS.spacing.md },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
   linea: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
   // Spec 105c: objetivo táctil de 44 × 44.
@@ -116,17 +112,16 @@ const styles = StyleSheet.create({
   iconoEstado: { marginRight: TOKENS.spacing.sm },
   estadoCumplido: { ...T.callout, color: C.accent, flexShrink: 1 },
   selector: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
+  // Spec 294 (CA-3): la inactiva lleva la raya transparente para no saltar al elegir.
   opcion: {
     minWidth: TOKENS.touchTarget.minSize,
     minHeight: TOKENS.touchTarget.minSize,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
-    backgroundColor: C.surfaceElevated,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  opcionActiva: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
+  opcionActiva: { borderBottomColor: C.accent },
   textoOpcion: { ...T.callout, fontWeight: '700', color: C.textSecondary },
-  textoOpcionActiva: { color: C.textInverse },
+  textoOpcionActiva: { color: C.textPrimary },
 });

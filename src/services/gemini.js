@@ -1399,26 +1399,26 @@ INSTRUCCIONES DE EVALUACIÓN:
 1. Analiza únicamente la información anterior. No inventes sesiones, temas, materias, minutos ni contenido que no aparezca en los datos. No inventes la comprensión ni el contenido de las sesiones sin apuntes.
 2. Evalúa la comprensión real de cada tema contrastando la comprensión declarada con la calidad, profundidad y coherencia de sus apuntes (definiciones correctas, ejemplos, conexiones entre ideas, errores conceptuales visibles).
 3. ${instruccionHistorial}
-4. Redacta "resumenSimple": 2 a 3 oraciones claras, directas y motivadoras sobre el día de estudio.
+4. Redacta "resumenSimple": 1 a 2 oraciones claras, directas y motivadoras sobre el día de estudio.
 5. Redacta "resumenDetallado": análisis completo por materia y tema (qué se estudió, nivel real de dominio según los apuntes, vacíos detectados y relación con el historial si existe).
 6. Asigna "veredicto" de 0 a 10 (número, máximo 1 decimal) que califique de forma realista el día de estudio, considerando tiempo invertido, comprensión, calidad de los apuntes y constancia.
 7. "temasDominados": temas de hoy que el usuario domina según su comprensión declarada y sus apuntes.
 8. "temasPorRepasar": temas de hoy con comprensión "Más o menos", "No tanto" o "Nada", y también temas declarados como "Bien" cuyos apuntes muestren vacíos o errores. En "comprension" pon la comprensión que declaró el usuario para ese tema. Si no la declaró, pon tu estimación con uno de los cuatro valores. Para cada uno, "sugerencia" debe ser una técnica concreta y accionable para repasarlo (por ejemplo: "Haz 5 tarjetas de recuperación activa con las fórmulas de derivadas y repásalas mañana y en 3 días").
-9. "puntosClave": 3 observaciones cortas y concretas del día.
-10. "recomendacionesManana": 3 acciones concretas para la próxima sesión de estudio.
+9. "puntosClave": 1 a 2 observaciones concretas del día; cada una, una sola frase de 110 caracteres como máximo.
+10. "recomendacionesManana": 1 a 2 acciones concretas para la próxima sesión de estudio; cada una, una sola frase de 110 caracteres como máximo.
 11. Escribe en español neutro, sin emojis.
 
 Devuelve ÚNICAMENTE un objeto JSON válido (sin bloques markdown ni texto adicional) con esta estructura exacta:
 {
-  "resumenSimple": "2 a 3 oraciones sobre el día de estudio.",
+  "resumenSimple": "1 a 2 oraciones sobre el día de estudio.",
   "resumenDetallado": "Análisis completo por materia y tema.",
   "veredicto": 7.8,
   "minutosTotales": ${minutosTotales},
   "materias": [{ "materia": "Nombre", "categoria": "Escuela", "minutos": 0 }],
   "temasDominados": ["Tema dominado"],
   "temasPorRepasar": [{ "materia": "Nombre", "tema": "Tema", "comprension": "No tanto", "sugerencia": "Técnica concreta para repasarlo." }],
-  "puntosClave": ["Punto 1", "Punto 2", "Punto 3"],
-  "recomendacionesManana": ["Acción 1", "Acción 2", "Acción 3"]
+  "puntosClave": ["Punto 1", "Punto 2"],
+  "recomendacionesManana": ["Acción 1", "Acción 2"]
 }
 "comprension" solo puede ser "Bien", "Más o menos", "No tanto" o "Nada". Si no hay temas por repasar o dominados, devuelve arreglos vacíos.
 ${REGLA_ORTOGRAFIA}`;

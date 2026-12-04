@@ -266,10 +266,11 @@ REGLAS:
 6. "sugerencia": una idea para la próxima vez sobre UNO de los ejercicios de la lista, con "ejercicio" escrito exactamente como aparece entre comillas; o null si no hay nada útil que sugerir.
 7. Si mencionas una fecha, escríbela como «el domingo 29 de noviembre» o «la última vez»; nunca en formato AAAA-MM-DD.
 8. ${REGLA_NUMEROS_CON_CIFRAS} ${EJEMPLO_NUMEROS_CON_CIFRAS}
-9. Cita el peso de cada serie tal como está en los datos; no digas que todas las series fueron con el mismo peso si no es así.
+9. Si citas el peso de una serie, cítalo tal como está en los datos; no digas que todas las series fueron con el mismo peso si no es así.
 10. ${REGLA_ORTOGRAFIA}
-11. En los ejercicios con su peso corporal, habla de repeticiones (por ejemplo, «hiciste 16, 16 y 15 repeticiones de fondos»); no escribas «peso corporal» como si fuera un peso.
+11. En los ejercicios con su peso corporal, habla de repeticiones (por ejemplo, «llegaste a 16 repeticiones de fondos»); no escribas «peso corporal» como si fuera un peso.
 12. Menciona cada récord una sola vez y con una sola cifra.
+13. Los puntos interpretan la sesión (progreso, constancia, qué cambió) y no repiten la lista de series ni el total de kilos que ya se ven en la pantalla. Usa solo la cifra que hace falta para la observación.
 
 Devuelve solo el objeto JSON del esquema.`;
 }

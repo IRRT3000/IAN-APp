@@ -297,7 +297,8 @@ describe('CA-2: botones ± y acciones del lector', () => {
   test('web (Spec 234): los botones salen bajo su serie tras enfocar un campo', async () => {
     Platform.OS = 'web';
     await montar({ ultimaSesion: ULTIMA });
-    expect(screen.queryByTestId('ajuste-serie-web')).toBeNull();
+    // Spec 306 (CA-2): sin foco ya salen bajo la primera serie sin marcar.
+    expect(screen.getByTestId('ajuste-serie-web')).toBeTruthy();
     await fireEvent(peso(1), 'focus');
     expect(screen.getByTestId('ajuste-serie-web')).toBeTruthy();
     // El campo pierde el foco al tocar el botón: el último enfocado sigue siendo el objetivo.

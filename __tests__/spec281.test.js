@@ -47,9 +47,9 @@ afterEach(() => {
 });
 
 describe('CA-1: agotada la renovación, se queda el consejo guardado', () => {
-  test('con otra firma y renovaciones 1 devuelve el guardado sin pedir ni escribir', async () => {
+  test('con otra firma y renovaciones 3 (Spec 313) devuelve el guardado sin pedir ni escribir', async () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue(CLAVE);
-    const guardado = { fecha: HOY, franja: 'manana', consejo: CONSEJO, firma: 'firma-A', renovaciones: 1 };
+    const guardado = { fecha: HOY, franja: 'manana', consejo: CONSEJO, firma: 'firma-A', renovaciones: 3 };
     await AsyncStorage.setItem(STORAGE_KEY_CONSEJO_DIARIO, JSON.stringify(guardado));
     const pedir = jest.fn(async () => ({ consejo: { ...CONSEJO, titulo: 'Nuevo' } }));
     const c = contextoConsejo({ comidasHoy: 3 });

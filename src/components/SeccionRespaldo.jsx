@@ -194,15 +194,15 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
           aria-disabled={ocupado !== null}
           disabled={ocupado !== null}
           estiloDesactivado={false}
-          style={[styles.boton, styles.botonPrimario, ocupado !== null && styles.botonInactivo]}
+          style={[styles.boton, styles.botonSecundario, ocupado !== null && styles.botonInactivo]}
           onPress={exportar}
         >
           {ocupado === 'exportar' ? (
-            <ActivityIndicator size="small" color={TOKENS.colors.canvas} />
+            <ActivityIndicator size="small" color={TOKENS.colors.textPrimary} />
           ) : (
-            <Feather name="download" size={14} color={TOKENS.colors.canvas} />
+            <Feather name="download" size={14} color={TOKENS.colors.textPrimary} />
           )}
-          <Text style={[styles.textoBoton, styles.textoBotonPrimario]}>Exportar</Text>
+          <Text style={styles.textoBoton}>Exportar</Text>
         </Tocable>
 
         <Tocable
@@ -259,11 +259,9 @@ export default function SeccionRespaldo({ onDatosRestaurados, onRestauradoIntern
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: 14,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     marginBottom: 20,
     gap: 12,
   },
@@ -323,9 +321,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  botonPrimario: {
-    backgroundColor: TOKENS.colors.accent, // Spec 074: la acción principal es salvia
-  },
   botonSecundario: {
     borderWidth: 1,
     borderColor: TOKENS.colors.borderStrong,
@@ -337,9 +332,6 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.fontSize.md,
     fontWeight: '600',
-  },
-  textoBotonPrimario: {
-    color: TOKENS.colors.canvas,
   },
   filaDesplegable: {
     flexDirection: 'row',

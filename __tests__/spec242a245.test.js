@@ -55,11 +55,12 @@ describe('Spec 245: pantalla baja', () => {
     expect(esPantallaBaja(915, 1)).toBe(false);
     expect([ALTO_PANTALLA_BAJA, ESCALA_PIE_COMPACTO]).toEqual([700, 1.3]);
   });
-  test('CA-2: Nutrición y Entrenos ponen la cabecera dentro de la lista en pantalla baja', () => {
+  // Spec 287: la cabecera va siempre dentro de la lista, con cualquier alto de pantalla.
+  test('CA-2: Nutrición y Entrenos ponen la cabecera dentro de la lista', () => {
     ['src/components/NutricionView.jsx', 'src/components/EntrenamientosView.jsx'].forEach((r) => {
       const src = leer(r);
-      expect(src).toMatch(/\{pantallaBaja \? null : cabeceraPantalla\}/);
-      expect(src).toMatch(/\{pantallaBaja \? cabeceraPantalla : null\}/);
+      expect(src).not.toMatch(/pantallaBaja/);
+      expect(src).toMatch(/<View>\s*\{cabeceraPantalla\}/);
     });
   });
 });

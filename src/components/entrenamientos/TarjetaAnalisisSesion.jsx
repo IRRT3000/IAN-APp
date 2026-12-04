@@ -12,8 +12,9 @@
  *   veredicto, las viñetas y la «Próxima vez» entran por partes. Se anuncia «Analizando tu sesión» y «Análisis listo».
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Tarjeta, Text } from '../base';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Text } from '../base';
+import DestelloIA from '../base/DestelloIA';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
 import { firmaSeriesSesion, firmaSesion } from '../../utils/analisisSesion';
@@ -24,6 +25,7 @@ import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
 import { vibrarError, vibrarExito } from '../../services/haptics';
 import { reproducirSonido } from '../../services/sonidos';
+import { useEscalaEfectiva } from '../../utils/escalaTexto';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
@@ -38,6 +40,10 @@ export default function TarjetaAnalisisSesion({
 }) {
   // Spec 148: datos de la imagen (se calculan al pulsar «Compartir», no en cada render).
   const [compartiendo, setCompartiendo] = useState(null);
+  // Spec 308 (CA-4): a menos de 400 px o con letra grande, las acciones se apilan para verse completas.
+  const { width } = useWindowDimensions();
+  const escala = useEscalaEfectiva();
+  const apilarAcciones = width < 400 || escala > 1;
   const [estado, setEstado] = useState({ fecha: null, entrada: null });
   // «Cerrar» vale para el día en que se pulsó (al cambiar de día, la tarjeta vuelve a verse).
   const [cerradaEn, setCerradaEn] = useState(null);
@@ -107,17 +113,16 @@ export default function TarjetaAnalisisSesion({
     return (
       <View style={styles.bloque}>
         {cargando ? (
-          <Tarjeta style={styles.tarjetaCarga}>
-            <View aria-busy testID="analisis-sesion-cargando">
-              <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
-              <Esqueleto forma="analisis" />
-            </View>
-          </Tarjeta>
+          <View aria-busy testID="analisis-sesion-cargando" style={styles.carga}>
+            <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
+            <Esqueleto forma="analisis" />
+          </View>
         ) : null}
         <BotonIA
           texto="Analizar mi sesión"
           etiquetaAccesible="Analizar mi sesión con IA"
-          variante="secundario"
+          forma="fila"
+          detalle="La IA revisa tus series y te dice qué subir"
           apartado="entrenos"
           key={fecha}
           ocupado={analizandoFecha === fecha}
@@ -134,7 +139,7 @@ export default function TarjetaAnalisisSesion({
       <View style={styles.bloque}>
         <Boton
           variante="fantasma"
-          icono="cpu"
+          iconoNodo={<DestelloIA />}
           texto="Ver análisis de la sesión"
           onPress={() => setCerradaEn(null)}
           anchoCompleto
@@ -152,7 +157,7 @@ export default function TarjetaAnalisisSesion({
   const animar = llegada.fecha === fecha;
 
   return (
-    <Tarjeta style={styles.bloque}>
+    <View style={styles.bloque}>
       <View testID="analisis-sesion" aria-busy={analizandoFecha === fecha || undefined}>
         <EncabezadoSeccion etiqueta="Análisis de la sesión" style={styles.encabezado} />
         <ParteEntrada key={`v-${llegada.n}`} indice={0} animar={animar}>
@@ -184,7 +189,7 @@ export default function TarjetaAnalisisSesion({
           <Text style={styles.nota}>Cambiaste los ejercicios o las series de este día después del análisis.</Text>
         ) : null}
       </View>
-      <View style={styles.acciones}>
+      <View style={[styles.acciones, apilarAcciones && styles.accionesApiladas]}>
         {conCerrar ? (
           <Boton
             variante="fantasma"
@@ -195,7 +200,7 @@ export default function TarjetaAnalisisSesion({
               // Al reabrir «Ver análisis» no se repite la entrada por partes.
               setLlegada((l) => ({ ...l, fecha: null }));
             }}
-            style={styles.accion}
+            style={apilarAcciones ? null : styles.accion}
           />
         ) : null}
         {puedeCompartir ? (
@@ -207,7 +212,7 @@ export default function TarjetaAnalisisSesion({
             onPress={() =>
               setCompartiendo({ fecha, datosSesion: datosSesionParaCompartir({ registros: registrosDelDia, entrenamientos }) })
             }
-            style={styles.accion}
+            style={apilarAcciones ? null : styles.accion}
           />
         ) : null}
         {fuerza.length > 0 ? (
@@ -219,7 +224,7 @@ export default function TarjetaAnalisisSesion({
             ocupado={analizandoFecha === fecha}
             onPress={analizar}
             onIrAConfiguracion={onIrAConfiguracion}
-            style={styles.accion}
+            style={apilarAcciones ? null : styles.accion}
           />
         ) : null}
       </View>
@@ -233,13 +238,13 @@ export default function TarjetaAnalisisSesion({
           onCerrar={() => setCompartiendo(null)}
         />
       ) : null}
-    </Tarjeta>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   bloque: { marginTop: TOKENS.spacing.md },
-  tarjetaCarga: { marginBottom: TOKENS.spacing.sm },
+  carga: { marginBottom: TOKENS.spacing.sm },
   encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.sm },
   // Spec 149: el veredicto se lee en 1 segundo (tipografía de título).
   resumen: { ...T.title2, color: C.textPrimary, marginBottom: TOKENS.spacing.md },
@@ -248,10 +253,8 @@ const styles = StyleSheet.create({
   punto: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
   sugerencia: {
     marginTop: TOKENS.spacing.md,
-    padding: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.accentSubtle,
-    borderLeftWidth: 3,
+    paddingLeft: TOKENS.spacing.md,
+    borderLeftWidth: TOKENS.borders.widthFocus,
     borderLeftColor: C.accent,
   },
   etiquetaSugerencia: { ...T.caption, color: C.accent, marginBottom: TOKENS.spacing.xs },
@@ -259,4 +262,5 @@ const styles = StyleSheet.create({
   nota: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },
   acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
   accion: { flexGrow: 1, flexBasis: 140 },
+  accionesApiladas: { flexDirection: 'column' },
 });

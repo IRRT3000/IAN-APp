@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: TOKENS.spacing.md,
   },
-  titulo: { ...T.title2, color: C.textPrimary, marginBottom: TOKENS.spacing.sm },
+  titulo: { ...T.tituloHoja, color: C.textPrimary, marginBottom: TOKENS.spacing.sm },
   scroll: { flexShrink: 1 },
   contenido: { paddingBottom: TOKENS.spacing.xs },
   etiqueta: { ...T.labelCategory, marginBottom: TOKENS.spacing.sm },

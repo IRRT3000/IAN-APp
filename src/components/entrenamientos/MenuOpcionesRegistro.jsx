@@ -26,10 +26,10 @@ export default function MenuOpcionesRegistro({ nombre, item, onEditar, onBorrar 
         accessibilityRole="button"
         accessibilityLabel={nombreVisible ? `Más opciones de ${nombreVisible}` : 'Más opciones'}
         aria-expanded={abierto}
-        style={[styles.botonMas, abierto ? styles.botonMasAbierto : null]}
+        style={styles.botonMas}
         onPress={() => setAbierto((prev) => !prev)}
       >
-        <Feather name="more-horizontal" size={18} color={C.textPrimary} />
+        <Feather name="more-horizontal" size={18} color={abierto ? C.textPrimary : C.textSecondary} />
       </Tocable>
       {abierto ? (
         <View style={styles.filaOpciones}>
@@ -63,12 +63,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: TOKENS.touchTarget.minSize,
     minWidth: TOKENS.touchTarget.minSize,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.surfaceElevated,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
   },
-  botonMasAbierto: { borderColor: C.textSecondary },
   filaOpciones: {
     width: '100%',
     flexDirection: 'row',
@@ -81,10 +76,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.ms,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.surfaceElevated,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
   },
   iconoEditar: { marginRight: TOKENS.spacing.sm },
   textoEditar: { ...T.callout, fontWeight: '600', color: C.textPrimary },

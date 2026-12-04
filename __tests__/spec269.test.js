@@ -230,7 +230,7 @@ describe('CA-4 y CA-5: el plan se queda', () => {
     expect(screen.getByText('Plan del 3 de diciembre')).toBeTruthy();
     expect(screen.queryByText('Física: Seis')).toBeNull();
     expect(screen.queryByText('Registraste sesiones después de este plan.')).toBeNull();
-    expect(screen.getByText('Hoy · 20 min')).toBeTruthy();
+    expect(screen.getByText('Del 3 dic · 20 min')).toBeTruthy(); // Spec 310 (CA-4): un plan viejo no dice «Hoy».
     expect(screen.getByText('Volver a armar el plan')).toBeTruthy();
     expect(global.fetch).not.toHaveBeenCalled();
     expect((await AsyncStorage.getAllKeys()).filter((k) => k.includes(HOY_PLAN))).toEqual([]);

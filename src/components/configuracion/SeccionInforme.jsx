@@ -103,11 +103,9 @@ export default function SeccionInforme() {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: C.surfaceElevated,
-    borderWidth: 1,
-    borderColor: C.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderSubtle,
     marginBottom: 20,
     gap: TOKENS.spacing.ms,
   },

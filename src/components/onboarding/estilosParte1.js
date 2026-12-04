@@ -2,6 +2,7 @@
  * Estilos del componente.
  * Extraído sin cambios de OnboardingBienvenidaModal.jsx (Spec 022). No editar la lógica aquí sin revisar el componente.
  */
+import { StyleSheet } from 'react-native';
 import { TOKENS } from '../../theme/tokens';
 
 /** Parte 1 de 3 de los estilos (mismo orden que el original). */
@@ -112,10 +113,8 @@ export const estilosParte1 = {
   heroPilarCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
     padding: 16,
     gap: TOKENS.spacing.md,
   },
@@ -123,10 +122,6 @@ export const estilosParte1 = {
   heroPilarIconBox: {
     width: 42,
     height: 42,
-    borderRadius: 12,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -287,10 +282,6 @@ export const estilosParte1 = {
 
   // PASO 1: Input Nombre + Sexo + Fecha
   inputSectionCard: {
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.md,
     gap: TOKENS.spacing.ms,
   },
@@ -345,10 +336,10 @@ export const estilosParte1 = {
     flex: 1,
   },
 
+  // Spec 303 (CA-3): chip de la Spec 302 (fondo tenue sin elegir, blanco elegido), sin raya izquierda.
   sexCard: {
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    borderWidth: 0,
+    backgroundColor: TOKENS.colors.surfaceInteractive,
     borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.md,
     minHeight: 108,
@@ -357,30 +348,15 @@ export const estilosParte1 = {
 
   sexCardActive: {
     backgroundColor: TOKENS.colors.accentWhite,
-    borderColor: TOKENS.colors.accentWhite,
   },
 
+  // Spec 309 (CA-4): sin icono de sexo; la fila solo lleva el check de la opción elegida.
   sexCardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
+    minHeight: TOKENS.spacing.md,
     marginBottom: TOKENS.spacing.ms,
-  },
-
-  sexCardIconCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  sexCardIconCircleActive: {
-    backgroundColor: TOKENS.colors.canvas,
-    borderColor: TOKENS.colors.canvas,
   },
 
   sexCardTitle: {
@@ -392,6 +368,7 @@ export const estilosParte1 = {
 
   sexCardTitleActive: {
     color: TOKENS.colors.textInverse,
+    fontWeight: '700',
   },
 
   sexCardMeta: {
@@ -408,10 +385,8 @@ export const estilosParte1 = {
   bioCalibrationBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
-    borderRadius: 12,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
     padding: 12,
     gap: TOKENS.spacing.ms,
   },
@@ -441,6 +416,8 @@ export const estilosParte1 = {
 
   dateSpinnerColumn: {
     flex: 1,
+    // Spec 306 (CA-5): las tres columnas con el mismo ancho aunque el contenido pida más.
+    minWidth: 0,
     backgroundColor: TOKENS.colors.surface,
     borderWidth: 1,
     borderColor: TOKENS.colors.borderDefault,

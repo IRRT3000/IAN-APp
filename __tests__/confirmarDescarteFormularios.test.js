@@ -46,6 +46,8 @@ const requestClose = async () => {
 };
 
 const pulsar = (nombre) => fireEvent.press(screen.getByRole('button', { name: nombre }));
+// Spec 309 (CA-2): el catálogo y su submodal tienen las dos su X «Cerrar»; la del submodal es la última.
+const pulsarUltimo = (nombre) => fireEvent.press(screen.getAllByRole('button', { name: nombre }).at(-1));
 
 const descartar = async () => {
   const botones = Alert.alert.mock.calls[Alert.alert.mock.calls.length - 1][2];
@@ -71,7 +73,7 @@ const CASOS = [
     montar: (onCerrar) => (
       <ModalComidaManual visible tipoInicial="Comida" onCerrar={onCerrar} onGuardar={jest.fn()} />
     ),
-    salidas: ['Cerrar sin guardar', 'Cancelar'],
+    salidas: ['Cerrar', 'Cancelar'],
     cambiar: () => fireEvent.changeText(screen.getByLabelText('Nombre del plato, obligatorio'), 'Arroz'),
   },
   {
@@ -87,7 +89,7 @@ const CASOS = [
         onGuardar={jest.fn()}
       />
     ),
-    salidas: ['Cerrar análisis de comida'],
+    salidas: ['Cerrar'],
     cambiar: () => fireEvent.changeText(screen.getByLabelText('Detalles de la comida, opcional'), 'con queso'),
   },
   {
@@ -102,7 +104,7 @@ const CASOS = [
         onRecalcular={jest.fn()}
       />
     ),
-    salidas: ['Cerrar sin guardar', 'Cancelar'],
+    salidas: ['Cerrar', 'Cancelar'],
     cambiar: () => fireEvent.changeText(screen.getByLabelText('Meta de calorías en kilocalorías'), '2100'),
   },
   {
@@ -130,7 +132,7 @@ const CASOS = [
         onCrearMateria={jest.fn()}
       />
     ),
-    salidas: ['Cerrar formulario de sesión'],
+    salidas: ['Cerrar'],
     cambiar: () => fireEvent.changeText(screen.getByLabelText('Tema estudiado'), 'Derivadas'),
   },
   {
@@ -138,7 +140,7 @@ const CASOS = [
     montar: (onCerrar) => (
       <GestionMateriasModal visible materias={MATERIAS} onCerrar={onCerrar} onCrearMateria={jest.fn()} />
     ),
-    salidas: ['Cerrar modal de gestión de materias'],
+    salidas: ['Cerrar'],
     cambiar: async () => {
       await pulsar('Crear nueva materia');
       await fireEvent.changeText(screen.getByLabelText('Nombre de la nueva materia'), 'Física');
@@ -149,7 +151,7 @@ const CASOS = [
     montar: (onCerrar) => (
       <GestionMateriasModal visible materias={MATERIAS} onCerrar={onCerrar} onEditarMateria={jest.fn()} />
     ),
-    salidas: ['Cerrar modal de gestión de materias'],
+    salidas: ['Cerrar'],
     cambiar: async () => {
       await pulsar('Editar materia Matemáticas');
       await fireEvent.changeText(screen.getByLabelText('Nombre de la materia'), 'Cálculo');
@@ -158,7 +160,7 @@ const CASOS = [
   {
     nombre: 'ModalCardio',
     montar: (onCerrar) => <ModalCardio visible fecha={HOY} onGuardado={jest.fn()} onCerrar={onCerrar} />,
-    salidas: ['Cerrar sin guardar', 'Cancelar'],
+    salidas: ['Cerrar', 'Cancelar'],
     cambiar: () => fireEvent.changeText(screen.getByLabelText('Minutos, obligatorio'), '30'),
   },
 ];
@@ -218,7 +220,7 @@ describe('CA-9: casos concretos', () => {
     await render(
       <ModalAnalisisComida visible fotoUri="file:///foto.jpg" fotoBase64="abc" onCerrar={onCerrar} onGuardar={jest.fn()} />
     );
-    await pulsar('Cerrar análisis de comida');
+    await pulsar('Cerrar');
     expect(onCerrar).toHaveBeenCalledTimes(1);
     expect(Alert.alert).not.toHaveBeenCalled();
   });
@@ -253,11 +255,11 @@ describe('CA-9: casos concretos', () => {
       />
     );
     await pulsar('Nueva materia');
-    await pulsar('Cerrar formulario de sesión');
+    await pulsar('Cerrar');
     expect(onCerrar).toHaveBeenCalledTimes(1);
     onCerrar.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Nombre de la nueva materia'), 'Física');
-    await pulsar('Cerrar formulario de sesión');
+    await pulsar('Cerrar');
     expect(Alert.alert).toHaveBeenCalledWith(...ALERTA);
     expect(onCerrar).not.toHaveBeenCalled();
   });
@@ -273,7 +275,7 @@ describe('CA-9: casos concretos', () => {
 
     test('recién abierto, la X y requestClose cierran sin alerta', async () => {
       const onCerrar = await montarCatalogo();
-      await pulsar('Cerrar');
+      await pulsarUltimo('Cerrar');
       expect(submodalAbierto()).toBe(false);
       await pulsar('Crear ejercicio personalizado');
       await requestClose();
@@ -285,7 +287,7 @@ describe('CA-9: casos concretos', () => {
     test('tras un cambio, la X pregunta y «Descartar» cierra el submodal (no el catálogo)', async () => {
       const onCerrar = await montarCatalogo();
       await fireEvent.changeText(screen.getByLabelText('Nombre del nuevo ejercicio'), 'Remo invertido');
-      await pulsar('Cerrar');
+      await pulsarUltimo('Cerrar');
       expect(Alert.alert).toHaveBeenCalledWith(...ALERTA);
       expect(submodalAbierto()).toBe(true);
       await descartar();
@@ -306,7 +308,7 @@ describe('CA-9: casos concretos', () => {
       await fireEvent.changeText(screen.getByLabelText('Buscar ejercicio o implemento'), 'Ejercicio inexistente xyz');
       await pulsar('Crear ejercicio personalizado con esta búsqueda');
       expect(screen.getByLabelText('Nombre del nuevo ejercicio').props.value).toBe('Ejercicio inexistente xyz');
-      await pulsar('Cerrar');
+      await pulsarUltimo('Cerrar');
       expect(Alert.alert).not.toHaveBeenCalled();
       expect(submodalAbierto()).toBe(false);
     });
@@ -344,7 +346,7 @@ describe('Revisión: abrir en edición sin tocar no pregunta', () => {
     const onCerrar = jest.fn();
     const comida = { id: 'c1', nombre: 'Arroz con pollo', tipo: 'Comida', calorias: 650, proteinas: 40, carbohidratos: 70, grasas: 18 };
     await render(<ModalComidaManual visible comidaInicial={comida} onCerrar={onCerrar} onGuardar={jest.fn()} />);
-    await pulsar('Cerrar sin guardar');
+    await pulsar('Cerrar');
     await requestClose();
     expect(onCerrar).toHaveBeenCalledTimes(2);
     expect(Alert.alert).not.toHaveBeenCalled();
@@ -378,7 +380,7 @@ describe('Revisión: abrir en edición sin tocar no pregunta', () => {
       />
     );
     expect(screen.getByLabelText('Minutos, otro valor').props.value).toBe('37');
-    await pulsar('Cerrar formulario de sesión');
+    await pulsar('Cerrar');
     await requestClose();
     expect(onCerrar).toHaveBeenCalledTimes(2);
     expect(Alert.alert).not.toHaveBeenCalled();
@@ -404,7 +406,7 @@ describe('Revisión: abrir en edición sin tocar no pregunta', () => {
     await pulsar('Guardar nueva materia');
     await act(async () => {});
     expect(onCrearMateria).toHaveBeenCalledTimes(1);
-    await pulsar('Cerrar formulario de sesión');
+    await pulsar('Cerrar');
     expect(Alert.alert).not.toHaveBeenCalled();
     expect(onCerrar).toHaveBeenCalledTimes(1);
   });
@@ -429,7 +431,7 @@ describe('Revisión: abrir en edición sin tocar no pregunta', () => {
     await pulsar('Guardar nueva materia');
     await act(async () => {});
     await fireEvent.changeText(screen.getByLabelText('Tema estudiado'), '');
-    await pulsar('Cerrar formulario de sesión');
+    await pulsar('Cerrar');
     expect(Alert.alert).toHaveBeenCalledWith(...ALERTA);
     expect(onCerrar).not.toHaveBeenCalled();
   });
@@ -446,7 +448,7 @@ describe('Revisión: abrir en edición sin tocar no pregunta', () => {
     await fireEvent.press(grupoOtro);
     await fireEvent.press(implementoOtro);
     expect(screen.getByRole('radio', { name: 'Grupo muscular Pecho' })).not.toBeChecked();
-    await pulsar('Cerrar');
+    await pulsarUltimo('Cerrar');
     await descartar();
     await pulsar('Crear ejercicio personalizado');
     expect(screen.getByRole('radio', { name: 'Grupo muscular Pecho' })).toBeChecked();
@@ -494,7 +496,7 @@ describe('CA-10', () => {
     await render(<GestionMateriasModal visible materias={MATERIAS} onCerrar={onCerrar} onCrearMateria={jest.fn()} />);
     await pulsar('Crear nueva materia');
     await fireEvent.changeText(screen.getByLabelText('Nombre de la nueva materia'), 'Física');
-    await pulsar('Cerrar modal de gestión de materias');
+    await pulsar('Cerrar');
     await descartar();
     expect(onCerrar).toHaveBeenCalledTimes(1);
     expect(screen.queryByLabelText('Nombre de la nueva materia')).toBeNull();

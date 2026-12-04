@@ -1,0 +1,30 @@
+# Plan de la Spec 293
+
+Dos partes con revisión entre ellas. `NutricionView.jsx` es grande: grep y rangos (cabecera 860-1188, `renderItem` 1246-1301, pie 1200-1231, estilos ~1400-1500).
+
+## Parte A: resumen del día y agua (CA-1 a CA-4)
+1. **`src/services/preferenciaVistaKcal.js`** (modelo: `preferenciaMetaSemanal.js`): `cargarVistaKcal()` → `'quedan' | 'comidas'` (por defecto `quedan`, valor inválido → `quedan`), `guardarVistaKcal(v)`. Clave `preferencias.nutricionVistaKcal`. Test puro.
+2. **`NutricionView.jsx` cabecera** (890-1055): quitar `<Tarjeta>` (y su import si queda sin uso) por un `View`. Con comidas:
+   - Si hay meta: `CifraHeroe testID="hero-nutricion"` con `valor`/`unidad` según la vista (`quedan`: `max(0, meta − total)` y «kcal te quedan»; `comidas`: total y «kcal comidas»), `onPress` alterna y guarda, `etiquetaAccesible` del CA-1. Sustituye a `Metrica tamano="XL"` y al enlace «Meta» (la meta se sigue editando desde «Tus metas» y «Sobre tu meta»; si un test exige el enlace «Meta», conservarlo como `Boton fantasma pequeno` junto a la línea).
+   - Sin meta: `CifraHeroe` con lo comido, sin `onPress`; «Sin meta de calorías» + «Completar perfil» igual.
+   - Línea «Comiste {total} de {meta}» (`quedan`) o «Te quedan {resto} de {meta}» (`comidas`) en `callout` `textSecondary`, sustituye a «de N kcal». `BarraProgreso` de kcal y `textoExceso` igual.
+   - Sin comidas: el bloque `nutricion-sin-comidas` igual.
+3. **Macros** (958-1004): sustituir `FilaMetricas` por un `Text testID="linea-macros"` con `Text` anidados (cifra en `textPrimary`, resto `textSecondary`): «Proteína 110/159 · Carbos 128/368 · Grasa 95/78 +17». El «+N g» con el mismo cálculo de hoy. Sin meta de macros: «Proteína 110 g · …». Etiqueta accesible: «Proteína 110 de 159 g, Carbos …».
+4. Nota médica, «Media de esta semana…» y `BotonInfo` «Sobre tu meta» igual, sin caja.
+5. **Revisión semanal** (1021-1029): sacarla de la cabecera; se pinta en el pie (paso 11 de la Parte B) dentro de `Seccion titulo="Revisión semanal"`, solo hoy. Si `TarjetaRevisionSemanal` tiene contenedor con fondo o `EncabezadoSeccion` propio, quitar la caja y el título duplicado.
+6. **`TarjetaAgua.jsx`** (incrustada, 120-247): cabecera «Agua» + a la derecha `Boton variante="fantasma" tamano="pequeno"` «+ 250 ml» (misma etiqueta y acción que el secundario de hoy); barra; `textoAgua`. Fila de abajo: «− 250 ml», «+ 500 ml» (`fantasma`) y `BotonOtraCantidad` sin fondo. Quitar `seccion` con `borderTop`. Sin incrustar, nada cambia.
+7. Tests Parte A: nuevo `__tests__/spec293NutricionSinCajas.test.js` (preferencia; CA-1 en los 2 modos, toque guarda, sin meta; CA-2; CA-3; CA-4 estático). Actualizar a propósito los que fallen (candidatos: `nutricionManualUI` 118-147, `spec288TextoSinRelleno` 76-98, `spec160EstadosCero`, `movimientoPremium`, `datosSeguros`, `tokensV3`, `metaDiariaCompleta`, `spec108Nombres`, `mediaSemanal`, `revisionSemanalUI`) y anotarlos en `tasks.md`. Gate.
+
+## Parte B: comidas por momento y barra fija (CA-5 a CA-7)
+8. **`agruparPorMomento(comidas)`** en `src/utils/momentoComida.js`: usa `ORDEN_MOMENTO_DIA`; devuelve `[{momento, comidas, kcal}]` con los 4 momentos (vacíos incluidos) y un grupo `Otras` solo si hay comidas sin momento válido. Test puro.
+9. **Lista**: `data` = filas aplanadas `[{clave:'m-Desayuno', encabezado:true, momento, kcal, vacio}, ...comidas]` cuando hay comidas; `[]` si no (sigue el `EstadoVacio`). `keyExtractor` por `clave`/`id`. `renderItem`: encabezado → fila con `Text` header «{momento} · {kcal} kcal» (sin kcal si vacío) y `Boton` de icono `plus` 44×44 con etiqueta «Añadir a {momento}» que fija `momentoSugerido` y abre `ModalComidaManual`; si `vacio`, debajo «Sin comidas aún» (`textMuted`). Comida → fila (paso 10). Quitar `EncabezadoSeccion` «Hoy · N comidas» solo si ningún test lo exige; si lo exige, dejarlo encima de los grupos.
+10. **Fila de comida** (1246-1301, estilos 1462-1496): `tarjetaComida` sin fondo, borde, radio ni padding de caja; `borderBottomWidth: StyleSheet.hairlineWidth`, `paddingVertical: spacing.md`. Sin la línea `tipoComida` (ya lo dice el encabezado). Macros «P 28 · C 35 · G 26». `BotonBorrar soloIcono`. «aproximado» sin borde (texto `textMuted`); «Nota de la IA» sin `borderTop`, con sangría.
+11. **Pie**: `Seccion «Revisión semanal»` (solo hoy) antes de «Tus metas».
+12. **Barra fija** `nutricion/BarraAnotarComida.jsx` (copia del patrón `cambioFisico/BarraAnotarPeso.jsx`): `Boton` primario grande «Anotar comida» icono `camera` + `Boton` de icono `search` con etiqueta «Buscar plato» (o la que ya tenga). `NutricionView`: `altoFijoAbajo = altoBarraPestanas + ALTO_BARRA_ACCION_FIJA` para `paddingBottom` de la lista y `estiloScrollFocoWeb`. Quitar de la cabecera el primario, los secundarios, «Buscar plato» y el aviso sin clave (789-833, 1059-1136), y `reserva-acciones-nutricion` si queda sin uso (o moverlo a la hoja si un test lo exige).
+13. **`nutricion/HojaAnotarComida.jsx`** (modelo `inicio/HojaRegistro.jsx` y `ModalAccesible`): filas `BotonIA forma="fila"` «Foto de la comida» y «Galería» (mismos `onPress`, `onIrAConfiguracion`, nombres y estado sin clave) y `FilaLista` «Manual» («Registrar comida a mano, sin foto»); aviso sin clave con «Ir a Configuración». Día pasado o clave desconocida: solo Manual con el nombre de hoy. Cerrar la hoja antes de abrir cámara, galería o manual.
+14. Tests Parte B: ampliar `spec293NutricionSinCajas` (CA-5 a CA-7, `spec164UnaAccion` sigue con 1 primario). Actualizar a propósito: `nutricionV2`, `nutricionSinClave`, `pulidoVisual`, `spec108Nombres`, `nutricionManualUI` (borrar, abrir manual), `spec140ComidasSeries`, `spec208a211`, `copiarComidas`, `momentoAlGuardar` si aplica; anotarlos. Gate.
+
+## Riesgos
+- `spec164UnaAccion` cuenta `<Boton` primarios en `NutricionView` + `nutricion/*`: solo el de la barra; la hoja no usa primario.
+- Tests que buscan Foto/Galería en la pantalla: abrir la hoja antes.
+- `spec166Vacios` y `spec242a245` leen el código fuente: no tocar esas líneas.

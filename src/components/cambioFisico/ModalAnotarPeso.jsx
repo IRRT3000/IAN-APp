@@ -10,10 +10,12 @@ import { useSafeInsets } from '../../utils/useSafeInsets';
 import { MOMENTOS_DIA, obtenerEstadoHoraInicial } from './base';
 import { etiquetaMomento } from '../../utils/textosMomento';
 import { useConfirmarDescarte } from '../../utils/useConfirmarDescarte';
-import { fechaEncabezado } from '../../utils/etiquetasFecha';
+import { etiquetaFecha, fechaCortaDiaMes, fechaEncabezado } from '../../utils/etiquetasFecha';
 import { sumarDias } from '../../utils/tendenciaPeso';
 import { PESO_MIN_KG, PESO_MAX_KG, entradaConUnidad, numeroEstricto, traeUnidad } from '../../utils/entradaNumerica';
 import { esToqueDemasiadoPronto } from '../../utils/guardaToqueFantasma';
+// Spec 308 (CA-7b): «mar 8 dic» en el chip, para que se lea completo; el nombre accesible es la fecha larga.
+const diaCorto = (dia) => `${etiquetaFecha(dia, { conAnio: false }).slice(0, 3)} ${fechaCortaDiaMes(dia)}`;
 
 export { PESO_MIN_KG, PESO_MAX_KG };
 
@@ -121,7 +123,8 @@ export default function ModalAnotarPeso({ visible, pesoInicial, onCerrar, onGuar
                   {diasAnteriores.map((dia) => (
                     <Chip
                       key={dia}
-                      etiqueta={fechaEncabezado(dia, hoy)}
+                      etiqueta={diaCorto(dia)}
+                      etiquetaAccesible={fechaEncabezado(dia, hoy)}
                       seleccionado={fechaElegida === dia}
                       onPress={() => setFechaElegida(dia)}
                     />
@@ -206,10 +209,12 @@ const styles = StyleSheet.create({
     borderTopRightRadius: TOKENS.radii.bar,
     borderWidth: TOKENS.borders.width,
     borderColor: C.borderDefault,
-    padding: TOKENS.spacing.lg,
+    // Spec 312 (CA-8h): el mismo sangrado lateral que las hojas de Nutrición e Inicio.
+    paddingHorizontal: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.lg,
     paddingBottom: TOKENS.spacing.xl,
   },
-  titulo: { ...T.title2, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   ayuda: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   filaPeso: { flexDirection: 'row', alignItems: 'baseline', marginTop: TOKENS.spacing.lg },
   campoPeso: {

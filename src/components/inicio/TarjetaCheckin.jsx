@@ -1,10 +1,12 @@
 /**
  * «¿Cómo estás hoy?»: ánimo (1–5) y horas de sueño en 2 toques (Spec 088, RF-2). Guarda al momento.
  * Spec 090: `pedirEdicion` (contador) la abre desde los anillos de Inicio.
+ * Spec 294 (CA-4): sin caja; el ánimo 1–5 son opciones de texto y la elegida lleva raya salvia.
+ * Spec 302 (CA-4): el ánimo 1–5 son chips tenues; el elegido, chip `accentWhite` con texto `textInverse`.
  */
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BotonPaso, Pulsable, Tarjeta, Text } from '../base';
+import { Boton, BotonPaso, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { anunciarError } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -75,14 +77,14 @@ export default function TarjetaCheckin({
   };
 
   // Spec 198 (CA-2): si ya está uno de los dos, se dice qué falta (solo si su área está activa).
-  // Spec 220: el sueño que falta se dice en su fila («Falta»), no en el título sobre los botones de ánimo.
+  // Spec 220: el sueño que falta se dice en su fila («Sin anotar», Spec 305), no en el título sobre los botones de ánimo.
   const cuenta = (area) => !Array.isArray(areas) || areas.includes(area);
   const faltaSueno = animo !== null && sueno === null && cuenta('sueno');
   const titulo = sueno !== null && animo === null && cuenta('animo') ? 'Falta tu ánimo de hoy' : '¿Cómo estás hoy?';
 
   if (compacta) {
     return (
-      <Tarjeta>
+      <View>
         <View style={styles.filaCompacta}>
           <Text style={styles.resumen} numberOfLines={2}>
             {`Hoy: ${ETIQUETAS_ANIMO[animo - 1]} · ${textoSueno(sueno)} de sueño`}
@@ -96,12 +98,12 @@ export default function TarjetaCheckin({
             <Text style={styles.textoEnlace}>Cambiar</Text>
           </Pulsable>
         </View>
-      </Tarjeta>
+      </View>
     );
   }
 
   return (
-    <Tarjeta>
+    <View>
       <Text style={styles.titulo} accessibilityRole="header" aria-level={2} nativeID={idTitulo}>
         {titulo}
       </Text>
@@ -140,7 +142,7 @@ export default function TarjetaCheckin({
       <View style={styles.filaSueno}>
         <Text style={styles.etiquetaSueno}>Dormiste</Text>
         <Text style={faltaSueno ? styles.valorFalta : styles.valorSueno} accessibilityLiveRegion="polite">
-          {faltaSueno ? 'Falta' : sueno === null ? '—' : textoSueno(sueno)}
+          {faltaSueno ? 'Sin anotar' : sueno === null ? '—' : textoSueno(sueno)}
         </Text>
         {sueno !== null && suenoGuardado === sueno ? <Text style={styles.guardado}>Guardado</Text> : null}
         <BotonPaso
@@ -157,11 +159,9 @@ export default function TarjetaCheckin({
         />
       </View>
       {abierta && animo !== null && sueno !== null ? (
-        <Pulsable accessibilityRole="button" accessibilityLabel="Listo" onPress={() => setAbierta(false)} style={styles.enlace}>
-          <Text style={styles.textoEnlace}>Listo</Text>
-        </Pulsable>
+        <Boton variante="secundario" tamano="pequeno" texto="Listo" etiqueta="Listo" onPress={() => setAbierta(false)} style={styles.listo} />
       ) : null}
-    </Tarjeta>
+    </View>
   );
 }
 
@@ -174,12 +174,11 @@ const styles = StyleSheet.create({
   animos: { flexDirection: 'row', gap: S.xs },
   animosColumna: { flexDirection: 'column' },
   celdaAnimo: { flex: 1 },
+  // Spec 302 (CA-4): chip tenue, sin raya inferior.
   animo: {
     minHeight: TOKENS.touchTarget.minSize + S.md,
+    backgroundColor: C.surfaceInteractive,
     borderRadius: TOKENS.radii.md,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderDefault,
-    backgroundColor: C.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: S.xs,
@@ -192,7 +191,7 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: S.ms,
   },
-  animoElegido: { backgroundColor: C.accentWhite, borderColor: C.accentWhite },
+  animoElegido: { backgroundColor: C.accentWhite },
   numeroAnimo: { ...T.headline, color: C.textPrimary },
   etiquetaAnimo: { ...T.caption, color: C.textSecondary },
   etiquetaAnimoFila: { textAlign: 'center' },
@@ -207,4 +206,6 @@ const styles = StyleSheet.create({
   resumen: { ...T.callout, color: C.textPrimary, flex: 1 },
   enlace: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingHorizontal: S.sm, alignSelf: 'flex-end' },
   textoEnlace: { ...T.callout, color: C.textSecondary, fontWeight: '600' },
+  // Spec 315 (CA-2): «Listo» es un botón secundario pequeño, alineado a la derecha.
+  listo: { alignSelf: 'flex-end', marginTop: S.sm },
 });

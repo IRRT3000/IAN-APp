@@ -66,15 +66,17 @@ beforeEach(async () => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('CA-1: objetivo con su nombre claro y el valor guardado intacto', () => {
-  test('los chips de Físico muestran «Bajar de peso» y el perfil sigue con «Definición»', async () => {
+  // Spec 290 (CA-8): la fila «Objetivo» y su hoja sustituyen a los chips.
+  test('la fila y la hoja de objetivo de Físico muestran «Bajar de peso» y el perfil sigue con «Definición»', async () => {
     await AsyncStorage.setItem('@fitness_tracker_perfil_v1', JSON.stringify(PERFIL));
     await render(
       <CambioFisicoView cambiosExternos={[]} entrenamientosHoy={[]} comidasHoy={[]} perfilExterno={PERFIL} perfilUsuario={PERFIL} />
     );
     await esperar();
-    expect(screen.getByRole('radio', { name: 'Objetivo Bajar de peso' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('button', { name: 'Objetivo, Bajar de peso' }));
+    expect(screen.getByRole('radio', { name: 'Bajar de peso' })).toBeChecked();
     ['Ganar músculo', 'Mantener mi peso', 'Perder grasa y ganar músculo'].forEach((t) =>
-      expect(screen.getByRole('radio', { name: `Objetivo ${t}` })).not.toBeChecked()
+      expect(screen.getByRole('radio', { name: t })).not.toBeChecked()
     );
     expect(screen.queryByText('Definición')).toBeNull();
     expect((await cargarPerfilUsuario()).objetivo).toBe('Definición');
@@ -91,7 +93,8 @@ describe('CA-1: objetivo con su nombre claro y el valor guardado intacto', () =>
 describe('CA-3: «Después de entrenar»', () => {
   test('un peso guardado con «Post-entreno» se muestra como «Después de entrenar»', async () => {
     const hoy = obtenerFechaLocal();
-    const registro = { id: 'p1', fecha: hoy, hora12h: '18:30', momentoDia: 'Post-entreno', pesoKg: 79, urisFotos: [], cantidadFotos: 0 };
+    // Spec 290 (CA-7): el momento se ve en la fila de un peso anotado (la de un chequeo ya no lo lleva).
+    const registro = { id: 'p1', fecha: hoy, hora12h: '18:30', momentoDia: 'Post-entreno', pesoKg: 79, soloPeso: true, urisFotos: [], cantidadFotos: 0 };
     await render(
       <CambioFisicoView
         cambiosExternos={[registro]}

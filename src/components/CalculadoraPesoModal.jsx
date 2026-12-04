@@ -98,7 +98,7 @@ export default function CalculadoraPesoModal({
               {/* Cabecera del Panel */}
               <View style={styles.cabecera}>
                 <View style={styles.bloqueTitulo}>
-                  <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Conversión de Peso</Text>
+                  <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Conversión de peso</Text>
                   <Text style={styles.subtituloModal}>Báscula en tiempo real</Text>
                 </View>
 
@@ -107,7 +107,7 @@ export default function CalculadoraPesoModal({
                   style={styles.botonCerrar}
                   onPress={onCerrar}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                  accessibilityLabel="Cerrar calculadora de peso"
+                  accessibilityLabel="Cerrar"
                 >
                   <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
                 </Tocable>
@@ -161,10 +161,11 @@ export default function CalculadoraPesoModal({
                   <TextInput
                     accessibilityLabel={esLbsAKg ? 'Peso en libras' : 'Peso en kilogramos'}
                     style={styles.heroInput}
-                    value={inputPeso}
+                    // Spec 305 (CA-5): se guarda con punto para calcular y se muestra con coma.
+                    value={inputPeso.replace('.', ',')}
                     onChangeText={manejarCambioTexto}
                     keyboardType="decimal-pad"
-                    placeholder="0.0"
+                    placeholder="0,0"
                     placeholderTextColor={TOKENS.colors.textMuted}
                     autoFocus={true}
                     maxLength={7}
@@ -194,7 +195,7 @@ export default function CalculadoraPesoModal({
                       !resultado.esValido && styles.valorResultadoInvalido,
                     ]}
                   >
-                    {resultado.esValido ? resultado.valorConvertido : '0.0'}
+                    {resultado.esValido ? String(resultado.valorConvertido).replace('.', ',') : '0,0'}
                   </Text>
                   <Text style={styles.unidadResultado}>
                     {esLbsAKg ? 'kg' : 'lbs'}
@@ -203,8 +204,8 @@ export default function CalculadoraPesoModal({
 
                 <Text style={styles.textoFormula}>
                   {esLbsAKg
-                    ? '1 lb = 0.4536 kg · Redondeo a 1 decimal'
-                    : '1 kg = 2.2046 lbs · Redondeo a 1 decimal'}
+                    ? '1 lb = 0,4536 kg · Redondeo a 1 decimal'
+                    : '1 kg = 2,2046 lbs · Redondeo a 1 decimal'}
                 </Text>
               </View>
 
@@ -262,12 +263,7 @@ const styles = StyleSheet.create({
   bloqueTitulo: {
     flex: 1,
   },
-  tituloModal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.lg,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
+  tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
@@ -275,18 +271,14 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   botonCerrar: {
-    width: 44,
-    height: 44,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // Spec 299: las dos opciones sin caja alrededor; la activa se distingue por su fondo.
   contenedorPastilla: {
     flexDirection: 'row',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: 4,
     marginBottom: 12,
   },
   opcionPastilla: {
@@ -309,11 +301,10 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textInverse,
     fontWeight: '700',
   },
+  // Spec 299: el campo con raya inferior, como en el modo en vivo.
   tarjetaInput: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderControl,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 10,

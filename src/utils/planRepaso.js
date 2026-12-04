@@ -17,7 +17,7 @@ export const CUANDO_REPASO = Object.freeze(['hoy', 'mañana', 'esta semana']);
 /** Tope de temas distintos que viajan (los más recientes). */
 export const MAX_TEMAS_CONTEXTO = 30;
 const LARGO_MATERIA = 80;
-const LARGO_TEMA = 120;
+export const LARGO_TEMA = 120;
 const LARGO_FIRMA = 400;
 export const SIN_INDICAR = 'sin indicar';
 /** Spec 269 (CA-8): minutos sugeridos por elemento. */

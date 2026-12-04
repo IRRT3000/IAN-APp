@@ -207,7 +207,7 @@ export default function ModalMetaNutricion({
               </Text>
               <Tocable
                 accessibilityRole="button"
-                accessibilityLabel="Cerrar sin guardar"
+                accessibilityLabel="Cerrar"
                 style={styles.botonCerrar}
                 onPress={pedirCierre}
               >
@@ -306,6 +306,7 @@ export default function ModalMetaNutricion({
               </View>
               {error ? (
                 <View style={styles.bloqueError}>
+                  <Feather name="alert-circle" size={14} color={TOKENS.colors.danger} />
                   <Text style={styles.textoError}>{error}</Text>
                 </View>
               ) : null}

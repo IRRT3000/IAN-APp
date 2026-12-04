@@ -217,13 +217,23 @@ describe('CA-5: IA', () => {
   });
 
   test('ResumenEstudioCard: sin apuntes muestra el aviso; con apuntes, el botón', async () => {
+    // Spec 291 (CA-5): la falta de clave manda sobre el motivo; con clave, la fila dice el motivo y su nombre lo explica.
+    const espiaClave = jest
+      .spyOn(require('../src/services/apiKeyStorage'), 'cargarApiKeyGemini')
+      .mockResolvedValue('CLAVE_DE_PRUEBA_1234567890abcdef');
     await render(<ResumenEstudioCard esHoy hayDatos sesionesHoy={[sinApuntes]} onAnalizar={jest.fn()} />);
-    // Spec 115: con o sin clave (sin clave, el nombre añade el motivo), el botón empieza igual.
-    expect(screen.queryByRole('button', { name: /^Analizar mi día de estudio con inteligencia artificial/ })).toBeNull();
+    await act(async () => {});
+    expect(
+      screen.getByRole('button', {
+        name: 'Resumen de hoy: analizar mi día de estudio con inteligencia artificial. No disponible: Añade apuntes a una sesión de hoy para analizarla con IA.',
+      })
+    ).toBeTruthy();
     expect(screen.getByText('Añade apuntes a una sesión de hoy para analizarla con IA')).toBeTruthy();
     await screen.unmount();
     await render(<ResumenEstudioCard esHoy hayDatos sesionesHoy={[sinApuntes, conApuntes]} onAnalizar={jest.fn()} />);
-    expect(screen.getByRole('button', { name: /^Analizar mi día de estudio con inteligencia artificial/ })).toBeTruthy();
+    // Spec 115: con o sin clave (sin clave, el nombre añade el motivo), el nombre empieza igual.
+    expect(screen.getByRole('button', { name: /^Resumen de hoy: analizar mi día de estudio con inteligencia artificial/ })).toBeTruthy();
+    espiaClave.mockRestore();
   });
 
   test('manejarAnalizar no llama a Gemini sin apuntes hoy', async () => {
@@ -260,10 +270,13 @@ describe('Revisión de la 098: el año aparece si la fecha no es de este año', 
 
     await render(<ModalAnotarPeso visible fecha="2025-12-31" fechaHoy="2026-01-02" onCerrar={jest.fn()} onGuardar={jest.fn()} />);
     // Spec 168: el día va en «Otro día», con la fecha legible y el año si es de otro.
-    expect(screen.getByText('Miércoles, 31 de diciembre de 2025')).toBeTruthy();
+    // Spec 308 (CA-7b): el chip muestra «mié 31 dic» y la fecha larga con el año queda como nombre accesible.
+    expect(screen.getByText('mié 31 dic')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Miércoles, 31 de diciembre de 2025' })).toBeTruthy();
     await screen.unmount();
 
     await render(<ModalAnotarPeso visible fecha="2026-11-27" fechaHoy="2026-11-29" onCerrar={jest.fn()} onGuardar={jest.fn()} />);
-    expect(screen.getByText('Viernes, 27 de noviembre')).toBeTruthy();
+    expect(screen.getByText('vie 27 nov')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Viernes, 27 de noviembre' })).toBeTruthy();
   });
 });

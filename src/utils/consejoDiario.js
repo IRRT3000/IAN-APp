@@ -197,7 +197,7 @@ export function construirContextoConsejo({
   const nivelAgua = deHoy.aguaMl === 0 ? 0 : metaAgua && deHoy.aguaMl >= metaAgua ? 2 : 1;
   const firmaHitos = [
     `e${deHoy.ejercicios > 0 ? 1 : 0}`,
-    `c${Math.round(num(comidasHoy))}`,
+    `c${num(comidasHoy) > 0 ? 1 : 0}`,
     `s${deHoy.minutosEstudio > 0 ? 1 : 0}`,
     `a${nivelAgua}`,
     `an${animo?.hoy != null ? 1 : 0}`,
@@ -269,6 +269,19 @@ function reglasSpec263(c, recientes) {
   ];
 }
 
+/** Spec 313 (CA-2a): con días previos de un área no se habla de su «primer» o «primera» registro. */
+function reglaSinPrimeros(s, diasUso, activa) {
+  if (diasUso <= 0 || !s) return null;
+  const areas = [
+    activa('entreno') && s.diasEntreno > 0 && ['entreno', 'su primer entreno'],
+    activa('comida') && s.mediaComidasPorDia > 0 && ['comida', 'su primera comida'],
+    activa('estudio') && s.diasEstudio > 0 && ['estudio', 'su primera sesión de estudio'],
+  ].filter(Boolean);
+  if (areas.length === 0) return null;
+  const unir = (l, y) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} ${y} ${l[l.length - 1]}` : l[0]);
+  return `Ya registró ${unir(areas.map((a) => a[0]), 'y')} en días anteriores: no hables de ${unir(areas.map((a) => a[1]), 'ni de')}.`;
+}
+
 /** Prompt del consejo (RF-4, RF-5). No lleva nombre, clave ni texto libre del usuario. */
 export function construirPromptConsejo(c) {
   const s = c.semana;
@@ -290,6 +303,8 @@ export function construirPromptConsejo(c) {
     Number(c.metas?.kcal) > 0 && Number(c.hoy?.kcal) >= Number(c.metas.kcal)
       ? 'Hoy ya llegó a su meta de calorías: no le pidas comer más ni registrar más comida.'
       : null,
+    reglaSinPrimeros(s, diasUso, activa),
+    'La acción que propones es de una sola área y tiene sentido en ella (por ejemplo, entrenar no suma agua).',
     ...reglasSpec263(c, recientes),
   ].filter(Boolean);
   // Spec 254 (revisión, CA-4): la cabecera y el ejemplo de la regla 1 solo nombran áreas activas.

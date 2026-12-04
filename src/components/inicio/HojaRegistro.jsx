@@ -82,7 +82,8 @@ export default function HojaRegistro({
 }) {
   const insets = useSafeInsets();
   const { height } = useWindowDimensions();
-  const { sumar, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
+  // Spec 304 (CA-3): una sola confirmación, la franja de la hoja; sin el aviso flotante de App.
+  const { sumar, guardando } = useSumarVaso(fechaHoy, onAguaSumada, { sinAvisoFlotante: true });
   // Texto de la última suma («Sumaste 250 ml»); '' sin suma.
   const [sumado, setSumado] = useState('');
   // Spec 197 (CA-3): deshacer la última suma desde la hoja (la pastilla de App queda bajo el Modal).
@@ -94,6 +95,11 @@ export default function HojaRegistro({
   // Spec 143: mensaje de la última caminata, campo «Otra cantidad» y candado síncrono (CA-5).
   const [caminado, setCaminado] = useState('');
   const [otrosMinutosAbierto, setOtrosMinutosAbierto] = useState(false);
+  // Spec 308 (CA-3): alto real de la franja «Sumaste…» (crece con la letra grande).
+  const [altoFranja, setAltoFranja] = useState(TOKENS.touchTarget.minSize);
+  // Spec 312 (CA-5): medidas del desplazable para saber si queda contenido debajo.
+  const [medidaScroll, setMedidaScroll] = useState({ vista: 0, contenido: 0, y: 0 });
+  const quedaMas = medidaScroll.vista > 0 && medidaScroll.contenido - (medidaScroll.y + medidaScroll.vista) > 1;
   const [guardandoCaminata, setGuardandoCaminata] = useState(false);
   const caminandoRef = useRef(false);
 
@@ -189,7 +195,23 @@ export default function HojaRegistro({
               <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
             </Pressable>
           </View>
-          <ScrollView showsVerticalScrollIndicator={false}>
+          {/* Spec 304 (CA-3): flexShrink para que el contenido se desplace dentro del maxHeight de la hoja. */}
+          {/* Spec 308 (CA-3): hueco final siempre reservado (alto medido de la franja): al aparecer «Sumaste…» la hoja no crece ni salta. */}
+          <ScrollView
+            style={styles.desplazable}
+            contentContainerStyle={{ paddingBottom: altoFranja }}
+            showsVerticalScrollIndicator={false}
+            onLayout={(e) => {
+              const vista = e.nativeEvent.layout.height;
+              setMedidaScroll((m) => ({ ...m, vista }));
+            }}
+            onContentSizeChange={(_ancho, contenido) => setMedidaScroll((m) => ({ ...m, contenido }))}
+            onScroll={(e) => {
+              const y = e.nativeEvent.contentOffset.y;
+              setMedidaScroll((m) => ({ ...m, y }));
+            }}
+            scrollEventThrottle={32}
+          >
             {pestanaVisible('nutricion') ? <FilaOpcion opcion={comida} onPress={elegir('comida')} /> : null}
             {pestanaVisible('tracker') ? <FilaOpcion opcion={entreno} onPress={elegir('entreno')} /> : null}
             {mostrarCaminar ? (
@@ -218,6 +240,7 @@ export default function HojaRegistro({
                       />
                     ))}
                     <BotonOtraCantidad
+                      chip
                       abierta={otrosMinutosAbierto}
                       deshabilitado={false}
                       etiqueta="Otra cantidad de minutos caminados"
@@ -240,7 +263,7 @@ export default function HojaRegistro({
             <View style={[styles.fila, styles.filaAgua]} testID="fila-agua">
               <View style={styles.filaAguaTexto}>
                 <View style={styles.icono}>
-                  <Feather name="droplet" size={18} color={TOKENS.colors.dato.agua} />
+                  <Feather name="droplet" size={18} color={TOKENS.colors.textSecondary} />
                 </View>
                 <View style={styles.textos}>
                   <Text style={styles.titulo}>Agua</Text>
@@ -269,6 +292,7 @@ export default function HojaRegistro({
                   onPress={() => alSumar(500)}
                 />
                 <BotonOtraCantidad
+                  chip
                   abierta={otraAbierta}
                   deshabilitado={enTope}
                   onPress={() => setOtraAbierta((v) => !v)}
@@ -278,20 +302,31 @@ export default function HojaRegistro({
             {otraAbierta && !enTope ? (
               <CampoOtraCantidadAgua deshabilitado={guardando} onSumar={alSumar} autoFocus />
             ) : null}
-            {sumado ? (
-              <View style={styles.filaSumado}>
-                <Text style={styles.sumado} accessibilityLiveRegion="polite">
-                  {sumado}
-                </Text>
-                {deshacerAgua ? (
-                  <Boton variante="fantasma" tamano="pequeno" texto="Deshacer" etiqueta={`Deshacer: ${sumado}`} onPress={alDeshacerAgua} />
-                ) : null}
-              </View>
-            ) : null}
-
             {pestanaVisible('estudio') ? <FilaOpcion opcion={estudio} onPress={elegir('estudio')} /> : null}
             <FilaOpcion opcion={checkin} onPress={elegir('checkin')} deshabilitado={!checkinDisponible} />
           </ScrollView>
+          {/* Spec 314 (CA-10): con la franja «Sumaste…» la pista no se pinta; en Android la tapaba. */}
+          {quedaMas && !sumado ? (
+            <View style={styles.pistaMas} testID="pista-desliza">
+              <Feather name="chevron-down" size={16} color={TOKENS.colors.textMuted} />
+              <Text style={styles.textoPistaMas}>Desliza para ver más</Text>
+            </View>
+          ) : null}
+          {/* Spec 308 (CA-3): la franja va superpuesta al pie de la hoja, sobre el hueco fijo del final; no empuja nada. */}
+          {sumado ? (
+            <View
+              style={[styles.filaSumado, { bottom: insets.bottom + TOKENS.spacing.md }]}
+              testID="franja-sumado"
+              onLayout={(e) => setAltoFranja(Math.max(TOKENS.touchTarget.minSize, Math.ceil(e.nativeEvent.layout.height)))}
+            >
+              <Text style={styles.sumado} accessibilityLiveRegion="polite">
+                {sumado}
+              </Text>
+              {deshacerAgua ? (
+                <Boton variante="fantasma" tamano="pequeno" texto="Deshacer" etiqueta={`Deshacer: ${sumado}`} onPress={alDeshacerAgua} />
+              ) : null}
+            </View>
+          ) : null}
         </View>
       </View>
     </ModalAccesible>
@@ -312,7 +347,8 @@ const styles = StyleSheet.create({
     paddingTop: TOKENS.spacing.sm,
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.sm },
-  tituloHoja: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary },
+  desplazable: { flexShrink: 1 },
+  tituloHoja: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,
@@ -332,7 +368,8 @@ const styles = StyleSheet.create({
   filaAgua: { flexWrap: 'wrap', justifyContent: 'space-between' },
   // Spec 114: los tres botones del agua van en su propia línea, a todo lo ancho, y bajan de línea si no caben
   // (con ancho definido: en RNW un flexWrap sin él nunca parte la fila, INC-036).
-  botonesAgua: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: TOKENS.spacing.xs },
+  // Spec 304 (CA-3): todas las filas de chips empiezan en el mismo borde izquierdo.
+  botonesAgua: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', gap: TOKENS.spacing.xs },
   filaDeshabilitada: { opacity: 0.5 },
   filaAguaTexto: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.ms, flexGrow: 1, flexShrink: 1 },
   icono: {
@@ -346,7 +383,19 @@ const styles = StyleSheet.create({
   textos: { flex: 1 },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   ayuda: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary },
-  filaSumado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
+  pistaMas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: TOKENS.spacing.xs, paddingTop: TOKENS.spacing.xs },
+  textoPistaMas: { ...TOKENS.typography.caption, color: TOKENS.colors.textMuted },
+  filaSumado: {
+    position: 'absolute',
+    left: TOKENS.spacing.md,
+    right: TOKENS.spacing.md,
+    backgroundColor: TOKENS.colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.sm,
+    minHeight: TOKENS.touchTarget.minSize,
+  },
   sumado: {
     ...TOKENS.typography.caption,
     color: TOKENS.colors.textSecondary,

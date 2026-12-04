@@ -10,6 +10,7 @@ import * as preferenciaMetaAgua from '../src/services/preferenciaMetaAgua';
 import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal';
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
 
+// Spec 312 (CA-8d): la cabecera dice «Paso N de M»; aquí se comprueba N con cualquier total.
 const AHORA = new Date(2026, 10, 28, 10, 0, 0);
 
 const PERFIL = {
@@ -131,10 +132,10 @@ describe('CA-1: «Editar perfil»', () => {
     await fireEvent.changeText(screen.getByLabelText('Nombre o alias, opcional'), 'Otra');
     await fireEvent.press(screen.getByText('Continuar'));
     await avanzarTiempo();
-    expect(screen.getByText('Paso 2')).toBeTruthy();
+    expect(screen.getByText(/^Paso 2 de \d+$/)).toBeTruthy();
     await requestClose();
     await avanzarTiempo();
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 

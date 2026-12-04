@@ -156,7 +156,7 @@ describe('CA-4: la tarjeta «Tu semana pasada» con meta de entreno', () => {
     );
     await vaciar();
     for (let i = 0; i < 5 && !screen.queryByTestId('tarjeta-semana-pasada'); i += 1) {
-      await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Ver otro consejo del día' }));
       await vaciar();
     }
     expect(screen.getByText('Entrenaste 0 de 5 días de tu meta')).toBeTruthy();

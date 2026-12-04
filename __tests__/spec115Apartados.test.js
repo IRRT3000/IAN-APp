@@ -21,6 +21,7 @@ import { obtenerFechaLocal, STORAGE_KEY_META_NUTRICION } from '../src/services/s
 import { claveAnalisisSesion, __reiniciarAnalisisSesionParaTests } from '../src/services/analisisSesion';
 import { CLAVE_PREFERENCIAS } from '../src/services/sonidos';
 import { TITULO_SIN_CLAVE_IA, MENSAJE_SIN_CLAVE_IA } from '../src/utils/textosIA';
+import { abrirHojaAnotar, esperarTrasHoja } from '../test-utils/anotarComida';
 
 const SecureStore = require('expo-secure-store');
 
@@ -48,6 +49,8 @@ const FISICO = [
   { id: 'r-2', fecha: HOY, hora12h: '8:15', momentoDia: 'En ayunas', pesoKg: 79.2, urisFotos: [], cantidadFotos: 1, resumenSimple: 'Hoy.', veredicto: 8, puntosClave: [], comparacionAnterior: null },
   { id: 'r-1', fecha: HOY, hora12h: '7:00', momentoDia: 'En ayunas', pesoKg: 80.1, urisFotos: [], cantidadFotos: 1, resumenSimple: 'Antes.', veredicto: 7, puntosClave: [], comparacionAnterior: null },
 ];
+// Spec 290 (CA-7): «Comparar» está en el detalle del chequeo, que se abre tocando su fila.
+const abrirChequeoReciente = () => fireEvent.press(screen.getByRole('button', { name: /, 79,2 kg, / }));
 const ANALISIS = {
   resumen: 'Buena sesión de pierna.',
   puntos: ['Mantienes 80 kg.', 'La segunda serie bajó una rep.'],
@@ -90,7 +93,8 @@ const PANTALLAS = [
   ['Físico', 'Comparar con registro anterior', (onConf) => (
     <CambioFisicoView cambiosExternos={FISICO} perfilExterno={PERFIL} perfilUsuario={PERFIL} onAbrirConfiguracion={onConf} />
   )],
-  ['Estudio', 'Analizar mi día de estudio con inteligencia artificial', (onConf) => (
+  // Spec 291 (CA-5): el resumen de Estudio es una fila «Resumen de hoy» y su nombre empieza por ese texto.
+  ['Estudio', 'Resumen de hoy: analizar mi día de estudio con inteligencia artificial', (onConf) => (
     <ResumenEstudioCard esHoy hayDatos sesionesHoy={[{ id: 's1', fecha: HOY, materiaId: 'm1', minutos: 30, tema: 'Derivadas', apuntes: 'Regla de la cadena', creadaEn: 1 }]} onAnalizar={jest.fn()} onAbrirConfiguracion={onConf} />
   )],
 ];
@@ -102,13 +106,20 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
       const onConf = jest.fn();
       await render(crear(onConf));
       await vaciar();
+      if (apartado === 'Físico') await abrirChequeoReciente();
+      // Spec 293 (CA-7): la foto de Nutrición vive en la hoja «Anotar comida».
+      if (apartado === 'Nutrición') await abrirHojaAnotar();
       const boton = await waitFor(() => screen.getByRole('button', { name: `${nombre}${SUFIJO}` }));
       expect(boton.props.accessibilityState?.disabled).toBe(true);
       // Spec 167 (CA-1): sin nota visible; el botón lleva el destello y la marca «IA».
       expect(screen.queryByText('Actívala gratis en Configuración')).toBeNull();
       expect(within(boton).getAllByTestId('destello-ia', { includeHiddenElements: true }).length).toBe(1);
-      expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
+      // Spec 291 (CA-4), Spec 292 (CA-5) y Spec 293 (CA-7): las filas de Estudio, Entrenos y la hoja de Nutrición no
+      // llevan la marca «IA»; su detalle dice «Conecta la IA en Configuración».
+      if (apartado === 'Estudio' || apartado === 'Entrenos' || apartado === 'Nutrición') expect(within(boton).getByText('Conecta la IA en Configuración')).toBeTruthy();
+      else expect(within(boton).getByTestId('marca-ia', { includeHiddenElements: true })).toBeTruthy();
       await fireEvent.press(boton);
+      if (apartado === 'Nutrición') await esperarTrasHoja();
       await vaciar();
       expect(espiaAlerta).toHaveBeenCalledTimes(1);
       expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO_SIN_CLAVE_IA);
@@ -134,11 +145,14 @@ describe('CA-1: sin clave, el botón se ve como IA (Spec 167) en los 5 apartados
     });
     await render(<CambioFisicoView cambiosExternos={[]} perfilExterno={PERFIL} perfilUsuario={PERFIL} onAbrirConfiguracion={jest.fn()} />);
     await vaciar();
-    await fireEvent.press(screen.getByText('Galería'));
+    // Spec 290 (CA-6): «Nuevas» pregunta Cámara o Galería en el teléfono.
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
+    await act(async () => espiaAlerta.mock.calls[0][2].find((b) => b.text === 'Galería').onPress());
+    espiaAlerta.mockClear();
     await vaciar();
-    await fireEvent.press(screen.getByText(/Continuar a Báscula y Hora/));
+    await fireEvent.press(screen.getByText(/Continuar a báscula y hora/));
     await vaciar();
-    const boton = screen.getByRole('button', { name: `Analizar con Gemini${SUFIJO}` });
+    const boton = screen.getByRole('button', { name: `Analizar con IA${SUFIJO}` });
     await fireEvent.press(boton);
     expect(espiaAlerta.mock.calls[0][0]).toBe(TITULO_SIN_CLAVE_IA);
     expect(global.fetch).not.toHaveBeenCalled();
@@ -270,7 +284,7 @@ describe('CA-3 y CA-4: Analizar mi sesión', () => {
     const sesiones = [{ id: 's1', fecha: HOY, materiaId: 'm1', minutos: 30, tema: 'Derivadas', apuntes: 'Regla', creadaEn: 1 }];
     await render(<ResumenEstudioCard esHoy hayDatos sesionesHoy={sesiones} onAnalizar={onAnalizar} />);
     await vaciar();
-    const boton = screen.getByRole('button', { name: 'Analizar mi día de estudio con inteligencia artificial' });
+    const boton = screen.getByRole('button', { name: 'Resumen de hoy: analizar mi día de estudio con inteligencia artificial' });
     await fireEvent.press(boton);
     await fireEvent.press(boton);
     await vaciar();
@@ -283,6 +297,7 @@ describe('CA-3 y CA-4: Analizar mi sesión', () => {
     const espia = jest.spyOn(gemini, 'compararCambioFisicoConGemini').mockImplementation(() => new Promise(() => {}));
     await render(<CambioFisicoView cambiosExternos={FISICO} perfilExterno={PERFIL} perfilUsuario={PERFIL} />);
     await vaciar();
+    await abrirChequeoReciente();
     const boton = screen.getByRole('button', { name: 'Comparar con el registro anterior' });
     // Dos toques en el mismo instante (mismo render). Se llama al manejador del nodo y no a `fireEvent.press`, que
     // esperaría la promesa de la comparación (aquí no termina nunca).
@@ -299,7 +314,8 @@ describe('CA-3 y CA-4: Analizar mi sesión', () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockImplementation(() => new Promise(() => {}));
     await render(<CambioFisicoView cambiosExternos={FISICO} perfilExterno={PERFIL} perfilUsuario={PERFIL} />);
     await act(async () => {});
-    expect(screen.queryByRole('button', { name: /^Comparar con/ })).toBeNull();
+    await abrirChequeoReciente();
+    expect(screen.queryByRole('button', { name: /^Comparar/ })).toBeNull();
   });
 
   test('un día sin fuerza no muestra el botón', async () => {

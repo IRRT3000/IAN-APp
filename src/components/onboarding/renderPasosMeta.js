@@ -27,7 +27,7 @@ function TarjetaOpcion({ activo, titulo, subtitulo, etiqueta, onPress }) {
       <View style={styles.objectiveTopRow}>
         <Text style={[styles.objectiveTitleText, activo && styles.objectiveTitleTextActive]}>{titulo}</Text>
         <View style={[styles.objectiveRadioOuter, activo && styles.objectiveRadioOuterActive]}>
-          {activo ? <Feather name="check" size={13} color={TOKENS.colors.textPrimary} /> : null}
+          {activo ? <Feather name="check" size={13} color={TOKENS.colors.textInverse} /> : null}
         </View>
       </View>
       {subtitulo ? (
@@ -110,9 +110,9 @@ export const crearRenderPasoDias = (ctx) =>
                   accessibilityLabel={dias === 1 ? '1 día' : `${dias} días`}
                   onPress={() => seleccionarDias(dias)}
                   scaleDown={0.94}
-                  style={[styles.stepperPillBtn, activo && styles.objectiveCardActive]}
+                  style={[styles.stepperPillBtn, activo && styles.stepperPillBtnActive]}
                 >
-                  <Text style={[styles.stepperPillBtnText, activo && styles.objectiveTitleTextActive]}>{dias}</Text>
+                  <Text style={[styles.stepperPillBtnText, activo && styles.stepperPillBtnTextActive]}>{dias}</Text>
                 </BotonInteractivo>
               </View>
             );

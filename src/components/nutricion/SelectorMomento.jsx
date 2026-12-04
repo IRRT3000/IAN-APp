@@ -1,17 +1,18 @@
 /**
- * Selector «Momento del día» (Spec 071): Desayuno, Comida, Cena o Snack, en la pantalla de guardar.
+ * Selector «Momento del día» (Spec 071): Desayuno, Comida, Snack o Cena, en la pantalla de guardar.
+ * Spec 312 (CA-6): mismo orden que la lista del día (`ORDEN_MOMENTO_DIA`).
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Chip } from '../base';
-import { TIPOS_COMIDA } from '../../utils/momentoComida';
+import { ORDEN_MOMENTO_DIA } from '../../utils/momentoComida';
 import { vibrarSeleccionBascula } from '../../services/haptics';
 import { TOKENS } from '../../theme/tokens';
 
 export default function SelectorMomento({ valor, onCambiar, style }) {
   return (
     <View style={[styles.fila, style]} accessibilityRole="radiogroup" accessibilityLabel="Momento del día">
-      {TIPOS_COMIDA.map((tipo) => (
+      {ORDEN_MOMENTO_DIA.map((tipo) => (
         <Chip
           key={tipo}
           etiqueta={tipo}

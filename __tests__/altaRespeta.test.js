@@ -229,8 +229,8 @@ describe('CA-e4: vista previa de la fecha', () => {
     await irANacimiento();
     await teclear(dia, mes, anio);
     expect(screen.getByText('--/--/----')).toBeTruthy();
-    expect(screen.getByText('-- AÑOS')).toBeTruthy();
-    expect(screen.queryByText(/^\d+ AÑOS$/)).toBeNull();
+    expect(screen.getByText('— años')).toBeTruthy();
+    expect(screen.queryByText(/^\d+ años$/)).toBeNull();
     expect(screen.queryByText('26/11/2010')).toBeNull();
   });
 
@@ -238,6 +238,6 @@ describe('CA-e4: vista previa de la fecha', () => {
     await irANacimiento();
     await teclear('14', '03', '2000');
     expect(screen.getByText('14/03/2000')).toBeTruthy();
-    expect(screen.getByText('26 AÑOS')).toBeTruthy();
+    expect(screen.getByText('26 años')).toBeTruthy();
   });
 });

@@ -84,9 +84,10 @@ test('comida y estudio van por onRegistrar; sin él, a su pestaña', async () =>
 });
 
 // Spec 263 (CA-4): el consejo solo se pide cuando es la tarjeta del día que se ve.
-test('con el check-in pendiente delante, el consejo nunca se habilita', async () => {
+// Spec 301 (CA-1): el check-in pendiente ya no va delante; el consejo es la tarjeta del día y se habilita.
+test('con el check-in pendiente, el consejo es la tarjeta del día y se habilita', async () => {
   const espia = jest.spyOn(hook, 'useEstadoConsejoDelDia').mockReturnValue({ ...SIN_CONSEJO, vacio: false });
   await montar();
   expect(espia.mock.calls.length).toBeGreaterThan(0);
-  expect(espia.mock.calls.every(([args]) => args.habilitado === false)).toBe(true);
+  expect(espia.mock.calls.some(([args]) => args.habilitado === true)).toBe(true);
 });

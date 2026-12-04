@@ -20,11 +20,14 @@ describe('Spec 190', () => {
     expect(screen.getByLabelText('Calorías: 1720 kcal, en tu rango')).toBeTruthy();
   });
 
-  test('CA-2 y CA-3: «Tendencia» con leyenda oculta al lector; el glosario usa el nombre nuevo', async () => {
+  // Spec 290: la línea «Tendencia: …» y la leyenda salen; la tendencia es la cifra principal y la línea gruesa,
+  // y el lector la sigue oyendo en el nombre de la gráfica.
+  test('CA-2 y CA-3: la tendencia se lee en la gráfica; el glosario usa el nombre nuevo', async () => {
     await render(<GraficaPeso registros={[r('2026-11-27', 84.6), r('2026-11-28', 83.8)]} hoy={HOY} />);
-    expect(screen.getByText(/^Tendencia: /)).toBeTruthy();
-    expect(screen.queryByText('Tendencia')).toBeNull();
-    expect(screen.getByText('Tendencia', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByRole('image').props.accessibilityLabel).toMatch(/\. Tendencia: .* kilos$/);
+    // Spec 306 (CA-7): la tendencia vuelve a verse en su línea bajo la cifra del último peso.
+    expect(screen.getByTestId('linea-tendencia').props.children).toMatch(/^Tendencia: .* kg$/);
+    expect(screen.queryByText('Tendencia', { includeHiddenElements: true })).toBeNull();
     expect(GLOSARIO.find((t) => t.clave === 'peso-promedio').termino).toBe('Tendencia de peso');
   });
 });

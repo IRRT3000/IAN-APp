@@ -1,0 +1,12 @@
+# Tasks 288
+- [x] Pasos 1–6 del plan
+- [x] Tests actualizados a propósito (anotar aquí cuáles y por qué)
+  - `nutricionManualUI.test.js` (118–119) y `spec160EstadosCero.test.js` (116, 118, 126): «N / M kcal» → «de M kcal» y «N / M g» → «de M g» (CA-1, CA-2). En spec160 las líneas 76 y 80 (`queryByText` nulo en el estado vacío) no se tocan: siguen pasando.
+  - `mediaSemanal.test.js` (85, 105): «(2 días completos)» → «(2 días)» (CA-3).
+  - `spec116UI` (73, 118), `spec116App` (76, 87, 98, 110), `spec136InicioTextos` (215, 222, 234), `spec150Constancia` (66), `spec282` (85): la etiqueta accesible empieza por `TITULO_CONSTANCIA`, ahora «Constancia» (CA-4). Comentarios y nombres de test con «Tu constancia» no se tocan.
+  - `entrenosV2.test.js` (84): «Hoy · 0 ejercicios» → encabezado con rol header «Hoy» y sin «0 ejercicios» (CA-6). La línea 70 («Hoy · 2 ejercicios») no cambia.
+  - `estadisticasEstudioUI.test.js`: sin cambios (solo usa etiquetas accesibles, que no cambian). Ningún snapshot afectado.
+- [x] Test nuevo spec288 (`__tests__/spec288TextoSinRelleno.test.js`; los 6 fallan sin el cambio)
+- [x] gate
+- Revisión del plan, ronda 1: lista completa de tests a actualizar (kcal y macros «N / M»), detalle de `Cifra` condicional, caso 0 ejercicios por `length === 0`.
+- Código muerto ajeno: comentarios que aún dicen «Tu constancia» (MenuBienvenida, constancia.js, MetaSemanalConstancia, cabecera de TarjetaConstancia); no se tocan.

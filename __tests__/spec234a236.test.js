@@ -28,16 +28,18 @@ describe('Spec 234: en la web los ± van bajo su serie', () => {
     await render(<LiveModeModal visible ejercicioActivo={BANCA} rutinaEnCurso={RUTINA} onTerminarEjercicio={jest.fn()} onDescartarEjercicio={jest.fn()} />);
     await screen.findByLabelText('Peso en kilogramos, serie 1');
     await act(async () => {});
-    expect(screen.queryByTestId('ajuste-serie-web')).toBeNull();
+    // Spec 306 (CA-2): sin foco, los ± ya están bajo la primera serie sin marcar.
+    expect(screen.getByRole('button', { name: /^\+2,5\s+kg: sumar a la serie 1$/ })).toBeTruthy();
     await fireEvent.changeText(peso(1), '60');
     await fireEvent(peso(1), 'focus');
     await fireEvent(reps(1), 'focus');
     // Tabular por los campos de la misma serie no cambia de serie: siguen los ± de peso y de reps de la 1.
     expect(screen.getByRole('button', { name: /^\+2,5\s+kg: sumar a la serie 1$/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^\+1\s+rep: sumar a la serie 1$/ })).toBeTruthy();
-    // Van entre la fila 1 y la fila 2.
+    // Spec 315 (CA-1): van una sola vez bajo la lista, con el rótulo «Serie 1», ya no entre la fila 1 y la 2.
     const json = JSON.stringify(screen.toJSON());
-    expect(json.indexOf('sumar a la serie 1')).toBeLessThan(json.indexOf('Peso en kilogramos, serie 2'));
+    expect(json.indexOf('sumar a la serie 1')).toBeGreaterThan(json.indexOf('Peso en kilogramos, serie 3'));
+    expect(screen.getByText('Serie 1')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^\+2,5\s+kg: sumar a la serie 1$/ }));
     expect(peso(1).props.value).toBe('62,5');
     expect(peso(3).props.value).toBe('');

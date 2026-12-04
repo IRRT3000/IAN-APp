@@ -5,6 +5,7 @@
 import { esFechaValida } from './dateUtilsLocal';
 import { fraseDe } from './recordatorios';
 import { sumarDias } from './tendenciaPeso';
+import { ICONOS } from '../theme/iconos';
 
 export const PREFIJO_ID_HABITO = 'ixn-habito-';
 /** Tope total de avisos pendientes (iOS admite 64; se deja margen). Cuenta también el recordatorio general. */
@@ -68,7 +69,7 @@ export const HABITOS = Object.freeze([
   {
     id: 'entreno',
     etiqueta: 'Entrenar o caminar',
-    icono: 'zap',
+    icono: ICONOS.entreno,
     horasMax: 1,
     horasPorDefecto: [{ h: 20, m: 0 }],
     diasPorDefecto: TODOS_LOS_DIAS,

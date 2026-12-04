@@ -4,19 +4,20 @@
  */
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import Tocable from '../base/Tocable';
+import Pulsable from '../base/Pulsable';
 import { Text } from '../base/Texto';
 import BotonBorrar from '../base/BotonBorrar';
 import BotonIA from '../base/BotonIA';
 import { etiquetaFechaConAnioSiOtro } from '../../utils/etiquetasFecha';
-import { obtenerFechaLocal } from '../../utils/dateUtilsLocal';
+import { NOMBRES_MESES, obtenerFechaLocal } from '../../utils/dateUtilsLocal';
 import { Feather } from '@expo/vector-icons';
 import FotoPersistida from '../FotoPersistida';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
 import { formatearDecimal } from '../../utils/formatoNumero';
 import { horaParaMostrar } from '../../utils/formatoHora';
-import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 import { etiquetaMomento } from '../../utils/textosMomento';
+import { conNumero } from '../../utils/plural';
 
 // Spec 106 (RF-7): una comparativa vieja guardó «2026-11-20 (10:06 AM)»; la hora se muestra en 24 h.
 const fechaAnteriorParaMostrar = (texto) =>
@@ -26,8 +27,14 @@ const fechaAnteriorParaMostrar = (texto) =>
 export const textoFechaChequeo = (item, fechaHoy = obtenerFechaLocal()) =>
   [etiquetaFechaConAnioSiOtro(item.fecha, fechaHoy), horaParaMostrar(item.hora12h)].filter(Boolean).join(' · ');
 
+// Spec 290 (CA-7): columna de la fecha, «16» y «nov».
+const partesDia = (fecha) => {
+  const [, mes, dia] = String(fecha).split('-').map(Number);
+  return { dia: String(dia || ''), mes: String(NOMBRES_MESES[mes - 1] || '').toLowerCase() };
+};
+
 export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
-  const { analizando, borrarRegistro, claveIA, comparandoId, irAConfiguracionIA, listaRegistros, manejarComparacionEnUnToque } = ctx;
+  const { alternarExpandido, analizando, borrarRegistro, claveIA, comparandoId, expandidos, fechaHoy, irAConfiguracionIA, listaRegistros, manejarComparacionEnUnToque } = ctx;
   // Sin clave o sin saber aún si la hay: el botón de IA (apagado o su hueco), nunca el «Comparar» activo.
   const sinClave = claveIA?.disponible !== true;
   const claveCargando = claveIA?.cargando !== false;
@@ -38,81 +45,80 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
       const registroAnterior =
         posicion >= 0 ? listaRegistros.slice(posicion + 1).find((r) => !r.soloPeso) ?? null : null;
       const estaComparandoEste = comparandoId === item.id;
+      // El ítem de la lista lleva `primeroDelDia`; las acciones reciben el registro tal como se guardó.
+      const registro = posicion >= 0 ? listaRegistros[posicion] : item;
+      const { dia, mes } = partesDia(item.fecha);
+      const columnaFecha = (
+        <View
+          style={styles.columnaDiaHistorial}
+          accessible={Boolean(item.primeroDelDia)}
+          accessibilityLabel={item.primeroDelDia ? etiquetaFechaConAnioSiOtro(item.fecha, fechaHoy) : undefined}
+        >
+          {item.primeroDelDia ? (
+            <>
+              <Text style={styles.diaHistorial}>{dia}</Text>
+              <Text style={styles.mesHistorial}>{mes}</Text>
+            </>
+          ) : null}
+        </View>
+      );
 
       if (item.soloPeso) {
         return (
-          <View style={styles.tarjetaRegistro}>
-            <View style={styles.filaSoloPeso}>
-              <View style={styles.columnaFechaHora}>
-                <Text style={styles.etiquetaSoloPeso}>Peso anotado</Text>
-                {/* Spec 098: un peso de un día pasado no tiene hora; solo el momento. */}
-                <Text style={styles.fechaTarjeta}>
-                  {/* Spec 205: sin momento (peso del alta), solo la hora. */}
-                  {[item.hora12h ? horaParaMostrar(item.hora12h) : '', etiquetaMomento(item.momentoDia)].filter(Boolean).join(' · ')}
-                </Text>
-              </View>
-              <View
-                style={styles.bloquePesoSolo}
-                accessible
-                accessibilityLabel={`Peso: ${formatearDecimal(item.pesoKg)} kilogramos`}
-              >
-                <Text style={styles.valorPesoSolo}>{formatearDecimal(item.pesoKg)}</Text>
-                <Text style={styles.unidadPesoSolo}>kg</Text>
-              </View>
-              <BotonBorrar
-                que={`peso de ${formatearDecimal(item.pesoKg)} kg`}
-                onBorrar={() => borrarRegistro(item)}
-              />
+          <View style={styles.filaHistorial}>
+            {columnaFecha}
+            <View
+              style={styles.centroHistorial}
+              accessible
+              accessibilityLabel={`Peso: ${formatearDecimal(item.pesoKg)} kilogramos`}
+            >
+              <Text style={styles.tituloHistorial}>{formatearDecimal(item.pesoKg)} kg</Text>
+              {/* Spec 098: un peso de un día pasado no tiene hora; Spec 205: sin momento, solo la hora. */}
+              <Text style={styles.detalleHistorial}>
+                {['Peso', item.hora12h ? horaParaMostrar(item.hora12h) : '', etiquetaMomento(item.momentoDia)].filter(Boolean).join(' · ')}
+              </Text>
             </View>
+            <BotonBorrar
+              que={`peso de ${formatearDecimal(item.pesoKg)} kg`}
+              onBorrar={() => borrarRegistro(registro)}
+              soloIcono
+            />
           </View>
         );
       }
-  
+
+      const numFotos = Array.isArray(item.urisFotos) && item.urisFotos.some(Boolean)
+        ? item.urisFotos.filter(Boolean).length
+        : Number(item.cantidadFotos) || 0;
+      const expandido = expandidos?.has(item.id) === true;
       return (
-        <View style={styles.tarjetaRegistro}>
-          <View style={styles.filaEncabezadoTarjeta}>
-            <View style={styles.columnaFechaHora}>
-              <Text style={styles.fechaTarjeta}>
-                {textoFechaChequeo(item)}
+        <View style={styles.filaHistorial}>
+          {columnaFecha}
+          <View style={styles.cuerpoHistorial}>
+          <Pulsable
+            accessibilityRole="button"
+            accessibilityLabel={`${textoFechaChequeo(item, fechaHoy)}, ${formatearDecimal(item.pesoKg)} kg, ${conNumero(numFotos, 'foto', 'fotos')}, nota ${formatearDecimal(item.veredicto)} de 10`}
+            aria-expanded={expandido}
+            onPress={() => alternarExpandido(item.id)}
+            style={styles.filaChequeo}
+          >
+            <View style={styles.centroHistorial}>
+              <Text style={styles.tituloHistorial}>
+                {formatearDecimal(item.pesoKg)} kg · {conNumero(numFotos, 'foto', 'fotos')}
               </Text>
-              <View style={styles.filaEtiquetasContexto}>
-                <View style={styles.chipContexto}>
-                  <Text style={styles.textoChipContexto}>{etiquetaMomento(item.momentoDia)}</Text>
-                </View>
-                <View style={styles.chipContexto}>
-                  <Feather
-                    name="sliders"
-                    size={10}
-                    color={TOKENS.colors.textSecondary}
-                    style={{ marginRight: 4 }}
-                  />
-                  <Text style={styles.textoChipContexto}>
-                    {formatearDecimal(item.pesoKg)} kg
-                  </Text>
-                </View>
-                <View style={styles.chipContexto}>
-                  <Feather
-                    name="target"
-                    size={10}
-                    color={TOKENS.colors.textSecondary}
-                    style={{ marginRight: 4 }}
-                  />
-                  <Text style={styles.textoChipContexto}>
-                    {etiquetaObjetivo(item.objetivo || 'Mantenimiento')}
-                  </Text>
-                </View>
-              </View>
+              {item.resumenSimple ? (
+                <Text style={styles.detalleHistorial} numberOfLines={2}>
+                  {item.resumenSimple}
+                </Text>
+              ) : null}
             </View>
-  
-            <View style={styles.circuloVeredicto}>
-              <Text style={styles.etiquetaVeredicto}>Veredicto</Text>
-              <Text style={styles.valorVeredicto}>
-                {formatearDecimal(item.veredicto)}
-                <Text style={styles.escalaVeredicto}>/10</Text>
-              </Text>
-            </View>
-          </View>
-  
+            <Text style={styles.notaHistorial}>
+              {formatearDecimal(item.veredicto)}
+              <Text style={styles.escalaNotaHistorial}>/10</Text>
+            </Text>
+          </Pulsable>
+          {expandido ? (
+          <View style={styles.detalleChequeo}>
           {Array.isArray(item.urisFotos) && item.urisFotos.length > 0 ? (
             <ScrollView
               horizontal
@@ -143,7 +149,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                   name="activity"
                   size={12}
                   color={TOKENS.colors.textSecondary}
-                  style={{ marginRight: 6 }}
+                  style={styles.iconoDetalle}
                 />
                 <Text style={styles.etiquetaBalanceDia}>
                   Balance del día
@@ -213,7 +219,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                 disabled={Boolean(comparandoId) || analizando}
                 estiloDesactivado={false}
                 onPress={() =>
-                  manejarComparacionEnUnToque(item, registroAnterior)
+                  manejarComparacionEnUnToque(registro, registroAnterior)
                 }
               >
                 {estaComparandoEste ? (
@@ -229,7 +235,7 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
                       name="refresh-cw"
                       size={13}
                       color={TOKENS.colors.textPrimary}
-                      style={{ marginRight: 6 }}
+                      style={styles.iconoDetalle}
                     />
                     <Text style={styles.textoBotonComparar}>
                       {item.comparacionAnterior
@@ -250,8 +256,11 @@ export const crearRenderizarTarjetaCambio = (ctx) => (...args) => {
             {/* Spec 098: se borra en cualquier día (sin la insignia «Historial»). */}
             <BotonBorrar
               que={`chequeo del ${etiquetaFechaConAnioSiOtro(item.fecha, obtenerFechaLocal(), { conDiaSemana: false }) || item.fecha}`}
-              onBorrar={() => borrarRegistro(item)}
+              onBorrar={() => borrarRegistro(registro)}
             />
+          </View>
+          </View>
+          ) : null}
           </View>
         </View>
       );

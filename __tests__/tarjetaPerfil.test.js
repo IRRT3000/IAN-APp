@@ -1,5 +1,6 @@
 /**
  * Spec 068: tarjeta «Tu perfil» en rejilla 2×2 (CA-2) y modo `columnas={2}` de FilaMetricas (CA-3).
+ * Spec 290 (CA-8): «Tu perfil» pasa a la sección «Perfil» del final de Físico.
  */
 import '../test-utils/setupComponentes';
 import React from 'react';
@@ -48,31 +49,29 @@ const renderFisico = async (registros = []) => {
   return resultado;
 };
 
-describe('Tarjeta «Tu perfil» (Spec 068, CA-2)', () => {
-  test('cuatro celdas cortas, sin datos duplicados', async () => {
+// Spec 290 (CA-8): la tarjeta 2×2 pasa a la sección «Perfil» del final, como filas de lista.
+describe('Sección «Perfil» de Físico (Spec 068 → Spec 290, CA-8)', () => {
+  test('filas Objetivo, Meta de peso, Estatura y Edad y experiencia, sin la tarjeta vieja', async () => {
     const { unmount } = await renderFisico();
-    for (const etiqueta of ['Edad', 'Experiencia', 'Estatura', 'Peso']) {
-      expect(screen.getAllByText(etiqueta, OCULTOS).length).toBeGreaterThan(0);
-    }
-    expect(screen.getByText('Nac. 26/11/2010', OCULTOS)).toBeTruthy();
-    expect(screen.getByText('Desde 01/11/2025', OCULTOS)).toBeTruthy();
-    expect(screen.getByText('Hombre', OCULTOS)).toBeTruthy();
-    expect(screen.getByText('Del perfil', OCULTOS)).toBeTruthy();
-    expect(screen.queryByText('Cuerpo', OCULTOS)).toBeNull();
+    expect(screen.getByRole('header', { name: 'Perfil' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Objetivo, Perder grasa y ganar músculo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Meta de peso, Sin meta' })).toBeTruthy();
+    // Sin `onAbrirEdicionPerfil`, Estatura y Edad son filas de solo lectura.
+    expect(screen.getByLabelText('Estatura, 182 cm')).toBeTruthy();
+    expect(screen.getByLabelText('Edad y experiencia, 16 años · 1 año')).toBeTruthy();
+    expect(screen.queryByText('Tu perfil', OCULTOS)).toBeNull();
+    expect(screen.queryByText('Nac. 26/11/2010', OCULTOS)).toBeNull();
+    expect(screen.queryByText('Del perfil', OCULTOS)).toBeNull();
     expect(screen.queryByText(/1,82 m/, OCULTOS)).toBeNull();
-
-    expect(screen.getByLabelText('Edad: 16 años, fecha de nacimiento 26/11/2010')).toBeTruthy();
-    expect(screen.getByLabelText('Experiencia: 1 año, desde el 01/11/2025')).toBeTruthy();
-    expect(screen.getByLabelText('Estatura: 182 centímetros, Hombre')).toBeTruthy();
-    expect(screen.getByLabelText('Peso: 74 kilogramos, del perfil')).toBeTruthy();
     unmount();
   });
 
-  test('con un registro de peso, el pie dice «Último registro»', async () => {
+  test('con un registro de peso, el peso va en la cifra principal y no en el perfil', async () => {
     const { unmount } = await renderFisico([
       { id: 'p1', fecha: '2026-11-28', pesoKg: 74.5, soloPeso: true, urisFotos: [], cantidadFotos: 0 },
     ]);
-    expect(screen.getByLabelText('Peso: 74,5 kilogramos, último registro')).toBeTruthy();
+    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toBe('74,5 kg, Anota otro día para ver tu tendencia');
+    expect(screen.queryByLabelText(/último registro$/)).toBeNull();
     unmount();
   });
 });

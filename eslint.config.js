@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
-  { ignores: ['node_modules/', 'dist/', '.bundle-check/', '.bench/', '.expo/', '.agents/', '.claude/', '.github/', 'specs/', 'docs/', 'android/', 'ios/'] },
+  { ignores: ['node_modules/', 'dist/', '.bundle-check/', '.bench/', '.expo/', '.agents/', '.claude/', '.github/', 'specs/', 'testers/', 'docs/', 'android/', 'ios/'] },
   {
     files: ['__tests__/**', 'test-utils/**', 'scripts/datos-prueba/**', 'scripts/medicion/**'],
     languageOptions: {

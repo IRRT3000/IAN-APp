@@ -149,38 +149,29 @@ describe('CA-2: agua desde la hoja', () => {
     expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
     expect(screen.queryByText('Sumaste 250 ml')).toBeNull();
     expect(screen.getByLabelText('Agua de hoy: 1 L de 2,5 L')).toBeTruthy();
-    // El aviso de App se cerró: su «Deshacer» ya no está pendiente ni resta otra vez.
-    expect(idAviso).not.toBeNull();
-    const { deshacerPendiente } = require('../src/utils/deshacer');
-    let resultado;
-    await act(async () => {
-      resultado = await deshacerPendiente(idAviso);
-    });
-    expect(resultado).toBe(false);
+    // Spec 304 (CA-3): desde la hoja no se lanza el aviso de App; el «Deshacer» de la hoja ya no está.
+    expect(idAviso).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Deshacer: Sumaste 250 ml' })).toBeNull();
     expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
     quitar();
   });
 
-  test('Spec 197: deshacer desde el aviso de App y luego en la hoja no resta dos veces', async () => {
-    const { deshacerPendiente, suscribirDeshacer } = require('../src/utils/deshacer');
-    let idAviso = null;
+  // Spec 304 (CA-3): sustituye al de Spec 197 «deshacer desde el aviso de App y luego en la hoja»; ya no hay aviso.
+  test('Spec 304: sumar desde la hoja deja una sola confirmación, sin aviso de App', async () => {
+    const { suscribirDeshacer } = require('../src/utils/deshacer');
+    const avisos = [];
     const quitar = suscribirDeshacer((a) => {
-      if (a) idAviso = a.id;
+      if (a) avisos.push(a);
     });
     await abrirHoja();
     await act(async () => {
       await fireEvent.press(screen.getByRole('button', { name: '250 ml: sumar un vaso de agua' }));
     });
-    await act(async () => {
-      expect(await deshacerPendiente(idAviso)).toBe(true);
-    });
     quitar();
-    expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
-    await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Deshacer: Sumaste 250 ml' }));
-    });
-    expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1000);
-    expect(screen.queryByText('Sumaste 250 ml')).toBeNull();
+    expect(avisos).toHaveLength(0);
+    expect(screen.getByText('Sumaste 250 ml')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Deshacer: Sumaste 250 ml' })).toBeTruthy();
+    expect((await storage.cargarAgua())[obtenerFechaLocal()]).toBe(1250);
   });
 
   test('si falla, avisa y el agua no cambia', async () => {
@@ -207,11 +198,11 @@ describe('CA-3: el formulario se abre al llegar', () => {
     };
     const vista = await render(<EstudioConCrono {...props} abrirAlEntrar />);
     await act(async () => {});
-    expect(screen.getByText('Nueva Sesión de Estudio')).toBeTruthy();
+    expect(screen.getByText('Nueva sesión de estudio')).toBeTruthy();
     await vista.unmount();
     await render(<EstudioConCrono {...props} />);
     await act(async () => {});
-    expect(screen.queryByText('Nueva Sesión de Estudio')).toBeNull();
+    expect(screen.queryByText('Nueva sesión de estudio')).toBeNull();
   });
 
   test('Nutrición abre el formulario manual solo con la marca', async () => {

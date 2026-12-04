@@ -54,7 +54,8 @@ export function anuncioAguaSumada(sumado, pedido, nuevo) {
   return `Sumaste ${leido} de agua${tope}`;
 }
 
-export function useSumarVaso(fechaHoy, onAguaSumada) {
+// Spec 304 (CA-3): `sinAvisoFlotante` lo usa la hoja «Registrar», que ya muestra su franja con «Deshacer».
+export function useSumarVaso(fechaHoy, onAguaSumada, { sinAvisoFlotante = false } = {}) {
   const [guardando, setGuardando] = useState(false);
 
   /**
@@ -100,9 +101,11 @@ export function useSumarVaso(fechaHoy, onAguaSumada) {
       vibrarExito();
       // Spec 197 (CA-2): «Sumaste 250 ml · Deshacer» en lugar de «Agua sumada».
       const deshacer = crearDeshacer(fechaHoy, sumado);
-      deshacer.fijarAviso(
-        ofrecerDeshacer({ texto, textoDeshecho: `Quitaste ${formatearCantidadAgua(sumado)}`, onDeshacer: deshacer })
-      );
+      if (!sinAvisoFlotante) {
+        deshacer.fijarAviso(
+          ofrecerDeshacer({ texto, textoDeshecho: `Quitaste ${formatearCantidadAgua(sumado)}`, onDeshacer: deshacer })
+        );
+      }
       anunciar(anuncioAguaSumada(sumado, ml, r.nuevo));
       return { ok: true, sumado, nuevo: r.nuevo, texto, deshacer };
     } catch {

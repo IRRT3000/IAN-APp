@@ -70,11 +70,11 @@ const conClave = () => jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResol
 // Spec 158: sin Ánimo ni Sueño en las áreas no hay check-in pendiente, que ganaría la tarjeta del día.
 const AREAS_SIN_CHECKIN = ['entreno', 'comida', 'agua', 'estudio'];
 // Spec 158: la ventana vive en «Tu constancia» (cifra y resumen accesible), ya no en una línea aparte.
-const ventana = (texto) => screen.getByLabelText(new RegExp(`^Tu constancia\\. ${texto}[,.]`));
+const ventana = (texto) => screen.getByLabelText(new RegExp(`^Constancia\\. ${texto}[,.]`));
 // Spec 158: con otra tarjeta del día delante, «Otra» lleva hasta la que se busca.
 const irATarjeta = async (testID) => {
   for (let i = 0; i < 5 && !screen.queryByTestId(testID); i += 1) {
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver otra tarjeta del día' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver otro consejo del día' }));
     await vaciar();
   }
   return screen.getByTestId(testID);
@@ -115,7 +115,7 @@ describe('CA-1: ventana móvil', () => {
   test('Inicio: con 0 días no aparece', async () => {
     await render(inicio({ resumenAnual: resumenCon([sumarDias(LUNES, -40)]) }));
     await vaciar();
-    expect(screen.queryByLabelText(/^Tu constancia\. Activo/)).toBeNull();
+    expect(screen.queryByLabelText(/^Constancia\. Activo/)).toBeNull();
   });
 
   test('Inicio, 5 de enero: cuenta diciembre con `resumenReciente`', async () => {

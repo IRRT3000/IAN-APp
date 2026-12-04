@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Boton, EncabezadoSeccion, FilaMetricas, Tarjeta, Text } from '../base';
+import { Boton, EncabezadoSeccion, FilaMetricas, Text } from '../base';
 import TarjetaAnalisisSesion from './TarjetaAnalisisSesion';
 import { TOKENS } from '../../theme/tokens';
 import { formatearPesoSerie } from '../../utils/formatoNumero';
@@ -68,7 +68,8 @@ export default function TarjetaResumenRutina({
       : []),
   ];
   return (
-    <Tarjeta style={style}>
+    // Spec 295 (CA-6): sin `Tarjeta`; raya izquierda.
+    <View style={[styles.contenedor, style]}>
       <View testID="resumen-rutina" accessible accessibilityLabel={textoResumenRutina(resumen)}>
         <EncabezadoSeccion etiqueta="Rutina terminada" style={styles.encabezado} />
         <Text style={styles.nombre}>{resumen.nombre}</Text>
@@ -90,11 +91,12 @@ export default function TarjetaResumenRutina({
         anchoCompleto
         style={styles.cerrar}
       />
-    </Tarjeta>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  contenedor: { borderLeftWidth: TOKENS.borders.widthFocus, borderLeftColor: C.borderStrong, paddingLeft: TOKENS.spacing.md },
   encabezado: { minHeight: 0, marginBottom: TOKENS.spacing.xs },
   nombre: { ...T.body, color: C.textPrimary, marginBottom: TOKENS.spacing.md },
   records: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.md },

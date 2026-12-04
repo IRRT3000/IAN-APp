@@ -1,0 +1,5 @@
+# Tareas Spec 318
+- [x] ultimoDiaConFuerza pura (CA-1, CA-5): ignora fechas malformadas y días cuyos registros no dan ejercicios (evita «0 ejercicios» y un `empezarRutina` que no hace nada).
+- [x] Vacío con «Repetir ese entreno» (CA-1, CA-2, CA-4)
+- [x] Rama sin fuerza intacta (CA-3): la rama nueva va antes (`esHoy && ultimoFuerza ? … : esHoy ? …`) para que el regex de `spec302Mezcla` (CA-8) siga encontrando el `EstadoVacio` «Aún no hay ejercicios hoy.» con el ternario home/list intacto. No hizo falta ajustar el pulido ni el CA-8 de la 302.
+- [x] Test spec318 y tests actualizados (CA-6). Actualizados a propósito: `spec125UI` (2 aserciones), `spec139Rutinas` y `rutinaLiveMode` comprobaban que en Live Mode no hubiera ningún botón que empezara por «Repetir»; el vacío de hoy, que queda montado detrás del modal y tiene un día anterior con fuerza, ahora ofrece «Repetir ese entreno». El regex pasa a `/^Repetir(?! ese entreno)/`, que sigue vigilando el «Repetir» de Live Mode. `spec302Mezcla`, `spec166Vacios` y `spec304QueQuepa` no cambiaron.

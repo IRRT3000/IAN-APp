@@ -9,6 +9,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import CambioFisicoView from '../src/components/CambioFisicoView';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
+import * as alertUtils from '../src/utils/alertUtils';
 
 // Spec 135: el temporizador de medianoche de `useFechaHoy` haría saltar el reloj falso con
 // `runOnlyPendingTimersAsync` (y movería la hora de la báscula). Aquí «hoy» es fijo; se prueba en spec135.
@@ -111,6 +112,8 @@ describe('Caracterización CambioFisicoView (Spec 022)', () => {
   test('con 2 registros de hoy', async () => {
     const { toJSON, unmount } = await renderVista({ cambiosExternos: REGISTROS });
     expect(screen.getByText('Definición abdominal visible.')).toBeTruthy();
+    // Spec 290 (CA-7): el detalle de cada chequeo se abre al tocar su fila; se fija abierto.
+    for (const fila of screen.getAllByRole('button', { name: /, nota .* de 10$/ })) await fireEvent.press(fila);
     expect(toJSON()).toMatchSnapshot();
     unmount();
   });
@@ -121,11 +124,15 @@ describe('Caracterización CambioFisicoView (Spec 022)', () => {
       assets: [{ uri: 'file:///cache/nueva.jpg', base64: 'QUJD', width: 100, height: 100 }],
     });
     const { toJSON, unmount } = await renderVista();
-    await fireEvent.press(screen.getByText('Galería'));
+    // Spec 290 (CA-6): «Nuevas» pregunta Cámara o Galería en el teléfono.
+    const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
+    await act(async () => alerta.mock.calls[0][2].find((b) => b.text === 'Galería').onPress());
     await avanzarTiempo();
-    await fireEvent.press(screen.getByText(/Continuar a Báscula y Hora/));
+    await fireEvent.press(screen.getByText(/Continuar a báscula y hora/));
     await avanzarTiempo();
-    expect(screen.getByText('Analizar con Gemini')).toBeTruthy();
+    // Spec 311 (CA-5a): el texto visible es «Analizar con IA»; el nombre accesible es el mismo (WCAG 2.5.3).
+    expect(screen.getByText('Analizar con IA')).toBeTruthy();
     expect(toJSON()).toMatchSnapshot();
     unmount();
   });

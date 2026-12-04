@@ -48,6 +48,12 @@ export function transcurridoMs(estado, ahora) {
 
 export const estaEnPausa = (estado) => Boolean(estado) && (estado.desdeMs === null || estado.desdeMs === undefined);
 
+/** Spec 310 (CA-5): más de 3 h corriendo sin pausa parece un cronómetro olvidado. */
+export const OLVIDO_MS = 3 * 60 * 60000;
+export const TEXTO_SIGUES_ESTUDIANDO = '¿Sigues estudiando?';
+export const pareceOlvidado = (estado, ms) => Boolean(estado) && !estaEnPausa(estado) && ms > OLVIDO_MS;
+export const TEXTO_AVISO_OLVIDO = 'Llevas más de 3 h: revisa el tiempo antes de guardar';
+
 export const alcanzoTope = (estado, ahora) => Boolean(estado) && transcurridoMs(estado, ahora) >= TOPE_MS;
 
 /** En pausa y en el tope (sin depender del reloj). */

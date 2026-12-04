@@ -13,7 +13,7 @@ import CambioFisicoView from '../src/components/CambioFisicoView';
 import EstudioConCrono from '../test-utils/EstudioConCrono';
 import ModalAnotarPeso from '../src/components/cambioFisico/ModalAnotarPeso';
 import { obtenerFechaLocal } from '../src/services/storage';
-import { fechaEncabezado } from '../src/utils/etiquetasFecha';
+import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../src/utils/etiquetasFecha';
 import { sumarDias } from '../src/utils/tendenciaPeso';
 import { TOKENS } from '../src/theme/tokens';
 
@@ -73,7 +73,7 @@ describe('CA-2 y CA-5: las acciones viejas siguen con su nombre, ahora en el con
   it('Nutrición: «Meta» en la tarjeta de calorías abre el editor', async () => {
     await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
     await act(async () => {});
-    expect(screen.getByText('Meta')).toBeTruthy();
+    expect(screen.getByText('Editar meta')).toBeTruthy(); // Spec 314 (CA-4)
     await fireEvent.press(screen.getByRole('button', { name: 'Editar meta diaria' }));
     expect(await screen.findByLabelText('Guardar meta')).toBeTruthy();
   });
@@ -85,13 +85,14 @@ describe('CA-2 y CA-5: las acciones viejas siguen con su nombre, ahora en el con
     expect(screen.getByText('Materias')).toBeTruthy();
   });
 
-  it('Físico: «Editar» en «Tu perfil»; sin perfil real, «Completar»', async () => {
+  // Spec 290 (CA-8): la edición se abre desde las filas «Estatura» y «Edad y experiencia» de «Perfil».
+  it('Físico: las filas del perfil abren la edición; sin perfil real, «Completar perfil»', async () => {
     const editar = jest.fn();
     await render(<CambioFisicoView cambiosExternos={[]} perfilExterno={PERFIL} perfilUsuario={PERFIL} onAbrirEdicionPerfil={editar} />);
     await act(async () => {});
-    expect(screen.getByText('Editar')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Editar perfil' }));
-    expect(editar).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: /^Estatura, / }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Edad y experiencia, / }));
+    expect(editar).toHaveBeenCalledTimes(2);
     await screen.unmount();
 
     const completar = jest.fn();
@@ -100,8 +101,9 @@ describe('CA-2 y CA-5: las acciones viejas siguen con su nombre, ahora en el con
       <CambioFisicoView cambiosExternos={[]} perfilExterno={sinPerfil} perfilUsuario={sinPerfil} onAbrirEdicionPerfil={editar} onCompletarPerfil={completar} />
     );
     await act(async () => {});
-    expect(screen.getByText('Completar')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Editar perfil' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Completar perfil' }));
+    expect(completar).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /^Estatura, / })).toBeNull();
   });
 });
 
@@ -114,17 +116,18 @@ describe('CA-3: Físico sin tira de semana', () => {
     );
     await act(async () => {});
     expect(screen.queryByRole('button', { name: 'Semana anterior' })).toBeNull();
-    expect(screen.getByText('2 chequeos')).toBeTruthy();
-    const cabeceras = screen.getAllByRole('header').map((h) => h.props.children);
-    const iHoy = cabeceras.indexOf(fechaEncabezado(HOY, HOY));
-    expect(iHoy).toBeGreaterThan(-1);
-    expect(cabeceras.indexOf(fechaEncabezado(hace3, HOY))).toBeGreaterThan(iHoy);
+    // Spec 290 (CA-7): «Historial» con la cuenta en su nombre y la fecha en la columna de cada fila.
+    expect(screen.getByRole('header', { name: 'Historial, 2 registros' })).toBeTruthy();
+    const fechas = [etiquetaFechaConAnioSiOtro(HOY, HOY), etiquetaFechaConAnioSiOtro(hace3, HOY)];
+    const columnas = screen.getAllByLabelText(new RegExp(`^(${fechas.join('|')})$`));
+    expect(columnas.map((c) => c.props.accessibilityLabel)).toEqual(fechas);
   });
 
   it('sin ningún chequeo, una sola frase', async () => {
     await render(<CambioFisicoView cambiosExternos={[]} perfilExterno={PERFIL} perfilUsuario={PERFIL} />);
     await act(async () => {});
-    expect(screen.getByText('Sin chequeos todavía. Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
+    // Spec 290 (CA-9): el vacío ya no repite «Sin chequeos todavía» ni lleva botón propio.
+    expect(screen.getByText('Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
   });
 });
 

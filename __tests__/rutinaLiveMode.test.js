@@ -137,7 +137,7 @@ describe('CA-13 empezar', () => {
     await montar({ lista: [previo] });
     await empezar('Empuje');
     expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Repetir(?! ese entreno)/ })).toBeNull(); // Spec 318: el vacío de detrás ofrece «Repetir ese entreno»
     expect(filas()).toHaveLength(3);
     // Una sola serie de entonces: las tres filas toman su peso.
     filas().forEach((f) => expect(f.props.value).toBe('70'));

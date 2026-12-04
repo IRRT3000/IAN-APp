@@ -178,17 +178,22 @@ describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
     const { unmount } = await montarNutricion(2000, 150);
     expect(await relleno(/^Calorías: 2000 de 1740/)).not.toBe(C.accent);
     expect(screen.getByText('+260 kcal sobre la meta')).toBeTruthy();
-    expect(await relleno('Proteínas: 150 de 100 gramos')).toBe(C.accent);
-    // Grasas 90 de 60 (150 %) es un rango: por encima, sin salvia y con su aviso.
-    expect(await relleno(/^Grasas: 90 de 60 gramos, por encima de la meta/)).not.toBe(C.accent);
-    expect(screen.getByText('Por encima de la meta')).toBeTruthy();
+    // Spec 293 (CA-2): macros en una línea sin barras. La proteína (un mínimo) no avisa al pasarse; la grasa
+    // 90 de 60 (150 %) es un rango: por encima, con su «+30 g».
+    const linea = screen.getByTestId('linea-macros');
+    expect(linea.props.accessibilityLabel).toMatch(/^Proteína 150 de 100 g, Carbos/);
+    expect(linea.props.accessibilityLabel).toMatch(/Grasa 90 de 60 g, 30 g por encima de la meta$/);
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(screen.getByText('+30 g', { includeHiddenElements: true })).toBeTruthy();
     await unmount();
   });
 
-  test('Spec 184: grasa al 97 % (58 de 60) sin check ni salvia; la proteína cumplida sí', async () => {
+  // Spec 293 (CA-2): sin barras de macros ya no hay salvia ni check por macro; la línea no marca nada a la grasa al 97 %.
+  test('Spec 184: grasa al 97 % (58 de 60) sin aviso de exceso', async () => {
     const { unmount } = await montarNutricion(1700, 120, 58);
-    expect(await relleno('Grasas: 58 de 60 gramos')).not.toBe(C.accent);
-    expect(await relleno('Proteínas: 120 de 100 gramos')).toBe(C.accent);
+    const linea = await screen.findByTestId('linea-macros');
+    expect(linea.props.accessibilityLabel).toBe('Proteína 120 de 100 g, Carbos 100 de 200 g, Grasa 58 de 60 g');
+    expect(screen.queryByRole('progressbar', { name: /^Proteínas/ })).toBeNull();
     await unmount();
   });
 

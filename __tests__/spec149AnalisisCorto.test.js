@@ -80,7 +80,9 @@ describe('CA-2 y CA-3: la tarjeta', () => {
     expect(veredicto.fontWeight).toBe(TOKENS.typography.title2.fontWeight);
     const proxima = StyleSheet.flatten(screen.getByTestId('analisis-sesion-proxima').props.style);
     expect(proxima.borderLeftColor).toBe(TOKENS.colors.accent);
-    expect(proxima.backgroundColor).toBe(TOKENS.colors.accentSubtle);
+    // Spec 292 (CA-5): «Próxima vez» sin fondo, con raya de acento a la izquierda.
+    expect(proxima.backgroundColor).toBeUndefined();
+    expect(proxima.borderLeftWidth).toBe(TOKENS.borders.widthFocus);
     expect(screen.getByText('Próxima vez · Sentadilla')).toBeTruthy();
   });
 

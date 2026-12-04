@@ -82,7 +82,7 @@ describe('CA-3 y CA-4: textos de la ventana', () => {
     expect(textoDiasActivosVentana(fechas, hoy)).toBe('2 días activos');
     await render(<TarjetaConstancia fechas={fechas} hoy={hoy} />);
     await act(async () => {});
-    expect(screen.getByLabelText(/^Tu constancia\. Activo 2 días desde tu primer registro,/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Constancia\. Activo 2 días desde tu primer registro,/)).toBeTruthy();
   });
 });
 
@@ -137,7 +137,7 @@ const textosSiguienteAccion = async () => {
   for (let i = 0; i < 6; i += 1) {
     const nodo = screen.queryByTestId('siguiente-accion');
     if (nodo) vistos.push([].concat(nodo.props.children).join(''));
-    const otra = screen.queryByRole('button', { name: 'Ver otra tarjeta del día' });
+    const otra = screen.queryByRole('button', { name: 'Ver otro consejo del día' });
     if (!otra) break;
     await fireEvent.press(otra);
     await vaciar();

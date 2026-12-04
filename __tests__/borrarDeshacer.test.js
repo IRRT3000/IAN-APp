@@ -52,6 +52,8 @@ import { useEstudio } from '../src/utils/useEstudio';
 
 const HOY = obtenerFechaLocal();
 const CHEQUEO_HOY = `Borrar chequeo del ${etiquetaFecha(HOY, { conAnio: false, conDiaSemana: false })}`;
+// Spec 290 (CA-7): el borrar de un chequeo está en su detalle; se abre tocando la fila.
+const abrirChequeo = () => fireEvent.press(screen.getByRole('button', { name: /, 1 foto, nota 7 de 10$/ }));
 
 let espiaFotos;
 let espiaAlerta;
@@ -478,6 +480,7 @@ describe('CA-1 a CA-3 en Físico', () => {
     await render(<Fisico inicial={lista} />);
     await vaciar();
 
+    await abrirChequeo();
     await fireEvent.press(screen.getByRole('button', { name: CHEQUEO_HOY }));
     await vaciar();
     expect((await cargarCambiosFisicos()).map((r) => r.id)).toEqual(['p1']);
@@ -522,6 +525,7 @@ describe('CA-1 a CA-3 en Físico', () => {
     await AsyncStorage.setItem(STORAGE_KEY_CAMBIOS_FISICOS, JSON.stringify(lista));
     await render(<Fisico inicial={lista} />);
     await vaciar();
+    await abrirChequeo();
     await fireEvent.press(screen.getByRole('button', { name: CHEQUEO_HOY }));
     await vaciar();
     await fireEvent.press(screen.getByRole('button', { name: 'Borrar peso de 79,6 kg' }));

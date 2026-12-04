@@ -137,10 +137,12 @@ const styles = StyleSheet.create({
     borderTopRightRadius: TOKENS.radii.bar,
     borderWidth: TOKENS.borders.width,
     borderColor: C.borderDefault,
-    padding: TOKENS.spacing.lg,
+    // Spec 312 (CA-8h): el mismo sangrado lateral que las hojas de Nutrición e Inicio.
+    paddingHorizontal: TOKENS.spacing.md,
+    paddingTop: TOKENS.spacing.lg,
     paddingBottom: TOKENS.spacing.xl,
   },
-  titulo: { ...T.title2, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   ayuda: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   filaPeso: { flexDirection: 'row', alignItems: 'baseline', marginTop: TOKENS.spacing.lg },
   campoPeso: {

@@ -40,14 +40,15 @@ export const crearRenderCabeceraWizard = (ctx) => (...args) => {
             <View
               style={styles.wizardStepCounterBox}
               accessible
-              // Spec 172 (CA-2): sin el total, que cambiaba según las respuestas (11 → 12 → 10).
-              accessibilityLabel={`Paso ${posicion}`}
+              // Spec 312 (CA-8d): vuelve el total («Paso N de M»), el del flujo actual (Spec 172 lo había quitado
+              // porque cambia según las respuestas; los testers pidieron saber cuánto falta).
+              accessibilityLabel={`Paso ${posicion} de ${total}`}
             >
               <Text style={styles.wizardStepCategory}>
                 {modoMetas ? 'Tus metas' : modoEdicion ? 'Editar perfil' : 'Primeros pasos'}
               </Text>
               <Text style={styles.wizardStepCounterText}>
-                {`Paso ${posicion}`}
+                {`Paso ${posicion} de ${total}`}
               </Text>
             </View>
   

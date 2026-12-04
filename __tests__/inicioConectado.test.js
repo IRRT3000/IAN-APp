@@ -57,6 +57,8 @@ describe('Spec 090, CA-5: anillos de ánimo y sueño', () => {
     expect(screen.getByRole('button', { name: 'Anotar sueño' })).toBeTruthy();
     expect(within(screen.getByTestId('anillo-celda-animo')).getByText('Anotar')).toBeTruthy();
     expect(within(screen.getByTestId('anillo-celda-sueno')).getByText('Anotar')).toBeTruthy();
+    // Spec 301 (CA-2): el check-in ya no sale solo; el anillo de ánimo lo abre.
+    await fireEvent.press(screen.getByRole('button', { name: 'Anotar ánimo' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Dormir media hora más' }));
     expect(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' })).toBeTruthy();

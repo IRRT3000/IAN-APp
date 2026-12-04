@@ -152,8 +152,7 @@ const styles = StyleSheet.create({
   franja: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.accentSubtle,
-    borderRadius: TOKENS.radii.md,
+    // Spec 295 (CA-9): sin píldora; texto salvia con su icono.
     paddingVertical: TOKENS.spacing.sm,
     paddingHorizontal: TOKENS.spacing.ms,
     marginTop: TOKENS.spacing.ms,

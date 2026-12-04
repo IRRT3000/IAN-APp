@@ -73,7 +73,7 @@ describe('Spec 116 (B1): resumenReciente en App', () => {
     await sembrar();
     const espia = jest.spyOn(storage, 'obtenerResumenAnualHabitos');
     await render(<App />);
-    expect(await screen.findByLabelText(/^Tu constancia\. Activo 1 día desde tu primer registro,/)).toBeTruthy();
+    expect(await screen.findByLabelText(/^Constancia\. Activo 1 día desde tu primer registro,/)).toBeTruthy();
     expect(screen.getByTestId('tarjeta-regreso')).toBeTruthy();
     expect(screen.getByText('Llevas 1 día registrado en total')).toBeTruthy();
     expect(aniosPedidos(espia)).toEqual(expect.arrayContaining([2027, 2026]));
@@ -84,7 +84,7 @@ describe('Spec 116 (B1): resumenReciente en App', () => {
     await sembrar();
     const espia = jest.spyOn(storage, 'obtenerResumenAnualHabitos');
     await render(<App />);
-    await screen.findByLabelText(/^Tu constancia\. Activo 1 día desde tu primer registro,/);
+    await screen.findByLabelText(/^Constancia\. Activo 1 día desde tu primer registro,/);
     await fireEvent.press(screen.getByRole('button', { name: 'Ver año completo' }));
     await vaciar();
     espia.mockClear();
@@ -95,7 +95,7 @@ describe('Spec 116 (B1): resumenReciente en App', () => {
     expect(aniosPedidos(espia).sort()).toEqual([2026, 2027]);
     await fireEvent.press(screen.getByRole('tab', { name: /^Inicio/ }));
     await vaciar();
-    expect(await screen.findByLabelText(/^Tu constancia\. Activo 1 día desde tu primer registro,/)).toBeTruthy();
+    expect(await screen.findByLabelText(/^Constancia\. Activo 1 día desde tu primer registro,/)).toBeTruthy();
     expect(screen.getByTestId('tarjeta-regreso')).toBeTruthy();
   });
 
@@ -107,7 +107,7 @@ describe('Spec 116 (B1): resumenReciente en App', () => {
     expect(await screen.findByTestId('tarjeta-regreso')).toBeTruthy();
     expect(screen.getByText(/Qué bueno verte de nuevo/)).toBeTruthy();
     // Spec 158: la ventana vive en «Tu constancia».
-    expect(screen.queryByLabelText(/^Tu constancia\. Activo/)).toBeNull();
+    expect(screen.queryByLabelText(/^Constancia\. Activo/)).toBeNull();
     expect(aniosPedidos(espia)).not.toContain(2026);
   });
 });

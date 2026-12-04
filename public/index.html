@@ -34,7 +34,8 @@
       [role="heading"][tabindex="-1"]:focus {
         outline: none;
       }
-      /* Spec 163 (CA-3): un solo anillo de foco, solo con teclado (borderFocus de los tokens). */
+      /* Spec 163 (CA-3): un solo anillo de foco, solo con teclado. Spec 314 (CA-2): de dos tonos, oscuro
+         por dentro y claro por fuera, para que se vea sobre fondo claro y oscuro. */
       [role="button"]:focus-visible,
       [role="link"]:focus-visible,
       [role="tab"]:focus-visible,
@@ -43,8 +44,9 @@
       [role="radio"]:focus-visible,
       a:focus-visible,
       button:focus-visible {
-        outline: 2px solid #EDEBE6;
+        outline: 2px solid #1A1917;
         outline-offset: 2px;
+        box-shadow: 0 0 0 2px #EDEBE6;
       }
     </style>
   </head>

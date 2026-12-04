@@ -35,22 +35,6 @@ export const crearRenderPasoSexo = (ctx) => (...args) => {
                     style={[styles.sexCard, activo && styles.sexCardActive]}
                   >
                     <View style={styles.sexCardTopRow}>
-                      <View
-                        style={[
-                          styles.sexCardIconCircle,
-                          activo && styles.sexCardIconCircleActive,
-                        ]}
-                      >
-                        <Feather
-                          name={opcionSexo === 'Hombre' ? 'shield' : 'award'}
-                          size={16}
-                          color={
-                            activo
-                              ? TOKENS.colors.textPrimary
-                              : TOKENS.colors.textSecondary
-                          }
-                        />
-                      </View>
                       {activo && (
                         <Feather
                           name="check-circle"

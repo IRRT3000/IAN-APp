@@ -15,6 +15,7 @@ import * as preferenciaMetaAgua from '../src/services/preferenciaMetaAgua';
 import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal';
 import { detalleMetaNutricional, macrosParaKcal } from '../src/utils/metaNutricional';
 import { avanzarTiempo, escribir, pulsarEtiqueta, pulsarTexto, rellenarPasoActual, rellenarYContinuar } from '../test-utils/altaOnboarding';
+import { RETARDO_TRAS_ALERTA_MS } from '../src/utils/textosIA';
 
 const { STORAGE_KEY_META_NUTRICION, STORAGE_KEY_PERFIL, cargarPerfilUsuario } = storage;
 
@@ -54,8 +55,12 @@ describe('CA-1: aviso de menor con cualquier objetivo con déficit', () => {
     await act(async () => {});
   };
   const pulsarObjetivo = async (etiqueta) => {
-    await fireEvent.press(screen.getByRole('radio', { name: `Objetivo ${etiqueta}` }));
-    await act(async () => {});
+    // Spec 290 (CA-8): el objetivo se elige en la hoja de la fila «Objetivo»; se aplica tras cerrarla.
+    await fireEvent.press(screen.getByRole('button', { name: /^Objetivo, / }));
+    await fireEvent.press(screen.getByRole('radio', { name: etiqueta }));
+    await act(async () => {
+      await new Promise((resolver) => setTimeout(resolver, RETARDO_TRAS_ALERTA_MS + 10));
+    });
   };
   let alerta;
 

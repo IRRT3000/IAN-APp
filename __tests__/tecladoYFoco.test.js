@@ -96,13 +96,15 @@ describe('CA-c2: el foco por Tab no queda bajo las barras fijas (web)', () => {
     {
       nombre: 'Nutrición',
       testID: 'lista-nutricion',
-      alto: barra,
+      // Spec 293 (CA-7): Nutrición tiene ahora la barra fija «Anotar comida», como Físico.
+      alto: barra + ALTO_BARRA_ACCION_FIJA,
       elemento: () => <NutricionView comidasExternas={[]} perfilUsuario={{ ...PERFIL_USUARIO_BASE }} />,
     },
     {
       nombre: 'Físico',
       testID: 'lista-fisico',
-      alto: barra,
+      // Spec 290 (CA-9): Físico tiene ahora la barra fija «Anotar peso», como Estudio.
+      alto: barra + ALTO_BARRA_ACCION_FIJA,
       elemento: () => (
         <CambioFisicoView
           cambiosExternos={[]}

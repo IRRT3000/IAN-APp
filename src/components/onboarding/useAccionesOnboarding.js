@@ -119,6 +119,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
   const seleccionarSexo = (nuevoSexo) => {
     vibrarToqueComparacion();
     setSexo(nuevoSexo);
+    // Spec 303 (CA-4): elegir una opción quita el aviso «Elige tu sexo…».
+    limpiarAvisoPaso();
     bioBannerSV.value = 0.88;
     bioBannerSV.value = withSpring(1, SPRING_SNAPPY);
   };
@@ -316,6 +318,22 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     vibrarInicioPresionBorrado();
     enfocarPrimerInvalido(errores);
     return false;
+  };
+
+  // Spec 305 (CA-3): al salir de la estatura o de un peso con texto, su aviso de rango sale ya. Los otros
+  // dos campos se validan con valores de referencia para que el mensaje sea solo el del campo dejado.
+  const validarCampoMedidas = (campo) => {
+    const valores = { estaturaCm, pesoInicialKg, pesoObjetivoKg };
+    if (valores[campo] === null || valores[campo] === undefined) return;
+    const medidas = validarMedidasAlta({
+      estaturaCm: campo === 'estaturaCm' ? redondearEntero(estaturaCm) ?? estaturaCm : REFERENCIA_ESTATURA_CM,
+      pesoKg: campo === 'pesoInicialKg' ? pesoInicialKg : REFERENCIA_PESO_KG,
+      pesoObjetivoKg: campo === 'pesoObjetivoKg' ? pesoObjetivoKg : null,
+    });
+    if (!medidas.mensaje) return;
+    setErrorValidacion(medidas.mensaje);
+    setErroresCampos((prev) => ({ ...prev, [campo]: true }));
+    anunciarError(medidas.mensaje);
   };
 
   const validarPasoActual = () => {
@@ -670,5 +688,5 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
     onCompletado?.(perfilFinal);
   };
 
-  return { cambiarCampo, seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, seleccionarNoEntreno, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion };
+  return { cambiarCampo, validarCampoMedidas, seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, dispararPulsoTimeline, seleccionarEmpeceHoy, seleccionarNoEntreno, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, validarPasoActual, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion };
 }

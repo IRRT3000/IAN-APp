@@ -39,7 +39,8 @@ export const __reiniciarDobleToqueParaTests = () => {
   ultimoToqueBorrado = null;
 };
 
-export default function BotonBorrar({ que, onBorrar, disabled = false, ancho = false, style }) {
+// Spec 298 (CA-2): `soloIcono` pinta solo la papelera, sin caja ni texto (filas de lista).
+export default function BotonBorrar({ que, onBorrar, disabled = false, ancho = false, soloIcono = false, style }) {
   const nombre = String(que ?? '').trim();
   // Candado ante doble toque: un segundo toque mientras dura el borrado no vuelve a borrar
   // (si no, el segundo «Deshacer» confirmaría el primero y borraría sus fotos).
@@ -67,12 +68,22 @@ export default function BotonBorrar({ que, onBorrar, disabled = false, ancho = f
       onPress={alTocar}
       hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
       contenedorStyle={ancho ? styles.contenedorAncho : null}
-      style={[styles.boton, ancho ? styles.botonAncho : null, style]}
+      style={
+        soloIcono
+          ? ({ pressed }) => [styles.botonSoloIcono, pressed ? styles.soloIconoPulsado : null, style]
+          : [styles.boton, ancho ? styles.botonAncho : null, style]
+      }
     >
-      <Feather name="trash-2" size={16} color={TOKENS.colors.danger} />
-      <Text style={styles.texto} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-        Borrar
-      </Text>
+      <Feather
+        name="trash-2"
+        size={16}
+        color={soloIcono ? TOKENS.colors.textSecondary : disabled ? TOKENS.colors.textMuted : TOKENS.colors.danger}
+      />
+      {soloIcono ? null : (
+        <Text style={[styles.texto, disabled ? styles.textoDesactivado : null]} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          Borrar
+        </Text>
+      )}
     </Pulsable>
   );
 }
@@ -86,15 +97,20 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     minWidth: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.ms,
+  },
+  botonSoloIcono: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
+    paddingHorizontal: 0,
     borderRadius: TOKENS.radii.md,
-    backgroundColor: TOKENS.colors.dangerBg,
   },
+  soloIconoPulsado: { backgroundColor: TOKENS.colors.surfaceInteractive },
   contenedorAncho: { flex: 1 },
-  botonAncho: {
-    height: TOKENS.touchTarget.ctaHeight,
-    borderWidth: TOKENS.borders.width,
-    borderColor: TOKENS.colors.danger,
-  },
-  // Spec 054: el texto en textPrimary; en danger sobre dangerBg no llega a AA.
-  texto: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.textPrimary },
+  botonAncho: { height: TOKENS.touchTarget.ctaHeight },
+  // Spec 295 (CA-7): botón de texto sin fondo; `danger` sobre las superficies llega a AA (antes, Spec 054, iba
+  // en textPrimary porque `danger` sobre `dangerBg` no llegaba). Desactivado, en textMuted para que se distinga.
+  texto: { ...TOKENS.typography.callout, fontWeight: '700', color: TOKENS.colors.danger },
+  textoDesactivado: { color: TOKENS.colors.textMuted },
 });

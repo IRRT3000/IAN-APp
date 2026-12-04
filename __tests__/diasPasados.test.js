@@ -15,6 +15,7 @@ import * as sonidos from '../src/services/sonidos';
 import { anunciar } from '../src/utils/accesibilidad';
 import { etiquetaFecha } from '../src/utils/etiquetasFecha';
 import { usarMiercoles } from '../test-utils/relojFijo';
+import { abrirHojaAnotar, esperarTrasHoja } from '../test-utils/anotarComida';
 
 // El catálogo se sustituye por un botón que elige un ejercicio fijo cuando está abierto.
 jest.mock('../src/components/CatalogoEjerciciosModal', () => {
@@ -211,10 +212,13 @@ describe('CA-3: Nutrición en un día pasado', () => {
   it('sin foto ni galería; el registro manual guarda con la fecha de ayer', async () => {
     await montarEnAyer();
     expect(screen.getByText('Puedes añadir o corregir registros de este día.')).toBeTruthy();
+    // Spec 293 (CA-7): en un día pasado la hoja «Anotar comida» solo ofrece el registro a mano.
+    await abrirHojaAnotar();
     expect(screen.queryByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Galería: elegir foto de comida' })).toBeNull();
     expect(screen.getByText('Añadir comida a mano')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: `Añadir comida a mano al ${legibleAyer()}` }));
+    await esperarTrasHoja();
     await fireEvent.changeText(await screen.findByLabelText('Nombre del plato, obligatorio'), 'Avena');
     await fireEvent.changeText(screen.getByLabelText('Calorías en kilocalorías'), '350');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar en mi día' }));
@@ -285,7 +289,11 @@ describe('Spec 055, CA-3: vacíos de días pasados sin botón duplicado', () => 
     await render(<NutricionView perfilUsuario={PERFIL} />);
     await act(async () => {});
     await fireEvent.press(radioDia(ayer()));
-    expect(screen.getByText('Sin comidas este día. Pulsa «Añadir comida a mano» para registrar una.')).toBeTruthy();
+    // Spec 293 (CA-7): el vacío nombra «Anotar comida», la única acción de la barra fija; su hoja ofrece una sola
+    // alta manual.
+    expect(screen.getByText('Sin comidas este día. Pulsa «Anotar comida» para registrar una.')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Anotar comida' })).toHaveLength(1);
+    await abrirHojaAnotar();
     expect(screen.getAllByRole('button', { name: `Añadir comida a mano al ${legibleAyer()}` })).toHaveLength(1);
     expect(screen.queryAllByRole('button', { name: 'Añadir comida' })).toHaveLength(0);
   });

@@ -10,6 +10,7 @@ import * as gemini from '../src/services/gemini';
 import * as sonidos from '../src/services/sonidos';
 import NutricionView from '../src/components/NutricionView';
 import ModalComidaManual from '../src/components/ModalComidaManual';
+import { abrirHojaAnotar, elegirEnHojaAnotar } from '../test-utils/anotarComida';
 import { STORAGE_KEY_COMIDAS, cargarComidas, obtenerFechaLocal } from '../src/services/storage';
 
 jest.mock('../src/services/apiKeyStorage', () => ({
@@ -47,6 +48,8 @@ describe('CA-2: sin chips antes de la foto', () => {
   test('Nutrición no muestra el selector de momento', async () => {
     fijarHora(9);
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
+    // Spec 293 (CA-7): Galería vive en la hoja «Anotar comida».
+    await abrirHojaAnotar();
     await waitFor(() => expect(screen.getByLabelText('Galería: elegir foto de comida')).toBeTruthy());
     expect(screen.queryByRole('radiogroup', { name: 'Tipo de comida' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Momento del día' })).toBeNull();
@@ -60,8 +63,9 @@ describe('CA-3: foto, momento en la revisión', () => {
     ImagePicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///cache/p.jpg', base64: 'PPPP' }] });
     jest.spyOn(gemini, 'analizarComidaConGemini').mockResolvedValue({ nombre: 'Tacos', calorias: 450, proteinas: 25, carbohidratos: 40, grasas: 18, detalles: '' });
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
-    await waitFor(() => expect(screen.getByLabelText('Galería: elegir foto de comida')).toBeTruthy());
-    await fireEvent.press(screen.getByLabelText('Galería: elegir foto de comida'));
+    await act(async () => {});
+    // Spec 293 (CA-7): Galería vive en la hoja «Anotar comida».
+    await elegirEnHojaAnotar('Galería: elegir foto de comida');
     await act(async () => {});
     expect(screen.queryByText('CENA')).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Momento del día' })).toBeNull();
@@ -88,7 +92,7 @@ describe('CA-4: manual', () => {
   ])('a las %i:00 una comida nueva arranca en %s', async (hora, esperado) => {
     fijarHora(hora);
     const { unmount } = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
+    await elegirEnHojaAnotar('Manual: registrar comida a mano, sin foto');
     await screen.findByLabelText('Nombre del plato, obligatorio');
     expect(marcado(esperado)).toBe(true);
     await unmount();

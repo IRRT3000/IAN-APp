@@ -3,6 +3,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import DaySummaryModal from './heatmap/DaySummaryModal';
 import MonthBlock from './heatmap/MonthBlock';
 import { TOKENS } from '../theme/tokens';
+import { ICONOS } from '../theme/iconos';
 import MetaSemanalConstancia from './inicio/MetaSemanalConstancia';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricionActiva';
@@ -11,7 +12,7 @@ import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { estadoAgua } from '../utils/formatoAgua';
 import { MAX_AGUA_ML, cargarSesionActivaDraft } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
-import { Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave } from './base';
+import { BarraCompacta, Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave, FilaLista, Seccion } from './base';
 import { useTarjetaDelDia } from '../utils/useTarjetaDelDia';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaConstancia from './inicio/TarjetaConstancia';
@@ -19,6 +20,7 @@ import TarjetaSiguienteAccion from './inicio/TarjetaSiguienteAccion';
 import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
 import { useSafeInsets } from '../utils/useSafeInsets';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
 import { useClaveIA } from '../utils/useClaveIA';
@@ -59,6 +61,8 @@ import { AVISO_AREA_ENTRENO } from '../services/preferenciaAreas';
 // Spec 282 (CA-1): el día de descanso del plan en casa.
 import { cargarPlanCero } from '../services/planCero';
 import { resumenPlan } from '../utils/planCero';
+// Spec 294 (CA-2): «Hoy te falta».
+import { pendientesDeHoy } from '../utils/pendientesHoy';
 import { mostrarAlerta } from '../utils/alertUtils';
 import { anunciar } from '../utils/accesibilidad';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
@@ -164,7 +168,11 @@ export default function MenuBienvenida({
   const [anulacionCheckin, setAnulacionCheckin] = useState(false);
   const irACheckin = () => {
     setAnulacionCheckin(true);
-    scrollRef.current?.scrollTo?.({ y: Math.max(0, yCheckinRef.current - TOKENS.spacing.md), animated: !reducir });
+    // Spec 314 (CA-6): resta también la cabecera compacta para que el título de la tarjeta quede visible.
+    scrollRef.current?.scrollTo?.({
+      y: Math.max(0, yCheckinRef.current - TOKENS.touchTarget.barHeight - TOKENS.spacing.md),
+      animated: !reducir,
+    });
     setPedirEdicionCheckin((n) => n + 1);
   };
   const descubrimientos = useMemo(
@@ -243,10 +251,17 @@ export default function MenuBienvenida({
     mostrarConfirmacion(texto);
     anunciar(r.entrenoMarcado ? `${texto}. ${AVISO_AREA_ENTRENO}` : texto);
   };
-  // Spec 093: hueco = barra de pestañas real + barra «Registrar» + spacing.md (igual que Estudio).
+  // Spec 093: hueco = barra de pestañas real + barra «Registrar» + aire (igual que Estudio).
+  // Spec 304 (CA-2): el aire pasa a spacing.xl para que el último elemento se vea entero.
+  // Spec 308 (CA-2): el alto de la barra es el medido (con letra grande crece); la constante es el inicial.
   const insets = useSafeInsets();
+  const [altoBarraRegistrar, setAltoBarraRegistrar] = useState(ALTO_BARRA_REGISTRAR);
+  const medirBarraRegistrar = (e) => {
+    const alto = Math.round(e.nativeEvent.layout.height);
+    if (alto > 0) setAltoBarraRegistrar(alto);
+  };
   const huecoRegistrar = {
-    paddingBottom: altoBarraPestanas(insets.bottom) + ALTO_BARRA_REGISTRAR + TOKENS.spacing.md,
+    paddingBottom: altoBarraPestanas(insets.bottom) + altoBarraRegistrar + TOKENS.spacing.xl,
   };
 
   const metaProteinas = Number(meta?.proteinas) > 0 ? Number(meta.proteinas) : 0;
@@ -290,13 +305,19 @@ export default function MenuBienvenida({
 
   // Spec 202 (CA-1) y 217 (va antes de los anillos): ¿hay un entreno a medias? Inicio se monta en cada visita, así que basta leerlo al montar.
   const [entrenoEnCurso, setEntrenoEnCurso] = useState(null);
+  // Spec 294 (CA-2): «Hoy te falta» espera a que el borrador y el plan estén leídos.
+  const [enCursoLeido, setEnCursoLeido] = useState(false);
+  const [planLeido, setPlanLeido] = useState(false);
   useEffect(() => {
     let vivo = true;
     cargarSesionActivaDraft()
       .then((b) => {
         if (vivo && String(b?.ejercicio ?? '').trim()) setEntrenoEnCurso({ ejercicio: b.ejercicio, rutina: b.rutina ?? null });
+        if (vivo) setEnCursoLeido(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (vivo) setEnCursoLeido(true);
+      });
     return () => {
       vivo = false;
     };
@@ -308,8 +329,11 @@ export default function MenuBienvenida({
     cargarPlanCero()
       .then((e) => {
         if (vivo) setPlanCero(e);
+        if (vivo) setPlanLeido(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (vivo) setPlanLeido(true);
+      });
     return () => {
       vivo = false;
     };
@@ -332,7 +356,7 @@ export default function MenuBienvenida({
     {
       clave: 'calorias',
       etiqueta: 'Calorías',
-      icono: 'zap',
+      icono: ICONOS.calorias,
       valor: kcal,
       meta: metaKcal,
       color: TOKENS.colors.dato.calorias,
@@ -601,11 +625,28 @@ export default function MenuBienvenida({
   // Spec 198: pendiente mientras falte el ánimo o el sueño de un área activa (no basta con uno de los dos).
   const faltaAnimo = areas.includes('animo') && !Number.isInteger(checkinHoy?.animo);
   const faltaSueno = areas.includes('sueno') && !(Number(checkinHoy?.suenoHoras) > 0);
-  const checkinPendiente = checkin.cargado && (faltaAnimo || faltaSueno);
+  // Spec 294 (CA-2): «Hoy te falta», con los mismos datos y manejadores que los anillos.
+  const pendientes = pendientesDeHoy({
+    areas,
+    cargado: datosCargados && checkin.cargado && areasCargadas && enCursoLeido && planLeido,
+    entrenoHecho: ejercicios > 0 || Boolean(entrenoEnCurso),
+    descansoPlanHoy: resumenPlan(planCero, fechaHoy)?.descansoHoy === true,
+    comidasHoy,
+    faltaAnimo,
+    faltaSueno,
+  });
+  // Spec 302 (CA-3): cada fila lleva el icono de su anillo.
+  const filasPendientes = {
+    entreno: { titulo: 'Entreno', icono: 'activity', etiqueta: 'Falta entreno: ir a Entrenos', onPress: onIrAFitnessTracker },
+    comida: { titulo: 'Comida', icono: ICONOS.comida, etiqueta: 'Falta comida: ir a Nutrición', onPress: onIrANutricion },
+    animo: { titulo: 'Ánimo', icono: 'smile', etiqueta: 'Falta ánimo: anotar ánimo y sueño', onPress: irACheckin },
+    sueno: { titulo: 'Sueño', icono: 'moon', etiqueta: 'Falta sueño: anotar ánimo y sueño', onPress: irACheckin },
+  };
   const contextoDia = {
     hoy: fechaHoy,
     regreso: mostrarRegreso,
-    checkinPendiente,
+    // Spec 301 (CA-1): el check-in ya no sale solo por estar pendiente; se pide desde «Hoy te falta» o su anillo.
+    checkinPendiente: false,
     semanaPasada: mostrarSemana,
     consejo: consejoDisponible,
     descubrimientos: Boolean(descubrimientos?.lista.length),
@@ -618,7 +659,7 @@ export default function MenuBienvenida({
     contexto: contextoDia,
     disponibles: [
       mostrarRegreso && 'regreso',
-      checkin.cargado && 'checkin',
+      anulacionCheckin && checkin.cargado && 'checkin',
       mostrarSemana && 'semana',
       consejoDisponible && 'consejo',
       contextoDia.descubrimientos && 'descubrimientos',
@@ -629,6 +670,12 @@ export default function MenuBienvenida({
   const tarjetaHoy = anulacionCheckin && checkin.cargado ? 'checkin' : dia.visible;
   // eslint-disable-next-line react-hooks/set-state-in-effect -- spec 263: el consejo se pide un render después de elegirse
   useEffect(() => setConsejoVisible(tarjetaHoy === 'consejo' && !sinClaveIA), [tarjetaHoy, sinClaveIA]);
+  // Spec 287: al bajar, el título grande deja paso a la barra compacta.
+  const { compacta, onScroll } = useCabeceraEncogible();
+  const accionAjustes =
+    typeof onAbrirConfiguracion === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirConfiguracion }
+      : undefined;
   const irARegistro = (tipo, alternativa) => () => {
     if (puedeRegistrar) onRegistrar(tipo);
     else alternativa?.();
@@ -636,16 +683,12 @@ export default function MenuBienvenida({
 
   return (
     <View style={styles.raiz}>
-    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? ALTO_BARRA_REGISTRAR : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? altoBarraRegistrar : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo={titulo}
         subtitulo={subtitulo}
-        accion={
-          typeof onAbrirConfiguracion === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirConfiguracion }
-            : undefined
-        }
+        accion={accionAjustes}
       />
 
       {crono?.cargado && crono.estado ? (
@@ -665,20 +708,6 @@ export default function MenuBienvenida({
         {/* Spec 123 (RF-2): solo las áreas marcadas, en el orden de siempre. */}
         <AnillosDelDia anillos={anillos} areas={areas} />
       </EntradaSuave>
-
-      {fechasActivas ? (
-        <EntradaSuave clave="inicio-constancia" indice={1} style={styles.bloque}>
-          {/* Spec 150: «Tu constancia» debajo de los anillos; tocarla abre el mapa de calor completo. */}
-          <TarjetaConstancia
-            fechas={fechasActivas}
-            hoy={fechaHoy}
-            primera={actividadTotal?.primera ?? null}
-            listo={agua.cargado && checkin.cargado}
-            onAbrir={onAbrirConstancia ?? onIrAHeatmap}
-            pie={<MetaSemanalConstancia {...motivacion} />}
-          />
-        </EntradaSuave>
-      ) : null}
 
       <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
         {/* Sin la meta semanal ni los datos de App cargados no se decide (evita mostrar «Vas al día» un instante). */}
@@ -709,6 +738,37 @@ export default function MenuBienvenida({
         ) : null}
       </EntradaSuave>
 
+      {pendientes.length > 0 ? (
+        <EntradaSuave clave="inicio-pendientes" indice={2} style={styles.bloque}>
+          <Seccion titulo="Hoy te falta" testID="hoy-te-falta" primera>
+            {pendientes.map((clave, i) => (
+              <FilaLista
+                key={clave}
+                titulo={filasPendientes[clave].titulo}
+                icono={filasPendientes[clave].icono}
+                etiqueta={filasPendientes[clave].etiqueta}
+                onPress={filasPendientes[clave].onPress}
+                ultima={i === pendientes.length - 1}
+              />
+            ))}
+          </Seccion>
+        </EntradaSuave>
+      ) : null}
+
+      {fechasActivas ? (
+        <EntradaSuave clave="inicio-constancia" indice={3} style={styles.bloque}>
+          {/* Spec 150: «Tu constancia» debajo de los anillos; tocarla abre el mapa de calor completo. */}
+          <TarjetaConstancia
+            fechas={fechasActivas}
+            hoy={fechaHoy}
+            primera={actividadTotal?.primera ?? null}
+            listo={agua.cargado && checkin.cargado}
+            onAbrir={onAbrirConstancia ?? onIrAHeatmap}
+            pie={<MetaSemanalConstancia {...motivacion} />}
+          />
+        </EntradaSuave>
+      ) : null}
+
       {/* Spec 158 (CA-1, CA-2): bloque 4, una sola tarjeta del día (la elige `useTarjetaDelDia`). */}
       {checkin.cargado ? (
         <View
@@ -726,7 +786,7 @@ export default function MenuBienvenida({
             />
           ) : null}
           {tarjetaHoy ? (
-            <EntradaSuave clave={`inicio-dia-${tarjetaHoy}`} indice={2} style={styles.bloque}>
+            <EntradaSuave clave={`inicio-dia-${tarjetaHoy}`} indice={4} style={styles.bloque}>
               {tarjetaHoy === 'regreso' ? (
                 <TarjetaRegreso logros={logros} onGracias={() => constancia.gracias(ultimaActividad)} />
               ) : null}
@@ -784,8 +844,8 @@ export default function MenuBienvenida({
                   variante="fantasma"
                   tamano="mediano"
                   icono="refresh-cw"
-                  texto="Otra tarjeta"
-                  etiqueta="Ver otra tarjeta del día"
+                  texto="Ver otro consejo" // Spec 312 (CA-4): dice qué cambia
+                  etiqueta="Ver otro consejo del día"
                   onPress={dia.otra}
                   style={styles.botonOtra}
                 />
@@ -843,9 +903,10 @@ export default function MenuBienvenida({
         />
       ) : null}
     </ScrollView>
+    <BarraCompacta titulo={titulo} visible={compacta} accion={accionAjustes} />
 
     {/* Spec 078 y 093: barra fija «Registrar» y su hoja de registro rápido. */}
-    {puedeRegistrar ? <BotonRegistrar onPress={() => setHojaRegistroVisible(true)} /> : null}
+    {puedeRegistrar ? <BotonRegistrar onPress={() => setHojaRegistroVisible(true)} onLayout={medirBarraRegistrar} /> : null}
     {puedeRegistrar ? (
       <HojaRegistro
         visible={hojaRegistroVisible}

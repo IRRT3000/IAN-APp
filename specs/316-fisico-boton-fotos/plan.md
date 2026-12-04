@@ -1,0 +1,8 @@
+# Plan Spec 316
+
+1. `src/components/cambioFisico/renderCabeceraLista.js` (líneas ~56-90, sección «Fotos»): si `conFoto.length === 0`, en lugar del `ScrollView` horizontal renderizar `<Boton variante="secundario" icono="camera" texto="Añadir tu primera foto" anchoCompleto ...>` (componente base existente; revisar sus props reales) con la misma `accessibilityLabel` «Nuevas fotos de progreso», `disabled={limiteAlcanzado}` y `onPress={abrirNuevas}`, y debajo un `Text` con `styles.textoAyudaFotos` «Compárala con la de cada mes». Si `conFoto.length > 0`, se queda la tira actual.
+2. En la casilla «Nuevas» de la tira, cambiar el icono `plus` por `camera`.
+3. `src/components/cambioFisico/estilosParte3.js` (líneas ~93-106): `casillaNuevas` sin `borderWidth`, `borderStyle` ni `borderColor`; con `backgroundColor: TOKENS.colors.surfaceInteractive`. `casillaNuevasDeshabilitada` pasa a `opacity` del token de deshabilitado si existe (si no, mantener color de texto `textMuted` y quitar el estilo de borde). Añadir `textoAyudaFotos` con `TOKENS.typography.caption` y `textSecondary`, margen superior `spacing.xs`.
+4. `__tests__/fixtures/cajasPermitidas.json`: quitar `estilosParte3.js:casillaNuevas` de «discontinuos»; si el test de fondos la detecta, añadirla en la lista de fondos como «control: casilla para añadir fotos».
+5. Test nuevo `__tests__/spec316FisicoBotonFotos.test.js` (CA-1 a CA-5) y actualizar a propósito `caracterizacionCambioFisico` y los tests de `spec290FisicoSinCajas` que esperen el borde discontinuo o el icono `plus`. Anotar cada test tocado en `tasks.md`.
+6. `npm run gate` una vez al final.

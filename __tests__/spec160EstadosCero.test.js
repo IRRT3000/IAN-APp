@@ -78,13 +78,15 @@ describe('CA-1 / CA-3: Nutrición sin comidas del día', () => {
     expect(screen.queryByLabelText(/^Calorías: 0 de 2000 kilocalorías/)).toBeNull();
     expect(screen.queryByLabelText(/^Proteínas: 0 gramos/)).toBeNull();
     expect(screen.queryByText('0 / 150 g')).toBeNull();
-    // El resto sigue: botón principal de registrar y el agua.
-    expect(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' })).toBeTruthy();
+    // El resto sigue: botón principal de registrar (Spec 293: «Anotar comida» en la barra fija) y el agua.
+    expect(screen.getByRole('button', { name: 'Anotar comida' })).toBeTruthy();
   });
 
-  test('tocar la línea abre el mismo registro que el botón principal', async () => {
+  test('tocar la línea abre lo mismo que el botón principal (Spec 293: la hoja «Anotar comida»)', async () => {
     await montarNutricion();
     await fireEvent.press(await screen.findByRole('button', { name: 'Registrar tu primera comida de hoy' }));
+    expect(await screen.findByRole('header', { name: 'Anotar comida' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     expect(await screen.findByLabelText('Nombre del plato, obligatorio')).toBeTruthy();
   });
 
@@ -113,9 +115,11 @@ describe('CA-4: Nutrición con comidas se ve como antes', () => {
   test('con una comida: cifra, «X / meta kcal» y macros; sin la línea vacía', async () => {
     await AsyncStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify([comida('c1', obtenerFechaLocal())]));
     await montarNutricion();
-    expect(await screen.findByText('500 / 2000 kcal')).toBeTruthy();
-    expect(screen.getByLabelText('Calorías del día: 500 kilocalorías')).toBeTruthy();
-    expect(screen.getByText('40 / 150 g')).toBeTruthy();
+    // Spec 293 (CA-1 y CA-2): «Comiste X de N» bajo la cifra de lo que queda y macros en una línea.
+    expect(await screen.findByText('Comiste 500 de 2000')).toBeTruthy();
+    expect(screen.getByLabelText('Te quedan 1500 de 2000 kcal. Toca para ver lo comido')).toBeTruthy();
+    // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
+    expect(screen.getByText('40/150', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('Registra tu primera comida de hoy')).toBeNull();
     expect(screen.queryByText('Meta: 2000 kcal')).toBeNull();
   });
@@ -123,7 +127,7 @@ describe('CA-4: Nutrición con comidas se ve como antes', () => {
   test('una comida de 0 kcal cuenta como registro: no hay estado vacío', async () => {
     await AsyncStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify([comida('c1', obtenerFechaLocal(), 0)]));
     await montarNutricion();
-    expect(await screen.findByText('0 / 2000 kcal')).toBeTruthy();
+    expect(await screen.findByText('Comiste 0 de 2000')).toBeTruthy();
     expect(screen.queryByText('Registra tu primera comida de hoy')).toBeNull();
   });
 });

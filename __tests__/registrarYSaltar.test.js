@@ -15,6 +15,7 @@ import PanelConfiguracionLateral from '../src/components/PanelConfiguracionLater
 import TarjetaAgua from '../src/components/nutricion/TarjetaAgua';
 import { ALTO_BARRA_REGISTRAR } from '../src/components/inicio/BotonRegistrar';
 import * as gemini from '../src/services/gemini';
+import * as alertUtils from '../src/utils/alertUtils';
 import {
   PERFIL_USUARIO_BASE,
   STORAGE_KEY_PERFIL,
@@ -227,7 +228,8 @@ describe('CA-4: Físico y Configuración sin perfil completo', () => {
     perfilUsuario: { ...PERFIL_USUARIO_BASE },
   });
 
-  test('Físico: «—» en las celdas y «Completar perfil»', async () => {
+  // Spec 290 (CA-8): sin perfil real, «Perfil» cambia Estatura y Edad por una sola fila «Completar perfil».
+  test('Físico: sin Estatura ni Edad y con «Completar perfil»', async () => {
     const onCompletarPerfil = jest.fn();
     const onAbrirEdicionPerfil = jest.fn();
     await render(
@@ -235,15 +237,14 @@ describe('CA-4: Físico y Configuración sin perfil completo', () => {
     );
     await act(async () => {});
     sinDatosInventados();
-    expect(screen.getByLabelText('Edad: sin dato')).toBeTruthy();
-    expect(screen.getByLabelText('Estatura: sin dato')).toBeTruthy();
-    expect(screen.getByLabelText('Peso: sin dato')).toBeTruthy();
-    // La tarjeta y el icono de la cabecera abren el alta completa; «Editar perfil» no aparece.
+    expect(screen.queryByText('Estatura')).toBeNull();
+    expect(screen.queryByText('Edad y experiencia')).toBeNull();
+    // La fila abre el alta completa; «Editar perfil» no aparece.
     expect(screen.queryByRole('button', { name: 'Editar perfil' })).toBeNull();
     const botones = screen.getAllByRole('button', { name: 'Completar perfil' });
-    expect(botones).toHaveLength(2);
-    for (const boton of botones) await fireEvent.press(boton);
-    expect(onCompletarPerfil).toHaveBeenCalledTimes(2);
+    expect(botones).toHaveLength(1);
+    await fireEvent.press(botones[0]);
+    expect(onCompletarPerfil).toHaveBeenCalledTimes(1);
     expect(onAbrirEdicionPerfil).not.toHaveBeenCalled();
   });
 
@@ -255,27 +256,32 @@ describe('CA-4: Físico y Configuración sin perfil completo', () => {
     const analizar = jest.spyOn(gemini, 'analizarCambioFisicoConGemini');
     await render(<CambioFisicoView {...propsFisico()} onCompletarPerfil={jest.fn()} />);
     await act(async () => {});
+    // Spec 290 (CA-6): «Nuevas» pregunta Cámara o Galería en el teléfono.
+    const alerta = jest.spyOn(alertUtils, 'mostrarAlerta').mockImplementation(() => {});
+    await fireEvent.press(screen.getByRole('button', { name: 'Nuevas fotos de progreso' }));
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Galería: elegir fotos, hasta 10' }));
+      await alerta.mock.calls[0][2].find((b) => b.text === 'Galería').onPress();
     });
+    alerta.mockRestore();
     await fireEvent.press(await screen.findByRole('button', { name: 'Continuar a báscula y hora' }));
-    const boton = await screen.findByRole('button', { name: 'Analizar con Gemini' });
+    const boton = await screen.findByRole('button', { name: 'Analizar con IA' });
     expect(boton).toBeDisabled();
     expect(screen.getByText('Ajusta tu peso con los botones antes de analizar.')).toBeTruthy();
     await fireEvent.press(boton);
     expect(analizar).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ajustar peso +1 kilogramos' }));
-    expect(screen.getByRole('button', { name: 'Analizar con Gemini' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Analizar con IA' })).not.toBeDisabled();
     expect(screen.queryByText('Ajusta tu peso con los botones antes de analizar.')).toBeNull();
   });
 
-  test('Físico: con un registro de 80 kg, la celda Peso muestra 80', async () => {
+  // Spec 290 (CA-1): la celda «Peso» pasó a la cifra principal.
+  test('Físico: con un registro de 80 kg, la cifra muestra 80', async () => {
     const registro = { id: 'r1', fecha: HOY, hora12h: '08:00 AM', momentoDia: 'En ayunas', pesoKg: 80, soloPeso: true, urisFotos: [] };
     await render(<CambioFisicoView {...propsFisico([registro])} onCompletarPerfil={jest.fn()} />);
     await act(async () => {});
-    expect(screen.getByLabelText('Peso: 80 kilogramos, último registro')).toBeTruthy();
-    expect(screen.getByLabelText('Estatura: sin dato')).toBeTruthy();
+    expect(screen.getByTestId('hero-fisico').props.accessibilityLabel).toBe('80 kg, Anota otro día para ver tu tendencia');
+    expect(screen.queryByText('Estatura')).toBeNull();
   });
 
   test('Configuración: el pasaporte muestra «—» y «Completar perfil»', async () => {

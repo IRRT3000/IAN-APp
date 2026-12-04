@@ -190,7 +190,8 @@ describe('CA-12: experiencia de 0 días', () => {
     expect(screen.getByText(/^Experiencia entrenando: .+ \(desde 01\/02\/2024\)$/)).toBeTruthy();
   });
 
-  test('Físico muestra la tarjeta «Experiencia» con «Empiezas»', async () => {
+  // Spec 290 (CA-8): la tarjeta pasa a la fila «Edad y experiencia» del perfil.
+  test('Físico muestra la fila «Edad y experiencia» con «Empiezas»', async () => {
     simularSistema(false);
     await render(
       <CambioFisicoView
@@ -205,8 +206,8 @@ describe('CA-12: experiencia de 0 días', () => {
       />
     );
     await act(async () => {});
-    expect(screen.getByText('Experiencia')).toBeTruthy();
-    expect(screen.getByText('Empiezas')).toBeTruthy();
+    expect(screen.getByText('Edad y experiencia')).toBeTruthy();
+    expect(screen.getByText(/^\d+ años · Empiezas$/)).toBeTruthy();
     expect(screen.queryByText('Entrenando')).toBeNull();
   });
 });
@@ -221,7 +222,7 @@ describe('CA-7: abrir para Gemini desplaza la lista hasta ella', () => {
   test.each([
     [false, true],
     [true, false],
-  ])('quitarAnimaciones = %s → animated %s, una sola vez', async (quitar, animado) => {
+  ])('quitarAnimaciones = %s → animated %s; Spec 307: sigue a Gemini si su Y cambia al poco', async (quitar, animado) => {
     simularSistema(false);
     fijarQuitarAnimaciones(quitar);
     const { ScrollView } = require('react-native');
@@ -231,8 +232,7 @@ describe('CA-7: abrir para Gemini desplaza la lista hasta ella', () => {
     const caja = contenedorConLayout(cabeceraGemini(true));
     await act(async () => caja.props.onLayout({ nativeEvent: { layout: { y: 640, height: 80 } } }));
     await act(async () => caja.props.onLayout({ nativeEvent: { layout: { y: 650, height: 80 } } }));
-    expect(scrollTo).toHaveBeenCalledTimes(1);
-    expect(scrollTo).toHaveBeenCalledWith({ y: 640, animated: animado });
+    expect(scrollTo.mock.calls).toEqual([[{ y: 640, animated: animado }], [{ y: 650, animated: animado }]]);
   });
 
   test('sin seccionInicial no desplaza', async () => {

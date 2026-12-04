@@ -199,12 +199,14 @@ describe('CA-7: en Entrenos solo sale la meta semanal de entreno', () => {
     await preparar({ metaSemanalEntrenos: 3, metaSemanalCuenta: cuenta });
     await montarEntrenos();
     expect(screen.queryByText(/Meta cumplida/)).toBeNull();
-    expect(screen.queryByText(/de 3 días esta semana/)).toBeNull();
+    expect(screen.queryByText(/de 3 entrenos esta semana/)).toBeNull();
   });
   test('con la cuenta «entreno» sí sale', async () => {
     await preparar({ metaSemanalEntrenos: 3, metaSemanalCuenta: 'entreno' });
     await montarEntrenos();
-    expect(screen.getByText('0 de 3 días esta semana')).toBeTruthy();
+    // Spec 292 (CA-1): cifra principal «0» + «de 3 entrenos esta semana».
+    expect(screen.getByLabelText('Esta semana: 0 de 3 días')).toBeTruthy();
+    expect(screen.getByText('de 3 entrenos esta semana')).toBeTruthy();
   });
 });
 

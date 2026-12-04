@@ -52,6 +52,7 @@ export default function SesionEstudioModal({
   onCrearMateria,
   minutosIniciales = null,
   materiaInicial = null,
+  avisoMinutos = null,
 }) {
   const insets = useSafeInsets();
   const alturaTecladoAndroid = useAlturaTecladoAndroid();
@@ -212,12 +213,19 @@ export default function SesionEstudioModal({
   const crearMateria = async () => {
     setErrorNuevaMateria('');
     try {
-      const actualizadas = await onCrearMateria({
-        nombre: nombreNuevaMateria,
-        categoria: categoriaNuevaMateria,
-      });
+      // Spec 312 (CA-8c): si ya hay una materia activa con ese nombre, se elige esa en vez de mostrar el error.
+      const nombreBuscado = nombreNuevaMateria.trim().toLowerCase();
+      const existente = materias.find(
+        (m) => m.archivada !== true && typeof m.nombre === 'string' && m.nombre.trim().toLowerCase() === nombreBuscado
+      );
+      const actualizadas = existente
+        ? materias
+        : await onCrearMateria({
+            nombre: nombreNuevaMateria,
+            categoria: categoriaNuevaMateria,
+          });
       vibrarSeleccionBascula();
-      const creada = actualizadas[actualizadas.length - 1];
+      const creada = existente ?? actualizadas[actualizadas.length - 1];
       if (creada) {
         // Crear la materia ya la guarda: por sí sola no cuenta como cambio del formulario.
         if (!otrosCambios && materiaId === inicial.materiaId) {
@@ -311,20 +319,11 @@ export default function SesionEstudioModal({
         style={[styles.contenedorModal, { paddingTop: insets.top, paddingBottom: alturaTecladoAndroid }]}
       >
         {/* Cabecera Ergonómica */}
+        {/* Spec 312 (CA-8h): título alineado a la izquierda, como las demás hojas. */}
         <View style={styles.cabeceraModal}>
-          <Tocable
-            style={styles.botonCerrar}
-            onPress={pedirCierre}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar formulario de sesión"
-          >
-            <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </Tocable>
-
           <View style={styles.bloqueTituloModal}>
             <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
-              {esEdicion ? 'Editar Sesión' : 'Nueva Sesión de Estudio'}
+              {esEdicion ? 'Editar sesión' : 'Nueva sesión de estudio'}
             </Text>
             {/* Spec 098: fecha legible («Hoy» o el día elegido, también de semanas anteriores). */}
             <Text style={styles.subtituloModal}>
@@ -332,7 +331,15 @@ export default function SesionEstudioModal({
             </Text>
           </View>
 
-          <View style={styles.espaciadorCabecera} />
+          <Tocable
+            style={styles.botonCerrar}
+            onPress={pedirCierre}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar"
+          >
+            <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
+          </Tocable>
         </View>
 
         {/* Formulario con scroll */}
@@ -470,19 +477,23 @@ export default function SesionEstudioModal({
                   </Tocable>
                   </View>
 
+                  {/* Spec 308 (CA-7a): con el nombre vacío, «Añadir» se ve y queda desactivado. */}
                   <Tocable
                     accessibilityRole="button" accessibilityLabel="Guardar nueva materia"
-                    style={styles.botonConfirmarNuevaMateria}
+                    aria-disabled={!nombreNuevaMateria.trim() || undefined}
+                    disabled={!nombreNuevaMateria.trim()}
+                    estiloDesactivado={false}
+                    style={[styles.botonConfirmarNuevaMateria, !nombreNuevaMateria.trim() && styles.botonNuevaMateriaDesactivado]}
                     onPress={handleGuardarNuevaMateriaRapida}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Feather
                       name="check"
                       size={16}
-                      color={TOKENS.colors.textInverse}
+                      color={nombreNuevaMateria.trim() ? TOKENS.colors.onAccent : TOKENS.colors.textMuted}
                     />
                     {/* Spec 223 */}
-                    <Text style={styles.textoConfirmarNuevaMateria}>Añadir</Text>
+                    <Text style={[styles.textoConfirmarNuevaMateria, !nombreNuevaMateria.trim() && styles.textoNuevaMateriaDesactivado]}>Añadir</Text>
                   </Tocable>
                 </View>
 
@@ -544,6 +555,7 @@ export default function SesionEstudioModal({
                     onPress={() => handleSeleccionarComprension(niv)}
                   >
                     <Text
+                      numberOfLines={2}
                       style={[
                         styles.textoOpcionComprension,
                         activo && styles.textoOpcionComprensionActiva,
@@ -565,6 +577,10 @@ export default function SesionEstudioModal({
                 <TextoErrorCampo key={`minutos-${intentoGuardado}`} style={styles.textoErrorCampo}>{errores.minutos}</TextoErrorCampo>
               ) : null}
             </View>
+            {/* Spec 310 (CA-5): cronómetro de más de 3 h; se avisa antes de guardar. */}
+            <TextoErrorCampo testID="aviso-minutos-cronometro" style={styles.textoErrorCampo}>
+              {avisoMinutos}
+            </TextoErrorCampo>
 
             <View
               style={styles.filaChipsMinutos}
@@ -609,7 +625,7 @@ export default function SesionEstudioModal({
                 style={[
                   styles.contenedorInputMinutosManual,
                   !enFila && styles.contenedorInputMinutosManualAbajo,
-                  errores.minutos && styles.inputConError,
+                  errores.minutos && styles.contenedorMinutosConError,
                 ]}
               >
                 <Feather
@@ -739,41 +755,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
     backgroundColor: TOKENS.colors.surface,
   },
   botonCerrar: {
-    width: 44,
-    height: 44,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
   bloqueTituloModal: {
-    alignItems: 'center',
+    flex: 1,
   },
-  tituloModal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
+  tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '600',
     marginTop: 2,
   },
-  espaciadorCabecera: {
-    width: 44,
-  },
   scrollFormulario: {
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
+    padding: TOKENS.spacing.md,
     gap: 16,
   },
   grupoCampo: {
@@ -850,11 +858,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   panelNuevaMateriaEnLinea: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderStrong,
     marginTop: 6,
     gap: 8,
   },
@@ -916,11 +919,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: TOKENS.spacing.md,
     height: 40,
     borderRadius: TOKENS.radii.sm,
-    backgroundColor: TOKENS.colors.accentWhite,
+    // Spec 303 (CA-5): acción en salvia, distinta de la categoría elegida (blanca).
+    backgroundColor: TOKENS.colors.accent,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  textoConfirmarNuevaMateria: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textInverse },
+  textoConfirmarNuevaMateria: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.onAccent },
+  botonNuevaMateriaDesactivado: { backgroundColor: TOKENS.colors.accentDisabled },
+  textoNuevaMateriaDesactivado: { color: TOKENS.colors.textMuted },
   inputTexto: {
     minHeight: 48,
     backgroundColor: TOKENS.colors.surface,
@@ -937,17 +943,16 @@ const styles = StyleSheet.create({
   },
   contenedorPastillasComprension: {
     flexDirection: 'row',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderRadius: TOKENS.radii.md,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    padding: 3,
     gap: 3,
+    // Spec 306 (CA-3): todas las celdas con el alto de la más alta.
+    alignItems: 'stretch',
   },
+  // Spec 302 (CA-4): chip tenue; la activa sigue en `accentWhite`.
   opcionComprension: {
     flex: 1,
-    minHeight: 44,
-    borderRadius: TOKENS.radii.sm,
+    minHeight: TOKENS.touchTarget.minSize,
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -958,6 +963,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
+    textAlign: 'center',
   },
   textoOpcionComprensionActiva: {
     color: TOKENS.colors.textInverse,
@@ -1020,11 +1026,13 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderControl,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
     paddingHorizontal: 8,
+  },
+  // Spec 299: el error del campo «Otro» va en su raya inferior (el texto de error sigue debajo).
+  contenedorMinutosConError: {
+    borderBottomColor: TOKENS.colors.danger,
   },
   // Spec 110 (RF-3): «Otro» en su propia fila, a todo el ancho.
   contenedorInputMinutosManualAbajo: {
@@ -1036,9 +1044,8 @@ const styles = StyleSheet.create({
     flex: 1,
     // Spec 110 (RF-3): sin minWidth 0, el <input> de la web mide ~215 px y empuja la fila fuera (INC-018).
     minWidth: 0,
-    // Spec 109 (RF-5): llena el alto de la caja, también el píxel de borde de arriba y de abajo (44).
+    // Spec 109 (RF-5): llena el alto del contenedor (44).
     alignSelf: 'stretch',
-    marginVertical: -TOKENS.borders.width,
     color: TOKENS.colors.textPrimary,
     fontSize: TOKENS.fontSize.sm,
     fontWeight: '700',

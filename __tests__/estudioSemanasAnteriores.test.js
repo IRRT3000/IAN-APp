@@ -97,7 +97,8 @@ describe('CA-8: estadísticas de la semana elegida', () => {
     expect(screen.getByText('Sem. del 16/11')).toBeTruthy();
     expect(screen.queryByText('Esta semana')).toBeNull();
     // Spec 107 (RF-9): solo cuenta la semana del 16 (la del primer registro); la del 25 queda fuera.
-    expect(screen.getByLabelText('Media: 1 hora por semana')).toBeTruthy();
+    // Spec 314 (CA-3): con una sola semana contada, la media repetiría la cifra y no se pinta.
+    expect(screen.queryByText('Media semanal')).toBeNull();
     // «Últimos 30 días» sigue contando desde hoy (90 minutos).
     expect(screen.getByLabelText('Historia: 1 hora 30 minutos, 2 sesiones')).toBeTruthy();
     expect(screen.getByRole('image').props.accessibilityLabel).toMatch(/hasta la del lunes 16 de noviembre/);

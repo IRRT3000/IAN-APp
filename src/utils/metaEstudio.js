@@ -27,3 +27,9 @@ export function metaEstudioValida(v) {
 
 /** La meta efectiva: la guardada si vale; si no, 60. */
 export const resolverMetaEstudio = (v) => (esMetaEstudioValida(v) ? v : META_ESTUDIO_POR_DEFECTO);
+
+/** Spec 291 (CA-1): minutos estudiados el día `fecha` (YYYY-MM-DD), sumando las sesiones de ese día. */
+export function minutosDelDia(sesiones, fecha) {
+  if (!Array.isArray(sesiones)) return 0;
+  return sesiones.reduce((total, s) => (s?.fecha === fecha ? total + (Number(s.minutos) || 0) : total), 0);
+}

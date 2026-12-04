@@ -6,6 +6,7 @@ import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, screen } from '@testing-library/react-native';
 import NutricionView from '../src/components/NutricionView';
+import { abrirHojaAnotar } from '../test-utils/anotarComida';
 import TarjetaAgua from '../src/components/nutricion/TarjetaAgua';
 import HojaRegistro from '../src/components/inicio/HojaRegistro';
 import TarjetaSiguienteAccion from '../src/components/inicio/TarjetaSiguienteAccion';
@@ -74,6 +75,8 @@ describe('CA-6: el nombre empieza por el texto visible', () => {
     jest.spyOn(apiKeyStorage, 'cargarApiKeyGemini').mockResolvedValue('clave-ficticia-de-prueba');
     await render(<NutricionView perfilUsuario={PERFIL} />);
     await act(async () => {});
+    // Spec 293 (CA-7): las tres opciones viven en la hoja «Anotar comida».
+    await abrirHojaAnotar();
     comprobarBotones([
       'Foto de la comida: escanear con la cámara',
       'Galería: elegir foto de comida',
@@ -135,7 +138,10 @@ describe('CA-6: el nombre empieza por el texto visible', () => {
       />
     );
     await act(async () => {});
-    comprobarBotones(['Nueva sesión de estudio', 'Cronómetro de estudio: iniciar']);
+    // Spec 308 (CA-2): con letra grande (fontScale 2 del entorno de pruebas) «Cronómetro» va solo con icono
+    // y conserva su nombre accesible.
+    comprobarBotones(['Nueva sesión de estudio']);
+    expect(screen.getByRole('button', { name: 'Cronómetro de estudio: iniciar' })).toBeTruthy();
   });
 
   test('Sesión en vivo (Spec 120): ± del peso y de las reps', async () => {

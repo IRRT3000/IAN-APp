@@ -30,10 +30,14 @@ import {
   expandirSuperseries,
   fichaDeRondaAnterior,
   idsRegistrosRutina,
+  NOMBRE_RUTINA_MAX,
   primeraVezEjercicios,
   resumenRutina,
+  rutinaDesdeRegistros,
   sanearRutinaEnCurso,
   sumarHecho,
+  textoEjerciciosRutina,
+  ultimoDiaConFuerza,
   unirSeriesRonda,
 } from '../utils/rutinas';
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
@@ -67,7 +71,7 @@ import { entrenaDesdeAntes } from '../utils/siguienteAccion';
 import { ofrecerDeshacer } from '../utils/deshacer';
 import { enfocarPorIdDiferido } from '../utils/focoRespaldo';
 import { formatearPesoSerie } from '../utils/formatoNumero';
-import { conNumero } from '../utils/plural';
+import { cifraDias, conNumero } from '../utils/plural';
 import { vibrarExito, vibrarSeleccionBascula } from '../services/haptics';
 import { reproducirSonido } from '../services/sonidos';
 import { TOKENS } from '../theme/tokens';
@@ -98,17 +102,17 @@ import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
-import { usePantallaBaja } from '../utils/pantallaBaja';
+import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import {
   BannerHistorial,
+  BarraCompacta,
   Boton,
-  Chip,
+  CifraHeroe,
   EncabezadoPantalla,
   EncabezadoSeccion,
   EntradaSuave,
   EstadoVacio,
   FilaMetricas,
-  Tarjeta,
   Tocable,
 } from './base';
 import { registrosDelDiaEnOrden } from '../utils/ordenSesionDia';
@@ -161,6 +165,7 @@ function TarjetaEntrenamientoItem({
   return (
     // Spec 108 (D1, I6): el id deja enfocar la tarjeta en la web justo después de guardarla.
     <View style={styles.tarjetaEntrenamiento} nativeID={`entreno-${item.id}`}>
+      {/* Spec 292 (CA-4): fila sin caja; el «⋯» a la derecha del nombre y su panel a lo ancho, debajo. */}
       <View style={styles.cabeceraTarjeta}>
         {/* Sin item.id: en esta lista es el id del registro, no el del catálogo */}
         <View style={styles.miniaturaTarjeta}>
@@ -176,7 +181,7 @@ function TarjetaEntrenamientoItem({
             <Text style={styles.nombreEjercicioTarjeta}>{nombreVisible}</Text>
             {esRecord ? (
               <View style={styles.badgeRecordTarjeta} accessible accessibilityLabel="Nuevo récord personal">
-                <Feather name="award" size={11} color={TOKENS.colors.badgeText} style={{ marginRight: 4 }} />
+                <Feather name="award" size={11} color={TOKENS.colors.accent} style={styles.iconoRecordTarjeta} />
                 <Text style={styles.textoBadgeRecordTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                   Récord
                 </Text>
@@ -185,55 +190,48 @@ function TarjetaEntrenamientoItem({
           </View>
           {subtitulo ? <Text style={styles.subtituloTarjeta}>{subtitulo}</Text> : null}
           <Text style={styles.resumenTarjeta}>{resumenRegistro(item)}</Text>
-        </View>
-      </View>
 
-      <View style={styles.filaAccionesTarjeta}>
-        {String(nombreVisible ?? '').trim() && typeof onVerProgreso === 'function' ? (
-          <Tocable
-            accessibilityRole="button"
-            accessibilityLabel={`Ver progreso de ${nombreVisible}`}
-            style={styles.botonAccionTarjeta}
-            onPress={() => onVerProgreso(nombreVisible)}
-          >
-            <Feather name="trending-up" size={14} color={TOKENS.colors.textPrimary} style={styles.iconoAccionTarjeta} />
-            <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
-              Ver progreso
-            </Text>
-          </Tocable>
-        ) : null}
-        <View style={styles.espaciadorAcciones} />
-        {/* Spec 051: los días pasados de la tira también se corrigen. Spec 152 (CA-3): Editar y Borrar, en el menú «…». */}
-        <MenuOpcionesRegistro nombre={nombreVisible} item={item} onEditar={onEditar} onBorrar={onBorrar} />
-      </View>
+          {/* Spec 292 (CA-4): acciones de texto bajo el nombre, alineadas con él (sangría de la miniatura). */}
+          <View style={styles.filaAccionesTarjeta}>
+            {String(nombreVisible ?? '').trim() && typeof onVerProgreso === 'function' ? (
+              <Tocable
+                accessibilityRole="button"
+                accessibilityLabel={`Ver progreso de ${nombreVisible}`}
+                style={styles.botonAccionTarjeta}
+                onPress={() => onVerProgreso(nombreVisible)}
+              >
+                <Feather name="trending-up" size={14} color={TOKENS.colors.textSecondary} style={styles.iconoAccionTarjeta} />
+                <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                  Ver progreso
+                </Text>
+              </Tocable>
+            ) : null}
+            {tieneSeriesDetalle ? (
+              <Tocable
+                accessibilityRole="button" accessibilityLabel={expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`} aria-expanded={expandido}
+                style={styles.botonAccionTarjeta}
+                onPress={alternarExpandido}
+              >
+                <Text style={styles.textoAccionTarjeta} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+                  {expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`}
+                </Text>
+                <Feather name={expandido ? 'chevron-up' : 'chevron-down'} size={16} color={TOKENS.colors.textSecondary} style={styles.iconoAlternarDesglose} />
+              </Tocable>
+            ) : null}
+          </View>
 
-      {tieneSeriesDetalle ? (
-        <View style={styles.seccionDesglose}>
-          <Tocable
-            accessibilityRole="button" accessibilityLabel={expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`} aria-expanded={expandido}
-            style={styles.botonAlternarDesglose}
-            onPress={alternarExpandido}
-          >
-            <Text style={styles.textoAlternarDesglose}>
-              {expandido ? 'Ocultar series' : `Ver ${conNumero(item.seriesDetalle.length, 'serie', 'series')}`}
-            </Text>
-            <Feather name={expandido ? 'chevron-up' : 'chevron-down'} size={16} color={TOKENS.colors.textSecondary} />
-          </Tocable>
-
-          {expandido ? (
-            <View style={styles.filaChipsSeries}>
+          {tieneSeriesDetalle && expandido ? (
+            <View style={styles.listaSeries}>
               {/* Spec 121 (RF-3): «Mi peso + 10 kg × 8 @ 8 · calentamiento» (Spec 142) con peso corporal, RPE y tipo. */}
               {item.seriesDetalle.map((serieItem, sIdx) => {
                 const corporal = item.implemento === 'Corporal';
                 const rpe = textoRpe(serieItem);
                 const tipo = nombreTipo(serieItem);
                 return (
-                  <View key={String(sIdx)} style={styles.chipSerieDetalle}>
+                  <View key={String(sIdx)} style={styles.lineaSerie}>
                     <Text style={styles.numeroSerieChip}>{`S${serieItem.serie}`}</Text>
                     <Text style={styles.textoSerieChip}>
-                      {`${textoSerie(serieItem, { corporal }).texto}${rpe ? ` ${rpe}` : ''}${
-                        tipo ? ` · ${tipo}` : ''
-                      }`}
+                      {`${textoSerie(serieItem, { corporal }).texto}${rpe ? ` ${rpe}` : ''}${tipo ? ` · ${tipo}` : ''}`}
                     </Text>
                   </View>
                 );
@@ -241,8 +239,9 @@ function TarjetaEntrenamientoItem({
             </View>
           ) : null}
         </View>
-      ) : null}
-
+        {/* Spec 051: los días pasados de la tira también se corrigen. Spec 152 (CA-3): Editar y Borrar, en el menú «…». */}
+        <MenuOpcionesRegistro nombre={nombreVisible} item={item} onEditar={onEditar} onBorrar={onBorrar} />
+      </View>
     </View>
   );
 }
@@ -509,6 +508,12 @@ export default function EntrenamientosView({
 
   // Spec 097: «Ejercicios», series, volumen y «Compartir» son solo de fuerza.
   const fuerzaFecha = useMemo(() => soloFuerza(entrenamientosFecha), [entrenamientosFecha]);
+  // Spec 318 (CA-1, CA-5): último día anterior con fuerza, para ofrecer repetirlo desde el vacío de hoy.
+  const ultimoFuerza = useMemo(() => ultimoDiaConFuerza(entrenamientos, hoyDinamico), [entrenamientos, hoyDinamico]);
+  const ejerciciosUltimo = useMemo(
+    () => (ultimoFuerza ? rutinaDesdeRegistros(ultimoFuerza.registros).ejercicios : []),
+    [ultimoFuerza]
+  );
   const resumenDia = useMemo(
     () =>
       fuerzaFecha.reduce(
@@ -696,6 +701,18 @@ export default function EntrenamientosView({
     // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
     await guardarSesionActivaDraft(borrador);
     cambiarEstadoLiveMode(true);
+  };
+
+  // Spec 318 (CA-2): repite el último entreno de fuerza por el mismo camino que «Empezar» una rutina, sin guardarla.
+  const repetirUltimo = () => {
+    if (!ultimoFuerza) return;
+    vibrarSeleccionBascula();
+    const fechaCorta = etiquetaFechaConAnioSiOtro(ultimoFuerza.fecha, hoyDinamico, { conDiaSemana: false });
+    empezarRutina({
+      id: `repetir-${ultimoFuerza.fecha}`,
+      nombre: `Entreno del ${fechaCorta}`.slice(0, NOMBRE_RUTINA_MAX),
+      ejercicios: ejerciciosUltimo,
+    });
   };
 
   const cerrarCardio = () => {
@@ -1095,19 +1112,19 @@ export default function EntrenamientosView({
     }
   };
 
-  // Spec 245: título y semana; fijos arriba salvo en pantalla baja.
-  const pantallaBaja = usePantallaBaja();
+  // Spec 287: título y semana dentro de la lista; al bajar aparece la barra compacta.
+  const { compacta, onScroll } = useCabeceraEncogible();
+  const accionAjustes =
+    typeof onAbrirAjustes === 'function'
+      ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
+      : undefined;
   const cabeceraPantalla = (
     <>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo="Entrenos"
         subtitulo={fechaEncabezado(fechaSeleccionada, hoyDinamico)}
-        accion={
-          typeof onAbrirAjustes === 'function'
-            ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
-            : undefined
-        }
+        accion={accionAjustes}
       />
       <SelectorSemanal
         fechaSeleccionada={fechaSeleccionada}
@@ -1120,9 +1137,6 @@ export default function EntrenamientosView({
 
   return (
     <View style={styles.contenedor}>
-      {/* Spec 245: en pantalla baja la cabecera va dentro de la lista y se desplaza con ella. */}
-      {pantallaBaja ? null : cabeceraPantalla}
-
       <FlatList
         testID="lista-entrenos"
         data={entrenamientosFecha}
@@ -1148,9 +1162,11 @@ export default function EntrenamientosView({
         style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
         contentContainerStyle={styles.listaContenido}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         ListHeaderComponent={
           <View>
-            {pantallaBaja ? cabeceraPantalla : null}
+            {cabeceraPantalla}
             {!esHoy ? (
               <BannerHistorial
                 fecha={fechaSeleccionada}
@@ -1192,9 +1208,34 @@ export default function EntrenamientosView({
             ) : null}
 
             <EntradaSuave clave="entrenos-resumen" indice={0} style={styles.bloque}>
-              <Tarjeta>
+              <View>
+                {/* Spec 267 (CA-7): la semana solo con la meta que cuenta entrenos. Spec 292 (CA-1): como cifra principal. */}
+                {esHoy && celebraEntreno && motivacion.cargado && motivacion.semana ? (
+                  <View style={styles.bloqueSemana}>
+                    <CifraHeroe
+                      testID="hero-entrenos"
+                      valor={cifraDias(motivacion.semana.diasEntrenados)}
+                      unidad={`de ${motivacion.semana.meta} ${motivacion.semana.meta === 1 ? 'entreno' : 'entrenos'} esta semana`}
+                      cumplida={motivacion.semana.cumplida}
+                      etiquetaAccesible={textoFilaSemana.leido}
+                    />
+                    {/* Spec 305 (CA-7): con media unidad en la cuenta, se explica de dónde sale. */}
+                    {typeof motivacion.semana.diasEntrenados === 'number' && !Number.isInteger(motivacion.semana.diasEntrenados) ? (
+                      <Text testID="linea-medio-entreno" style={styles.textoVentana}>
+                        Caminar cuenta como medio entreno
+                      </Text>
+                    ) : null}
+                    {lineaVentanaEntrenos ? (
+                      <Text testID="linea-ventana-entrenos" style={styles.textoVentana}>
+                        {lineaVentanaEntrenos}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : null}
                 <FilaMetricas
-                  items={
+                  // Spec 311 (CA-5b): el valor arriba y la etiqueta abajo; así los valores quedan alineados
+                  // aunque «Kilos movidos» ocupe dos líneas.
+                  items={(
                     sinPesas
                       ? [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
@@ -1204,26 +1245,14 @@ export default function EntrenamientosView({
                       : [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
                           { etiqueta: 'Series', valor: String(resumenDia.series) },
-                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg' },
+                          // Spec 308 (CA-5): hasta 2 líneas para verse completa con 4 columnas (la fila va alineada arriba).
+                          { etiqueta: 'Kilos movidos', valor: formatearPesoSerie(resumenDia.volumen), unidad: 'kg', lineasEtiqueta: 2 },
                           // Spec 192: el cardio del día también cuenta con pesas.
                           ...metricaCardio,
                         ]
-                  }
+                  ).map((m) => ({ ...m, style: styles.metricaValorArriba }))}
+                  style={styles.filaMetricasArriba}
                 />
-                {/* Spec 267 (CA-7): la fila «Semana» solo con la meta que cuenta entrenos. */}
-                {esHoy && celebraEntreno && motivacion.cargado && motivacion.semana ? (
-                  <View>
-                    <View style={styles.filaMotivacion} accessible accessibilityLabel={textoFilaSemana.leido}>
-                      <Feather name="zap" size={14} color={TOKENS.colors.textSecondary} style={{ marginRight: 6 }} />
-                      <Text style={styles.textoMotivacion}>{textoFilaSemana.visible}</Text>
-                    </View>
-                    {lineaVentanaEntrenos ? (
-                      <Text testID="linea-ventana-entrenos" style={styles.textoVentana}>
-                        {lineaVentanaEntrenos}
-                      </Text>
-                    ) : null}
-                  </View>
-                ) : null}
                 {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
                 {recordReciente && recordReciente.fecha === fechaSeleccionada ? (
                   <FranjaMetaCumplida
@@ -1242,7 +1271,7 @@ export default function EntrenamientosView({
                 {celebrando && motivacion.semana?.dias?.[0]?.fecha && fechaSeleccionada >= motivacion.semana.dias[0].fecha ? (
                   <FranjaMetaCumplida />
                 ) : null}
-              </Tarjeta>
+              </View>
             </EntradaSuave>
 
             <Boton
@@ -1260,20 +1289,20 @@ export default function EntrenamientosView({
               style={styles.bloque}
             />
 
-            {/* Spec 101, RF-1: «Rutinas» y el «Registrar cardio» de la 097 en una fila de dos. */}
+            {/* Spec 101, RF-1 y Spec 168 (CA-2): «Rutinas», «Cardio» y el catálogo en modo búsqueda.
+                Spec 292 (CA-3) y Spec 302 (CA-1): atajos como chips tenues (`secundario`). */}
             <View style={[styles.filaSecundarios, filaApilada && styles.filaSecundariosApilada]}>
               <Boton
                 variante="secundario"
-                anchoCompleto
+                tamano="mediano"
                 icono="list"
                 texto="Rutinas"
                 etiqueta="Rutinas: abrir la lista"
                 onPress={abrirRutinas}
-                style={filaApilada ? null : styles.botonFila}
               />
               <Boton
                 variante="secundario"
-                anchoCompleto
+                tamano="mediano"
                 icono="clock"
                 texto="Cardio"
                 // Spec 172 (CA-5): el nombre accesible empieza por el texto visible («Cardio»).
@@ -1286,24 +1315,24 @@ export default function EntrenamientosView({
                   vibrarSeleccionBascula();
                   abrirCardio(null);
                 }}
-                style={filaApilada ? null : styles.botonFila}
+              />
+              <Boton
+                variante="secundario"
+                tamano="mediano"
+                icono="search"
+                texto="Catálogo"
+                etiqueta="Buscar en catálogo de ejercicios"
+                onPress={() => {
+                  vibrarSeleccionBascula();
+                  abrirCatalogoConModo(true);
+                }}
               />
             </View>
-            {/* Spec 168 (CA-2): el catálogo en modo búsqueda deja la esquina y va junto a los secundarios. */}
-            <Chip
-              rol="button"
-              icono="search"
-              etiqueta="Catálogo"
-              etiquetaAccesible="Buscar en catálogo de ejercicios"
-              onPress={() => {
-                vibrarSeleccionBascula();
-                abrirCatalogoConModo(true);
-              }}
-              style={styles.chipCatalogo}
-            />
 
             <EncabezadoSeccion
-              etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)} · ${textoEntrenoDia(entrenamientosFecha)}`}
+              etiqueta={`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}${
+                entrenamientosFecha.length === 0 ? '' : ` · ${textoEntrenoDia(entrenamientosFecha)}`
+              }`}
               style={styles.encabezadoLista}
               accion={
                 puedeCompartir && fuerzaFecha.length > 0
@@ -1331,17 +1360,24 @@ export default function EntrenamientosView({
           ) : null
         }
         ListEmptyComponent={
-          !cargado ? null : esHoy ? (
+          !cargado ? null : esHoy && ultimoFuerza ? (
+            // Spec 318 (CA-1): quien ya entrenaba fuerza ve su último entreno con un solo botón.
+            <EstadoVacio
+              icono="activity"
+              frase={`Tu último entreno fue el ${etiquetaFechaConAnioSiOtro(ultimoFuerza.fecha, hoyDinamico, { conDiaSemana: true })}: ${textoEjerciciosRutina(ejerciciosUltimo.length)}.`}
+              boton={{ icono: 'rotate-ccw', texto: 'Repetir ese entreno', onPress: repetirUltimo }}
+            />
+          ) : esHoy ? (
             <EstadoVacio
               icono="activity"
               frase="Aún no hay ejercicios hoy."
-              vistaPrevia={2}
               // Spec 179 (F2): quien nunca ha entrenado ve los planes en casa (secundario; el primario sigue arriba).
+              // Spec 302 (CA-8): sin filas fantasma; quien ya entrenaba ve «Elegir una rutina».
               boton={
                 // Spec 204 (CA-3): solo a quien no entrenaba antes.
                 Array.isArray(entrenamientos) && entrenamientos.length === 0 && !entrenaDesdeAntes(perfilUsuario, hoyDinamico)
                   ? { icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas }
-                  : undefined
+                  : { icono: 'list', texto: 'Elegir una rutina', onPress: abrirRutinas }
               }
             />
           ) : (
@@ -1352,6 +1388,7 @@ export default function EntrenamientosView({
           )
         }
       />
+      <BarraCompacta titulo="Entrenos" visible={compacta} accion={accionAjustes} />
 
       <CatalogoEjerciciosModal
         visible={catalogoModalVisible}
@@ -1473,91 +1510,48 @@ const styles = StyleSheet.create({
     backgroundColor: C.canvas,
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
-  filaSecundarios: { flexDirection: 'row', gap: TOKENS.spacing.ms, marginBottom: TOKENS.layout.cardGap },
-  filaSecundariosApilada: { flexDirection: 'column', gap: TOKENS.spacing.sm },
-  botonFila: { flex: 1 },
-  chipCatalogo: { alignSelf: 'flex-start', marginBottom: TOKENS.layout.cardGap },
-  filaMotivacion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: TOKENS.spacing.ms,
-    paddingTop: TOKENS.spacing.ms,
-    borderTopWidth: TOKENS.borders.width,
-    borderTopColor: C.borderSubtle,
-  },
-  textoMotivacion: { ...T.callout, color: C.textSecondary, flexShrink: 1 },
-  // Spec 116: debajo de la fila de la semana, alineada con su texto (icono de 14 + 6).
-  textoVentana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs, marginLeft: 20 },
+  filaMetricasArriba: { alignItems: 'flex-start' },
+  metricaValorArriba: { flexDirection: 'column-reverse' },
+  filaSecundarios: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
+  filaSecundariosApilada: { flexDirection: 'column', alignItems: 'flex-start' },
+  bloqueSemana: { marginBottom: TOKENS.spacing.md },
+  // Spec 116: debajo de la cifra de la semana.
+  textoVentana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   encabezadoLista: { marginTop: TOKENS.spacing.sm },
   listaContenido: {
     paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   tarjetaEntrenamiento: {
-    backgroundColor: C.surface,
-    borderRadius: TOKENS.radii.lg,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderDefault,
-    padding: TOKENS.layout.cardPadding,
-    marginBottom: TOKENS.layout.cardGap,
+    paddingVertical: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderDefault,
   },
-  cabeceraTarjeta: { flexDirection: 'row', alignItems: 'flex-start' },
+  cabeceraTarjeta: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'wrap' },
   miniaturaTarjeta: { marginRight: TOKENS.spacing.ms },
   infoTituloEjercicio: { flex: 1 },
   filaNombre: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: TOKENS.spacing.sm },
   nombreEjercicioTarjeta: { ...T.headline, color: C.textPrimary, flexShrink: 1 },
   subtituloTarjeta: { ...T.caption, color: C.textMuted, marginTop: 2 },
   resumenTarjeta: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs, fontVariant: ['tabular-nums'] },
-  badgeRecordTarjeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: C.badgeBg,
-    borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: TOKENS.spacing.sm,
-    paddingVertical: 2,
-  },
-  textoBadgeRecordTarjeta: { ...T.caption, fontWeight: '700', color: C.badgeText },
+  badgeRecordTarjeta: { flexDirection: 'row', alignItems: 'center' },
+  iconoRecordTarjeta: { marginRight: TOKENS.spacing.xs },
+  textoBadgeRecordTarjeta: { ...T.caption, fontWeight: '700', color: C.accent },
   filaAccionesTarjeta: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: TOKENS.spacing.sm,
-    marginTop: TOKENS.spacing.ms,
+    gap: TOKENS.spacing.md,
   },
   botonAccionTarjeta: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: TOKENS.touchTarget.minSize,
-    paddingHorizontal: TOKENS.spacing.ms,
-    borderRadius: TOKENS.radii.md,
-    backgroundColor: C.surfaceElevated,
-    borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
   },
-  textoAccionTarjeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
-  iconoAccionTarjeta: { marginRight: TOKENS.spacing.sm },
-  espaciadorAcciones: { flexGrow: 1 },
-  seccionDesglose: {
-    marginTop: TOKENS.spacing.ms,
-    borderTopWidth: TOKENS.borders.width,
-    borderTopColor: C.borderSubtle,
-  },
-  botonAlternarDesglose: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: TOKENS.touchTarget.minSize,
-  },
-  textoAlternarDesglose: { ...T.callout, color: C.textSecondary },
-  filaChipsSeries: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, paddingBottom: TOKENS.spacing.xs },
-  chipSerieDetalle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: TOKENS.spacing.sm,
-    backgroundColor: C.surfaceElevated,
-    borderRadius: TOKENS.radii.sm,
-    paddingHorizontal: TOKENS.spacing.sm,
-    paddingVertical: TOKENS.spacing.sm,
-  },
+  textoAccionTarjeta: { ...T.callout, color: C.textSecondary },
+  iconoAccionTarjeta: { marginRight: TOKENS.spacing.xs },
+  iconoAlternarDesglose: { marginLeft: TOKENS.spacing.xs },
+  listaSeries: { gap: TOKENS.spacing.xs, paddingBottom: TOKENS.spacing.xs },
+  lineaSerie: { flexDirection: 'row', alignItems: 'baseline', gap: TOKENS.spacing.sm },
   numeroSerieChip: { ...T.caption, color: C.textMuted, fontWeight: '700' },
-  textoSerieChip: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'] },
+  textoSerieChip: { ...T.callout, color: C.textPrimary, fontVariant: ['tabular-nums'], flexShrink: 1 },
 });

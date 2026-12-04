@@ -11,7 +11,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Chip, InterruptorFila, Pulsable, Text } from '../base';
+import { Chip, EncabezadoSeccion, InterruptorFila, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { mostrarAlerta } from '../../utils/alertUtils';
 import { anunciar } from '../../utils/accesibilidad';
@@ -258,7 +258,7 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
   if (esWeb) {
     return (
       <View style={styles.tarjeta}>
-        <Text style={styles.titulo}>Por hábito</Text>
+        <EncabezadoSeccion etiqueta="Por hábito" />
         <Text style={styles.nota}>{NOTA_WEB}</Text>
         {HABITOS.map((h) => (
           <FilaWeb key={h.id} habito={h} />
@@ -339,7 +339,7 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
 
   return (
     <View style={styles.tarjeta}>
-      <Text style={styles.titulo}>Por hábito</Text>
+      <EncabezadoSeccion etiqueta="Por hábito" />
       <Text style={styles.nota}>Un aviso a la hora que elijas, solo si ese día aún no lo registraste.</Text>
       {webConAvisos ? <Text style={styles.nota}>{NOTA_AVISOS_WEB}</Text> : null}
       {HABITOS.map((habito) => {
@@ -385,11 +385,9 @@ export default function SeccionRecordatoriosHabito({ onCambio, version = 0 }) {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    backgroundColor: C.surfaceElevated,
-    borderWidth: 1,
-    borderColor: C.borderDefault,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.md,
+    paddingBottom: TOKENS.spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.borderSubtle,
     marginBottom: 20,
   },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: C.textPrimary },

@@ -44,7 +44,7 @@ const obtenerIconoImplementoFeather = (implemento) => {
     case 'Corporal':
       return 'user';
     default:
-      return 'zap';
+      return 'more-horizontal';
   }
 };
 
@@ -225,7 +225,10 @@ export default function CatalogoEjerciciosModal({
   const abrirModalCrear = (nombreSugerido = '') => {
     const nombre = nombreSugerido || busqueda.trim();
     setNuevoNombre(nombre);
-    setInicialCrear({ nombre: nombre.trim(), grupo: nuevoGrupo, implemento: nuevoImplemento });
+    // Spec 307 (CA-6i): con un grupo filtrado, el ejercicio nuevo empieza en ese grupo.
+    const grupo = GRUPOS_MUSCULARES_REGISTRO.includes(grupoFiltro) ? grupoFiltro : nuevoGrupo;
+    setNuevoGrupo(grupo);
+    setInicialCrear({ nombre: nombre.trim(), grupo, implemento: nuevoImplemento });
     setErrorCreacion('');
     setSubModalVisible(true);
   };
@@ -281,30 +284,31 @@ export default function CatalogoEjerciciosModal({
     >
       <View style={[styles.contenedorModal, { paddingTop: insets.headerPaddingTop }]}>
         <View style={styles.cabecera}>
-          <Tocable
-            accessibilityRole="button"
-            style={styles.botonCerrar}
-            onPress={onCerrar}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityLabel="Cerrar catálogo"
-          >
-            <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
-          </Tocable>
-
           <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
-            Catálogo de Ejercicios
+            Catálogo de ejercicios
           </Text>
 
-          <Tocable
-            accessibilityRole="button"
-            style={styles.botonCrearPildora}
-            onPress={() => abrirModalCrear()}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityLabel="Crear ejercicio personalizado"
-          >
-            <Feather name="plus" size={15} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
-            <Text style={styles.textoBotonCrearPildora}>Crear</Text>
-          </Tocable>
+          <View style={styles.accionesCabecera}>
+            <Tocable
+              accessibilityRole="button"
+              style={styles.botonCrearPildora}
+              onPress={() => abrirModalCrear()}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel="Crear ejercicio personalizado"
+            >
+              <Feather name="plus" size={15} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
+              <Text style={styles.textoBotonCrearPildora}>Crear</Text>
+            </Tocable>
+            <Tocable
+              accessibilityRole="button"
+              style={styles.botonCerrar}
+              onPress={onCerrar}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityLabel="Cerrar"
+            >
+              <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
+            </Tocable>
+          </View>
         </View>
 
         <View style={styles.barraBusqueda}>
@@ -475,9 +479,10 @@ export default function CatalogoEjerciciosModal({
           statusBarTranslucent
           onRequestClose={pedirCierreCrear}
         >
+          {/* Spec 307 (CA-6i): en Android `height` encoge la ventana y «Crear y Seleccionar» queda sobre el teclado. */}
           <KeyboardAvoidingView
             style={styles.overlaySubModal}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           >
             <View style={styles.cajaSubModal}>
               <ScrollView
@@ -487,7 +492,7 @@ export default function CatalogoEjerciciosModal({
               >
                 <View style={styles.cabeceraSubModal}>
                   <Text style={styles.tituloSubModal} accessibilityRole="header" aria-level={2}>
-                    Nuevo Ejercicio
+                    Nuevo ejercicio
                   </Text>
                   <Tocable
                     accessibilityRole="button" accessibilityLabel="Cerrar"
@@ -572,24 +577,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
     backgroundColor: TOKENS.colors.surface,
   },
+  accionesCabecera: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.sm,
+  },
   botonCerrar: {
-    width: 40,
-    height: 40,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tituloModal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.lg,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
+  tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   botonCrearPildora: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -608,7 +613,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: TOKENS.colors.surfaceElevated,
-    marginHorizontal: 16,
+    marginHorizontal: TOKENS.spacing.md,
     marginTop: 12,
     marginBottom: 8,
     borderRadius: TOKENS.radii.sm,
@@ -628,7 +633,7 @@ const styles = StyleSheet.create({
     borderBottomColor: TOKENS.colors.borderSubtle,
   },
   scrollFiltros: {
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
   },
   chipFiltro: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -656,18 +661,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   listaEjercicios: {
-    padding: 16,
+    padding: TOKENS.spacing.md,
   },
+  // Spec 299: fila con línea fina, sin caja.
   tarjetaEjercicio: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.sm,
-    padding: 14,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: TOKENS.colors.borderSubtle,
   },
   miniatura: {
     marginRight: TOKENS.spacing.sm + TOKENS.spacing.xs,
@@ -706,13 +709,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: 48,
-    paddingHorizontal: 20,
+    paddingHorizontal: TOKENS.spacing.md,
   },
   // Spec 108 (RF-2): el resto del estado vacío (texto y «Crear…») vive en el pie, dentro de la región viva.
   pieVacio: {
     alignItems: 'center',
     paddingBottom: 48,
-    paddingHorizontal: 20,
+    paddingHorizontal: TOKENS.spacing.md,
   },
   textoVacio: {
     color: TOKENS.colors.textSecondary,
@@ -854,10 +857,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 160,
     minHeight: TOKENS.touchTarget.minHeight,
-    backgroundColor: TOKENS.colors.surface,
+    // Spec 299: chip suave sin borde (control); surfaceInteractive queda para el pulsado.
+    backgroundColor: TOKENS.colors.surfaceElevated,
     borderRadius: TOKENS.radii.sm,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
     paddingVertical: 6,
     paddingHorizontal: 8,
   },

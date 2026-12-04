@@ -349,7 +349,8 @@ describe('CA-7: variantes y tamaño', () => {
       expect(estilo(n).minHeight).toBeGreaterThanOrEqual(44);
     });
     expect(estilo('Eliminar').backgroundColor).toBe(TOKENS.colors.dangerBg);
-    expect(estilo('Cancelar').backgroundColor).toBe(TOKENS.colors.surfaceElevated);
+    // Spec 286: el secundario ya no tiene borde visible (fondo surfaceInteractive).
+    expect(estilo('Cancelar').backgroundColor).toBe(TOKENS.colors.surfaceInteractive);
     expect(estilo('Otro').backgroundColor).toBe(TOKENS.colors.accent);
     expect(screen.getByText('Eliminar').props.style).toEqual(
       expect.arrayContaining([expect.objectContaining({ color: TOKENS.colors.danger })])

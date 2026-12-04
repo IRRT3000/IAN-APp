@@ -16,7 +16,7 @@ import { formatearDecimal } from '../../utils/formatoNumero';
 import BotonIA, { NotaPrivacidadIA } from '../base/BotonIA';
 
 export const crearRenderModalBascula = (ctx) => (...args) => {
-  const { ajustarHora12, ajustarMinutos12, ajustarPesoBascula, analizando, claveIA, confirmarYAnalizarCambioFisico, irAConfiguracionIA, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
+  const { anchoVentana, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, analizando, claveIA, confirmarYAnalizarCambioFisico, irAConfiguracionIA, fotosSeleccionadas, hora12, minutos12, modalVisible, momentoDia, pesoAjustado, pesoSeleccionadoKg, setModalVisible, setMomentoDia, textoDiferenciaBase } = ctx;
   const renderModalBascula = () => (
         <ModalAccesible
           visible={modalVisible}
@@ -27,9 +27,10 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
         >
           <View style={styles.fondoModal}>
             <View style={styles.contenedorModal}>
-              <ScrollView style={{ maxHeight: '85%' }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} bounces={false}>
+              {/* Spec 307 (CA-1): solo el contenido se desplaza; los botones quedan siempre al pie de la ventana. */}
+              <ScrollView style={styles.scrollModalBascula} showsVerticalScrollIndicator={false} bounces={false}>
               <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>
-                Contexto del Chequeo ({fotosSeleccionadas.length} foto
+                Contexto del chequeo ({fotosSeleccionadas.length} foto
                 {fotosSeleccionadas.length === 1 ? '' : 's'})
               </Text>
               <Text style={styles.subtituloModal}>
@@ -50,7 +51,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                       </Text>
                       <Text style={styles.unidadPesoCircular}>kg</Text>
                     </View>
-                    <Text style={styles.textoDiferenciaBascula}>
+                    <Text style={styles.textoDiferenciaBascula} numberOfLines={2}>
                       {pesoAjustado ? textoDiferenciaBase : 'Ajusta tu peso con los botones antes de analizar.'}
                     </Text>
                   </View>
@@ -157,11 +158,13 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   })}
                 </View>
               </View>
+              </ScrollView>
   
-              <View style={styles.filaBotonesModal}>
+              {/* Spec 308 (CA-4): a menos de 400 px, cada botón en su fila para que «Analizar con Gemini» se lea entero. */}
+              <View style={[styles.filaBotonesModal, anchoVentana < 400 && styles.filaBotonesModalApilada]}>
                 <Tocable
                   accessibilityRole="button" accessibilityLabel="Cancelar"
-                  style={styles.botonCancelarModal}
+                  style={[styles.botonCancelarModal, anchoVentana < 400 && styles.botonModalApilado]}
                   onPress={() => setModalVisible(false)}
                 >
                   <Text style={styles.textoCancelarModal}>Cancelar</Text>
@@ -171,19 +174,21 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                 {/* Mientras no se sabe si hay clave, un hueco de la misma altura (nunca el botón activo). */}
                 {claveIA?.disponible !== true ? (
                   <BotonIA
-                    texto="Analizar con Gemini"
+                    texto="Analizar con IA"
+                    etiquetaAccesible="Analizar con IA"
                     disponible={false}
                     cargando={claveIA?.cargando !== false}
                     tamano="grande"
                     onIrAConfiguracion={irAConfiguracionIA}
-                    style={styles.botonIAModal}
+                    style={[styles.botonIAModal, anchoVentana < 400 && styles.botonModalApilado]}
                   />
                 ) : (
                   <Tocable
-                    accessibilityRole="button" accessibilityLabel="Analizar con Gemini" aria-busy={analizando || undefined}
+                    accessibilityRole="button" accessibilityLabel="Analizar con IA" aria-busy={analizando || undefined}
                     aria-disabled={analizando || !pesoAjustado}
                     style={[
                       styles.botonConfirmarModal,
+                      anchoVentana < 400 && styles.botonModalApilado,
                       (analizando || !pesoAjustado) && styles.botonDeshabilitado,
                     ]}
                     disabled={analizando || !pesoAjustado}
@@ -191,13 +196,17 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     onPress={confirmarYAnalizarCambioFisico}
                   >
                     <Text style={[styles.textoConfirmarModal, (analizando || !pesoAjustado) && styles.textoDeshabilitado]}>
-                      Analizar con Gemini
+                      {/* Spec 311 (CA-5a): texto corto para que quepa en una línea a 360 dp; la etiqueta accesible es la misma (WCAG 2.5.3). */}
+                      Analizar con IA
                     </Text>
                   </Tocable>
                 )}
               </View>
               <NotaPrivacidadIA apartado="fisico" activa={Boolean(claveIA?.disponible && modalVisible)} />
-              </ScrollView>
+              {/* Spec 307 (CA-1): sin clave, que nadie piense que las fotos se perdieron. */}
+              {claveIA?.disponible !== true && claveIA?.cargando === false ? (
+                <Text style={styles.notaFotosSinIA}>Las fotos se guardan junto con su análisis de IA.</Text>
+              ) : null}
             </View>
           </View>
         </ModalAccesible>

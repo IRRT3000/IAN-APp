@@ -97,3 +97,6 @@ Salen del análisis de la app durante las Specs 020–024. Todas respetan la ese
 - **Problema:** con un plan de lunes y miércoles, anotar «Caminé 20 min» el jueves da «Entrenaste 3 días · Meta de la semana cumplida» (confirmado por Sofía y Valeria). Toda la app cuenta cualquier registro de entreno, cardio suave incluido (`fechasEntreno`), y la Spec 143 y los planes con caminata se apoyan en eso («Una caminata también cuenta»).
 - **Propuesta:** elegir una opción. (a) Para la meta semanal de entreno, la caminata cuenta solo si es del plan en curso o dura 30 min o más. (b) Cuenta igual, pero la fila de la semana dice «3 días con movimiento». (c) Dejarlo como está.
 - **Coste:** S para (a) o (b) (`resumenSemanaEntrenos` y sus tests).
+
+## Guardar fotos de Físico sin IA (noche 2026-12-04, emulador Android)
+Hoy las fotos de Físico solo se guardan si el análisis de Gemini sale bien; sin clave no hay forma de guardarlas. Propuesta: un botón «Guardar sin analizar» que crea el registro con fotos, peso y hora, y la opción de analizarlo después. Toca la lista, la comparación y la cuota de IA. Pendiente de que Ian lo apruebe.

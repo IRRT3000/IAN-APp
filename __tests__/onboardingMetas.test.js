@@ -10,6 +10,7 @@ import * as preferenciaMetaSemanal from '../src/services/preferenciaMetaSemanal'
 import OnboardingBienvenidaModal from '../src/components/OnboardingBienvenidaModal';
 import { DATOS_ALTA, rellenarYContinuar } from '../test-utils/altaOnboarding';
 
+// Spec 312 (CA-8d): la cabecera dice «Paso N de M»; aquí se comprueba N con cualquier total.
 const AHORA = new Date(2026, 10, 28, 10, 0, 0);
 
 const avanzarTiempo = async () => {
@@ -73,7 +74,7 @@ describe('CA-6: modo metas', () => {
     const onMetasGuardadas = jest.fn();
     await montarMetas(PERFIL_ADULTO, { onCompletado, onMetasGuardadas });
     expect(screen.getByText('¿Cuánto te mueves fuera del gimnasio?')).toBeTruthy();
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
     expect(screen.getByText('Tus metas')).toBeTruthy();
 
     await presionarEtiqueta('Actividad Ligera');
@@ -86,7 +87,7 @@ describe('CA-6: modo metas', () => {
     await presionarTexto('Continuar');
     await presionarTexto('Continuar');
     expect(screen.getByText('Esto es lo que te recomendamos')).toBeTruthy();
-    expect(screen.getByText('Paso 6')).toBeTruthy();
+    expect(screen.getByText(/^Paso 6 de \d+$/)).toBeTruthy();
     // Caso CA-1: ligera, 4 días (meta semanal), Definición 0,5 → 2120 kcal.
     expect(screen.getByLabelText('Calorías: 2120 kilocalorías')).toBeTruthy();
 
@@ -146,7 +147,7 @@ describe('CA-5: calorías ajustadas en el resumen', () => {
   test('con +50 se guarda como meta propia', async () => {
     await montarMetas({ ...PERFIL_ADULTO, objetivo: 'Mantenimiento' });
     for (let i = 0; i < 4; i += 1) await presionarTexto('Continuar');
-    expect(screen.getByText('Paso 5')).toBeTruthy();
+    expect(screen.getByText(/^Paso 5 de \d+$/)).toBeTruthy();
     await presionarEtiqueta('Subir 50 kilocalorías');
     await presionarEtiqueta('Subir medio litro de agua');
     await presionarTexto('Guardar metas');
@@ -200,7 +201,7 @@ describe('CA-4: primer onboarding', () => {
     // Spec 095: cada paso del perfil se rellena (nada viene elegido).
     await rellenarYContinuar(4, { ...DATOS_ALTA, objetivo: 'Definición' });
     await presionarEtiqueta('Objetivo Bajar de peso');
-    expect(screen.getByText('Paso 5')).toBeTruthy();
+    expect(screen.getByText(/^Paso 5 de \d+$/)).toBeTruthy();
     await presionarTexto('Guardar perfil');
     expect(guardado).toHaveBeenCalledTimes(1);
     expect(guardado.mock.calls[0][0].metasPendientes).toBe(true);
@@ -213,17 +214,17 @@ describe('CA-4: primer onboarding', () => {
     const onCerrar = jest.fn();
     await montarMetas({ ...PERFIL_ADULTO, metasPendientes: true }, { onCerrar });
     expect(screen.getByText('¿Desde cuándo entrenas?')).toBeTruthy();
-    expect(screen.getByText('Paso 1')).toBeTruthy();
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
     // Spec 267 (CA-9): la fecha de inicio empieza vacía hasta responderla.
     await presionarEtiqueta('Empecé hoy (Usar fecha actual)');
     await presionarTexto('Continuar');
     expect(guardado).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Paso 2')).toBeTruthy();
+    expect(screen.getByText(/^Paso 2 de \d+$/)).toBeTruthy();
     await presionarEtiqueta('Saltar esta pregunta');
     expect(onCerrar).not.toHaveBeenCalled();
-    expect(screen.getByText('Paso 3')).toBeTruthy();
+    expect(screen.getByText(/^Paso 3 de \d+$/)).toBeTruthy();
     for (let i = 0; i < 4; i += 1) await presionarTexto('Continuar');
-    expect(screen.getByText('Paso 7')).toBeTruthy();
+    expect(screen.getByText(/^Paso 7 de \d+$/)).toBeTruthy();
     expect(screen.getByText('Esto es lo que te recomendamos')).toBeTruthy();
   });
 });

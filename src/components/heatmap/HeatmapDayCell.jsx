@@ -65,9 +65,10 @@ function HeatmapDayCell({
       onPress={handlePress}
       // Spec 109 (RF-3): el gestor de teclado web busca los días por fecha y arranca en hoy.
       dataSet={{ fecha: fechaStr, hoy: isToday ? '1' : undefined }}
+      // Spec 304 (CA-4): en modo grande, área táctil de al menos 44×44 sin cambiar la celda visible.
       hitSlop={
         tamanoGrande
-          ? { top: 2, bottom: 2, left: 2, right: 2 }
+          ? slopUniforme(Math.max(2, (TOKENS.touchTarget.minSize - tamanoCelda) / 2))
           : { top: 3, bottom: 3, left: 3, right: 3 }
       }
       style={[
@@ -80,6 +81,7 @@ function HeatmapDayCell({
           borderWidth: isToday ? (tamanoGrande ? 2 : 1.5) : 1,
         },
         isFuture && styles.celdaFutura,
+        isFuture && !tamanoGrande && styles.celdaFuturaCompacta,
       ]}
     >
       {/* Spec 110 (RF-5): hoy lleva el borde de foco por fuera; si además tiene actividad, un anillo
@@ -128,6 +130,8 @@ function HeatmapDayCell({
   );
 }
 
+const slopUniforme = (n) => ({ top: n, bottom: n, left: n, right: n });
+
 export default React.memo(HeatmapDayCell);
 
 const styles = StyleSheet.create({
@@ -171,11 +175,13 @@ const styles = StyleSheet.create({
     bottom: 1,
     borderRadius: 4,
   },
+  // Spec 304 (CA-4): sin opacity; el número futuro en textMuted sólido sobre surface (≥ 4,5:1).
   celdaFutura: {
-    opacity: 0.25,
     backgroundColor: TOKENS.colors.surface,
     borderColor: TOKENS.colors.borderSubtle,
   },
+  // Spec 308 (CA-7d): en «Tu año» la celda no lleva número; un borde sólido más visible para que se lea en oscuro.
+  celdaFuturaCompacta: { borderColor: TOKENS.colors.borderStrong },
   textoDia: {
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',

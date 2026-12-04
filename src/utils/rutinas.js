@@ -312,6 +312,26 @@ export function rutinaDesdeRegistros(registros) {
   };
 }
 
+const FECHA_LOCAL_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Spec 318: día más reciente anterior a `fechaHoy` con algún ejercicio de fuerza que se pueda repetir
+ * (`rutinaDesdeRegistros` da al menos 1). Compara fechas `YYYY-MM-DD` como texto; ignora fechas malformadas.
+ * @returns {{ fecha: string, registros: Array<Object> } | null}
+ */
+export function ultimoDiaConFuerza(entrenamientos, fechaHoy) {
+  if (!Array.isArray(entrenamientos) || typeof fechaHoy !== 'string' || !FECHA_LOCAL_RE.test(fechaHoy)) return null;
+  const porFecha = new Map();
+  soloFuerza(entrenamientos).forEach((r) => {
+    const fecha = r?.fecha;
+    if (typeof fecha !== 'string' || !FECHA_LOCAL_RE.test(fecha) || fecha >= fechaHoy) return;
+    porFecha.set(fecha, [...(porFecha.get(fecha) ?? []), r]);
+  });
+  const fechas = [...porFecha.keys()].sort().reverse();
+  const fecha = fechas.find((f) => rutinaDesdeRegistros(porFecha.get(f)).ejercicios.length > 0);
+  return fecha ? { fecha, registros: porFecha.get(fecha) } : null;
+}
+
 /**
  * Rutina en curso del borrador: `{ id, nombre, ejercicios, indice }` válida (copia nueva) o null.
  * Spec 121 (B3): `ejercicios` son los pasos ya expandidos (`expandirSuperseries`), hasta 240, con `ronda`,

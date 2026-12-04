@@ -10,6 +10,7 @@ import {
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { Esqueleto, Tocable } from './base';
+import DestelloIA from './base/DestelloIA';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -193,7 +194,7 @@ export default function ModalAnalisisComida({
 
               {estadoModal !== 'analizando' ? (
                 <Tocable
-                  accessibilityRole="button" accessibilityLabel="Cerrar análisis de comida"
+                  accessibilityRole="button" accessibilityLabel="Cerrar"
                   style={styles.botonCerrar}
                   onPress={pedirCierre}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -394,9 +395,8 @@ export default function ModalAnalisisComida({
                     style={styles.botonPrimarioLleno}
                     onPress={ejecutarAnalisis}
                   >
-                    <Feather
-                      name="cpu"
-                      size={16}
+                    <DestelloIA
+                      tamano={16}
                       color={TOKENS.colors.textInverse}
                       style={{ marginRight: 8 }}
                     />
@@ -488,14 +488,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tituloCabecera: {
-    ...TOKENS.typography.title,
-    fontSize: TOKENS.fontSize.base,
+    ...TOKENS.typography.tituloHoja,
+    color: TOKENS.colors.textPrimary,
     marginRight: TOKENS.spacing.sm,
   },
   botonCerrar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
+    borderRadius: TOKENS.touchTarget.minSize / 2,
     backgroundColor: TOKENS.colors.surfaceElevated,
     justifyContent: 'center',
     alignItems: 'center',
@@ -507,9 +507,9 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
     height: 135,
+    // Spec 299: sin fondo de caja; el radio recorta solo la imagen.
     borderRadius: TOKENS.radii.md,
     overflow: 'hidden',
-    backgroundColor: TOKENS.colors.surfaceElevated,
     marginBottom: TOKENS.spacing.sm,
   },
   fotoPrevia: {
@@ -588,14 +588,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: 'center',
   },
+  // Spec 299: el error como texto danger con su icono, sin caja.
   bloqueError: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: TOKENS.colors.dangerBg,
-    borderColor: TOKENS.colors.danger,
-    borderWidth: 1,
-    borderRadius: TOKENS.radii.sm,
-    padding: TOKENS.spacing.sm,
     marginBottom: TOKENS.spacing.md,
   },
   textoError: {
@@ -613,7 +609,6 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: TOKENS.radii.sm,
     marginRight: TOKENS.spacing.sm,
-    backgroundColor: TOKENS.colors.surfaceElevated,
   },
   columnaNombrePlato: {
     flex: 1,
@@ -624,13 +619,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: TOKENS.spacing.md,
   },
+  // Spec 299: cada macro es un campo con raya inferior, en dos columnas.
   cajaMacro: {
     width: '48%',
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderControl,
-    borderWidth: 1,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm,
+    borderBottomWidth: TOKENS.borders.widthFocus,
+    borderBottomColor: TOKENS.colors.borderControl,
+    paddingVertical: TOKENS.spacing.sm,
     marginBottom: TOKENS.spacing.sm,
   },
   etiquetaMacroInput: {
@@ -644,12 +638,11 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
     padding: 0,
   },
+  // Spec 299: raya izquierda en lugar de caja.
   bloqueDetallesIA: {
-    backgroundColor: TOKENS.colors.surfaceElevated,
-    borderColor: TOKENS.colors.borderDefault,
-    borderWidth: 1,
-    borderRadius: TOKENS.radii.md,
-    padding: TOKENS.spacing.sm + 4,
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.borderStrong,
+    paddingLeft: TOKENS.spacing.sm + 4,
     marginBottom: TOKENS.spacing.md,
   },
   filaCabeceraDetalles: {
