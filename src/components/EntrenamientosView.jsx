@@ -1258,10 +1258,10 @@ export default function EntrenamientosView({
             />
 
             {/* Spec 101, RF-1 y Spec 168 (CA-2): «Rutinas», «Cardio» y el catálogo en modo búsqueda.
-                Spec 292 (CA-3): atajos de texto con icono, sin caja. */}
+                Spec 292 (CA-3) y Spec 302 (CA-1): atajos como chips tenues (`secundario`). */}
             <View style={[styles.filaSecundarios, filaApilada && styles.filaSecundariosApilada]}>
               <Boton
-                variante="fantasma"
+                variante="secundario"
                 tamano="mediano"
                 icono="list"
                 texto="Rutinas"
@@ -1269,7 +1269,7 @@ export default function EntrenamientosView({
                 onPress={abrirRutinas}
               />
               <Boton
-                variante="fantasma"
+                variante="secundario"
                 tamano="mediano"
                 icono="clock"
                 texto="Cardio"
@@ -1285,7 +1285,7 @@ export default function EntrenamientosView({
                 }}
               />
               <Boton
-                variante="fantasma"
+                variante="secundario"
                 tamano="mediano"
                 icono="search"
                 texto="Catálogo"

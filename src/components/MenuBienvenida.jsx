@@ -623,11 +623,12 @@ export default function MenuBienvenida({
     faltaAnimo,
     faltaSueno,
   });
+  // Spec 302 (CA-3): cada fila lleva el icono de su anillo.
   const filasPendientes = {
-    entreno: { titulo: 'Entreno', etiqueta: 'Falta entreno: ir a Entrenos', onPress: onIrAFitnessTracker },
-    comida: { titulo: 'Comida', etiqueta: 'Falta comida: ir a Nutrición', onPress: onIrANutricion },
-    animo: { titulo: 'Ánimo', etiqueta: 'Falta ánimo: anotar ánimo y sueño', onPress: irACheckin },
-    sueno: { titulo: 'Sueño', etiqueta: 'Falta sueño: anotar ánimo y sueño', onPress: irACheckin },
+    entreno: { titulo: 'Entreno', icono: 'activity', etiqueta: 'Falta entreno: ir a Entrenos', onPress: onIrAFitnessTracker },
+    comida: { titulo: 'Comida', icono: 'zap', etiqueta: 'Falta comida: ir a Nutrición', onPress: onIrANutricion },
+    animo: { titulo: 'Ánimo', icono: 'smile', etiqueta: 'Falta ánimo: anotar ánimo y sueño', onPress: irACheckin },
+    sueno: { titulo: 'Sueño', icono: 'moon', etiqueta: 'Falta sueño: anotar ánimo y sueño', onPress: irACheckin },
   };
   const contextoDia = {
     hoy: fechaHoy,
@@ -732,6 +733,7 @@ export default function MenuBienvenida({
               <FilaLista
                 key={clave}
                 titulo={filasPendientes[clave].titulo}
+                icono={filasPendientes[clave].icono}
                 etiqueta={filasPendientes[clave].etiqueta}
                 onPress={filasPendientes[clave].onPress}
                 ultima={i === pendientes.length - 1}

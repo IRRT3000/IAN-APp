@@ -2,6 +2,7 @@
  * «¿Cómo estás hoy?»: ánimo (1–5) y horas de sueño en 2 toques (Spec 088, RF-2). Guarda al momento.
  * Spec 090: `pedirEdicion` (contador) la abre desde los anillos de Inicio.
  * Spec 294 (CA-4): sin caja; el ánimo 1–5 son opciones de texto y la elegida lleva raya salvia.
+ * Spec 302 (CA-4): el ánimo 1–5 son chips tenues; el elegido, chip `accentWhite` con texto `textInverse`.
  */
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -175,11 +176,11 @@ const styles = StyleSheet.create({
   animos: { flexDirection: 'row', gap: S.xs },
   animosColumna: { flexDirection: 'column' },
   celdaAnimo: { flex: 1 },
-  // Spec 294 (CA-4): la inactiva lleva la raya transparente para no saltar al elegir.
+  // Spec 302 (CA-4): chip tenue, sin raya inferior.
   animo: {
     minHeight: TOKENS.touchTarget.minSize + S.md,
-    borderBottomWidth: TOKENS.borders.widthFocus,
-    borderBottomColor: 'transparent',
+    backgroundColor: C.surfaceInteractive,
+    borderRadius: TOKENS.radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: S.xs,
@@ -192,11 +193,11 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: S.ms,
   },
-  animoElegido: { borderBottomColor: C.accent },
+  animoElegido: { backgroundColor: C.accentWhite },
   numeroAnimo: { ...T.headline, color: C.textPrimary },
   etiquetaAnimo: { ...T.caption, color: C.textSecondary },
   etiquetaAnimoFila: { textAlign: 'center' },
-  textoElegido: { color: C.textPrimary },
+  textoElegido: { color: C.textInverse },
   filaSueno: { flexDirection: 'row', alignItems: 'center', gap: S.sm, marginTop: S.md },
   etiquetaSueno: { ...T.callout, color: C.textSecondary, flex: 1 },
   valorSueno: { ...T.headline, color: C.textPrimary, fontVariant: ['tabular-nums'], marginRight: S.xs },

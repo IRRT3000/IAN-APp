@@ -169,22 +169,21 @@ describe('CA-6: engranaje y volver sin caja', () => {
   });
 });
 
-describe('CA-7: día elegido con raya, sin bloque blanco', () => {
-  test('elegido: sin fondo, número en textPrimary y raya salvia de 2 px', async () => {
+// Spec 302 (CA-5): el día elegido vuelve a ser una píldora `accentWhite` (lo fija spec302Mezcla); aquí queda la
+// raya de 2 px (transparente en el elegido) y la de hoy sin elegir.
+describe('CA-7: raya del día y de hoy', () => {
+  test('elegido: raya de 2 px, ahora transparente bajo la píldora', async () => {
     await render(<SelectorSemanal fechaSeleccionada={HOY} onSeleccionarFecha={jest.fn()} />);
     const elegido = screen.getByRole('radio', { checked: true });
-    expect(StyleSheet.flatten(elegido.props.style).backgroundColor).toBeUndefined();
     const hijos = elegido.children.filter((h) => typeof h !== 'string');
-    const numero = hijos.find((h) => h.props.children === new Date().getDate());
-    expect(StyleSheet.flatten(numero.props.style).color).toBe(C.textPrimary);
     const raya = StyleSheet.flatten(hijos[hijos.length - 1].props.style);
     expect(raya.height).toBe(2);
-    expect(raya.backgroundColor).toBe(C.accent);
+    expect(raya.backgroundColor).toBe('transparent');
   });
 
   test('hoy sin elegir: raya borderStrong y sin borde de celda', () => {
     const src = leer('src/components/SelectorSemanal.jsx');
     expect(src).toMatch(/indicadorHoy: \{\s*backgroundColor: TOKENS\.colors\.borderStrong/);
-    expect(src).not.toMatch(/celdaHoy|celdaSeleccionada/);
+    expect(src).not.toMatch(/celdaHoy/);
   });
 });

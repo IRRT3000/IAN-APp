@@ -128,7 +128,8 @@ describe('CA-2: cifras sin caja', () => {
 });
 
 describe('CA-3: atajos de texto', () => {
-  test('Rutinas, Cardio y Catálogo son Boton fantasma con su etiqueta y un solo primario', async () => {
+  // Spec 302 (CA-1): los atajos pasan de `fantasma` a chip tenue (`secundario`).
+  test('Rutinas, Cardio y Catálogo son Boton secundario con su etiqueta y un solo primario', async () => {
     await montar([]);
     const codigo = quitarComentarios(leer('src/components/EntrenamientosView.jsx'));
     const botones = [...codigo.matchAll(/<Boton\b([\s\S]*?)\/>/g)].map((m) => m[1]);
@@ -139,7 +140,7 @@ describe('CA-3: atajos de texto', () => {
       ['Catálogo', 'search', 'etiqueta="Buscar en catálogo de ejercicios"'],
     ]) {
       const b = por(texto);
-      expect(b).toMatch(/variante="fantasma"/);
+      expect(b).toMatch(/variante="secundario"/);
       expect(b).toMatch(/tamano="mediano"/);
       expect(b).toContain(`icono="${icono}"`);
       expect(b).toContain(etiqueta);

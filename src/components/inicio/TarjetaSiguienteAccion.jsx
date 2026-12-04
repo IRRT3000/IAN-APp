@@ -6,6 +6,7 @@
  * Spec 161 (CA-3): sin etiqueta «Siguiente acción»; la sugerencia es el encabezado accesible.
  * Spec 164 (CA-3): su botón es secundario; la acción principal de Inicio es el «Registrar» fijo.
  * Spec 294 (CA-1): sin caja; la frase en `headline` y su acción como botón de texto (`fantasma`).
+ * Spec 302 (CA-2): raya izquierda salvia (sin fondo ni radio) y la acción como chip tenue (`secundario`).
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -19,7 +20,7 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
   const { accion } = sugerencia;
   const alPulsar = accion.id === 'agua' ? sumarVaso : manejadores[accion.id];
   return (
-    <View>
+    <View style={styles.bloque}>
       <Text style={styles.texto} accessibilityRole="header" aria-level={2} testID="siguiente-accion">
         {sugerencia.texto}
       </Text>
@@ -33,7 +34,7 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
       ) : null}
       {typeof alPulsar === 'function' ? (
         <Boton
-          variante="fantasma"
+          variante="secundario"
           tamano="mediano"
           icono={accion.icono}
           texto={accion.texto}
@@ -58,6 +59,11 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
 }
 
 const styles = StyleSheet.create({
+  bloque: {
+    borderLeftWidth: TOKENS.borders.widthFocus,
+    borderLeftColor: TOKENS.colors.accent,
+    paddingLeft: TOKENS.spacing.md,
+  },
   texto: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.ms },
   barra: { marginTop: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.ms },
   accion: { alignSelf: 'flex-start' },

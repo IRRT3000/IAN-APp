@@ -215,8 +215,8 @@ describe('CA-1: la frase sin caja', () => {
     expect(fuente).not.toMatch(/import \{[^}]*\bTarjeta\b[^}]*\} from '\.\.\/base'/);
     expect(fuente).not.toMatch(/<Tarjeta/);
     expect(fuente).not.toMatch(/backgroundColor/);
-    expect(fuente).toMatch(/variante="fantasma"[\s\S]*variante="fantasma"/);
-    expect(fuente).not.toMatch(/variante="secundario"/);
+    // Spec 302 (CA-2): la acción pasa a chip tenue (`secundario`); «Resumen del día» sigue `fantasma`.
+    expect(fuente).toMatch(/variante="secundario"[\s\S]*variante="fantasma"/);
   });
 });
 
@@ -312,7 +312,8 @@ describe('CA-4: tarjetas del día sin caja', () => {
       const fuente = leer(rel);
       expect(fuente).not.toMatch(/<Tarjeta\b/);
       expect(fuente).not.toMatch(/import \{[^}]*\bTarjeta\b[^}]*\} from '\.\.\/base'/);
-      expect(fuente).not.toMatch(/backgroundColor/);
+      // Spec 302 (CA-4): el ánimo 1–5 son chips (controles); su fondo lo fija spec302Mezcla.
+      if (!rel.endsWith('TarjetaCheckin.jsx')) expect(fuente).not.toMatch(/backgroundColor/);
     });
   });
 
@@ -329,21 +330,18 @@ describe('CA-4: tarjetas del día sin caja', () => {
     expect(within(tarjeta).getByText('Consejo del día')).toBeTruthy();
   });
 
-  test('ánimo 1–5 sin fondo ni borde; el elegido con raya de 2 px accent', async () => {
+  // Spec 302 (CA-4): el ánimo 1–5 pasó a chips tenues y el elegido a chip `accentWhite` (lo fija spec302Mezcla);
+  // aquí queda que siguen siendo 5 radios sin borde de caja.
+  test('ánimo 1–5: cinco radios sin borde de caja', async () => {
     await render(<TarjetaCheckin checkinHoy={{ animo: 4 }} fechaHoy={JUEVES} onGuardar={jest.fn()} />);
     const radios = within(screen.getByTestId('animos')).getAllByRole('radio');
     expect(radios).toHaveLength(5);
     radios.forEach((r) => {
       const e = StyleSheet.flatten(r.props.style);
-      expect(e.backgroundColor).toBeUndefined();
       expect(e.borderWidth).toBeUndefined();
-      expect(e.borderRadius).toBeUndefined();
-      expect(e.borderBottomWidth).toBe(TOKENS.borders.widthFocus);
+      expect(e.borderBottomWidth).toBeUndefined();
     });
-    const elegido = screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' });
-    expect(StyleSheet.flatten(elegido.props.style).borderBottomColor).toBe(TOKENS.colors.accent);
-    const otro = screen.getByRole('radio', { name: /^Ánimo: 3 de 5/ });
-    expect(StyleSheet.flatten(otro.props.style).borderBottomColor).toBe('transparent');
+    expect(screen.getByRole('radio', { name: 'Ánimo: 4 de 5, Bien' })).toBeTruthy();
     expect(screen.getByText('Dormiste')).toBeTruthy();
   });
 });

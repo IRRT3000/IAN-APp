@@ -99,7 +99,7 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
         aria-disabled={futuro}
         disabled={futuro}
         estiloDesactivado={false}
-        style={styles.celda}
+        style={[styles.celda, seleccionado && styles.celdaSeleccionada]}
         onPressIn={futuro ? undefined : handlePressIn}
         onPressOut={futuro ? undefined : handlePressOut}
         onPress={futuro ? undefined : handlePress}
@@ -126,7 +126,8 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
             conActividad && (seleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
           ]}
         />
-        {/* Spec 287: raya bajo el día elegido (salvia) o bajo hoy (borderStrong); siempre presente para que la altura no salte. */}
+        {/* Spec 287: raya bajo hoy (borderStrong); siempre presente para que la altura no salte.
+            Spec 302 (CA-5): el día elegido es una píldora `accentWhite` y su raya queda transparente. */}
         <View
           style={[
             styles.indicador,
@@ -320,6 +321,11 @@ const styles = StyleSheet.create({
     borderWidth: TOKENS.borders.width,
     borderColor: 'transparent',
   },
+  // Spec 302 (CA-5): píldora del día elegido.
+  celdaSeleccionada: {
+    backgroundColor: TOKENS.colors.accentWhite,
+    borderRadius: TOKENS.radii.md,
+  },
   textoInicial: {
     ...TOKENS.typography.label,
     color: TOKENS.colors.textMuted,
@@ -330,7 +336,7 @@ const styles = StyleSheet.create({
     color: TOKENS.colors.textPrimary,
   },
   textoSeleccionado: {
-    color: TOKENS.colors.textPrimary,
+    color: TOKENS.colors.textInverse,
   },
   // Spec 141: día de la semana actual que aún no llega.
   textoFuturo: {
@@ -347,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.textSecondary,
   },
   puntoSeleccionado: {
-    backgroundColor: TOKENS.colors.textPrimary,
+    backgroundColor: TOKENS.colors.textInverse,
   },
   indicador: {
     height: TOKENS.borders.widthFocus,
@@ -357,7 +363,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   indicadorSeleccionado: {
-    backgroundColor: TOKENS.colors.accent,
+    backgroundColor: 'transparent',
   },
   indicadorHoy: {
     backgroundColor: TOKENS.colors.borderStrong,

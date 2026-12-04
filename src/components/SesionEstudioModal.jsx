@@ -934,10 +934,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 3,
   },
+  // Spec 302 (CA-4): chip tenue; la activa sigue en `accentWhite`.
   opcionComprension: {
     flex: 1,
     minHeight: 44,
-    borderRadius: TOKENS.radii.sm,
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderRadius: TOKENS.radii.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
