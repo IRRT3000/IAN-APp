@@ -1,0 +1,13 @@
+# Spec 304: que todo quepa y se lea
+
+## Por qué
+Ronda 1 de testers (2026-12-04) y Android de la PC de Ian: hojas más altas que la pantalla, contenido tapado por el botón fijo, días del calendario que no se leen, anillos cortados a 360 dp y barras grises que parecen una carga colgada (hallazgos R1 de Registrar, botón flotante, calendario, año, vacíos; A-1 y A-5).
+
+## Criterios de aceptación
+- **CA-1 Vacíos limpios.** Ninguna pantalla pinta filas fantasma bajo un estado vacío: se quita `vistaPrevia` en `EstudioView.jsx`, `NutricionView.jsx` y `heatmap/DaySummaryModal.jsx`. `EstadoVacio` conserva la prop (sin usos hoy) solo si algún test la fija; si no, se borra junto con su estilo.
+- **CA-2 Nada tapado por lo fijo.** En Inicio y en Estudio, el último elemento de la lista se puede ver entero sobre el botón «Registrar» o la barra fija al bajar del todo (relleno inferior = alto de la barra fija + `spacing.xl`, como en Nutrición, Spec 293 CA-7).
+- **CA-3 La hoja «Registrar» cabe.** En `inicio/HojaRegistro.jsx`, a 360×740 todo el contenido se alcanza con desplazamiento dentro de la hoja (o cabe sin él). Los chips de cada fila (Agua, Caminé, Estudio…) empiezan en el mismo borde izquierdo y «Otra cantidad» va en la misma fila que sus chips, con salto de línea si no cabe. Tras sumar agua solo hay una confirmación (la franja con «Deshacer» dentro de la hoja o el aviso flotante, no los dos) y no desplaza el resto de la hoja.
+- **CA-4 Días del calendario legibles.** En el mes de Inicio (`heatmap/MonthBlock.jsx` / `HeatmapDayCell.jsx`) los días futuros muestran su número con contraste ≥ 4,5:1 sobre el fondo en oscuro y en claro (por ejemplo `textMuted` o `textSecondary` sin caja de nivel), y las celdas pulsables miden al menos 44×44 cuando el ancho lo permite (a 360 px, al menos 40).
+- **CA-5 Tu año ordenado.** En `heatmap/MapaCalorAnual.jsx` las iniciales de los días no se parten ni se pisan con letra grande (iniciales de una letra o `numberOfLines={1}` con ajuste), y los meses anteriores al primer registro no se pintan como cuadros vacíos (empieza en el mes del primer registro, o en enero si no hay registros).
+- **CA-6 Anillos completos a 360 dp.** En `inicio/AnillosDelDia.jsx`, a 360 de ancho y con perfil, cada anillo muestra la cifra y su meta completas con su unidad («0 / 2030», «0 ml / 2,5 L»): sin cortes («0 /») y sin perder la «L». Si no cabe, la meta baja a una segunda línea más pequeña.
+- **CA-7** Solo tokens; `spec296` en verde; test `__tests__/spec304QueQuepa.test.js` con CA-1 a CA-6; tests actualizados a propósito anotados en `tasks.md`; `npm run gate` en verde.
