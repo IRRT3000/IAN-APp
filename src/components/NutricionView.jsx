@@ -1316,7 +1316,6 @@ export default function NutricionView({
             <EstadoVacio
               icono="pie-chart"
               frase={`Aún no hay comidas hoy. Pulsa «Anotar comida» para registrar la primera.`}
-              vistaPrevia={2}
             />
           ) : (
             <EstadoVacio

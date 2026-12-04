@@ -78,16 +78,18 @@ export default function MonthBlock({
           estiloAnchoGrande,
         ]}
       >
+        {/* Spec 304 (CA-5): iniciales de una letra (el orden fijo distingue martes y miércoles), en una línea. */}
         {DIAS_SEMANA_CORTO.map((diaLetra, idx) => (
           <Text
             key={`cab-${monthIndex}-${idx}`}
+            numberOfLines={1}
             style={[
               styles.textoDiaSemana,
               tamanoGrande && styles.textoDiaSemanaGrande,
               tamanoGrande && { width: tamanoCelda },
             ]}
           >
-            {diaLetra}
+            {diaLetra.charAt(0)}
           </Text>
         ))}
       </View>

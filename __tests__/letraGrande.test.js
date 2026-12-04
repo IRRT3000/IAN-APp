@@ -114,13 +114,14 @@ describe('CA-g2: barra de Estudio', () => {
     expect(estilo.minHeight).toBe(52);
   });
 
+  // Spec 304 (CA-2): el aire bajo la barra pasa de spacing.md a spacing.xl.
   test('el hueco de la lista usa el alto medido de la barra', async () => {
     fijarTamanoTexto('muy_grande');
     await montar();
     const relleno = () => StyleSheet.flatten(screen.getByTestId('lista-estudio').props.contentContainerStyle).paddingBottom;
-    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.md);
+    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.xl);
     await fireEvent(screen.getByTestId('barra-nueva-sesion'), 'layout', layout(390, 160));
-    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + 160 + TOKENS.spacing.md);
+    expect(relleno()).toBe(altoBarraPestanas(INSET_INFERIOR) + 160 + TOKENS.spacing.xl);
   });
 });
 

@@ -246,10 +246,11 @@ export default function MenuBienvenida({
     mostrarConfirmacion(texto);
     anunciar(r.entrenoMarcado ? `${texto}. ${AVISO_AREA_ENTRENO}` : texto);
   };
-  // Spec 093: hueco = barra de pestañas real + barra «Registrar» + spacing.md (igual que Estudio).
+  // Spec 093: hueco = barra de pestañas real + barra «Registrar» + aire (igual que Estudio).
+  // Spec 304 (CA-2): el aire pasa a spacing.xl para que el último elemento se vea entero.
   const insets = useSafeInsets();
   const huecoRegistrar = {
-    paddingBottom: altoBarraPestanas(insets.bottom) + ALTO_BARRA_REGISTRAR + TOKENS.spacing.md,
+    paddingBottom: altoBarraPestanas(insets.bottom) + ALTO_BARRA_REGISTRAR + TOKENS.spacing.xl,
   };
 
   const metaProteinas = Number(meta?.proteinas) > 0 ? Number(meta.proteinas) : 0;

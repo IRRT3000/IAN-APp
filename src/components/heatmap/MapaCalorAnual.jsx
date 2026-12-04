@@ -10,6 +10,22 @@ import HojaGlosario, { BotonGlosario } from '../base/HojaGlosario';
 import { anunciar } from '../../utils/accesibilidad';
 import { TOKENS } from '../../theme/tokens';
 
+const DOCE_MESES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const CLAVE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Spec 304 (CA-5): meses que se pintan. Si el año mostrado es el del primer registro, empieza en su mes;
+ * sin registros (o con claves que no son fechas), los 12. Lee la clave con `slice`, sin pasar por Date.
+ */
+export const mesesDesdePrimerRegistro = (resumenAnual, year) => {
+  const claves = Object.keys(resumenAnual || {}).filter((k) => CLAVE_FECHA.test(k)).sort();
+  if (claves.length === 0) return DOCE_MESES;
+  const primera = claves[0];
+  const mes = Number(primera.slice(5, 7)) - 1;
+  if (Number(primera.slice(0, 4)) !== Number(year) || mes < 0 || mes > 11) return DOCE_MESES;
+  return DOCE_MESES.slice(mes);
+};
+
 export default function MapaCalorAnual({
   resumenAnual = {},
   contextoHabitos = null,
@@ -28,7 +44,7 @@ export default function MapaCalorAnual({
   const [glosarioVisible, setGlosarioVisible] = useState(false);
 
   const puedeAvanzarAnio = year < anioActualLocal;
-  const mesesIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const mesesIndices = mesesDesdePrimerRegistro(resumenAnual, year);
 
   const handlePrevYear = () => {
     if (typeof onYearChange === 'function') {

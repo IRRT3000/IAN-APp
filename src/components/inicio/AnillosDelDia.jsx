@@ -61,7 +61,12 @@ function CeldaAnillo({ a, base }) {
           ) : (
             <Text style={[styles.cifra, a.cifraApagada && styles.cifraApagada]}>{cifraMostrada}</Text>
           )}
-          {a.metaTexto ? <Text style={styles.meta}>{a.metaTexto}</Text> : null}
+          {/* Spec 304 (CA-6): la meta no se encoge; si no cabe junto a la cifra, baja entera a su línea. */}
+          {a.metaTexto ? (
+            <Text style={styles.meta} numberOfLines={2}>
+              {a.metaTexto}
+            </Text>
+          ) : null}
         </View>
         <Text style={styles.etiqueta}>{a.etiqueta}</Text>
       </Pulsable>
@@ -110,6 +115,13 @@ const styles = StyleSheet.create({
   cifra: { ...TOKENS.typography.headline, color: C.textPrimary, fontVariant: ['tabular-nums'] },
   // Spec 160 (CA-2): «Anotar» en ánimo y sueño sin dato, en color apagado (texto, no cifra).
   cifraApagada: { color: C.textMuted },
-  meta: { ...TOKENS.typography.caption, color: C.textSecondary, fontVariant: ['tabular-nums'] },
+  meta: {
+    ...TOKENS.typography.caption,
+    color: C.textSecondary,
+    fontVariant: ['tabular-nums'],
+    flexShrink: 0,
+    maxWidth: '100%',
+    textAlign: 'center',
+  },
   etiqueta: { ...TOKENS.typography.label, color: C.textMuted, textAlign: 'center' },
 });

@@ -82,7 +82,8 @@ export default function HojaRegistro({
 }) {
   const insets = useSafeInsets();
   const { height } = useWindowDimensions();
-  const { sumar, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
+  // Spec 304 (CA-3): una sola confirmación, la franja de la hoja; sin el aviso flotante de App.
+  const { sumar, guardando } = useSumarVaso(fechaHoy, onAguaSumada, { sinAvisoFlotante: true });
   // Texto de la última suma («Sumaste 250 ml»); '' sin suma.
   const [sumado, setSumado] = useState('');
   // Spec 197 (CA-3): deshacer la última suma desde la hoja (la pastilla de App queda bajo el Modal).
@@ -189,7 +190,8 @@ export default function HojaRegistro({
               <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
             </Pressable>
           </View>
-          <ScrollView showsVerticalScrollIndicator={false}>
+          {/* Spec 304 (CA-3): flexShrink para que el contenido se desplace dentro del maxHeight de la hoja. */}
+          <ScrollView style={styles.desplazable} showsVerticalScrollIndicator={false}>
             {pestanaVisible('nutricion') ? <FilaOpcion opcion={comida} onPress={elegir('comida')} /> : null}
             {pestanaVisible('tracker') ? <FilaOpcion opcion={entreno} onPress={elegir('entreno')} /> : null}
             {mostrarCaminar ? (
@@ -278,16 +280,19 @@ export default function HojaRegistro({
             {otraAbierta && !enTope ? (
               <CampoOtraCantidadAgua deshabilitado={guardando} onSumar={alSumar} autoFocus />
             ) : null}
-            {sumado ? (
-              <View style={styles.filaSumado}>
-                <Text style={styles.sumado} accessibilityLiveRegion="polite">
-                  {sumado}
-                </Text>
-                {deshacerAgua ? (
-                  <Boton variante="fantasma" tamano="pequeno" texto="Deshacer" etiqueta={`Deshacer: ${sumado}`} onPress={alDeshacerAgua} />
-                ) : null}
-              </View>
-            ) : null}
+            {/* Spec 304 (CA-3): la franja tiene su alto reservado y no empuja el resto al aparecer. */}
+            <View style={styles.filaSumado} testID="franja-sumado">
+              {sumado ? (
+                <>
+                  <Text style={styles.sumado} accessibilityLiveRegion="polite">
+                    {sumado}
+                  </Text>
+                  {deshacerAgua ? (
+                    <Boton variante="fantasma" tamano="pequeno" texto="Deshacer" etiqueta={`Deshacer: ${sumado}`} onPress={alDeshacerAgua} />
+                  ) : null}
+                </>
+              ) : null}
+            </View>
 
             {pestanaVisible('estudio') ? <FilaOpcion opcion={estudio} onPress={elegir('estudio')} /> : null}
             <FilaOpcion opcion={checkin} onPress={elegir('checkin')} deshabilitado={!checkinDisponible} />
@@ -312,6 +317,7 @@ const styles = StyleSheet.create({
     paddingTop: TOKENS.spacing.sm,
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.sm },
+  desplazable: { flexShrink: 1 },
   tituloHoja: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
@@ -332,7 +338,8 @@ const styles = StyleSheet.create({
   filaAgua: { flexWrap: 'wrap', justifyContent: 'space-between' },
   // Spec 114: los tres botones del agua van en su propia línea, a todo lo ancho, y bajan de línea si no caben
   // (con ancho definido: en RNW un flexWrap sin él nunca parte la fila, INC-036).
-  botonesAgua: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: TOKENS.spacing.xs },
+  // Spec 304 (CA-3): todas las filas de chips empiezan en el mismo borde izquierdo.
+  botonesAgua: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', gap: TOKENS.spacing.xs },
   filaDeshabilitada: { opacity: 0.5 },
   filaAguaTexto: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.ms, flexGrow: 1, flexShrink: 1 },
   icono: {
@@ -346,7 +353,13 @@ const styles = StyleSheet.create({
   textos: { flex: 1 },
   titulo: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textPrimary },
   ayuda: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary },
-  filaSumado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
+  filaSumado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: TOKENS.spacing.sm,
+    minHeight: TOKENS.touchTarget.minSize,
+  },
   sumado: {
     ...TOKENS.typography.caption,
     color: TOKENS.colors.textSecondary,

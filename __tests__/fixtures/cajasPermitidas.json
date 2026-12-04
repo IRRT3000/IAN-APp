@@ -65,8 +65,6 @@
     "src/components/base/BotonPaso.jsx:paso": "control (botón, chip, campo o selector)",
     "src/components/base/ConfirmacionGuardado.jsx:capsula": "aviso flotante (toast) sobre el contenido",
     "src/components/base/DialogoApp.jsx:tarjeta": "contenedor de hoja o modal",
-    "src/components/base/EstadoVacio.jsx:barraGruesa": "pista o relleno de barra",
-    "src/components/base/EstadoVacio.jsx:barraFina": "pista o relleno de barra",
     "src/components/base/HojaGlosario.jsx:tarjeta": "contenedor de hoja o modal",
     "src/components/base/Tarjeta.jsx:base": "pendiente: el propio componente Tarjeta (se va con sus usos)",
     "src/components/base/Tarjeta.jsx:destacada": "pendiente: el propio componente Tarjeta (se va con sus usos)",

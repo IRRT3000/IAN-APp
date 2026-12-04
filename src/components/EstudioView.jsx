@@ -531,7 +531,6 @@ export default function EstudioView({
                       ? 'Aún no hay sesiones hoy.'
                       : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
                 }
-                vistaPrevia={!materiaFiltro && esHoy ? 2 : 0}
               />
             }
             ListFooterComponent={
@@ -574,7 +573,8 @@ export default function EstudioView({
               styles.listaContenido,
               // Spec 093: hueco = bottom de la barra + su alto + spacing.md, para que nada quede detrás.
               // Spec 105g: el alto es el medido (con letra grande la barra crece).
-              { paddingBottom: altoBarraPestanas(insets.bottom, baja) + altoBarraFija + TOKENS.spacing.md },
+              // Spec 304 (CA-2): el aire pasa a spacing.xl, como en Nutrición.
+              { paddingBottom: altoBarraPestanas(insets.bottom, baja) + altoBarraFija + TOKENS.spacing.xl },
             ]}
             // Spec 105c: en la web, el foco por Tab no queda detrás de la barra fija ni de las pestañas.
             style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom, baja) + altoBarraFija)}
