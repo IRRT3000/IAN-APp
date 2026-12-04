@@ -778,5 +778,70 @@
   "estado": "verificado",
   "decision": "Para la Spec 307",
   "spec": "307"
+ },
+ {
+  "id": "A-13",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Ayuda de Tu año dice «más claro» y en tema claro es al revés",
+  "tipo": "ux",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Ayuda de Tu año dice «más claro» y en tema claro es al revés",
+  "estado": "verificado",
+  "decision": "Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-14",
+  "tester": "Android (PC de Ian)",
+  "titulo": "«Kilos movidos» en dos líneas con cardio",
+  "tipo": "ux",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "«Kilos movidos» en dos líneas con cardio",
+  "estado": "verificado",
+  "decision": "Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-15",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Nuevo ejercicio: teclado tapa el botón y grupo no sigue al filtro",
+  "tipo": "ux",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Nuevo ejercicio: teclado tapa el botón y grupo no sigue al filtro",
+  "estado": "verificado",
+  "decision": "Spec 307",
+  "spec": "307"
+ },
+ {
+  "id": "A-16",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Tu año: «Descansos: 0» con puntos en domingos sin explicar",
+  "tipo": "ux",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Tu año: «Descansos: 0» con puntos en domingos sin explicar",
+  "estado": "verificado",
+  "decision": "Para ronda 2",
+  "spec": null
+ },
+ {
+  "id": "A-17",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Guardar en Mis comidas exige guardar cambios antes",
+  "tipo": "ux",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Guardar en Mis comidas exige guardar cambios antes",
+  "estado": "verificado",
+  "decision": "Para ronda 2",
+  "spec": null
  }
 ]
