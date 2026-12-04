@@ -83,6 +83,7 @@
     "src/components/cambioFisico/estilosParte2.js:filaReloj12h": "control (botón, chip, campo o selector)",
     "src/components/cambioFisico/estilosParte3.js:botonCancelarModal": "control (botón, chip, campo o selector)",
     "src/components/cambioFisico/estilosParte3.js:botonConfirmarModal": "control (botón, chip, campo o selector)",
+    "src/components/cambioFisico/estilosParte3.js:casillaNuevas": "control: casilla para añadir fotos",
     "src/components/configuracion/SeccionBorrarDatos.jsx:boton": "control (botón, chip, campo o selector)",
     "src/components/configuracion/SeccionRecordatorios.jsx:botonHora": "control (botón, chip, campo o selector)",
     "src/components/configuracion/SeccionRecordatoriosHabito.jsx:botonPaso": "control (botón, chip, campo o selector)",
@@ -167,7 +168,6 @@
   "discontinuos": {
     "src/components/GestionMateriasModal.jsx:botonCrearNueva": "control: estado sin clave del botón de IA, borde discontinuo",
     "src/components/SesionEstudioModal.jsx:botonAgregarMateriaChip": "control: estado sin clave del botón de IA, borde discontinuo",
-    "src/components/base/BotonIA.jsx:sinClave": "control: estado sin clave del botón de IA, borde discontinuo",
-    "src/components/cambioFisico/estilosParte3.js:casillaNuevas": "control: estado sin clave del botón de IA, borde discontinuo"
+    "src/components/base/BotonIA.jsx:sinClave": "control: estado sin clave del botón de IA, borde discontinuo"
   }
 }

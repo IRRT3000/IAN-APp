@@ -96,15 +96,14 @@ export const estilosParte3 = {
     width: TOKENS.layout.miniaturaFoto.ancho,
     height: TOKENS.layout.miniaturaFoto.alto,
     borderRadius: TOKENS.radii.sm,
-    borderWidth: TOKENS.borders.width,
-    borderStyle: 'dashed',
-    borderColor: TOKENS.colors.borderStrong,
+    backgroundColor: TOKENS.colors.surfaceInteractive,
     alignItems: 'center',
     justifyContent: 'center',
     gap: TOKENS.spacing.xs,
   },
-  casillaNuevasDeshabilitada: { borderColor: TOKENS.colors.borderDefault },
   textoCasillaNuevas: { ...TOKENS.typography.caption, fontWeight: '600', color: TOKENS.colors.textPrimary },
+  // Spec 316 (CA-1): ayuda bajo el botón «Añadir tu primera foto».
+  textoAyudaFotos: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary, marginTop: TOKENS.spacing.xs },
   celdaMiniatura: { width: TOKENS.layout.miniaturaFoto.ancho },
   miniaturaTira: {
     width: TOKENS.layout.miniaturaFoto.ancho,

@@ -6,7 +6,7 @@ import { Image, Platform, ScrollView, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { Feather } from '@expo/vector-icons';
 import { MAX_FOTOS_POR_ANALISIS } from './base';
-import { Esqueleto, Pulsable, Seccion, Tocable } from '../base';
+import { Boton, Esqueleto, Pulsable, Seccion, Tocable } from '../base';
 import FotoPersistida from '../FotoPersistida';
 import { TOKENS } from '../../theme/tokens';
 import { styles } from './estilos';
@@ -59,6 +59,21 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
               <GraficaPeso registros={listaRegistros} pesoObjetivo={pesoObjetivo} />
 
               <Seccion titulo="Fotos" accion={accionComparar} onLayout={alMedirSeccionFotos}>
+                {/* Spec 316 (CA-1): sin fotos, un botón claro en lugar de la tira vacía. */}
+                {conFoto.length === 0 ? (
+                  <View>
+                    <Boton
+                      variante="secundario"
+                      icono="camera"
+                      texto="Añadir tu primera foto"
+                      etiqueta="Nuevas fotos de progreso"
+                      deshabilitado={limiteAlcanzado}
+                      onPress={abrirNuevas}
+                      anchoCompleto
+                    />
+                    <Text style={styles.textoAyudaFotos}>Compárala con la de cada mes</Text>
+                  </View>
+                ) : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiraFotos}>
                   <Pulsable
                     accessibilityRole="button"
@@ -66,9 +81,9 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     aria-disabled={limiteAlcanzado || undefined}
                     disabled={limiteAlcanzado}
                     onPress={abrirNuevas}
-                    style={[styles.casillaNuevas, limiteAlcanzado && styles.casillaNuevasDeshabilitada]}
+                    style={styles.casillaNuevas}
                   >
-                    <Feather name="plus" size={22} color={limiteAlcanzado ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary} />
+                    <Feather name="camera" size={22} color={limiteAlcanzado ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary} />
                     <Text style={[styles.textoCasillaNuevas, limiteAlcanzado && styles.textoDeshabilitado]}>Nuevas</Text>
                   </Pulsable>
                   {conFoto.map((registro) => (
@@ -85,6 +100,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                     </View>
                   ))}
                 </ScrollView>
+                )}
 
                 {avisoLimiteFotos ? (
                   <Text style={styles.textoAvisoLimite}>{avisoLimiteFotos}</Text>

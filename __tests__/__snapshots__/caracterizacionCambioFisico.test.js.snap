@@ -127,25 +127,20 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 disabled={false}
                 onPress={[Function]}
                 style={
-                  [
-                    {
-                      "alignItems": "center",
-                      "borderColor": "#3D3B37",
-                      "borderRadius": 8,
-                      "borderStyle": "dashed",
-                      "borderWidth": 1,
-                      "gap": 4,
-                      "height": 114,
-                      "justifyContent": "center",
-                      "width": 86,
-                    },
-                    false,
-                  ]
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "#21201D",
+                    "borderRadius": 8,
+                    "gap": 4,
+                    "height": 114,
+                    "justifyContent": "center",
+                    "width": 86,
+                  }
                 }
               >
                 <Icon
                   color="#EDEBE6"
-                  name="plus"
+                  name="camera"
                   size={22}
                 />
                 <Text
@@ -597,20 +592,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                     onResponderTerminationRequest={[Function]}
                     onStartShouldSetResponder={[Function]}
                     style={
-                      [
-                        {
-                          "alignItems": "center",
-                          "borderColor": "#3D3B37",
-                          "borderRadius": 8,
-                          "borderStyle": "dashed",
-                          "borderWidth": 1,
-                          "gap": 4,
-                          "height": 114,
-                          "justifyContent": "center",
-                          "width": 86,
-                        },
-                        false,
-                      ]
+                      {
+                        "alignItems": "center",
+                        "backgroundColor": "#21201D",
+                        "borderRadius": 8,
+                        "gap": 4,
+                        "height": 114,
+                        "justifyContent": "center",
+                        "width": 86,
+                      }
                     }
                   >
                     <Text
@@ -632,7 +622,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                         ]
                       }
                     >
-                      
+                      
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
@@ -2361,60 +2351,31 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             onLayout={[Function]}
             titulo="Fotos"
           >
-            <ScrollView
-              contentContainerStyle={
-                {
-                  "gap": 8,
-                }
-              }
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-            >
-              <Pulsable
-                accessibilityLabel="Nuevas fotos de progreso"
-                accessibilityRole="button"
-                disabled={false}
+            <View>
+              <Boton
+                anchoCompleto={true}
+                deshabilitado={false}
+                etiqueta="Nuevas fotos de progreso"
+                icono="camera"
                 onPress={[Function]}
+                texto="Añadir tu primera foto"
+                variante="secundario"
+              />
+              <Text
                 style={
-                  [
-                    {
-                      "alignItems": "center",
-                      "borderColor": "#3D3B37",
-                      "borderRadius": 8,
-                      "borderStyle": "dashed",
-                      "borderWidth": 1,
-                      "gap": 4,
-                      "height": 114,
-                      "justifyContent": "center",
-                      "width": 86,
-                    },
-                    false,
-                  ]
+                  {
+                    "color": "#A9A6A0",
+                    "fontSize": 12,
+                    "fontWeight": "400",
+                    "letterSpacing": 0.1,
+                    "lineHeight": 16,
+                    "marginTop": 4,
+                  }
                 }
               >
-                <Icon
-                  color="#EDEBE6"
-                  name="plus"
-                  size={22}
-                />
-                <Text
-                  style={
-                    [
-                      {
-                        "color": "#EDEBE6",
-                        "fontSize": 12,
-                        "fontWeight": "600",
-                        "letterSpacing": 0.1,
-                        "lineHeight": 16,
-                      },
-                      false,
-                    ]
-                  }
-                >
-                  Nuevas
-                </Text>
-              </Pulsable>
-            </ScrollView>
+                Compárala con la de cada mes
+              </Text>
+            </View>
             <View
               onLayout={[Function]}
               style={
@@ -2775,77 +2736,83 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 Fotos
               </Text>
             </View>
-            <RCTScrollView
-              contentContainerStyle={
-                {
-                  "gap": 8,
+            <View>
+              <View
+                style={
+                  [
+                    [
+                      {
+                        "alignSelf": "stretch",
+                      },
+                      undefined,
+                    ],
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
                 }
-              }
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-            >
-              <View>
+              >
                 <View
+                  accessibilityLabel="Nuevas fotos de progreso"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
                   style={
                     [
-                      undefined,
                       {
-                        "transform": [
-                          {
-                            "scale": 1,
-                          },
-                        ],
+                        "alignItems": "center",
+                        "borderRadius": 12,
+                        "borderWidth": 1,
+                        "justifyContent": "center",
+                      },
+                      {
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
+                        "minHeight": 44,
+                        "paddingHorizontal": 16,
                       },
                     ]
                   }
                 >
                   <View
-                    accessibilityLabel="Nuevas fotos de progreso"
-                    accessibilityRole="button"
-                    accessibilityState={
-                      {
-                        "busy": undefined,
-                        "checked": undefined,
-                        "disabled": false,
-                        "expanded": undefined,
-                        "selected": undefined,
-                      }
-                    }
-                    accessibilityValue={
-                      {
-                        "max": undefined,
-                        "min": undefined,
-                        "now": undefined,
-                        "text": undefined,
-                      }
-                    }
-                    accessible={true}
-                    collapsable={false}
-                    focusable={true}
-                    onBlur={[Function]}
-                    onClick={[Function]}
-                    onFocus={[Function]}
-                    onResponderGrant={[Function]}
-                    onResponderMove={[Function]}
-                    onResponderRelease={[Function]}
-                    onResponderTerminate={[Function]}
-                    onResponderTerminationRequest={[Function]}
-                    onStartShouldSetResponder={[Function]}
                     style={
-                      [
-                        {
-                          "alignItems": "center",
-                          "borderColor": "#3D3B37",
-                          "borderRadius": 8,
-                          "borderStyle": "dashed",
-                          "borderWidth": 1,
-                          "gap": 4,
-                          "height": 114,
-                          "justifyContent": "center",
-                          "width": 86,
-                        },
-                        false,
-                      ]
+                      {
+                        "alignItems": "center",
+                        "flexDirection": "row",
+                        "gap": 8,
+                        "maxWidth": "100%",
+                      }
                     }
                   >
                     <Text
@@ -2855,7 +2822,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         [
                           {
                             "color": "#EDEBE6",
-                            "fontSize": 22,
+                            "fontSize": 16,
                           },
                           undefined,
                           {
@@ -2867,29 +2834,52 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                         ]
                       }
                     >
-                      
+                      
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
+                      numberOfLines={2}
                       style={
                         [
                           {
-                            "color": "#EDEBE6",
-                            "fontSize": 12,
+                            "fontSize": 14,
                             "fontWeight": "600",
-                            "letterSpacing": 0.1,
-                            "lineHeight": 16,
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
                           },
-                          false,
+                          {
+                            "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
+                          },
+                          {
+                            "color": "#EDEBE6",
+                          },
                         ]
                       }
                     >
-                      Nuevas
+                      Añadir tu primera foto
                     </Text>
                   </View>
                 </View>
               </View>
-            </RCTScrollView>
+              <Text
+                maxFontSizeMultiplier={1.4}
+                style={
+                  {
+                    "color": "#A9A6A0",
+                    "fontSize": 12,
+                    "fontWeight": "400",
+                    "letterSpacing": 0.1,
+                    "lineHeight": 16,
+                    "marginTop": 4,
+                  }
+                }
+              >
+                Compárala con la de cada mes
+              </Text>
+            </View>
             <View
               onLayout={[Function]}
               style={
@@ -5351,60 +5341,31 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             onLayout={[Function]}
             titulo="Fotos"
           >
-            <ScrollView
-              contentContainerStyle={
-                {
-                  "gap": 8,
-                }
-              }
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-            >
-              <Pulsable
-                accessibilityLabel="Nuevas fotos de progreso"
-                accessibilityRole="button"
-                disabled={false}
+            <View>
+              <Boton
+                anchoCompleto={true}
+                deshabilitado={false}
+                etiqueta="Nuevas fotos de progreso"
+                icono="camera"
                 onPress={[Function]}
+                texto="Añadir tu primera foto"
+                variante="secundario"
+              />
+              <Text
                 style={
-                  [
-                    {
-                      "alignItems": "center",
-                      "borderColor": "#3D3B37",
-                      "borderRadius": 8,
-                      "borderStyle": "dashed",
-                      "borderWidth": 1,
-                      "gap": 4,
-                      "height": 114,
-                      "justifyContent": "center",
-                      "width": 86,
-                    },
-                    false,
-                  ]
+                  {
+                    "color": "#A9A6A0",
+                    "fontSize": 12,
+                    "fontWeight": "400",
+                    "letterSpacing": 0.1,
+                    "lineHeight": 16,
+                    "marginTop": 4,
+                  }
                 }
               >
-                <Icon
-                  color="#EDEBE6"
-                  name="plus"
-                  size={22}
-                />
-                <Text
-                  style={
-                    [
-                      {
-                        "color": "#EDEBE6",
-                        "fontSize": 12,
-                        "fontWeight": "600",
-                        "letterSpacing": 0.1,
-                        "lineHeight": 16,
-                      },
-                      false,
-                    ]
-                  }
-                >
-                  Nuevas
-                </Text>
-              </Pulsable>
-            </ScrollView>
+                Compárala con la de cada mes
+              </Text>
+            </View>
           </Seccion>
           <Seccion
             etiquetaAccesible="Historial, 0 registros"
@@ -5560,77 +5521,83 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 Fotos
               </Text>
             </View>
-            <RCTScrollView
-              contentContainerStyle={
-                {
-                  "gap": 8,
+            <View>
+              <View
+                style={
+                  [
+                    [
+                      {
+                        "alignSelf": "stretch",
+                      },
+                      undefined,
+                    ],
+                    {
+                      "transform": [
+                        {
+                          "scale": 1,
+                        },
+                      ],
+                    },
+                  ]
                 }
-              }
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-            >
-              <View>
+              >
                 <View
+                  accessibilityLabel="Nuevas fotos de progreso"
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": false,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
                   style={
                     [
-                      undefined,
                       {
-                        "transform": [
-                          {
-                            "scale": 1,
-                          },
-                        ],
+                        "alignItems": "center",
+                        "borderRadius": 12,
+                        "borderWidth": 1,
+                        "justifyContent": "center",
+                      },
+                      {
+                        "backgroundColor": "#21201D",
+                        "borderColor": "#21201D",
+                        "minHeight": 44,
+                        "paddingHorizontal": 16,
                       },
                     ]
                   }
                 >
                   <View
-                    accessibilityLabel="Nuevas fotos de progreso"
-                    accessibilityRole="button"
-                    accessibilityState={
-                      {
-                        "busy": undefined,
-                        "checked": undefined,
-                        "disabled": false,
-                        "expanded": undefined,
-                        "selected": undefined,
-                      }
-                    }
-                    accessibilityValue={
-                      {
-                        "max": undefined,
-                        "min": undefined,
-                        "now": undefined,
-                        "text": undefined,
-                      }
-                    }
-                    accessible={true}
-                    collapsable={false}
-                    focusable={true}
-                    onBlur={[Function]}
-                    onClick={[Function]}
-                    onFocus={[Function]}
-                    onResponderGrant={[Function]}
-                    onResponderMove={[Function]}
-                    onResponderRelease={[Function]}
-                    onResponderTerminate={[Function]}
-                    onResponderTerminationRequest={[Function]}
-                    onStartShouldSetResponder={[Function]}
                     style={
-                      [
-                        {
-                          "alignItems": "center",
-                          "borderColor": "#3D3B37",
-                          "borderRadius": 8,
-                          "borderStyle": "dashed",
-                          "borderWidth": 1,
-                          "gap": 4,
-                          "height": 114,
-                          "justifyContent": "center",
-                          "width": 86,
-                        },
-                        false,
-                      ]
+                      {
+                        "alignItems": "center",
+                        "flexDirection": "row",
+                        "gap": 8,
+                        "maxWidth": "100%",
+                      }
                     }
                   >
                     <Text
@@ -5640,7 +5607,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         [
                           {
                             "color": "#EDEBE6",
-                            "fontSize": 22,
+                            "fontSize": 16,
                           },
                           undefined,
                           {
@@ -5652,29 +5619,52 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                         ]
                       }
                     >
-                      
+                      
                     </Text>
                     <Text
                       maxFontSizeMultiplier={1.4}
+                      numberOfLines={2}
                       style={
                         [
                           {
-                            "color": "#EDEBE6",
-                            "fontSize": 12,
+                            "fontSize": 14,
                             "fontWeight": "600",
-                            "letterSpacing": 0.1,
-                            "lineHeight": 16,
+                            "letterSpacing": 0,
+                            "lineHeight": 20,
                           },
-                          false,
+                          {
+                            "flexShrink": 1,
+                          },
+                          {
+                            "textAlign": "center",
+                          },
+                          {
+                            "color": "#EDEBE6",
+                          },
                         ]
                       }
                     >
-                      Nuevas
+                      Añadir tu primera foto
                     </Text>
                   </View>
                 </View>
               </View>
-            </RCTScrollView>
+              <Text
+                maxFontSizeMultiplier={1.4}
+                style={
+                  {
+                    "color": "#A9A6A0",
+                    "fontSize": 12,
+                    "fontWeight": "400",
+                    "letterSpacing": 0.1,
+                    "lineHeight": 16,
+                    "marginTop": 4,
+                  }
+                }
+              >
+                Compárala con la de cada mes
+              </Text>
+            </View>
           </View>
           <View
             style={
