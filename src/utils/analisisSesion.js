@@ -270,6 +270,7 @@ REGLAS:
 10. ${REGLA_ORTOGRAFIA}
 11. En los ejercicios con su peso corporal, habla de repeticiones (por ejemplo, «hiciste 16, 16 y 15 repeticiones de fondos»); no escribas «peso corporal» como si fuera un peso.
 12. Menciona cada récord una sola vez y con una sola cifra.
+13. Los puntos interpretan la sesión (progreso, constancia, qué cambió) y no repiten la lista de series ni el total de kilos que ya se ven en la pantalla. Usa solo la cifra que hace falta para la observación.
 
 Devuelve solo el objeto JSON del esquema.`;
 }

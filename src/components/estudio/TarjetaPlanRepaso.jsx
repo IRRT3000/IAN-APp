@@ -10,7 +10,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BotonIA, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
-import { contextoRepaso } from '../../utils/planRepaso';
+import { contextoRepaso, LARGO_TEMA } from '../../utils/planRepaso';
 import { leerUltimoPlanRepaso, pedirPlanRepaso } from '../../services/planRepaso';
 import { etiquetaFechaConAnioSiOtro, fechaCortaDiaMes } from '../../utils/etiquetasFecha';
 import { sumarDias } from '../../utils/tendenciaPeso';
@@ -30,6 +30,13 @@ export function etiquetaCuandoDeOtroDia(cuando, fechaPlan) {
   if (cuando === 'mañana') return `Del ${fechaCortaDiaMes(sumarDias(fechaPlan, 1))}`;
   if (cuando === 'esta semana') return `Semana del ${fechaCortaDiaMes(fechaPlan)}`;
   return cuando;
+}
+
+/** Spec 313 (CA-3): un tema recortado al largo máximo se corta en el último espacio y lleva «…». */
+export function temaVisible(t) {
+  if (typeof t !== 'string' || Array.from(t).length < LARGO_TEMA) return t;
+  const espacio = t.lastIndexOf(' ');
+  return `${(espacio > 60 ? t.slice(0, espacio) : t).trimEnd()}…`;
 }
 
 export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = [], onIrAConfiguracion }) {
@@ -113,7 +120,7 @@ export default function TarjetaPlanRepaso({ fechaHoy, sesiones = [], materias = 
               <Text style={styles.cuando}>
                 {`${esDeOtroDia ? etiquetaCuandoDeOtroDia(item.cuando, entrada.fecha) : ETIQUETA_CUANDO[item.cuando] ?? item.cuando}${item.minutos ? ` · ${item.minutos} min` : ''}`}
               </Text>
-              <Text style={styles.tema}>{`${item.materia}: ${item.tema}`}</Text>
+              <Text style={styles.tema}>{`${item.materia}: ${temaVisible(item.tema)}`}</Text>
               <Text style={styles.motivo}>{item.motivo}</Text>
             </View>
           ))}

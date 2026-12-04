@@ -29,6 +29,8 @@ export const olvidarConsejoEnCurso = () => {
 
 /** Spec 254 (CA-5): como mucho 5 consejos recientes, el más nuevo primero. */
 const MAX_RECIENTES = 5;
+/** Spec 313 (CA-1): el consejo guardado se renueva hasta 3 veces por franja si cambian los hitos. */
+const MAX_RENOVACIONES_FRANJA = 3;
 
 async function leerCache() {
   try {
@@ -96,15 +98,15 @@ async function resolver(fechaHoy, franja, contexto, pedir) {
 
   const guardado = await leerCache();
   if (!esGeneracionActual(generacion)) return null;
-  // Spec 263 (CA-2): con otros hitos del día el consejo guardado es viejo; se renueva una sola vez por franja.
-  // Spec 281 (CA-1): agotada la renovación, se queda el guardado.
+  // Spec 263 (CA-2): con otros hitos del día el consejo guardado es viejo y se renueva.
+  // Spec 313 (CA-1): hasta MAX_RENOVACIONES_FRANJA veces por franja; agotadas, se queda el guardado (Spec 281).
   let renovaciones = 0;
   const consejoGuardado =
     guardado && guardado.fecha === fechaHoy && guardado.franja === franja ? validarConsejo(guardado.consejo) : null;
   if (consejoGuardado) {
     if (contexto?.firmaHitos && guardado.firma === contexto.firmaHitos) return consejoGuardado;
-    if ((guardado.renovaciones || 0) >= 1) return consejoGuardado;
-    renovaciones = 1;
+    if ((guardado.renovaciones || 0) >= MAX_RENOVACIONES_FRANJA) return consejoGuardado;
+    renovaciones = (guardado.renovaciones || 0) + 1;
   }
 
   const claveFranja = `${fechaHoy}|${franja}`;
