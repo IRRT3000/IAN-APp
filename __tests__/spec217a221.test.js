@@ -90,13 +90,13 @@ describe('Spec 220: la fila del sueño dice lo que falta', () => {
   test('CA-1 a CA-3', async () => {
     const { rerender } = await render(<TarjetaCheckin checkinHoy={{ animo: 3 }} onGuardar={jest.fn()} />);
     expect(screen.getByRole('header', { name: '¿Cómo estás hoy?' })).toBeTruthy();
-    expect(screen.getByText('Falta')).toBeTruthy();
+    expect(screen.getByText('Sin anotar')).toBeTruthy();
     await rerender(<TarjetaCheckin checkinHoy={{ animo: 3 }} onGuardar={jest.fn()} areas={['animo']} />);
-    expect(screen.queryByText('Falta')).toBeNull();
+    expect(screen.queryByText('Sin anotar')).toBeNull();
     await rerender(<TarjetaCheckin checkinHoy={{ suenoHoras: 7 }} onGuardar={jest.fn()} />);
     expect(screen.getByRole('header', { name: 'Falta tu ánimo de hoy' })).toBeTruthy();
     await rerender(<TarjetaCheckin checkinHoy={undefined} onGuardar={jest.fn()} />);
-    expect(screen.queryByText('Falta')).toBeNull();
+    expect(screen.queryByText('Sin anotar')).toBeNull();
     expect(screen.getByText('—')).toBeTruthy();
   });
 });

@@ -1197,6 +1197,12 @@ export default function EntrenamientosView({
                       cumplida={motivacion.semana.cumplida}
                       etiquetaAccesible={textoFilaSemana.leido}
                     />
+                    {/* Spec 305 (CA-7): con media unidad en la cuenta, se explica de dónde sale. */}
+                    {typeof motivacion.semana.diasEntrenados === 'number' && !Number.isInteger(motivacion.semana.diasEntrenados) ? (
+                      <Text testID="linea-medio-entreno" style={styles.textoVentana}>
+                        Caminar cuenta como medio entreno
+                      </Text>
+                    ) : null}
                     {lineaVentanaEntrenos ? (
                       <Text testID="linea-ventana-entrenos" style={styles.textoVentana}>
                         {lineaVentanaEntrenos}

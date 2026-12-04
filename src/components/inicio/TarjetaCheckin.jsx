@@ -77,7 +77,7 @@ export default function TarjetaCheckin({
   };
 
   // Spec 198 (CA-2): si ya está uno de los dos, se dice qué falta (solo si su área está activa).
-  // Spec 220: el sueño que falta se dice en su fila («Falta»), no en el título sobre los botones de ánimo.
+  // Spec 220: el sueño que falta se dice en su fila («Sin anotar», Spec 305), no en el título sobre los botones de ánimo.
   const cuenta = (area) => !Array.isArray(areas) || areas.includes(area);
   const faltaSueno = animo !== null && sueno === null && cuenta('sueno');
   const titulo = sueno !== null && animo === null && cuenta('animo') ? 'Falta tu ánimo de hoy' : '¿Cómo estás hoy?';
@@ -142,7 +142,7 @@ export default function TarjetaCheckin({
       <View style={styles.filaSueno}>
         <Text style={styles.etiquetaSueno}>Dormiste</Text>
         <Text style={faltaSueno ? styles.valorFalta : styles.valorSueno} accessibilityLiveRegion="polite">
-          {faltaSueno ? 'Falta' : sueno === null ? '—' : textoSueno(sueno)}
+          {faltaSueno ? 'Sin anotar' : sueno === null ? '—' : textoSueno(sueno)}
         </Text>
         {sueno !== null && suenoGuardado === sueno ? <Text style={styles.guardado}>Guardado</Text> : null}
         <BotonPaso

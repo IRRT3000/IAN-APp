@@ -161,10 +161,11 @@ export default function CalculadoraPesoModal({
                   <TextInput
                     accessibilityLabel={esLbsAKg ? 'Peso en libras' : 'Peso en kilogramos'}
                     style={styles.heroInput}
-                    value={inputPeso}
+                    // Spec 305 (CA-5): se guarda con punto para calcular y se muestra con coma.
+                    value={inputPeso.replace('.', ',')}
                     onChangeText={manejarCambioTexto}
                     keyboardType="decimal-pad"
-                    placeholder="0.0"
+                    placeholder="0,0"
                     placeholderTextColor={TOKENS.colors.textMuted}
                     autoFocus={true}
                     maxLength={7}
@@ -194,7 +195,7 @@ export default function CalculadoraPesoModal({
                       !resultado.esValido && styles.valorResultadoInvalido,
                     ]}
                   >
-                    {resultado.esValido ? resultado.valorConvertido : '0.0'}
+                    {resultado.esValido ? String(resultado.valorConvertido).replace('.', ',') : '0,0'}
                   </Text>
                   <Text style={styles.unidadResultado}>
                     {esLbsAKg ? 'kg' : 'lbs'}
@@ -203,8 +204,8 @@ export default function CalculadoraPesoModal({
 
                 <Text style={styles.textoFormula}>
                   {esLbsAKg
-                    ? '1 lb = 0.4536 kg · Redondeo a 1 decimal'
-                    : '1 kg = 2.2046 lbs · Redondeo a 1 decimal'}
+                    ? '1 lb = 0,4536 kg · Redondeo a 1 decimal'
+                    : '1 kg = 2,2046 lbs · Redondeo a 1 decimal'}
                 </Text>
               </View>
 

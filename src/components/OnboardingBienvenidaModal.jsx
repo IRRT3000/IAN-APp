@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import Animated from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { BotonInteractivo, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_GRASA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_NOMBRE, PASO_OBJETIVO, PASO_PROTEINA, PASO_RESUMEN, PASO_RITMO, PASO_SEXO, PRIMER_PASO, ULTIMO_PASO, esPreguntaDeMeta, pasosDelFlujo } from './onboarding/base';
@@ -49,6 +49,17 @@ function OnboardingBienvenidaModal({
   const { areasPreviasRef, diasPreviosRef, sinEntreno, setSinEntreno, hayCambios, rebasarSiSinTocar, insets, anioActual, minAnioPermitido, maxAnioPermitido, escena, nombre, setNombre, focoNombre, setFocoNombre, sexo, setSexo, anioNac, setAnioNac, mesNac, setMesNac, diaNac, setDiaNac, estaturaCm, setEstaturaCm, pesoInicialKg, setPesoInicialKg, pesoPerfilInicial, anioInicio, setAnioInicio, mesInicio, setMesInicio, diaInicio, setDiaInicio, objetivo, setObjetivo, pesoObjetivoKg, setPesoObjetivoKg, erroresCampos, setErroresCampos, refsCampos, ponerTituloPaso, registrarCampo, nivelActividad, setNivelActividad, diasEntrenoSemana, setDiasEntrenoSemana, diasPorDefecto, diasElegidos, setDiasElegidos, ritmoKgSemana, setRitmoKgSemana, preferenciaProteina, setPreferenciaProteina, porcentajeGrasa, setPorcentajeGrasa, ajusteKcal, setAjusteKcal, aguaElegidaMl, setAguaElegidaMl, metaPropiaPrevia, errorValidacion, setErrorValidacion, guardando, setGuardando, perfilConsolidado, setPerfilConsolidado, guardandoRef, heroRingPulse, heroBadgeSV, heroTitleSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroCtaSV, sceneTranslateX, sceneScale, sceneOpacity, bloque1SV, bloque2SV, bloque3SV, edadPulseSV, bioBannerSV, imcProgressSV, metricaPulseSV, timelinePulseSV, objetivoBannerSV, celebCheckScale, celebRingScale, celebHeaderSV, celebFlashBorder, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, celebCtaSV, transicionarAEscena } = useEstadoOnboarding({ modo, modoEdicion, perfilInicial, visible });
   // Spec 108 (B2): cada fallo sube el intento, así el aviso se vuelve a anunciar aunque repita el mensaje.
   const [intentoError, setIntentoError] = useState(0);
+  // Spec 305 (CA-2): en Android, con el teclado abierto no se pinta «Continuar» (tapaba los pesos).
+  const [tecladoAbierto, setTecladoAbierto] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const alAbrir = Keyboard.addListener('keyboardDidShow', () => setTecladoAbierto(true));
+    const alCerrar = Keyboard.addListener('keyboardDidHide', () => setTecladoAbierto(false));
+    return () => {
+      alAbrir.remove();
+      alCerrar.remove();
+    };
+  }, []);
   const setErrorConIntento = useCallback(
     (mensaje) => {
       setErrorValidacion(mensaje);
@@ -82,7 +93,7 @@ function OnboardingBienvenidaModal({
   });
   const { diaSeguro, fechaNacimientoYYYYMMDD, fechaNacimientoLegible, edadCalculada, imcCalculado, clasificacionImc, minAnioInicioPermitido, maxAnioInicioPermitido, obtenerMaxMesInicio, obtenerMaxDiaInicio, anioInicioSeguro, mesInicioSeguro, diaInicioSeguro, fechaInicioEntrenoEfectiva, esFechaInicioHoy, resumenTiempoEntreno, nivelExperienciaIA, datosObjetivoActivo } = useDerivadosOnboarding({ anioActual, anioInicio, anioNac, diaInicio, diaNac, edadPulseSV, escena, estaturaCm, imcProgressSV, maxAnioPermitido, mesInicio, mesNac, metricaPulseSV, minAnioPermitido, objetivo, pesoInicialKg });
   const { menor, ritmosOfrecidos, resumen, seleccionarActividad, seleccionarDias, seleccionarRitmo, seleccionarProteina, elegirGrasaConocida, ajustarGrasa, ajustarKcalResumen, ajustarAguaResumen, asegurarRitmo, restablecerPregunta, guardarMetas } = useAccionesMetas({ rebasarSiSinTocar, ajusteKcal, aguaElegidaMl, diasElegidos, diasEntrenoSemana, diasPorDefecto, estaturaCm, fechaNacimientoYYYYMMDD, modo, nivelActividad, objetivo, perfilInicial, pesoInicialKg, porcentajeGrasa, preferenciaProteina, ritmoKgSemana, setAguaElegidaMl, setAjusteKcal, setDiasElegidos, setDiasEntrenoSemana, setNivelActividad, setPorcentajeGrasa, setPreferenciaProteina, setRitmoKgSemana, sexo });
-  const { cambiarCampo, seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, seleccionarEmpeceHoy, seleccionarNoEntreno, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion } = useAccionesOnboarding({ hayBorrador, reanudarBorrador, borrarBorrador, areasPreviasRef, diasPreviosRef, diasElegidos, sinEntreno, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva: perfilInicial?.onboardingCompletado !== true, metasPendientes: perfilInicial?.metasPendientes === true, metasRespondidasPrevias: perfilInicial?.metasRespondidas, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar: pedirCierre, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoPerfilInicial, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion: setErrorConIntento, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena });
+  const { cambiarCampo, validarCampoMedidas, seleccionarSexo, ajustarDiaNacimiento, ajustarMesNacimiento, ajustarAnioNacimiento, ajustarEstatura, ajustarPesoInicial, seleccionarEmpeceHoy, seleccionarNoEntreno, ajustarDiaInicio, ajustarMesInicio, ajustarAnioInicio, seleccionarObjetivo, handleAvanzarPaso, handleRetrocederPaso, saltarOnboarding, saltarPregunta, handleFinalizarCelebracion } = useAccionesOnboarding({ hayBorrador, reanudarBorrador, borrarBorrador, areasPreviasRef, diasPreviosRef, diasElegidos, sinEntreno, setSinEntreno, setPreferenciaProteina, setDiasEntrenoSemana, setDiasElegidos, altaNueva: perfilInicial?.onboardingCompletado !== true, metasPendientes: perfilInicial?.metasPendientes === true, metasRespondidasPrevias: perfilInicial?.metasRespondidas, diasEntrenoSemana, diasPorDefecto, nivelActividad, asegurarRitmo, flujo, guardarMetas, modo, onCambioFisicoActualizado, onMetasGuardadas, restablecerPregunta, anioActual, anioInicio, anioInicioSeguro, anioNac, bioBannerSV, diaInicio, diaNac, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, guardandoRef, maxAnioInicioPermitido, maxAnioPermitido, mesInicio, mesInicioSeguro, mesNac, minAnioInicioPermitido, minAnioPermitido, modoEdicion, mostrarPesoObjetivo, nombre, objetivo, objetivoBannerSV, obtenerMaxDiaInicio, obtenerMaxMesInicio, onCerrar, onCerrarSinGuardar: pedirCierre, onCompletado, onPerfilActualizado, onSaltar, perfilConsolidado, pesoInicialKg, pesoPerfilInicial, pesoObjetivoKg, refsCampos, setAnioInicio, setAnioNac, setDiaInicio, setDiaNac, setErrorValidacion: setErrorConIntento, setErroresCampos, setEstaturaCm, setGuardando, setMesInicio, setMesNac, setObjetivo, setPerfilConsolidado, setPesoInicialKg, setPesoObjetivoKg, setSexo, sexo, timelinePulseSV, transicionarAEscena });
   const { heroRingOuterStyle, heroRingMidStyle, heroBadgeAnimStyle, heroTitleAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroCtaAnimStyle, sceneContainerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, edadBadgeAnimStyle, bioBannerAnimStyle, imcFillAnimStyle, metricaCardAnimStyle, timelineAnimStyle, objetivoBannerAnimStyle, celebRingAnimStyle, celebCheckAnimStyle, celebHeaderAnimStyle, pasaporteCardBorderStyle, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, celebCtaAnimStyle } = useEstilosAnimadosOnboarding({ bioBannerSV, bloque1SV, bloque2SV, bloque3SV, celebCheckScale, celebCtaSV, celebFlashBorder, celebHeaderSV, celebRingScale, edadPulseSV, heroBadgeSV, heroCtaSV, heroPilar1SV, heroPilar2SV, heroPilar3SV, heroRingPulse, heroTitleSV, imcProgressSV, metricaPulseSV, objetivoBannerSV, pasaporteItem1, pasaporteItem2, pasaporteItem3, pasaporteItem4, pasaporteItem5, pasaporteItem6, sceneOpacity, sceneScale, sceneTranslateX, timelinePulseSV });
 
   // Las funciones de render leen sus variables de este contexto al ejecutarse (Spec 022).
@@ -113,7 +124,7 @@ function OnboardingBienvenidaModal({
     return modoEdicion ? 'Guardar cambios' : 'Guardar perfil';
   };
 
-  Object.assign(ctxRender, { hayBorrador, sinEntreno, sinEntrenoFlujo, seleccionarNoEntreno, anioInicio, cambiarCampo, fechaNacimientoLegible, diaInicio, diaNac, erroresCampos, mesInicio, mostrarPesoObjetivo, pesoObjetivoKg, ponerTituloPaso, refsCampos, registrarCampo, ajustarAguaResumen, ajustarGrasa, ajustarKcalResumen, diasEntrenoSemana, elegirGrasaConocida, enlaceSaltarVisible, flujo, menor, metaPropiaPrevia, modo, nivelActividad, porcentajeGrasa, preferenciaProteina, resumen, ritmoKgSemana, ritmosOfrecidos, saltarPregunta, seleccionarActividad, seleccionarDias, seleccionarProteina, seleccionarRitmo, ajustarAnioInicio, ajustarAnioNacimiento, ajustarDiaInicio, ajustarDiaNacimiento, ajustarEstatura, ajustarMesInicio, ajustarMesNacimiento, ajustarPesoInicial, anioInicioSeguro, anioNac, bioBannerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, clasificacionImc, datosObjetivoActivo, diaInicioSeguro, diaSeguro, edadBadgeAnimStyle, edadCalculada, errorValidacion, esFechaInicioHoy, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, focoNombre, handleAvanzarPaso, handleFinalizarCelebracion, handleRetrocederPaso, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, imcCalculado, imcFillAnimStyle, insets, mesInicioSeguro, mesNac, metricaCardAnimStyle, modoEdicion, nivelExperienciaIA, nombre, objetivo, objetivoBannerAnimStyle, onCerrar, pedirCierre, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, resumenTiempoEntreno, saltarOnboarding, seleccionarEmpeceHoy, seleccionarObjetivo, seleccionarSexo, setErrorValidacion, setFocoNombre, setNombre, sexo, timelineAnimStyle });
+  Object.assign(ctxRender, { validarCampoMedidas, hayBorrador, sinEntreno, sinEntrenoFlujo, seleccionarNoEntreno, anioInicio, cambiarCampo, fechaNacimientoLegible, diaInicio, diaNac, erroresCampos, mesInicio, mostrarPesoObjetivo, pesoObjetivoKg, ponerTituloPaso, refsCampos, registrarCampo, ajustarAguaResumen, ajustarGrasa, ajustarKcalResumen, diasEntrenoSemana, elegirGrasaConocida, enlaceSaltarVisible, flujo, menor, metaPropiaPrevia, modo, nivelActividad, porcentajeGrasa, preferenciaProteina, resumen, ritmoKgSemana, ritmosOfrecidos, saltarPregunta, seleccionarActividad, seleccionarDias, seleccionarProteina, seleccionarRitmo, ajustarAnioInicio, ajustarAnioNacimiento, ajustarDiaInicio, ajustarDiaNacimiento, ajustarEstatura, ajustarMesInicio, ajustarMesNacimiento, ajustarPesoInicial, anioInicioSeguro, anioNac, bioBannerAnimStyle, bloque1AnimStyle, bloque2AnimStyle, bloque3AnimStyle, celebCheckAnimStyle, celebCtaAnimStyle, celebHeaderAnimStyle, celebRingAnimStyle, clasificacionImc, datosObjetivoActivo, diaInicioSeguro, diaSeguro, edadBadgeAnimStyle, edadCalculada, errorValidacion, esFechaInicioHoy, escena, estaturaCm, fechaInicioEntrenoEfectiva, fechaNacimientoYYYYMMDD, focoNombre, handleAvanzarPaso, handleFinalizarCelebracion, handleRetrocederPaso, heroBadgeAnimStyle, heroCtaAnimStyle, heroPilar1AnimStyle, heroPilar2AnimStyle, heroPilar3AnimStyle, heroRingMidStyle, heroRingOuterStyle, heroTitleAnimStyle, imcCalculado, imcFillAnimStyle, insets, mesInicioSeguro, mesNac, metricaCardAnimStyle, modoEdicion, nivelExperienciaIA, nombre, objetivo, objetivoBannerAnimStyle, onCerrar, pedirCierre, pItem1Style, pItem2Style, pItem3Style, pItem4Style, pItem5Style, pItem6Style, pasaporteCardBorderStyle, perfilConsolidado, pesoInicialKg, resumenTiempoEntreno, saltarOnboarding, seleccionarEmpeceHoy, seleccionarObjetivo, seleccionarSexo, setErrorValidacion, setFocoNombre, setNombre, sexo, timelineAnimStyle });
 
   return (
     <ModalAccesible
@@ -167,40 +178,44 @@ function OnboardingBienvenidaModal({
               </Animated.View>
             </ScrollView>
 
-            {/* Barra Inferior Fija Thumb-Zone (54dp) */}
-            <View
-              style={[
-                styles.bottomCtaBar,
-                { paddingBottom: Math.max(insets.bottom, 16) },
-              ]}
-            >
-              {/* Spec 108 (RF-1): con rol de alerta en la web; la key nueva lo vuelve a anunciar. */}
-              <AvisoError
-                key={`error-${intentoError}`}
-                mensaje={errorValidacion}
-                style={styles.errorBannerRow}
-                estiloTexto={styles.errorBannerText}
-                tamanoIcono={14}
-                testID="error-alta"
-              />
-
-              <BotonInteractivo
-                accessibilityLabel={etiquetaCtaWizard()}
-                disabled={guardando}
-                onPress={handleAvanzarPaso}
+            {/* Barra Inferior Fija Thumb-Zone (54dp); con el teclado abierto (Android) solo queda el aviso. */}
+            {!tecladoAbierto || errorValidacion ? (
+              <View
                 style={[
-                  styles.primaryCtaButton,
-                  guardando && styles.primaryCtaButtonDisabled,
+                  styles.bottomCtaBar,
+                  { paddingBottom: Math.max(insets.bottom, 16) },
                 ]}
               >
-                <Text style={styles.primaryCtaText}>{etiquetaCtaWizard()}</Text>
-                <Feather
-                  name={esUltimoDelFlujo ? 'cpu' : 'arrow-right'}
-                  size={18}
-                  color={TOKENS.colors.textInverse}
+                {/* Spec 108 (RF-1): con rol de alerta en la web; la key nueva lo vuelve a anunciar. */}
+                <AvisoError
+                  key={`error-${intentoError}`}
+                  mensaje={errorValidacion}
+                  style={styles.errorBannerRow}
+                  estiloTexto={styles.errorBannerText}
+                  tamanoIcono={14}
+                  testID="error-alta"
                 />
-              </BotonInteractivo>
-            </View>
+
+                {tecladoAbierto ? null : (
+                  <BotonInteractivo
+                    accessibilityLabel={etiquetaCtaWizard()}
+                    disabled={guardando}
+                    onPress={handleAvanzarPaso}
+                    style={[
+                      styles.primaryCtaButton,
+                      guardando && styles.primaryCtaButtonDisabled,
+                    ]}
+                  >
+                    <Text style={styles.primaryCtaText}>{etiquetaCtaWizard()}</Text>
+                    <Feather
+                      name={esUltimoDelFlujo ? 'cpu' : 'arrow-right'}
+                      size={18}
+                      color={TOKENS.colors.textInverse}
+                    />
+                  </BotonInteractivo>
+                )}
+              </View>
+            ) : null}
           </KeyboardAvoidingView>
         )}
 

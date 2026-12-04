@@ -4,7 +4,7 @@
  * el paso alrededor del campo, con sus etiquetas de siempre.
  * Se sincroniza cuando el valor cambia desde fuera (un +/−, la carga del perfil) y no coincide con
  * lo escrito, así que «82,» no se pisa mientras se escribe. No corrige en silencio: un valor fuera
- * de rango se avisa al pulsar «Continuar».
+ * de rango se avisa al pulsar «Continuar» y, en estatura y pesos, también al salir del campo (`onBlur`, Spec 305).
  */
 import React, { useState } from 'react';
 import { TextInput } from '../base/Texto';
@@ -45,6 +45,8 @@ export default function CampoNumeroAlta({
   // Spec 144: con `aceptaFechaCompleta`, 8 cifras seguidas («15031963») se reparten en día, mes y año.
   aceptaFechaCompleta = false,
   alPegarFecha,
+  // Spec 305 (CA-3): opcional, al salir del campo.
+  onBlur,
 }) {
   const [texto, setTexto] = useState(() => aTexto(valor, decimales));
   const [valorVisto, setValorVisto] = useState(valor);
@@ -97,6 +99,7 @@ export default function CampoNumeroAlta({
       aria-invalid={invalido || undefined}
       value={texto}
       onChangeText={alEscribir}
+      onBlur={onBlur}
       keyboardType={decimales > 0 ? 'decimal-pad' : 'number-pad'}
       maxLength={unidad ? 10 : aceptaFechaCompleta ? 8 : maxLength}
       placeholder={placeholder}

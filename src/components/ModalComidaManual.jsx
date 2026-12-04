@@ -31,7 +31,7 @@ import Boton from './base/Boton';
 import { useConfirmarDescarte } from '../utils/useConfirmarDescarte';
 import { numeroEstricto } from '../utils/entradaNumerica';
 import { mostrarAlerta } from '../utils/alertUtils';
-import { Chip } from './base';
+import { Chip, ContadorCaracteres } from './base';
 import { FACTORES_PORCION, escalarPlato, textoFactor } from '../utils/buscarPlatos';
 
 export const AVISO_NO_ES_COMIDA =
@@ -460,6 +460,10 @@ export default function ModalComidaManual({
                 placeholder="Ej. Pollo con arroz"
                 placeholderTextColor={TOKENS.colors.textMuted}
               />
+              {/* Spec 305 (CA-8): cerca del tope se ve cuánto queda (el tope lo pone `maxLength`, sin recorte al guardar). */}
+              {nombre.length >= LIMITE_NOMBRE_COMIDA * 0.8 ? (
+                <ContadorCaracteres actual={nombre.length} max={LIMITE_NOMBRE_COMIDA} />
+              ) : null}
 
               {conIA ? (
                 <>

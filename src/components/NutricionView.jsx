@@ -1279,7 +1279,10 @@ export default function NutricionView({
                     <FotoPersistida uri={foto} style={styles.miniaturaComida} resizeMode="cover" />
                   ) : null}
                   <View style={styles.infoTarjetaComida}>
-                    <Text style={styles.descripcionComida}>{tituloComida}</Text>
+                    {/* Spec 305 (CA-8): un nombre largo ocupa hasta dos líneas y luego «…». */}
+                    <Text style={styles.descripcionComida} numberOfLines={2} ellipsizeMode="tail">
+                      {tituloComida}
+                    </Text>
                     <Text style={styles.textoMacrosDesglose}>
                       {sinCalorias
                         ? 'Sin calorías'
