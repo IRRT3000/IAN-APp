@@ -131,7 +131,8 @@ describe('Caracterización CambioFisicoView (Spec 022)', () => {
     await avanzarTiempo();
     await fireEvent.press(screen.getByText(/Continuar a báscula y hora/));
     await avanzarTiempo();
-    expect(screen.getByText('Analizar con Gemini')).toBeTruthy();
+    // Spec 311 (CA-5a): el texto visible es «Analizar con IA»; el nombre accesible es el mismo (WCAG 2.5.3).
+    expect(screen.getByText('Analizar con IA')).toBeTruthy();
     expect(toJSON()).toMatchSnapshot();
     unmount();
   });

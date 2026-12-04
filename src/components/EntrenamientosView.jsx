@@ -1211,7 +1211,9 @@ export default function EntrenamientosView({
                   </View>
                 ) : null}
                 <FilaMetricas
-                  items={
+                  // Spec 311 (CA-5b): el valor arriba y la etiqueta abajo; así los valores quedan alineados
+                  // aunque «Kilos movidos» ocupe dos líneas.
+                  items={(
                     sinPesas
                       ? [
                           { etiqueta: 'Ejercicios', valor: String(fuerzaFecha.length) },
@@ -1226,7 +1228,7 @@ export default function EntrenamientosView({
                           // Spec 192: el cardio del día también cuenta con pesas.
                           ...metricaCardio,
                         ]
-                  }
+                  ).map((m) => ({ ...m, style: styles.metricaValorArriba }))}
                   style={styles.filaMetricasArriba}
                 />
                 {/* Spec 064: cada franja solo en los días a los que se refiere (el estado se conserva). */}
@@ -1480,6 +1482,7 @@ const styles = StyleSheet.create({
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
   filaMetricasArriba: { alignItems: 'flex-start' },
+  metricaValorArriba: { flexDirection: 'column-reverse' },
   filaSecundarios: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },
   filaSecundariosApilada: { flexDirection: 'column', alignItems: 'flex-start' },
   bloqueSemana: { marginBottom: TOKENS.spacing.md },

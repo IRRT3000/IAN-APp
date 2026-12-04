@@ -264,14 +264,14 @@ describe('CA-4: Físico y Configuración sin perfil completo', () => {
     });
     alerta.mockRestore();
     await fireEvent.press(await screen.findByRole('button', { name: 'Continuar a báscula y hora' }));
-    const boton = await screen.findByRole('button', { name: 'Analizar con Gemini' });
+    const boton = await screen.findByRole('button', { name: 'Analizar con IA' });
     expect(boton).toBeDisabled();
     expect(screen.getByText('Ajusta tu peso con los botones antes de analizar.')).toBeTruthy();
     await fireEvent.press(boton);
     expect(analizar).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Ajustar peso +1 kilogramos' }));
-    expect(screen.getByRole('button', { name: 'Analizar con Gemini' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Analizar con IA' })).not.toBeDisabled();
     expect(screen.queryByText('Ajusta tu peso con los botones antes de analizar.')).toBeNull();
   });
 

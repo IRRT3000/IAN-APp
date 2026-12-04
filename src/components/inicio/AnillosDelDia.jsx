@@ -55,19 +55,15 @@ function CeldaAnillo({ a, base }) {
         <AnilloProgreso valor={vistaAnillo.valor} meta={a.meta} color={a.color} cumplida={a.cumplida} {...anillo}>
           <Feather name={a.icono} size={20} color={C.textSecondary} />
         </AnilloProgreso>
-        <View style={styles.filaCifra}>
+        {/* Spec 311 (CA-1): cifra y meta en un solo Text; la meta no se recorta en Android y, si no cabe, baja entera. */}
+        <Text style={styles.lineaCifra}>
           {typeof cifraMostrada === 'number' ? (
             <ContadorAnimado valor={cifraMostrada} formato={a.formato} style={styles.cifra} {...cifra} />
           ) : (
             <Text style={[styles.cifra, a.cifraApagada && styles.cifraApagada]}>{cifraMostrada}</Text>
           )}
-          {/* Spec 304 (CA-6): la meta no se encoge; si no cabe junto a la cifra, baja entera a su línea. */}
-          {a.metaTexto ? (
-            <Text style={styles.meta} numberOfLines={2}>
-              {a.metaTexto}
-            </Text>
-          ) : null}
-        </View>
+          {a.metaTexto ? <Text style={styles.meta}>{' '}{a.metaTexto}</Text> : null}
+        </Text>
         <Text style={styles.etiqueta}>{a.etiqueta}</Text>
       </Pulsable>
     </View>
@@ -104,14 +100,7 @@ const styles = StyleSheet.create({
   fila: { flexDirection: 'row', flexWrap: 'wrap', rowGap: TOKENS.spacing.md },
   celda: { flexGrow: 1, minWidth: 0 },
   pulsable: { alignItems: 'center', gap: TOKENS.spacing.xs, minHeight: TOKENS.touchTarget.minSize, paddingVertical: TOKENS.spacing.xs },
-  filaCifra: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    alignItems: 'baseline',
-    columnGap: TOKENS.spacing.xs, // separa valor y meta solo si van en la misma línea
-    marginTop: TOKENS.spacing.xs,
-  },
+  lineaCifra: { marginTop: TOKENS.spacing.xs, textAlign: 'center' },
   cifra: { ...TOKENS.typography.headline, color: C.textPrimary, fontVariant: ['tabular-nums'] },
   // Spec 160 (CA-2): «Anotar» en ánimo y sueño sin dato, en color apagado (texto, no cifra).
   cifraApagada: { color: C.textMuted },

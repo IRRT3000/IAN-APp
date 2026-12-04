@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from './base/Texto';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
@@ -35,6 +35,17 @@ function BarraNavegacionInferior({
   const escala = Math.min(useEscalaEfectiva(), TOKENS.escalaTexto.compacta);
   // Spec 269 (CA-9): en la web con poco alto, pestañas de 44 px solo con icono (el nombre accesible no cambia).
   const baja = useVentanaBaja();
+  // Spec 311 (CA-3): en Android la barra subía sobre el teclado; mientras está abierto, no se pinta.
+  const [tecladoAbierto, setTecladoAbierto] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const alAbrir = Keyboard.addListener('keyboardDidShow', () => setTecladoAbierto(true));
+    const alCerrar = Keyboard.addListener('keyboardDidHide', () => setTecladoAbierto(false));
+    return () => {
+      alAbrir.remove();
+      alCerrar.remove();
+    };
+  }, []);
 
   // 5 Pestañas oficiales con iconografía Feather exclusiva (CERO EMOJIS)
   const TODAS = [
@@ -68,6 +79,8 @@ function BarraNavegacionInferior({
       onCambiarVista(id);
     }
   };
+
+  if (tecladoAbierto) return null;
 
   return (
     <View

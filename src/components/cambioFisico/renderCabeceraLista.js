@@ -26,7 +26,7 @@ const fechaCortaFoto = (fecha, fechaHoy) => {
 };
 
 export const crearRenderCabeceraLista = (ctx) => (...args) => {
-  const { abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, analizando, avisoLimiteFotos, claveIA, fechaHoy, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, pesoObjetivo, quitarFotoSeleccionada, textoProgreso, totalChequeos } = ctx;
+  const { alMedirBandeja, alMedirCabeceraFotos, alMedirSeccionFotos, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, analizando, avisoLimiteFotos, claveIA, fechaHoy, fotosSeleccionadas, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, pesoObjetivo, quitarFotoSeleccionada, textoProgreso, totalChequeos } = ctx;
   const limiteAlcanzado = analizando || fotosSeleccionadas.length >= MAX_FOTOS_POR_ANALISIS;
   // Spec 107 (RF-6, D3): en la web no hay cámara; «Nuevas» abre la galería.
   const conCamara = Platform.OS !== 'web';
@@ -54,11 +54,11 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
         }
       : undefined;
   const renderCabeceraLista = () => (
-            <View>
+            <View onLayout={alMedirCabeceraFotos}>
               {/* Spec 032: evolución del peso con todos los registros, no solo los del día elegido. */}
               <GraficaPeso registros={listaRegistros} pesoObjetivo={pesoObjetivo} />
 
-              <Seccion titulo="Fotos" accion={accionComparar}>
+              <Seccion titulo="Fotos" accion={accionComparar} onLayout={alMedirSeccionFotos}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiraFotos}>
                   <Pulsable
                     accessibilityRole="button"
@@ -91,7 +91,7 @@ export const crearRenderCabeceraLista = (ctx) => (...args) => {
                 ) : null}
   
                 {fotosSeleccionadas.length > 0 ? (
-                  <View style={styles.contenedorPreviaFotos}>
+                  <View style={styles.contenedorPreviaFotos} onLayout={alMedirBandeja}>
                     <Text style={styles.textoContadorFotos} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
                       {fotosSeleccionadas.length}/{MAX_FOTOS_POR_ANALISIS} fotos
                     </Text>

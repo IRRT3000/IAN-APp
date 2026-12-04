@@ -7,9 +7,9 @@ import { View } from 'react-native';
 import EncabezadoSeccion from './EncabezadoSeccion';
 import { TOKENS } from '../../theme/tokens';
 
-export default function Seccion({ titulo, etiquetaAccesible, accion, primera = false, children, style, testID }) {
+export default function Seccion({ titulo, etiquetaAccesible, accion, primera = false, children, style, testID, onLayout }) {
   return (
-    <View testID={testID} style={[{ marginTop: primera ? 0 : TOKENS.layout.sectionGap }, style]}>
+    <View testID={testID} onLayout={onLayout} style={[{ marginTop: primera ? 0 : TOKENS.layout.sectionGap }, style]}>
       {titulo ? <EncabezadoSeccion etiqueta={titulo} etiquetaAccesible={etiquetaAccesible} accion={accion} /> : null}
       {children}
     </View>

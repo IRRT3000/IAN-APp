@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, View, useWindowDimensions } from 'react-native';
 import ModalAnotarPeso from './cambioFisico/ModalAnotarPeso';
 import ModalPesoObjetivo from './cambioFisico/ModalPesoObjetivo';
@@ -25,6 +25,8 @@ import { usePesoObjetivo } from '../utils/usePesoObjetivo';
 import { PERFIL_USUARIO_BASE } from '../services/storage';
 import { TOKENS } from '../theme/tokens';
 
+// Spec 311 (CA-4): la bandeja queda por debajo de la barra compacta de arriba.
+const MARGEN_BANDEJA = TOKENS.touchTarget.barHeight + TOKENS.spacing.md;
 
 export default function CambioFisicoView({
   cambiosExternos,
@@ -119,6 +121,29 @@ export default function CambioFisicoView({
   const huecoBarra = { paddingBottom: altoFijoAbajo + TOKENS.spacing.md };
   const extraLista = useMemo(() => ({ claveIA, expandidos, verTodoHistorial }), [claveIA, expandidos, verTodoHistorial]);
 
+  // Spec 311 (CA-4): al pasar de 0 a 1 o más fotos, la lista baja hasta la bandeja. Su posición en el contenido
+  // es la suma de los `y` medidos con onLayout: cabecera (tras el título), sección «Fotos» y bandeja.
+  const listaRef = useRef(null);
+  const posBandejaRef = useRef({ cabecera: 0, seccion: 0, bandeja: null });
+  const nFotos = fotosSeleccionadas.length;
+  useEffect(() => {
+    // Sin fotos la bandeja se desmonta: su primera medida al volver a montarse es la que desplaza.
+    if (nFotos === 0) posBandejaRef.current = { ...posBandejaRef.current, bandeja: null };
+  }, [nFotos]);
+  const medirParte = useCallback((parte, e) => {
+    const y = e?.nativeEvent?.layout?.y;
+    if (typeof y !== 'number' || !Number.isFinite(y)) return;
+    const recienMontada = parte === 'bandeja' && posBandejaRef.current.bandeja === null;
+    posBandejaRef.current = { ...posBandejaRef.current, [parte]: y };
+    if (!recienMontada) return;
+    const { cabecera, seccion, bandeja } = posBandejaRef.current;
+    const offset = Math.max(0, cabecera + seccion + bandeja - MARGEN_BANDEJA);
+    requestAnimationFrame(() => listaRef.current?.scrollToOffset({ offset, animated: true }));
+  }, []);
+  const alMedirCabeceraFotos = useCallback((e) => medirParte('cabecera', e), [medirParte]);
+  const alMedirSeccionFotos = useCallback((e) => medirParte('seccion', e), [medirParte]);
+  const alMedirBandeja = useCallback((e) => medirParte('bandeja', e), [medirParte]);
+
   // Spec 308 (CA-4): a menos de 400 px los botones de la báscula van en columna.
   const { width: anchoVentana } = useWindowDimensions();
   // Las funciones de render leen sus variables de este contexto al ejecutarse (Spec 022).
@@ -141,11 +166,13 @@ export default function CambioFisicoView({
           pesoBasePerfil
         )} kg)`;
 
-  Object.assign(ctxRender, { anchoVentana, abrirHojaObjetivo, abrirModalMeta, abrirModalPeso, alternarExpandido, alternarVerTodoHistorial, verTodoHistorial, claveIA, expandidos, objetivoActivo, irAConfiguracionIA, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, comparandoId, confirmarYAnalizarCambioFisico, edadInfo, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilReal, pesoAjustado, pesoObjetivo, pesoSeleccionadoKg, quitarFotoSeleccionada, setModalVisible, setMomentoDia, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, totalChequeos });
+  // eslint-disable-next-line react-hooks/refs -- Spec 311 (CA-4): los alMedir* leen refs solo en onLayout, no al renderizar.
+  Object.assign(ctxRender, { anchoVentana, alMedirBandeja, alMedirCabeceraFotos, alMedirSeccionFotos, abrirHojaObjetivo, abrirModalMeta, abrirModalPeso, alternarExpandido, alternarVerTodoHistorial, verTodoHistorial, claveIA, expandidos, objetivoActivo, irAConfiguracionIA, fechaHoy, abrirCamara, abrirGaleria, abrirMenuInteractivoPreAnalisis, ajustarHora12, ajustarMinutos12, ajustarPesoBascula, alturaCmPerfil, alturaMetrosPerfil, analizando, avisoLimiteFotos, comparandoId, confirmarYAnalizarCambioFisico, edadInfo, fechaSeleccionada, fotosSeleccionadas, hora12, limpiarFotosSeleccionadas, listaRegistros, manejarComparacionEnUnToque, mensajeError, minutos12, modalVisible, momentoDia, onAbrirEdicionPerfil, onCompletarPerfil, perfilReal, pesoAjustado, pesoObjetivo, pesoSeleccionadoKg, quitarFotoSeleccionada, setModalVisible, setMomentoDia, borrarRegistro, textoDiferenciaBase, textoProgreso, tiempoEntrenoInfo, totalChequeos });
 
   return (
     <View style={styles.contenedor}>
       <FlatList
+        ref={listaRef}
         testID="lista-fisico"
         data={itemsVisibles}
         keyExtractor={(item) => String(item.id)}

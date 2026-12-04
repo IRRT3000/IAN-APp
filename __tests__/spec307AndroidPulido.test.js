@@ -63,7 +63,7 @@ describe('CA-1: «Contexto del chequeo» cabe', () => {
   test('«Cancelar» y la acción de IA quedan fuera del ScrollView, que encoge', async () => {
     await montar({ disponible: true, cargando: false });
     expect(dentroDeScroll(screen.getByRole('button', { name: 'Cancelar' }))).toBe(false);
-    expect(dentroDeScroll(screen.getByRole('button', { name: 'Analizar con Gemini' }))).toBe(false);
+    expect(dentroDeScroll(screen.getByRole('button', { name: 'Analizar con IA' }))).toBe(false);
     expect(dentroDeScroll(screen.getByText(/^Contexto del chequeo/))).toBe(true);
     const scroll = scrollDe(screen.getByText(/^Contexto del chequeo/));
     expect(plano(scroll.props.style).flexShrink).toBe(1);
@@ -237,7 +237,8 @@ describe('CA-6: detalles', () => {
 
   test('(f) el nombre de «Registrar comida» se ata al ancho de la tarjeta', () => {
     const modal = leer('src/components/ModalComidaManual.jsx');
-    expect(modal).toMatch(/style=\{\[styles\.inputSimple, propios\.campoNombre\]\}/);
+    // Spec 311 (CA-2): el borde y el ancho los lleva el View que envuelve al TextInput.
+    expect(modal).toMatch(/style=\{\[styles\.inputSimple, propios\.campoNombre, propios\.marcoNombre\]\}/);
     // Spec 308 (CA-5): sin maxWidth en porcentaje (dejaba el borde derecho 1–2 px fuera).
     expect(modal).toMatch(/campoNombre: \{ alignSelf: 'stretch' \}/);
   });

@@ -452,15 +452,18 @@ export default function ModalComidaManual({
                 />
               ) : null}
               <Text style={styles.etiquetaCampo}>Nombre del plato</Text>
-              <TextInput
-                accessibilityLabel="Nombre del plato, obligatorio"
-                style={[styles.inputSimple, propios.campoNombre]}
-                value={nombre}
-                onChangeText={setNombre}
-                maxLength={LIMITE_NOMBRE_COMIDA}
-                placeholder="Ej. Pollo con arroz"
-                placeholderTextColor={TOKENS.colors.textMuted}
-              />
+              {/* Spec 311 (CA-2): el borde lo dibuja el View; así Android pinta el lado derecho aunque el texto se desplace. */}
+              <View style={[styles.inputSimple, propios.campoNombre, propios.marcoNombre]}>
+                <TextInput
+                  accessibilityLabel="Nombre del plato, obligatorio"
+                  style={propios.textoNombre}
+                  value={nombre}
+                  onChangeText={setNombre}
+                  maxLength={LIMITE_NOMBRE_COMIDA}
+                  placeholder="Ej. Pollo con arroz"
+                  placeholderTextColor={TOKENS.colors.textMuted}
+                />
+              </View>
               {/* Spec 305 (CA-8): cerca del tope se ve cuánto queda (el tope lo pone `maxLength`, sin recorte al guardar). */}
               {nombre.length >= LIMITE_NOMBRE_COMIDA * 0.8 ? (
                 <ContadorCaracteres actual={nombre.length} max={LIMITE_NOMBRE_COMIDA} />
@@ -650,6 +653,13 @@ const propios = StyleSheet.create({
   // Spec 307 (CA-6f): en Android el campo de una línea crecía con el texto y se cortaba por la derecha;
   // se ata al ancho de la tarjeta. Spec 308 (CA-5): sin `maxWidth: '100%'`, que al redondear lo hacía 1–2 px más ancho.
   campoNombre: { alignSelf: 'stretch' },
+  marcoNombre: { justifyContent: 'center', paddingHorizontal: 0 },
+  textoNombre: {
+    color: TOKENS.colors.textPrimary,
+    fontSize: TOKENS.fontSize.md,
+    minHeight: TOKENS.touchTarget.minSize,
+    paddingHorizontal: TOKENS.spacing.sm + 4,
+  },
   filaPorcion: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   botonMisComidas: { marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.sm },
   avisoMacros: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: TOKENS.spacing.xs, marginTop: TOKENS.spacing.sm },

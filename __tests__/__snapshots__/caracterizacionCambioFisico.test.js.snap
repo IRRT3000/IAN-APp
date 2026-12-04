@@ -53,7 +53,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           subtitulo="Lunes, 23 de noviembre"
           titulo="Físico"
         />
-        <View>
+        <View
+          onLayout={[Function]}
+        >
           <GraficaPeso
             pesoObjetivo={null}
             registros={
@@ -107,6 +109,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 "texto": "Comparar",
               }
             }
+            onLayout={[Function]}
             titulo="Fotos"
           >
             <ScrollView
@@ -352,7 +355,9 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             </Text>
           </View>
         </View>
-        <View>
+        <View
+          onLayout={[Function]}
+        >
           <View
             onLayout={[Function]}
             testID="bloque-peso"
@@ -426,6 +431,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             </View>
           </View>
           <View
+            onLayout={[Function]}
             style={
               [
                 {
@@ -2340,12 +2346,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           subtitulo="Lunes, 23 de noviembre"
           titulo="Físico"
         />
-        <View>
+        <View
+          onLayout={[Function]}
+        >
           <GraficaPeso
             pesoObjetivo={null}
             registros={[]}
           />
           <Seccion
+            onLayout={[Function]}
             titulo="Fotos"
           >
             <ScrollView
@@ -2403,6 +2412,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               </Pulsable>
             </ScrollView>
             <View
+              onLayout={[Function]}
               style={
                 {
                   "marginTop": 12,
@@ -2714,8 +2724,11 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             </Text>
           </View>
         </View>
-        <View>
+        <View
+          onLayout={[Function]}
+        >
           <View
+            onLayout={[Function]}
             style={
               [
                 {
@@ -2874,6 +2887,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
               </View>
             </RCTScrollView>
             <View
+              onLayout={[Function]}
               style={
                 {
                   "marginTop": 12,
@@ -5187,7 +5201,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             </Text>
           </View>
           <View
-            accessibilityLabel="Analizar con Gemini"
+            accessibilityLabel="Analizar con IA"
             accessibilityRole="button"
             accessibilityState={
               {
@@ -5241,7 +5255,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 ]
               }
             >
-              Analizar con Gemini
+              Analizar con IA
             </Text>
           </View>
         </View>
@@ -5322,12 +5336,15 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           subtitulo="Lunes, 23 de noviembre"
           titulo="Físico"
         />
-        <View>
+        <View
+          onLayout={[Function]}
+        >
           <GraficaPeso
             pesoObjetivo={null}
             registros={[]}
           />
           <Seccion
+            onLayout={[Function]}
             titulo="Fotos"
           >
             <ScrollView
@@ -5492,8 +5509,11 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             </Text>
           </View>
         </View>
-        <View>
+        <View
+          onLayout={[Function]}
+        >
           <View
+            onLayout={[Function]}
             style={
               [
                 {

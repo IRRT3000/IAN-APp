@@ -139,7 +139,7 @@ describe('Spec 162', () => {
     alerta.mockRestore();
     await fireEvent.press(await screen.findByRole('button', { name: 'Continuar a báscula y hora' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Ajustar peso +1 kilogramos' }));
-    const pulsado = fireEvent.press(screen.getByRole('button', { name: 'Analizar con Gemini' }));
+    const pulsado = fireEvent.press(screen.getByRole('button', { name: 'Analizar con IA' }));
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.getByTestId('esqueleto-fisico', OCULTOS)).toBeTruthy();
     expect(screen.getByText('Analizando cambio físico y balance del día...')).toBeTruthy();

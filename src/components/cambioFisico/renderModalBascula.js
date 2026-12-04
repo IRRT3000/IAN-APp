@@ -174,7 +174,8 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                 {/* Mientras no se sabe si hay clave, un hueco de la misma altura (nunca el botón activo). */}
                 {claveIA?.disponible !== true ? (
                   <BotonIA
-                    texto="Analizar con Gemini"
+                    texto="Analizar con IA"
+                    etiquetaAccesible="Analizar con IA"
                     disponible={false}
                     cargando={claveIA?.cargando !== false}
                     tamano="grande"
@@ -183,7 +184,7 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                   />
                 ) : (
                   <Tocable
-                    accessibilityRole="button" accessibilityLabel="Analizar con Gemini" aria-busy={analizando || undefined}
+                    accessibilityRole="button" accessibilityLabel="Analizar con IA" aria-busy={analizando || undefined}
                     aria-disabled={analizando || !pesoAjustado}
                     style={[
                       styles.botonConfirmarModal,
@@ -195,7 +196,8 @@ export const crearRenderModalBascula = (ctx) => (...args) => {
                     onPress={confirmarYAnalizarCambioFisico}
                   >
                     <Text style={[styles.textoConfirmarModal, (analizando || !pesoAjustado) && styles.textoDeshabilitado]}>
-                      Analizar con Gemini
+                      {/* Spec 311 (CA-5a): texto corto para que quepa en una línea a 360 dp; la etiqueta accesible es la misma (WCAG 2.5.3). */}
+                      Analizar con IA
                     </Text>
                   </Tocable>
                 )}
