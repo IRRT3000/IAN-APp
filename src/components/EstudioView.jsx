@@ -52,6 +52,7 @@ import SesionEstudioModal from './SesionEstudioModal';
 import DetalleSesionEstudioModal from './DetalleSesionEstudioModal';
 import GestionMateriasModal from './GestionMateriasModal';
 import ResumenEstudioCard from './ResumenEstudioCard';
+import { hayApuntesHoy } from '../utils/resumenEstudio';
 import TarjetaPlanRepaso from './estudio/TarjetaPlanRepaso';
 import EstadisticasEstudioCard from './EstadisticasEstudioCard';
 import HojaMetaEstudio from './estudio/HojaMetaEstudio';
@@ -550,30 +551,11 @@ export default function EstudioView({
                     style={styles.banner}
                   />
                 ) : null}
-                <EncabezadoSeccion
-                  etiqueta={materiaFiltro ? 'Sesiones' : esHoy ? 'Sesiones de hoy' : `Sesiones del ${fechaCortaDia}`}
-                />
-              </>
-            }
-            ListEmptyComponent={
-              <EstadoVacio
-                icono="book-open"
-                frase={
-                  materiaFiltro
-                    ? 'Aún no hay sesiones de esta materia. Pulsa «Nueva sesión» para registrar una.'
-                    : esHoy
-                      ? 'Aún no hay sesiones hoy.'
-                      : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
-                }
-              />
-            }
-            ListFooterComponent={
-              !materiaFiltro ? (
-                <>
-                  {/* Spec 291 (CA-5): resumen del día y plan de repaso como filas bajo «Con IA». */}
+                {/* Spec 291 (CA-5) y Spec 317 (CA-1): resumen del día y plan de repaso como filas bajo «Con IA», antes de las sesiones. */}
+                {!materiaFiltro ? (
                   <Seccion titulo="Con IA">
-                    {/* Spec 043: sin sesiones ni resumen guardado no se muestra (antes era un aviso vacío). */}
-                    {sesionesDelDia.length > 0 || entradaResumen ? (
+                    {/* Spec 043 y Spec 317 (CA-2): solo con resumen guardado o, hoy, con apuntes que analizar. */}
+                    {entradaResumen || (esHoy && hayApuntesHoy(sesionesDelDia)) ? (
                     <View ref={resumenRef} collapsable={false}>
                     <ResumenEstudioCard
                       esHoy={esHoy}
@@ -595,6 +577,27 @@ export default function EstudioView({
                       onIrAConfiguracion={onAbrirConfiguracion}
                     />
                   </Seccion>
+                ) : null}
+                <EncabezadoSeccion
+                  etiqueta={materiaFiltro ? 'Sesiones' : esHoy ? 'Sesiones de hoy' : `Sesiones del ${fechaCortaDia}`}
+                />
+              </>
+            }
+            ListEmptyComponent={
+              <EstadoVacio
+                icono="book-open"
+                frase={
+                  materiaFiltro
+                    ? 'Aún no hay sesiones de esta materia. Pulsa «Nueva sesión» para registrar una.'
+                    : esHoy
+                      ? 'Aún no hay sesiones hoy.'
+                      : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
+                }
+              />
+            }
+            ListFooterComponent={
+              !materiaFiltro ? (
+                <>
                   {/* Spec 033: estadísticas con todo el historial. */}
                   <EstadisticasEstudioCard
                     sesiones={sesionesExternas}

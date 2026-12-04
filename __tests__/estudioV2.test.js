@@ -56,8 +56,9 @@ describe('CA-1: Estudio v2', () => {
     expect(screen.queryByText('Resumen de hoy')).toBeNull();
   });
 
-  it('con una sesión hoy aparece el resumen con IA', async () => {
-    await montar({ sesionesExternas: [sesion('s1', HOY)] });
+  it('con una sesión hoy con apuntes aparece el resumen con IA', async () => {
+    // Spec 317 (CA-2): sin apuntes la fila ya no sale; con apuntes, sí.
+    await montar({ sesionesExternas: [{ ...sesion('s1', HOY), apuntes: 'Causas de la Revolución' }] });
     expect(screen.getByText('Resumen de hoy')).toBeTruthy();
   });
 

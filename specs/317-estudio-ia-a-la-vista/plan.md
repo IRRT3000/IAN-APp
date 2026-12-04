@@ -1,0 +1,7 @@
+# Plan Spec 317
+
+1. `src/components/EstudioView.jsx` (816 líneas: leer por rangos; sección en ~545-615): mover el bloque `<Seccion titulo="Con IA">…</Seccion>` (con su `View ref={resumenRef}`, `ResumenEstudioCard` y `TarjetaPlanRepaso`) desde `ListFooterComponent` a `ListHeaderComponent`, justo antes de `<EncabezadoSeccion etiqueta=…Sesiones…/>` y después del `BannerHistorial`. Solo cuando `!materiaFiltro`. `EstadisticasEstudioCard` se queda en el pie.
+2. Revisar que el scroll a `resumenRef` (si hay algún `scrollTo` o `measure` que lo use) siga funcionando con la nueva posición; ajustar solo si se rompe.
+3. Misma vista: la condición para pintar `ResumenEstudioCard` pasa de `sesionesDelDia.length > 0 || entradaResumen` a `entradaResumen || (esHoy && hayApuntesHoy(sesionesDelDia))`, importando `hayApuntesHoy` de donde lo importa `ResumenEstudioCard.jsx`. Con eso la fila apagada por «Registra al menos una sesión» o «Añade apuntes» deja de verse (CA-2). No tocar `ResumenEstudioCard.jsx` salvo que un test lo exija.
+4. Test nuevo `__tests__/spec317EstudioIAALaVista.test.js`: orden cabecera (Con IA antes de Sesiones), fila oculta sin apuntes, visible con apuntes, filtro de materia sin cambios. Actualizar a propósito los tests que esperen «Con IA» en el pie o la fila apagada (buscar con grep `Con IA`, `boton-analizar-estudio`, `Añade apuntes` en `__tests__/`), anotándolos en `tasks.md`.
+5. `npm run gate` una vez al final.

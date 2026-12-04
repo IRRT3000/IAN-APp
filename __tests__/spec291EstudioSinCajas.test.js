@@ -334,7 +334,8 @@ describe('CA-5: «Con IA» en filas', () => {
   usarMiercoles();
 
   test('Estudio: sección «Con IA» con «Resumen de hoy» y «Plan de repaso» como filas', async () => {
-    await montar();
+    // Spec 317 (CA-2): «Resumen de hoy» solo sale con apuntes de hoy.
+    await montar({ sesionesExternas: [{ ...SESIONES[0], apuntes: 'Present perfect' }, ...SESIONES.slice(1)] });
     expect(screen.getByRole('header', { name: 'Con IA' })).toBeTruthy();
     expect(screen.getByTestId('boton-analizar-estudio')).toBeTruthy();
     expect(screen.getByText('Resumen de hoy')).toBeTruthy();
