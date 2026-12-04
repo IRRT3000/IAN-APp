@@ -606,7 +606,7 @@ export default function EstudioView({
               ) : null
             }
             contentContainerStyle={[
-              styles.listaContenido,
+              // Spec 309 (CA-6): sin el salto de 4 px; la cabecera queda como en Entrenos.
               // Spec 093: hueco = bottom de la barra + su alto + spacing.md, para que nada quede detrás.
               // Spec 105g: el alto es el medido (con letra grande la barra crece).
               // Spec 304 (CA-2): el aire pasa a spacing.xl, como en Nutrición.
@@ -786,9 +786,6 @@ const styles = StyleSheet.create({
   botonNuevaSesion: { flex: 1 },
   areaListaAnimada: {
     flex: 1,
-  },
-  listaContenido: {
-    paddingTop: 4,
   },
   estadoCargando: {
     flex: 1,

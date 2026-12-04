@@ -6,6 +6,7 @@ import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, View } from 'reac
 import ModalAccesible from './ModalAccesible';
 import { Text } from './base/Texto';
 import { TOKENS } from '../theme/tokens';
+import { ICONOS } from '../theme/iconos';
 import AvisoError from './base/AvisoError';
 import { styles } from './onboarding/estilos';
 import { useBorradorAlta } from './onboarding/useBorradorAlta';
@@ -208,7 +209,7 @@ function OnboardingBienvenidaModal({
                   >
                     <Text style={styles.primaryCtaText}>{etiquetaCtaWizard()}</Text>
                     <Feather
-                      name={esUltimoDelFlujo ? 'cpu' : 'arrow-right'}
+                      name={esUltimoDelFlujo ? ICONOS.guardar : 'arrow-right'}
                       size={18}
                       color={TOKENS.colors.textInverse}
                     />

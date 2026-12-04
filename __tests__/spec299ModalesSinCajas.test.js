@@ -149,7 +149,7 @@ describe('Spec 299 Parte A: render', () => {
     expect(screen.getByText('45 min')).toBeTruthy();
     expect(screen.getByText('Tema estudiado')).toBeTruthy();
     expect(screen.getByText('Apuntes y notas')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Cerrar detalle de sesión' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Editar sesión' })).toBeTruthy();
   });
 

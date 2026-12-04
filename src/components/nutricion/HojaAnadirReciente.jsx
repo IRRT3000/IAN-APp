@@ -45,7 +45,7 @@ export default function HojaAnadirReciente({
             <Text style={styles.tituloCabecera} accessibilityRole="header" aria-level={2}>
               Añadir comida
             </Text>
-            <Tocable accessibilityRole="button" accessibilityLabel="Cerrar sin añadir" style={styles.botonCerrar} onPress={onCancelar}>
+            <Tocable accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.botonCerrar} onPress={onCancelar}>
               <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
             </Tocable>
           </View>

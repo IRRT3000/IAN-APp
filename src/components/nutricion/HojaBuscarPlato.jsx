@@ -228,7 +228,7 @@ export default function HojaBuscarPlato({
               </Text>
               <Tocable
                 accessibilityRole="button"
-                accessibilityLabel="Cerrar la búsqueda"
+                accessibilityLabel="Cerrar"
                 style={styles.botonCerrar}
                 onPress={onCerrar}
               >

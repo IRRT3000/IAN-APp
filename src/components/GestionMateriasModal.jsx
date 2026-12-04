@@ -162,22 +162,22 @@ export default function GestionMateriasModal({
       <View style={[styles.contenedor, { paddingTop: insets.top }]}>
         {/* Cabecera */}
         <View style={styles.cabecera}>
-          <Tocable
-            style={styles.botonCerrar}
-            onPress={pedirCierre}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar modal de gestión de materias"
-          >
-            <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </Tocable>
+          <View style={styles.espaciadorCabecera} />
 
           <View style={styles.bloqueTitulo}>
             <Text accessibilityRole="header" aria-level={2} style={styles.titulo}>Gestión de materias</Text>
             <Text style={styles.subtitulo}>{conNumero(materias.length, 'materia registrada', 'materias registradas')}</Text>
           </View>
 
-          <View style={styles.espaciadorCabecera} />
+          <Tocable
+            style={styles.botonCerrar}
+            onPress={pedirCierre}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar"
+          >
+            <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
+          </Tocable>
         </View>
 
         <ScrollView
@@ -502,20 +502,15 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
   },
   botonCerrar: {
-    width: 44,
-    height: 44,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
   bloqueTitulo: {
     alignItems: 'center',
   },
-  titulo: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
+  titulo: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   subtitulo: {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
@@ -646,7 +641,7 @@ const styles = StyleSheet.create({
   // Spec 299: el vacío como texto, sin caja.
   cajaVacia: {
     paddingVertical: 32,
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },

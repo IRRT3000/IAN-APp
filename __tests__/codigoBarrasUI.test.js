@@ -102,10 +102,10 @@ it('la X («Cerrar el escáner») y «Volver al formulario» vuelven sin cerrar 
   const onCerrar = jest.fn();
   await montar({ onCerrar });
   // Spec 102: la X del modal ya no se llama igual que el enlace de abajo.
-  for (const nombre of ['Cerrar el escáner', 'Volver al formulario']) {
+  for (const nombre of ['Cerrar', 'Volver al formulario']) {
     await abrirEscaner();
     expect(screen.getAllByRole('button', { name: 'Volver al formulario' })).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Cerrar el escáner' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1);
     await fireEvent.press(screen.getByRole('button', { name: nombre }));
     expect(screen.getByLabelText('Nombre del plato, obligatorio')).toBeTruthy();
   }

@@ -119,7 +119,8 @@ describe('CA-3: ModalAnalisisComida con foto sin comida', () => {
     expect(screen.getByText('Analizar comida')).toBeTruthy();
     expect(screen.queryByText('Revisa y guarda')).toBeNull();
     expect(screen.queryByLabelText('Analizar con IA')).toBeNull();
-    expect(screen.getByLabelText('Cerrar')).toBeTruthy();
+    // Spec 309 (CA-2): la X de la cabecera también se llama «Cerrar».
+    expect(screen.getAllByLabelText('Cerrar')).toHaveLength(2);
     expect(screen.getByLabelText('Cambiar foto')).toBeTruthy();
     await rerender(<ModalAnalisisComida {...props} fotoUri="file:///cache/b.jpg" />);
     await act(async () => {});

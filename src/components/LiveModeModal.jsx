@@ -1805,7 +1805,7 @@ export default function LiveModeModal({
             })}
             {/* Spec 200 (CA-2): hasta marcar la primera serie, se explica la casilla. */}
             {!esEdicion && !series.some((s) => s?.hecha === true) ? (
-              <Text style={styles.pistaCasilla}>Toca el número al terminar la serie</Text>
+              <Text style={styles.pistaCasilla}>Toca el número de la serie (1, 2, 3…) al terminarla</Text>
             ) : null}
           </View>
 

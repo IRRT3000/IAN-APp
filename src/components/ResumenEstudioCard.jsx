@@ -6,6 +6,7 @@ import {
 import Tocable from './base/Tocable';
 import { Text } from './base/Texto';
 import BotonIA from './base/BotonIA';
+import DestelloIA from './base/DestelloIA';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
@@ -285,7 +286,7 @@ export default function ResumenEstudioCard({
                 {item.sugerencia ? (
                   <View style={styles.bloqueSugerenciaPedagogica}>
                     <Feather
-                      name="zap"
+                      name="info"
                       size={12}
                       color={TOKENS.colors.textSecondary}
                       style={styles.iconoSugerencia}
@@ -421,9 +422,8 @@ export default function ResumenEstudioCard({
       {/* Pie de Página: Hora de generación (Spec 262 CA-2: sin el nombre del modelo) */}
       <View style={styles.pieTarjeta}>
         <View style={styles.filaPie}>
-          <Feather
-            name="cpu"
-            size={11}
+          <DestelloIA
+            tamano={11}
             color={TOKENS.colors.textMuted}
             style={styles.iconoPie}
           />

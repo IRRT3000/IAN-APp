@@ -46,7 +46,7 @@ export default function HojaGlosario({ visible, onCerrar, enfoque = null }) {
             </Text>
             <Pulsable
               accessibilityRole="button"
-              accessibilityLabel="Cerrar «¿Qué significa?»"
+              accessibilityLabel="Cerrar"
               onPress={onCerrar}
               style={styles.botonCerrar}
             >
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.sm },
-  titulo: { ...T.title2, color: C.textPrimary, flexShrink: 1 },
+  titulo: { ...T.tituloHoja, color: C.textPrimary, flexShrink: 1 },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,

@@ -110,7 +110,10 @@ describe('CA-3: opciones del alta como chips', () => {
     );
     ['renderPasoSexo.js', 'renderPaso4Objetivo.js'].forEach((archivo) => {
       const fuente = leer(`src/components/onboarding/${archivo}`);
-      expect(fuente).toMatch(/activo\s+\?\s+TOKENS\.colors\.textInverse\s+:\s+TOKENS\.colors\.textSecondary/);
+      // Spec 309 (CA-4): el sexo va sin icono; solo el objetivo conserva el icono con este color.
+      if (archivo === 'renderPaso4Objetivo.js') {
+        expect(fuente).toMatch(/activo\s+\?\s+TOKENS\.colors\.textInverse\s+:\s+TOKENS\.colors\.textSecondary/);
+      }
       expect(fuente).not.toMatch(/TOKENS\.colors\.accent\b/);
     });
     expect(leer('src/components/onboarding/renderPasosMeta.js')).not.toMatch(/TOKENS\.colors\.accent\b/);

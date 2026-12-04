@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
     flexShrink: 1,
   },
-  titulo: { ...T.headline, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   ayuda: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
   etiqueta: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md, marginBottom: TOKENS.spacing.xs },

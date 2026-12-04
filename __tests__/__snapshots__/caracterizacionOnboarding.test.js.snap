@@ -387,7 +387,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                     ]
                   }
                 >
-                  
+                  
                 </Text>
               </View>
               <View
@@ -1978,47 +1978,12 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignItems": "center",
                               "flexDirection": "row",
-                              "justifyContent": "space-between",
+                              "justifyContent": "flex-end",
                               "marginBottom": 12,
+                              "minHeight": 16,
                             }
                           }
-                        >
-                          <View
-                            style={
-                              [
-                                {
-                                  "alignItems": "center",
-                                  "height": 34,
-                                  "justifyContent": "center",
-                                  "width": 34,
-                                },
-                                false,
-                              ]
-                            }
-                          >
-                            <Text
-                              allowFontScaling={false}
-                              selectable={false}
-                              style={
-                                [
-                                  {
-                                    "color": "#A9A6A0",
-                                    "fontSize": 16,
-                                  },
-                                  undefined,
-                                  {
-                                    "fontFamily": "feather",
-                                    "fontStyle": "normal",
-                                    "fontWeight": "normal",
-                                  },
-                                  {},
-                                ]
-                              }
-                            >
-                              
-                            </Text>
-                          </View>
-                        </View>
+                        />
                         <Text
                           maxFontSizeMultiplier={1.4}
                           style={
@@ -2122,47 +2087,12 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                             {
                               "alignItems": "center",
                               "flexDirection": "row",
-                              "justifyContent": "space-between",
+                              "justifyContent": "flex-end",
                               "marginBottom": 12,
+                              "minHeight": 16,
                             }
                           }
-                        >
-                          <View
-                            style={
-                              [
-                                {
-                                  "alignItems": "center",
-                                  "height": 34,
-                                  "justifyContent": "center",
-                                  "width": 34,
-                                },
-                                false,
-                              ]
-                            }
-                          >
-                            <Text
-                              allowFontScaling={false}
-                              selectable={false}
-                              style={
-                                [
-                                  {
-                                    "color": "#A9A6A0",
-                                    "fontSize": 16,
-                                  },
-                                  undefined,
-                                  {
-                                    "fontFamily": "feather",
-                                    "fontStyle": "normal",
-                                    "fontWeight": "normal",
-                                  },
-                                  {},
-                                ]
-                              }
-                            >
-                              
-                            </Text>
-                          </View>
-                        </View>
+                        />
                         <Text
                           maxFontSizeMultiplier={1.4}
                           style={
@@ -8124,7 +8054,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              
+                              
                             </Text>
                           </View>
                           <View
@@ -8296,7 +8226,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              
+                              
                             </Text>
                           </View>
                           <View
@@ -8468,7 +8398,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                                 ]
                               }
                             >
-                              
+                              
                             </Text>
                           </View>
                           <View
@@ -8643,7 +8573,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 ]
               }
             >
-              
+              
             </Text>
           </View>
         </View>
@@ -14650,7 +14580,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                 ]
               }
             >
-              
+              
             </Text>
           </View>
         </View>
@@ -15276,7 +15206,7 @@ exports[`Caracterización OnboardingBienvenidaModal (Spec 022) modo alta: recorr
                   ]
                 }
               >
-                
+                
               </Text>
               <Text
                 maxFontSizeMultiplier={1.4}

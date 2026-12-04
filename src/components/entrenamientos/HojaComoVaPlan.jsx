@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: TOKENS.spacing.md,
   },
-  titulo: { ...T.title2, color: C.textPrimary, marginBottom: TOKENS.spacing.sm },
+  titulo: { ...T.tituloHoja, color: C.textPrimary, marginBottom: TOKENS.spacing.sm },
   scroll: { flexShrink: 1 },
   subtitulo: { ...T.headline, color: C.textPrimary, marginBottom: TOKENS.spacing.xs },
   dato: { ...T.callout, color: C.textPrimary, marginTop: TOKENS.spacing.xs },

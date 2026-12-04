@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   contenido: { padding: TOKENS.spacing.md },
-  titulo: { ...T.headline, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   texto: { ...T.body, color: C.textPrimary, marginTop: TOKENS.spacing.sm },
   animo: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   nota: { ...T.caption, color: C.textMuted, marginTop: TOKENS.spacing.sm },

@@ -312,15 +312,7 @@ export default function SesionEstudioModal({
       >
         {/* Cabecera Ergonómica */}
         <View style={styles.cabeceraModal}>
-          <Tocable
-            style={styles.botonCerrar}
-            onPress={pedirCierre}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar formulario de sesión"
-          >
-            <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
-          </Tocable>
+          <View style={styles.espaciadorCabecera} />
 
           <View style={styles.bloqueTituloModal}>
             <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
@@ -332,7 +324,15 @@ export default function SesionEstudioModal({
             </Text>
           </View>
 
-          <View style={styles.espaciadorCabecera} />
+          <Tocable
+            style={styles.botonCerrar}
+            onPress={pedirCierre}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar"
+          >
+            <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
+          </Tocable>
         </View>
 
         {/* Formulario con scroll */}
@@ -744,27 +744,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
     backgroundColor: TOKENS.colors.surface,
   },
   botonCerrar: {
-    width: 44,
-    height: 44,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
   bloqueTituloModal: {
     alignItems: 'center',
   },
-  tituloModal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
+  tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
@@ -778,7 +773,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
+    padding: TOKENS.spacing.md,
     gap: 16,
   },
   grupoCampo: {

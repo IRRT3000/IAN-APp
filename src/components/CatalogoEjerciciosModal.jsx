@@ -44,7 +44,7 @@ const obtenerIconoImplementoFeather = (implemento) => {
     case 'Corporal':
       return 'user';
     default:
-      return 'zap';
+      return 'more-horizontal';
   }
 };
 
@@ -284,30 +284,31 @@ export default function CatalogoEjerciciosModal({
     >
       <View style={[styles.contenedorModal, { paddingTop: insets.headerPaddingTop }]}>
         <View style={styles.cabecera}>
-          <Tocable
-            accessibilityRole="button"
-            style={styles.botonCerrar}
-            onPress={onCerrar}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityLabel="Cerrar catálogo"
-          >
-            <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
-          </Tocable>
-
           <Text style={styles.tituloModal} accessibilityRole="header" aria-level={2}>
             Catálogo de ejercicios
           </Text>
 
-          <Tocable
-            accessibilityRole="button"
-            style={styles.botonCrearPildora}
-            onPress={() => abrirModalCrear()}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityLabel="Crear ejercicio personalizado"
-          >
-            <Feather name="plus" size={15} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
-            <Text style={styles.textoBotonCrearPildora}>Crear</Text>
-          </Tocable>
+          <View style={styles.accionesCabecera}>
+            <Tocable
+              accessibilityRole="button"
+              style={styles.botonCrearPildora}
+              onPress={() => abrirModalCrear()}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel="Crear ejercicio personalizado"
+            >
+              <Feather name="plus" size={15} color={TOKENS.colors.textInverse} style={{ marginRight: 4 }} />
+              <Text style={styles.textoBotonCrearPildora}>Crear</Text>
+            </Tocable>
+            <Tocable
+              accessibilityRole="button"
+              style={styles.botonCerrar}
+              onPress={onCerrar}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityLabel="Cerrar"
+            >
+              <Feather name="x" size={20} color={TOKENS.colors.textPrimary} />
+            </Tocable>
+          </View>
         </View>
 
         <View style={styles.barraBusqueda}>
@@ -576,24 +577,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: TOKENS.colors.borderDefault,
     backgroundColor: TOKENS.colors.surface,
   },
+  accionesCabecera: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: TOKENS.spacing.sm,
+  },
   botonCerrar: {
-    width: 40,
-    height: 40,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tituloModal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.lg,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
+  tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   botonCrearPildora: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -612,7 +613,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: TOKENS.colors.surfaceElevated,
-    marginHorizontal: 16,
+    marginHorizontal: TOKENS.spacing.md,
     marginTop: 12,
     marginBottom: 8,
     borderRadius: TOKENS.radii.sm,
@@ -632,7 +633,7 @@ const styles = StyleSheet.create({
     borderBottomColor: TOKENS.colors.borderSubtle,
   },
   scrollFiltros: {
-    paddingHorizontal: 16,
+    paddingHorizontal: TOKENS.spacing.md,
   },
   chipFiltro: {
     backgroundColor: TOKENS.colors.surfaceElevated,
@@ -660,7 +661,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   listaEjercicios: {
-    padding: 16,
+    padding: TOKENS.spacing.md,
   },
   // Spec 299: fila con línea fina, sin caja.
   tarjetaEjercicio: {
@@ -708,13 +709,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: 48,
-    paddingHorizontal: 20,
+    paddingHorizontal: TOKENS.spacing.md,
   },
   // Spec 108 (RF-2): el resto del estado vacío (texto y «Crear…») vive en el pie, dentro de la región viva.
   pieVacio: {
     alignItems: 'center',
     paddingBottom: 48,
-    paddingHorizontal: 20,
+    paddingHorizontal: TOKENS.spacing.md,
   },
   textoVacio: {
     color: TOKENS.colors.textSecondary,

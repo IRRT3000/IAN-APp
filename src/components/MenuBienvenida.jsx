@@ -3,6 +3,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import DaySummaryModal from './heatmap/DaySummaryModal';
 import MonthBlock from './heatmap/MonthBlock';
 import { TOKENS } from '../theme/tokens';
+import { ICONOS } from '../theme/iconos';
 import MetaSemanalConstancia from './inicio/MetaSemanalConstancia';
 import { useMotivacionEntrenos } from '../utils/useMotivacionEntrenos';
 import { useMetaNutricionActiva, perfilCompleto } from '../utils/useMetaNutricionActiva';
@@ -351,7 +352,7 @@ export default function MenuBienvenida({
     {
       clave: 'calorias',
       etiqueta: 'Calorías',
-      icono: 'zap',
+      icono: ICONOS.calorias,
       valor: kcal,
       meta: metaKcal,
       color: TOKENS.colors.dato.calorias,
@@ -633,7 +634,7 @@ export default function MenuBienvenida({
   // Spec 302 (CA-3): cada fila lleva el icono de su anillo.
   const filasPendientes = {
     entreno: { titulo: 'Entreno', icono: 'activity', etiqueta: 'Falta entreno: ir a Entrenos', onPress: onIrAFitnessTracker },
-    comida: { titulo: 'Comida', icono: 'zap', etiqueta: 'Falta comida: ir a Nutrición', onPress: onIrANutricion },
+    comida: { titulo: 'Comida', icono: ICONOS.comida, etiqueta: 'Falta comida: ir a Nutrición', onPress: onIrANutricion },
     animo: { titulo: 'Ánimo', icono: 'smile', etiqueta: 'Falta ánimo: anotar ánimo y sueño', onPress: irACheckin },
     sueno: { titulo: 'Sueño', icono: 'moon', etiqueta: 'Falta sueño: anotar ánimo y sueño', onPress: irACheckin },
   };

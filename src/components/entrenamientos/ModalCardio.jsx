@@ -164,7 +164,7 @@ export default function ModalCardio({
           </Text>
           <Tocable
             accessibilityRole="button"
-            accessibilityLabel="Cerrar sin guardar"
+            accessibilityLabel="Cerrar"
             style={styles.botonCerrar}
             onPress={cerrar}
           >
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     borderBottomColor: C.borderDefault,
     backgroundColor: C.surface,
   },
-  titulo: { ...T.title, color: C.textPrimary, flexShrink: 1 },
+  titulo: { ...T.tituloHoja, color: C.textPrimary, flexShrink: 1 },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,

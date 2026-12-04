@@ -91,14 +91,15 @@ describe('CA-3: «Hoy te falta» con iconos', () => {
     const codigo = leer('src/components/MenuBienvenida.jsx');
     const bloque = codigo.match(/const filasPendientes = \{([\s\S]*?)\n  \};/)[1];
     for (const [clave, titulo, icono, etiqueta] of [
-      ['entreno', 'Entreno', 'activity', 'Falta entreno: ir a Entrenos'],
-      ['comida', 'Comida', 'zap', 'Falta comida: ir a Nutrición'],
-      ['animo', 'Ánimo', 'smile', 'Falta ánimo: anotar ánimo y sueño'],
-      ['sueno', 'Sueño', 'moon', 'Falta sueño: anotar ánimo y sueño'],
+      ['entreno', 'Entreno', "'activity'", 'Falta entreno: ir a Entrenos'],
+      // Spec 309 (CA-4): la comida usa el mapa de iconos (`coffee`).
+      ['comida', 'Comida', 'ICONOS.comida', 'Falta comida: ir a Nutrición'],
+      ['animo', 'Ánimo', "'smile'", 'Falta ánimo: anotar ánimo y sueño'],
+      ['sueno', 'Sueño', "'moon'", 'Falta sueño: anotar ánimo y sueño'],
     ]) {
       const fila = bloque.match(new RegExp(`\\n    ${clave}: \\{([^\\n]*)\\},`))[1];
       expect(fila).toContain(`titulo: '${titulo}'`);
-      expect(fila).toContain(`icono: '${icono}'`);
+      expect(fila).toContain(`icono: ${icono}`);
       expect(fila).toContain(`etiqueta: '${etiqueta}'`);
     }
     expect(codigo).toMatch(/<FilaLista[\s\S]*?icono=\{filasPendientes\[clave\]\.icono\}/);

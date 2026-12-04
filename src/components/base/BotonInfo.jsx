@@ -38,7 +38,7 @@ export default function BotonInfo({ texto, etiqueta = ETIQUETA_INFO, titulo = ET
               <Text style={styles.titulo} accessibilityRole="header" aria-level={2}>
                 {titulo}
               </Text>
-              <Pulsable accessibilityRole="button" accessibilityLabel={`Cerrar «${titulo}»`} onPress={cerrar} style={styles.boton}>
+              <Pulsable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={cerrar} style={styles.boton}>
                 <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
               </Pulsable>
             </View>
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.sm },
-  titulo: { ...T.title2, color: C.textPrimary, flexShrink: 1 },
+  titulo: { ...T.tituloHoja, color: C.textPrimary, flexShrink: 1 },
   texto: { ...T.body, color: C.textSecondary },
   entendido: { marginTop: TOKENS.spacing.md },
 });

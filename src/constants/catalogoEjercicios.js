@@ -40,7 +40,7 @@ export const ICONOS_IMPLEMENTOS = {
   Polea: 'sliders',
   Máquina: 'settings',
   Corporal: 'user',
-  Otro: 'zap',
+  Otro: 'more-horizontal',
 };
 
 /**

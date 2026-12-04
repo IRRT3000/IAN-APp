@@ -89,7 +89,7 @@ export default function HojaSesionEjercicio({ visible, fecha, nombreEjercicio, e
             </View>
             <Pulsable
               accessibilityRole="button"
-              accessibilityLabel={`Cerrar «${titulo}»`}
+              accessibilityLabel="Cerrar"
               onPress={onCerrar}
               style={styles.botonCerrar}
             >
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', marginBottom: TOKENS.spacing.sm },
   cabeceraTextos: { flex: 1, marginRight: TOKENS.spacing.sm },
   etiqueta: { ...T.labelCategory },
-  titulo: { ...T.title2, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,

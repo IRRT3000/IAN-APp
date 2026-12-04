@@ -8,6 +8,7 @@ import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../../theme/tokens';
 import { View } from 'react-native';
 import { Text } from '../base/Texto';
+import DestelloIA from '../base/DestelloIA';
 import { styles } from './estilos';
 import { etiquetaObjetivo } from '../../utils/textosObjetivo';
 
@@ -106,7 +107,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
         >
           <View style={styles.geminiCalibrationBox}>
             <View style={styles.geminiCalibrationHeader}>
-              <Feather name="cpu" size={14} color={TOKENS.colors.textPrimary} />
+              <DestelloIA tamano={14} />
               <Text style={styles.geminiCalibrationTitle}>
                 {`OBJETIVO · ${etiquetaObjetivo(datosObjetivoActivo.id).toUpperCase()}`}
               </Text>

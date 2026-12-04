@@ -207,7 +207,7 @@ export default function ModalMetaNutricion({
               </Text>
               <Tocable
                 accessibilityRole="button"
-                accessibilityLabel="Cerrar sin guardar"
+                accessibilityLabel="Cerrar"
                 style={styles.botonCerrar}
                 onPress={pedirCierre}
               >

@@ -617,9 +617,10 @@ describe('CA-6: «¿Qué significa?»', () => {
     await act(async () => {});
     await fireEvent.press(boton('¿Qué significa?'));
     expect(screen.getByRole('header', { name: '¿Qué significa?' })).toBeTruthy();
-    await fireEvent.press(boton('Cerrar «¿Qué significa?»'));
+    // Spec 309 (CA-2): la hoja y el modal se cierran con «Cerrar»; la de la hoja (encima) es la última.
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Cerrar' }).at(-1));
     expect(screen.queryByRole('header', { name: '¿Qué significa?' })).toBeNull();
-    expect(boton('Cerrar progreso')).toBeTruthy();
+    expect(boton('Cerrar')).toBeTruthy();
   });
 });
 

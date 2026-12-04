@@ -181,7 +181,7 @@ export default function DaySummaryModal({
                   style={styles.botonCerrarCruz}
                   onPress={onClose}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  accessibilityLabel="Cerrar resumen del día"
+                  accessibilityLabel="Cerrar"
                 >
                   <Feather name="x" size={18} color={TOKENS.colors.textPrimary} />
                 </Tocable>
@@ -370,9 +370,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   fechaTexto: {
+    ...TOKENS.typography.tituloHoja,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
     marginBottom: 3,
   },
   subtituloModal: {
@@ -381,9 +380,9 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   botonCerrarCruz: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
+    borderRadius: TOKENS.touchTarget.minSize / 2,
     backgroundColor: TOKENS.colors.surfaceElevated,
     justifyContent: 'center',
     alignItems: 'center',

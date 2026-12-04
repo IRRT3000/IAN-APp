@@ -350,21 +350,14 @@ export const estilosParte1 = {
     backgroundColor: TOKENS.colors.accentWhite,
   },
 
+  // Spec 309 (CA-4): sin icono de sexo; la fila solo lleva el check de la opción elegida.
   sexCardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
+    minHeight: TOKENS.spacing.md,
     marginBottom: TOKENS.spacing.ms,
   },
-
-  sexCardIconCircle: {
-    width: 34,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  sexCardIconCircleActive: {},
 
   sexCardTitle: {
     color: TOKENS.colors.textPrimary,

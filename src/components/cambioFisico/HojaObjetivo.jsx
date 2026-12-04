@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.lg,
     paddingBottom: TOKENS.spacing.xl,
   },
-  titulo: { ...T.title2, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   lista: { marginTop: TOKENS.spacing.md },
   fila: {
     minHeight: TOKENS.touchTarget.minHeight,

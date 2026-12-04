@@ -9,6 +9,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Tocable from './base/Tocable';
+import DestelloIA from './base/DestelloIA';
 import { Feather } from '@expo/vector-icons';
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
@@ -419,7 +420,7 @@ export default function ModalComidaManual({
               </Text>
               <Tocable
                 accessibilityRole="button"
-                accessibilityLabel={escaneando ? 'Cerrar el escáner' : 'Cerrar sin guardar'}
+                accessibilityLabel="Cerrar"
                 style={styles.botonCerrar}
                 onPress={cerrar}
               >
@@ -488,7 +489,7 @@ export default function ModalComidaManual({
                     onPress={calcularConIA}
                     style={[styles.botonSecundario, propios.botonIA, !puedeCalcular && propios.botonIAApagado]}
                   >
-                    <Feather name="zap" size={16} color={TOKENS.colors.textPrimary} style={propios.iconoIA} />
+                    <DestelloIA tamano={16} style={propios.iconoIA} />
                     <Text style={styles.textoBotonSecundario}>{calculando ? 'Calculando…' : 'Calcular con IA'}</Text>
                   </Tocable>
                   {errorIA ? (

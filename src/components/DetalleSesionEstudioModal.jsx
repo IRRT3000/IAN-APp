@@ -80,17 +80,17 @@ export default function DetalleSesionEstudioModal({
       <View style={[styles.contenedorModal, { paddingTop: insets.top }]}>
         {/* Cabecera */}
         <View style={styles.cabeceraModal}>
+          <View style={styles.espaciadorCabecera} />
+          <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Detalle de sesión</Text>
           <Tocable
             style={styles.botonCerrar}
             onPress={onCerrar}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
-            accessibilityLabel="Cerrar detalle de sesión"
+            accessibilityLabel="Cerrar"
           >
             <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
           </Tocable>
-          <Text accessibilityRole="header" aria-level={2} style={styles.tituloModal}>Detalle de sesión</Text>
-          <View style={styles.espaciadorCabecera} />
         </View>
 
         {/* Contenido scrolleable */}
@@ -245,17 +245,12 @@ const styles = StyleSheet.create({
     backgroundColor: TOKENS.colors.surface,
   },
   botonCerrar: {
-    width: 44,
-    height: 44,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tituloModal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
+  tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   espaciadorCabecera: {
     width: 44,
   },

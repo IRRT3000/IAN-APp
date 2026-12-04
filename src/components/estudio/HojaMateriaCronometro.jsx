@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.md,
     flexShrink: 1,
   },
-  titulo: { ...T.headline, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
   botones: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
 });

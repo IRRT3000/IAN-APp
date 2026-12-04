@@ -8,6 +8,7 @@ import { Feather } from '@expo/vector-icons';
 import { ScrollView, View } from 'react-native';
 import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
+import { ICONOS } from '../../theme/iconos';
 import { calcularEdadExacta, calcularTiempoEntrenando } from '../../services/storage';
 import { styles } from './estilos';
 import { formatearDecimal } from '../../utils/formatoNumero';
@@ -156,7 +157,7 @@ export const crearRenderEscenaCelebracion = (ctx) => (...args) => {
               </View>
   
               <View style={styles.passportFooter}>
-                <Feather name="cpu" size={13} color={TOKENS.colors.textSecondary} />
+                <Feather name={ICONOS.guardar} size={13} color={TOKENS.colors.textSecondary} />
                 <Text style={styles.passportFooterText}>
                   Perfil guardado en este teléfono
                 </Text>

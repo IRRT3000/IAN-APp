@@ -854,8 +854,8 @@ export default function PanelConfiguracionLateral({
                         onBlur={() => setInputEnfocado(false)}
                         placeholder={
                           finClaveGuardada
-                            ? 'Pega una clave nueva para reemplazarla'
-                            : 'Pega aquí tu clave de Google AI Studio'
+                            ? 'Pega la clave nueva'
+                            : 'Pega tu clave'
                         }
                         placeholderTextColor={TOKENS.colors.textMuted}
                         secureTextEntry={!mostrarClave}
@@ -1211,7 +1211,8 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   textosCabeceraGemini: { flex: 1 },
-  tituloCabeceraGemini: { color: TOKENS.colors.textPrimary, fontSize: TOKENS.fontSize.md, fontWeight: '600' },
+  // Spec 309 (CA-5): mismo texto que `EncabezadoSeccion` (las cabeceras plegables conservan su pulsable).
+  tituloCabeceraGemini: { ...TOKENS.typography.label, color: TOKENS.colors.textMuted },
   resumenCabeceraGemini: { color: TOKENS.colors.textMuted, fontSize: TOKENS.fontSize.xs, marginTop: 2 },
   estadoCabeceraGemini: { color: TOKENS.colors.textSecondary, fontSize: TOKENS.fontSize.xs, fontWeight: '600', marginTop: TOKENS.spacing.xs },
   chevronAbierto: { transform: [{ rotate: '180deg' }] },

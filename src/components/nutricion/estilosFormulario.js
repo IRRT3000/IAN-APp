@@ -39,10 +39,7 @@ export const estilosFormulario = StyleSheet.create({
     alignItems: 'center',
     marginBottom: TOKENS.spacing.sm,
   },
-  tituloCabecera: {
-    ...TOKENS.typography.title,
-    fontSize: TOKENS.fontSize.base,
-  },
+  tituloCabecera: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,

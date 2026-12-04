@@ -205,7 +205,7 @@ describe('CA-8: flujo', () => {
     await fireEvent.press(boton('Terminar y registrar la sesión'));
     await avanzar(0);
     expect(screen.getByLabelText('Minutos, otro valor').props.value).toBe('37');
-    await fireEvent.press(boton('Cerrar formulario de sesión'));
+    await fireEvent.press(boton('Cerrar'));
     await avanzar(0);
     expect(screen.getByText('37:00')).toBeTruthy();
     expect(screen.getByText('En pausa', { includeHiddenElements: true })).toBeTruthy();

@@ -204,7 +204,7 @@ export default function ModalProgresoEjercicio({
             </View>
             <Tocable
               accessibilityRole="button"
-              accessibilityLabel="Cerrar progreso"
+              accessibilityLabel="Cerrar"
               style={styles.botonCerrar}
               onPress={onCerrar}
             >
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   },
   cabeceraTextos: { flex: 1, marginRight: TOKENS.spacing.sm },
   etiquetaCabecera: { ...TOKENS.typography.labelCategory },
-  titulo: { ...TOKENS.typography.title },
+  titulo: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   filaNota: { flexDirection: 'row', alignItems: 'flex-start', marginTop: TOKENS.spacing.xs },
   iconoNota: { marginTop: 2, marginRight: TOKENS.spacing.xs },
   textoNota: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flex: 1 },

@@ -107,7 +107,7 @@ export default function CalculadoraPesoModal({
                   style={styles.botonCerrar}
                   onPress={onCerrar}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                  accessibilityLabel="Cerrar calculadora de peso"
+                  accessibilityLabel="Cerrar"
                 >
                   <Feather name="x" size={20} color={TOKENS.colors.textSecondary} />
                 </Tocable>
@@ -263,12 +263,7 @@ const styles = StyleSheet.create({
   bloqueTitulo: {
     flex: 1,
   },
-  tituloModal: {
-    color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.lg,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
+  tituloModal: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   subtituloModal: {
     color: TOKENS.colors.textSecondary,
     fontSize: TOKENS.fontSize.xs,
@@ -276,8 +271,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   botonCerrar: {
-    width: 44,
-    height: 44,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
     justifyContent: 'center',
     alignItems: 'center',
   },

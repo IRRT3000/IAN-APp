@@ -252,7 +252,7 @@ describe('CA-5 (B3): cálculo al abrir en ModalComidaManual', () => {
     await render(<ModalComidaManual {...props} onCerrar={onCerrar} conIA={false} />);
     await vaciar();
     expect(espia).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole('button', { name: 'Cerrar sin guardar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cerrar' }));
     expect(onCerrar).toHaveBeenCalled();
     expect(espiaAlerta).not.toHaveBeenCalled();
   });

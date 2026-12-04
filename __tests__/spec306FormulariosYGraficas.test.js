@@ -94,14 +94,14 @@ describe('CA-2: los ± de la serie no empujan (web)', () => {
     expect(screen.getAllByTestId('ajuste-serie-web')).toHaveLength(1);
     expect(screen.getByRole('button', { name: /^\+2,5\s+kg: sumar a la serie 1$/ })).toBeTruthy();
     const antes = JSON.stringify(screen.toJSON());
-    expect(antes).toMatch(/Toca el número al terminar la serie/);
+    expect(antes).toMatch(/Toca el número de la serie \(1, 2, 3…\) al terminarla/);
     await fireEvent(peso(1), 'focus');
     // Mismo bloque, en el mismo sitio: solo cambia la raya del campo enfocado.
     expect(screen.getAllByTestId('ajuste-serie-web')).toHaveLength(1);
     expect(screen.getByRole('button', { name: /^\+2,5\s+kg: sumar a la serie 1$/ })).toBeTruthy();
     const despues = JSON.stringify(screen.toJSON());
     const pos = (json, txt) => json.indexOf(txt) - json.indexOf('ajuste-serie-web');
-    expect(pos(despues, 'Toca el número al terminar la serie')).toBe(pos(antes, 'Toca el número al terminar la serie'));
+    expect(pos(despues, 'Toca el número de la serie (1, 2, 3…) al terminarla')).toBe(pos(antes, 'Toca el número de la serie (1, 2, 3…) al terminarla'));
   });
 
   test('en Android no hay ± bajo la serie', async () => {

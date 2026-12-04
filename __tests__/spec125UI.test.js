@@ -353,7 +353,7 @@ describe('CA-4: caminar y movilidad', () => {
     expect(screen.getByRole('radio', { name: /^Caminar/ })).toBeChecked();
     // La movilidad aún no ha empezado.
     expect(screen.queryByText('Sentarse y levantarse de una silla')).toBeNull();
-    await pulsar('Cerrar sin guardar');
+    await pulsar('Cerrar');
     // Sin cambios no pregunta por descartar.
     expect(espiaAlerta).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByText('Sentarse y levantarse de una silla')).toBeTruthy());
@@ -372,7 +372,7 @@ describe('CA-4: caminar y movilidad', () => {
     await pulsar('Salir de la rutina');
     await responderAlerta('Salir');
     await pulsar('Cardio: registrar');
-    await pulsar('Cerrar sin guardar');
+    await pulsar('Cerrar');
     await act(async () => {
       await new Promise((r) => setTimeout(r, 300));
     });

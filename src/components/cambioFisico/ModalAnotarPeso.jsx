@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.lg,
     paddingBottom: TOKENS.spacing.xl,
   },
-  titulo: { ...T.title2, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   ayuda: { ...T.callout, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   filaPeso: { flexDirection: 'row', alignItems: 'baseline', marginTop: TOKENS.spacing.lg },
   campoPeso: {

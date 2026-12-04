@@ -14,6 +14,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Boton, BotonIA, EncabezadoSeccion, Esqueleto, ParteEntrada, Text } from '../base';
+import DestelloIA from '../base/DestelloIA';
 import { TOKENS } from '../../theme/tokens';
 import { analizarSesionDelDia, leerAnalisisSesion } from '../../services/analisisSesion';
 import { firmaSeriesSesion, firmaSesion } from '../../utils/analisisSesion';
@@ -138,7 +139,7 @@ export default function TarjetaAnalisisSesion({
       <View style={styles.bloque}>
         <Boton
           variante="fantasma"
-          icono="cpu"
+          iconoNodo={<DestelloIA />}
           texto="Ver análisis de la sesión"
           onPress={() => setCerradaEn(null)}
           anchoCompleto

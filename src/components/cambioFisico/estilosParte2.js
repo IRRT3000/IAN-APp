@@ -170,9 +170,8 @@ export const estilosParte2 = {
   },
 
   tituloModal: {
+    ...TOKENS.typography.tituloHoja,
     color: TOKENS.colors.textPrimary,
-    fontSize: TOKENS.fontSize.base,
-    fontWeight: '700',
     marginBottom: 2,
   },
 

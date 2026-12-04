@@ -10,6 +10,7 @@ import {
 import ModalAccesible from './ModalAccesible';
 import { Text, TextInput } from './base/Texto';
 import { Esqueleto, Tocable } from './base';
+import DestelloIA from './base/DestelloIA';
 import { Feather } from '@expo/vector-icons';
 import { TOKENS } from '../theme/tokens';
 import { useSafeInsets } from '../utils/useSafeInsets';
@@ -193,7 +194,7 @@ export default function ModalAnalisisComida({
 
               {estadoModal !== 'analizando' ? (
                 <Tocable
-                  accessibilityRole="button" accessibilityLabel="Cerrar análisis de comida"
+                  accessibilityRole="button" accessibilityLabel="Cerrar"
                   style={styles.botonCerrar}
                   onPress={pedirCierre}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -394,9 +395,8 @@ export default function ModalAnalisisComida({
                     style={styles.botonPrimarioLleno}
                     onPress={ejecutarAnalisis}
                   >
-                    <Feather
-                      name="cpu"
-                      size={16}
+                    <DestelloIA
+                      tamano={16}
                       color={TOKENS.colors.textInverse}
                       style={{ marginRight: 8 }}
                     />
@@ -488,14 +488,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tituloCabecera: {
-    ...TOKENS.typography.title,
-    fontSize: TOKENS.fontSize.base,
+    ...TOKENS.typography.tituloHoja,
+    color: TOKENS.colors.textPrimary,
     marginRight: TOKENS.spacing.sm,
   },
   botonCerrar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: TOKENS.touchTarget.minSize,
+    height: TOKENS.touchTarget.minSize,
+    borderRadius: TOKENS.touchTarget.minSize / 2,
     backgroundColor: TOKENS.colors.surfaceElevated,
     justifyContent: 'center',
     alignItems: 'center',

@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: TOKENS.spacing.sm },
   desplazable: { flexShrink: 1 },
-  tituloHoja: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary },
+  tituloHoja: { ...TOKENS.typography.tituloHoja, color: TOKENS.colors.textPrimary },
   botonCerrar: {
     width: TOKENS.touchTarget.minSize,
     height: TOKENS.touchTarget.minSize,

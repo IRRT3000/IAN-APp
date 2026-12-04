@@ -136,6 +136,8 @@ export const TOKENS = {
     title1: { fontSize: FONT_SIZE.xxl, lineHeight: 36, fontWeight: '700', letterSpacing: -0.4 },
     title2: { fontSize: FONT_SIZE.xl, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
     headline: { fontSize: FONT_SIZE.lg, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
+    // Spec 309 (CA-1): título único de hojas, modales y diálogos (igual a `headline`).
+    tituloHoja: { fontSize: FONT_SIZE.lg, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
     body: { fontSize: FONT_SIZE.base, lineHeight: 24, fontWeight: '400', letterSpacing: 0 },
     callout: { fontSize: FONT_SIZE.md, lineHeight: 20, fontWeight: '400', letterSpacing: 0 },
     caption: { fontSize: FONT_SIZE.xs, lineHeight: 16, fontWeight: '400', letterSpacing: 0.1 },

@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     padding: TOKENS.spacing.lg,
     gap: TOKENS.spacing.sm,
   },
-  titulo: { ...T.headline, color: C.textPrimary },
+  titulo: { ...T.tituloHoja, color: C.textPrimary },
   mensaje: { ...T.body, color: C.textSecondary },
   botones: {
     flexDirection: 'row',

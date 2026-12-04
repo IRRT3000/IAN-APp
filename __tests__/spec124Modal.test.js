@@ -66,7 +66,8 @@ describe('CA-3: abrir la sesión de un día', () => {
     expect(within(hoja).getByLabelText('1RM estimado: 99 kilos')).toBeTruthy();
     expect(within(hoja).getByLabelText('Kilos movidos: 695 kilos')).toBeTruthy();
     expect(within(hoja).getByLabelText('Peso máximo: 90 kilos')).toBeTruthy();
-    await fireEvent.press(within(hoja).getByRole('button', { name: 'Cerrar «Sesión del jueves 12 de noviembre»', hidden: true }));
+    // Spec 309 (CA-2): la X y el botón de abajo se llaman «Cerrar»; se pulsa la X.
+    await fireEvent.press(within(hoja).getAllByRole('button', { name: 'Cerrar', hidden: true })[0]);
     expect(screen.queryByTestId('hoja-sesion-ejercicio')).toBeNull();
   });
 
