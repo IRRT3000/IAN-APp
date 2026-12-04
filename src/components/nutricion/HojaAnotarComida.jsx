@@ -74,16 +74,16 @@ export default function HojaAnotarComida({
                   />
                 ))
               : null}
-            <NotaPrivacidadIA apartado="nutricion" activa={visible && conFoto && tieneClave === true} />
             {sinClave ? null : (
               <FilaLista
                 icono={manual.icono}
                 titulo={manual.texto}
                 etiqueta={manual.etiqueta}
                 onPress={manual.onPress}
-                ultima
               />
             )}
+            {/* Spec 315 (CA-4): la nota de la IA va tras Manual, que no usa IA. */}
+            <NotaPrivacidadIA apartado="nutricion" activa={visible && conFoto && tieneClave === true} />
             {sinClave ? (
               <View style={styles.bloqueAvisoClave}>
                 <Text style={styles.avisoClave}>Para analizar fotos con IA, actívala gratis en Configuración.</Text>

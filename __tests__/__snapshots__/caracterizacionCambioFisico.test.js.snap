@@ -775,11 +775,13 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               maxFontSizeMultiplier={1.4}
               style={
                 {
+                  "alignSelf": "stretch",
                   "color": "#EDEBE6",
                   "fontSize": 22,
                   "fontWeight": "700",
                   "letterSpacing": -0.3,
                   "lineHeight": 28,
+                  "textAlign": "center",
                 }
               }
             >
@@ -789,11 +791,13 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
               maxFontSizeMultiplier={1.4}
               style={
                 {
+                  "alignSelf": "stretch",
                   "color": "#A9A6A0",
                   "fontSize": 12,
                   "fontWeight": "400",
                   "letterSpacing": 0.1,
                   "lineHeight": 16,
+                  "textAlign": "center",
                 }
               }
             >

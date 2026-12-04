@@ -113,7 +113,8 @@ describe('CA-4: botones del entreno sin cortes', () => {
   test('modo en vivo (web): ± en dos filas y sin ± de peso en corporal sin peso', () => {
     const codigo = leer('src/components/LiveModeModal.jsx');
     expect(codigo).toMatch(/ajusteWebFila: \{ flexDirection: 'column'/);
-    expect(codigo).toMatch(/!sinColumnaPeso && !\(corporal && !String\(series\[idx\]\?\.peso \?\? ''\)\.trim\(\)\)/);
+    // Spec 315 (CA-1): el bloque sale del map y usa idxAjuste en lugar de idx.
+    expect(codigo).toMatch(/!sinColumnaPeso && !\(corporal && !String\(series\[idxAjuste\]\?\.peso \?\? ''\)\.trim\(\)\)/);
     expect(codigo).not.toMatch(/ajusteWebGrupo/);
   });
 

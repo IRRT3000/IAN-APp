@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Animated from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { BotonInteractivo, ESCENA_BIENVENIDA, ESCENA_CELEBRACION, PASO_ACTIVIDAD, PASO_DIAS, PASO_EXPERIENCIA, PASO_GRASA, PASO_MEDIDAS, PASO_NACIMIENTO, PASO_NOMBRE, PASO_OBJETIVO, PASO_PROTEINA, PASO_RESUMEN, PASO_RITMO, PASO_SEXO, PRIMER_PASO, ULTIMO_PASO, esPreguntaDeMeta, pasosDelFlujo } from './onboarding/base';
@@ -52,6 +52,11 @@ function OnboardingBienvenidaModal({
   const [intentoError, setIntentoError] = useState(0);
   // Spec 305 (CA-2): en Android, con el teclado abierto no se pinta «Continuar» (tapaba los pesos).
   const [tecladoAbierto, setTecladoAbierto] = useState(false);
+  // Spec 315 (CA-3): cada paso abre arriba; no hereda el scroll del anterior.
+  const scrollAsistenteRef = useRef(null);
+  useEffect(() => {
+    scrollAsistenteRef.current?.scrollTo?.({ y: 0, animated: false });
+  }, [escena]);
   useEffect(() => {
     if (Platform.OS !== 'android') return undefined;
     const alAbrir = Keyboard.addListener('keyboardDidShow', () => setTecladoAbierto(true));
@@ -159,6 +164,7 @@ function OnboardingBienvenidaModal({
             {renderCabeceraWizard()}
 
             <ScrollView
+              ref={scrollAsistenteRef}
               contentContainerStyle={styles.wizardScrollContent}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}

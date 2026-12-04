@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { BotonPaso, Pulsable, Text } from '../base';
+import { Boton, BotonPaso, Pulsable, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { anunciarError } from '../../utils/accesibilidad';
 import { mostrarAlerta } from '../../utils/alertUtils';
@@ -159,9 +159,7 @@ export default function TarjetaCheckin({
         />
       </View>
       {abierta && animo !== null && sueno !== null ? (
-        <Pulsable accessibilityRole="button" accessibilityLabel="Listo" onPress={() => setAbierta(false)} style={styles.listo}>
-          <Text style={styles.textoEnlace}>Listo</Text>
-        </Pulsable>
+        <Boton variante="secundario" tamano="pequeno" texto="Listo" etiqueta="Listo" onPress={() => setAbierta(false)} style={styles.listo} />
       ) : null}
     </View>
   );
@@ -208,13 +206,6 @@ const styles = StyleSheet.create({
   resumen: { ...T.callout, color: C.textPrimary, flex: 1 },
   enlace: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', paddingHorizontal: S.sm, alignSelf: 'flex-end' },
   textoEnlace: { ...T.callout, color: C.textSecondary, fontWeight: '600' },
-  // Spec 312 (CA-4): «Listo» centrado bajo los dos botones de sueño, alineado con ellos.
-  listo: {
-    minHeight: TOKENS.touchTarget.minSize,
-    width: TOKENS.touchTarget.minSize * 2 + S.sm,
-    alignSelf: 'flex-end',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: S.xs,
-  },
+  // Spec 315 (CA-2): «Listo» es un botón secundario pequeño, alineado a la derecha.
+  listo: { alignSelf: 'flex-end', marginTop: S.sm },
 });

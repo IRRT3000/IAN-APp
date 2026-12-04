@@ -1781,30 +1781,32 @@ export default function LiveModeModal({
                     </Tocable>
                   </View>
                 </View>
-                {/* Spec 234: en la web no hay barra de teclado; los ± van justo debajo de la serie del campo enfocado. */}
-                {Platform.OS === 'web' && !esEdicion && idxAjuste === idx ? (
-                  // Spec 308 (CA-4): peso arriba y reps abajo, cada grupo en su fila; sin ± de peso en corporal sin peso.
-                  <View style={styles.ajusteWebFila} testID="ajuste-serie-web">
-                    {!sinColumnaPeso && !(corporal && !String(series[idx]?.peso ?? '').trim()) ? (
-                      <BotonesAjusteSerie
-                        campo="peso"
-                        serie={idx + 1}
-                        onAjustar={(signo) => ajustarCampo(idx, 'peso', signo)}
-                        estirar
-                      />
-                    ) : null}
-                    <BotonesAjusteSerie
-                      campo="repeticiones"
-                      serie={idx + 1}
-                      segundos={series[idx]?.segundos === true || itemRutina?.segundos === true}
-                      onAjustar={(signo) => ajustarCampo(idx, 'repeticiones', signo)}
-                      estirar
-                    />
-                  </View>
-                ) : null}
                 </React.Fragment>
               );
             })}
+            {/* Spec 234 / Spec 315 (CA-1): en la web no hay barra de teclado; los ± de la serie enfocada van una sola vez
+                bajo la lista, con su rótulo, para que las filas no se muevan. */}
+            {Platform.OS === 'web' && !esEdicion && idxAjuste != null && series[idxAjuste] ? (
+              // Spec 308 (CA-4): peso arriba y reps abajo, cada grupo en su fila; sin ± de peso en corporal sin peso.
+              <View style={styles.ajusteWebFila} testID="ajuste-serie-web">
+                <Text style={styles.rotuloAjusteWeb}>{`Serie ${idxAjuste + 1}`}</Text>
+                {!sinColumnaPeso && !(corporal && !String(series[idxAjuste]?.peso ?? '').trim()) ? (
+                  <BotonesAjusteSerie
+                    campo="peso"
+                    serie={idxAjuste + 1}
+                    onAjustar={(signo) => ajustarCampo(idxAjuste, 'peso', signo)}
+                    estirar
+                  />
+                ) : null}
+                <BotonesAjusteSerie
+                  campo="repeticiones"
+                  serie={idxAjuste + 1}
+                  segundos={series[idxAjuste]?.segundos === true || itemRutina?.segundos === true}
+                  onAjustar={(signo) => ajustarCampo(idxAjuste, 'repeticiones', signo)}
+                  estirar
+                />
+              </View>
+            ) : null}
             {/* Spec 200 (CA-2): hasta marcar la primera serie, se explica la casilla. */}
             {!esEdicion && !series.some((s) => s?.hecha === true) ? (
               <Text style={styles.pistaCasilla}>Toca el número de la serie (1, 2, 3…) al terminarla</Text>
@@ -2153,6 +2155,7 @@ const styles = StyleSheet.create({
     borderColor: TOKENS.colors.accent,
   },
   ajusteWebFila: { flexDirection: 'column', gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
+  rotuloAjusteWeb: { ...TOKENS.typography.caption, color: TOKENS.colors.textSecondary },
   colInput: {
     flex: 1,
     paddingHorizontal: 6,

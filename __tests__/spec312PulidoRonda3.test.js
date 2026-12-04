@@ -78,7 +78,8 @@ describe('CA-4: botones de Inicio claros', () => {
     const menu = leer('src/components/MenuBienvenida.jsx');
     expect(menu).toMatch(/texto="Ver otro consejo"/);
     expect(menu).not.toMatch(/Otra tarjeta/);
-    expect(leer('src/components/inicio/TarjetaCheckin.jsx')).toMatch(/accessibilityLabel="Listo" onPress=\{\(\) => setAbierta\(false\)\} style=\{styles\.listo\}/);
+    // Spec 315 (CA-2): «Listo» pasa a ser un Boton secundario pequeño con el mismo estilo propio.
+    expect(leer('src/components/inicio/TarjetaCheckin.jsx')).toMatch(/etiqueta="Listo" onPress=\{\(\) => setAbierta\(false\)\} style=\{styles\.listo\}/);
   });
 });
 
