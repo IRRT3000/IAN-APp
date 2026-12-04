@@ -21,7 +21,7 @@
   "confianza": "alta",
   "pantalla": "Inicio > Registrar",
   "real": "'Ánimo y sueño' empieza en y=710 de 740 y queda cortada; la franja 'Sumaste 250 ml / Deshacer' empuja 'Estudio' fuera. Chips de agua a la derecha y de Caminé a la izquierda.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -34,7 +34,7 @@
   "confianza": "alta",
   "pantalla": "Inicio",
   "real": "'Te faltan unas preguntas para afinar tu meta' con barra verde ocupa media pantalla los 3 días; 'Hoy te falta' queda cortado tras el botón Registrar.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -138,7 +138,7 @@
   "confianza": "alta",
   "pantalla": "Nutrición y Estudio sin datos",
   "real": "Bajo 'Aún no hay comidas/sesiones hoy' hay barras grises tipo esqueleto.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -229,7 +229,7 @@
   "confianza": "alta",
   "pantalla": "Inicio (calendario) y Tu año",
   "real": "Los días futuros son casi negro sobre negro; en Tu año los cuadrados son diminutos y las letras L M Mi J V S D quedan apretadas ('Mi' desalinea).",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -255,7 +255,7 @@
   "confianza": "alta",
   "pantalla": "Nutrición y Estudio, día sin datos",
   "real": "Bajo 'Aún no hay comidas/sesiones hoy' hay cuatro barras grises que parecen una carga sin terminar.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -268,7 +268,7 @@
   "confianza": "alta",
   "pantalla": "Inicio, Nutrición, Estudio",
   "real": "Corta 'Sueño' en 'Hoy te falta', los macros de la comida guardada y 'Plan de repaso'.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -281,7 +281,7 @@
   "confianza": "alta",
   "pantalla": "Inicio > Registrar",
   "real": "10/20/30 min van desplazados con 'Otra cantidad' en línea aparte; en Agua van más a la izquierda y 'Otra cantidad' en la misma línea; el feedback 'Caminata de 20 minutos anotada' sale en letra minúscula.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -320,7 +320,7 @@
   "confianza": "alta",
   "pantalla": "Inicio, calendario de diciembre",
   "real": "Números gris muy claro sobre crema, ~1,5:1 a ojo; no se leen. Tampoco escalan con letra Más grande (celdas 37x37).",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -346,7 +346,7 @@
   "confianza": "alta",
   "pantalla": "Inicio, Ver año",
   "real": "'Mi' se parte en dos líneas y pisa a 'M'; ene-abr son decenas de cuadros vacíos que meten ruido.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -541,7 +541,7 @@
   "confianza": "alta",
   "pantalla": "Inicio > Registrar",
   "real": "Chips de Caminé empiezan en x=87 y llegan pasado el margen derecho; los de Agua en x=66. 'Otra cantidad' cambia de sitio. La hoja crece y el título salta. Aparece toast arriba y línea 'Sumaste 250 ml / Deshacer' dentro (duplicado).",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -567,7 +567,7 @@
   "confianza": "alta",
   "pantalla": "Inicio (calendario Diciembre 2026)",
   "real": "Casillas y números 2-31 casi negro sobre negro, parecen no haber cargado.",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -632,7 +632,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Android: barras grises bajo «Aún no hay…»",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -684,7 +684,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Android: Calorías «0 /» y Agua «0 ml / 2,5» sin L",
-  "estado": "en-spec",
+  "estado": "arreglado",
   "decision": "Arreglo en Spec 304",
   "spec": "304"
  },
@@ -710,7 +710,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Modal cortado con hueco blanco, chips cortados, «En tu peso base (80,5 kg)» sale del círculo; sin clave la única acción es «Analizar con Gemini».",
-  "estado": "verificado",
+  "estado": "arreglado",
   "decision": "Para la Spec 307",
   "spec": "307"
  },
@@ -723,9 +723,9 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Anillo kcal «0 /», agua «750 ml / 2,5» sin L, Estudio «Sesiones de» sin «hoy»; el lector sí lee todo.",
-  "estado": "verificado",
-  "decision": "Para la Spec 307",
-  "spec": "307"
+  "estado": "sigue",
+  "decision": "Spec 308 (307 no bastó)",
+  "spec": "308"
  },
  {
   "id": "A-9",
@@ -736,7 +736,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "reloadAppAsync no recarga en Expo Go; se aplica al reabrir. Revisar en APK.",
-  "estado": "verificado",
+  "estado": "arreglado",
   "decision": "Para la Spec 307",
   "spec": "307"
  },
@@ -749,7 +749,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Debería llevar a «Clave de Gemini».",
-  "estado": "verificado",
+  "estado": "arreglado",
   "decision": "Para la Spec 307",
   "spec": "307"
  },
@@ -762,7 +762,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Entrenos muestra la sesión vieja con «Series 0».",
-  "estado": "verificado",
+  "estado": "arreglado",
   "decision": "Para la Spec 307",
   "spec": "307"
  },
@@ -775,9 +775,9 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Ver informe de Android en el hilo.",
-  "estado": "verificado",
-  "decision": "Para la Spec 307",
-  "spec": "307"
+  "estado": "sigue",
+  "decision": "Spec 308 (307 no bastó)",
+  "spec": "308"
  },
  {
   "id": "A-13",
@@ -788,7 +788,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Ayuda de Tu año dice «más claro» y en tema claro es al revés",
-  "estado": "verificado",
+  "estado": "arreglado",
   "decision": "Spec 307",
   "spec": "307"
  },
@@ -801,9 +801,9 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "«Kilos movidos» en dos líneas con cardio",
-  "estado": "verificado",
-  "decision": "Spec 307",
-  "spec": "307"
+  "estado": "sigue",
+  "decision": "Spec 308 (307 no bastó)",
+  "spec": "308"
  },
  {
   "id": "A-15",
@@ -814,7 +814,7 @@
   "confianza": "alta",
   "pantalla": "",
   "real": "Nuevo ejercicio: teclado tapa el botón y grupo no sigue al filtro",
-  "estado": "verificado",
+  "estado": "arreglado",
   "decision": "Spec 307",
   "spec": "307"
  },
@@ -879,8 +879,60 @@
   "confianza": "alta",
   "pantalla": "Nutrición",
   "real": "Mismo fallo de medición que A-8.",
-  "estado": "verificado",
+  "estado": "arreglado",
   "decision": "Spec 307 CA-2",
   "spec": "307"
+ },
+ {
+  "id": "A-21",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Tu año: días futuros de diciembre casi invisibles en oscuro",
+  "tipo": "visual",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Tu año: días futuros de diciembre casi invisibles en oscuro",
+  "estado": "verificado",
+  "decision": "Spec 308",
+  "spec": "308"
+ },
+ {
+  "id": "A-22",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Hoja Registrar: «Otra cantidad» de Caminé en su propia línea y hueco antes de Estudio",
+  "tipo": "visual",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Hoja Registrar: «Otra cantidad» de Caminé en su propia línea y hueco antes de Estudio",
+  "estado": "verificado",
+  "decision": "Spec 308",
+  "spec": "308"
+ },
+ {
+  "id": "A-23",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Gráfica de Estudio: barras gris oscuro sobre negro con poco contraste",
+  "tipo": "visual",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "",
+  "real": "Gráfica de Estudio: barras gris oscuro sobre negro con poco contraste",
+  "estado": "verificado",
+  "decision": "Spec 308",
+  "spec": "308"
+ },
+ {
+  "id": "A-24",
+  "tester": "Android (PC de Ian)",
+  "titulo": "Báscula: botón «Analizar con …» cortado",
+  "tipo": "visual",
+  "gravedad": "menor",
+  "confianza": "alta",
+  "pantalla": "Físico",
+  "real": "",
+  "estado": "verificado",
+  "decision": "Spec 308",
+  "spec": "308"
  }
 ]
