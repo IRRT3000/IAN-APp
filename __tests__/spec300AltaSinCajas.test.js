@@ -40,33 +40,34 @@ describe('Spec 300: estilos del alta sin cajas', () => {
     sinCaja('inputSectionCard');
   });
 
-  test('CA-3: sexo y objetivo con raya izquierda, sin fondo, y radio en círculo', () => {
+  // Spec 303 (CA-3): reescrito a propósito. Sexo y objetivo pasan de raya izquierda al chip de la Spec 302.
+  test('CA-3: sexo y objetivo como chips (Spec 303), sin raya izquierda, y radio en círculo', () => {
     ['sexCard', 'objectiveCard'].forEach((n) => {
-      sinCaja(n);
-      expect(plano(n).borderLeftWidth).toBe(W);
-      expect(plano(n).borderLeftColor).toBe('transparent');
+      expect(plano(n).backgroundColor).toBe(C.surfaceInteractive);
+      expect(plano(n).borderRadius).toBe(TOKENS.radii.md);
+      expect(plano(n).borderLeftWidth).toBeUndefined();
       expect(plano(n).minHeight).toBeGreaterThanOrEqual(TOKENS.touchTarget.minSize);
     });
     expect(plano('sexCard').minHeight).toBe(108);
     ['sexCardActive', 'objectiveCardActive'].forEach((n) => {
-      expect(plano(n)).toEqual({ borderLeftColor: C.accent });
+      expect(plano(n)).toEqual({ backgroundColor: C.accentWhite });
     });
     ['sexCardIconCircle', 'sexCardIconCircleActive', 'objectiveIconBox', 'objectiveIconBoxActive'].forEach(sinCaja);
     ['sexCardTitleActive', 'objectiveTitleTextActive'].forEach((n) => {
-      expect(plano(n).color).toBe(C.textPrimary);
+      expect(plano(n).color).toBe(C.textInverse);
       expect(plano(n).fontWeight).toBe('700');
     });
     ['sexCardMetaActive', 'objectiveSubTextActive'].forEach((n) => {
-      expect(plano(n).color).toBe(C.textSecondary);
+      expect(plano(n).color).toBe(C.textInverse);
     });
     expect(plano('objectiveRadioOuter').borderRadius).toBe(999);
     expect(plano('objectiveRadioOuter').borderColor).toBe(C.borderStrong);
-    expect(plano('objectiveRadioOuterActive')).toEqual({ borderColor: C.accent });
-    // Ningún texto en textInverse dentro de las opciones elegidas; el icono de marca va en accent.
-    expect(leer('renderPasoSexo.js')).not.toMatch(/textInverse/);
-    expect(leer('renderPasoSexo.js')).toMatch(/name="check-circle"\s+size=\{16\}\s+color=\{TOKENS\.colors\.accent\}/);
-    expect(leer('renderPaso4Objetivo.js')).toMatch(/name="check"\s+size=\{13\}\s+color=\{TOKENS\.colors\.accent\}/);
-    expect(leer('renderPasosMeta.js')).toMatch(/name="check" size=\{13\} color=\{TOKENS\.colors\.accent\}/);
+    expect(plano('objectiveRadioOuterActive')).toEqual({ borderColor: C.textInverse });
+    // Sobre el chip blanco, icono y marca de la opción elegida van en textInverse.
+    expect(leer('renderPasoSexo.js')).toMatch(/textInverse/);
+    expect(leer('renderPasoSexo.js')).toMatch(/name="check-circle"\s+size=\{16\}\s+color=\{TOKENS\.colors\.textInverse\}/);
+    expect(leer('renderPaso4Objetivo.js')).toMatch(/name="check"\s+size=\{13\}\s+color=\{TOKENS\.colors\.textInverse\}/);
+    expect(leer('renderPasosMeta.js')).toMatch(/name="check" size=\{13\} color=\{TOKENS\.colors\.textInverse\}/);
   });
 
   test('CA-4: los pasos de días usan sus propios estilos con los valores de antes', () => {

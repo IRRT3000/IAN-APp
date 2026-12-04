@@ -52,7 +52,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
                           size={16}
                           color={
                             activo
-                              ? TOKENS.colors.textPrimary
+                              ? TOKENS.colors.textInverse
                               : TOKENS.colors.textSecondary
                           }
                         />
@@ -79,7 +79,7 @@ export const crearRenderPaso4Objetivo = (ctx) => (...args) => {
                         <Feather
                           name="check"
                           size={13}
-                          color={TOKENS.colors.accent}
+                          color={TOKENS.colors.textInverse}
                         />
                       )}
                     </View>

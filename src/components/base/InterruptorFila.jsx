@@ -88,12 +88,13 @@ export default function InterruptorFila({
         <Switch
           {...propsControl}
           value={activo}
-          trackColor={{ false: C.borderStrong, true: C.accent }}
-          thumbColor={activo ? C.textPrimary : C.textSecondary}
+          // Spec 303 (CA-6): apagado, pista borderControl y pulgar textPrimary (≥ 3:1 frente a pista y fondo).
+          trackColor={{ false: C.borderControl, true: C.accent }}
+          thumbColor={C.textPrimary}
           // Spec 182: en la web, RN-web pinta el botón encendido con su verde azulado por defecto.
           // Spec 213: encendido, botón claro para que se distinga de apagado.
           activeThumbColor={C.textPrimary}
-          ios_backgroundColor={C.borderStrong}
+          ios_backgroundColor={C.borderControl}
         />
       </View>
     </Pulsable>

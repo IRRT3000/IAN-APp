@@ -49,10 +49,13 @@ export const OPCIONES_TEMA = [
 export const NOTA_TEMA = 'La app se vuelve a abrir para aplicar el tema.';
 
 export default function SeccionPantalla() {
-  const [tema, setTema] = useState(null);
+  // Spec 303 (CA-7): sin preferencia guardada, «Como el sistema» se ve marcada desde el principio.
+  const [tema, setTema] = useState('sistema');
+  const cargado = useRef(false);
   useEffect(() => {
     let activo = true;
     leerPreferenciaTema().then((valor) => {
+      cargado.current = true;
       if (activo) setTema(valor);
     });
     return () => {
@@ -62,7 +65,7 @@ export default function SeccionPantalla() {
   // Spec 252 (CA-5): guarda y reabre la app, porque los estilos se crean al cargar cada pantalla.
   const cambiando = useRef(false);
   const cambiarTema = async (valor) => {
-    if (valor === tema || cambiando.current) return;
+    if ((cargado.current && valor === tema) || cambiando.current) return;
     cambiando.current = true;
     try {
       await guardarTema(valor);

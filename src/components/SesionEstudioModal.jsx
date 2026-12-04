@@ -479,7 +479,7 @@ export default function SesionEstudioModal({
                     <Feather
                       name="check"
                       size={16}
-                      color={TOKENS.colors.textInverse}
+                      color={TOKENS.colors.onAccent}
                     />
                     {/* Spec 223 */}
                     <Text style={styles.textoConfirmarNuevaMateria}>Añadir</Text>
@@ -911,11 +911,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: TOKENS.spacing.md,
     height: 40,
     borderRadius: TOKENS.radii.sm,
-    backgroundColor: TOKENS.colors.accentWhite,
+    // Spec 303 (CA-5): acción en salvia, distinta de la categoría elegida (blanca).
+    backgroundColor: TOKENS.colors.accent,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  textoConfirmarNuevaMateria: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.textInverse },
+  textoConfirmarNuevaMateria: { ...TOKENS.typography.callout, fontWeight: '600', color: TOKENS.colors.onAccent },
   inputTexto: {
     minHeight: 48,
     backgroundColor: TOKENS.colors.surface,

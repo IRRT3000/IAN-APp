@@ -119,6 +119,8 @@ export function useAccionesOnboarding({ hayBorrador = false, reanudarBorrador, b
   const seleccionarSexo = (nuevoSexo) => {
     vibrarToqueComparacion();
     setSexo(nuevoSexo);
+    // Spec 303 (CA-4): elegir una opción quita el aviso «Elige tu sexo…».
+    limpiarAvisoPaso();
     bioBannerSV.value = 0.88;
     bioBannerSV.value = withSpring(1, SPRING_SNAPPY);
   };

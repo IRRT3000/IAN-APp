@@ -128,7 +128,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
 
   const botonVaso = (
     <Boton
-      variante={incrustada ? 'fantasma' : 'secundario'}
+      variante="secundario"
       texto={`+ ${VASO_ML} ml`}
       etiqueta={`+ ${VASO_ML} ml: añadir un vaso de agua`}
       onPress={() => {
@@ -138,12 +138,36 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
     />
   );
 
+  const botonQuitar = (
+    <Boton
+      variante={incrustada ? 'secundario' : 'fantasma'}
+      texto={`− ${VASO_ML} ml`}
+      etiqueta={`− ${VASO_ML} ml: quitar un vaso de agua`}
+      onPress={() => {
+        cambiar(-VASO_ML);
+      }}
+      deshabilitado={bloqueado || ml <= 0}
+    />
+  );
+
+  const botonBotella = (
+    <Boton
+      variante="secundario"
+      texto={`+ ${BOTELLA_ML} ml`}
+      etiqueta={`+ ${BOTELLA_ML} ml: añadir medio litro de agua`}
+      onPress={() => {
+        cambiar(BOTELLA_ML);
+      }}
+      deshabilitado={bloqueado || ml >= MAX_AGUA_ML}
+    />
+  );
+
   const contenido = (
     <>
       <View style={styles.cabecera}>
         <Text style={incrustada ? styles.tituloIncrustado : styles.titulo}>Agua</Text>
-        {/* Spec 293 (CA-3): incrustada, «+ 250 ml» va en la cabecera y la cifra baja bajo la barra. */}
-        {incrustada ? botonVaso : <Text style={styles.cifra}>{texto}</Text>}
+        {/* Spec 303 (CA-2): incrustada, la cabecera solo lleva «Agua» y la cifra baja bajo la barra. */}
+        {incrustada ? null : <Text style={styles.cifra}>{texto}</Text>}
       </View>
       <BarraProgreso
         valor={ml}
@@ -160,27 +184,13 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
         </View>
       ) : null}
       {estado === 'neutro' || estado === 'tope' ? <Text style={styles.textoNeutro}>{textoEstado}</Text> : null}
-      <View style={styles.filaBotones}>
-        <Boton
-          variante="fantasma"
-          texto={`− ${VASO_ML} ml`}
-          etiqueta={`− ${VASO_ML} ml: quitar un vaso de agua`}
-          onPress={() => {
-            cambiar(-VASO_ML);
-          }}
-          deshabilitado={bloqueado || ml <= 0}
-        />
-        {incrustada ? null : botonVaso}
-        <Boton
-          variante={incrustada ? 'fantasma' : 'secundario'}
-          texto={`+ ${BOTELLA_ML} ml`}
-          etiqueta={`+ ${BOTELLA_ML} ml: añadir medio litro de agua`}
-          onPress={() => {
-            cambiar(BOTELLA_ML);
-          }}
-          deshabilitado={bloqueado || ml >= MAX_AGUA_ML}
-        />
+      {/* Spec 303 (CA-2): incrustada, una sola fila de chips a la izquierda: + 250, + 500, − 250 y «Otra cantidad». */}
+      <View style={[styles.filaBotones, incrustada && styles.filaBotonesIncrustada]}>
+        {incrustada ? botonVaso : botonQuitar}
+        {incrustada ? botonBotella : botonVaso}
+        {incrustada ? botonQuitar : botonBotella}
         <BotonOtraCantidad
+          chip={incrustada}
           abierta={otraAbierta}
           deshabilitado={!listo || ml >= MAX_AGUA_ML}
           onPress={() => setOtraAbierta((v) => !v)}
@@ -196,7 +206,8 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
 }
 
 /** Spec 114: «Otra cantidad» abre y cierra el campo en línea (con `aria-expanded`). Spec 143: `etiqueta` opcional. */
-export function BotonOtraCantidad({ abierta, deshabilitado, onPress, etiqueta = 'Otra cantidad de agua' }) {
+/** Spec 303 (CA-2): con `chip`, el mismo aspecto que un `Boton` secundario (fondo `surfaceInteractive`). */
+export function BotonOtraCantidad({ abierta, deshabilitado, onPress, etiqueta = 'Otra cantidad de agua', chip = false }) {
   return (
     <Pulsable
       accessibilityRole="button"
@@ -205,7 +216,11 @@ export function BotonOtraCantidad({ abierta, deshabilitado, onPress, etiqueta = 
       aria-disabled={deshabilitado}
       disabled={deshabilitado}
       onPress={deshabilitado ? undefined : onPress}
-      style={({ pressed }) => [styles.otra, pressed && !deshabilitado && styles.otraPulsada]}
+      style={({ pressed }) => [
+        styles.otra,
+        chip && styles.otraChip,
+        pressed && !deshabilitado && (chip ? styles.otraChipPulsada : styles.otraPulsada),
+      ]}
     >
       <Text style={[styles.textoOtra, deshabilitado && styles.textoOtraDeshabilitado]}>Otra cantidad</Text>
     </Pulsable>
@@ -221,6 +236,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   otraPulsada: { backgroundColor: C.surfaceElevated },
+  otraChip: { backgroundColor: C.surfaceInteractive, borderRadius: TOKENS.radii.md },
+  otraChipPulsada: { backgroundColor: C.borderDefault },
   textoOtra: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   textoOtraDeshabilitado: { color: C.textMuted },
   // Spec 293 (CA-3): dentro del resumen del día, sección sin caja ni borde.
@@ -247,4 +264,5 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
     marginTop: TOKENS.spacing.ms,
   },
+  filaBotonesIncrustada: { justifyContent: 'flex-start' },
 });

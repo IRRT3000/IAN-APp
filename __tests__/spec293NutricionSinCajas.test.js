@@ -153,19 +153,22 @@ describe('CA-2: macros en una línea', () => {
 });
 
 describe('CA-3: agua sin caja', () => {
-  test('incrustada: «+ 250 ml» en la cabecera y el resto sin fondo', async () => {
-    // Con agua del día, los tres botones están activos (un botón desactivado lleva su relleno de siempre).
+  // Spec 303 (CA-2): reescrito a propósito. La cabecera solo lleva «Agua» y los cuatro botones son chips en una fila.
+  test('incrustada: una fila de chips «+ 250», «+ 500», «− 250» y «Otra cantidad» con fondo tenue', async () => {
     await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify({ [obtenerFechaLocal()]: 500 }));
     await render(<TarjetaAgua incrustada fecha={obtenerFechaLocal()} metaGuardada={2000} />);
     expect(await screen.findByText('500 ml de 2 L')).toBeTruthy();
-    const mas = screen.getByRole('button', { name: '+ 250 ml: añadir un vaso de agua' });
-    const menos = screen.getByRole('button', { name: '− 250 ml: quitar un vaso de agua' });
-    const botella = screen.getByRole('button', { name: '+ 500 ml: añadir medio litro de agua' });
-    expect(screen.getByRole('button', { name: 'Otra cantidad de agua' })).toBeTruthy();
-    for (const boton of [mas, menos, botella]) {
+    const nombres = [
+      '+ 250 ml: añadir un vaso de agua',
+      '+ 500 ml: añadir medio litro de agua',
+      '− 250 ml: quitar un vaso de agua',
+      'Otra cantidad de agua',
+    ];
+    const botones = screen.getAllByRole('button');
+    expect(botones.map((b) => b.props.accessibilityLabel)).toEqual(nombres);
+    for (const boton of botones) {
       const estilo = StyleSheet.flatten(typeof boton.props.style === 'function' ? boton.props.style({ pressed: false }) : boton.props.style) || {};
-      expect(estilo.backgroundColor ?? 'transparent').toBe('transparent');
-      expect(estilo.borderColor ?? 'transparent').toBe('transparent');
+      expect(estilo.backgroundColor).toBe(TOKENS.colors.surfaceInteractive);
     }
   });
 

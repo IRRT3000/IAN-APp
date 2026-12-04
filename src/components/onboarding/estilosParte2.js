@@ -346,17 +346,18 @@ export const estilosParte2 = {
     gap: TOKENS.spacing.ms,
   },
 
+  // Spec 303 (CA-3): chip de la Spec 302 (fondo tenue sin elegir, blanco elegido), sin raya izquierda.
   objectiveCard: {
     borderWidth: 0,
-    borderLeftWidth: TOKENS.borders.widthFocus,
-    borderLeftColor: 'transparent',
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.md,
     minHeight: TOKENS.touchTarget.minSize,
     gap: 8,
   },
 
   objectiveCardActive: {
-    borderLeftColor: TOKENS.colors.accent,
+    backgroundColor: TOKENS.colors.accentWhite,
   },
 
   objectiveTopRow: {
@@ -395,7 +396,7 @@ export const estilosParte2 = {
   },
 
   objectiveTitleTextActive: {
-    color: TOKENS.colors.textPrimary,
+    color: TOKENS.colors.textInverse,
     fontWeight: '700',
   },
 
@@ -411,7 +412,7 @@ export const estilosParte2 = {
   },
 
   objectiveRadioOuterActive: {
-    borderColor: TOKENS.colors.accent,
+    borderColor: TOKENS.colors.textInverse,
   },
 
   objectiveSubText: {
@@ -421,7 +422,7 @@ export const estilosParte2 = {
   },
 
   objectiveSubTextActive: {
-    color: TOKENS.colors.textSecondary,
+    color: TOKENS.colors.textInverse,
     fontWeight: '400',
   },
 

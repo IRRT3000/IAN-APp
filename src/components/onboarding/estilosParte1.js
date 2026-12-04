@@ -336,17 +336,18 @@ export const estilosParte1 = {
     flex: 1,
   },
 
+  // Spec 303 (CA-3): chip de la Spec 302 (fondo tenue sin elegir, blanco elegido), sin raya izquierda.
   sexCard: {
     borderWidth: 0,
-    borderLeftWidth: TOKENS.borders.widthFocus,
-    borderLeftColor: 'transparent',
+    backgroundColor: TOKENS.colors.surfaceInteractive,
+    borderRadius: TOKENS.radii.md,
     padding: TOKENS.spacing.md,
     minHeight: 108,
     justifyContent: 'space-between',
   },
 
   sexCardActive: {
-    borderLeftColor: TOKENS.colors.accent,
+    backgroundColor: TOKENS.colors.accentWhite,
   },
 
   sexCardTopRow: {
@@ -373,7 +374,7 @@ export const estilosParte1 = {
   },
 
   sexCardTitleActive: {
-    color: TOKENS.colors.textPrimary,
+    color: TOKENS.colors.textInverse,
     fontWeight: '700',
   },
 
@@ -384,7 +385,7 @@ export const estilosParte1 = {
   },
 
   sexCardMetaActive: {
-    color: TOKENS.colors.textSecondary,
+    color: TOKENS.colors.textInverse,
     fontWeight: '600',
   },
 

@@ -45,6 +45,9 @@ export default function Boton({
   const t = TAMANOS[tamano] ?? TAMANOS.mediano;
   const v = VARIANTES[variante] ?? VARIANTES.primario;
   const colorTexto = deshabilitado ? C.textMuted : v.texto;
+  // Spec 303 (CA-1): solo el primario deshabilitado lleva relleno; secundario conserva su fondo y el resto queda sin fondo.
+  const fondoDeshabilitado =
+    v === VARIANTES.primario ? C.accentDisabled : v === VARIANTES.secundario ? v.fondo : 'transparent';
   const soloIcono = Boolean(icono || iconoNodo) && !texto;
   // Spec 137 (W5): con letra grande (escala efectiva > 1,2) el texto puede ocupar dos líneas, centradas, en lugar de
   // salirse del botón («Escanear código de barras» a 320 px). Con letra normal, una línea como siempre.
@@ -65,8 +68,8 @@ export default function Boton({
           minHeight: t.altura,
           paddingHorizontal: soloIcono ? 0 : t.padding,
           ...(soloIcono ? { width: t.altura } : null),
-          backgroundColor: deshabilitado ? C.accentDisabled : pressed ? v.fondoPulsado : v.fondo,
-          borderColor: deshabilitado ? C.accentDisabled : pressed ? (v.bordePulsado ?? v.borde) : v.borde,
+          backgroundColor: deshabilitado ? fondoDeshabilitado : pressed ? v.fondoPulsado : v.fondo,
+          borderColor: deshabilitado ? fondoDeshabilitado : pressed ? (v.bordePulsado ?? v.borde) : v.borde,
         },
       ]}
     >

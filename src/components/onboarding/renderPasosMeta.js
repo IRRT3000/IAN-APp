@@ -27,7 +27,7 @@ function TarjetaOpcion({ activo, titulo, subtitulo, etiqueta, onPress }) {
       <View style={styles.objectiveTopRow}>
         <Text style={[styles.objectiveTitleText, activo && styles.objectiveTitleTextActive]}>{titulo}</Text>
         <View style={[styles.objectiveRadioOuter, activo && styles.objectiveRadioOuterActive]}>
-          {activo ? <Feather name="check" size={13} color={TOKENS.colors.accent} /> : null}
+          {activo ? <Feather name="check" size={13} color={TOKENS.colors.textInverse} /> : null}
         </View>
       </View>
       {subtitulo ? (

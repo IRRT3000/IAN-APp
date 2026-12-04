@@ -46,7 +46,7 @@ export const crearRenderPasoSexo = (ctx) => (...args) => {
                           size={16}
                           color={
                             activo
-                              ? TOKENS.colors.textPrimary
+                              ? TOKENS.colors.textInverse
                               : TOKENS.colors.textSecondary
                           }
                         />
@@ -55,7 +55,7 @@ export const crearRenderPasoSexo = (ctx) => (...args) => {
                         <Feather
                           name="check-circle"
                           size={16}
-                          color={TOKENS.colors.accent}
+                          color={TOKENS.colors.textInverse}
                         />
                       )}
                     </View>
