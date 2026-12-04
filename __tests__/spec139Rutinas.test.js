@@ -215,7 +215,7 @@ describe('filas rellenas en Live Mode', () => {
     await empezar();
     expect(valores()).toEqual(['60/8', '60/8', '57,5/6']);
     expect(screen.queryByRole('header', { name: /La última vez/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Repetir(?! ese entreno)/ })).toBeNull(); // Spec 318: el vacío de detrás ofrece «Repetir ese entreno»
     expect(screen.queryByRole('button', { name: /^Usar objetivo/ })).toBeNull();
   });
 

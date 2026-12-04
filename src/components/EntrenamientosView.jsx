@@ -30,10 +30,14 @@ import {
   expandirSuperseries,
   fichaDeRondaAnterior,
   idsRegistrosRutina,
+  NOMBRE_RUTINA_MAX,
   primeraVezEjercicios,
   resumenRutina,
+  rutinaDesdeRegistros,
   sanearRutinaEnCurso,
   sumarHecho,
+  textoEjerciciosRutina,
+  ultimoDiaConFuerza,
   unirSeriesRonda,
 } from '../utils/rutinas';
 import { nombreTipo, textoRpe, textoSerie } from '../utils/tipoSerie';
@@ -504,6 +508,12 @@ export default function EntrenamientosView({
 
   // Spec 097: «Ejercicios», series, volumen y «Compartir» son solo de fuerza.
   const fuerzaFecha = useMemo(() => soloFuerza(entrenamientosFecha), [entrenamientosFecha]);
+  // Spec 318 (CA-1, CA-5): último día anterior con fuerza, para ofrecer repetirlo desde el vacío de hoy.
+  const ultimoFuerza = useMemo(() => ultimoDiaConFuerza(entrenamientos, hoyDinamico), [entrenamientos, hoyDinamico]);
+  const ejerciciosUltimo = useMemo(
+    () => (ultimoFuerza ? rutinaDesdeRegistros(ultimoFuerza.registros).ejercicios : []),
+    [ultimoFuerza]
+  );
   const resumenDia = useMemo(
     () =>
       fuerzaFecha.reduce(
@@ -691,6 +701,18 @@ export default function EntrenamientosView({
     // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
     await guardarSesionActivaDraft(borrador);
     cambiarEstadoLiveMode(true);
+  };
+
+  // Spec 318 (CA-2): repite el último entreno de fuerza por el mismo camino que «Empezar» una rutina, sin guardarla.
+  const repetirUltimo = () => {
+    if (!ultimoFuerza) return;
+    vibrarSeleccionBascula();
+    const fechaCorta = etiquetaFechaConAnioSiOtro(ultimoFuerza.fecha, hoyDinamico, { conDiaSemana: false });
+    empezarRutina({
+      id: `repetir-${ultimoFuerza.fecha}`,
+      nombre: `Entreno del ${fechaCorta}`.slice(0, NOMBRE_RUTINA_MAX),
+      ejercicios: ejerciciosUltimo,
+    });
   };
 
   const cerrarCardio = () => {
@@ -1338,7 +1360,14 @@ export default function EntrenamientosView({
           ) : null
         }
         ListEmptyComponent={
-          !cargado ? null : esHoy ? (
+          !cargado ? null : esHoy && ultimoFuerza ? (
+            // Spec 318 (CA-1): quien ya entrenaba fuerza ve su último entreno con un solo botón.
+            <EstadoVacio
+              icono="activity"
+              frase={`Tu último entreno fue el ${etiquetaFechaConAnioSiOtro(ultimoFuerza.fecha, hoyDinamico, { conDiaSemana: true })}: ${textoEjerciciosRutina(ejerciciosUltimo.length)}.`}
+              boton={{ icono: 'rotate-ccw', texto: 'Repetir ese entreno', onPress: repetirUltimo }}
+            />
+          ) : esHoy ? (
             <EstadoVacio
               icono="activity"
               frase="Aún no hay ejercicios hoy."

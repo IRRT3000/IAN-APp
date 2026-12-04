@@ -274,7 +274,7 @@ describe('B3: filas ya rellenas, «Subir a X kg» y segundos', () => {
     const reps = screen.getAllByLabelText(/^Repeticiones, serie \d$/);
     expect(reps).toHaveLength(3);
     reps.forEach((r) => expect(r.props.value).toBe('10'));
-    expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Repetir(?! ese entreno)/ })).toBeNull(); // Spec 318: el vacío de detrás ofrece «Repetir ese entreno»
     expect(screen.queryByRole('button', { name: /objetivo/i })).toBeNull();
     // «Cómo se hace» junto a la nota.
     await pulsar('Cómo se hace: Sentadilla con peso corporal');
@@ -289,7 +289,7 @@ describe('B3: filas ya rellenas, «Subir a X kg» y segundos', () => {
     const reps = () => screen.getAllByLabelText(/^Repeticiones, serie \d$/).map((c) => c.props.value);
     expect(pesos()).toEqual(['60', '60']);
     expect(reps()).toEqual(['10', '10']);
-    expect(screen.queryByRole('button', { name: /^Repetir/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Repetir(?! ese entreno)/ })).toBeNull(); // Spec 318: el vacío de detrás ofrece «Repetir ese entreno»
     await pulsar('Subir a 62,5 kg');
     expect(pesos()).toEqual(['62,5', '62,5']);
     expect(reps()).toEqual(['10', '10']);
