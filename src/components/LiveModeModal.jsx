@@ -300,7 +300,6 @@ export default function LiveModeModal({
   // Spec 101: filas (por índice) que ya arrancaron su descanso, una vez cada una. eliminarSerie renumera el conjunto.
   // Spec 225: el descanso solo arranca al marcar la serie como hecha.
   const filasCompletadasRef = useRef(new Set());
-  const descansoActivoRef = useRef(false);
 
   // Spec 101: ejercicio actual de la rutina (null sin rutina o en edición) y el que viene detrás.
   const itemRutina = useMemo(
@@ -490,7 +489,6 @@ export default function LiveModeModal({
   // Spec 101: lo último pintado.
   useEffect(() => {
     seriesRef.current = series;
-    descansoActivoRef.current = temporizador.activo;
   });
 
   // Spec 101, RF-10: al pasar al siguiente ejercicio de la rutina, la pantalla empieza arriba.
@@ -608,21 +606,10 @@ export default function LiveModeModal({
   }, [persistirDraftInmediato]);
 
   const agregarSerie = () => {
-    // Spec 092: tope antes de cualquier efecto (vibración, sonido o descanso).
+    // Spec 092: tope antes de cualquier efecto.
     if (series.length >= MAX_SERIES) return;
     vibrarSerieAgregada();
     reproducirSonido('serie');
-    // Spec 101: con rutina, si el descanso ya corre (arrancado al marcar una fila, Spec 225) no se reinicia ni se reanuncia.
-    // Spec 120: si la última fila se marcó «hecha», su descanso ya corre y «Agregar serie» no lo reinicia.
-    const descansoYaCorre =
-      descansoActivoRef.current && (Boolean(itemRutina) || series[series.length - 1]?.hecha === true);
-    // Spec 121 (B3): dentro de una ronda de superserie (sin ser el último) no se descansa.
-    if (!sinDescanso && duracionDescanso > 0 && !descansoYaCorre && !descansoEnSuperserie) {
-      iniciarDescanso(duracionDescanso);
-      anunciar(`Descanso de ${duracionDescanso} segundos`);
-      // Spec 225: este descanso es el de la última fila; marcarla después no lo vuelve a arrancar.
-      filasCompletadasRef.current = new Set([...filasCompletadasRef.current, series.length - 1]);
-    }
     setSeries((prev) => {
       const ultimaSerie = prev.length > 0 ? prev[prev.length - 1] : null;
       // Spec 121: la fila nueva no hereda el tipo, el RPE ni la asistida de la anterior.
@@ -1026,7 +1013,6 @@ export default function LiveModeModal({
     filasCompletadasRef.current = new Set([...filasCompletadasRef.current, idx]);
     if (!sinDescanso && !descansoEnSuperserie && duracionDescanso > 0 && !yaCompletada) {
       iniciarDescanso(duracionDescanso);
-      descansoActivoRef.current = true;
       anunciar(`Serie ${numero} hecha. Descanso de ${duracionDescanso} segundos`);
     } else {
       anunciar(`Serie ${numero} hecha`);
@@ -1167,10 +1153,16 @@ export default function LiveModeModal({
           style: 'destructive',
           onPress: async () => {
             try {
-              if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+              const habiaEdicionPendiente = Boolean(autoSaveTimerRef.current);
+              if (habiaEdicionPendiente) clearTimeout(autoSaveTimerRef.current);
               autoSaveTimerRef.current = null;
+              const eliminado = await eliminarSesionActivaDraft();
+              if (eliminado !== true) {
+                if (habiaEdicionPendiente) await persistirDraftInmediato(seriesPendientesRef.current);
+                mostrarAlerta('No se pudo borrar', 'Intenta descartar la sesión de nuevo.');
+                return;
+              }
               saltarDescanso();
-              await eliminarSesionActivaDraft();
               if (typeof onDescartarEjercicio === 'function') {
                 onDescartarEjercicio();
               }

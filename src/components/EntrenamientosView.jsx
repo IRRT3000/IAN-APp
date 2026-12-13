@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Platform,
@@ -98,6 +98,7 @@ import { cargarProgresionesPendientes } from '../services/progresionPendiente';
 import { etiquetaFechaConAnioSiOtro, fechaEncabezado } from '../utils/etiquetasFecha';
 import { detectarEstancamiento } from '../utils/objetivoSerie';
 import { esFechaValida } from '../utils/dateUtilsLocal';
+import { fechaDeBorrador } from '../utils/borradorSesion';
 import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
@@ -120,6 +121,17 @@ import MenuOpcionesRegistro from './entrenamientos/MenuOpcionesRegistro';
 
 // Spec 059: tras un guardado desde Live Mode (que ya vibra y suena), la meta semanal que se cumpla en este margen no vuelve a vibrar ni a sonar.
 const VENTANA_GUARDADO_MS = 3000;
+
+// Al volver a Entrenos, la lectura espera el borrado o la escritura que el montaje anterior ya inició.
+let mutacionBorradorEnCurso = null;
+async function esperarMutacionBorrador(operacion) {
+  mutacionBorradorEnCurso = operacion;
+  try {
+    return await operacion;
+  } finally {
+    mutacionBorradorEnCurso = null;
+  }
+}
 
 /** «3 series · máx 80 kg · volumen 1300 kg»: el volumen solo si existe. */
 export const resumenRegistro = (item) => {
@@ -276,8 +288,23 @@ export default function EntrenamientosView({
   const [catalogoModalVisible, setCatalogoModalVisible] = useState(false);
   const [abrirConBusqueda, setAbrirConBusqueda] = useState(false);
   const [liveModeVisible, setLiveModeVisible] = useState(false);
+  const liveModeVisibleRef = useRef(false);
   const [ejercicioActivo, setEjercicioActivo] = useState(null);
   const [draftSesion, setDraftSesion] = useState(null);
+  const [borradorPendiente, setBorradorPendiente] = useState(null);
+  // undefined hasta comprobar el almacenamiento, null si se comprobó que no hay pendiente.
+  const borradorPendienteRef = useRef(undefined);
+  const dialogoBorradorRef = useRef(false);
+  const montadoRef = useRef(false);
+  // Abrir otro formulario invalida una solicitud previa aunque el formulario se cierre durante la espera.
+  const aperturasFormularioRef = useRef(0);
+  useLayoutEffect(() => {
+    montadoRef.current = true;
+    return () => {
+      montadoRef.current = false;
+      aperturasFormularioRef.current += 1;
+    };
+  }, []);
   const [ejerciciosPersonalizados, setEjerciciosPersonalizados] = useState([]);
   const [progresoDe, setProgresoDe] = useState(null);
   // Spec 085: la acción «Compartir» solo existe si el sistema tiene menú de compartir (nunca en la web).
@@ -299,6 +326,7 @@ export default function EntrenamientosView({
   const [registroEditando, setRegistroEditando] = useState(null);
   // Spec 097: modal de cardio (crear en el día seleccionado o editar uno guardado).
   const [cardioAbierto, setCardioAbierto] = useState(false);
+  const cardioAbiertoRef = useRef(false);
   const [cardioEditando, setCardioEditando] = useState(null);
   // Spec 105 (RF-f3): actividad elegida al venir desde la búsqueda del catálogo («Caminar»).
   const [actividadCardioInicial, setActividadCardioInicial] = useState(null);
@@ -409,12 +437,23 @@ export default function EntrenamientosView({
   });
 
   const abrirCatalogoConModo = (enfocar) => {
+    if (dialogoBorradorRef.current) return;
+    aperturasFormularioRef.current += 1;
     setAbrirConBusqueda(enfocar);
     setCatalogoModalVisible(true);
   };
 
+  const puedeAbrirFuerza = useCallback((apertura = aperturasFormularioRef.current) => (
+    montadoRef.current &&
+    apertura === aperturasFormularioRef.current &&
+    !liveModeVisibleRef.current &&
+    !cardioAbiertoRef.current &&
+    !timerCardioRef.current
+  ), []);
+
   const cambiarEstadoLiveMode = useCallback(
     (activo) => {
+      liveModeVisibleRef.current = activo;
       setLiveModeVisible(activo);
       if (typeof onLiveModeChange === 'function') {
         onLiveModeChange(activo);
@@ -423,41 +462,58 @@ export default function EntrenamientosView({
     [onLiveModeChange]
   );
 
+  const abrirBorrador = useCallback((borrador) => {
+    if (timerMovilidadRef.current) clearTimeout(timerMovilidadRef.current);
+    timerMovilidadRef.current = null;
+    const hoy = obtenerFechaLocal();
+    setFechaRegistro(fechaDeBorrador(borrador, hoy) ?? hoy);
+    setDraftSesion(borrador);
+    setEjercicioActivo({
+      id: borrador.idEjercicio || `draft-${Date.now()}`,
+      nombre: borrador.ejercicio,
+      grupoMuscular: borrador.grupoMuscular || 'Pecho',
+      implemento: borrador.implemento || 'Barra',
+    });
+    // Spec 101, RF-12: la rutina vuelve solo si su ejercicio actual es el del borrador.
+    const rc = borrador.rutina;
+    const itemRc = rc?.ejercicios?.[rc.indice];
+    const mismaRutina = itemRc && normalizarNombre(itemRc.ejercicio) === normalizarNombre(borrador.ejercicio);
+    pasadaRutinaRef.current = mismaRutina ? `${rc.id}-${Date.now()}` : null;
+    setRutinaEnCurso(mismaRutina ? rc : null);
+    borradorPendienteRef.current = null;
+    setBorradorPendiente(null);
+    cambiarEstadoLiveMode(true);
+  }, [cambiarEstadoLiveMode]);
+
   useEffect(() => {
     let montado = true;
+    borradorPendienteRef.current = undefined;
+    const apertura = aperturasFormularioRef.current;
 
     const inicializar = async () => {
       try {
+        if (mutacionBorradorEnCurso) await mutacionBorradorEnCurso;
+        if (!montado || !montadoRef.current) return;
         const [catalogoPers, draftGuardado] = await Promise.all([
           cargarCatalogoPersonalizado(),
-          cargarSesionActivaDraft(),
+          cargarSesionActivaDraft({ propagarErrorDeLectura: true }).catch(() => undefined),
         ]);
 
-        if (!montado) return;
+        if (!montado || !montadoRef.current) return;
 
         setEjerciciosPersonalizados(catalogoPers);
+        if (draftGuardado === undefined) {
+          mostrarAlerta('No se pudo leer el borrador', 'Sal de Entrenos y vuelve a entrar para intentar de nuevo.');
+          return;
+        }
 
-        if (draftGuardado && draftGuardado.ejercicio) {
-          // Spec 051: el borrador conserva su día; la vista se coloca en él si es navegable (Spec 098: 52 semanas).
-          const hoy = obtenerFechaLocal();
-          const fechaDraft = draftGuardado.fecha || hoy;
-          setFechaRegistro(fechaDraft);
-          if (fechaPermitida(fechaDraft, hoy)) setFechaSeleccionada(fechaDraft);
-          setDraftSesion(draftGuardado);
-          setEjercicioActivo({
-            id: draftGuardado.idEjercicio || `draft-${Date.now()}`,
-            nombre: draftGuardado.ejercicio,
-            grupoMuscular: draftGuardado.grupoMuscular || 'Pecho',
-            implemento: draftGuardado.implemento || 'Barra',
-          });
-          // Spec 101, RF-12: la rutina vuelve solo si su ejercicio actual es el del borrador.
-          const rc = draftGuardado.rutina;
-          const itemRc = rc?.ejercicios?.[rc?.indice];
-          if (itemRc && normalizarNombre(itemRc.ejercicio) === normalizarNombre(draftGuardado.ejercicio)) {
-            pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
-            setRutinaEnCurso(rc);
-          }
-          cambiarEstadoLiveMode(true);
+        const borrador = draftGuardado?.ejercicio ? draftGuardado : null;
+        const hoy = obtenerFechaLocal();
+        if (fechaDeBorrador(borrador, hoy) === hoy && puedeAbrirFuerza(apertura)) {
+          abrirBorrador(borrador);
+        } else {
+          borradorPendienteRef.current = borrador;
+          setBorradorPendiente(borrador);
         }
       } catch (err) {
         console.error('Error al inicializar EntrenamientosView:', err);
@@ -469,8 +525,7 @@ export default function EntrenamientosView({
     return () => {
       montado = false;
     };
-    // `setFechaSeleccionada` es el setter estable de un `useState` (Spec 135: sale de useFechaSeleccionadaDeHoy).
-  }, [cambiarEstadoLiveMode, setFechaSeleccionada]);
+  }, [abrirBorrador, puedeAbrirFuerza]);
 
   // Spec 107 (RF-8): en el orden de la sesión, del primero que se guardó al último.
   const entrenamientosFecha = useMemo(
@@ -616,16 +671,94 @@ export default function EntrenamientosView({
     return recordsEjercicio(historialEjercicio(fuente || [], nombreActivo))?.pesoMaximo?.valor ?? null;
   }, [entrenamientos, fuenteLiveMode, nombreActivo, registroEditando]);
 
+  const retomarBorrador = async (apertura) => {
+    try {
+      if (!puedeAbrirFuerza(apertura)) return;
+      // Releer ahora para ajustar el tiempo de la rutina con la pausa completa (Spec 238).
+      const borrador = await cargarSesionActivaDraft();
+      if (!puedeAbrirFuerza(apertura)) return;
+      if (!borrador?.ejercicio) {
+        mostrarAlerta('No se pudo retomar', 'Intenta seguir con el ejercicio de nuevo.');
+        return;
+      }
+      setRutinasVisible(false);
+      abrirBorrador(borrador);
+    } finally {
+      dialogoBorradorRef.current = false;
+    }
+  };
+
+  const alPulsarSeguirBorrador = () => {
+    if (!borradorPendienteRef.current || dialogoBorradorRef.current || !puedeAbrirFuerza()) return;
+    dialogoBorradorRef.current = true;
+    return retomarBorrador(aperturasFormularioRef.current);
+  };
+
+  const sinPisarBorrador = async (continuar) => {
+    const borrador = borradorPendienteRef.current;
+    if (borrador === undefined || dialogoBorradorRef.current || !puedeAbrirFuerza()) return;
+
+    dialogoBorradorRef.current = true;
+    const apertura = aperturasFormularioRef.current;
+    if (!borrador) {
+      try {
+        await continuar(apertura);
+      } finally {
+        dialogoBorradorRef.current = false;
+      }
+      return;
+    }
+
+    const nombre = nombreCanonicoEjercicio(borrador.ejercicio);
+    const hoy = obtenerFechaLocal();
+    const fecha = fechaDeBorrador(borrador, hoy);
+    const cuando = fecha ? ` el ${etiquetaFechaConAnioSiOtro(fecha, hoy)}` : '';
+    mostrarAlerta(
+      'Tienes un ejercicio a medias',
+      `${nombre} quedó a medias${cuando}. Si empiezas otro, se borra lo que anotaste ahí.`,
+      [
+        { text: 'Cancelar', style: 'cancel', onPress: () => { dialogoBorradorRef.current = false; } },
+        { text: `Seguir con ${nombre}`, onPress: () => retomarBorrador(apertura) },
+        {
+          text: 'Borrar y empezar otro',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              if (!puedeAbrirFuerza(apertura)) return;
+              const eliminado = await esperarMutacionBorrador(eliminarSesionActivaDraft());
+              if (!montadoRef.current) return;
+              if (eliminado !== true) {
+                if (puedeAbrirFuerza(apertura)) {
+                  mostrarAlerta('No se pudo borrar', 'Tu ejercicio a medias sigue disponible.');
+                }
+                return;
+              }
+              borradorPendienteRef.current = null;
+              setBorradorPendiente(null);
+              if (puedeAbrirFuerza(apertura)) await continuar(apertura);
+            } finally {
+              dialogoBorradorRef.current = false;
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const manejarSeleccionarEjercicio = (ejercicio) => {
     setCatalogoModalVisible(false);
-    setDraftSesion(null);
-    setRutinaEnCurso(null);
-    setFechaRegistro(fechaSeleccionada);
-    setEjercicioActivo(ejercicio);
-    cambiarEstadoLiveMode(true);
+    sinPisarBorrador(() => {
+      setDraftSesion(null);
+      setRutinaEnCurso(null);
+      setFechaRegistro(fechaSeleccionada);
+      setEjercicioActivo(ejercicio);
+      cambiarEstadoLiveMode(true);
+    });
   };
 
   const abrirCardio = (registro = null, actividadInicial = null, minutosIniciales = null) => {
+    aperturasFormularioRef.current += 1;
+    cardioAbiertoRef.current = true;
     setCardioEditando(registro);
     setActividadCardioInicial(registro ? null : actividadInicial);
     setMinutosCardioIniciales(registro ? null : minutosIniciales);
@@ -640,6 +773,7 @@ export default function EntrenamientosView({
       abrirCardio(registro);
       return;
     }
+    aperturasFormularioRef.current += 1;
     setRegistroEditando(registro);
     setDraftSesion(null);
     setRutinaEnCurso(null);
@@ -654,7 +788,9 @@ export default function EntrenamientosView({
 
   // Spec 101, RF-9: empieza una rutina (propia o plantilla) en el día seleccionado.
   const abrirRutinas = () => {
+    if (dialogoBorradorRef.current) return;
     vibrarSeleccionBascula();
+    aperturasFormularioRef.current += 1;
     setAperturaRutinas((n) => n + 1);
     setRutinasVisible(true);
   };
@@ -676,31 +812,41 @@ export default function EntrenamientosView({
     };
   };
 
-  const empezarRutina = async (rutina) => {
+  const empezarRutina = (rutina) => {
     // Spec 121 (B3): las superseries se expanden en rondas antes de sanear la rutina en curso.
-    const rc = sanearRutinaEnCurso({
+    const preparada = sanearRutinaEnCurso({
       id: rutina?.id,
       nombre: rutina?.nombre,
       ejercicios: expandirSuperseries(rutina?.ejercicios),
       indice: 0,
-      // Spec 139: hora de inicio y ejercicios hechos para el resumen; viajan en el borrador al reanudar.
-      iniciadaEn: Date.now(),
-      empezadaEn: Date.now(), // Spec 246
       hechos: [],
     });
-    if (!rc) return;
-    setRutinasVisible(false);
-    const fecha = esFechaValida(fechaSeleccionada) ? fechaSeleccionada : obtenerFechaLocal();
-    const { activo, borrador } = borradorDeRutina(rc, fecha);
-    setFechaRegistro(fecha);
-    setRegistroEditando(null);
-    setDraftSesion(null);
-    pasadaRutinaRef.current = `${rc.id}-${Date.now()}`;
-    setRutinaEnCurso(rc);
-    setEjercicioActivo(activo);
-    // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
-    await guardarSesionActivaDraft(borrador);
-    cambiarEstadoLiveMode(true);
+    if (!preparada) return;
+    return sinPisarBorrador(async (apertura) => {
+      setRutinasVisible(false);
+      // Specs 139 y 246: la espera del diálogo queda fuera del tiempo de la rutina.
+      const ahora = Date.now();
+      const rc = { ...preparada, iniciadaEn: ahora, empezadaEn: ahora };
+      const fecha = esFechaValida(fechaSeleccionada) ? fechaSeleccionada : obtenerFechaLocal();
+      const { activo, borrador } = borradorDeRutina(rc, fecha);
+      // Si la app se cierra antes de escribir nada, se reanuda en este ejercicio (si falla, se sigue igual).
+      const guardado = await esperarMutacionBorrador(guardarSesionActivaDraft(borrador));
+      if (!montadoRef.current) return;
+      if (!puedeAbrirFuerza(apertura)) {
+        if (guardado) {
+          borradorPendienteRef.current = guardado;
+          setBorradorPendiente(guardado);
+        }
+        return;
+      }
+      setFechaRegistro(fecha);
+      setRegistroEditando(null);
+      setDraftSesion(null);
+      pasadaRutinaRef.current = `${rc.id}-${ahora}`;
+      setRutinaEnCurso(rc);
+      setEjercicioActivo(activo);
+      cambiarEstadoLiveMode(true);
+    });
   };
 
   // Spec 318 (CA-2): repite el último entreno de fuerza por el mismo camino que «Empezar» una rutina, sin guardarla.
@@ -716,6 +862,7 @@ export default function EntrenamientosView({
   };
 
   const cerrarCardio = () => {
+    cardioAbiertoRef.current = false;
     setCardioAbierto(false);
     setCardioEditando(null);
     // Spec 125: con la caminata del plan, al cerrar (guardando o cancelando) arranca la movilidad, cuando el
@@ -1063,6 +1210,7 @@ export default function EntrenamientosView({
 
   // Spec 125 (RF-3): tarjeta del plan activo, solo hoy.
   const resumenPlanHoy = esHoy ? resumenPlan(planCero, hoyDinamico) : null;
+  const fechaPendiente = fechaDeBorrador(borradorPendiente, hoyDinamico);
 
   const empezarSesionPlan = () => {
     vibrarSeleccionBascula();
@@ -1190,7 +1338,23 @@ export default function EntrenamientosView({
               />
             ) : null}
 
-            {/* Spec 142: con un plan activo, «Hoy toca…» va lo primero (tras el aviso de día pasado). */}
+            {borradorPendiente ? (
+              <View style={[styles.bloque, styles.borradorPendiente]}>
+                <Text style={styles.textoBorrador}>
+                  {fechaPendiente
+                    ? `A medias del ${etiquetaFechaConAnioSiOtro(fechaPendiente, hoyDinamico)}`
+                    : 'Ejercicio a medias sin fecha'}
+                </Text>
+                <Boton
+                  variante="secundario"
+                  icono="play"
+                  anchoCompleto
+                  texto={`Seguir con ${nombreCanonicoEjercicio(borradorPendiente.ejercicio)}`}
+                  onPress={alPulsarSeguirBorrador}
+                />
+              </View>
+            ) : null}
+
             {resumenPlanHoy ? (
               <View style={styles.bloque}>
                 <TarjetaPlanActivo
@@ -1402,6 +1566,7 @@ export default function EntrenamientosView({
         entrenamientos={entrenamientos}
         enfocarBusqueda={abrirConBusqueda}
         onRegistrarCardio={(actividad) => {
+          aperturasFormularioRef.current += 1;
           setCatalogoModalVisible(false);
           setAbrirConBusqueda(false);
           if (timerCardioRef.current) clearTimeout(timerCardioRef.current);
@@ -1510,6 +1675,8 @@ const styles = StyleSheet.create({
     backgroundColor: C.canvas,
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
+  borradorPendiente: { gap: TOKENS.spacing.sm },
+  textoBorrador: { ...T.callout, color: C.textSecondary },
   filaMetricasArriba: { alignItems: 'flex-start' },
   metricaValorArriba: { flexDirection: 'column-reverse' },
   filaSecundarios: { flexDirection: 'row', flexWrap: 'wrap', gap: TOKENS.spacing.sm, marginBottom: TOKENS.layout.cardGap },

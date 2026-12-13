@@ -82,16 +82,19 @@ describe('CA-10: Entrenos en un día de hace 9 días', () => {
     expect(screen.getByRole('button', { name: 'Semana siguiente' })).not.toBeDisabled();
   });
 
-  it('un borrador de hace 9 días coloca la vista en esa fecha', async () => {
+  it('un borrador de hace 9 días coloca la vista en esa fecha al guardar', async () => {
     const fecha = hace(9);
     const legible = etiquetaFecha(fecha, { conAnio: false });
-    storage.cargarSesionActivaDraft.mockResolvedValueOnce({
+    const borrador = {
       ejercicio: 'Press banca',
       fecha,
       seriesDetalle: [{ serie: 1, peso: '40', repeticiones: '5' }],
-    });
+    };
+    storage.cargarSesionActivaDraft.mockResolvedValueOnce(borrador).mockResolvedValueOnce(borrador);
     storage.guardarEntrenamiento.mockResolvedValue([]);
     await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} />);
+    expect(radioDia(hace(0))).toBeChecked();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Seguir con Press/ }));
     expect(await screen.findByText(`Registrando el ${legible}`)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Terminar y guardar ejercicio' }));
     await waitFor(() =>
@@ -103,13 +106,17 @@ describe('CA-10: Entrenos en un día de hace 9 días', () => {
 
   it('un borrador fuera del límite de 52 semanas no mueve la vista', async () => {
     const fecha = hace(7 * 52 + 7);
-    storage.cargarSesionActivaDraft.mockResolvedValueOnce({
+    const borrador = {
       ejercicio: 'Press banca',
       fecha,
       seriesDetalle: [{ serie: 1, peso: '40', repeticiones: '5' }],
-    });
+    };
+    storage.cargarSesionActivaDraft.mockResolvedValueOnce(borrador).mockResolvedValueOnce(borrador);
+    storage.guardarEntrenamiento.mockResolvedValue([]);
     await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} />);
-    await act(async () => {});
+    await fireEvent.press(await screen.findByRole('button', { name: /^Seguir con Press/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Terminar y guardar ejercicio' }));
+    expect(storage.guardarEntrenamiento).toHaveBeenCalledWith(expect.objectContaining({ fecha }));
     expect(radioDia(hace(0))).toBeChecked();
   });
 });

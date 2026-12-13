@@ -206,11 +206,15 @@ describe('CA-6: temporizador de descanso', () => {
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '10');
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
+    expect(screen.getByLabelText('Repeticiones, serie 2')).toHaveProp('value', '10');
+    expect(screen.queryByLabelText('Descanso en curso')).toBeNull();
+    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/Descanso de/));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Serie 1 hecha' }));
 
     const cuenta = screen.getByText('Descanso 1:30', { includeHiddenElements: true });
     expect(cuenta.props.accessibilityLiveRegion).toBeUndefined();
     expect(screen.getByLabelText('Descanso en curso')).toBeTruthy();
-    expect(anunciar.mock.calls.filter(([m]) => m === 'Descanso de 90 segundos')).toHaveLength(1);
+    expect(anunciar.mock.calls.filter(([m]) => m === 'Serie 1 hecha. Descanso de 90 segundos')).toHaveLength(1);
 
     await act(() => jest.advanceTimersByTime(30000));
     expect(screen.getByText('Descanso 1:00', { includeHiddenElements: true })).toBeTruthy();
@@ -221,13 +225,21 @@ describe('CA-6: temporizador de descanso', () => {
 
     await act(() => jest.advanceTimersByTime(3000));
     expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
+    expect(screen.queryByLabelText('Descanso en curso')).toBeNull();
   });
 
   it('«Saltar» quita la franja', async () => {
+    jest.useFakeTimers();
     await montarNormal();
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '10');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Serie 1 hecha' }));
+    await act(() => jest.advanceTimersByTime(30000));
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
-    expect(screen.getByText('Descanso 1:30', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('Descanso 1:00', { includeHiddenElements: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Saltar descanso' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
     expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
   });
 
@@ -235,8 +247,11 @@ describe('CA-6: temporizador de descanso', () => {
     await montarNormal();
     await fireEvent.press(screen.getByRole('radio', { name: 'Sin descanso' }));
     expect(screen.getByRole('radio', { name: 'Sin descanso' })).toBeChecked();
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '10');
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Serie 1 hecha' }));
     expect(screen.queryByText(/^Descanso \d/, { includeHiddenElements: true })).toBeNull();
-    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/^Descanso de/));
+    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/Descanso de/));
   });
 });

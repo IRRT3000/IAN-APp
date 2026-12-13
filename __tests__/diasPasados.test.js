@@ -115,15 +115,18 @@ describe('CA-1: Entrenos en un día pasado', () => {
     expect(screen.getByText(`Viendo el ${legibleAyer()}`)).toBeTruthy();
   });
 
-  it('un borrador restaurado con fecha de la tira coloca la vista en ese día y guarda con ella', async () => {
-    storage.cargarSesionActivaDraft.mockResolvedValueOnce({
+  it('un borrador de la tira se retoma manualmente y coloca la vista en su día al guardar', async () => {
+    const borrador = {
       ejercicio: 'Press banca',
       fecha: hace(2),
       seriesDetalle: [{ serie: 1, peso: '40', repeticiones: '5' }],
-    });
+    };
+    storage.cargarSesionActivaDraft.mockResolvedValueOnce(borrador).mockResolvedValueOnce(borrador);
     storage.guardarEntrenamiento.mockResolvedValue([]);
     await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} />);
     const legible = etiquetaFecha(hace(2), { conAnio: false });
+    expect(radioDia(hace(0))).toBeChecked();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Seguir con Press/ }));
     expect(await screen.findByText(`Registrando el ${legible}`)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Terminar y guardar ejercicio' }));
     await waitFor(() =>
@@ -133,12 +136,15 @@ describe('CA-1: Entrenos en un día pasado', () => {
   });
 
   it('un borrador sin fecha se guarda hoy', async () => {
-    storage.cargarSesionActivaDraft.mockResolvedValueOnce({
+    const borrador = {
       ejercicio: 'Press banca',
       seriesDetalle: [{ serie: 1, peso: '40', repeticiones: '5' }],
-    });
+    };
+    storage.cargarSesionActivaDraft.mockResolvedValueOnce(borrador).mockResolvedValueOnce(borrador);
     storage.guardarEntrenamiento.mockResolvedValue([]);
     await render(<EntrenamientosView entrenamientos={[]} diasConActividad={[]} />);
+    expect(await screen.findByText('Ejercicio a medias sin fecha')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Seguir con Press/ }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Terminar y guardar ejercicio' }));
     await waitFor(() =>
       expect(storage.guardarEntrenamiento).toHaveBeenCalledWith(
@@ -168,9 +174,12 @@ describe('CA-2: Live Mode con fechaRegistro de otro día', () => {
     await act(() => jest.advanceTimersByTime(100));
     expect(screen.queryByText('Descanso entre series')).toBeNull();
     expect(screen.queryByRole('radio', { name: '90 segundos' })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '10');
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Serie 1 hecha' }));
     await act(() => jest.advanceTimersByTime(2000));
-    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/^Descanso de /));
+    expect(anunciar).not.toHaveBeenCalledWith(expect.stringMatching(/Descanso de /));
     expect(screen.queryByText(/^Descanso /, { includeHiddenElements: true })).toBeNull();
     expect(storage.guardarSesionActivaDraft).toHaveBeenCalledWith(expect.objectContaining({ fecha: ayer() }));
     jest.useRealTimers();
