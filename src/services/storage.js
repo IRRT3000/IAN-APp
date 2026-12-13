@@ -1072,13 +1072,20 @@ export const guardarEjercicioPersonalizado = async (ejercicio) => {
 
 /**
  * Carga el borrador de sesión activa (Live Mode) si existe en AsyncStorage (RF-11, RF-12).
+ * @param {Object} [opciones]
+ * @param {boolean} [opciones.propagarErrorDeLectura] Rechaza la promesa si falla getItem.
  * @returns {Promise<Object|null>} Objeto de borrador o null
  */
-export const cargarSesionActivaDraft = async () => {
+export const cargarSesionActivaDraft = async ({ propagarErrorDeLectura = false } = {}) => {
+  let jsonValue;
   try {
-    const jsonValue = await AsyncStorage.getItem(
-      STORAGE_KEY_SESION_ACTIVA_DRAFT
-    );
+    jsonValue = await AsyncStorage.getItem(STORAGE_KEY_SESION_ACTIVA_DRAFT);
+  } catch (error) {
+    console.error('Error al cargar borrador de sesión activa:', error);
+    if (propagarErrorDeLectura) throw error;
+    return null;
+  }
+  try {
     if (!jsonValue) {
       return null;
     }

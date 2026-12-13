@@ -216,19 +216,39 @@ describe('CA-1: casilla «hecha»', () => {
     expect(casilla(1)).not.toBeChecked();
   });
 
-  test('sin rutina: «Agregar serie» no reinicia el descanso que arrancó la última fila «hecha»', async () => {
+  test('sin rutina: solo marcar una serie inicia el descanso aunque se agreguen filas antes y después', async () => {
     mockIniciar.mockImplementation(() => {
       mockActivo = true;
     });
     await montar({ ultimaSesion: ULTIMA });
+    await fireEvent.changeText(peso(1), '65');
+    await fireEvent.changeText(reps(1), '8');
+    await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
+    expect(mockIniciar).not.toHaveBeenCalled();
     await fireEvent.press(casilla(1));
+    expect(mockIniciar).toHaveBeenCalledWith(90);
     expect(mockIniciar).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
     expect(mockIniciar).toHaveBeenCalledTimes(1);
-    // La fila nueva no está marcada: el siguiente «Agregar serie» arranca el descanso como siempre.
     await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
-    expect(mockIniciar).toHaveBeenCalledTimes(2);
+    expect(mockIniciar).toHaveBeenCalledTimes(1);
     mockIniciar.mockReset();
+  });
+
+  test('en rutina: «Agregar serie» copia los segundos, persiste y respeta el tope sin disparar el descanso', async () => {
+    const plancha = 'Plancha';
+    await montar({
+      ejercicioActivo: { ...BANCA, nombre: plancha, implemento: 'Corporal' },
+      rutinaEnCurso: { ...RUTINA, ejercicios: [{ ejercicio: plancha, series: 19, repeticiones: 30, segundos: true }] },
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Agregar serie' }));
+    expect(guardarSesionActivaDraft.mock.calls.at(-1)[0].seriesDetalle.at(-1)).toMatchObject({
+      serie: 20, repeticiones: '30', segundos: true, copiaAuto: true,
+    });
+    expect(vibrarSerieAgregada).toHaveBeenCalledTimes(1);
+    expect(reproducirSonido).toHaveBeenCalledWith('serie');
+    expect(mockIniciar).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Agregar serie' })).toBeDisabled();
   });
 
   test('en edición no hay casilla', async () => {

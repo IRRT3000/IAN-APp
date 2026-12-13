@@ -19,6 +19,7 @@ import * as alertUtils from '../src/utils/alertUtils';
 import {
   PERFIL_USUARIO_BASE,
   STORAGE_KEY_PERFIL,
+  STORAGE_KEY_SESION_ACTIVA_DRAFT,
   cargarPerfilUsuario,
   guardarMetaNutricion,
   guardarPerfilCompletoUsuario,
@@ -29,6 +30,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../src/utils/barraPestanas';
 import { debeAbrirBienvenida } from '../src/utils/useMetaNutricionActiva';
 import { TOKENS } from '../src/theme/tokens';
+import { sumarDias } from '../src/utils/tendenciaPeso';
+import { toqueBloqueadoPorCierreModal } from '../src/utils/ultimoCierreModal';
 
 jest.mock('../src/components/heatmap/MonthBlock', () => () => null);
 jest.mock('../src/components/SeccionRespaldo', () => () => null);
@@ -82,6 +85,30 @@ afterEach(() => {
 });
 
 describe('CA-1: barra fija «Registrar» en Inicio', () => {
+  test('Spec 320: Registrar → Entreno muestra el borrador de ayer sin abrirlo y se conserva al cambiar de pestaña', async () => {
+    await marcarOnboardingSaltado();
+    const crudo = JSON.stringify({
+      ejercicio: 'Press de banca',
+      fecha: sumarDias(HOY, -1),
+      seriesDetalle: [{ serie: 1, peso: '50', repeticiones: '8' }],
+    });
+    await AsyncStorage.setItem(STORAGE_KEY_SESION_ACTIVA_DRAFT, crudo);
+    await render(<App />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Registrar algo' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Entreno: empieza o sigue/ }));
+    const seguir = { name: 'Seguir con Press de banca' };
+    expect(await screen.findByRole('button', seguir)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Empezar ejercicio' })).toBeTruthy();
+    expect(screen.queryByText(/^Viendo el |^Registrando el /)).toBeNull();
+    expect(screen.queryByLabelText('Repeticiones, serie 1')).toBeNull();
+    await waitFor(() => expect(toqueBloqueadoPorCierreModal()).toBe(false));
+    await fireEvent.press(screen.getByRole('tab', { name: /^Físico/ }));
+    expect(screen.queryByRole('button', seguir)).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: /^Entrenos/ }));
+    expect(await screen.findByRole('button', seguir)).toBeTruthy();
+    expect(await AsyncStorage.getItem(STORAGE_KEY_SESION_ACTIVA_DRAFT)).toBe(crudo);
+  });
+
   test('sin botón redondo; barra opaca con «Registrar algo» y hueco suficiente en el scroll', async () => {
     await render(
       <MenuBienvenida

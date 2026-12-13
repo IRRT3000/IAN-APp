@@ -122,14 +122,16 @@ describe('Spec 154 (CA-3): récord en un día que no queda seleccionado', () => 
     // Fuera de las semanas navegables: Entrenos se queda en hoy y la franja del récord no se monta.
     const fechaVieja = hace(7 * 60);
     const inicial = [reg('p1', hace(7 * 70), 60)];
-    storage.cargarSesionActivaDraft.mockResolvedValueOnce({
+    const borrador = {
       ejercicio: EJERCICIO,
       fecha: fechaVieja,
       seriesDetalle: [{ serie: 1, peso: '70', repeticiones: '5' }],
-    });
+    };
+    storage.cargarSesionActivaDraft.mockResolvedValueOnce(borrador).mockResolvedValueOnce(borrador);
     storage.guardarEntrenamiento.mockResolvedValueOnce([...inicial, reg('nuevo', fechaVieja, 70)]);
     await render(<EntrenosConEstado inicial={inicial} />);
     await esperar();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Seguir con Press/ }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Terminar y guardar ejercicio' }));
     await waitFor(() => expect(storage.guardarEntrenamiento).toHaveBeenCalledTimes(1));
     await esperar();

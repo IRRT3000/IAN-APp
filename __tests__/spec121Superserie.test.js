@@ -247,10 +247,14 @@ describe('en vivo', () => {
     await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '60');
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '8');
     await pulsar('Guardar y seguir: pasar a Curl');
-    // En B (ronda 1) sí.
+    // En B (ronda 1), solo marcar la serie inicia el descanso.
     expect(screen.getByText('Tirón · Superserie · ronda 1 de 4: Remo → Curl · Después: Remo')).toBeTruthy();
     anunciar.mockClear();
     await pulsar('Agregar serie');
+    expect(anunciosDescanso()).toBe(0);
+    await fireEvent.changeText(screen.getByLabelText('Peso en kilogramos, serie 1'), '40');
+    await fireEvent.changeText(screen.getByLabelText('Repeticiones, serie 1'), '8');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Serie 1 hecha' }));
     expect(anunciosDescanso()).toBe(1);
   });
 
