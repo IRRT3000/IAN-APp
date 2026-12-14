@@ -2,7 +2,6 @@
  * Tarjeta «Siguiente acción» de Inicio (Spec 076, RF-2): una sugerencia y un botón que la resuelve.
  * La acción «+ 250 ml» suma agua aquí mismo con `useSumarVaso` (candado, confirmación y aviso si falla).
  * Spec 152 (CA-1): si la sugerencia trae `progreso` (la de completar el perfil), se ve una barra de avance.
- * Spec 158 (CA-3): «Resumen del día» es un enlace dentro de la tarjeta (`onResumenDia`), no un botón suelto.
  * Spec 161 (CA-3): sin etiqueta «Siguiente acción»; la sugerencia es el encabezado accesible.
  * Spec 164 (CA-3): su botón es secundario; la acción principal de Inicio es el «Registrar» fijo.
  * Spec 294 (CA-1): sin caja; la frase en `headline` y su acción como botón de texto (`fantasma`).
@@ -14,7 +13,7 @@ import { BarraProgreso, Boton, Text } from '../base';
 import { TOKENS } from '../../theme/tokens';
 import { useSumarVaso } from '../../utils/useSumarVaso';
 
-export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSumada, manejadores = {}, onResumenDia }) {
+export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSumada, manejadores = {} }) {
   const { sumarVaso, guardando } = useSumarVaso(fechaHoy, onAguaSumada);
 
   const { accion } = sugerencia;
@@ -44,16 +43,6 @@ export default function TarjetaSiguienteAccion({ sugerencia, fechaHoy, onAguaSum
           style={styles.accion}
         />
       ) : null}
-      {typeof onResumenDia === 'function' ? (
-        <Boton
-          variante="fantasma"
-          icono="file-text"
-          texto="Resumen del día"
-          etiqueta="Resumen del día"
-          onPress={onResumenDia}
-          style={styles.enlace}
-        />
-      ) : null}
     </View>
   );
 }
@@ -67,5 +56,4 @@ const styles = StyleSheet.create({
   texto: { ...TOKENS.typography.headline, color: TOKENS.colors.textPrimary, marginBottom: TOKENS.spacing.ms },
   barra: { marginTop: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.ms },
   accion: { alignSelf: 'flex-start' },
-  enlace: { alignSelf: 'flex-start', marginTop: TOKENS.spacing.xs },
 });

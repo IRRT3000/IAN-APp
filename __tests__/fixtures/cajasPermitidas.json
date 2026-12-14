@@ -123,7 +123,6 @@
     "src/components/heatmap/DaySummaryModal.jsx:botonAccesoPequeno": "control (botón, chip, campo o selector)",
     "src/components/heatmap/DaySummaryModal.jsx:botonCerrar": "control (botón, chip, campo o selector)",
     "src/components/heatmap/HeatmapDayCell.jsx:puntoFoto": "pendiente: indicador o aviso a revisar",
-    "src/components/heatmap/MapaCalorAnual.jsx:contenedor": "pendiente: caja decorativa a quitar en otra spec",
     "src/components/heatmap/MapaCalorAnual.jsx:selectorAnio": "contenedor del selector de año (agrupa sus botones)",
     "src/components/heatmap/MonthBlock.jsx:contenedorMes": "pendiente: caja decorativa a quitar en otra spec",
     "src/components/inicio/CampoOtrosMinutos.jsx:input": "control (botón, chip, campo o selector)",
@@ -159,13 +158,15 @@
     "src/components/onboarding/estilosParte3.js:celebInnerCircle": "pendiente: indicador o aviso a revisar"
   },
   "agrupacionesMaqueta": {
+    "src/components/heatmap/MapaCalorAnual.jsx:contenedor": "Spec 329: calendario anual",
+    "src/components/inicio/AnillosDelDia.jsx:tarjeta": "Specs 328 y 329: anillos de Inicio",
+    "src/components/inicio/CalendarioInicio.jsx:tarjeta": "Specs 328 y 329: calendario de Inicio",
     "src/components/EntrenamientosView.jsx:tarjetaResumen": "Spec 328: resumen de entrenos",
     "src/components/NutricionView.jsx:tarjetaResumen": "Spec 328: calorías con macros",
     "src/components/NutricionView.jsx:bloqueComidas": "Spec 328: comidas del día",
     "src/components/nutricion/TarjetaAgua.jsx:tarjetaMaqueta": "Spec 328: agua"
   },
   "tarjetas": {
-    "src/components/HeatmapView.jsx": "pendiente: uso de <Tarjeta a quitar en otra spec",
     "src/components/inicio/FranjaCronometro.jsx": "pendiente: uso de <Tarjeta a quitar en otra spec",
     "src/components/nutricion/TarjetaAgua.jsx": "pendiente: uso de <Tarjeta a quitar en otra spec"
   },

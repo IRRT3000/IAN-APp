@@ -4,7 +4,7 @@
  */
 import { TOKENS } from '../theme/tokens';
 import { formatearCantidadAgua } from './formatoAgua';
-import { HORAS_SUENO_AREA } from './waterGlassEngine';
+import { textoSueno } from './textosCheckin';
 
 /** Ancho mínimo de una celda de anillo con la letra al 100 % (RF-2). */
 export const ANCHO_MIN_CELDA_ANILLO = 96;
@@ -29,15 +29,15 @@ const numero = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
-const conComa = (n) => String(n).replace('.', ',');
-const VACIO = { valor: '–', meta: null };
-// Spec 160 (CA-2): ánimo y sueño sin dato invitan a anotarlos (la cifra va apagada; el resto sigue con «–»).
+const VACIO = { valor: '—', meta: null };
+// Spec 160 (CA-2): ánimo y sueño sin dato invitan a anotarlos.
 export const TEXTO_ANOTAR = 'Anotar';
 const ANOTAR = { valor: TEXTO_ANOTAR, meta: null };
 
 // Spec 308 (CA-5): «/ 2 L» no se parte: tras «/» y entre la cifra y su unidad va un espacio que no se parte.
 const NBSP = '\u00a0';
 const sobre = (texto) => `/ ${texto}`.replace(/ /g, NBSP);
+export const formatoCaloriasAnillo = (valor) => String(Math.round(numero(valor))).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 
 /**
  * Texto de la cifra de un anillo (RF-1): el valor y, aparte, «/ meta» (o `null` si no hay meta). Sin espacio
@@ -51,7 +51,7 @@ export function textoCifraAnillo(clave, { valor, meta } = {}) {
   const m = numero(meta);
   switch (clave) {
     case 'calorias':
-      return { valor: String(Math.round(numero(valor))), meta: m > 0 ? sobre(Math.round(m)) : null };
+      return { valor: formatoCaloriasAnillo(valor), meta: m > 0 ? sobre(formatoCaloriasAnillo(m)) : null };
     case 'agua':
       return { valor: formatearCantidadAgua(valor), meta: m > 0 ? sobre(formatearCantidadAgua(m)) : null };
     case 'estudio':
@@ -61,10 +61,10 @@ export function textoCifraAnillo(clave, { valor, meta } = {}) {
       return { valor: String(valor), meta: sobre(5) };
     case 'sueno':
       if (valor === null || valor === undefined) return ANOTAR;
-      return { valor: conComa(valor), meta: sobre(`${conComa(m > 0 ? m : HORAS_SUENO_AREA)} h`) };
+      return { valor: textoSueno(valor), meta: null };
     case 'entreno':
       return numero(valor) > 0 ? { valor: 'Hecho', meta: null } : VACIO;
     default:
-      return { valor: String(valor ?? '–'), meta: m > 0 ? sobre(m) : null };
+      return { valor: String(valor ?? VACIO.valor), meta: m > 0 ? sobre(m) : null };
   }
 }

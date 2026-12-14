@@ -51,17 +51,19 @@ describe('CA-1: Inicio con datos de hoy', () => {
     const onRegistrar = jest.fn();
     await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 0, datosCargados: true, onRegistrar });
     expect(screen.getByText('¿Tu primer entreno? Empieza con un plan en casa, sin material.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Empezar ejercicio' }));
+    expect(onRegistrar).toHaveBeenCalledWith('entreno');
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar en casa' }));
     expect(onRegistrar).toHaveBeenCalledWith('planes');
   });
-  it('título, métricas del día y un solo botón primario «Empezar ejercicio»', async () => {
+  it('título, métricas del día y un solo acceso «Empezar ejercicio»', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 2800, proteinas: 150, carbohidratos: 300, grasas: 80 });
     // Spec 176: con algún entreno en el historial (sin ninguno, la sugerencia es «Empezar en casa»).
     const previo = [{ id: 'p1', fecha: '2026-11-20', ejercicio: 'Sentadilla', seriesDetalle: [{ peso: 60, repeticiones: 8 }] }];
     const h = await montar({ perfilUsuario: PERFIL, entrenamientos: previo, totalEjerciciosHoy: 0, caloriasHoy: 800, minutosEstudioHoy: 45, datosCargados: true });
     expect(screen.getByRole('header', { name: 'Hola, Ian' })).toBeTruthy();
     expect(screen.getByText(/^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d{1,2} de [a-z]+$/)).toBeTruthy();
-    // Spec 076: anillos tocables con su etiqueta y la acción «Empezar ejercicio» en «Siguiente acción».
+    // Los anillos siguen siendo tocables y «Empezar ejercicio» es un acceso rápido de Inicio.
     expect(screen.getByLabelText('Entreno: 0 ejercicios. Abrir Entrenos')).toBeTruthy();
     expect(screen.getByLabelText('Calorías: 800 de 2800 kilocalorías. Abrir Nutrición')).toBeTruthy();
     expect(screen.getByLabelText('Estudio: 45 de 60 minutos. Abrir Estudio')).toBeTruthy();
@@ -81,12 +83,14 @@ describe('CA-1: Inicio con datos de hoy', () => {
     expect(screen.queryByRole('button', { name: 'Completar perfil' })).toBeNull();
   });
 
-  it('con ejercicios hoy la etiqueta usa el singular, no pide entrenar y el anillo lleva a Nutrición', async () => {
+  it('con ejercicios hoy la etiqueta usa el singular y conserva el acceso a Entrenos', async () => {
     const h = await montar({ perfilUsuario: PERFIL, totalEjerciciosHoy: 1 });
     expect(screen.getByLabelText('Entreno: 1 ejercicio. Abrir Entrenos')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Calorías: .*Abrir Nutrición$/ }));
     expect(h.onIrANutricion).toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Empezar ejercicio' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Empezar ejercicio' }));
+    expect(h.onIrAFitnessTracker).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Aún no entrenas hoy/)).toBeNull();
   });
 });
 

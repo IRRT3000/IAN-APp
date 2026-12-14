@@ -11,6 +11,11 @@ import {
 } from '../../utils/dateUtilsLocal';
 import { TOKENS } from '../../theme/tokens';
 
+const M = TOKENS.maqueta.mapa;
+const DIAS_INICIO = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const ANCHO_REJILLA_TACTIL = M.columnas * TOKENS.touchTarget.minSize + (M.columnas - 1) * M.separacion;
+const ANCHO_INICIO_TACTIL = ANCHO_REJILLA_TACTIL + 2 * (TOKENS.maqueta.pantalla.margenHorizontal + TOKENS.maqueta.tarjeta.relleno);
+
 // Espacio horizontal ocupado fuera de la cuadrícula en el widget de Inicio:
 // padding de App (16*2) + padding de tarjeta (16*2) + padding del bloque (8*2) + margen de seguridad.
 const MARGEN_HORIZONTAL_WIDGET = 86;
@@ -31,11 +36,15 @@ export default function MonthBlock({
   anchoCompleto = false,
   tamanoGrande = false,
   mostrarTitulo = true,
+  altoCeldaInicio,
 }) {
   const nombreMes = NOMBRES_MESES[monthIndex] || `M${monthIndex + 1}`;
   // Spec 109 (RF-3, M12): «Mapa de noviembre de 2026», con el mes en minúscula.
   const nombreGrupo = `Mapa de ${(NOMBRES_MESES_COMPLETOS[monthIndex] || nombreMes).toLowerCase()} de ${year}`;
   const { width: anchoPantalla } = useWindowDimensions();
+  const escalaAmpliada = altoCeldaInicio > M.altoCelda;
+  const rejillaAmplia = anchoPantalla >= ANCHO_INICIO_TACTIL;
+  const altoDia = escalaAmpliada ? TOKENS.touchTarget.minSize : altoCeldaInicio;
 
   // En modo grande, la celda se ajusta para que 7 columnas quepan en pantallas estrechas (p. ej. 360dp)
   const anchoColumnaGrande = Math.min(
@@ -51,6 +60,46 @@ export default function MonthBlock({
     () => generarMatrizMes(year, monthIndex),
     [year, monthIndex]
   );
+  const dibujarCelda = (item, idx) => {
+    const datosDia = resumenAnual[item?.fechaStr];
+    return (
+      <HeatmapDayCell
+        key={item?.fechaStr ?? `empty-${monthIndex}-${idx}`}
+        fechaStr={item?.fechaStr}
+        dia={item?.dia}
+        nivelColor={datosDia?.nivelColor}
+        isFuture={esFechaFutura(item?.fechaStr, fechaHoy)}
+        isToday={item?.fechaStr === fechaHoy}
+        isRestDay={Boolean(datosDia?.isRestDay)}
+        hasPhoto={Boolean(datosDia?.hasPhoto)}
+        esVacio={!item || item.esVacio}
+        onPress={onSelectDay}
+        tamanoGrande={tamanoGrande}
+        tamanoCelda={tamanoCelda}
+        altoCeldaInicio={altoDia}
+      />
+    );
+  };
+
+  if (altoCeldaInicio !== undefined) {
+    const tinta = TOKENS.colors.maqueta.tinta;
+    const semanas = Math.ceil(celdas.length / M.columnas);
+    return (
+      <View role="group" accessibilityLabel={nombreGrupo} dataSet={{ rejillaFechas: 'mes' }} style={[styles.mesInicio, escalaAmpliada && !rejillaAmplia && styles.mesInicioAmpliado]}>
+        <View style={styles.semanaInicio}>
+          {DIAS_INICIO.map((dia) => <Text key={dia} style={[styles.diaSemanaInicio, { color: tinta }]}>{dia}</Text>)}
+        </View>
+        {Array.from({ length: semanas }, (_, semana) => (
+          <View key={semana} style={styles.semanaInicio}>
+            {Array.from({ length: M.columnas }, (_, columna) => {
+              const indice = semana * M.columnas + columna;
+              return dibujarCelda(celdas[indice], indice);
+            })}
+          </View>
+        ))}
+      </View>
+    );
+  }
 
   return (
     <View
@@ -105,46 +154,17 @@ export default function MonthBlock({
           estiloAnchoGrande,
         ]}
       >
-        {celdas.map((item, idx) => {
-          if (item.esVacio) {
-            return (
-              <HeatmapDayCell
-                key={`empty-${monthIndex}-${idx}`}
-                esVacio={true}
-                tamanoGrande={tamanoGrande}
-                tamanoCelda={tamanoCelda}
-              />
-            );
-          }
-
-          const datosDia = resumenAnual[item.fechaStr] || null;
-          const isFuture = esFechaFutura(item.fechaStr, fechaHoy);
-          const isToday = item.fechaStr === fechaHoy;
-
-          return (
-            <HeatmapDayCell
-              key={item.fechaStr}
-              fechaStr={item.fechaStr}
-              dia={item.dia}
-              score={datosDia?.score || 0}
-              nivelColor={datosDia?.nivelColor || 0}
-              isFuture={isFuture}
-              isToday={isToday}
-              isRestDay={Boolean(datosDia?.isRestDay)}
-              hasPhoto={Boolean(datosDia?.hasPhoto)}
-              esVacio={false}
-              onPress={onSelectDay}
-              tamanoGrande={tamanoGrande}
-              tamanoCelda={tamanoCelda}
-            />
-          );
-        })}
+        {celdas.map(dibujarCelda)}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  mesInicio: { marginVertical: M.margenVertical, gap: M.separacion },
+  mesInicioAmpliado: { marginHorizontal: -(2 * M.separacion) },
+  semanaInicio: { flexDirection: 'row', gap: M.separacion },
+  diaSemanaInicio: { flex: 1, textAlign: 'center', fontSize: TOKENS.fontSize.xs, fontWeight: '700' },
   contenedorMes: {
     backgroundColor: TOKENS.colors.surface,
     borderRadius: 14,

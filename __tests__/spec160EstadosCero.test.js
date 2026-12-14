@@ -153,16 +153,16 @@ describe('CA-2 / CA-3 / CA-4: anillos de Ánimo y Sueño', () => {
     await act(async () => {});
   };
 
-  test('sin dato: «Anotar» apagado, se leen como acción y siguen los 6 anillos; Entreno conserva «–»', async () => {
+  test('sin dato: «Anotar» se lee como acción y siguen los 6 anillos; Entreno muestra «—»', async () => {
     await montarInicio();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Anotar ánimo' })).toBeTruthy());
     expect(screen.getByRole('button', { name: 'Anotar sueño' })).toBeTruthy();
     for (const clave of ['animo', 'sueno']) {
       const texto = within(screen.getByTestId(`anillo-celda-${clave}`)).getByText('Anotar');
-      expect(StyleSheet.flatten(texto.props.style).color).toBe(TOKENS.colors.textMuted);
-      expect(within(screen.getByTestId(`anillo-celda-${clave}`)).queryByText('–')).toBeNull();
+      expect(StyleSheet.flatten(texto.props.style).color).toBe(TOKENS.colors.maqueta.tinta);
+      expect(within(screen.getByTestId(`anillo-celda-${clave}`)).queryByText('—')).toBeNull();
     }
-    expect(within(screen.getByTestId('anillo-celda-entreno')).getByText('–')).toBeTruthy();
+    expect(within(screen.getByTestId('anillo-celda-entreno')).getByText('—')).toBeTruthy();
     expect(screen.getAllByTestId(/^anillo-celda-/)).toHaveLength(6);
   });
 
@@ -173,7 +173,7 @@ describe('CA-2 / CA-3 / CA-4: anillos de Ánimo y Sueño', () => {
     await fireEvent.press(await screen.findByRole('radio', { name: 'Ánimo: 4 de 5, Bien' }));
     expect(screen.getByRole('button', { name: 'Ánimo: 4 de 5, Bien. Registrar ánimo y sueño' })).toBeTruthy();
     const cifra = within(screen.getByTestId('anillo-celda-animo')).getByText('4');
-    expect(StyleSheet.flatten(cifra.props.style).color).toBe(TOKENS.colors.textPrimary);
+    expect(StyleSheet.flatten(cifra.props.style).color).toBe(TOKENS.colors.maqueta.tinta);
     expect(screen.getByRole('button', { name: 'Anotar sueño' })).toBeTruthy();
   });
 });

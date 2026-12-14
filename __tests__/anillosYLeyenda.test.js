@@ -118,15 +118,15 @@ afterEach(() => {
 });
 
 describe('CA-3: meta visible y columnas por el ancho real', () => {
-  test('con 351 kcal y meta 1690 se ve «351» y «/ 1690»; ninguna etiqueta lleva numberOfLines', async () => {
+  test('con 351 kcal y meta 1690 se ve «351» y «/ 1 690»; ninguna etiqueta lleva numberOfLines', async () => {
     await guardarMetaNutricion({ modo: 'manual', calorias: 1690, proteinas: 120, carbohidratos: 200, grasas: 60 });
     await montarInicio({ caloriasHoy: 351, totalEjerciciosHoy: 0 });
-    await waitFor(() => expect(within(screen.getByTestId('anillo-celda-calorias')).getByText('/ 1690')).toBeTruthy());
+    await waitFor(() => expect(within(screen.getByTestId('anillo-celda-calorias')).getByText('/ 1 690')).toBeTruthy());
     const calorias = within(screen.getByTestId('anillo-celda-calorias'));
     // ContadorAnimado cuenta hasta el valor: su nombre accesible ya es el valor final.
     expect(calorias.getByLabelText('351')).toBeTruthy();
-    // Entreno sin registros: «–»; estudio: la unidad va en la meta.
-    expect(within(screen.getByTestId('anillo-celda-entreno')).getByText('–')).toBeTruthy();
+    // Entreno sin registros: «—»; estudio: la unidad va en la meta.
+    expect(within(screen.getByTestId('anillo-celda-entreno')).getByText('—')).toBeTruthy();
     expect(within(screen.getByTestId('anillo-celda-estudio')).getByText('/ 60 min')).toBeTruthy();
     ['Entreno', 'Calorías', 'Agua', 'Estudio', 'Ánimo', 'Sueño'].forEach((etiqueta) => {
       expect(screen.getByText(etiqueta).props.numberOfLines).toBeUndefined();
@@ -196,6 +196,32 @@ describe('CA-4 y CA-6: anillo con rol progressbar y pista de 3:1', () => {
     const suelto = screen.getByTestId('anillo-progreso');
     expect(suelto.props['aria-hidden']).toBeUndefined();
     expect(suelto.props['aria-label']).toBe('Estudio: 30 de 60 minutos');
+  });
+
+  test('la maqueta usa pista con guiones en cero, trazo por área y brillo con insignia al cumplir', async () => {
+    const areaMaqueta = 'agua';
+    const a = TOKENS.maqueta.anillos;
+    const { anillos, areas } = C.maqueta;
+    const ocultos = { includeHiddenElements: true };
+    const pista = () => screen.getByTestId('anillo-pista', ocultos).props;
+    const trazo = () => screen.getByTestId('anillo-trazo', ocultos).props;
+    const color = (stroke) => typeof stroke === 'string' ? processColor(stroke) : stroke.payload;
+    const { rerender } = await render(<AnilloProgreso areaMaqueta={areaMaqueta} valor={0} meta={2000} />);
+    expect(color(pista().stroke)).toBe(processColor(anillos.pistaVacia));
+    expect(pista().strokeDasharray).toEqual(a.guionesVacio);
+    expect(pista().strokeWidth).toBe(a.trazoVacio);
+    expect(screen.queryByTestId('anillo-trazo', ocultos)).toBeNull();
+
+    await rerender(<AnilloProgreso areaMaqueta={areaMaqueta} valor={1000} meta={2000} />);
+    expect(color(pista().stroke)).toBe(processColor(anillos.pista));
+    expect(color(trazo().stroke)).toBe(processColor(areas.agua.acento));
+    expect(trazo().strokeWidth).toBe(a.trazoEnCurso);
+    expect(trazo().filter).toBeUndefined();
+
+    await rerender(<AnilloProgreso areaMaqueta={areaMaqueta} valor={2000} meta={2000} />);
+    expect(trazo().strokeWidth).toBe(a.trazoMeta);
+    expect(trazo().filter).toBeTruthy();
+    expect(screen.getByTestId('anillo-cumplido', ocultos)).toBeTruthy();
   });
 
   test('una celda de nivel 0 lleva borderControl y la de hoy sigue con borderFocus', async () => {
@@ -335,9 +361,13 @@ describe('CA-8 y CA-9: leyenda y áreas del día', () => {
     expect(StyleSheet.flatten(screen.getByTestId('leyenda-cuadro-0').props.style).borderColor).toBe(C.borderControl);
   };
 
-  test('Inicio muestra la leyenda bajo el mes', async () => {
+  test('Inicio muestra los extremos de la leyenda compacta y lee los cinco niveles', async () => {
     await montarInicio();
-    verLeyenda();
+    const calendario = within(screen.getByTestId('calendario-inicio'));
+    expect(calendario.getByText('Nada')).toBeTruthy();
+    expect(calendario.getByText('Completo')).toBeTruthy();
+    expect(calendario.getByLabelText(NOMBRE)).toBeTruthy();
+    expect(calendario.getAllByTestId(/^leyenda-cuadro-\d$/)).toHaveLength(5);
   });
 
   test('«Tu año» muestra la leyenda, sin «ESCALA DE CONSISTENCIA», y el subtítulo de 6 áreas', async () => {

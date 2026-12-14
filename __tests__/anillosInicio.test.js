@@ -7,7 +7,7 @@ import { TOKENS } from '../src/theme/tokens';
 
 describe('CA-1: textoCifraAnillo', () => {
   test('calorías con y sin meta', () => {
-    expect(textoCifraAnillo('calorias', { valor: 351, meta: 1690 })).toEqual({ valor: '351', meta: '/\u00a01690' });
+    expect(textoCifraAnillo('calorias', { valor: 1240, meta: 2080 })).toEqual({ valor: '1\u202f240', meta: '/\u00a02\u202f080' });
     expect(textoCifraAnillo('calorias', { valor: 351, meta: null })).toEqual({ valor: '351', meta: null });
   });
 
@@ -22,14 +22,14 @@ describe('CA-1: textoCifraAnillo', () => {
 
   test('ánimo y sueño, con y sin registro', () => {
     expect(textoCifraAnillo('animo', { valor: 3 })).toEqual({ valor: '3', meta: '/\u00a05' });
-    // Spec 160 (CA-2): sin dato invitan a anotarlo; el «–» compartido sigue en Entreno.
+    // Spec 160 (CA-2): sin dato invitan a anotarlo; el guion sigue en Entreno.
     expect(textoCifraAnillo('animo', { valor: null })).toEqual({ valor: 'Anotar', meta: null });
-    expect(textoCifraAnillo('sueno', { valor: 6.5, meta: 7 })).toEqual({ valor: '6,5', meta: '/\u00a07\u00a0h' });
+    expect(textoCifraAnillo('sueno', { valor: 6.5, meta: 7 })).toEqual({ valor: '6,5 h', meta: null });
     expect(textoCifraAnillo('sueno', { valor: null, meta: 7 })).toEqual({ valor: 'Anotar', meta: null });
   });
 
-  test('entreno: «Hecho» o «–», sin meta', () => {
-    expect(textoCifraAnillo('entreno', { valor: 0 })).toEqual({ valor: '–', meta: null });
+  test('entreno: «Hecho» o «—», sin meta', () => {
+    expect(textoCifraAnillo('entreno', { valor: 0 })).toEqual({ valor: '—', meta: null });
     expect(textoCifraAnillo('entreno', { valor: 2 })).toEqual({ valor: 'Hecho', meta: null });
   });
 });

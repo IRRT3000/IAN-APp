@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { EncabezadoPantalla, FilaMetricas, Tarjeta } from './base';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { EncabezadoPantalla, FilaMetricas } from './base';
 import MapaCalorAnual from './heatmap/MapaCalorAnual';
 import { TOKENS } from '../theme/tokens';
 import { altoBarraPestanas, estiloScrollFocoWeb, useVentanaBaja } from '../utils/barraPestanas';
@@ -64,12 +64,13 @@ export default function HeatmapView({
     >
       <EncabezadoPantalla
         sinInsetSuperior
+        areaMaqueta="inicio"
         titulo="Tu año"
         subtitulo={numeroAreas === 1 ? 'El área de cada día' : `Las ${numeroAreas} áreas de cada día`}
         volver={typeof onVolver === 'function' ? { etiqueta: 'Volver a Inicio', onPress: onVolver } : undefined}
       />
 
-      <Tarjeta style={styles.bloque}>
+      <View style={styles.bloque}>
         <FilaMetricas
           items={[
             { etiqueta: 'Días activos', valor: String(estadisticasAnio.diasActivos) },
@@ -77,7 +78,7 @@ export default function HeatmapView({
             { etiqueta: 'Descansos', valor: String(estadisticasAnio.diasDescanso) },
           ]}
         />
-      </Tarjeta>
+      </View>
 
       <MapaCalorAnual
         resumenAnual={resumenAnual}
@@ -98,5 +99,5 @@ const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
   },
-  bloque: { marginBottom: TOKENS.layout.cardGap },
+  bloque: { marginVertical: TOKENS.maqueta.tarjeta.separacion },
 });

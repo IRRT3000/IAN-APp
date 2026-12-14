@@ -4,7 +4,6 @@
  * ancho real de la fila y de la escala efectiva del texto (Spec 103). Hasta el primer `onLayout`, 2.
  * Spec 156 (CA-2/CA-3): la primera vista del día los anillos se llenan en 600 ms; si el valor cambió desde la
  * última vez que se vio (memoria de la sesión), van del valor previo al nuevo en 300 ms; si no cambió, no animan.
- * Spec 160 (CA-2): `cifraApagada` pinta la cifra de texto («Anotar») en color apagado.
  */
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -16,9 +15,10 @@ import { columnasAnillos } from '../../utils/anillosInicio';
 import { useEscalaEfectiva } from '../../utils/escalaTexto';
 import { claveDelDia, useUltimoValorVisto } from '../../utils/ultimoValorVisto';
 
-const C = TOKENS.colors;
+const A = TOKENS.maqueta.anillos;
 const COLUMNAS_INICIALES = 2;
 const BASE_POR_COLUMNAS = { 1: '100%', 2: '50%', 3: '33.33%' };
+const AREAS_MAQUETA = { entreno: 'entrenos', calorias: 'nutricion', animo: 'animo', estudio: 'estudio', sueno: 'sueno', agua: 'agua' };
 
 // Spec 123: el anillo «Calorías» es el área Comida; el resto se llama igual que su área.
 const areaDeAnillo = (clave) => (clave === 'calorias' ? 'comida' : clave);
@@ -39,6 +39,10 @@ function CeldaAnillo({ a, base }) {
   const vistaAnillo = useUltimoValorVisto(claveDelDia(`anillo-${a.clave}`), Number(a.valor) || 0, listo);
   const vistaCifra = useUltimoValorVisto(claveDelDia(`anillo-cifra-${a.clave}`), a.cifra, listo);
   const cifraMostrada = vistaCifra.valor;
+  const paleta = TOKENS.colors.maqueta;
+  const area = AREAS_MAQUETA[a.clave];
+  const colores = paleta.areas[area];
+  const cumplida = a.cumplida ?? (a.meta > 0 && vistaAnillo.valor >= a.meta);
   const anillo = animacionSegunVista(vistaAnillo, DURACION_ANILLO_PRIMERA);
   // La cifra conserva su conteo de la primera vista (Spec 075); en un cambio, del valor previo en 300 ms.
   const cifra =
@@ -48,30 +52,31 @@ function CeldaAnillo({ a, base }) {
       <Pulsable
         accessibilityRole="button"
         accessibilityLabel={a.etiquetaAccesible}
+        accessibilityHint={cumplida ? 'Meta cumplida' : undefined}
         onPress={a.onPress}
         haptico="ligero"
         style={styles.pulsable}
       >
-        <AnilloProgreso valor={vistaAnillo.valor} meta={a.meta} color={a.color} cumplida={a.cumplida} {...anillo}>
-          <Feather name={a.icono} size={20} color={C.textSecondary} />
+        <AnilloProgreso valor={vistaAnillo.valor} meta={a.meta} areaMaqueta={area} cumplida={cumplida} {...anillo}>
+          <Feather name={a.icono} size={A.icono} color={cumplida ? colores.acento : colores.iconoAnillo} />
         </AnilloProgreso>
         {/* Spec 311 (CA-1): cifra y meta en un solo Text; la meta no se recorta en Android y, si no cabe, baja entera. */}
-        <Text style={styles.lineaCifra}>
+        <Text style={[styles.lineaCifra, { color: paleta.tinta }]}>
           {typeof cifraMostrada === 'number' ? (
             <ContadorAnimado valor={cifraMostrada} formato={a.formato} style={styles.cifra} {...cifra} />
           ) : (
-            <Text style={[styles.cifra, a.cifraApagada && styles.cifraApagada]}>{cifraMostrada}</Text>
+            <Text style={[styles.cifra, { color: paleta.tinta }]}>{cifraMostrada}</Text>
           )}
-          {a.metaTexto ? <Text style={styles.meta}>{' '}{a.metaTexto}</Text> : null}
+          {a.metaTexto ? <Text style={[styles.meta, { color: paleta.tintaSecundaria }]}>{' '}{a.metaTexto}</Text> : null}
         </Text>
-        <Text style={styles.etiqueta}>{a.etiqueta}</Text>
+        <Text style={[styles.etiqueta, { color: paleta.tintaSecundaria }]}>{a.etiqueta}</Text>
       </Pulsable>
     </View>
   );
 }
 
 export default function AnillosDelDia({ anillos: todos, areas }) {
-  // Spec 123 (RF-2): solo los anillos de las áreas marcadas (sin `areas`, todos), en el orden de siempre.
+  // Spec 123 (RF-2): solo los anillos de las áreas marcadas (sin `areas`, todos).
   const anillos = Array.isArray(areas) ? todos.filter((a) => areas.includes(areaDeAnillo(a.clave))) : todos;
   const escala = useEscalaEfectiva();
   const [ancho, setAncho] = useState(0);
@@ -88,29 +93,33 @@ export default function AnillosDelDia({ anillos: todos, areas }) {
   const base = { flexBasis: BASE_POR_COLUMNAS[columnas] };
 
   return (
-    <View style={styles.fila} testID="anillos-fila" onLayout={alMedir}>
-      {anillos.map((a) => (
-        <CeldaAnillo key={a.clave} a={a} base={base} />
-      ))}
+    <View style={[styles.tarjeta, { backgroundColor: TOKENS.colors.maqueta.tarjeta }]}>
+      <View style={styles.fila} testID="anillos-fila" onLayout={alMedir}>
+        {anillos.map((a) => (
+          <CeldaAnillo key={a.clave} a={a} base={base} />
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', flexWrap: 'wrap', rowGap: TOKENS.spacing.md },
+  tarjeta: {
+    borderRadius: TOKENS.maqueta.tarjeta.radio,
+    paddingVertical: A.rellenoVertical,
+    paddingHorizontal: A.rellenoHorizontal,
+  },
+  fila: { flexDirection: 'row', flexWrap: 'wrap', rowGap: A.separacionFilas },
   celda: { flexGrow: 1, minWidth: 0 },
-  pulsable: { alignItems: 'center', gap: TOKENS.spacing.xs, minHeight: TOKENS.touchTarget.minSize, paddingVertical: TOKENS.spacing.xs },
-  lineaCifra: { marginTop: TOKENS.spacing.xs, textAlign: 'center' },
-  cifra: { ...TOKENS.typography.headline, color: C.textPrimary, fontVariant: ['tabular-nums'] },
-  // Spec 160 (CA-2): «Anotar» en ánimo y sueño sin dato, en color apagado (texto, no cifra).
-  cifraApagada: { color: C.textMuted },
+  pulsable: { alignItems: 'center', minHeight: TOKENS.touchTarget.minSize },
+  lineaCifra: { marginTop: A.margenInferior, textAlign: 'center', fontSize: TOKENS.fontSize.base },
+  cifra: { fontSize: TOKENS.fontSize.base, fontWeight: '600', fontVariant: ['tabular-nums'] },
   meta: {
-    ...TOKENS.typography.caption,
-    color: C.textSecondary,
+    fontSize: TOKENS.fontSize.sm,
     fontVariant: ['tabular-nums'],
     flexShrink: 0,
     maxWidth: '100%',
     textAlign: 'center',
   },
-  etiqueta: { ...TOKENS.typography.label, color: C.textMuted, textAlign: 'center' },
+  etiqueta: { fontSize: TOKENS.fontSize.sm, fontWeight: '600', textAlign: 'center', marginTop: A.margenEtiqueta },
 });

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import DaySummaryModal from './heatmap/DaySummaryModal';
-import MonthBlock from './heatmap/MonthBlock';
+import CalendarioInicio from './inicio/CalendarioInicio';
 import { TOKENS } from '../theme/tokens';
 import { ICONOS } from '../theme/iconos';
 import MetaSemanalConstancia from './inicio/MetaSemanalConstancia';
@@ -12,7 +13,7 @@ import { formatearCantidadAgua } from './nutricion/TarjetaAgua';
 import { estadoAgua } from '../utils/formatoAgua';
 import { MAX_AGUA_ML, cargarSesionActivaDraft } from '../services/storage';
 import { fechaEncabezado } from '../utils/etiquetasFecha';
-import { BarraCompacta, Boton, EncabezadoPantalla, EncabezadoSeccion, EntradaSuave, FilaLista, Seccion } from './base';
+import { BarraCompacta, Boton, EncabezadoPantalla, EntradaSuave, FilaLista, Seccion, Text, Tocable } from './base';
 import { useTarjetaDelDia } from '../utils/useTarjetaDelDia';
 import AnillosDelDia from './inicio/AnillosDelDia';
 import TarjetaConstancia from './inicio/TarjetaConstancia';
@@ -39,10 +40,8 @@ import { usePreferenciaMovimiento } from '../utils/movimiento';
 import { calcularDescubrimientos } from '../utils/descubrimientos';
 import { estadoMeta, estadoSueno } from '../utils/estadoMeta';
 import { textoEjercicios, textoEntrenoDia } from '../utils/cardio';
-import { textoCifraAnillo } from '../utils/anillosInicio';
-import LeyendaNiveles from './heatmap/LeyendaNiveles';
+import { formatoCaloriasAnillo, textoCifraAnillo } from '../utils/anillosInicio';
 import { enfocarPorIdDiferido, enfocarRespaldo } from '../utils/focoRespaldo';
-import HojaGlosario, { BotonGlosario } from './base/HojaGlosario';
 import FranjaCronometro from './inicio/FranjaCronometro';
 import { META_ESTUDIO_POR_DEFECTO } from '../utils/metaEstudio';
 import TarjetaRegreso from './inicio/TarjetaRegreso';
@@ -79,17 +78,16 @@ import {
   ultimoRecord,
 } from '../utils/constancia';
 
-const MESES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
+const M = TOKENS.maqueta;
+const ICONO_ACCION = TOKENS.spacing.md + TOKENS.spacing.xs;
+const TEXTO_EMPEZAR = 'Empezar ejercicio';
 
 /** Spec 114: `nativeID` del título del registro de ánimo y sueño (destino del foco desde «Registrar»). */
 const ID_TITULO_CHECKIN = 'titulo-checkin-inicio';
 
 /**
  * Inicio (Spec 076, Q4 del dueño): saludo, anillos del día tocables (cada uno lleva a su área),
- * «Siguiente acción», la semana de entrenos y el mes al final. Sin metas inventadas si falta el perfil.
+ * accesos rápidos, el mes y las sugerencias. Sin metas inventadas si falta el perfil.
  */
 export default function MenuBienvenida({
   fechaHoy,
@@ -191,7 +189,6 @@ export default function MenuBienvenida({
   const mesActualIndex = Number.isInteger(mesHoy) && mesHoy >= 1 && mesHoy <= 12 ? mesHoy - 1 : new Date().getMonth();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
   const [hojaRegistroVisible, setHojaRegistroVisible] = useState(false);
-  const [glosarioVisible, setGlosarioVisible] = useState(false);
   // Spec 114 (RF-4): «Ánimo y sueño» de la hoja abre el registro cuando la hoja termina de cerrarse.
   const checkinPendienteRef = useRef(false);
   const temporizadorCheckinRef = useRef(null);
@@ -357,10 +354,10 @@ export default function MenuBienvenida({
       icono: ICONOS.calorias,
       valor: kcal,
       meta: metaKcal,
-      color: TOKENS.colors.dato.calorias,
       // Spec 092: en rango (90–110 %) cuenta como cumplida; por encima, sin check.
       cumplida: estadoKcal === 'cumplida',
       cifra: kcal,
+      formato: formatoCaloriasAnillo,
       listo: datosCargados,
       metaTexto: textoCifraAnillo('calorias', { valor: kcal, meta: metaKcal }).meta,
       etiquetaAccesible: metaKcal
@@ -371,21 +368,19 @@ export default function MenuBienvenida({
       onPress: onIrANutricion,
     },
     {
-      clave: 'agua',
-      etiqueta: 'Agua',
-      icono: 'droplet',
-      valor: agua.ml,
-      meta: agua.meta ?? 0,
-      // Spec 111 (D3): el check, igual que en Nutrición (sin él desde el doble de la meta y en el tope).
-      cumplida: estadoAgua({ ml: agua.ml, meta: agua.meta, tope: MAX_AGUA_ML }) === 'cumplida',
-      // Spec 104: el trazo va en blanco cálido (el azul daría 2,2:1 sobre la pista).
-      cifra: formatearCantidadAgua(agua.ml),
-      listo: agua.cargado,
-      metaTexto: textoCifraAnillo('agua', { valor: agua.ml, meta: agua.meta }).meta,
-      etiquetaAccesible: agua.meta
-        ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}. Abrir Nutrición`
-        : `Agua: ${formatearCantidadAgua(agua.ml)}. Abrir Nutrición`,
-      onPress: onIrANutricion,
+      clave: 'animo',
+      etiqueta: 'Ánimo',
+      icono: 'smile',
+      valor: animoHoy ?? 0,
+      meta: 5,
+      cifra: textoCifraAnillo('animo', { valor: animoHoy }).valor,
+      listo: checkin.cargado,
+      metaTexto: textoCifraAnillo('animo', { valor: animoHoy }).meta,
+      etiquetaAccesible:
+        animoHoy === null
+          ? 'Anotar ánimo'
+          : `Ánimo: ${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}. Registrar ánimo y sueño`,
+      onPress: irACheckin,
     },
     {
       clave: 'estudio',
@@ -400,23 +395,6 @@ export default function MenuBienvenida({
       onPress: onIrAEstudio,
     },
     {
-      clave: 'animo',
-      etiqueta: 'Ánimo',
-      icono: 'smile',
-      valor: animoHoy ?? 0,
-      meta: 5,
-      cifra: textoCifraAnillo('animo', { valor: animoHoy }).valor,
-      listo: checkin.cargado,
-      metaTexto: textoCifraAnillo('animo', { valor: animoHoy }).meta,
-      // Spec 160 (CA-2/CA-3): sin dato, «Anotar» apagado y se lee como acción.
-      cifraApagada: animoHoy === null,
-      etiquetaAccesible:
-        animoHoy === null
-          ? 'Anotar ánimo'
-          : `Ánimo: ${animoHoy} de 5, ${ETIQUETAS_ANIMO[animoHoy - 1]}. Registrar ánimo y sueño`,
-      onPress: irACheckin,
-    },
-    {
       clave: 'sueno',
       etiqueta: 'Sueño',
       icono: 'moon',
@@ -424,15 +402,29 @@ export default function MenuBienvenida({
       meta: HORAS_SUENO_AREA,
       // Spec 232: check solo de 7 a 10 h; con más, anillo lleno sin check.
       cumplida: estadoSueno(suenoHoy) === 'cumplida',
-      cifra: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).valor,
+      cifra: textoCifraAnillo('sueno', { valor: suenoHoy }).valor,
       listo: checkin.cargado,
-      metaTexto: textoCifraAnillo('sueno', { valor: suenoHoy, meta: HORAS_SUENO_AREA }).meta,
-      cifraApagada: suenoHoy === null,
       etiquetaAccesible:
         suenoHoy === null
           ? 'Anotar sueño'
           : `Sueño: ${textoSueno(suenoHoy).replace(' h', suenoHoy === 1 ? ' hora' : ' horas')}. Registrar ánimo y sueño`,
       onPress: irACheckin,
+    },
+    {
+      clave: 'agua',
+      etiqueta: 'Agua',
+      icono: 'droplet',
+      valor: agua.ml,
+      meta: agua.meta ?? 0,
+      // Spec 111 (D3): el check, igual que en Nutrición (sin él desde el doble de la meta y en el tope).
+      cumplida: estadoAgua({ ml: agua.ml, meta: agua.meta, tope: MAX_AGUA_ML }) === 'cumplida',
+      cifra: formatearCantidadAgua(agua.ml),
+      listo: agua.cargado,
+      metaTexto: textoCifraAnillo('agua', { valor: agua.ml, meta: agua.meta }).meta,
+      etiquetaAccesible: agua.meta
+        ? `Agua: ${formatearCantidadAgua(agua.ml)} de ${formatearCantidadAgua(agua.meta)}. Abrir Nutrición`
+        : `Agua: ${formatearCantidadAgua(agua.ml)}. Abrir Nutrición`,
+      onPress: onIrANutricion,
     },
   ];
 
@@ -679,19 +671,30 @@ export default function MenuBienvenida({
     if (puedeRegistrar) onRegistrar(tipo);
     else alternativa?.();
   };
+  const paleta = TOKENS.colors.maqueta;
+  const estilosMargen = {
+    marginLeft: Math.max(insets.left, M.pantalla.margenHorizontal) - Math.max(insets.left, TOKENS.layout.screenMargin),
+    marginRight: Math.max(insets.right, M.pantalla.margenHorizontal) - Math.max(insets.right, TOKENS.layout.screenMargin),
+  };
+  const puedeEmpezarEjercicio =
+    (puedeRegistrar || typeof onIrAFitnessTracker === 'function') && areas.includes('entreno') && !pestanasOcultas.includes('tracker') && !sinEntreno;
+  const entrenoEnSiguienteAccion = puedeEmpezarEjercicio && sugerencia.accion.texto === TEXTO_EMPEZAR
+    ? undefined
+    : onIrAFitnessTracker;
 
   return (
-    <View style={styles.raiz}>
+    <View style={[styles.raiz, estilosMargen]}>
     <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoFijoAbajo)]} contentContainerStyle={{ paddingBottom: altoFijoAbajo + TOKENS.spacing.xl }} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
       <EncabezadoPantalla
         sinInsetSuperior
+        areaMaqueta="inicio"
         titulo={titulo}
         subtitulo={subtitulo}
         accion={accionAjustes}
       />
 
       {crono?.cargado && crono.estado ? (
-        <View style={styles.bloque}>
+        <View style={styles.cronometro}>
           <FranjaCronometro
             estado={crono.estado}
             marcaMs={crono.marcaMs}
@@ -703,12 +706,34 @@ export default function MenuBienvenida({
         </View>
       ) : null}
 
-      <EntradaSuave clave="inicio-anillos" indice={0} style={styles.bloque}>
-        {/* Spec 123 (RF-2): solo las áreas marcadas, en el orden de siempre. */}
+      <EntradaSuave clave="inicio-anillos" indice={0} style={styles.anillos}>
         <AnillosDelDia anillos={anillos} areas={areas} />
       </EntradaSuave>
 
-      <EntradaSuave clave="inicio-accion" indice={1} style={styles.bloque}>
+      <View style={styles.accionesRapidas}>
+        <Tocable accessibilityRole="button" accessibilityLabel="Resumen del día" onPress={() => setResumenDiaVisible(true)} style={styles.enlaceResumen}>
+          <Feather name="file-text" size={ICONO_ACCION} color={paleta.areas.inicio.acento} />
+          <Text style={[styles.textoAccion, { color: paleta.areas.inicio.acento }]}>Resumen del día</Text>
+        </Tocable>
+        {puedeEmpezarEjercicio ? (
+          <Tocable accessibilityRole="button" accessibilityLabel={TEXTO_EMPEZAR} onPress={irARegistro('entreno', onIrAFitnessTracker)} style={[styles.empezarEjercicio, { backgroundColor: paleta.botonSecundario }]}>
+            <Feather name="activity" size={ICONO_ACCION} color={paleta.tinta} />
+            <Text style={[styles.textoAccion, { color: paleta.tinta }]}>{TEXTO_EMPEZAR}</Text>
+          </Tocable>
+        ) : null}
+      </View>
+
+      <CalendarioInicio
+        anio={anioActual}
+        mes={mesActualIndex}
+        resumenAnual={resumenAnual}
+        fechaHoy={fechaHoy}
+        onSelectDay={setFechaSeleccionada}
+        areas={areas}
+        onVerAnio={typeof onIrAHeatmap === 'function' ? irAlAnio : undefined}
+      />
+
+      <EntradaSuave clave="inicio-accion" indice={1} style={styles.siguienteAccion}>
         {/* Sin la meta semanal ni los datos de App cargados no se decide (evita mostrar «Vas al día» un instante). */}
         {motivacion.cargado && datosCargados ? (
         <TarjetaSiguienteAccion
@@ -717,7 +742,7 @@ export default function MenuBienvenida({
           onAguaSumada={agua.fijarMl}
           manejadores={{
             perfil: abrirPerfil,
-            entreno: onIrAFitnessTracker,
+            entreno: entrenoEnSiguienteAccion,
             comida: onIrANutricion,
             nutricion: onIrANutricion,
             semana: onIrAHeatmap,
@@ -731,8 +756,6 @@ export default function MenuBienvenida({
             // Spec 187 (CA-3): «Terminar mis metas».
             metas: onRecalcularMetas,
           }}
-          // Spec 158 (CA-3): «Resumen del día» (Spec 117 I7) es un enlace dentro de la tarjeta.
-          onResumenDia={() => setResumenDiaVisible(true)}
         />
         ) : null}
       </EntradaSuave>
@@ -829,7 +852,7 @@ export default function MenuBienvenida({
                   fechaHoy={fechaHoy}
                   onAguaSumada={agua.fijarMl}
                   manejadores={{
-                    entreno: onIrAFitnessTracker,
+                    entreno: puedeEmpezarEjercicio ? undefined : onIrAFitnessTracker,
                     comida: irARegistro('comida', onIrANutricion),
                     estudio: irARegistro('estudio', onIrAEstudio),
                     semana: onIrAHeatmap,
@@ -854,28 +877,6 @@ export default function MenuBienvenida({
         </View>
       ) : null}
 
-      <EncabezadoSeccion
-        etiqueta={`${MESES[mesActualIndex]} ${anioActual}`}
-        accion={typeof onIrAHeatmap === 'function' ? { texto: 'Ver año', etiqueta: 'Ver año completo', onPress: irAlAnio } : undefined}
-        style={styles.encabezadoMes}
-      />
-      {/* MonthBlock ya dibuja su propia caja: no va dentro de otra tarjeta. Spec 109: raíz del mapa para el teclado. */}
-      <View dataSet={{ mapaCalor: '1' }}>
-        <MonthBlock
-          year={anioActual}
-          monthIndex={mesActualIndex}
-          resumenAnual={resumenAnual}
-          fechaHoy={fechaHoy}
-          onSelectDay={setFechaSeleccionada}
-          anchoCompleto={true}
-          tamanoGrande={true}
-          mostrarTitulo={false}
-        />
-      </View>
-      <LeyendaNiveles style={styles.leyendaMes} areas={areas} />
-      {/* Spec 114 (B2): hermano de la leyenda, fuera de su `role="img"`. */}
-      <BotonGlosario onPress={() => setGlosarioVisible(true)} style={styles.botonGlosario} />
-      <HojaGlosario visible={glosarioVisible} enfoque="mapa" onCerrar={() => setGlosarioVisible(false)} />
       {/* Spec 117: montada siempre (como la hoja de registro), así «Ir a Configuración» sobrevive al cierre. */}
       <HojaResumenDia
         visible={resumenDiaVisible}
@@ -941,9 +942,22 @@ const styles = StyleSheet.create({
   raiz: { flex: 1 },
   scrollView: { flex: 1 },
   bloque: { marginBottom: TOKENS.layout.cardGap },
-  encabezadoMes: { marginTop: TOKENS.spacing.sm },
-  leyendaMes: { marginTop: TOKENS.spacing.ms },
-  botonGlosario: { alignSelf: 'center', marginTop: TOKENS.spacing.xs },
+  cronometro: { marginTop: M.tarjeta.separacion },
+  anillos: { marginTop: M.anillos.margenSuperior },
+  accionesRapidas: {
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
+    gap: M.botones.separacionAcciones, marginTop: M.tarjeta.separacion,
+  },
+  enlaceResumen: {
+    minHeight: TOKENS.touchTarget.minSize, flexDirection: 'row', alignItems: 'center', gap: M.botones.separacionEnlace,
+  },
+  empezarEjercicio: {
+    minHeight: M.botones.altoSecundario, minWidth: M.botones.anchoRapido, maxWidth: '100%',
+    borderRadius: M.botones.radio, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: M.botones.separacionIcono, paddingHorizontal: TOKENS.spacing.sm,
+  },
+  textoAccion: { fontSize: TOKENS.fontSize.md, fontWeight: '600', flexShrink: 1 },
+  siguienteAccion: { marginTop: M.tarjeta.separacion, marginBottom: TOKENS.layout.cardGap },
   // Spec 158: «Otra» pequeño, a la derecha, debajo de la tarjeta del día (44 de alto).
   botonOtra: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.xs },
   // Mientras se decide la tarjeta del día se reserva su alto (sin salto al llegar los datos).

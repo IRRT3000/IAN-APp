@@ -562,6 +562,9 @@ describe('CA-5: cronómetro visible en Inicio', () => {
     await act(async () => {
       await cronoActual.iniciar();
     });
+    const inicio = JSON.stringify(screen.toJSON());
+    expect(screen.getByTestId('franja-cronometro')).toBeTruthy();
+    expect(inicio.indexOf('franja-cronometro')).toBeLessThan(inicio.indexOf('anillos-fila'));
     await fireEvent.press(boton('Abrir Estudio'));
     expect(onIrAEstudio).toHaveBeenCalled();
     jest.clearAllMocks();

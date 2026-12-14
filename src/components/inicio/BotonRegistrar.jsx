@@ -5,33 +5,37 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Boton from '../base/Boton';
+import { Feather } from '@expo/vector-icons';
+import Pulsable from '../base/Pulsable';
+import { Text } from '../base/Texto';
 import { TOKENS } from '../../theme/tokens';
 import { useSafeInsets } from '../../utils/useSafeInsets';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, paddingBarraAccion, useVentanaBaja } from '../../utils/barraPestanas';
+import { altoBarraPestanas, useVentanaBaja } from '../../utils/barraPestanas';
 
-/** Alto de la barra: botón grande más su padding vertical (sin contar el borde de 1 px). */
-export const ALTO_BARRA_REGISTRAR = ALTO_BARRA_ACCION_FIJA;
+const B = TOKENS.maqueta.botones;
+export const ALTO_BARRA_REGISTRAR = B.altoPrimario + B.rellenoPieSuperior + B.rellenoPieInferior;
 
 export default function BotonRegistrar({ onPress, onLayout }) {
   const insets = useSafeInsets();
   // Spec 269 (CA-9): con pestañas compactas, la barra queda pegada a ellas y con menos padding.
   const baja = useVentanaBaja();
+  const { fondo, areas, tintaSobreAcento } = TOKENS.colors.maqueta;
   return (
     <View
       testID="barra-registrar"
       onLayout={onLayout}
-      style={[styles.barra, { bottom: altoBarraPestanas(insets.bottom, baja), paddingVertical: paddingBarraAccion(baja) }]}
+      style={[styles.barra, baja && styles.barraCompacta, { bottom: altoBarraPestanas(insets.bottom, baja), backgroundColor: fondo }]}
     >
-      <Boton
-        variante="primario"
-        tamano="grande"
-        anchoCompleto
-        icono="plus"
-        texto="Registrar"
-        etiqueta="Registrar algo"
+      <Pulsable
+        accessibilityRole="button"
+        accessibilityLabel="Registrar algo"
+        haptico="ligero"
         onPress={onPress}
-      />
+        style={[styles.boton, { backgroundColor: areas.inicio.acento }]}
+      >
+        <Feather name="plus" size={TOKENS.spacing.md + TOKENS.spacing.xs} color={tintaSobreAcento} />
+        <Text style={[styles.texto, { color: tintaSobreAcento }]}>Registrar</Text>
+      </Pulsable>
     </View>
   );
 }
@@ -42,9 +46,17 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 5,
-    paddingVertical: TOKENS.spacing.md,
-    backgroundColor: TOKENS.colors.canvas,
-    borderTopWidth: TOKENS.borders.width,
-    borderTopColor: TOKENS.colors.borderSubtle,
+    paddingTop: B.rellenoPieSuperior,
+    paddingBottom: B.rellenoPieInferior,
   },
+  barraCompacta: { paddingTop: TOKENS.spacing.xs, paddingBottom: TOKENS.spacing.xs },
+  boton: {
+    minHeight: B.altoPrimario,
+    borderRadius: B.radio,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: B.separacionIcono,
+  },
+  texto: { fontSize: TOKENS.fontSize.base, fontWeight: '600' },
 });

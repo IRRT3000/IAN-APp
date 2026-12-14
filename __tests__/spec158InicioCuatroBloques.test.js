@@ -123,17 +123,18 @@ describe('CA-2: `tarjetaDelDia` (puro)', () => {
   });
 });
 
-describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
-  test('anillos, Tu constancia, Siguiente acción (con «Resumen del día») y una sola tarjeta del día', async () => {
+describe('CA-1 y CA-3: orden de Inicio', () => {
+  test('anillos, accesos rápidos y calendario preceden a la sugerencia, constancia y una sola tarjeta del día', async () => {
     await checkinDe(JUEVES);
     await render(inicio({ resumenAnual: { [LUNES]: { fecha: LUNES, comidasCount: 2, calorias: 1500, entrenamientos: [] } } }));
     await vaciar();
     const textos = JSON.stringify(screen.toJSON());
     const posicion = (t) => textos.indexOf(t);
-    // Spec 294 (CA-6): anillos → siguiente acción → «Hoy te falta» → constancia → tarjeta del día.
     expect(screen.getByTestId('anillos-fila')).toBeTruthy();
     expect(screen.getByTestId('hoy-te-falta')).toBeTruthy();
-    expect(posicion('anillos-fila')).toBeLessThan(posicion('siguiente-accion'));
+    expect(posicion('anillos-fila')).toBeLessThan(posicion('Resumen del día'));
+    expect(posicion('Resumen del día')).toBeLessThan(posicion('calendario-inicio'));
+    expect(posicion('calendario-inicio')).toBeLessThan(posicion('siguiente-accion'));
     expect(posicion('siguiente-accion')).toBeLessThan(posicion('hoy-te-falta'));
     expect(posicion('hoy-te-falta')).toBeLessThan(posicion('tarjeta-constancia'));
     expect(posicion('tarjeta-constancia')).toBeLessThan(posicion('boton-consejo-ia'));
@@ -142,10 +143,7 @@ describe('CA-1 y CA-3: Inicio en 4 bloques', () => {
     expect(screen.queryByTestId('animos')).toBeNull();
     expect(screen.queryByText('Esta semana')).toBeNull();
     expect(screen.queryByTestId('tarjeta-semana-pasada')).toBeNull();
-    // CA-3: «Resumen del día» va dentro de la tarjeta de Siguiente acción y abre la hoja.
     const resumen = screen.getByRole('button', { name: 'Resumen del día' });
-    expect(posicion('siguiente-accion')).toBeLessThan(posicion('Resumen del día'));
-    expect(posicion('Resumen del día')).toBeLessThan(posicion('boton-consejo-ia'));
     await fireEvent.press(resumen);
     await vaciar();
     expect(screen.getByTestId('texto-resumen-dia')).toBeTruthy();
@@ -254,23 +252,15 @@ describe('CA-4: nada se pierde', () => {
 });
 
 describe('CA-5: el final no queda bajo la barra «Registrar»', () => {
-  // Alto real de la barra: botón grande (crece si la letra no cabe) + padding vertical + borde de 1 px.
-  const altoBarra = (escala) =>
-    Math.max(TOKENS.touchTarget.ctaHeight, Math.ceil(TOKENS.typography.headline.lineHeight * escala)) +
-    TOKENS.spacing.md * 2 +
-    TOKENS.borders.width;
-
-  test.each([
-    ['360, letra normal', 1],
-    ['390, letra normal', 1],
-    ['360, «Más grande»', TOKENS.escalaTexto.max],
-    ['390, «Más grande»', TOKENS.escalaTexto.max],
-  ])('%s', async (_caso, escala) => {
+  test.each([TOKENS.maqueta.botones.altoPrimario, TOKENS.maqueta.botones.altoPrimario + TOKENS.spacing.xl])('botón de %i px', async (altoBoton) => {
     await render(inicio({ onRegistrar: jest.fn() }));
     await vaciar();
+    const { rellenoPieSuperior, rellenoPieInferior } = TOKENS.maqueta.botones;
+    const altoBarra = altoBoton + rellenoPieSuperior + rellenoPieInferior;
+    const barra = screen.getByTestId('barra-registrar');
+    await fireEvent(barra, 'layout', { nativeEvent: { layout: { height: altoBarra } } });
     const contenido = StyleSheet.flatten(screen.getByTestId('scroll-inicio').props.contentContainerStyle);
-    // Insets simulados: abajo 34 (setupComponentes). El hueco no depende del ancho.
-    expect(contenido.paddingBottom).toBeGreaterThanOrEqual(altoBarraPestanas(34) + altoBarra(escala));
-    expect(ALTO_BARRA_REGISTRAR).toBeGreaterThanOrEqual(altoBarra(escala) - TOKENS.borders.width);
+    expect(contenido.paddingBottom).toBe(altoBarraPestanas(34) + altoBarra + TOKENS.spacing.xl);
+    expect(ALTO_BARRA_REGISTRAR).toBe(TOKENS.maqueta.botones.altoPrimario + rellenoPieSuperior + rellenoPieInferior);
   });
 });

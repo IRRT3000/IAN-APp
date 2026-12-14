@@ -139,19 +139,22 @@ describe('CA-3: anillos de Inicio', () => {
 
   test('con las seis, los seis anillos; sin Entreno, no hay anillo «Entreno» ni «Aún no entrenas hoy»', async () => {
     await montarInicio();
-    expect(screen.getByTestId('anillo-celda-entreno')).toBeTruthy();
+    expect(screen.getAllByTestId(/^anillo-celda-/).map((n) => n.props.testID)).toEqual(
+      ['entreno', 'calorias', 'animo', 'estudio', 'sueno', 'agua'].map((clave) => `anillo-celda-${clave}`)
+    );
     await screen.unmount();
     await montarInicio({ areasActivas: SIN_ENTRENO });
     expect(screen.queryByTestId('anillo-celda-entreno')).toBeNull();
     ['calorias', 'agua', 'estudio', 'animo', 'sueno'].forEach((c) => expect(screen.getByTestId(`anillo-celda-${c}`)).toBeTruthy());
     expect(screen.queryByText(/Aún no entrenas hoy/)).toBeNull();
-    expect(screen.getByText('Cada día suma 5 áreas: comida, agua, estudio, ánimo y sueño.')).toBeTruthy();
+    expect(screen.getByLabelText(/Cada día suma 5 áreas: comida, agua, estudio, ánimo y sueño\./)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Empezar ejercicio' })).toBeNull();
   });
 
-  test('«Solo cuidar mi salud»: calorías, agua, ánimo y sueño, en el orden de siempre', async () => {
+  test('«Solo cuidar mi salud» conserva el orden relativo de los anillos visibles', async () => {
     await montarInicio({ areasActivas: [...AREAS_SALUD] });
     const celdas = screen.getAllByTestId(/^anillo-celda-/).map((n) => n.props.testID);
-    expect(celdas).toEqual(['anillo-celda-calorias', 'anillo-celda-agua', 'anillo-celda-animo', 'anillo-celda-sueno']);
+    expect(celdas).toEqual(['anillo-celda-calorias', 'anillo-celda-animo', 'anillo-celda-sueno', 'anillo-celda-agua']);
   });
 });
 

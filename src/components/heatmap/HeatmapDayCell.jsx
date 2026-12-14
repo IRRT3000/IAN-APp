@@ -6,6 +6,8 @@ import { PALETA_NIVELES_VASO } from '../../utils/waterGlassEngine';
 import { etiquetaCeldaHeatmap } from '../../utils/etiquetasFecha';
 import { TOKENS } from '../../theme/tokens';
 
+const M = TOKENS.maqueta.mapa;
+
 /**
  * Celda individual de día en el mapa de calor anual.
  * Spec 006: Monocromo Matte Luxury con inversión tipográfica automática.
@@ -14,7 +16,6 @@ import { TOKENS } from '../../theme/tokens';
 function HeatmapDayCell({
   fechaStr,
   dia,
-  score = 0,
   nivelColor = 0,
   isFuture = false,
   isToday = false,
@@ -24,10 +25,13 @@ function HeatmapDayCell({
   onPress,
   tamanoGrande = false,
   tamanoCelda = 34,
+  altoCeldaInicio,
 }) {
-  const estiloDimension = tamanoGrande
-    ? { width: tamanoCelda, height: tamanoCelda }
-    : null;
+  const enInicio = altoCeldaInicio !== undefined;
+  const mostrarNumero = enInicio || tamanoGrande;
+  const estiloDimension = enInicio
+    ? [styles.celdaInicio, { height: altoCeldaInicio }]
+    : tamanoGrande ? { width: tamanoCelda, height: tamanoCelda } : null;
 
   if (esVacio) {
     return (
@@ -42,7 +46,9 @@ function HeatmapDayCell({
   }
 
   const nivelSeguro = Math.max(0, Math.min(4, Number(nivelColor) || 0));
-  const estiloNivel = PALETA_NIVELES_VASO[nivelSeguro] || PALETA_NIVELES_VASO[0];
+  const paleta = TOKENS.colors.maqueta;
+  const estiloNivel = paleta.mapa.niveles[nivelSeguro] || paleta.mapa.niveles[0];
+  const bordeNivel = (PALETA_NIVELES_VASO[nivelSeguro] || PALETA_NIVELES_VASO[0]).borde;
 
   const handlePress = () => {
     if (isFuture) return;
@@ -52,10 +58,8 @@ function HeatmapDayCell({
   };
 
   const colorTextoDia = isFuture
-    ? TOKENS.colors.textMuted
-    : isToday
-    ? (nivelSeguro >= 3 ? TOKENS.colors.textInverse : TOKENS.colors.textPrimary)
-    : estiloNivel.texto;
+    ? (enInicio ? paleta.tintaSecundaria : TOKENS.colors.textMuted)
+    : estiloNivel.tintaCelda;
 
   return (
     <Tocable
@@ -65,9 +69,9 @@ function HeatmapDayCell({
       onPress={handlePress}
       // Spec 109 (RF-3): el gestor de teclado web busca los días por fecha y arranca en hoy.
       dataSet={{ fecha: fechaStr, hoy: isToday ? '1' : undefined }}
-      // Spec 304 (CA-4): en modo grande, área táctil de al menos 44×44 sin cambiar la celda visible.
+      // En Inicio responde la celda visible. Extenderla invadiría la zona del día vecino.
       hitSlop={
-        tamanoGrande
+        enInicio ? undefined : tamanoGrande
           ? slopUniforme(Math.max(2, (TOKENS.touchTarget.minSize - tamanoCelda) / 2))
           : { top: 3, bottom: 3, left: 3, right: 3 }
       }
@@ -76,17 +80,20 @@ function HeatmapDayCell({
         tamanoGrande && styles.celdaGrande,
         estiloDimension,
         {
-          backgroundColor: estiloNivel.fondo,
-          borderColor: isToday ? TOKENS.colors.borderFocus : estiloNivel.borde,
-          borderWidth: isToday ? (tamanoGrande ? 2 : 1.5) : 1,
+          backgroundColor: enInicio && isFuture ? 'transparent' : estiloNivel.fondoCelda,
+          borderColor: enInicio ? undefined : isToday ? TOKENS.colors.borderFocus : bordeNivel,
+          borderWidth: enInicio ? 0 : isToday ? (tamanoGrande ? 2 : 1.5) : 1,
         },
-        isFuture && styles.celdaFutura,
-        isFuture && !tamanoGrande && styles.celdaFuturaCompacta,
+        isFuture && !enInicio && styles.celdaFutura,
+        isFuture && !enInicio && !tamanoGrande && styles.celdaFuturaCompacta,
       ]}
     >
+      {enInicio && isToday && !isFuture ? (
+        <View pointerEvents="none" testID="contorno-dia-hoy" style={[styles.contornoHoy, { borderColor: paleta.mapa.contorno }]} />
+      ) : null}
       {/* Spec 110 (RF-5): hoy lleva el borde de foco por fuera; si además tiene actividad, un anillo
           interior con el borde de actividad, para que se vea distinto de hoy sin registros. */}
-      {isToday && nivelSeguro >= 1 && !isFuture ? (
+      {!enInicio && isToday && nivelSeguro >= 1 && !isFuture ? (
         <View
           testID="anillo-actividad-hoy"
           pointerEvents="none"
@@ -95,12 +102,12 @@ function HeatmapDayCell({
       ) : null}
 
       {/* En modo grande mostramos el número del día con inversión de contraste automática */}
-      {tamanoGrande ? (
+      {mostrarNumero ? (
         <Text
           style={[
             styles.textoDia,
             { color: colorTextoDia },
-            isToday && styles.textoDiaHoy,
+            enInicio && styles.textoDiaInicio,
           ]}
         >
           {dia}
@@ -112,7 +119,7 @@ function HeatmapDayCell({
         <View
           style={[
             styles.puntoFoto,
-            tamanoGrande && styles.puntoFotoGrande,
+            mostrarNumero && styles.puntoFotoGrande,
           ]}
         />
       ) : null}
@@ -122,7 +129,7 @@ function HeatmapDayCell({
         <View
           style={[
             styles.puntoDescanso,
-            tamanoGrande && styles.puntoDescansoGrande,
+            mostrarNumero && styles.puntoDescansoGrande,
           ]}
         />
       ) : null}
@@ -131,6 +138,7 @@ function HeatmapDayCell({
 }
 
 const slopUniforme = (n) => ({ top: n, bottom: n, left: n, right: n });
+const bordeExterior = -(M.anchoContorno + M.separacionContorno);
 
 export default React.memo(HeatmapDayCell);
 
@@ -162,6 +170,22 @@ const styles = StyleSheet.create({
     margin: 3,
     backgroundColor: 'transparent',
   },
+  celdaInicio: {
+    flex: 1,
+    width: 'auto',
+    minWidth: 0,
+    margin: 0,
+    borderRadius: M.radioCelda,
+  },
+  contornoHoy: {
+    position: 'absolute',
+    top: bordeExterior,
+    bottom: bordeExterior,
+    left: bordeExterior,
+    right: bordeExterior,
+    borderWidth: M.anchoContorno,
+    borderRadius: M.radioCelda + M.separacionContorno,
+  },
   anilloActividadHoy: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: 1.5,
@@ -186,9 +210,7 @@ const styles = StyleSheet.create({
     fontSize: TOKENS.fontSize.xs,
     fontWeight: '700',
   },
-  textoDiaHoy: {
-    fontWeight: '700',
-  },
+  textoDiaInicio: { fontWeight: '600' },
   puntoFoto: {
     width: 4,
     height: 4,

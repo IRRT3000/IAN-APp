@@ -204,7 +204,7 @@ describe('CA-2: «Hoy te falta» en Inicio', () => {
 });
 
 describe('CA-1: la frase sin caja', () => {
-  test('sin Tarjeta, en headline, acción fantasma y sin marca de IA', async () => {
+  test('sin Tarjeta, en headline, acción secundaria y sin marca de IA', async () => {
     await render(inicio());
     await vaciar();
     const frase = screen.getByTestId('siguiente-accion');
@@ -215,8 +215,7 @@ describe('CA-1: la frase sin caja', () => {
     expect(fuente).not.toMatch(/import \{[^}]*\bTarjeta\b[^}]*\} from '\.\.\/base'/);
     expect(fuente).not.toMatch(/<Tarjeta/);
     expect(fuente).not.toMatch(/backgroundColor/);
-    // Spec 302 (CA-2): la acción pasa a chip tenue (`secundario`); «Resumen del día» sigue `fantasma`.
-    expect(fuente).toMatch(/variante="secundario"[\s\S]*variante="fantasma"/);
+    expect(fuente).toMatch(/variante="secundario"/);
   });
 });
 

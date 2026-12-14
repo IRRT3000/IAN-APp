@@ -38,6 +38,7 @@ export default function MapaCalorAnual({
   onIrAFitnessTracker,
   onIrANutricion,
 }) {
+  const paleta = TOKENS.colors.maqueta;
   const anioActualLocal = new Date().getFullYear();
   const [fechaSeleccionada, setFechaSeleccionada] = useState(null);
   // Spec 114 (RF-6): «¿Qué significa?» junto a la leyenda, con su propia hoja.
@@ -70,7 +71,7 @@ export default function MapaCalorAnual({
   };
 
   return (
-    <View style={styles.contenedor}>
+    <View style={[styles.contenedor, { backgroundColor: paleta.tarjeta }]}>
       <View style={styles.encabezado}>
         <View style={styles.textosEncabezado}>
           <Text style={styles.titulo}>Constancia</Text>
@@ -151,12 +152,8 @@ export default function MapaCalorAnual({
 
 const styles = StyleSheet.create({
   contenedor: {
-    backgroundColor: TOKENS.colors.surface,
-    borderRadius: TOKENS.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: TOKENS.colors.borderDefault,
-    elevation: 3,
+    borderRadius: TOKENS.maqueta.tarjeta.radio,
+    padding: TOKENS.maqueta.tarjeta.relleno,
   },
   encabezado: {
     flexDirection: 'row',
