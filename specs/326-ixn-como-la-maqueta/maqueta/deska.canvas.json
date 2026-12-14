@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "ixn",
+      "title": "IXN más clara",
+      "flow": "column",
+      "sections": [
+        {
+          "title": "Tema oscuro",
+          "frames": [
+            {
+              "title": "Inicio",
+              "file": "inicio-oscuro.html",
+              "width": 390,
+              "height": 920
+            },
+            {
+              "title": "Nutrición",
+              "file": "nutricion-oscuro.html",
+              "width": 390,
+              "height": 920
+            },
+            {
+              "title": "Entrenos",
+              "file": "entrenos-oscuro.html",
+              "width": 390,
+              "height": 920
+            }
+          ]
+        },
+        {
+          "title": "Tema claro",
+          "frames": [
+            {
+              "title": "Inicio",
+              "file": "inicio-claro.html",
+              "width": 390,
+              "height": 920
+            },
+            {
+              "title": "Nutrición",
+              "file": "nutricion-claro.html",
+              "width": 390,
+              "height": 920
+            },
+            {
+              "title": "Entrenos",
+              "file": "entrenos-claro.html",
+              "width": 390,
+              "height": 920
+            }
+          ]
+        },
+        {
+          "title": "Referencia",
+          "frames": [
+            {
+              "title": "Contrastes",
+              "file": "paleta.html",
+              "width": 1218,
+              "height": 1320
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

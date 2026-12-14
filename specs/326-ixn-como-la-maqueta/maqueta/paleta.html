@@ -1,0 +1,80 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IXN más clara · maqueta</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter+Tight:wght@400;600;700&amp;display=swap"><style>*{box-sizing:border-box}
+body{margin:0;background:#e7e8e3;color:#222721;font:15px 'Inter Tight',Arial,sans-serif}
+main{max-width:1218px;margin:auto;padding:32px 0 70px}
+header,.row,.line,nav,.week,.actions,.link,.btn,.ring,.badge,.logo,.seg{display:flex;align-items:center}
+header,.row,.week{justify-content:space-between}
+header{gap:18px;flex-wrap:wrap;margin-bottom:32px}
+.logo{gap:12px;font-size:25px;letter-spacing:-.8px}
+.logo b{font:700 32px 'Barlow Condensed',sans-serif}
+.logo i{width:30px;height:30px;border-radius:100%;background:conic-gradient(#34654c 78%,#b7c8b9 0);mask:radial-gradient(transparent 44%,black 46%)}
+.seg{background:#d7dad3;padding:4px;border-radius:14px;gap:2px}
+button,a{color:inherit;font:600 14px 'Inter Tight',Arial;text-decoration:none;border:none;background:none;padding:12px 18px;border-radius:11px;cursor:pointer}
+button[aria-pressed=true],a:hover,button:hover{background:white}
+h2{font-size:18px;margin:0;display:flex;align-items:center;gap:9px}
+section>.row{margin:0 0 16px}
+section{margin-bottom:40px}
+section small{font-size:14px;color:#50564f}
+.grid{display:grid;grid-template-columns:repeat(3,390px);gap:24px}
+.phone{width:390px;height:920px;overflow:hidden;border-radius:32px;box-shadow:0 6px 16px #232b2410;display:flex;flex-direction:column;background:radial-gradient(ellipse 510px 365px at 21% 0,var(--peak),var(--bg));color:var(--ink);padding:30px 18px 0;--ink:#faf8f2;--muted:#c3c1ba;--sub:#41423f;--track:#424440;--inv:#171815;--nav:#161715}
+.light{--ink:#232420;--muted:#595b54;--sub:#dedfd9;--track:#dedfd9;--inv:white;--nav:white}
+svg{width:20px;height:20px;flex:none;vertical-align:middle}
+h1,strong{font:700 32px/1.05 'Barlow Condensed','Arial Narrow',sans-serif;margin:0}
+.date{font-size:14px;color:var(--muted);margin-top:6px}
+.settings{width:24px;height:24px;margin-right:7px}
+.card{background:var(--card);border-radius:21px;padding:18px;margin-top:16px}
+.rings,.three{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.rings{gap:19px 0;padding:20px 8px;margin-top:22px}
+.ring{position:relative;justify-content:center;width:72px;height:72px;margin:0 auto 7px;color:var(--c)}
+.ring>svg:first-child{position:absolute;width:100%;height:100%;transform:rotate(-90deg)}
+.ring>svg:nth-child(2){width:25px;height:25px}
+.badge{position:absolute;right:-1px;bottom:0;background:var(--c);color:var(--inv);border:3px solid var(--card);width:25px;height:25px;border-radius:100%;justify-content:center}
+.badge svg{width:14px;stroke-width:3}
+.done{filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 40%,transparent))}
+small,.muted{color:var(--muted);font-size:13px}
+.rings b{font-size:16px;font-weight:600}
+.rings .muted{margin-top:3px;font-weight:600}
+.link{color:var(--a);gap:6px;font-weight:600;font-size:14px}
+.btn{background:var(--sub);font-weight:600;justify-content:center;gap:7px;border-radius:13px;min-height:45px;font-size:14px;flex:1}
+.primary{background:var(--a);color:var(--inv);font-size:16px;min-height:52px}
+.actions{gap:8px;margin-top:14px}
+footer{margin-top:auto;padding:12px 0 14px}
+nav{background:var(--nav);margin:0 -18px;padding:9px 10px 15px;border-top:1px solid var(--track);text-align:center;color:var(--muted);font-size:12px;font-weight:600}
+nav>div{flex:1}
+nav span{display:block;border-radius:22px;padding:6px;width:54px;margin:0 auto 4px}
+nav svg{width:22px;height:22px}
+.active{color:var(--a);font-weight:700}
+.active span,.halo{background:color-mix(in srgb,var(--a) 14%,transparent)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:12px;font-weight:600;margin:13px 0}
+.calendar div{border-radius:7px;line-height:27px}
+.legend{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--muted)}
+.legend i{width:15px;height:15px;border-radius:4px}
+.week{margin:10px 0 5px;gap:4px}
+.week div{flex:1;font-weight:600;text-align:center;padding:8px 0;border-radius:14px;font-size:13px}
+.week b{display:block;font-size:17px;margin-top:4px}
+.selected{background:var(--a);color:var(--inv)}
+.range{margin:24px 6px 0;font-size:14px;font-weight:600}
+.line{gap:8px}
+.big{font-size:44px;color:var(--a)}
+.track{background:var(--track);border-radius:10px;margin:12px 0 8px;overflow:hidden;height:9px}
+.track div{height:100%;border-radius:10px}
+.three{gap:14px;text-align:left;margin-top:22px;font-size:14px}
+.three .track{height:6px;margin-top:10px}
+.three strong{display:block;font-size:25px;margin-top:6px}
+.halo{width:70px;height:70px;display:grid;place-items:center;border-radius:50%;margin:0 auto 16px;color:var(--a)}
+.halo svg{width:35px;height:35px}
+.empty{text-align:center;padding:24px 20px}
+.empty p{margin:8px 0 20px;color:var(--muted);line-height:1.45}
+.empty .link{justify-content:center;margin-top:17px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:14px;border-bottom:1px solid #dedfd9}
+td i{display:inline-block;width:23px;height:23px;border-radius:8px;vertical-align:middle;margin-right:9px}
+#paleta{background:#fff;border-radius:24px;padding:24px}
+#paleta p{line-height:1.55;max-width:80ch}
+@media(max-width:1250px){main{padding:22px 16px}.grid{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.phone{scroll-snap-align:start}}
+@media(max-width:430px){main{padding:18px 0}header,section>.row{padding:0 12px}.grid{grid-template-columns:repeat(3,100vw);gap:0}.phone{justify-self:center;zoom: min(1,calc(100vw / 390px))}button,a{padding:12px}section small{font-size:12px}}
+.quick{flex:0 0 168px}.search{flex:0 0 52px;min-height:52px}
+.phone>*{flex-shrink:0}
+.light .done{filter:drop-shadow(0 0 4px #4387a955)}
+.calendar div{line-height:24px}
+@media(max-width:389px){.grid{grid-template-columns:repeat(3,390px)}}
+</style><div id="paleta"><h2>Color por área</h2><p>Contraste sobre la tarjeta, el fondo liso y el centro del resplandor de cada área. Cada cifra se lee como una relación a uno. El mínimo para texto es 4,5 y para gráficos es 3.</p><h3>Tema oscuro</h3><div style="overflow:auto"><table><tr><th>Área</th><th>HEX</th><th>OKLCH</th><th>Tarjeta #212220</th><th>Fondo #000000</th><th>Resplandor</th></tr><tr><th>Inicio</th><td><i style="background:#8CCBA5"></i>#8CCBA5</td><td>0.79 0.085 157°</td><td>8,52</td><td>11,20</td><td>5,84 · #2D4135</td></tr><tr><th>Entrenos</th><td><i style="background:#ECA799"></i>#ECA799</td><td>0.79 0.085 31°</td><td>8,03</td><td>10,55</td><td>5,67 · #4C3531</td></tr><tr><th>Nutrición</th><td><i style="background:#E3AF82"></i>#E3AF82</td><td>0.79 0.085 62°</td><td>8,16</td><td>10,72</td><td>5,70 · #49382A</td></tr><tr><th>Agua</th><td><i style="background:#79C8E0"></i>#79C8E0</td><td>0.79 0.085 220°</td><td>8,48</td><td>11,15</td><td>5,83 · #274048</td></tr><tr><th>Estudio</th><td><i style="background:#C8ADE6"></i>#C8ADE6</td><td>0.79 0.085 306°</td><td>8,05</td><td>10,58</td><td>5,68 · #40374A</td></tr><tr><th>Ánimo</th><td><i style="background:#CDBA7A"></i>#CDBA7A</td><td>0.79 0.085 93°</td><td>8,29</td><td>10,90</td><td>5,72 · #423C27</td></tr><tr><th>Sueño</th><td><i style="background:#9EBBF2"></i>#9EBBF2</td><td>0.79 0.085 263°</td><td>8,25</td><td>10,84</td><td>5,72 · #333C4D</td></tr><tr><th>Físico</th><td><i style="background:#AFC488"></i>#AFC488</td><td>0.79 0.085 124°</td><td>8,43</td><td>11,07</td><td>5,78 · #383F2C</td></tr></table></div><h3>Tema claro</h3><div style="overflow:auto"><table><tr><th>Área</th><th>HEX</th><th>OKLCH</th><th>Tarjeta #FFFFFF</th><th>Fondo #F4F3EF</th><th>Resplandor</th></tr><tr><th>Inicio</th><td><i style="background:#2C6043"></i>#2C6043</td><td>0.445 0.075 157°</td><td>7,34</td><td>6,61</td><td>5,48 · #D7E1DB</td></tr><tr><th>Entrenos</th><td><i style="background:#78433A"></i>#78433A</td><td>0.445 0.075 31°</td><td>7,89</td><td>7,10</td><td>5,81 · #E5DBDA</td></tr><tr><th>Nutrición</th><td><i style="background:#714A25"></i>#714A25</td><td>0.445 0.075 62°</td><td>7,75</td><td>6,98</td><td>5,76 · #E4DDD6</td></tr><tr><th>Agua</th><td><i style="background:#125D70"></i>#125D70</td><td>0.445 0.075 220°</td><td>7,43</td><td>6,69</td><td>5,49 · #D2E0E4</td></tr><tr><th>Estudio</th><td><i style="background:#5E4975"></i>#5E4975</td><td>0.445 0.075 306°</td><td>7,82</td><td>7,04</td><td>5,79 · #E0DCE5</td></tr><tr><th>Ánimo</th><td><i style="background:#62531C"></i>#62531C</td><td>0.445 0.075 93°</td><td>7,57</td><td>6,82</td><td>5,63 · #E1DED4</td></tr><tr><th>Sueño</th><td><i style="background:#3E537E"></i>#3E537E</td><td>0.445 0.075 263°</td><td>7,65</td><td>6,89</td><td>5,68 · #DADEE6</td></tr><tr><th>Físico</th><td><i style="background:#4B5B2A"></i>#4B5B2A</td><td>0.445 0.075 124°</td><td>7,42</td><td>6,69</td><td>5,56 · #DDE0D7</td></tr></table></div><p>La arena identifica Nutrición y el total de calorías. Las barras más finas muestran proteína en verde, carbos en azul grisáceo y grasa en arcilla. Cada una lleva su nombre y sus gramos.</p></div></html>
