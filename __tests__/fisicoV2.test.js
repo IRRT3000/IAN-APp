@@ -53,7 +53,7 @@ describe('CA-1: Físico v2', () => {
     // Spec 054: el vacío dice qué hacer. Spec 290 (CA-9): sin botón propio; «Anotar peso» va en la barra fija.
     expect(screen.getByText('Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Anotar peso' })).toBeNull();
-    expect(screen.getByTestId('barra-anotar-peso')).toBeTruthy();
+    expect(screen.getByTestId('guia-vacio-fisico')).toBeTruthy();
     ['Cambio Físico Editorial', 'PASAPORTE BIOMÉTRICO', 'Editar Perfil'].forEach((t) => expect(screen.queryByText(t)).toBeNull());
     expect(screen.queryByText(/registro\(s\)/)).toBeNull();
     expect(screen.queryByText(new RegExp(obtenerFechaLocal()))).toBeNull();

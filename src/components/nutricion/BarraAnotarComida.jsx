@@ -29,7 +29,7 @@ export default function BarraAnotarComida({ onAnotar, onBuscar, deshabilitado = 
         baja && { paddingVertical: paddingBarraAccion(true) },
       ]}
     >
-      <BotonNutricion
+      {onAnotar ? <BotonNutricion
         variante="primario"
         icono="camera"
         texto="Anotar comida"
@@ -37,7 +37,7 @@ export default function BarraAnotarComida({ onAnotar, onBuscar, deshabilitado = 
         deshabilitado={deshabilitado}
         onPress={onAnotar}
         style={styles.principal}
-      />
+      /> : null}
       <BotonNutricion
         variante="secundario"
         alto={botones.altoPrimario}
@@ -46,7 +46,7 @@ export default function BarraAnotarComida({ onAnotar, onBuscar, deshabilitado = 
         etiqueta="Buscar plato en la lista de platos comunes"
         deshabilitado={deshabilitado}
         onPress={onBuscar}
-        style={maqueta ? styles.buscarMaqueta : undefined}
+        style={maqueta ? styles.buscarMaqueta : !onAnotar ? styles.buscarSolo : undefined}
       />
     </View>
   );
@@ -70,4 +70,5 @@ const styles = StyleSheet.create({
   barraMaqueta: { paddingHorizontal: 0 },
   barraMaquetaAjustada: { paddingTop: 0, paddingBottom: TOKENS.spacing.xs },
   buscarMaqueta: { width: botones.anchoBuscar },
+  buscarSolo: { marginLeft: 'auto' },
 });

@@ -32,6 +32,7 @@ import {
   EncabezadoSeccion,
   Esqueleto,
   EstadoVacio,
+  AvisoError,
   Pulsable,
   Seccion,
   Tocable,
@@ -42,6 +43,7 @@ import { mostrarAlerta } from '../utils/alertUtils';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
 import { OLVIDO_MS, TEXTO_AVISO_OLVIDO, ultimaMateriaUsada } from '../utils/cronometroEstudio';
 import BarraCronometroEstudio from './estudio/BarraCronometroEstudio';
+import GuiaEstadoVacio from './base/GuiaEstadoVacio';
 import { vibrarSeleccionBascula } from '../services/haptics';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
@@ -72,7 +74,6 @@ function BotonAccionEstudio({ primario = false, icono, texto, etiqueta, onPress,
     <Pulsable
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
-      haptico={primario ? 'ligero' : false}
       onPress={onPress}
       contenedorStyle={style}
       style={({ pressed }) => [
@@ -156,6 +157,7 @@ export default function EstudioView({
   sesionesExternas = [],
   materiasExternas = [],
   datosCargados = false,
+  errorCargaRegistros = false,
   onSesionesActualizadas,
   onMateriasActualizadas,
   // Spec 078: el «+» de Inicio llega con «Nueva sesión» ya abierta (solo cuenta al montar).
@@ -286,6 +288,9 @@ export default function EstudioView({
   );
 
   const sesionesAMostrar = materiaFiltro ? sesionesDeMateria : sesionesDelDia;
+  const mostrarGuia = datosCargados && !errorCargaRegistros && esHoy && !materiaFiltro
+    && !crono.estado && sesionesAMostrar.length === 0;
+  const mostrarBarra = !mostrarGuia || crono.cargado;
   // Spec 291 (CA-1): la cifra del día son los minutos estudiados en el día elegido.
   const minutosDia = useMemo(() => minutosDelDia(sesionesDelDia, fechaSeleccionada), [sesionesDelDia, fechaSeleccionada]);
   const metaCumplida = metaEstudioMin > 0 && minutosDia >= metaEstudioMin;
@@ -420,6 +425,7 @@ export default function EstudioView({
         {/* 1. Cabecera (Spec 043) */}
         <EncabezadoPantalla
           sinInsetSuperior
+          areaMaqueta="estudio"
           titulo="Estudio"
           subtitulo={materiaFiltroObj ? `Materia: ${materiaFiltroObj.nombre}` : fechaEncabezado(fechaSeleccionada, fechaHoy)}
           accion={accionAjustes}
@@ -428,6 +434,7 @@ export default function EstudioView({
         {/* 2. Selector Semanal (Visible en modo por día) */}
         {!materiaFiltro ? (
           <SelectorSemanal
+            areaMaqueta="estudio"
             fechaSeleccionada={fechaSeleccionada}
             onSeleccionarFecha={setFechaSeleccionada}
             diasConActividad={diasConSesiones}
@@ -535,6 +542,18 @@ export default function EstudioView({
             ListHeaderComponent={
               <>
                 {cabeceraArriba}
+                {mostrarGuia ? (
+                  <GuiaEstadoVacio
+                    area="estudio"
+                    icono="book-open"
+                    titulo="Aún no hay sesiones hoy."
+                    descripcion="Registra qué estudiaste y cuánto tiempo le dedicaste."
+                    accion={{
+                      icono: 'plus', texto: 'Nueva sesión', etiqueta: 'Nueva sesión de estudio',
+                      onPress: handleAbrirNuevaSesion, haptico: false,
+                    }}
+                  />
+                ) : null}
                 {/* Spec 114 (RF-1) y Spec 291 (CA-1): minutos del día con su meta propia. */}
                 {!materiaFiltro ? (
                   <View style={styles.bloqueMeta} testID="fila-meta-estudio">
@@ -604,20 +623,21 @@ export default function EstudioView({
                 <EncabezadoSeccion
                   etiqueta={materiaFiltro ? 'Sesiones' : esHoy ? 'Sesiones de hoy' : `Sesiones del ${fechaCortaDia}`}
                 />
+                {errorCargaRegistros ? (
+                  <AvisoError mensaje="No se pudieron cargar tus sesiones de estudio." />
+                ) : null}
               </>
             }
-            ListEmptyComponent={
+            ListEmptyComponent={errorCargaRegistros || mostrarGuia ? null : (
               <EstadoVacio
                 icono="book-open"
                 frase={
                   materiaFiltro
                     ? 'Aún no hay sesiones de esta materia. Pulsa «Nueva sesión» para registrar una.'
-                    : esHoy
-                      ? 'Aún no hay sesiones hoy.'
-                      : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
+                    : esHoy ? 'Aún no hay sesiones hoy.' : 'Sin sesiones este día. Pulsa «Nueva sesión» para registrar una.'
                 }
               />
-            }
+            )}
             ListFooterComponent={
               !materiaFiltro ? (
                 <>
@@ -636,10 +656,10 @@ export default function EstudioView({
               // Spec 093: hueco = bottom de la barra + su alto + spacing.md, para que nada quede detrás.
               // Spec 105g: el alto es el medido (con letra grande la barra crece).
               // Spec 304 (CA-2): el aire pasa a spacing.xl, como en Nutrición.
-              { paddingBottom: altoBarraPestanas(insets.bottom, baja) + altoBarraFija + TOKENS.spacing.xl },
+              { paddingBottom: altoBarraPestanas(insets.bottom, baja) + (mostrarBarra ? altoBarraFija : 0) + TOKENS.spacing.xl },
             ]}
             // Spec 105c: en la web, el foco por Tab no queda detrás de la barra fija ni de las pestañas.
-            style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom, baja) + altoBarraFija)}
+            style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom, baja) + (mostrarBarra ? altoBarraFija : 0))}
             showsVerticalScrollIndicator={false}
             onScroll={alDesplazarLista}
             scrollEventThrottle={16}
@@ -648,7 +668,7 @@ export default function EstudioView({
       )}
       <BarraCompacta titulo="Estudio" visible={compacta} accion={accionAjustes} />
 
-      <View
+      {mostrarBarra ? <View
         testID="barra-nueva-sesion"
         onLayout={medirBarra}
         style={[
@@ -671,7 +691,7 @@ export default function EstudioView({
           />
         ) : (
           <View testID="fila-barra-estudio" style={[styles.filaBarra, esHoy && crono.cargado && apilarBarra && styles.filaBarraApilada]}>
-            <BotonAccionEstudio
+            {!mostrarGuia ? <BotonAccionEstudio
               primario
               icono="plus"
               texto="Nueva sesión"
@@ -682,7 +702,7 @@ export default function EstudioView({
               }
               onPress={handleAbrirNuevaSesion}
               style={styles.botonNuevaSesion}
-            />
+            /> : null}
             {esHoy && crono.cargado ? (
               <BotonAccionEstudio
                 icono="play"
@@ -693,7 +713,7 @@ export default function EstudioView({
             ) : null}
           </View>
         )}
-      </View>
+      </View> : null}
 
       {/* Modal Crear / Editar Sesión */}
       {modalSesionVisible ? (

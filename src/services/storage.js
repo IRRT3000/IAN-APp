@@ -650,7 +650,7 @@ const esRegistro = (x) => x !== null && typeof x === 'object' && !Array.isArray(
  * Garantiza inmutabilidad devolviendo una nueva instancia de arreglo y clonando seriesDetalle.
  * @returns {Promise<Array<Object>>}
  */
-export const cargarEntrenamientos = async () => {
+export const cargarEntrenamientos = async ({ onErrorLectura } = {}) => {
   let jsonValue = null;
   try {
     jsonValue = await AsyncStorage.getItem(STORAGE_KEY);
@@ -661,6 +661,7 @@ export const cargarEntrenamientos = async () => {
     const parsed = JSON.parse(jsonValue);
     if (!Array.isArray(parsed)) {
       await apartarCopiaDanada(STORAGE_KEY, jsonValue);
+      onErrorLectura?.();
       return [];
     }
 
@@ -676,6 +677,7 @@ export const cargarEntrenamientos = async () => {
     });
   } catch (error) {
     console.error('Error al cargar entrenamientos desde AsyncStorage:', error);
+    onErrorLectura?.();
     if (error instanceof SyntaxError) await apartarCopiaDanada(STORAGE_KEY, jsonValue);
     return [];
   }
@@ -1204,7 +1206,7 @@ export const eliminarSesionActivaDraft = async () => {
  * Garantiza inmutabilidad devolviendo una nueva instancia de arreglo.
  * @returns {Promise<Array<{ id: string, fecha: string, tipo: string, nombre: string, calorias: number, proteinas: number, carbohidratos: number, grasas: number, uriFoto: string }>>}
  */
-export const cargarComidas = async () => {
+export const cargarComidas = async ({ onErrorLectura } = {}) => {
   let jsonValue = null;
   try {
     jsonValue = await AsyncStorage.getItem(STORAGE_KEY_COMIDAS);
@@ -1215,12 +1217,14 @@ export const cargarComidas = async () => {
     const parsed = JSON.parse(jsonValue);
     if (!Array.isArray(parsed)) {
       await apartarCopiaDanada(STORAGE_KEY_COMIDAS, jsonValue);
+      onErrorLectura?.();
       return [];
     }
 
     return parsed.filter(esRegistro).map((comida) => ({ ...comida }));
   } catch (error) {
     console.error('Error al cargar comidas desde AsyncStorage:', error);
+    onErrorLectura?.();
     if (error instanceof SyntaxError) await apartarCopiaDanada(STORAGE_KEY_COMIDAS, jsonValue);
     return [];
   }
@@ -1295,14 +1299,23 @@ export const normalizarComidaNueva = (nuevaComida) => {
 const ERROR_GUARDAR_COMIDA =
   'No se pudo guardar la comida. Es posible que el almacenamiento del dispositivo esté lleno.';
 
+export const cargarComidasParaEscritura = async () => {
+  let falloLectura = false;
+  const comidas = await cargarComidas({ onErrorLectura: () => { falloLectura = true; } });
+  if (falloLectura) {
+    throw new Error('No se pudo guardar la comida porque no se pudo leer el historial.');
+  }
+  return comidas;
+};
+
 /**
  * Guarda un nuevo registro de comida de manera inmutable en AsyncStorage.
  * @param {Object} nuevaComida
  * @returns {Promise<Array<Object>>} Lista actualizada e inmutable de comidas
  */
 export const guardarComida = async (nuevaComida) => {
+  const comidasActuales = await cargarComidasParaEscritura();
   try {
-    const comidasActuales = await cargarComidas();
     const comidaNormalizada = normalizarComidaNueva(nuevaComida);
 
     const nuevaListaInmutable = [
@@ -1334,8 +1347,8 @@ export const guardarComida = async (nuevaComida) => {
  */
 export const guardarVariasComidas = async (lista) => {
   const entrada = Array.isArray(lista) ? lista : [];
+  const comidasActuales = await cargarComidasParaEscritura();
   try {
-    const comidasActuales = await cargarComidas();
     if (entrada.length === 0) {
       return comidasActuales.map((item) => ({ ...item }));
     }
@@ -1513,7 +1526,7 @@ export const guardarMetaNutricion = async (meta = {}) => {
  */
 const eliminarComidaSinCola = async (id, opciones = {}) => {
   try {
-    const comidasActuales = await cargarComidas();
+    const comidasActuales = await cargarComidasParaEscritura();
     const indiceBorrado = comidasActuales.findIndex(
       (comida) => String(comida.id) === String(id)
     );
@@ -1551,7 +1564,7 @@ const eliminarComidaSinCola = async (id, opciones = {}) => {
  */
 const restaurarComidaSinCola = async (item, indice) => {
   try {
-    const actuales = await cargarComidas();
+    const actuales = await cargarComidasParaEscritura();
     const yaEsta = actuales.some((comida) => String(comida.id) === String(item?.id));
     const nuevaLista = yaEsta ? actuales : insertarEnIndice(actuales, item, indice);
     await AsyncStorage.setItem(STORAGE_KEY_COMIDAS, JSON.stringify(nuevaLista));
@@ -1648,7 +1661,7 @@ const clonarCambioFisico = (registro) => ({
  * Carga la lista inmutable de registros de cambio físico desde AsyncStorage (RF-16).
  * @returns {Promise<Array<Object>>}
  */
-export const cargarCambiosFisicos = async () => {
+export const cargarCambiosFisicos = async ({ onErrorLectura } = {}) => {
   let jsonValue = null;
   try {
     jsonValue = await AsyncStorage.getItem(STORAGE_KEY_CAMBIOS_FISICOS);
@@ -1659,6 +1672,7 @@ export const cargarCambiosFisicos = async () => {
     const parsed = JSON.parse(jsonValue);
     if (!Array.isArray(parsed)) {
       await apartarCopiaDanada(STORAGE_KEY_CAMBIOS_FISICOS, jsonValue);
+      onErrorLectura?.();
       return [];
     }
 
@@ -1668,6 +1682,7 @@ export const cargarCambiosFisicos = async () => {
       'Error al cargar cambios físicos desde AsyncStorage:',
       error
     );
+    onErrorLectura?.();
     if (error instanceof SyntaxError) await apartarCopiaDanada(STORAGE_KEY_CAMBIOS_FISICOS, jsonValue);
     return [];
   }

@@ -26,7 +26,7 @@ jest.mock('../src/services/storage', () => ({
 const C = TOKENS.colors;
 const BANCA = { id: 'e1', nombre: 'Press de banca', grupoMuscular: 'Pecho', implemento: 'Mancuerna' };
 const plano = (estilo) => StyleSheet.flatten(typeof estilo === 'function' ? estilo({ pressed: false }) : estilo) || {};
-const leer = (relativo) => fs.readFileSync(path.resolve(relativo), 'utf8');
+const leer = (relativo) => fs.readFileSync(path.resolve(relativo), 'utf8').replace(/\r\n/g, '\n');
 const bloqueEstilo = (codigo, nombre) => {
   const una = codigo.match(new RegExp(`\\n  ${nombre}: \\{([^\\n]*)\\},\\n`));
   if (una) return una[1];

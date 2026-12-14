@@ -68,23 +68,22 @@ const montarNutricion = async () => {
 };
 
 describe('CA-1 / CA-3: Nutrición sin comidas del día', () => {
-  test('hoy: una línea-botón, sin «0 kcal» ni macros; la meta en pequeño', async () => {
+  test('hoy: una guía con botón, sin «0 kcal» ni macros; la meta en pequeño', async () => {
     await montarNutricion();
-    const accion = await screen.findByRole('button', { name: 'Registrar tu primera comida de hoy' });
-    expect(within(accion).getByText('Registra tu primera comida de hoy')).toBeTruthy();
+    const guia = await screen.findByTestId('guia-vacio-nutricion');
+    expect(within(guia).getByRole('button', { name: 'Anotar comida' })).toBeTruthy();
     expect(screen.getByText('Meta: 2000 kcal')).toBeTruthy();
     expect(screen.queryByText('0 / 2000 kcal')).toBeNull();
     expect(screen.queryByLabelText('Calorías del día: 0 kilocalorías')).toBeNull();
     expect(screen.queryByLabelText(/^Calorías: 0 de 2000 kilocalorías/)).toBeNull();
     expect(screen.queryByLabelText(/^Proteínas: 0 gramos/)).toBeNull();
     expect(screen.queryByText('0 / 150 g')).toBeNull();
-    // El resto sigue: botón principal de registrar (Spec 293: «Anotar comida» en la barra fija) y el agua.
-    expect(screen.getByRole('button', { name: 'Anotar comida' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Anotar comida' })).toHaveLength(1);
   });
 
-  test('tocar la línea abre lo mismo que el botón principal (Spec 293: la hoja «Anotar comida»)', async () => {
+  test('tocar el botón de la guía abre la hoja «Anotar comida»', async () => {
     await montarNutricion();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Registrar tu primera comida de hoy' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Anotar comida' }));
     expect(await screen.findByRole('header', { name: 'Anotar comida' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Manual: registrar comida a mano, sin foto' }));
     expect(await screen.findByLabelText('Nombre del plato, obligatorio')).toBeTruthy();
@@ -98,14 +97,14 @@ describe('CA-1 / CA-3: Nutrición sin comidas del día', () => {
     const legible = etiquetaFecha(hace(1), { conAnio: false });
     const accion = await screen.findByRole('button', { name: `Sin comidas este día. Añadir comida a mano al ${legible}` });
     expect(within(accion).getByText('Sin comidas este día')).toBeTruthy();
-    expect(screen.queryByText('Registra tu primera comida de hoy')).toBeNull();
+    expect(screen.queryByTestId('guia-vacio-nutricion')).toBeNull();
   });
 
   test('sin meta: sin «Meta: N kcal»; sigue «Sin meta de calorías»', async () => {
     await AsyncStorage.removeItem(STORAGE_KEY_META_NUTRICION);
     await render(<NutricionView perfilUsuario={{ ...PERFIL, onboardingCompletado: false }} onCompletarPerfil={jest.fn()} />);
     await act(async () => {});
-    expect(await screen.findByRole('button', { name: 'Registrar tu primera comida de hoy' })).toBeTruthy();
+    expect(await screen.findByTestId('guia-vacio-nutricion')).toBeTruthy();
     expect(screen.getByText('Sin meta de calorías')).toBeTruthy();
     expect(screen.queryByText(/^Meta: \d+ kcal$/)).toBeNull();
   });
@@ -120,7 +119,7 @@ describe('CA-4: Nutrición con comidas se ve como antes', () => {
     expect(within(heroe).getByText('/ 2 000 kcal')).toBeTruthy();
     // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
     expect(screen.getByText('40 / 150 g', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByText('Registra tu primera comida de hoy')).toBeNull();
+    expect(screen.queryByTestId('guia-vacio-nutricion')).toBeNull();
     expect(screen.queryByText('Meta: 2000 kcal')).toBeNull();
   });
 
@@ -129,7 +128,7 @@ describe('CA-4: Nutrición con comidas se ve como antes', () => {
     await montarNutricion();
     const heroe = await screen.findByRole('button', { name: /^Comiste 0 de 2000 kcal/ });
     expect(within(heroe).getByText('0')).toBeTruthy();
-    expect(screen.queryByText('Registra tu primera comida de hoy')).toBeNull();
+    expect(screen.queryByTestId('guia-vacio-nutricion')).toBeNull();
   });
 });
 

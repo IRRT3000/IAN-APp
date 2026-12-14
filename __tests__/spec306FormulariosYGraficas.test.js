@@ -23,7 +23,7 @@ jest.mock('../src/components/CalculadoraPesoModal', () => () => null);
 
 const C = TOKENS.colors;
 const plano = (estilo) => StyleSheet.flatten(typeof estilo === 'function' ? estilo({ pressed: false }) : estilo) || {};
-const leer = (relativo) => fs.readFileSync(path.resolve(relativo), 'utf8');
+const leer = (relativo) => fs.readFileSync(path.resolve(relativo), 'utf8').replace(/\r\n/g, '\n');
 const bloqueEstilo = (codigo, nombre) => {
   const una = codigo.match(new RegExp(`\\n  ${nombre}: \\{([^\\n]*)\\},\\n`));
   if (una) return una[1];

@@ -57,25 +57,26 @@ describe('CA-1: cada macro en curso usa su tono de dato', () => {
     await sembrar({ grasas: 40 });
     await render(<NutricionView perfilUsuario={PERFIL} />);
     const columnas = await columnasMacros();
-    expect(columnas.map((c) => relleno(barraDe(c)))).toEqual([C.dato.proteina, C.dato.carbohidratos, C.dato.grasa]);
+    const { proteina, carbohidratos, grasa } = C.maqueta.macros;
+    expect(columnas.map((c) => relleno(barraDe(c)))).toEqual([proteina, carbohidratos, grasa]);
     columnas.forEach((c) => expect(within(c).queryByTestId(/^check-/, OCULTOS)).toBeNull());
   });
 });
 
-describe('CA-2: al cumplir, salvia y check junto a la cifra', () => {
+describe('CA-2: al cumplir, el tono de cada macro y su check', () => {
   test('proteína y carbos cumplidos; grasa en curso sin check', async () => {
     await sembrar({ proteinas: 170, carbohidratos: 368, grasas: 40 });
     await render(<NutricionView perfilUsuario={PERFIL} />);
     const [prot, carbs, grasa] = await columnasMacros();
-    expect(relleno(barraDe(prot))).toBe(C.accent);
-    expect(relleno(barraDe(carbs))).toBe(C.accent);
-    expect(relleno(barraDe(grasa))).toBe(C.dato.grasa);
+    expect(relleno(barraDe(prot))).toBe(C.maqueta.macros.proteina);
+    expect(relleno(barraDe(carbs))).toBe(C.maqueta.macros.carbohidratos);
+    expect(relleno(barraDe(grasa))).toBe(C.maqueta.macros.grasa);
     const check = within(prot).getByTestId('check-proteinas', OCULTOS);
-    expect(check.props.color ?? plano(check.props.style).color).toBe(C.accent);
-    expect(within(carbs).getByTestId('check-carbohidratos', OCULTOS)).toBeTruthy();
+    expect(check.props.color ?? plano(check.props.style).color).toBe(C.maqueta.macros.proteina);
+    const checkCarbos = within(carbs).getByTestId('check-carbohidratos', OCULTOS);
+    expect(checkCarbos.props.color ?? plano(checkCarbos.props.style).color).toBe(C.maqueta.macros.carbohidratos);
     expect(within(grasa).queryByTestId('check-grasas', OCULTOS)).toBeNull();
-    // La cifra sigue legible junto al check.
-    expect(within(prot).getByText('170/159', OCULTOS)).toBeTruthy();
+    expect(within(prot).getByText('170 / 159 g', OCULTOS)).toBeTruthy();
     // Oculto al lector: la columna entera va oculta y la etiqueta del grupo lleva el dato.
     expect(prot.props.importantForAccessibility).toBe('no-hide-descendants');
     expect(prot.props['aria-hidden']).toBe(true);
@@ -83,37 +84,38 @@ describe('CA-2: al cumplir, salvia y check junto a la cifra', () => {
 });
 
 describe('CA-3: pasarse sigue neutro', () => {
-  test('grasa 95/78: barra llena en su tono, «+17 g» en textSecondary, sin salvia ni peligro', async () => {
+  test('grasa 95/78: barra llena en su tono, «+17 g» en tinta secundaria y sin check', async () => {
     await sembrar();
     await render(<NutricionView perfilUsuario={PERFIL} />);
     const columnas = await columnasMacros();
     const grasa = columnas[2];
     const barra = barraDe(grasa);
-    expect(relleno(barra)).toBe(C.dato.grasa);
+    expect(relleno(barra)).toBe(C.maqueta.macros.grasa);
     expect(barra.props['aria-valuenow']).toBe(78);
     expect(within(grasa).queryByTestId('check-grasas', OCULTOS)).toBeNull();
     const exceso = within(grasa).getByText('+17 g', OCULTOS);
     expect(plano(exceso.props.style).color).toBeUndefined();
-    const contenedor = exceso.parent;
-    const colores = [plano(exceso.props.style).color, plano(contenedor.props.style).color].filter(Boolean);
-    expect(colores).toContain(C.textSecondary);
-    expect(colores).not.toContain(C.danger);
-    expect(colores).not.toContain(C.accent);
+    expect(plano(exceso.parent.props.style).color).toBe(C.maqueta.tintaSecundaria);
   });
 });
 
 describe('CA-4: calorías, agua e Inicio sin cambios', () => {
-  test('calorías en blanco cálido en curso y salvia al cumplir', async () => {
+  test('calorías en arena en curso y al cumplir, con indicación de meta', async () => {
     await sembrar();
     const vista = await render(<NutricionView perfilUsuario={PERFIL} />);
     await columnasMacros();
-    expect(relleno(barraKcal())).toBe(C.accentWhite);
+    expect(relleno(barraKcal())).toBe(C.maqueta.areas.nutricion.acento);
+    expect(screen.getByTestId('hero-nutricion').props.accessibilityLabel).not.toContain('en tu rango');
     await vista.unmount();
     await AsyncStorage.clear();
     await sembrar({ calorias: 2810 });
     await render(<NutricionView perfilUsuario={PERFIL} />);
     await columnasMacros();
-    expect(relleno(barraKcal())).toBe(C.accent);
+    expect(relleno(barraKcal())).toBe(C.maqueta.areas.nutricion.acento);
+    expect(screen.getByTestId('hero-nutricion').props.accessibilityLabel).toContain('en tu rango');
+    expect(leer('src/components/NutricionView.jsx')).toMatch(
+      /estadoKcal === 'cumplida' && !textoExceso \? \(\s*<Feather name="check" size=\{TOKENS\.fontSize\.lg\} color=\{acento\}/
+    );
   });
 
   test('agua y anillos de Inicio no usan tonos de dato', () => {
@@ -124,13 +126,13 @@ describe('CA-4: calorías, agua e Inicio sin cambios', () => {
 
 describe('CA-1 con tema claro', () => {
   test('los tonos salen de TOKENS.colors en render', async () => {
-    const oscuros = [C.dato.proteina, C.dato.carbohidratos, C.dato.grasa];
+    const oscuros = C.maqueta.macros;
     aplicarTema('claro');
-    const claros = [C.dato.proteina, C.dato.carbohidratos, C.dato.grasa];
+    const claros = C.maqueta.macros;
     expect(claros).not.toEqual(oscuros);
     await sembrar({ grasas: 40 });
     await render(<NutricionView perfilUsuario={PERFIL} />);
     const columnas = await columnasMacros();
-    expect(columnas.map((c) => relleno(barraDe(c)))).toEqual(claros);
+    expect(columnas.map((c) => relleno(barraDe(c)))).toEqual([claros.proteina, claros.carbohidratos, claros.grasa]);
   });
 });

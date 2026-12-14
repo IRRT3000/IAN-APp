@@ -170,7 +170,9 @@ describe('CA-5: meta cumplida en Nutrición e Inicio', () => {
 
   test('1890 de 1740 kcal (108 %) cuenta como cumplida', async () => {
     const { unmount } = await montarNutricion(1890, 40);
-    expect(await relleno(/^Calorías: 1890 de 1740/)).toBe(C.accent);
+    expect(await relleno(/^Calorías: 1890 de 1740 kilocalorías, En tu rango \(\+150 kcal\)$/)).toBe(C.maqueta.areas.nutricion.acento);
+    expect(screen.getByText('En tu rango (+150 kcal)')).toBeTruthy();
+    expect(screen.queryByText('+150 kcal sobre la meta')).toBeNull();
     await unmount();
   });
 

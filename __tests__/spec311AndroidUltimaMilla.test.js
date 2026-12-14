@@ -151,7 +151,8 @@ describe('CA-5: detalles', () => {
 
   test('(b) la maqueta de Entrenos alinea las métricas arriba y pone la etiqueta antes del valor', () => {
     const entrenos = leer('src/components/EntrenamientosView.jsx');
-    expect(entrenos).toMatch(/filaMetricas: \{ .*alignItems: 'flex-start'/);
-    expect(entrenos).toMatch(/numberOfLines=\{lineasEtiqueta\}[\s\S]*?style=\{styles\.filaValorMetrica\}/);
+    expect(entrenos).toMatch(/style=\{\[styles\.filaMetricas, styles\.filaMetricasArriba\]\}/);
+    expect(entrenos).toMatch(/filaMetricasArriba: \{ alignItems: 'flex-start' \}/);
+    expect(entrenos).toMatch(/numberOfLines=\{lineasEtiqueta\}[^>]*>\s*\{etiqueta\}\s*<\/Text>\s*<View style=\{styles\.filaValorMetrica\}/);
   });
 });

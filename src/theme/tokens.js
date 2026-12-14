@@ -208,7 +208,10 @@ export const TOKENS = {
       margenSuperiorMacro: 10, separacionMacros: 14, margenBloqueMacros: 22, margenCifraMacro: 6,
     },
     halo: { diametro: 70, icono: 35, opacidad: 0.14, margenInferior: 16 },
-    vacio: { rellenoVertical: 24, rellenoHorizontal: 20, margenTextoSuperior: 8, margenTextoInferior: 20, margenEnlace: 17 },
+    vacio: {
+      rellenoVertical: 24, rellenoHorizontal: 20, margenTextoSuperior: 8, margenTextoInferior: 20, margenEnlace: 17,
+      tamanoTexto: 15, interlineadoTexto: 1.45, interlineadoTitulo: 1.05,
+    },
     tipografia: {
       titulo: 32, cifra: 44, cifraMacro: 25, tituloVacio: 24, fecha: 14, pestana: 12,
       nutricion: { textoTarjeta: 15, margenCifra: 10 },

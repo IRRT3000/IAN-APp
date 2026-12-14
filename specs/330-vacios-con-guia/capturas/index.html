@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vacíos con guía · IXN CA-3</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fondo: #f4f3ef;
+      --superficie: #fff;
+      --texto: #232420;
+      --secundario: #595b54;
+      --borde: #73766d;
+      --acento: #2c6043;
+      font-family: system-ui, sans-serif;
+    }
+    :root[data-tema="oscuro"] {
+      color-scheme: dark;
+      --fondo: #171815;
+      --superficie: #212220;
+      --texto: #faf8f2;
+      --secundario: #c3c1ba;
+      --borde: #82867c;
+      --acento: #8ccba5;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--fondo); color: var(--texto); }
+    main { width: min(100% - 2rem, 50rem); margin: 2rem auto 3rem; }
+    header { margin-bottom: 1.5rem; }
+    header p { margin: 0 0 .25rem; color: var(--acento); font-weight: 650; }
+    h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.15; }
+    .controles { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; }
+    label { display: grid; gap: .25rem; font-size: .875rem; font-weight: 650; }
+    select {
+      min-height: 2.75rem;
+      padding: .375rem .625rem;
+      border: 1px solid var(--borde);
+      border-radius: .375rem;
+      background: var(--superficie);
+      color: var(--texto);
+      font: inherit;
+    }
+    .opcion-vacio { display: flex; min-height: 2.75rem; align-items: center; gap: .5rem; }
+    input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--acento); }
+    :focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+    .nota { color: var(--secundario); margin: 1rem 0 0; font-size: .875rem; }
+    .comparacion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.5rem, 2vw, 1.25rem); margin-top: 1.5rem; }
+    figure { margin: 0; display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: .5rem; }
+    figcaption { align-self: end; font-size: .875rem; font-weight: 700; }
+    .captura {
+      display: grid;
+      place-items: center;
+      aspect-ratio: var(--proporcion);
+      background: var(--superficie);
+      outline: 1px solid var(--borde);
+    }
+    .captura img { display: block; width: 100%; height: auto; }
+    .estado { margin: .5rem; color: var(--secundario); font-size: .8125rem; text-align: center; }
+    a { color: var(--acento); width: fit-content; padding: .625rem 0; font-size: .875rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>IXN · CA-3</p>
+      <h1>Vacíos con guía</h1>
+    </header>
+    <div class="controles">
+      <label for="vista">Vista
+        <select id="vista">
+          <option value="inicio">Inicio</option>
+          <option value="entrenos">Entrenos</option>
+          <option value="nutricion">Nutrición</option>
+          <option value="fisico">Físico</option>
+          <option value="estudio">Estudio</option>
+        </select>
+      </label>
+      <label for="tema">Tema
+        <select id="tema">
+          <option value="claro">Claro</option>
+          <option value="oscuro">Oscuro</option>
+        </select>
+      </label>
+      <label for="altura">Tamaño de captura
+        <select id="altura">
+          <option value="844">390 × 844</option>
+          <option value="920">390 × 920</option>
+        </select>
+      </label>
+      <label class="opcion-vacio" id="opcion-vacio" for="vacio" hidden>
+        <input type="checkbox" id="vacio"> Sin comidas
+      </label>
+    </div>
+    <p class="nota" id="nota-patron" aria-live="polite"></p>
+    <noscript><p>Activa JavaScript para cambiar las capturas.</p></noscript>
+    <div class="comparacion">
+      <figure id="app">
+        <figcaption>App</figcaption>
+        <div class="captura"></div>
+        <a hidden>Ver PNG a tamaño completo</a>
+      </figure>
+      <figure id="maqueta">
+        <figcaption>Maqueta</figcaption>
+        <div class="captura"></div>
+        <a hidden>Ver PNG a tamaño completo</a>
+      </figure>
+    </div>
+  </main>
+  <script>
+    const vista = document.querySelector('#vista');
+    const tema = document.querySelector('#tema');
+    const altura = document.querySelector('#altura');
+    const vacio = document.querySelector('#vacio');
+    const opcionVacio = document.querySelector('#opcion-vacio');
+    const notaPatron = document.querySelector('#nota-patron');
+    const referencia = document.querySelector('#maqueta figcaption');
+    const patrones = {
+      fisico: 'La paleta 326 asigna el acento oliva a Físico.',
+      estudio: 'La paleta 326 asigna el acento lila a Estudio.',
+      'nutricion-vacio': 'La paleta 326 asigna el acento arena a Nutrición.',
+    };
+
+    function mostrarCaptura(tipo, archivo, descripcion) {
+      const panel = document.getElementById(tipo);
+      const marco = panel.querySelector('.captura');
+      const enlace = panel.querySelector('a');
+      enlace.hidden = true;
+      enlace.removeAttribute('href');
+
+      const mensaje = document.createElement('p');
+      mensaje.className = 'estado';
+      mensaje.setAttribute('role', 'status');
+      mensaje.textContent = 'Cargando captura…';
+      marco.replaceChildren(mensaje);
+
+      const imagen = new Image(390, Number(altura.value));
+      imagen.alt = descripcion;
+      imagen.onload = () => {
+        if (mensaje.parentNode !== marco) return;
+        marco.replaceChildren(imagen);
+        enlace.href = archivo;
+        enlace.setAttribute('aria-label', 'Ver PNG a tamaño completo · ' + descripcion);
+        enlace.hidden = false;
+      };
+      imagen.onerror = () => {
+        if (mensaje.parentNode === marco) mensaje.textContent = 'Captura pendiente de generar';
+      };
+      imagen.src = archivo;
+    }
+
+    function actualizar() {
+      const esNutricion = vista.value === 'nutricion';
+      opcionVacio.hidden = !esNutricion;
+      const sinComidas = esNutricion && vacio.checked;
+      const caso = sinComidas ? 'nutricion-vacio' : vista.value;
+      const patron = patrones[caso];
+      const nombre = vista.selectedOptions[0].text + (sinComidas ? ' sin comidas' : '');
+      const tamano = '390 × ' + altura.value;
+      const prefijo = './' + caso + '-' + tema.value + '-390x' + altura.value;
+      const descripcion = ' · tema ' + tema.value + ' · ' + tamano;
+
+      document.documentElement.dataset.tema = tema.value;
+      document.documentElement.style.setProperty('--proporcion', '390 / ' + altura.value);
+      notaPatron.textContent = patron || '';
+      referencia.textContent = patron ? 'Maqueta · patrón de Entrenos' : 'Maqueta';
+      mostrarCaptura('app', prefijo + '-app.png', 'App · ' + nombre + descripcion);
+      mostrarCaptura('maqueta', prefijo + '-maqueta.png', 'Maqueta · ' + (patron ? 'patrón de Entrenos' : nombre) + descripcion);
+    }
+
+    document.querySelector('.controles').addEventListener('change', actualizar);
+    actualizar();
+  </script>
+</body>
+</html>

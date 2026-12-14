@@ -17,6 +17,7 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
   const [fechaSeleccionada] = useFechaSeleccionadaDeHoy(fechaHoy);
 
   const [registrosInternos, setRegistrosInternos] = useState([]);
+  const [lecturaRegistrosLocal, setLecturaRegistrosLocal] = useState('cargando');
 
   const [perfilInterno, setPerfilInterno] = useState(PERFIL_USUARIO_BASE);
 
@@ -134,21 +135,23 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     });
   }, []);
 
-  const sincronizarDatosLocales = useCallback(async () => {
-    const [guardados, perfilCargado] = await Promise.all([
-      cargarCambiosFisicos(),
-      cargarPerfilUsuario(),
-    ]);
-    setRegistrosInternos(guardados);
-    setPerfilInterno(perfilCargado);
-  }, []);
-
   useEffect(() => {
-    if (!Array.isArray(cambiosExternos) || !perfilExterno) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
-      sincronizarDatosLocales();
-    }
-  }, [cambiosExternos, perfilExterno, sincronizarDatosLocales]);
+    if (Array.isArray(cambiosExternos) && perfilExterno) return undefined;
+    let activa = true;
+    let fallo = false;
+    Promise.all([
+      Array.isArray(cambiosExternos) ? null : cargarCambiosFisicos({ onErrorLectura: () => { fallo = true; } }),
+      perfilExterno ? null : cargarPerfilUsuario(),
+    ]).then(([guardados, perfilCargado]) => {
+      if (!activa) return;
+      if (guardados) {
+        setRegistrosInternos(guardados);
+        setLecturaRegistrosLocal(fallo ? 'error' : 'lista');
+      }
+      if (perfilCargado) setPerfilInterno(perfilCargado);
+    });
+    return () => { activa = false; };
+  }, [cambiosExternos, perfilExterno]);
 
   // Spec 093: sin perfil real solo cuenta un registro de peso real; si no hay, null («—»).
   // Spec 106 (RF-5): la misma regla que Configuración y la gráfica (`pesoActualConocido`).
@@ -157,5 +160,5 @@ export function useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUs
     [listaRegistros, perfilActivo, perfilReal, fechaHoy]
   );
 
-  return { fechaSeleccionada, registrosInternos, setRegistrosInternos, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsLista, totalChequeos, itemsVisibles, verTodoHistorial, alternarVerTodoHistorial, expandidos, alternarExpandido, sincronizarDatosLocales, ultimoPesoConocido };
+  return { fechaSeleccionada, registrosInternos, setRegistrosInternos, lecturaRegistrosLocal, perfilInterno, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, fechaHoy, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsLista, totalChequeos, itemsVisibles, verTodoHistorial, alternarVerTodoHistorial, expandidos, alternarExpandido, ultimoPesoConocido };
 }

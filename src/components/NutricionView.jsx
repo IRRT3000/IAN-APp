@@ -22,6 +22,7 @@ import {
   EncabezadoSeccion,
   EntradaSuave,
   EstadoVacio,
+  AvisoError,
   Seccion,
   Tocable,
 } from './base';
@@ -47,6 +48,7 @@ import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
 import BarraAnotarComida from './nutricion/BarraAnotarComida';
+import GuiaEstadoVacio from './base/GuiaEstadoVacio';
 import BarraMetaNutricion from './nutricion/BarraMetaNutricion';
 import HojaAnotarComida from './nutricion/HojaAnotarComida';
 import { useExigirClave } from './nutricion/useExigirClave';
@@ -62,6 +64,7 @@ import { esToqueDemasiadoPronto } from '../utils/guardaToqueFantasma';
 import {
   actualizarComida,
   cargarComidas,
+  cargarComidasParaEscritura,
   cargarMetaNutricion,
   eliminarComida,
   guardarComida,
@@ -106,6 +109,8 @@ export default function NutricionView({
   onAbrirEdicionPerfil,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
   cargado = true,
+  errorCargaRegistros = false,
+  onReintentarCargaComidas,
   // Spec 069: al cambiar, se releen la meta y la meta de agua (tras «Recalcular»).
   versionMetas = 0,
   onRecalcularMetas,
@@ -129,6 +134,9 @@ export default function NutricionView({
   const [momentoSugerido, setMomentoSugerido] = useState(() => momentoPorHora());
   const [hojaReciente, setHojaReciente] = useState({ visible: false, plato: null, fecha: null, apertura: 0 });
   const [comidasInternas, setComidasInternas] = useState([]);
+  const [lecturaComidasLocal, setLecturaComidasLocal] = useState('cargando');
+  const [intentoLecturaLocal, setIntentoLecturaLocal] = useState(0);
+  const [reintentandoComidas, setReintentandoComidas] = useState(false);
   const [modalAnalisisVisible, setModalAnalisisVisible] = useState(false);
   // Spec 070: una clave por apertura del modal (no por foto), para que «Cambiar foto» no borre lo escrito.
   const [aperturaAnalisis, setAperturaAnalisis] = useState(0);
@@ -155,21 +163,39 @@ export default function NutricionView({
 
   const esHoy = fechaSeleccionada === fechaHoy;
 
-  const listaComidas = Array.isArray(comidasExternas)
+  const usaComidasExternas = Array.isArray(comidasExternas);
+  const listaComidas = usaComidasExternas
     ? comidasExternas
     : comidasInternas;
 
-  const sincronizarComidas = useCallback(async () => {
-    const guardadas = await cargarComidas();
-    setComidasInternas(guardadas);
-  }, []);
-
   useEffect(() => {
-    if (!Array.isArray(comidasExternas)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- spec futura
-      sincronizarComidas();
+    if (usaComidasExternas) return undefined;
+    let activa = true;
+    let fallo = false;
+    cargarComidas({ onErrorLectura: () => { fallo = true; } }).then((guardadas) => {
+      if (!activa) return;
+      if (!fallo) setComidasInternas(guardadas);
+      setLecturaComidasLocal(fallo ? 'error' : 'lista');
+      setReintentandoComidas(false);
+    });
+    return () => { activa = false; };
+  }, [usaComidasExternas, intentoLecturaLocal]);
+
+  const reintentarCargaComidas = async () => {
+    if (reintentandoComidas) return;
+    setReintentandoComidas(true);
+    if (!usaComidasExternas) {
+      setIntentoLecturaLocal((intento) => intento + 1);
+      return;
     }
-  }, [comidasExternas, sincronizarComidas]);
+    try {
+      await onReintentarCargaComidas();
+    } catch (error) {
+      console.error('Error al reintentar la carga de comidas:', error);
+    } finally {
+      setReintentandoComidas(false);
+    }
+  };
 
   // Spec 115: Configuración avisa al guardar o borrar la clave (`useClaveIA` se actualiza solo); al cerrarla se
   // relee igualmente (Spec 102), por si la clave cambió por otro camino.
@@ -686,8 +712,8 @@ export default function NutricionView({
             guardandoRecienteRef.current = true;
             try {
               // Spec 055, RF-2: se relee lo guardado; si el destino ya tiene comidas (otra copia), no se duplica.
-              const lista = await cargarComidas();
-              if (Array.isArray(lista) && lista.some((c) => c?.fecha === fechaDestino)) {
+              const lista = await cargarComidasParaEscritura();
+              if (lista.some((c) => c?.fecha === fechaDestino)) {
                 if (typeof onComidaRegistrada === 'function') {
                   onComidaRegistrada(lista);
                 } else {
@@ -904,18 +930,15 @@ export default function NutricionView({
     if (alto > 0) setAltoBarraAnotar(alto);
   };
   const altoFijoAbajo = altoBarraPestanas(insets.bottom, baja) + altoBarraAnotar;
-  // Spec 160 (CA-1/CA-3): sin comidas en el día (no «totales en 0»: una comida manual de 0 kcal cuenta), en vez
-  // de «0 kcal» y tres macros en 0, una línea que invita a registrar: hoy abre la hoja «Anotar comida»; en un día
-  // pasado, el registro a mano.
+  // Una comida manual de 0 kcal cuenta como registro. Hoy la guía abre la hoja y en un día pasado se conserva el registro a mano.
   const sinComidasDia = comidasDelDia.length === 0;
+  const comidasCargadas = cargado && (usaComidasExternas || lecturaComidasLocal !== 'cargando');
+  const errorComidas = errorCargaRegistros || (!usaComidasExternas && lecturaComidasLocal === 'error');
+  const mostrarGuia = comidasCargadas && !errorComidas && esHoy && sinComidasDia;
   const margenMaqueta = !sinComidasDia && {
     marginLeft: Math.max(insets.left, pantalla.margenHorizontal) - Math.max(insets.left, TOKENS.layout.screenMargin),
     marginRight: Math.max(insets.right, pantalla.margenHorizontal) - Math.max(insets.right, TOKENS.layout.screenMargin),
   };
-  const textoSinComidas = esHoy ? 'Registra tu primera comida de hoy' : 'Sin comidas este día';
-  const etiquetaSinComidas = esHoy
-    ? 'Registrar tu primera comida de hoy'
-    : `Sin comidas este día. ${botonManualPasado.etiqueta}`;
   // Spec 168 (CA-2): el enlace va junto a las calorías, en las dos ramas. Spec 314 (CA-4): «Editar meta» con icono y 44 de alto.
   const enlaceMeta = (
     <Tocable
@@ -993,8 +1016,8 @@ export default function NutricionView({
 
   const agua = (
     <TarjetaAgua
-      incrustada={sinComidasDia}
-      maqueta={!sinComidasDia}
+      maqueta
+      botellaVisible={sinComidasDia}
       fecha={fechaSeleccionada}
       perfil={perfilUsuario}
       metaGuardada={metaAgua.guardada}
@@ -1091,6 +1114,28 @@ export default function NutricionView({
   const cabeceraLista = (
     <View>
       {cabeceraPantalla}
+      {comidasCargadas && errorComidas ? (
+        <View style={styles.bloque}>
+          <AvisoError mensaje="No se pudieron cargar tus comidas." />
+          {!usaComidasExternas || onReintentarCargaComidas ? (
+            <Boton
+              variante="secundario"
+              texto={reintentandoComidas ? 'Reintentando…' : 'Reintentar'}
+              onPress={reintentarCargaComidas}
+              deshabilitado={reintentandoComidas}
+            />
+          ) : null}
+        </View>
+      ) : null}
+      {mostrarGuia ? (
+        <GuiaEstadoVacio
+          area="nutricion"
+          icono="pie-chart"
+          titulo="Aún no hay comidas hoy."
+          descripcion="Anota lo que comiste para ver tus calorías y macros del día."
+          accion={{ icono: 'camera', texto: 'Anotar comida', onPress: abrirHojaAnotar, deshabilitada: deshabilitarCaptura }}
+        />
+      ) : null}
       {!esHoy ? (
         <BannerHistorial
           fecha={fechaSeleccionada}
@@ -1101,22 +1146,24 @@ export default function NutricionView({
       ) : null}
 
       {sinComidasDia ? (
-        <EntradaSuave clave="nutricion-resumen" indice={0} style={styles.bloque}>
+        <EntradaSuave clave="nutricion-resumen" indice={0} style={[styles.bloque, mostrarGuia && styles.resumenConGuia]}>
           <View testID="nutricion-sin-comidas">
             <View style={styles.filaCalorias}>
               <Text style={styles.etiquetaSinComidas}>Calorías</Text>
               {enlaceMeta}
             </View>
-            <Tocable
-              accessibilityRole="button"
-              accessibilityLabel={etiquetaSinComidas}
-              aria-disabled={deshabilitarCaptura}
-              disabled={deshabilitarCaptura}
-              onPress={esHoy ? abrirHojaAnotar : abrirManualVacio}
-              style={styles.accionSinComidas}
-            >
-              <Text style={styles.textoSinComidas}>{textoSinComidas}</Text>
-            </Tocable>
+            {comidasCargadas && !errorComidas && !esHoy ? (
+              <Tocable
+                accessibilityRole="button"
+                accessibilityLabel={`Sin comidas este día. ${botonManualPasado.etiqueta}`}
+                aria-disabled={deshabilitarCaptura}
+                disabled={deshabilitarCaptura}
+                onPress={abrirManualVacio}
+                style={styles.accionSinComidas}
+              >
+                <Text style={styles.textoSinComidas}>Sin comidas este día</Text>
+              </Tocable>
+            ) : null}
             {sinMeta ? enlaceSinMeta : (
               <Text style={styles.textoMetaKcal}>{`Meta: ${metaMostrada.calorias} kcal`}</Text>
             )}
@@ -1421,25 +1468,20 @@ export default function NutricionView({
           );
         }}
         ListEmptyComponent={
-          !cargado ? null : esHoy ? (
-            <EstadoVacio
-              icono="pie-chart"
-              frase={`Aún no hay comidas hoy. Pulsa «Anotar comida» para registrar la primera.`}
-            />
-          ) : (
+          comidasCargadas && !errorComidas && !esHoy ? (
             <EstadoVacio
               icono="pie-chart"
               frase={`Sin comidas este día. Pulsa «Anotar comida» para registrar una.`}
             />
-          )
+          ) : null
         }
       />
       {!tecladoAbierto ? (
         <BarraAnotarComida
           maqueta={!sinComidasDia}
-          onAnotar={abrirHojaAnotar}
+          onAnotar={mostrarGuia ? undefined : abrirHojaAnotar}
           onBuscar={abrirBuscar}
-          deshabilitado={deshabilitarCaptura}
+          deshabilitado={deshabilitarCaptura || errorComidas}
           onLayout={medirBarraAnotar}
         />
       ) : null}
@@ -1536,6 +1578,7 @@ const { barras, botones, pantalla, tarjeta, tipografia } = TOKENS.maqueta;
 const styles = StyleSheet.create({
   contenedor: { flex: 1 },
   bloque: { marginBottom: TOKENS.layout.cardGap },
+  resumenConGuia: { marginTop: tarjeta.separacion },
   // Spec 093: texto y «Completar perfil» cuando no hay meta que mostrar.
   bloqueSinMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: TOKENS.spacing.ms },
   enlaceSinMeta: { minHeight: TOKENS.touchTarget.minSize, minWidth: TOKENS.touchTarget.minSize, justifyContent: 'center' },

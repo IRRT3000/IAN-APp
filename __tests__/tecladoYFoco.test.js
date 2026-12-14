@@ -101,21 +101,6 @@ describe('CA-c2: el foco por Tab no queda bajo las barras fijas (web)', () => {
       elemento: () => <NutricionView comidasExternas={[]} perfilUsuario={{ ...PERFIL_USUARIO_BASE }} />,
     },
     {
-      nombre: 'Físico',
-      testID: 'lista-fisico',
-      // Spec 290 (CA-9): Físico tiene ahora la barra fija «Anotar peso», como Estudio.
-      alto: barra + ALTO_BARRA_ACCION_FIJA,
-      elemento: () => (
-        <CambioFisicoView
-          cambiosExternos={[]}
-          entrenamientosHoy={[]}
-          comidasHoy={[]}
-          perfilExterno={{ ...PERFIL_USUARIO_BASE }}
-          perfilUsuario={{ ...PERFIL_USUARIO_BASE }}
-        />
-      ),
-    },
-    {
       nombre: 'Estudio',
       testID: 'lista-estudio',
       alto: barra + ALTO_BARRA_ACCION_FIJA,
@@ -141,6 +126,26 @@ describe('CA-c2: el foco por Tab no queda bajo las barras fijas (web)', () => {
     await render(elemento());
     await act(async () => {});
     expect(StyleSheet.flatten(screen.getByTestId(testID).props.style)?.scrollPaddingBottom).toBeUndefined();
+  });
+
+  test('Físico: scrollPaddingBottom en la web y nada en nativo', async () => {
+    const historial = [{ id: 'p1', fecha: HOY, soloPeso: true, pesoKg: 70, urisFotos: [], cantidadFotos: 0 }];
+    const paddingFoco = () => StyleSheet.flatten(screen.getByTestId('lista-fisico').props.style)?.scrollPaddingBottom;
+
+    Platform.OS = 'web';
+    const { rerender, unmount } = await render(<CambioFisicoView cambiosExternos={historial} />);
+    expect(screen.getByTestId('barra-anotar-peso')).toBeTruthy();
+    expect(paddingFoco()).toBe(barra + ALTO_BARRA_ACCION_FIJA);
+
+    await rerender(<CambioFisicoView cambiosExternos={[]} />);
+    expect(screen.getByTestId('guia-vacio-fisico')).toBeTruthy();
+    expect(screen.queryByTestId('barra-anotar-peso')).toBeNull();
+    expect(paddingFoco()).toBe(barra);
+
+    await unmount();
+    Platform.OS = 'android';
+    await render(<CambioFisicoView cambiosExternos={historial} />);
+    expect(paddingFoco()).toBeUndefined();
   });
 });
 

@@ -4,12 +4,13 @@ import fs from 'fs';
 import path from 'path';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, render, screen, within } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ConfirmacionGuardado from '../src/components/base/ConfirmacionGuardado';
 import EstadisticasEstudioCard from '../src/components/EstadisticasEstudioCard';
 import NutricionView from '../src/components/NutricionView';
 import ModalComidaManual from '../src/components/ModalComidaManual';
+import { obtenerFechaLocal } from '../src/services/storage';
 import { mostrarConfirmacion } from '../src/utils/confirmacionGuardado';
 import { altoBarraPestanas } from '../src/utils/barraPestanas';
 import { construirContextoSesion, construirPromptAnalisisSesion } from '../src/utils/analisisSesion';
@@ -104,16 +105,23 @@ describe('CA-3: sin «Media semanal» con una sola semana de datos', () => {
 
 describe('CA-4: «Editar meta» en Nutrición', () => {
   test('texto con icono, 44 de alto y la misma etiqueta accesible', async () => {
-    await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
+    const vista = await render(<NutricionView comidasExternas={[]} perfilUsuario={PERFIL} />);
     await act(async () => {});
     expect(screen.getByText('Editar meta')).toBeTruthy();
     const boton = screen.getByRole('button', { name: 'Editar meta diaria' });
     const estilo = plano(boton.props.style);
     expect(estilo.minHeight).toBe(TOKENS.touchTarget.minSize);
     expect(estilo.justifyContent).toBe('center');
-    expect(leer('src/components/NutricionView.jsx')).toMatch(
-      /<Feather name="edit-2" size=\{14\} color=\{C\.textPrimary\} \/>\s*<Text style=\{styles\.textoEnlaceMeta\}>Editar meta<\/Text>/
-    );
+    const comidas = [{ id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Comida', nombre: 'Pollo', calorias: 400 }];
+    await vista.rerender(<NutricionView comidasExternas={comidas} perfilUsuario={PERFIL} />);
+    const tarjeta = screen.getByTestId('nutricion-tarjeta-calorias');
+    const meta = within(tarjeta).getByRole('button', { name: 'Editar meta diaria' });
+    expect(plano(meta.props.style).minHeight).toBe(TOKENS.touchTarget.minSize);
+    expect(plano(meta.props.style).justifyContent).toBe('center');
+    expect(plano(within(meta).getByText('Meta').props.style).color).toBe(TOKENS.colors.maqueta.areas.nutricion.acento);
+    const codigo = leer('src/components/NutricionView.jsx');
+    expect(codigo).toMatch(/sinComidasDia \? <Feather name="edit-2" size=\{TOKENS\.fontSize\.md\} color=\{C\.textPrimary\}/);
+    expect(codigo).toMatch(/!sinComidasDia \? <Feather name="chevron-right" size=\{TOKENS\.fontSize\.lg\} color=\{acento\}/);
   });
 });
 

@@ -107,7 +107,7 @@ const esSesionLegible = (s) =>
  * Devuelve las sesiones ordenadas por fecha descendente y luego creadaEn descendente.
  * @returns {Promise<any[]>}
  */
-export async function cargarSesionesEstudio() {
+export async function cargarSesionesEstudio({ onErrorLectura } = {}) {
   try {
     const allKeys = await AsyncStorage.getAllKeys();
     const claves = clavesDeSesiones(allKeys);
@@ -123,9 +123,12 @@ export async function cargarSesionesEstudio() {
         if (Array.isArray(parsed)) {
           // Spec 131: un elemento que no es una sesión (p. ej. un `null`) se descarta en vez de ocultar todas.
           sesiones.push(...parsed.filter(esSesionLegible));
+        } else {
+          onErrorLectura?.();
         }
       } catch (error) {
         console.error('[estudioStorage] Error parseando sesiones de mes:', error);
+        onErrorLectura?.();
       }
     }
 
@@ -140,6 +143,7 @@ export async function cargarSesionesEstudio() {
     return sesiones;
   } catch (error) {
     console.error('[estudioStorage] Error general al cargar sesiones:', error);
+    onErrorLectura?.();
     return [];
   }
 }

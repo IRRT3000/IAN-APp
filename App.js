@@ -79,6 +79,7 @@ function AppPrincipal() {
   const [sesionesEstudio, setSesionesEstudio] = useState([]);
   const [materiasEstudio, setMateriasEstudio] = useState([]);
   const [datosEstudioCargados, setDatosEstudioCargados] = useState(false);
+  const [erroresCargaRegistros, setErroresCargaRegistros] = useState({});
   const [perfilUsuario, setPerfilUsuario] = useState(PERFIL_USUARIO_BASE);
   // Spec 114 (RF-1): meta diaria de estudio (Inicio y Estudio la leen de aquí).
   const [metaEstudioMin, setMetaEstudioMin] = useState(META_ESTUDIO_POR_DEFECTO);
@@ -318,8 +319,8 @@ function AppPrincipal() {
   useRefrescoHabitos(refrescarHabitosConcurrentes);
 
   const sincronizarDatos = useCallback(async () => {
-    // Spec 054: el finally marca la carga como terminada aunque falle la lectura,
-    // así las vistas no se quedan sin estado vacío para siempre.
+    const errores = { entrenos: false, nutricion: false, fisico: false, estudio: false };
+    const avisarError = (area) => ({ onErrorLectura: () => { errores[area] = true; } });
     try {
       const [
         listaGuardada,
@@ -331,12 +332,12 @@ function AppPrincipal() {
         materiasCargadas,
         metaEstudioCargada,
       ] = await Promise.all([
-        cargarEntrenamientos(),
+        cargarEntrenamientos(avisarError('entrenos')),
         obtenerDiasConActividad(),
-        cargarComidas(),
-        cargarCambiosFisicos(),
+        cargarComidas(avisarError('nutricion')),
+        cargarCambiosFisicos(avisarError('fisico')),
         cargarPerfilUsuario(),
-        cargarSesionesEstudio(),
+        cargarSesionesEstudio(avisarError('estudio')),
         cargarMaterias(),
         cargarMetaEstudio(),
         refrescarHabitosConcurrentes(),
@@ -357,6 +358,10 @@ function AppPrincipal() {
         setModoEdicionPerfil(false);
         setOnboardingVisible(true);
       }
+      setErroresCargaRegistros(errores);
+    } catch (error) {
+      setErroresCargaRegistros({ entrenos: true, nutricion: true, fisico: true, estudio: true });
+      throw error;
     } finally {
       setDatosEstudioCargados(true);
     }
@@ -364,6 +369,7 @@ function AppPrincipal() {
 
   // Spec 116: tras «Restaurar respaldo», además de releer los datos, Inicio relee la clave de constancia.
   const manejarDatosRestaurados = useCallback(async () => {
+    setDatosEstudioCargados(false);
     setVersionConstancia((v) => v + 1);
     // Spec 195: como tras «Borrar todo», la vista se remonta y relee lo restaurado (agua, etc.) y el cronómetro también.
     recargarCrono();
@@ -373,7 +379,7 @@ function AppPrincipal() {
 
   useEffect(() => {
     // Spec 064: un fallo inesperado se registra en lugar de quedar como rechazo sin manejar.
-    sincronizarDatos().catch((error) => console.error('Error al sincronizar datos:', error));
+    Promise.resolve().then(sincronizarDatos).catch((error) => console.error('Error al sincronizar datos:', error));
   }, [sincronizarDatos]);
 
   // Spec 103 (RF-6): tras «Borrar todos los datos» (con éxito o no) se vacía lo que hay en memoria,
@@ -613,6 +619,7 @@ function AppPrincipal() {
           sesionesExternas={sesionesEstudio}
           materiasExternas={materiasEstudio}
           datosCargados={datosEstudioCargados}
+          errorCargaRegistros={erroresCargaRegistros.estudio}
           onSesionesActualizadas={manejarSesionesEstudioActualizadas}
           onMateriasActualizadas={setMateriasEstudio}
           abrirAlEntrar={registroPendiente === 'estudio'}
@@ -646,6 +653,7 @@ function AppPrincipal() {
       return (
         <CambioFisicoView
           cargado={datosEstudioCargados}
+          errorCargaRegistros={erroresCargaRegistros.fisico}
           cambiosExternos={cambiosFisicos}
           entrenamientosHoy={entrenamientosDeHoy}
           comidasHoy={comidasDeHoy}
@@ -666,6 +674,8 @@ function AppPrincipal() {
       return (
         <NutricionView
           cargado={datosEstudioCargados}
+          errorCargaRegistros={erroresCargaRegistros.nutricion}
+          onReintentarCargaComidas={sincronizarDatos}
           comidasExternas={comidas}
           perfilUsuario={perfilUsuario}
           onComidaRegistrada={manejarCambioComidas}
@@ -685,6 +695,7 @@ function AppPrincipal() {
       return (
         <EntrenamientosView
           cargado={datosEstudioCargados}
+          errorCargaRegistros={erroresCargaRegistros.entrenos}
           entrenamientos={entrenamientos}
           onEntrenamientosActualizados={manejarEntrenamientosActualizados}
           onLiveModeChange={setEnLiveMode}

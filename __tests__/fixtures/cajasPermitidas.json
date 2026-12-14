@@ -164,6 +164,7 @@
     "src/components/EntrenamientosView.jsx:tarjetaResumen": "Spec 328: resumen de entrenos",
     "src/components/NutricionView.jsx:tarjetaResumen": "Spec 328: calorías con macros",
     "src/components/NutricionView.jsx:bloqueComidas": "Spec 328: comidas del día",
+    "src/components/base/GuiaEstadoVacio.jsx:tarjeta": "Spec 330: guía de primer registro para Entrenos, Nutrición, Estudio y Físico",
     "src/components/nutricion/TarjetaAgua.jsx:tarjetaMaqueta": "Spec 328: agua"
   },
   "tarjetas": {

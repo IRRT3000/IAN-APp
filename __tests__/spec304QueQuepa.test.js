@@ -14,7 +14,9 @@ import HeatmapDayCell from '../src/components/heatmap/HeatmapDayCell';
 import MonthBlock from '../src/components/heatmap/MonthBlock';
 import { mesesDesdePrimerRegistro } from '../src/components/heatmap/MapaCalorAnual';
 import AnillosDelDia from '../src/components/inicio/AnillosDelDia';
+import EstudioView from '../src/components/EstudioView';
 import * as deshacer from '../src/utils/deshacer';
+import { altoBarraPestanas } from '../src/utils/barraPestanas';
 import { __reiniciarCandadoAguaParaTests, useSumarVaso } from '../src/utils/useSumarVaso';
 import { cargarAgua } from '../src/services/storage';
 import { PALETA_CLARA, TOKENS } from '../src/theme/tokens';
@@ -59,10 +61,19 @@ describe('CA-2: nada tapado por lo fijo', () => {
     expect(inicio).toMatch(/paddingBottom: altoFijoAbajo \+ TOKENS\.spacing\.xl/);
   });
 
-  test('Estudio: hueco = pestañas + barra fija medida + spacing.xl', () => {
-    expect(leer('src/components/EstudioView.jsx')).toMatch(
-      /paddingBottom: altoBarraPestanas\(insets\.bottom, baja\) \+ altoBarraFija \+ TOKENS\.spacing\.xl/
-    );
+  test('Estudio: hueco = pestañas + spacing.xl y el alto medido cuando aparece la barra fija', async () => {
+    const vista = (cargado) => <EstudioView datosCargados crono={{ cargado, estado: null }} />;
+    const relleno = () => plano(screen.getByTestId('lista-estudio').props.contentContainerStyle).paddingBottom;
+    const base = altoBarraPestanas(34) + TOKENS.spacing.xl;
+    const { rerender } = await render(vista(false));
+    expect(screen.getByTestId('guia-vacio-estudio')).toBeTruthy();
+    expect(screen.queryByTestId('barra-nueva-sesion')).toBeNull();
+    expect(relleno()).toBe(base);
+
+    await rerender(vista(true));
+    const barra = screen.getByTestId('barra-nueva-sesion');
+    await fireEvent(barra, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 76 } } });
+    expect(relleno()).toBe(base + 76);
   });
 });
 

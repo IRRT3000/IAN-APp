@@ -5,18 +5,21 @@ import '../test-utils/setupComponentes';
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import ConfirmacionGuardado from '../src/components/base/ConfirmacionGuardado';
 import HojaRegistro from '../src/components/inicio/HojaRegistro';
 import HeatmapDayCell from '../src/components/heatmap/HeatmapDayCell';
 import EstadisticasEstudioCard from '../src/components/EstadisticasEstudioCard';
+import EstudioView from '../src/components/EstudioView';
 import { mostrarConfirmacion } from '../src/utils/confirmacionGuardado';
 import { textoCifraAnillo } from '../src/utils/anillosInicio';
+import { obtenerFechaLocal } from '../src/utils/dateUtilsLocal';
+import { fijarTamanoTexto } from '../src/utils/estadoPantalla';
 import { __reiniciarCandadoAguaParaTests } from '../src/utils/useSumarVaso';
 import { PALETA_CLARA, TOKENS } from '../src/theme/tokens';
-import { altoBarraPestanas } from '../src/utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas } from '../src/utils/barraPestanas';
 
 jest.mock('../src/utils/alertUtils', () => ({ mostrarAlerta: jest.fn() }));
 
@@ -59,20 +62,53 @@ describe('CA-1: el aviso de guardado no tapa (Spec 312: abajo, sobre la barra fi
 });
 
 describe('CA-2: las barras fijas no tapan', () => {
-  test('Estudio: las acciones quedan en una fila y el cronómetro se abrevia con letra grande o poco ancho', () => {
-    const codigo = leer('src/components/EstudioView.jsx');
-    expect(codigo).not.toMatch(/apilarBarra|filaBarraApilada/);
-    expect(codigo).toMatch(/filaBarra: \{ flexDirection: 'row'/);
-    expect(codigo).toMatch(/const cronoSoloIcono = barraEstrecha \|\| escalaTexto > 1;/);
-    expect(codigo).toMatch(/texto=\{cronoSoloIcono \? 'Crono' : 'Cronómetro'\}/);
-    expect(codigo).toMatch(/etiqueta="Cronómetro de estudio: iniciar"/);
+  const montarEstudio = () => render(
+    <EstudioView
+      datosCargados
+      crono={{ cargado: true, estado: null }}
+      materiasExternas={[{ id: 'm1', nombre: 'Historia', categoria: 'Escuela' }]}
+      sesionesExternas={[{ id: 'e1', fecha: obtenerFechaLocal(), materiaId: 'm1', minutos: 25, tema: 'Independencia' }]}
+    />
+  );
+  const medirBarra = (width, height) => fireEvent(screen.getByTestId('barra-nueva-sesion'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width, height } },
   });
 
-  test('Estudio: el hueco de la lista usa el alto medido de la barra fija', () => {
-    const codigo = leer('src/components/EstudioView.jsx');
-    expect(codigo).toMatch(/onLayout=\{medirBarra\}/);
-    expect(codigo).toMatch(/const altoBarraFija = medidaBarra\.alto > 0 \? medidaBarra\.alto : ALTO_BARRA_ACCION_FIJA;/);
-    expect(codigo).toMatch(/paddingBottom: altoBarraPestanas\(insets\.bottom, baja\) \+ altoBarraFija \+ TOKENS\.spacing\.xl/);
+  test('Estudio: las acciones se apilan con poco ancho y letra grande, y el cronómetro se abrevia si sigue en fila', async () => {
+    const ventana = jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
+    const direccion = () => plano(screen.getByTestId('fila-barra-estudio').props.style).flexDirection;
+    try {
+      await montarEstudio();
+      await medirBarra(390, 84);
+      expect(direccion()).toBe('row');
+      expect(screen.getByText('Cronómetro')).toBeTruthy();
+
+      await medirBarra(320, 84);
+      expect(direccion()).toBe('row');
+      expect(screen.getByText('Crono')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Cronómetro de estudio: iniciar' })).toBeTruthy();
+
+      await act(async () => fijarTamanoTexto('muy_grande'));
+      expect(direccion()).toBe('column');
+      expect(screen.getByText('Cronómetro')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Cronómetro de estudio: iniciar' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Nueva sesión de estudio' })).toBeTruthy();
+
+      await medirBarra(390, 84);
+      expect(direccion()).toBe('row');
+      expect(screen.getByText('Crono')).toBeTruthy();
+    } finally {
+      ventana.mockRestore();
+    }
+  });
+
+  test('Estudio: el hueco de la lista usa el alto medido de la barra fija', async () => {
+    await montarEstudio();
+    const relleno = () => plano(screen.getByTestId('lista-estudio').props.contentContainerStyle).paddingBottom;
+    const base = altoBarraPestanas(34) + TOKENS.spacing.xl;
+    expect(relleno()).toBe(base + ALTO_BARRA_ACCION_FIJA);
+    await medirBarra(320, 136);
+    expect(relleno()).toBe(base + 136);
   });
 
   test('Inicio y Nutrición usan el alto medido de su barra fija', () => {

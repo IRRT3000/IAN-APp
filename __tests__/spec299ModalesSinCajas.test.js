@@ -16,7 +16,7 @@ import ModalMetaNutricion from '../src/components/ModalMetaNutricion';
 import { TOKENS } from '../src/theme/tokens';
 
 const C = TOKENS.colors;
-const leer = (relativo) => fs.readFileSync(path.resolve('src/components', relativo), 'utf8');
+const leer = (relativo) => fs.readFileSync(path.resolve('src/components', relativo), 'utf8').replace(/\r\n/g, '\n');
 const bloqueEstilo = (codigo, nombre) => {
   const una = codigo.match(new RegExp(`\\n  ${nombre}: \\{([^\\n]*)\\},\\n`));
   if (una) return una[1];

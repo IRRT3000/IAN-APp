@@ -206,11 +206,12 @@ describe('CA-9: barra fija «Anotar peso»', () => {
     expect(contenido.paddingBottom).toBe(altoBarraPestanas(34) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.md);
   });
 
-  test('el estado vacío no tiene botón', async () => {
+  test('el vacío tiene una sola forma de anotar peso, dentro de la guía', async () => {
     await montar([]);
     expect(screen.getByText('Anota tu peso o haz fotos para seguir tu cambio.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Anotar peso' })).toBeNull();
-    expect(screen.getByTestId('barra-anotar-peso')).toBeTruthy();
+    expect(within(screen.getByTestId('guia-vacio-fisico')).getByRole('button', { name: 'Anotar peso sin fotos' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Anotar peso sin fotos' })).toHaveLength(1);
+    expect(screen.queryByTestId('barra-anotar-peso')).toBeNull();
   });
 });
 

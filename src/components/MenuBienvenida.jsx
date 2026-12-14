@@ -710,18 +710,22 @@ export default function MenuBienvenida({
         <AnillosDelDia anillos={anillos} areas={areas} />
       </EntradaSuave>
 
-      <View style={styles.accionesRapidas}>
-        <Tocable accessibilityRole="button" accessibilityLabel="Resumen del día" onPress={() => setResumenDiaVisible(true)} style={styles.enlaceResumen}>
-          <Feather name="file-text" size={ICONO_ACCION} color={paleta.areas.inicio.acento} />
-          <Text style={[styles.textoAccion, { color: paleta.areas.inicio.acento }]}>Resumen del día</Text>
-        </Tocable>
-        {puedeEmpezarEjercicio ? (
-          <Tocable accessibilityRole="button" accessibilityLabel={TEXTO_EMPEZAR} onPress={irARegistro('entreno', onIrAFitnessTracker)} style={[styles.empezarEjercicio, { backgroundColor: paleta.botonSecundario }]}>
-            <Feather name="activity" size={ICONO_ACCION} color={paleta.tinta} />
-            <Text style={[styles.textoAccion, { color: paleta.tinta }]}>{TEXTO_EMPEZAR}</Text>
-          </Tocable>
-        ) : null}
-      </View>
+      {datosCargados || puedeEmpezarEjercicio ? (
+        <View style={styles.accionesRapidas}>
+          {datosCargados ? (
+            <Tocable accessibilityRole="button" accessibilityLabel="Resumen del día" onPress={() => setResumenDiaVisible(true)} style={styles.enlaceResumen}>
+              <Feather name="file-text" size={ICONO_ACCION} color={paleta.areas.inicio.acento} />
+              <Text style={[styles.textoAccion, { color: paleta.areas.inicio.acento }]}>Resumen del día</Text>
+            </Tocable>
+          ) : null}
+          {puedeEmpezarEjercicio ? (
+            <Tocable accessibilityRole="button" accessibilityLabel={TEXTO_EMPEZAR} onPress={irARegistro('entreno', onIrAFitnessTracker)} style={[styles.empezarEjercicio, { backgroundColor: paleta.botonSecundario }]}>
+              <Feather name="activity" size={ICONO_ACCION} color={paleta.tinta} />
+              <Text style={[styles.textoAccion, { color: paleta.tinta }]}>{TEXTO_EMPEZAR}</Text>
+            </Tocable>
+          ) : null}
+        </View>
+      ) : null}
 
       <CalendarioInicio
         anio={anioActual}

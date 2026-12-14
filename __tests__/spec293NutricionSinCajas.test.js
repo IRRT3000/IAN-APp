@@ -305,7 +305,7 @@ describe('CA-5: la lista va por momento', () => {
 
   test('sin comidas sigue el estado vacío (sin encabezados de momento)', async () => {
     await render(<NutricionView perfilUsuario={PERFIL} comidasExternas={[]} />);
-    expect(await screen.findByText('Aún no hay comidas hoy. Pulsa «Anotar comida» para registrar la primera.')).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Aún no hay comidas hoy.' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Añadir a / })).toBeNull();
   });
 });

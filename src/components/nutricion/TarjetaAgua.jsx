@@ -42,7 +42,8 @@ export const textoAgua = (ml, meta = META_AGUA_POR_DEFECTO) =>
   `${formatearCantidadAgua(ml)} de ${formatearCantidadAgua(meta)}`;
 
 export default function TarjetaAgua({
-  fecha, perfil = null, metaGuardada = null, metaCargada = true, incrustada = false, maqueta = false, onEnfocarOtraCantidad,
+  fecha, perfil = null, metaGuardada = null, metaCargada = true,
+  incrustada = false, maqueta = false, botellaVisible = false, onEnfocarOtraCantidad,
 }) {
   const [ml, setMl] = useState(0);
   const [cargado, setCargado] = useState(false);
@@ -214,7 +215,9 @@ export default function TarjetaAgua({
             onPress={() => setOtraAbierta((v) => !v)}
           />
         </View>
-        {otraAbierta && ml < MAX_AGUA_ML ? <View style={styles.accionesMaqueta}>{botonBotella}</View> : null}
+        {botellaVisible || (otraAbierta && ml < MAX_AGUA_ML) ? (
+          <View style={styles.accionesMaqueta}>{botonBotella}</View>
+        ) : null}
         {campoOtraCantidad}
       </View>
     );

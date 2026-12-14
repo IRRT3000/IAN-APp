@@ -69,6 +69,7 @@ import {
   restaurarEntrenamiento,
 } from '../services/storage';
 import { entrenaDesdeAntes } from '../utils/siguienteAccion';
+import GuiaEstadoVacio from './base/GuiaEstadoVacio';
 import { ofrecerDeshacer } from '../utils/deshacer';
 import { enfocarPorIdDiferido } from '../utils/focoRespaldo';
 import { formatearPesoSerie } from '../utils/formatoNumero';
@@ -112,6 +113,7 @@ import {
   EncabezadoPantalla,
   EntradaSuave,
   EstadoVacio,
+  AvisoError,
   Pulsable,
   Tocable,
 } from './base';
@@ -288,6 +290,7 @@ export default function EntrenamientosView({
   onLiveModeChange,
   // Spec 054: mientras App.js no termina de leer el almacenamiento no se pinta el estado vacío.
   cargado = true,
+  errorCargaRegistros = false,
   // Spec 115: «Ir a Configuración» desde «Analizar mi sesión» sin clave.
   onAbrirConfiguracion,
   // Spec 168: el engranaje de la esquina abre Ajustes.
@@ -1308,6 +1311,8 @@ export default function EntrenamientosView({
     typeof onAbrirAjustes === 'function'
       ? { icono: 'settings', etiqueta: 'Abrir configuración', onPress: onAbrirAjustes }
       : undefined;
+  const mostrarGuia = cargado && !errorCargaRegistros && esHoy && entrenamientosFecha.length === 0 && !ultimoFuerza;
+  const planesParaEmpezar = Array.isArray(entrenamientos) && entrenamientos.length === 0 && !entrenaDesdeAntes(perfilUsuario, hoyDinamico);
   const cabeceraPantalla = (
     <>
       <EncabezadoPantalla
@@ -1532,8 +1537,8 @@ export default function EntrenamientosView({
               />
             </View>
 
-            <View style={styles.encabezadoLista}>
-              <Text accessibilityRole="header" aria-level={2} style={[styles.tituloLista, { color: tinta }]}>
+            <View style={[styles.encabezadoLista, mostrarGuia && styles.encabezadoListaConGuia]}>
+              <Text accessibilityRole="header" aria-level={2} style={[styles.tituloLista, mostrarGuia && styles.tituloListaConGuia, { color: tinta }]}>
                 {`${esHoy ? 'Hoy' : etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}${
                   entrenamientosFecha.length === 0 ? '' : ` · ${textoEntrenoDia(entrenamientosFecha)}`
                 }`}
@@ -1550,17 +1555,19 @@ export default function EntrenamientosView({
               ) : null}
             </View>
 
-            <AccionEntrenos
-              primaria
-              icono="plus"
-              texto={esHoy ? 'Empezar ejercicio' : 'Añadir ejercicio'}
-              etiqueta={
-                esHoy
-                  ? 'Empezar ejercicio'
-                  : `Añadir ejercicio al ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
-              }
-              onPress={() => abrirCatalogoConModo(false)}
-            />
+            {!mostrarGuia ? (
+              <AccionEntrenos
+                primaria
+                icono="plus"
+                texto={esHoy ? 'Empezar ejercicio' : 'Añadir ejercicio'}
+                etiqueta={
+                  esHoy
+                    ? 'Empezar ejercicio'
+                    : `Añadir ejercicio al ${etiquetaFechaConAnioSiOtro(fechaSeleccionada, hoyDinamico)}`
+                }
+                onPress={() => abrirCatalogoConModo(false)}
+              />
+            ) : null}
           </View>
         }
         ListFooterComponent={
@@ -1577,25 +1584,25 @@ export default function EntrenamientosView({
           ) : null
         }
         ListEmptyComponent={
-          !cargado ? null : esHoy && ultimoFuerza ? (
+          !cargado ? null : errorCargaRegistros ? (
+            <AvisoError mensaje="No se pudieron cargar tus entrenos." />
+          ) : esHoy && ultimoFuerza ? (
             // Spec 318 (CA-1): quien ya entrenaba fuerza ve su último entreno con un solo botón.
             <EstadoVacio
               icono="activity"
               frase={`Tu último entreno fue el ${etiquetaFechaConAnioSiOtro(ultimoFuerza.fecha, hoyDinamico, { conDiaSemana: true })}: ${textoEjerciciosRutina(ejerciciosUltimo.length)}.`}
               boton={{ icono: 'rotate-ccw', texto: 'Repetir ese entreno', onPress: repetirUltimo }}
             />
-          ) : esHoy ? (
-            <EstadoVacio
+          ) : mostrarGuia ? (
+            <GuiaEstadoVacio
+              area="entrenos"
               icono="activity"
-              frase="Aún no hay ejercicios hoy."
-              // Spec 179 (F2): quien nunca ha entrenado ve los planes en casa (secundario; el primario sigue arriba).
-              // Spec 302 (CA-8): sin filas fantasma; quien ya entrenaba ve «Elegir una rutina».
-              boton={
-                // Spec 204 (CA-3): solo a quien no entrenaba antes.
-                Array.isArray(entrenamientos) && entrenamientos.length === 0 && !entrenaDesdeAntes(perfilUsuario, hoyDinamico)
-                  ? { icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas }
-                  : { icono: 'list', texto: 'Elegir una rutina', onPress: abrirRutinas }
-              }
+              titulo="Aún no hay ejercicios hoy."
+              descripcion="Registra tus series para comparar lo que levantaste en cada sesión."
+              accion={{ icono: 'plus', texto: 'Empezar ejercicio', onPress: () => abrirCatalogoConModo(false) }}
+              enlace={planesParaEmpezar
+                ? { icono: 'home', texto: 'Ver planes en casa', onPress: abrirRutinas }
+                : { icono: 'list', texto: 'Elegir una rutina', onPress: abrirRutinas }}
             />
           ) : (
             <EstadoVacio
@@ -1796,7 +1803,9 @@ const styles = StyleSheet.create({
     marginTop: M.entrenos.margenHoy,
     marginBottom: M.tarjeta.separacion,
   },
+  encabezadoListaConGuia: { marginBottom: 0 },
   tituloLista: { ...T.body, fontWeight: '700', flexShrink: 1 },
+  tituloListaConGuia: { lineHeight: T.label.lineHeight },
   enlace: { minHeight: TOKENS.touchTarget.minSize, minWidth: TOKENS.touchTarget.minSize, justifyContent: 'center' },
   tarjetaEntrenamiento: {
     paddingVertical: TOKENS.spacing.md,

@@ -4,7 +4,7 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, within } from '@testing-library/react-native';
 import BarraProgreso from '../src/components/base/BarraProgreso';
 import Boton from '../src/components/base/Boton';
 import { TOKENS } from '../src/theme/tokens';
@@ -39,7 +39,7 @@ describe('Botón principal', () => {
 });
 
 describe('Tonos de cada barra en Nutrición (CA-3)', () => {
-  test('agua en blanco cálido (spec 289; macros sin barra, spec 293); las calorías cumplidas en salvia con su check', async () => {
+  test('agua en azul niebla, macros agrupados y calorías en arena con texto de meta cumplida', async () => {
     const AsyncStorage = require('@react-native-async-storage/async-storage');
     const { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, obtenerFechaLocal } = require('../src/services/storage');
     const NutricionView = require('../src/components/NutricionView').default;
@@ -55,12 +55,12 @@ describe('Tonos de cada barra en Nutrición (CA-3)', () => {
       const barra = await screen.findByRole('progressbar', { name: nombre });
       return StyleSheet.flatten(barra.children[0].props.style).backgroundColor;
     };
-    // Spec 293 (CA-2): los macros van en una línea de texto, sin barras.
-    expect(screen.queryByRole('progressbar', { name: /^Proteínas/ })).toBeNull();
-    expect(await relleno(/^Agua:/)).toBe(C.accentWhite);
-    expect(await relleno(/^Calorías: 1050 de 1000/)).toBe(C.accent);
-    // Spec 092: 105 % está en rango (90–110 %); por encima del 110 % ya no se pinta en salvia.
-    // Spec 111: el check de la cifra no se repite; el texto bajo la barra lo dice con el exceso.
+    const macros = within(await screen.findByTestId('linea-macros'));
+    expect(macros.getAllByRole('progressbar', { includeHiddenElements: true })).toHaveLength(3);
+    expect(macros.queryAllByRole('progressbar')).toHaveLength(0);
+    expect(await relleno(/^Agua:/)).toBe(C.maqueta.areas.agua.acento);
+    expect(await relleno(/^Calorías: 1050 de 1000 kilocalorías, En tu rango \(\+50 kcal\)$/)).toBe(C.maqueta.areas.nutricion.acento);
+    // Specs 092 y 111: 105 % está en rango y el mensaje incluye el exceso en una sola frase.
     expect(screen.getByText('En tu rango (+50 kcal)')).toBeTruthy();
     expect(screen.queryByText('En tu rango')).toBeNull();
     await unmount();

@@ -2282,9 +2282,20 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
 >
   <RCTScrollView
     ListEmptyComponent={
-      <EstadoVacio
-        frase="Anota tu peso o haz fotos para seguir tu cambio."
+      <GuiaEstadoVacio
+        accion={
+          {
+            "deshabilitada": false,
+            "etiqueta": "Anotar peso sin fotos",
+            "icono": "plus",
+            "onPress": [Function],
+            "texto": "Anotar peso",
+          }
+        }
+        area="fisico"
+        descripcion="Anota tu peso o haz fotos para seguir tu cambio."
         icono="camera"
+        titulo="Aún no hay registros de físico."
       />
     }
     ListFooterComponent={
@@ -2575,7 +2586,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     }
     contentContainerStyle={
       {
-        "paddingBottom": 196,
+        "paddingBottom": 112,
       }
     }
     data={[]}
@@ -3235,40 +3246,189 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
         style={
           [
             {
-              "alignItems": "stretch",
-              "paddingVertical": 16,
+              "borderRadius": 21,
+              "marginTop": 16,
+              "paddingHorizontal": 20,
+              "paddingVertical": 24,
             },
-            undefined,
+            {
+              "backgroundColor": "#212220",
+            },
           ]
         }
+        testID="guia-vacio-fisico"
       >
         <View
+          accessibilityElementsHidden={true}
+          aria-hidden={true}
+          importantForAccessibility="no-hide-descendants"
           style={
             {
-              "alignItems": "flex-start",
-              "flexDirection": "row",
+              "alignItems": "center",
+              "alignSelf": "center",
+              "height": 70,
+              "justifyContent": "center",
+              "marginBottom": 16,
+              "width": 70,
             }
           }
         >
           <View
-            accessibilityElementsHidden={true}
-            aria-hidden={true}
-            importantForAccessibility="no-hide-descendants"
             style={
+              [
+                {
+                  "bottom": 0,
+                  "left": 0,
+                  "position": "absolute",
+                  "right": 0,
+                  "top": 0,
+                },
+                {
+                  "borderRadius": 35,
+                  "opacity": 0.14,
+                },
+                {
+                  "backgroundColor": "#AFC488",
+                },
+              ]
+            }
+          />
+          <Text
+            allowFontScaling={false}
+            selectable={false}
+            style={
+              [
+                {
+                  "color": "#AFC488",
+                  "fontSize": 35,
+                },
+                undefined,
+                {
+                  "fontFamily": "feather",
+                  "fontStyle": "normal",
+                  "fontWeight": "normal",
+                },
+                {},
+              ]
+            }
+          >
+            
+          </Text>
+        </View>
+        <Text
+          accessibilityRole="header"
+          aria-level={3}
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
               {
-                "height": 24,
-                "justifyContent": "center",
-                "marginRight": 12,
+                "fontSize": 24,
+                "fontWeight": "700",
+                "includeFontPadding": false,
+                "lineHeight": 25.200000000000003,
+                "textAlign": "center",
+              },
+              {
+                "color": "#FAF8F2",
+              },
+            ]
+          }
+        >
+          Aún no hay registros de físico.
+        </Text>
+        <Text
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
+              {
+                "fontSize": 15,
+                "fontWeight": "400",
+                "includeFontPadding": false,
+                "lineHeight": 21.75,
+                "marginBottom": 20,
+                "marginTop": 8,
+                "textAlign": "center",
+              },
+              {
+                "color": "#C3C1BA",
+              },
+            ]
+          }
+        >
+          Anota tu peso o haz fotos para seguir tu cambio.
+        </Text>
+        <View
+          style={
+            [
+              undefined,
+              {
+                "transform": [
+                  {
+                    "scale": 1,
+                  },
+                ],
+              },
+            ]
+          }
+        >
+          <View
+            accessibilityLabel="Anotar peso sin fotos"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
               }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              [
+                {
+                  "alignItems": "center",
+                  "borderRadius": 13,
+                  "flexDirection": "row",
+                  "gap": 7,
+                  "justifyContent": "center",
+                  "minHeight": 52,
+                  "paddingHorizontal": 8,
+                },
+                {
+                  "backgroundColor": "#AFC488",
+                  "opacity": 1,
+                },
+              ]
             }
           >
             <Text
               allowFontScaling={false}
+              aria-hidden={true}
               selectable={false}
               style={
                 [
                   {
-                    "color": "#8A8780",
+                    "color": "#171815",
                     "fontSize": 20,
                   },
                   undefined,
@@ -3281,25 +3441,27 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 ]
               }
             >
-              
+              
+            </Text>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                [
+                  {
+                    "flexShrink": 1,
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                    "textAlign": "center",
+                  },
+                  {
+                    "color": "#171815",
+                  },
+                ]
+              }
+            >
+              Anotar peso
             </Text>
           </View>
-          <Text
-            maxFontSizeMultiplier={1.4}
-            style={
-              {
-                "color": "#A9A6A0",
-                "flex": 1,
-                "flexShrink": 1,
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0,
-                "lineHeight": 24,
-              }
-            }
-          >
-            Anota tu peso o haz fotos para seguir tu cambio.
-          </Text>
         </View>
       </View>
       <View
@@ -3719,136 +3881,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
       </View>
     </View>
   </RCTScrollView>
-  <View
-    style={
-      [
-        {
-          "backgroundColor": "#000000",
-          "borderTopColor": "#1F1E1C",
-          "borderTopWidth": 1,
-          "left": 0,
-          "paddingVertical": 16,
-          "position": "absolute",
-          "right": 0,
-          "zIndex": 5,
-        },
-        {
-          "bottom": 96,
-          "paddingVertical": 16,
-        },
-      ]
-    }
-    testID="barra-anotar-peso"
-  >
-    <View
-      style={
-        [
-          undefined,
-          {
-            "transform": [
-              {
-                "scale": 1,
-              },
-            ],
-          },
-        ]
-      }
-    >
-      <View
-        accessibilityLabel="Anotar peso sin fotos"
-        accessibilityRole="button"
-        accessibilityState={
-          {
-            "busy": undefined,
-            "checked": undefined,
-            "disabled": false,
-            "expanded": undefined,
-            "selected": undefined,
-          }
-        }
-        accessibilityValue={
-          {
-            "max": undefined,
-            "min": undefined,
-            "now": undefined,
-            "text": undefined,
-          }
-        }
-        accessible={true}
-        collapsable={false}
-        focusable={true}
-        onBlur={[Function]}
-        onClick={[Function]}
-        onFocus={[Function]}
-        onResponderGrant={[Function]}
-        onResponderMove={[Function]}
-        onResponderRelease={[Function]}
-        onResponderTerminate={[Function]}
-        onResponderTerminationRequest={[Function]}
-        onStartShouldSetResponder={[Function]}
-        style={
-          [
-            {
-              "alignItems": "center",
-              "borderRadius": 13,
-              "borderWidth": 1,
-              "flexDirection": "row",
-              "gap": 7,
-              "justifyContent": "center",
-              "minHeight": 52,
-              "paddingHorizontal": 16,
-            },
-            {
-              "backgroundColor": "#AFC488",
-              "borderColor": "transparent",
-            },
-          ]
-        }
-      >
-        <Text
-          allowFontScaling={false}
-          selectable={false}
-          style={
-            [
-              {
-                "color": "#171815",
-                "fontSize": 16,
-              },
-              undefined,
-              {
-                "fontFamily": "feather",
-                "fontStyle": "normal",
-                "fontWeight": "normal",
-              },
-              {},
-            ]
-          }
-        >
-          
-        </Text>
-        <Text
-          maxFontSizeMultiplier={1.4}
-          style={
-            [
-              {
-                "flexShrink": 1,
-                "fontSize": 16,
-                "fontWeight": "600",
-                "letterSpacing": -0.2,
-                "lineHeight": 24,
-                "textAlign": "center",
-              },
-              {
-                "color": "#171815",
-              },
-            ]
-          }
-        >
-          Anotar peso
-        </Text>
-      </View>
-    </View>
-  </View>
   <View
     accessibilityElementsHidden={true}
     aria-hidden={true}
@@ -5257,9 +5289,20 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
 >
   <RCTScrollView
     ListEmptyComponent={
-      <EstadoVacio
-        frase="Anota tu peso o haz fotos para seguir tu cambio."
+      <GuiaEstadoVacio
+        accion={
+          {
+            "deshabilitada": false,
+            "etiqueta": "Anotar peso sin fotos",
+            "icono": "plus",
+            "onPress": [Function],
+            "texto": "Anotar peso",
+          }
+        }
+        area="fisico"
+        descripcion="Anota tu peso o haz fotos para seguir tu cambio."
         icono="camera"
+        titulo="Aún no hay registros de físico."
       />
     }
     ListFooterComponent={
@@ -5345,7 +5388,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     }
     contentContainerStyle={
       {
-        "paddingBottom": 196,
+        "paddingBottom": 112,
       }
     }
     data={[]}
@@ -5691,40 +5734,189 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
         style={
           [
             {
-              "alignItems": "stretch",
-              "paddingVertical": 16,
+              "borderRadius": 21,
+              "marginTop": 16,
+              "paddingHorizontal": 20,
+              "paddingVertical": 24,
             },
-            undefined,
+            {
+              "backgroundColor": "#212220",
+            },
           ]
         }
+        testID="guia-vacio-fisico"
       >
         <View
+          accessibilityElementsHidden={true}
+          aria-hidden={true}
+          importantForAccessibility="no-hide-descendants"
           style={
             {
-              "alignItems": "flex-start",
-              "flexDirection": "row",
+              "alignItems": "center",
+              "alignSelf": "center",
+              "height": 70,
+              "justifyContent": "center",
+              "marginBottom": 16,
+              "width": 70,
             }
           }
         >
           <View
-            accessibilityElementsHidden={true}
-            aria-hidden={true}
-            importantForAccessibility="no-hide-descendants"
             style={
+              [
+                {
+                  "bottom": 0,
+                  "left": 0,
+                  "position": "absolute",
+                  "right": 0,
+                  "top": 0,
+                },
+                {
+                  "borderRadius": 35,
+                  "opacity": 0.14,
+                },
+                {
+                  "backgroundColor": "#AFC488",
+                },
+              ]
+            }
+          />
+          <Text
+            allowFontScaling={false}
+            selectable={false}
+            style={
+              [
+                {
+                  "color": "#AFC488",
+                  "fontSize": 35,
+                },
+                undefined,
+                {
+                  "fontFamily": "feather",
+                  "fontStyle": "normal",
+                  "fontWeight": "normal",
+                },
+                {},
+              ]
+            }
+          >
+            
+          </Text>
+        </View>
+        <Text
+          accessibilityRole="header"
+          aria-level={3}
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
               {
-                "height": 24,
-                "justifyContent": "center",
-                "marginRight": 12,
+                "fontSize": 24,
+                "fontWeight": "700",
+                "includeFontPadding": false,
+                "lineHeight": 25.200000000000003,
+                "textAlign": "center",
+              },
+              {
+                "color": "#FAF8F2",
+              },
+            ]
+          }
+        >
+          Aún no hay registros de físico.
+        </Text>
+        <Text
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
+              {
+                "fontSize": 15,
+                "fontWeight": "400",
+                "includeFontPadding": false,
+                "lineHeight": 21.75,
+                "marginBottom": 20,
+                "marginTop": 8,
+                "textAlign": "center",
+              },
+              {
+                "color": "#C3C1BA",
+              },
+            ]
+          }
+        >
+          Anota tu peso o haz fotos para seguir tu cambio.
+        </Text>
+        <View
+          style={
+            [
+              undefined,
+              {
+                "transform": [
+                  {
+                    "scale": 1,
+                  },
+                ],
+              },
+            ]
+          }
+        >
+          <View
+            accessibilityLabel="Anotar peso sin fotos"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
               }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              [
+                {
+                  "alignItems": "center",
+                  "borderRadius": 13,
+                  "flexDirection": "row",
+                  "gap": 7,
+                  "justifyContent": "center",
+                  "minHeight": 52,
+                  "paddingHorizontal": 8,
+                },
+                {
+                  "backgroundColor": "#AFC488",
+                  "opacity": 1,
+                },
+              ]
             }
           >
             <Text
               allowFontScaling={false}
+              aria-hidden={true}
               selectable={false}
               style={
                 [
                   {
-                    "color": "#8A8780",
+                    "color": "#171815",
                     "fontSize": 20,
                   },
                   undefined,
@@ -5737,25 +5929,27 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 ]
               }
             >
-              
+              
+            </Text>
+            <Text
+              maxFontSizeMultiplier={1.4}
+              style={
+                [
+                  {
+                    "flexShrink": 1,
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                    "textAlign": "center",
+                  },
+                  {
+                    "color": "#171815",
+                  },
+                ]
+              }
+            >
+              Anotar peso
             </Text>
           </View>
-          <Text
-            maxFontSizeMultiplier={1.4}
-            style={
-              {
-                "color": "#A9A6A0",
-                "flex": 1,
-                "flexShrink": 1,
-                "fontSize": 16,
-                "fontWeight": "400",
-                "letterSpacing": 0,
-                "lineHeight": 24,
-              }
-            }
-          >
-            Anota tu peso o haz fotos para seguir tu cambio.
-          </Text>
         </View>
       </View>
       <View
@@ -6175,136 +6369,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
       </View>
     </View>
   </RCTScrollView>
-  <View
-    style={
-      [
-        {
-          "backgroundColor": "#000000",
-          "borderTopColor": "#1F1E1C",
-          "borderTopWidth": 1,
-          "left": 0,
-          "paddingVertical": 16,
-          "position": "absolute",
-          "right": 0,
-          "zIndex": 5,
-        },
-        {
-          "bottom": 96,
-          "paddingVertical": 16,
-        },
-      ]
-    }
-    testID="barra-anotar-peso"
-  >
-    <View
-      style={
-        [
-          undefined,
-          {
-            "transform": [
-              {
-                "scale": 1,
-              },
-            ],
-          },
-        ]
-      }
-    >
-      <View
-        accessibilityLabel="Anotar peso sin fotos"
-        accessibilityRole="button"
-        accessibilityState={
-          {
-            "busy": undefined,
-            "checked": undefined,
-            "disabled": false,
-            "expanded": undefined,
-            "selected": undefined,
-          }
-        }
-        accessibilityValue={
-          {
-            "max": undefined,
-            "min": undefined,
-            "now": undefined,
-            "text": undefined,
-          }
-        }
-        accessible={true}
-        collapsable={false}
-        focusable={true}
-        onBlur={[Function]}
-        onClick={[Function]}
-        onFocus={[Function]}
-        onResponderGrant={[Function]}
-        onResponderMove={[Function]}
-        onResponderRelease={[Function]}
-        onResponderTerminate={[Function]}
-        onResponderTerminationRequest={[Function]}
-        onStartShouldSetResponder={[Function]}
-        style={
-          [
-            {
-              "alignItems": "center",
-              "borderRadius": 13,
-              "borderWidth": 1,
-              "flexDirection": "row",
-              "gap": 7,
-              "justifyContent": "center",
-              "minHeight": 52,
-              "paddingHorizontal": 16,
-            },
-            {
-              "backgroundColor": "#AFC488",
-              "borderColor": "transparent",
-            },
-          ]
-        }
-      >
-        <Text
-          allowFontScaling={false}
-          selectable={false}
-          style={
-            [
-              {
-                "color": "#171815",
-                "fontSize": 16,
-              },
-              undefined,
-              {
-                "fontFamily": "feather",
-                "fontStyle": "normal",
-                "fontWeight": "normal",
-              },
-              {},
-            ]
-          }
-        >
-          
-        </Text>
-        <Text
-          maxFontSizeMultiplier={1.4}
-          style={
-            [
-              {
-                "flexShrink": 1,
-                "fontSize": 16,
-                "fontWeight": "600",
-                "letterSpacing": -0.2,
-                "lineHeight": 24,
-                "textAlign": "center",
-              },
-              {
-                "color": "#171815",
-              },
-            ]
-          }
-        >
-          Anotar peso
-        </Text>
-      </View>
-    </View>
-  </View>
   <View
     accessibilityElementsHidden={true}
     aria-hidden={true}

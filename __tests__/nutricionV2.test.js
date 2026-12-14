@@ -4,12 +4,12 @@
 import '../test-utils/setupComponentes';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import NutricionView from '../src/components/NutricionView';
 import * as apiKeyStorage from '../src/services/apiKeyStorage';
 import * as sonidos from '../src/services/sonidos';
 import * as alertas from '../src/utils/alertUtils';
-import { STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, cargarComidas, obtenerFechaLocal } from '../src/services/storage';
+import { STORAGE_KEY_AGUA, STORAGE_KEY_COMIDAS, STORAGE_KEY_META_NUTRICION, cargarComidas, obtenerFechaLocal } from '../src/services/storage';
 import { pulsarDiaEnTira } from '../test-utils/tiraSemana';
 import { abrirHojaAnotar } from '../test-utils/anotarComida';
 
@@ -43,8 +43,11 @@ describe('CA-2: encabezado y acción principal', () => {
     expect(screen.getByRole('header', { name: 'Nutrición' })).toBeTruthy();
     expect(screen.queryByText(/Nutrición Editorial|Calibrado IA|Ojo Nutricional/)).toBeNull();
     expect(screen.queryByText(new RegExp(HOY))).toBeNull();
-    // Spec 054 y 293: el vacío nombra la acción principal visible, «Anotar comida» de la barra fija.
-    expect(screen.getByText('Aún no hay comidas hoy. Pulsa «Anotar comida» para registrar la primera.')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Aún no hay comidas hoy.' })).toBeTruthy();
+    const bloques = screen.getAllByTestId(/^(tira-dias|guia-vacio-nutricion|nutricion-sin-comidas|nutricion-tarjeta-agua)$/);
+    expect(bloques.map((bloque) => bloque.props.testID)).toEqual([
+      'tira-dias', 'guia-vacio-nutricion', 'nutricion-sin-comidas', 'nutricion-tarjeta-agua',
+    ]);
     await abrirHojaAnotar();
     expect(screen.getByRole('button', { name: 'Foto de la comida: escanear con la cámara' })).toBeTruthy();
     expect(screen.getByText('Foto de la comida')).toBeTruthy();
@@ -61,6 +64,19 @@ describe('CA-2: encabezado y acción principal', () => {
     // Spec 115: sin clave, «Foto» es el botón de IA apagado (el nombre añade el motivo).
     expect(nombres).toContain('Foto de la comida: escanear con la cámara. No disponible: activa la IA gratis en Configuración.');
   });
+});
+
+it('sin comidas, Agua conserva sus controles y marca la meta cumplida en la tarjeta', async () => {
+  await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify({ [HOY]: 1500 }));
+  await montar();
+  const agua = within(screen.getByTestId('nutricion-tarjeta-agua'));
+  expect(agua.queryByTestId('nutricion-agua-cumplida')).toBeNull();
+  expect(agua.getByRole('button', { name: /^− 250 ml/ })).toBeEnabled();
+  expect(agua.getByRole('button', { name: /^\+ 250 ml/ })).toBeEnabled();
+  expect(agua.getByRole('button', { name: 'Otra cantidad de agua' })).toBeCollapsed();
+  await fireEvent.press(agua.getByRole('button', { name: /^\+ 500 ml/ }));
+  expect(agua.getByRole('progressbar', { name: 'Agua: 2 L de 2 L, meta cumplida' })).toBeTruthy();
+  expect(agua.getByTestId('nutricion-agua-cumplida')).toBeTruthy();
 });
 
 describe('CA-3: recientes', () => {
@@ -111,6 +127,7 @@ describe('CA-3: recientes', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Pollo con arroz, 800 kilocalorías' }));
     expect(screen.getByText(/^Pollo con arroz · 800 kcal · el .+$/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver por momento' }));
     // Spec 293 (CA-5): la comida de ese día sale bajo su momento.
     expect(screen.getByRole('header', { name: 'Comida · 800 kcal' })).toBeTruthy();
   });

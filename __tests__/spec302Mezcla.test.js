@@ -26,9 +26,10 @@ const JUEVES = '2026-12-03';
 const plano = (estilo) => StyleSheet.flatten(typeof estilo === 'function' ? estilo({ pressed: false }) : estilo) || {};
 const leer = (relativo) => fs.readFileSync(path.resolve(relativo), 'utf8');
 const bloqueEstilo = (codigo, nombre) => {
-  const una = codigo.match(new RegExp(`\\n  ${nombre}: \\{([^\\n]*)\\},\\n`));
+  const fuente = codigo.replace(/\r\n/g, '\n');
+  const una = fuente.match(new RegExp(`\\n  ${nombre}: \\{([^\\n]*)\\},\\n`));
   if (una) return una[1];
-  const m = codigo.match(new RegExp(`\\n  ${nombre}: \\{\\n([\\s\\S]*?)\\n  \\},\\n`));
+  const m = fuente.match(new RegExp(`\\n  ${nombre}: \\{\\n([\\s\\S]*?)\\n  \\},\\n`));
   return m ? m[1] : null;
 };
 // Textos anfitriones dentro de un nodo (RNTL 14 no tiene `findAll` en los elementos anfitriones).
@@ -282,7 +283,7 @@ describe('CA-7: momentos vacíos solo con su título', () => {
 describe('CA-8: Entrenos vacío', () => {
   test('sin vista previa; quien ya entrenaba ve «Elegir una rutina» (list) y quien empieza, los planes en casa', () => {
     const codigo = leer('src/components/EntrenamientosView.jsx');
-    const vacio = codigo.match(/<EstadoVacio\s+icono="activity"\s+frase="Aún no hay ejercicios hoy\."([\s\S]*?)\/>/);
+    const vacio = codigo.match(/<GuiaEstadoVacio\s+area="entrenos"\s+icono="activity"\s+titulo="Aún no hay ejercicios hoy\."([\s\S]*?)\/>/);
     expect(vacio).not.toBeNull();
     expect(codigo).not.toMatch(/vistaPrevia/);
     expect(vacio[1]).toMatch(
