@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { EncabezadoPantalla, FilaMetricas, Tarjeta } from './base';
 import MapaCalorAnual from './heatmap/MapaCalorAnual';
 import { TOKENS } from '../theme/tokens';
+import { altoBarraPestanas, estiloScrollFocoWeb, useVentanaBaja } from '../utils/barraPestanas';
+import { useSafeInsets } from '../utils/useSafeInsets';
 import { AREAS_DEL_DIA, ordenarAreas } from '../utils/waterGlassEngine';
 
 export default function HeatmapView({
@@ -18,6 +20,9 @@ export default function HeatmapView({
   onIrANutricion,
   onVolver,
 }) {
+  const insets = useSafeInsets();
+  const baja = useVentanaBaja();
+  const altoPestanas = altoBarraPestanas(insets.bottom, baja);
   const estadisticasAnio = useMemo(() => {
     const entries = Object.values(resumenAnual);
     let diasActivos = 0;
@@ -53,8 +58,8 @@ export default function HeatmapView({
 
   return (
     <ScrollView
-      style={styles.contenedor}
-      contentContainerStyle={styles.scrollContent}
+      style={[styles.contenedor, estiloScrollFocoWeb(altoPestanas)]}
+      contentContainerStyle={{ paddingBottom: altoPestanas + TOKENS.spacing.xl }}
       showsVerticalScrollIndicator={false}
     >
       <EncabezadoPantalla
@@ -92,10 +97,6 @@ export default function HeatmapView({
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    backgroundColor: TOKENS.colors.canvas,
-  },
-  scrollContent: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
 });

@@ -11,13 +11,15 @@ import { Feather } from '@expo/vector-icons';
 import { Text } from './Texto';
 import { TOKENS } from '../../theme/tokens';
 import { suscribirConfirmacion } from '../../utils/confirmacionGuardado';
-import { altoBarraPestanas } from '../../utils/barraPestanas';
+import { altoBarraPestanas, rellenoInferiorPestanas, useVentanaBaja } from '../../utils/barraPestanas';
 import { usePreferenciaMovimiento } from '../../utils/movimiento';
 
 export const DURACION_CONFIRMACION_MS = 1600;
 
 export default function ConfirmacionGuardado({ insetsBottom = 0 }) {
   const { reducir } = usePreferenciaMovimiento();
+  const baja = useVentanaBaja();
+  const rellenoInferior = rellenoInferiorPestanas(insetsBottom, baja);
   const [aviso, setAviso] = useState(null);
   const temporizadorRef = useRef(null);
 
@@ -46,8 +48,8 @@ export default function ConfirmacionGuardado({ insetsBottom = 0 }) {
       style={[
         styles.capa,
         {
-          bottom: Math.max(insetsBottom, 8),
-          height: altoBarraPestanas(insetsBottom) - Math.max(insetsBottom, 8),
+          bottom: rellenoInferior,
+          height: altoBarraPestanas(insetsBottom, baja) - rellenoInferior,
         },
       ]}
     >

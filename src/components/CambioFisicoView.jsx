@@ -15,7 +15,7 @@ import { crearRenderModalBascula } from './cambioFisico/renderModalBascula';
 import { crearRenderPieLista } from './cambioFisico/renderPieLista';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb, useVentanaBaja } from '../utils/barraPestanas';
 import { formatearDecimal } from '../utils/formatoNumero';
 import { useClaveIA } from '../utils/useClaveIA';
 import { RETARDO_TRAS_ALERTA_MS } from '../utils/textosIA';
@@ -50,6 +50,7 @@ export default function CambioFisicoView({
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
+  const baja = useVentanaBaja();
   const { fechaHoy, fechaSeleccionada, setRegistrosInternos, setPerfilInterno, fotosSeleccionadas, setFotosSeleccionadas, avisoLimiteFotos, setAvisoLimiteFotos, mensajeError, setMensajeError, analizando, setAnalizando, textoProgreso, setTextoProgreso, comparandoId, setComparandoId, modalVisible, setModalVisible, pesoSeleccionadoKg, setPesoSeleccionadoKg, pesoAjustado, setPesoAjustado, hora12, setHora12, minutos12, setMinutos12, momentoDia, setMomentoDia, fotosBase64PorRegistroRef, listaRegistros, perfilActivo, perfilReal, edadInfo, tiempoEntrenoInfo, pesoBasePerfil, alturaCmPerfil, alturaMetrosPerfil, sexoPerfil, itemsVisibles, totalChequeos, verTodoHistorial, alternarVerTodoHistorial, expandidos, alternarExpandido, ultimoPesoConocido } = useEstadoCambioFisico({ cambiosExternos, perfilExterno, perfilUsuario });
   const { guardarPesoRapido, cambiarObjetivo, abrirCamara, abrirGaleria, quitarFotoSeleccionada, limpiarFotosSeleccionadas, abrirMenuInteractivoPreAnalisis, ajustarPesoBascula, ajustarHora12, ajustarMinutos12, confirmarYAnalizarCambioFisico, manejarComparacionEnUnToque, borrarRegistro } = useAccionesCambioFisico({ alturaCmPerfil, alturaMetrosPerfil, analizando, comidasHoy, comparandoId, entrenamientosHoy, fotosBase64PorRegistroRef, fotosSeleccionadas, hora12, listaRegistros, minutos12, momentoDia, onCambioFisicoActualizado, onPerfilActualizado, perfilActivo, perfilReal, pesoAjustado, pesoBasePerfil, pesoSeleccionadoKg, setAnalizando, setAvisoLimiteFotos, setComparandoId, setFotosSeleccionadas, setHora12, setMensajeError, setMinutos12, setModalVisible, setMomentoDia, setPerfilInterno, setPesoAjustado, setPesoSeleccionadoKg, setRegistrosInternos, setTextoProgreso, sexoPerfil, ultimoPesoConocido });
 
@@ -117,7 +118,7 @@ export default function CambioFisicoView({
       : undefined;
 
   // Spec 290 (CA-9): la lista deja abajo el hueco de las pestañas y de la barra «Anotar peso», como Inicio.
-  const altoFijoAbajo = altoBarraPestanas(insets.bottom) + ALTO_BARRA_ACCION_FIJA;
+  const altoFijoAbajo = altoBarraPestanas(insets.bottom, baja) + ALTO_BARRA_ACCION_FIJA;
   const huecoBarra = { paddingBottom: altoFijoAbajo + TOKENS.spacing.md };
   const extraLista = useMemo(() => ({ claveIA, expandidos, verTodoHistorial }), [claveIA, expandidos, verTodoHistorial]);
 

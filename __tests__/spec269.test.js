@@ -316,8 +316,8 @@ describe('CA-9 y CA-10: barras con poco alto en la web', () => {
   });
 
   test('altos de la barra de pestañas y padding de las barras fijas', () => {
-    expect(barraPestanas.altoBarraPestanas(0, true)).toBe(52);
-    expect(barraPestanas.altoBarraPestanas(0)).toBe(64);
+    expect(barraPestanas.altoBarraPestanas(0, true)).toBe(53);
+    expect(barraPestanas.altoBarraPestanas(0)).toBe(77);
     expect(barraPestanas.paddingBarraAccion(true)).toBe(4);
     expect(barraPestanas.paddingBarraAccion()).toBe(16);
   });

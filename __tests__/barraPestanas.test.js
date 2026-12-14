@@ -10,6 +10,7 @@ import BarraNavegacionInferior from '../src/components/BarraNavegacionInferior';
 import { anchoIndicadorPestana, escalaEtiquetaPestanas, pestanasSoloIcono } from '../src/utils/barraPestanas';
 import { anchoTextoEstimado } from '../src/utils/anchoTexto';
 import { fijarTamanoTexto } from '../src/utils/estadoPantalla';
+import { TOKENS } from '../src/theme/tokens';
 
 const ETIQUETAS = ['Inicio', 'Entrenos', 'Nutrición', 'Físico', 'Estudio'];
 
@@ -71,14 +72,33 @@ describe('pestanasSoloIcono', () => {
     expect(anchoTextoEstimado('', { fontSize: 10 })).toBe(0);
   });
 
-  test('indicador: 56 como mucho y nunca más ancho que la pestaña − 4', () => {
-    expect(anchoIndicadorPestana(78)).toBe(56);
+  test('indicador: 54 como mucho y nunca más ancho que la pestaña − 4', () => {
+    expect(anchoIndicadorPestana(78)).toBe(54);
     expect(anchoIndicadorPestana(39)).toBe(35);
-    expect(anchoIndicadorPestana(undefined)).toBe(56);
+    expect(anchoIndicadorPestana(undefined)).toBe(54);
   });
 });
 
 describe('BarraNavegacionInferior con el ancho y la letra reales', () => {
+  test('Spec 327: el acento visible y la selección accesible cambian juntos en las cinco pestañas', async () => {
+    const vistas = ['bienvenida', 'tracker', 'nutricion', 'fisico', 'estudio'];
+    const areas = ['inicio', 'entrenos', 'nutricion', 'fisico', 'estudio'];
+    const paleta = TOKENS.colors.maqueta;
+    const onCambiarVista = jest.fn();
+    const barra = await render(<BarraNavegacionInferior vistaActiva={vistas[0]} onCambiarVista={onCambiarVista} />);
+
+    for (const [i, vistaActiva] of vistas.entries()) {
+      await barra.rerender(<BarraNavegacionInferior vistaActiva={vistaActiva} onCambiarVista={onCambiarVista} />);
+      expect(screen.getAllByRole('tab', { selected: true })).toEqual([
+        screen.getByRole('tab', { name: ETIQUETAS[i] }),
+      ]);
+      for (const [j, etiqueta] of ETIQUETAS.entries()) {
+        const color = i === j ? paleta.areas[areas[i]].acento : paleta.tintaSecundaria;
+        expect(screen.getByText(etiqueta)).toHaveStyle({ color });
+      }
+    }
+  });
+
   test('390 px y letra normal: etiquetas visibles en una línea (tope = escala efectiva, 1)', async () => {
     ventana(390);
     await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={jest.fn()} />);
@@ -106,13 +126,13 @@ describe('BarraNavegacionInferior con el ancho y la letra reales', () => {
     expect(screen.getByRole('tab', { name: 'Nutrición' })).toBeSelected();
   });
 
-  test('195 px (zoom 200 %): nombres con escala 1 y el indicador mide 35', async () => {
+  test('195 px (zoom 200 %): nombres con escala 1 y el indicador mide 31', async () => {
     ventana(195, 422);
     await render(<BarraNavegacionInferior vistaActiva="bienvenida" onCambiarVista={jest.fn()} />);
     ETIQUETAS.forEach((t) => expect(screen.getByText(t).props.maxFontSizeMultiplier).toBe(1));
     const indicadores = screen.getAllByTestId('indicador-pestana', { includeHiddenElements: true });
     expect(indicadores).toHaveLength(5);
-    indicadores.forEach((n) => expect(StyleSheet.flatten(n.props.style).width).toBe(35));
+    indicadores.forEach((n) => expect(StyleSheet.flatten(n.props.style).width).toBe(31));
   });
 
   test('cambiar a «Más grande» con la barra montada sigue mostrando las etiquetas', async () => {

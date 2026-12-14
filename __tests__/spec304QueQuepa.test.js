@@ -54,9 +54,9 @@ describe('CA-1: vacíos sin filas fantasma', () => {
 
 describe('CA-2: nada tapado por lo fijo', () => {
   test('Inicio: hueco = pestañas + barra Registrar (alto medido, Spec 308) + spacing.xl', () => {
-    expect(leer('src/components/MenuBienvenida.jsx')).toMatch(
-      /paddingBottom: altoBarraPestanas\(insets\.bottom\) \+ altoBarraRegistrar \+ TOKENS\.spacing\.xl/
-    );
+    const inicio = leer('src/components/MenuBienvenida.jsx');
+    expect(inicio).toMatch(/altoFijoAbajo = altoBarraPestanas\(insets\.bottom, baja\) \+ \(puedeRegistrar \? altoBarraRegistrar : 0\)/);
+    expect(inicio).toMatch(/paddingBottom: altoFijoAbajo \+ TOKENS\.spacing\.xl/);
   });
 
   test('Estudio: hueco = pestañas + barra fija medida + spacing.xl', () => {

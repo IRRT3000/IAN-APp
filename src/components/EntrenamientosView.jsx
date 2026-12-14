@@ -102,7 +102,7 @@ import { fechaDeBorrador } from '../utils/borradorSesion';
 import { fechaPermitida } from '../utils/semanasNavegables';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
-import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { altoBarraPestanas, estiloScrollFocoWeb, useVentanaBaja } from '../utils/barraPestanas';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 import {
   BannerHistorial,
@@ -277,6 +277,8 @@ export default function EntrenamientosView({
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
+  const baja = useVentanaBaja();
+  const altoPestanas = altoBarraPestanas(insets.bottom, baja);
   // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
   const hoyDinamico = useFechaHoy();
   // Spec 209 (CA-1): en Entrenos, la tira marca solo los días con algún entreno (fuerza o cardio).
@@ -1307,8 +1309,8 @@ export default function EntrenamientosView({
           />
           )
         }
-        style={estiloScrollFocoWeb(altoBarraPestanas(insets.bottom))}
-        contentContainerStyle={styles.listaContenido}
+        style={estiloScrollFocoWeb(altoPestanas)}
+        contentContainerStyle={{ paddingBottom: altoPestanas + TOKENS.spacing.xl }}
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -1672,7 +1674,6 @@ const T = TOKENS.typography;
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    backgroundColor: C.canvas,
   },
   bloque: { marginBottom: TOKENS.layout.cardGap },
   borradorPendiente: { gap: TOKENS.spacing.sm },
@@ -1685,9 +1686,6 @@ const styles = StyleSheet.create({
   // Spec 116: debajo de la cifra de la semana.
   textoVentana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   encabezadoLista: { marginTop: TOKENS.spacing.sm },
-  listaContenido: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
-  },
   tarjetaEntrenamiento: {
     paddingVertical: TOKENS.spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,

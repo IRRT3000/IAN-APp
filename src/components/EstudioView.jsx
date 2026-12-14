@@ -752,7 +752,6 @@ export default function EstudioView({
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    backgroundColor: TOKENS.colors.canvas,
   },
   contenedorFiltros: {
     marginBottom: TOKENS.spacing.sm,

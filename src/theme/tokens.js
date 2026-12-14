@@ -186,6 +186,7 @@ export const TOKENS = {
     pestanas: {
       anchoIndicador: 54, radioIndicador: 22, rellenoIndicador: 6, margenIndicador: 4,
       icono: 22, rellenoHorizontal: 10, rellenoSuperior: 9, rellenoInferior: 15, bordeSuperior: 1,
+      interlineadoEtiqueta: 14,
     },
     anillos: {
       diametro: 72, radio: 32, icono: 25, margenInferior: 7, separacionFilas: 19,

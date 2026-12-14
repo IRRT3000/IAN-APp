@@ -95,7 +95,7 @@ import { estadoMeta } from '../utils/estadoMeta';
 import { esAproximado, textoExcesoKcal } from '../utils/textosNutricion';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
-import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb, useVentanaBaja } from '../utils/barraPestanas';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
 
 export default function NutricionView({
@@ -120,6 +120,7 @@ export default function NutricionView({
 }) {
   // Spec 105c: en la web, el foco por Tab no queda detrás de la barra de pestañas.
   const insets = useSafeInsets();
+  const baja = useVentanaBaja();
   // Spec 135 (D2): «hoy» cambia solo al pasar la medianoche; la fecha elegida lo sigue si estaba en hoy.
   const fechaHoy = useFechaHoy();
   const [fechaSeleccionada, setFechaSeleccionada] = useFechaSeleccionadaDeHoy(fechaHoy);
@@ -901,7 +902,7 @@ export default function NutricionView({
     const alto = Math.round(e.nativeEvent.layout.height);
     if (alto > 0) setAltoBarraAnotar(alto);
   };
-  const altoFijoAbajo = altoBarraPestanas(insets.bottom) + altoBarraAnotar;
+  const altoFijoAbajo = altoBarraPestanas(insets.bottom, baja) + altoBarraAnotar;
   // Spec 160 (CA-1/CA-3): sin comidas en el día (no «totales en 0»: una comida manual de 0 kcal cuenta), en vez
   // de «0 kcal» y tres macros en 0, una línea que invita a registrar: hoy abre la hoja «Anotar comida»; en un día
   // pasado, el registro a mano.
@@ -1483,7 +1484,7 @@ const C = TOKENS.colors;
 const T = TOKENS.typography;
 
 const styles = StyleSheet.create({
-  contenedor: { flex: 1, backgroundColor: C.canvas },
+  contenedor: { flex: 1 },
   bloque: { marginBottom: TOKENS.layout.cardGap },
   // Spec 093: texto y «Completar perfil» cuando no hay meta que mostrar.
   bloqueSinMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: TOKENS.spacing.ms },

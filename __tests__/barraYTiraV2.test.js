@@ -35,10 +35,12 @@ describe('Barra de pestañas v2', () => {
     expect(screen.getByRole('tab', { name: 'Inicio' })).toBeSelected();
   });
 
-  it('altoBarraPestanas: área útil + inset con mínimo 8', () => {
-    expect(altoBarraPestanas(0)).toBe(64);
-    expect(altoBarraPestanas(24)).toBe(80);
-    expect(altoBarraPestanas(undefined)).toBe(64);
+  it('altoBarraPestanas: borde, área útil y relleno inferior seguro', () => {
+    expect(altoBarraPestanas(0)).toBe(77);
+    expect(altoBarraPestanas(15)).toBe(77);
+    expect(altoBarraPestanas(20)).toBe(82);
+    expect(altoBarraPestanas(24)).toBe(86);
+    expect(altoBarraPestanas(undefined)).toBe(77);
   });
 });
 

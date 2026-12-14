@@ -59,20 +59,31 @@ describe('CA-1: el aviso de guardado no tapa (Spec 312: abajo, sobre la barra fi
 });
 
 describe('CA-2: las barras fijas no tapan', () => {
-  test('Estudio: la fila de la barra no se apila; con letra grande el cronómetro va solo con icono', () => {
+  test('Estudio: las acciones quedan en una fila y el cronómetro se abrevia con letra grande o poco ancho', () => {
     const codigo = leer('src/components/EstudioView.jsx');
     expect(codigo).not.toMatch(/apilarBarra|filaBarraApilada/);
+    expect(codigo).toMatch(/filaBarra: \{ flexDirection: 'row'/);
     expect(codigo).toMatch(/const cronoSoloIcono = barraEstrecha \|\| escalaTexto > 1;/);
+    expect(codigo).toMatch(/texto=\{cronoSoloIcono \? 'Crono' : 'Cronómetro'\}/);
+    expect(codigo).toMatch(/etiqueta="Cronómetro de estudio: iniciar"/);
+  });
+
+  test('Estudio: el hueco de la lista usa el alto medido de la barra fija', () => {
+    const codigo = leer('src/components/EstudioView.jsx');
+    expect(codigo).toMatch(/onLayout=\{medirBarra\}/);
+    expect(codigo).toMatch(/const altoBarraFija = medidaBarra\.alto > 0 \? medidaBarra\.alto : ALTO_BARRA_ACCION_FIJA;/);
+    expect(codigo).toMatch(/paddingBottom: altoBarraPestanas\(insets\.bottom, baja\) \+ altoBarraFija \+ TOKENS\.spacing\.xl/);
   });
 
   test('Inicio y Nutrición usan el alto medido de su barra fija', () => {
     const inicio = leer('src/components/MenuBienvenida.jsx');
     expect(inicio).toMatch(/onLayout=\{medirBarraRegistrar\}/);
-    expect(inicio).toMatch(/\+ altoBarraRegistrar \+ TOKENS\.spacing\.xl/);
+    expect(inicio).toMatch(/altoBarraPestanas\(insets\.bottom, baja\) \+ \(puedeRegistrar \? altoBarraRegistrar : 0\)/);
+    expect(inicio).toMatch(/paddingBottom: altoFijoAbajo \+ TOKENS\.spacing\.xl/);
     expect(leer('src/components/inicio/BotonRegistrar.jsx')).toMatch(/onLayout=\{onLayout\}/);
     const nutricion = leer('src/components/NutricionView.jsx');
     expect(nutricion).toMatch(/onLayout=\{medirBarraAnotar\}/);
-    expect(nutricion).toMatch(/const altoFijoAbajo = altoBarraPestanas\(insets\.bottom\) \+ altoBarraAnotar;/);
+    expect(nutricion).toMatch(/const altoFijoAbajo = altoBarraPestanas\(insets\.bottom, baja\) \+ altoBarraAnotar;/);
   });
 
   test('Estudio: al llegar el resultado de IA la lista se desplaza hasta él si queda bajo la barra', () => {

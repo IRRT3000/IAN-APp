@@ -9,7 +9,6 @@ export const estilosParte1 = {
 
   contenedor: {
     flex: 1,
-    backgroundColor: TOKENS.colors.canvas,
   },
 
   textoContadorFotos: {

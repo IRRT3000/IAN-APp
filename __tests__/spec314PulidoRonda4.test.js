@@ -48,15 +48,16 @@ describe('CA-1: el aviso de guardado se pinta sobre la barra de pestañas', () =
     const estilo = await montar(24);
     expect(estilo.bottom).toBe(24);
     expect(estilo.height).toBe(altoBarraPestanas(24) - 24);
-    expect(estilo.height).toBe(TOKENS.touchTarget.barHeight);
+    expect(estilo.height).toBe(62);
     expect(estilo.justifyContent).toBe('center');
     expect(estilo.top).toBeUndefined();
   });
 
-  test('con inset 0: bottom mínimo de 8', async () => {
+  test('con inset 0: bottom mínimo de la maqueta', async () => {
     const estilo = await montar(0);
-    expect(estilo.bottom).toBe(8);
-    expect(estilo.height).toBe(altoBarraPestanas(0) - 8);
+    const minimo = TOKENS.maqueta.pestanas.rellenoInferior;
+    expect(estilo.bottom).toBe(minimo);
+    expect(estilo.height).toBe(altoBarraPestanas(0) - minimo);
   });
 
   test('sigue sin bloquear los toques', async () => {

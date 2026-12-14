@@ -11,6 +11,7 @@ import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import BarraNavegacionInferior from './src/components/BarraNavegacionInferior';
 import CambioFisicoView from './src/components/CambioFisicoView';
 import EntrenamientosView from './src/components/EntrenamientosView';
@@ -60,6 +61,7 @@ import { calcularContextoHabitos } from './src/utils/waterGlassEngine';
 import { cargarCheckins } from './src/services/checkin';
 import { ESTADO_NAVEGACION_INICIAL, navegarA, registrarRapido } from './src/utils/registroRapido';
 import { TOKENS, temaActivo } from './src/theme/tokens';
+import { areaDeVista } from './src/utils/barraPestanas';
 import { marcarFuentesListas } from './src/theme/fuentes';
 import { debeAbrirBienvenida } from './src/utils/useMetaNutricionActiva';
 import { useSafeInsets } from './src/utils/useSafeInsets';
@@ -735,6 +737,10 @@ function AppPrincipal() {
     );
   };
 
+  const { fondo, areas } = TOKENS.colors.maqueta;
+  const { centroX, centroY, radioX, radioY } = TOKENS.maqueta.resplandor;
+  const pico = areas[areaDeVista(vistaActiva)].pico;
+
   return (
     <View style={styles.contenedorRoot}>
       <StatusBar style={temaActivo() === 'claro' ? 'dark' : 'light'} />
@@ -742,12 +748,36 @@ function AppPrincipal() {
         style={[
           styles.contenedorPrincipal,
           {
+            backgroundColor: fondo,
             paddingTop: insets.top,
             paddingLeft: Math.max(insets.left, TOKENS.layout.screenMargin),
             paddingRight: Math.max(insets.right, TOKENS.layout.screenMargin),
           },
         ]}
       >
+        <View
+          pointerEvents="none"
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={StyleSheet.absoluteFill}
+        >
+          <Svg width="100%" height={radioY} testID="resplandor-area">
+            <Defs>
+              <RadialGradient id="resplandor-area-fondo" cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor={pico} />
+                <Stop offset="1" stopColor={fondo} />
+              </RadialGradient>
+            </Defs>
+            <Ellipse
+              cx={`${centroX * 100}%`}
+              cy={centroY}
+              rx={radioX}
+              ry={radioY}
+              fill="url(#resplandor-area-fondo)"
+            />
+          </Svg>
+        </View>
         <View style={styles.areaContenido}>
           <Animated.View
             key={`${vistaActiva}-${versionDatos}`}
@@ -857,7 +887,6 @@ const styles = StyleSheet.create({
   },
   contenedorPrincipal: {
     flex: 1,
-    backgroundColor: TOKENS.colors.canvas,
     paddingBottom: 0,
     width: '100%',
     maxWidth: TOKENS.layout.anchoMaxApp,

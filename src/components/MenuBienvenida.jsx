@@ -21,7 +21,7 @@ import BotonRegistrar, { ALTO_BARRA_REGISTRAR } from './inicio/BotonRegistrar';
 import HojaRegistro from './inicio/HojaRegistro';
 import { useSafeInsets } from '../utils/useSafeInsets';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
-import { altoBarraPestanas, estiloScrollFocoWeb } from '../utils/barraPestanas';
+import { altoBarraPestanas, estiloScrollFocoWeb, useVentanaBaja } from '../utils/barraPestanas';
 import TarjetaConsejoDelDia, { TarjetaConsejoSinClave } from './inicio/TarjetaConsejoDelDia';
 import { useClaveIA } from '../utils/useClaveIA';
 import { construirContextoConsejo, franjaDelDia } from '../utils/consejoDiario';
@@ -255,13 +255,11 @@ export default function MenuBienvenida({
   // Spec 304 (CA-2): el aire pasa a spacing.xl para que el último elemento se vea entero.
   // Spec 308 (CA-2): el alto de la barra es el medido (con letra grande crece); la constante es el inicial.
   const insets = useSafeInsets();
+  const baja = useVentanaBaja();
   const [altoBarraRegistrar, setAltoBarraRegistrar] = useState(ALTO_BARRA_REGISTRAR);
   const medirBarraRegistrar = (e) => {
     const alto = Math.round(e.nativeEvent.layout.height);
     if (alto > 0) setAltoBarraRegistrar(alto);
-  };
-  const huecoRegistrar = {
-    paddingBottom: altoBarraPestanas(insets.bottom) + altoBarraRegistrar + TOKENS.spacing.xl,
   };
 
   const metaProteinas = Number(meta?.proteinas) > 0 ? Number(meta.proteinas) : 0;
@@ -506,6 +504,7 @@ export default function MenuBienvenida({
   );
 
   const puedeRegistrar = typeof onRegistrar === 'function';
+  const altoFijoAbajo = altoBarraPestanas(insets.bottom, baja) + (puedeRegistrar ? altoBarraRegistrar : 0);
 
   // Spec 116 (RF-1): «Activo 9 de los últimos 14 días»; hoy cuenta en vivo.
   // Spec 136 (I3): solo cuentan las áreas marcadas, como la meta («Activo» y «0 de 3 días» no se contradicen).
@@ -683,7 +682,7 @@ export default function MenuBienvenida({
 
   return (
     <View style={styles.raiz}>
-    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoBarraPestanas(insets.bottom) + (puedeRegistrar ? altoBarraRegistrar : 0))]} contentContainerStyle={[styles.scrollContent, puedeRegistrar && huecoRegistrar]} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
+    <ScrollView ref={scrollRef} testID="scroll-inicio" style={[styles.scrollView, estiloScrollFocoWeb(altoFijoAbajo)]} contentContainerStyle={{ paddingBottom: altoFijoAbajo + TOKENS.spacing.xl }} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
       <EncabezadoPantalla
         sinInsetSuperior
         titulo={titulo}
@@ -941,9 +940,6 @@ export default function MenuBienvenida({
 const styles = StyleSheet.create({
   raiz: { flex: 1 },
   scrollView: { flex: 1 },
-  scrollContent: {
-    paddingBottom: TOKENS.layout.bottomBarClearance + TOKENS.spacing.xl, // Spec 038: hueco para la barra de pestañas anclada
-  },
   bloque: { marginBottom: TOKENS.layout.cardGap },
   encabezadoMes: { marginTop: TOKENS.spacing.sm },
   leyendaMes: { marginTop: TOKENS.spacing.ms },

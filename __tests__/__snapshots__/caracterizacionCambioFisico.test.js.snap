@@ -4,7 +4,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
 <View
   style={
     {
-      "backgroundColor": "#000000",
       "flex": 1,
     }
   }
@@ -206,7 +205,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
     }
     contentContainerStyle={
       {
-        "paddingBottom": 190,
+        "paddingBottom": 196,
       }
     }
     data={
@@ -2102,7 +2101,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           "zIndex": 5,
         },
         {
-          "bottom": 90,
+          "bottom": 96,
           "paddingVertical": 16,
         },
       ]
@@ -2291,7 +2290,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
 <View
   style={
     {
-      "backgroundColor": "#000000",
       "flex": 1,
     }
   }
@@ -2591,7 +2589,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     }
     contentContainerStyle={
       {
-        "paddingBottom": 190,
+        "paddingBottom": 196,
       }
     }
     data={[]}
@@ -3744,7 +3742,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           "zIndex": 5,
         },
         {
-          "bottom": 90,
+          "bottom": 96,
           "paddingVertical": 16,
         },
       ]
@@ -5281,7 +5279,6 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
 <View
   style={
     {
-      "backgroundColor": "#000000",
       "flex": 1,
     }
   }
@@ -5376,7 +5373,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     }
     contentContainerStyle={
       {
-        "paddingBottom": 190,
+        "paddingBottom": 196,
       }
     }
     data={[]}
@@ -6215,7 +6212,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           "zIndex": 5,
         },
         {
-          "bottom": 90,
+          "bottom": 96,
           "paddingVertical": 16,
         },
       ]
