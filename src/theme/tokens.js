@@ -13,6 +13,77 @@ const FONT_SIZE = { xs: 12, sm: 13, md: 14, base: 16, lg: 17, xl: 22, xxl: 28, d
 // Cifra grande de métrica: fuera de la escala de texto a propósito.
 const TAMANO_METRICA_XL = 48;
 
+// Spec 326: paleta de la maqueta para Inicio, Entrenos, Nutrición, Estudio y Físico.
+const MAQUETA_OSCURA = {
+  fondo: '#000000',
+  tarjeta: '#212220',
+  tinta: '#FAF8F2',
+  tintaSecundaria: '#C3C1BA',
+  tintaSobreAcento: '#171815',
+  botonSecundario: '#41423F',
+  barraPestanas: '#161715',
+  pista: '#424440',
+  areas: {
+    inicio: { acento: '#8CCBA5', pico: '#2D4135', iconoAnillo: '#A9D7B9' },
+    entrenos: { acento: '#ECA799', pico: '#4C3531', iconoAnillo: '#F0BCB0' },
+    nutricion: { acento: '#E3AF82', pico: '#49382A', iconoAnillo: '#E9C29F' },
+    agua: { acento: '#79C8E0', pico: '#274048', iconoAnillo: '#9BD4E5' },
+    estudio: { acento: '#C8ADE6', pico: '#40374A', iconoAnillo: '#D5C1E9' },
+    animo: { acento: '#CDBA7A', pico: '#423C27', iconoAnillo: '#D9CA99' },
+    sueno: { acento: '#9EBBF2', pico: '#333C4D', iconoAnillo: '#B6CBF2' },
+    fisico: { acento: '#AFC488', pico: '#383F2C', iconoAnillo: '#C3D2A4' },
+  },
+  mapa: {
+    contorno: '#F9F8F4',
+    // fondo es la muestra original. fondoCelda y tintaCelda incorporan saturate(.65) del CSS.
+    niveles: [
+      { fondo: '#353734', fondoCelda: '#353735', tintaCelda: '#FFFFFF' },
+      { fondo: '#545E53', fondoCelda: '#565D56', tintaCelda: '#FFFFFF' },
+      { fondo: '#748B75', fondoCelda: '#7A897A', tintaCelda: '#121512' },
+      { fondo: '#95B89A', fondoCelda: '#9EB5A1', tintaCelda: '#121512' },
+      { fondo: '#C1EBC7', fondoCelda: '#CCE7D0', tintaCelda: '#121512' },
+    ],
+  },
+  macros: { proteina: '#8DC8AD', carbohidratos: '#93A7AA', grasa: '#BE9C8E' },
+  anillos: { pista: '#414440', pistaVacia: '#656963' },
+  brilloMetaAgua: '#79C8E066',
+};
+
+const MAQUETA_CLARA = {
+  fondo: '#F4F3EF',
+  tarjeta: '#FFFFFF',
+  tinta: '#232420',
+  tintaSecundaria: '#595B54',
+  tintaSobreAcento: '#FFFFFF',
+  botonSecundario: '#DEDFD9',
+  barraPestanas: '#FFFFFF',
+  pista: '#DEDFD9',
+  areas: {
+    inicio: { acento: '#2C6043', pico: '#D7E1DB', iconoAnillo: '#2A503A' },
+    entrenos: { acento: '#78433A', pico: '#E5DBDA', iconoAnillo: '#623B33' },
+    nutricion: { acento: '#714A25', pico: '#E4DDD6', iconoAnillo: '#5D4024' },
+    agua: { acento: '#125D70', pico: '#D2E0E4', iconoAnillo: '#164E5B' },
+    estudio: { acento: '#5E4975', pico: '#E0DCE5', iconoAnillo: '#4F3F5F' },
+    animo: { acento: '#62531C', pico: '#E1DED4', iconoAnillo: '#52471D' },
+    sueno: { acento: '#3E537E', pico: '#DADEE6', iconoAnillo: '#374766' },
+    fisico: { acento: '#4B5B2A', pico: '#DDE0D7', iconoAnillo: '#414D27' },
+  },
+  mapa: {
+    contorno: '#232421',
+    niveles: [
+      { fondo: '#EEEFEB', fondoCelda: '#EEEFEC', tintaCelda: '#121512' },
+      { fondo: '#C9D9C9', fondoCelda: '#CDD7CD', tintaCelda: '#121512' },
+      { fondo: '#94B299', fondoCelda: '#9CAF9F', tintaCelda: '#121512' },
+      // Verde 124 en vez de 125 para que la tinta blanca supere 4,5:1 tras desaturar.
+      { fondo: '#588165', fondoCelda: '#637C6B', tintaCelda: '#FFFFFF' },
+      { fondo: '#2C553A', fondoCelda: '#375140', tintaCelda: '#FFFFFF' },
+    ],
+  },
+  macros: { proteina: '#32665B', carbohidratos: '#4A6A6F', grasa: '#8C5A47' },
+  anillos: { pista: '#E4E6E2', pistaVacia: '#B7BCB5' },
+  brilloMetaAgua: '#4387A955',
+};
+
 export const TOKENS = {
   // Spec 074: paleta v3 «Grafito y salvia» (specs/072-ui-premium/decision-paleta.md). Mismos nombres
   // de token que en v1/v2 para no romper el código; cambian los valores. Un solo acento (salvia).
@@ -99,6 +170,43 @@ export const TOKENS = {
       // el nivel 0 (borderControl).
       bordeActividad: '#B5B2AB',
     },
+    maqueta: MAQUETA_OSCURA,
+  },
+
+  // Spec 326: medidas CSS de las vistas de la maqueta.
+  maqueta: {
+    resplandor: { centroX: 0.21, centroY: 0, radioX: 510, radioY: 365 },
+    pantalla: { margenHorizontal: 18, margenSuperior: 30, margenFecha: 6, iconoAjustes: 24, margenAjustes: 7 },
+    tarjeta: { radio: 21, relleno: 18, separacion: 16, borde: 0 },
+    botones: {
+      radio: 13, altoPrimario: 52, altoSecundario: 45, anchoRapido: 168, anchoBuscar: 52,
+      separacionIcono: 7, separacionEnlace: 6, separacionAcciones: 8, margenAcciones: 14,
+      rellenoPieSuperior: 12, rellenoPieInferior: 14,
+    },
+    pestanas: {
+      anchoIndicador: 54, radioIndicador: 22, rellenoIndicador: 6, margenIndicador: 4,
+      icono: 22, rellenoHorizontal: 10, rellenoSuperior: 9, rellenoInferior: 15, bordeSuperior: 1,
+    },
+    anillos: {
+      diametro: 72, radio: 32, icono: 25, margenInferior: 7, separacionFilas: 19,
+      rellenoVertical: 20, rellenoHorizontal: 8, margenSuperior: 22, margenEtiqueta: 3,
+      trazoEnCurso: 4.5, trazoMeta: 5.5, trazoVacio: 3, guionesVacio: [6, 4.05],
+      brilloRadio: 4, brilloOpacidad: 0.44,
+      insignia: { diametro: 25, borde: 3, icono: 14, trazo: 3, derecha: -1 },
+    },
+    mapa: {
+      columnas: 7, separacion: 5, altoCelda: 24, radioCelda: 7, margenVertical: 13,
+      muestra: 15, radioMuestra: 4, anchoContorno: 2, separacionContorno: 1,
+    },
+    semana: { margenSuperior: 10, margenInferior: 5, separacion: 4, rellenoVertical: 8, radio: 14, margenDia: 4 },
+    rango: { margenSuperior: 24, margenHorizontal: 6 },
+    barras: {
+      altoCalorias: 9, altoAgua: 9, altoMacro: 6, radio: 10, margenSuperior: 12, margenInferior: 8,
+      margenSuperiorMacro: 10, separacionMacros: 14, margenBloqueMacros: 22, margenCifraMacro: 6,
+    },
+    halo: { diametro: 70, icono: 35, opacidad: 0.14, margenInferior: 16 },
+    vacio: { rellenoVertical: 24, rellenoHorizontal: 20, margenTextoSuperior: 8, margenTextoInferior: 20, margenEnlace: 17 },
+    tipografia: { titulo: 32, cifra: 44, cifraMacro: 25, tituloVacio: 24, fecha: 14, pestana: 12 },
   },
 
   spacing: {
@@ -265,6 +373,7 @@ export const PALETA_CLARA = {
     level4: { bg: '#1A1917', border: '#1A1917', text: '#FFFFFF' },
     bordeActividad: '#4F4C47',
   },
+  maqueta: MAQUETA_CLARA,
 };
 
 let temaActual = 'oscuro';
