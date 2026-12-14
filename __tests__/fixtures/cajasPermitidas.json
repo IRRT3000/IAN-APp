@@ -1,6 +1,5 @@
 {
   "cajas": {
-    "src/components/BarraNavegacionInferior.jsx:fondoIndicador": "control: indicador de la pestaña activa",
     "src/components/CalculadoraPesoModal.jsx:tarjetaFlotante": "contenedor de hoja o modal",
     "src/components/CalculadoraPesoModal.jsx:botonAccionPrincipal": "control (botón, chip, campo o selector)",
     "src/components/CatalogoEjerciciosModal.jsx:botonCrearPildora": "control (botón, chip, campo o selector)",
@@ -114,7 +113,6 @@
     "src/components/entrenamientos/TarjetaPlanCero.jsx:tarjeta": "pendiente: caja decorativa a quitar en otra spec",
     "src/components/entrenamientos/TarjetaProximaSesion.jsx:tarjeta": "pendiente: caja decorativa a quitar en otra spec",
     "src/components/entrenamientos/TarjetaRutina.jsx:tarjeta": "pendiente: caja decorativa a quitar en otra spec",
-    "src/components/estudio/BarraCronometroEstudio.jsx:botonIcono": "control (botón, chip, campo o selector)",
     "src/components/estudio/HojaMateriaCronometro.jsx:tarjeta": "contenedor de hoja o modal",
     "src/components/estudio/HojaMetaEstudio.jsx:tarjeta": "contenedor de hoja o modal",
     "src/components/estudio/HojaMetaEstudio.jsx:input": "control (botón, chip, campo o selector)",
@@ -159,6 +157,12 @@
     "src/components/onboarding/estilosParte2.js:timelineBadgePill": "pendiente: indicador o aviso a revisar",
     "src/components/onboarding/estilosParte3.js:celebOuterRing": "pendiente: indicador o aviso a revisar",
     "src/components/onboarding/estilosParte3.js:celebInnerCircle": "pendiente: indicador o aviso a revisar"
+  },
+  "agrupacionesMaqueta": {
+    "src/components/EntrenamientosView.jsx:tarjetaResumen": "Spec 328: resumen de entrenos",
+    "src/components/NutricionView.jsx:tarjetaResumen": "Spec 328: calorías con macros",
+    "src/components/NutricionView.jsx:bloqueComidas": "Spec 328: comidas del día",
+    "src/components/nutricion/TarjetaAgua.jsx:tarjetaMaqueta": "Spec 328: agua"
   },
   "tarjetas": {
     "src/components/HeatmapView.jsx": "pendiente: uso de <Tarjeta a quitar en otra spec",

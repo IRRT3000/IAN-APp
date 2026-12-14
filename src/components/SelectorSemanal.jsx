@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import Tocable from './base/Tocable';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Tocable, { OPACIDAD_PRESIONADO } from './base/Tocable';
 import { Feather } from '@expo/vector-icons';
 import { Text } from './base/Texto';
 import Animated, {
@@ -13,6 +13,7 @@ import { vibrarSeleccionBascula } from '../services/haptics';
 import { TOKENS } from '../theme/tokens';
 import { etiquetaDiaSelector } from '../utils/etiquetasFecha';
 import Pulsable from './base/Pulsable';
+import { manejarEspacio } from '../utils/teclaEspacio';
 import {
   diaMasRecienteDeSemana,
   diasDeVentana,
@@ -23,6 +24,12 @@ import {
 } from '../utils/semanasNavegables';
 import { DIAS_SEMANA_CORTO } from '../utils/dateUtilsLocal';
 
+const M = TOKENS.maqueta;
+const T = TOKENS.typography;
+const MINIMO_TACTIL = TOKENS.touchTarget.minSize;
+const ICONO_FLECHA = 20;
+const ESPACIO_FLECHA = (MINIMO_TACTIL - ICONO_FLECHA) / 2;
+const DIAS_POR_FILA_ESTRECHA = 4;
 
 /**
  * Arreglo inmutable de los 7 días de la ventana (Spec 141: semana de lunes a domingo, `lunesDe(hoy) − 7k`).
@@ -60,6 +67,8 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
   tieneActividad,
   onPress,
   onMedir,
+  acento,
+  anchoCelda,
 }) {
   const scale = useSharedValue(1);
 
@@ -84,10 +93,21 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
   const futuro = item.futuro === true;
   const seleccionado = !futuro && estaSeleccionado;
   const conActividad = !futuro && tieneActividad;
+  const Control = acento ? Pressable : Tocable;
+  const { tinta, tintaSecundaria, tintaSobreAcento } = TOKENS.colors.maqueta;
+  const colorInicial = seleccionado ? tintaSobreAcento : futuro ? tintaSecundaria : tinta;
+  const colorDia = item.esHoy && !seleccionado ? acento : colorInicial;
 
   return (
-    <Animated.View style={[styles.envoltorioCelda, estiloAnimado]} onLayout={(e) => onMedir?.(item.fecha, e)}>
-      <Tocable
+    <Animated.View
+      style={[
+        acento ? styles.envoltorioMaqueta : styles.envoltorioCelda,
+        anchoCelda != null && { flexGrow: 0, flexBasis: anchoCelda },
+        estiloAnimado,
+      ]}
+      onLayout={onMedir ? (e) => onMedir(item.fecha, e) : undefined}
+    >
+      <Control
         accessibilityRole="radio"
         accessibilityLabel={etiquetaDiaSelector({
           fecha: item.fecha,
@@ -98,17 +118,26 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
         aria-checked={seleccionado}
         aria-disabled={futuro}
         disabled={futuro}
-        estiloDesactivado={false}
-        style={[styles.celda, seleccionado && styles.celdaSeleccionada]}
+        {...(!acento && { estiloDesactivado: false })}
+        style={acento
+          ? ({ pressed }) => [
+              styles.celdaMaqueta,
+              seleccionado && { backgroundColor: acento },
+              pressed && styles.pulsado,
+            ]
+          : [styles.celda, seleccionado && styles.celdaSeleccionada]}
         onPressIn={futuro ? undefined : handlePressIn}
         onPressOut={futuro ? undefined : handlePressOut}
         onPress={futuro ? undefined : handlePress}
+        onKeyDown={acento && Platform.OS === 'web' && !futuro ? (e) => manejarEspacio(e, handlePress) : undefined}
       >
         <Text
           maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-          style={[styles.textoInicial, seleccionado && styles.textoSeleccionado]}
+          style={acento
+            ? [styles.inicialMaqueta, { color: colorInicial }]
+            : [styles.textoInicial, seleccionado && styles.textoSeleccionado]}
         >
-          {item.inicial}
+          {acento && item.inicial === 'Mi' ? 'X' : item.inicial}
         </Text>
         <Text
           maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
@@ -116,38 +145,40 @@ const CeldaDiaSemanal = React.memo(function CeldaDiaSemanal({
             styles.textoDiaMes,
             seleccionado && styles.textoSeleccionado,
             futuro && styles.textoFuturo,
+            acento && [styles.diaMaqueta, { color: colorDia }],
           ]}
         >
           {Number(item.diaMes)}
         </Text>
-        <View
-          style={[
-            styles.puntoActividad,
-            conActividad && (seleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
-          ]}
-        />
-        {/* Spec 287: raya bajo hoy (borderStrong); siempre presente para que la altura no salte.
-            Spec 302 (CA-5): el día elegido es una píldora `accentWhite` y su raya queda transparente. */}
-        <View
-          style={[
-            styles.indicador,
-            seleccionado && styles.indicadorSeleccionado,
-            item.esHoy && !seleccionado && styles.indicadorHoy,
-          ]}
-        />
-      </Tocable>
+        {acento ? (
+          conActividad && <View style={[styles.puntoMaqueta, { backgroundColor: seleccionado ? tintaSobreAcento : acento }]} />
+        ) : (
+          <>
+            <View
+              style={[
+                styles.puntoActividad,
+                conActividad && (seleccionado ? styles.puntoSeleccionado : styles.puntoVisible),
+              ]}
+            />
+            {/* Spec 287: raya bajo hoy. Si está elegido, basta la píldora. */}
+            <View style={[styles.indicador, item.esHoy && !seleccionado && styles.indicadorHoy]} />
+          </>
+        )}
+      </Control>
     </Animated.View>
   );
 });
 
 /** Spec 098: «Semana anterior», el rango visible y «Semana siguiente». */
-function FilaSemanas({ hoy, k, fechas, onSeleccionarFecha }) {
+function FilaSemanas({ hoy, k, fechas, onSeleccionarFecha, maqueta }) {
   const sinAnterior = k >= MAX_SEMANAS_ATRAS;
   const sinSiguiente = k <= 0;
+  const tinta = maqueta?.tinta ?? TOKENS.colors.textPrimary;
+  const tintaDesactivada = maqueta?.tintaSecundaria ?? TOKENS.colors.textMuted;
   // Spec 141: al cambiar de semana se elige su día más reciente (hoy en la actual, el domingo en las pasadas).
   const ir = (nuevoK) => onSeleccionarFecha(diaMasRecienteDeSemana(hoy, nuevoK));
   return (
-    <View style={styles.filaSemanas}>
+    <View style={[styles.filaSemanas, maqueta && styles.filaSemanasMaqueta]}>
       <Pulsable
         accessibilityRole="button"
         accessibilityLabel="Semana anterior"
@@ -155,18 +186,18 @@ function FilaSemanas({ hoy, k, fechas, onSeleccionarFecha }) {
         disabled={sinAnterior}
         haptico="ligero"
         onPress={() => ir(k + 1)}
-        style={styles.flecha}
+        style={[styles.flecha, maqueta && styles.flechaAnteriorMaqueta]}
       >
         <Feather
           name="chevron-left"
-          size={20}
-          color={sinAnterior ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary}
+          size={ICONO_FLECHA}
+          color={sinAnterior ? tintaDesactivada : tinta}
         />
       </Pulsable>
       <Text
         accessibilityLabel={textoRangoLeido(fechas, hoy)}
         maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}
-        style={styles.textoRango}
+        style={[styles.textoRango, maqueta && [styles.textoRangoMaqueta, { color: tinta }]]}
       >
         {textoRango(fechas, hoy)}
       </Text>
@@ -177,12 +208,12 @@ function FilaSemanas({ hoy, k, fechas, onSeleccionarFecha }) {
         disabled={sinSiguiente}
         haptico="ligero"
         onPress={() => ir(k - 1)}
-        style={styles.flecha}
+        style={[styles.flecha, maqueta && styles.flechaSiguienteMaqueta]}
       >
         <Feather
           name="chevron-right"
-          size={20}
-          color={sinSiguiente ? TOKENS.colors.textMuted : TOKENS.colors.textPrimary}
+          size={ICONO_FLECHA}
+          color={sinSiguiente ? tintaDesactivada : tinta}
         />
       </Pulsable>
     </View>
@@ -194,7 +225,10 @@ export default function SelectorSemanal({
   onSeleccionarFecha,
   diasConActividad = [],
   navegable = false,
+  areaMaqueta,
 }) {
+  const acento = TOKENS.colors.maqueta.areas[areaMaqueta]?.acento;
+  const [anchoDias, setAnchoDias] = useState(0);
   const hoy = obtenerFechaLocal();
   // Spec 098 / 141: la ventana es la semana (lunes a domingo) que contiene la fecha elegida; sin `navegable`,
   // la de hoy.
@@ -237,38 +271,56 @@ export default function SelectorSemanal({
     anchoVistaRef.current = e?.nativeEvent?.layout?.width ?? 0;
     centrar(seleccionadaRef.current, false);
   };
+  const anchoMinimo = dias.length * MINIMO_TACTIL + (dias.length - 1) * M.semana.separacion;
+  const anchoCelda = acento && anchoDias > 0 && anchoDias < anchoMinimo
+    ? (anchoDias - (DIAS_POR_FILA_ESTRECHA - 1) * M.semana.separacion) / DIAS_POR_FILA_ESTRECHA
+    : null;
+  const filaDias = (
+    <View
+      style={[styles.filaDias, acento && [styles.filaDiasMaqueta, !navegable && styles.filaDiasSinRango]]}
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Día de la semana"
+      testID={acento ? 'tira-dias' : undefined}
+      onLayout={acento ? (e) => setAnchoDias(e.nativeEvent.layout.width) : undefined}
+    >
+      {dias.map((item) => (
+        <CeldaDiaSemanal
+          key={item.fecha}
+          item={item}
+          estaSeleccionado={item.fecha === fechaSeleccionada}
+          tieneActividad={conjuntoActividad.has(item.fecha)}
+          onPress={onSeleccionarFecha}
+          onMedir={acento ? undefined : alMedirCelda}
+          acento={acento}
+          anchoCelda={anchoCelda}
+        />
+      ))}
+    </View>
+  );
 
   return (
-    <View style={styles.contenedor}>
+    <View style={acento ? styles.contenedorMaqueta : styles.contenedor}>
       {navegable ? (
         <FilaSemanas
           hoy={hoy}
           k={k}
           fechas={dias.map((d) => d.fecha)}
           onSeleccionarFecha={onSeleccionarFecha}
+          maqueta={acento ? TOKENS.colors.maqueta : undefined}
         />
       ) : null}
-      <ScrollView
-        ref={scrollRef}
-        testID="tira-dias"
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        onLayout={alMedirVista}
-        contentContainerStyle={styles.contenidoTira}
-      >
-        <View style={styles.filaDias} accessibilityRole="radiogroup" accessibilityLabel="Día de la semana">
-          {dias.map((item) => (
-            <CeldaDiaSemanal
-              key={item.fecha}
-              item={item}
-              estaSeleccionado={item.fecha === fechaSeleccionada}
-              tieneActividad={conjuntoActividad.has(item.fecha)}
-              onPress={onSeleccionarFecha}
-              onMedir={alMedirCelda}
-            />
-          ))}
-        </View>
-      </ScrollView>
+      {acento ? filaDias : (
+        <ScrollView
+          ref={scrollRef}
+          testID="tira-dias"
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          onLayout={alMedirVista}
+          contentContainerStyle={styles.contenidoTira}
+        >
+          {filaDias}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -279,12 +331,17 @@ const styles = StyleSheet.create({
   contenedor: {
     marginBottom: TOKENS.spacing.ms,
   },
+  contenedorMaqueta: { marginBottom: M.semana.margenInferior },
   filaSemanas: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: TOKENS.spacing.sm,
     marginBottom: TOKENS.spacing.xs,
+  },
+  filaSemanasMaqueta: {
+    marginTop: M.rango.margenSuperior - ESPACIO_FLECHA,
+    marginBottom: Math.max(0, M.semana.margenSuperior - ESPACIO_FLECHA),
   },
   flecha: {
     minWidth: TOKENS.touchTarget.minSize,
@@ -293,6 +350,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: TOKENS.radii.sm,
   },
+  flechaAnteriorMaqueta: { alignItems: 'flex-start', paddingLeft: M.rango.margenHorizontal },
+  flechaSiguienteMaqueta: { alignItems: 'flex-end', paddingRight: M.rango.margenHorizontal },
   textoRango: {
     ...TOKENS.typography.callout,
     flex: 1,
@@ -300,12 +359,33 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     color: TOKENS.colors.textSecondary,
   },
+  textoRangoMaqueta: { fontWeight: '600' },
   contenidoTira: { flexGrow: 1 },
   filaDias: {
     flexGrow: 1,
     flexDirection: 'row',
     gap: TOKENS.spacing.xs,
   },
+  filaDiasMaqueta: { flexWrap: 'wrap', gap: M.semana.separacion },
+  filaDiasSinRango: { marginTop: M.semana.margenSuperior },
+  envoltorioMaqueta: { flexGrow: 1, flexBasis: 0, minWidth: MINIMO_TACTIL },
+  celdaMaqueta: {
+    minHeight: MINIMO_TACTIL,
+    paddingVertical: M.semana.rellenoVertical,
+    borderRadius: M.semana.radio,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inicialMaqueta: { ...T.label, lineHeight: undefined },
+  diaMaqueta: { ...T.headline, lineHeight: undefined, marginTop: M.semana.margenDia, letterSpacing: 0 },
+  puntoMaqueta: {
+    position: 'absolute',
+    bottom: TOKENS.spacing.xs,
+    width: TOKENS.spacing.xs,
+    height: TOKENS.spacing.xs,
+    borderRadius: TOKENS.radii.xs,
+  },
+  pulsado: { opacity: OPACIDAD_PRESIONADO },
   // Spec 110 (I4): reparto igual que antes cuando cabe. Spec 137 (W4): nunca menos de 36 px por día, para que a
   // 320 px con «Más grande» quepan los 7 (7 × 36 + 6 × 4 = 276 ≤ 280 de ancho útil) sin desplazar ni recortar.
   envoltorioCelda: {
@@ -360,9 +440,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginHorizontal: TOKENS.spacing.sm,
     borderRadius: TOKENS.radii.xs,
-    backgroundColor: 'transparent',
-  },
-  indicadorSeleccionado: {
     backgroundColor: 'transparent',
   },
   indicadorHoy: {

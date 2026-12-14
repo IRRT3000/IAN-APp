@@ -282,6 +282,16 @@ describe('CA-8: flujo', () => {
     expect(relleno).toBeGreaterThanOrEqual(altoBarraPestanas(34) + ALTO_BARRA_ACCION_FIJA + TOKENS.spacing.md);
     const fila = screen.getByTestId('barra-cronometro-estudio');
     expect(StyleSheet.flatten(fila.props.style).minHeight).toBe(TOKENS.touchTarget.ctaHeight);
+    expect(boton('Pausar cronómetro')).toHaveStyle({
+      backgroundColor: TOKENS.colors.maqueta.botonSecundario,
+      minHeight: TOKENS.maqueta.botones.altoSecundario,
+      minWidth: TOKENS.maqueta.botones.altoSecundario,
+    });
+    expect(boton('Terminar y registrar la sesión')).toHaveStyle({
+      backgroundColor: TOKENS.colors.maqueta.areas.estudio.acento,
+      minHeight: TOKENS.maqueta.botones.altoPrimario,
+      borderRadius: TOKENS.maqueta.botones.radio,
+    });
   });
 });
 

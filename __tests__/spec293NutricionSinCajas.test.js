@@ -61,10 +61,10 @@ afterEach(() => {
 });
 
 describe('preferenciaVistaKcal', () => {
-  test('por defecto y con un valor inválido, «quedan»', async () => {
-    expect(await cargarVistaKcal()).toBe('quedan');
+  test('por defecto y con un valor inválido, «comidas»', async () => {
+    expect(await cargarVistaKcal()).toBe('comidas');
     await AsyncStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify({ nutricionVistaKcal: 'otra' }));
-    expect(await cargarVistaKcal()).toBe('quedan');
+    expect(await cargarVistaKcal()).toBe('comidas');
   });
 
   test('guarda «comidas» sin pisar otras preferencias y rechaza valores inválidos', async () => {
@@ -77,35 +77,35 @@ describe('preferenciaVistaKcal', () => {
 });
 
 describe('CA-1: cifra de kcal con toque', () => {
-  test('muestra lo que queda; al tocar, lo comido, y se guarda', async () => {
+  test('muestra lo comido; al tocar, lo que queda, y se guarda', async () => {
     await sembrar();
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    const heroe = await screen.findByRole('button', { name: 'Te quedan 944 de 2810 kcal. Toca para ver lo comido' });
-    expect(screen.getByTestId('hero-nutricion')).toBeTruthy();
-    expect(screen.getByText('944')).toBeTruthy();
-    expect(screen.getByText('kcal te quedan')).toBeTruthy();
-    expect(screen.getByText('Comiste 1866 de 2810')).toBeTruthy();
+    const heroe = await screen.findByRole('button', { name: 'Comiste 1866 de 2810 kcal. Toca para ver lo que te queda' });
+    expect(heroe.props.testID).toBe('hero-nutricion');
+    expect(within(heroe).getByText('1866')).toBeTruthy();
+    expect(within(heroe).getByText('/ 2 810 kcal')).toBeTruthy();
 
     await fireEvent.press(heroe);
-    expect(await screen.findByRole('button', { name: 'Comiste 1866 de 2810 kcal. Toca para ver lo que te queda' })).toBeTruthy();
-    expect(within(screen.getByTestId('hero-nutricion')).getByText('1866')).toBeTruthy();
-    expect(screen.getByText('kcal comidas')).toBeTruthy();
-    expect(screen.getByText('Te quedan 944 de 2810')).toBeTruthy();
-    await waitFor(async () => expect(await cargarVistaKcal()).toBe('comidas'));
+    const restante = await screen.findByRole('button', { name: 'Te quedan 944 de 2810 kcal. Toca para ver lo comido' });
+    expect(within(restante).getByText('944')).toBeTruthy();
+    expect(within(restante).getByText('kcal te quedan')).toBeTruthy();
+    expect(screen.getByText('Comiste 1866 de 2810')).toBeTruthy();
+    await waitFor(async () => expect(await cargarVistaKcal()).toBe('quedan'));
   });
 
-  test('al volver a abrir se respeta «comidas» sin pintar antes «te quedan»', async () => {
+  test('al volver a abrir se respeta «quedan» sin pintar antes «comidas»', async () => {
     await sembrar();
-    await guardarVistaKcal('comidas');
+    await guardarVistaKcal('quedan');
     await render(<NutricionView perfilUsuario={PERFIL} />);
     // Antes de leer la preferencia no se pinta ningún modo.
-    expect(screen.queryByText('kcal te quedan')).toBeNull();
-    expect(await screen.findByText('kcal comidas')).toBeTruthy();
-    expect(screen.queryByText('kcal te quedan')).toBeNull();
+    expect(screen.queryByText('/ 2 810 kcal')).toBeNull();
+    expect(await screen.findByText('kcal te quedan')).toBeTruthy();
+    expect(screen.queryByText('/ 2 810 kcal')).toBeNull();
   });
 
   test('al pasarse, «te quedan» marca 0 y sigue el texto de exceso', async () => {
     await sembrar({ meta: { modo: 'manual', calorias: 1000, proteinas: 10, carbohidratos: 10, grasas: 10 } });
+    await guardarVistaKcal('quedan');
     await render(<NutricionView perfilUsuario={PERFIL} />);
     expect(await screen.findByRole('button', { name: 'Te quedan 0 de 1000 kcal. Toca para ver lo comido' })).toBeTruthy();
     expect(screen.getByText('+866 kcal sobre la meta')).toBeTruthy();
@@ -132,7 +132,7 @@ describe('CA-2: macros en una línea', () => {
       'Proteína 110 de 159 g, Carbos 128 de 368 g, Grasa 95 de 78 g, 17 g por encima de la meta'
     );
     // Spec 302 (CA-6): tres columnas cuyo texto va oculto (se leen con la etiqueta del contenedor).
-    expect(screen.getByText('110/159', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('110 / 159 g', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText('+17 g', { includeHiddenElements: true })).toBeTruthy();
     // Las barras de macros no llevan etiqueta propia ni se leen por separado.
     expect(screen.queryByRole('progressbar', { name: /^Grasas/ })).toBeNull();
@@ -170,6 +170,21 @@ describe('CA-3: agua sin caja', () => {
       const estilo = StyleSheet.flatten(typeof boton.props.style === 'function' ? boton.props.style({ pressed: false }) : boton.props.style) || {};
       expect(estilo.backgroundColor).toBe(TOKENS.colors.surfaceInteractive);
     }
+  });
+
+  test('con datos, Otra cantidad da acceso a sumar 500 ml en la tarjeta de agua', async () => {
+    const fecha = obtenerFechaLocal();
+    const botella = { name: '+ 500 ml: añadir medio litro de agua' };
+    await AsyncStorage.setItem(STORAGE_KEY_AGUA, JSON.stringify({ [fecha]: 1500 }));
+    await render(<TarjetaAgua maqueta fecha={fecha} metaGuardada={2000} />);
+    expect(await screen.findByText('1,5 L de 2 L')).toBeTruthy();
+    expect(screen.queryByRole('button', botella)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Otra cantidad de agua' }));
+    expect(screen.getByLabelText(/Otra cantidad de agua, en mililitros/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', botella));
+    expect(await screen.findByText('2 L de 2 L')).toBeTruthy();
+    expect(JSON.parse(await AsyncStorage.getItem(STORAGE_KEY_AGUA))).toMatchObject({ [fecha]: 2000 });
+    expect(screen.getByTestId('nutricion-agua-cumplida')).toBeTruthy();
   });
 
   test('estático: la sección incrustada no lleva borderTop', () => {
@@ -263,6 +278,8 @@ describe('CA-5: la lista va por momento', () => {
       comidaDe('c4', 'Merienda', 'Fruta', 80),
     ]);
     await render(<NutricionView perfilUsuario={PERFIL} />);
+    expect(screen.queryByRole('button', { name: /^Añadir a / })).toBeNull();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ver por momento' }));
     const encabezados = await screen.findAllByRole('header');
     const textos = encabezados.map((h) => h.props.children).filter((t) => typeof t === 'string' && / · |^(Comida|Snack)$/.test(t));
     expect(textos).toEqual(['Desayuno · 977 kcal', 'Comida', 'Snack', 'Cena · 300 kcal', 'Otras · 80 kcal']);
@@ -280,6 +297,7 @@ describe('CA-5: la lista va por momento', () => {
   test('el «+» de un momento abre la comida manual con ese momento', async () => {
     await sembrarComidas([comidaDe('c1', 'Desayuno', 'Avena', 500)]);
     await render(<NutricionView perfilUsuario={PERFIL} />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ver por momento' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Añadir a Snack' }));
     expect(await screen.findByLabelText('Nombre del plato, obligatorio')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Momento del día: Snack', checked: true })).toBeTruthy();
@@ -293,21 +311,21 @@ describe('CA-5: la lista va por momento', () => {
 });
 
 describe('CA-6: cada comida es una fila sin caja', () => {
-  test('sin fondo, borde ni radio; papelera sola con «Borrar {nombre}»; tocarla edita', async () => {
+  test('sin caja individual; la vista por momento conserva macros y nota, y ambas acciones conservan su nombre', async () => {
     await sembrarComidas([comidaDe('c1', 'Comida', 'Pollo', 600, { detalles: 'Ración grande' })]);
     await render(<NutricionView perfilUsuario={PERFIL} />);
-    const editar = await screen.findByRole('button', { name: 'Editar Pollo' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ver por momento' }));
+    const editar = screen.getByRole('button', { name: 'Editar Pollo' });
     expect(screen.getByText('P 28 · C 35 · G 26')).toBeTruthy();
     expect(screen.getByText('Nota de la IA')).toBeTruthy();
-    // La fila es el primer contenedor por encima del cuerpo que lleva la línea fina.
-    let nodo = editar;
-    while (nodo && !(StyleSheet.flatten(nodo.props?.style)?.borderBottomWidth > 0)) nodo = nodo.parent;
-    const estilo = StyleSheet.flatten(nodo.props.style);
+    const fila = screen.getByTestId('nutricion-fila-comida-c1');
+    const estilo = estiloDe(fila);
     expect(estilo.backgroundColor).toBeUndefined();
     expect(estilo.borderRadius).toBeUndefined();
     expect(estilo.borderWidth).toBeUndefined();
-    expect(estilo.borderBottomWidth).toBe(StyleSheet.hairlineWidth);
-    const borrar = screen.getByRole('button', { name: 'Borrar Pollo' });
+    expect(estilo.borderBottomWidth ?? 0).toBe(0);
+    expect(estiloDe(fila.parent).backgroundColor).toBe(TOKENS.colors.maqueta.tarjeta);
+    const borrar = within(fila).getByRole('button', { name: 'Borrar Pollo' });
     expect(within(borrar).queryByText('Borrar')).toBeNull();
     await fireEvent.press(editar);
     expect(await screen.findByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
@@ -325,15 +343,16 @@ describe('CA-6: cada comida es una fila sin caja', () => {
 });
 
 describe('CA-7: barra fija «Anotar comida» y su hoja', () => {
-  // Spec 312 (CA-3): la lupa lleva el texto «Buscar», así que ya no es un cuadrado de 44: alto mínimo 44 y texto visible.
-  test('la barra lleva el primario con cámara y «Buscar» de alto 44 con texto; la lista reserva su alto', async () => {
-    await render(<NutricionView perfilUsuario={PERFIL} comidasExternas={[]} />);
+  test('la barra con datos lleva un primario arena y una lupa de 52 con nombre accesible; la lista reserva su alto', async () => {
+    await sembrar();
+    await render(<NutricionView perfilUsuario={PERFIL} />);
     const barra = await screen.findByTestId('barra-anotar-comida');
     const anotar = within(barra).getByRole('button', { name: 'Anotar comida' });
-    expect(estiloDe(anotar).backgroundColor).toBe(TOKENS.colors.accent);
+    expect(estiloDe(anotar).backgroundColor).toBe(TOKENS.colors.maqueta.areas.nutricion.acento);
     const buscar = within(barra).getByRole('button', { name: 'Buscar plato en la lista de platos comunes' });
-    expect(within(buscar).getByText('Buscar')).toBeTruthy();
-    expect(estiloDe(buscar).minHeight).toBe(TOKENS.touchTarget.minSize);
+    expect(within(buscar).queryByText('Buscar')).toBeNull();
+    expect(estiloDe(buscar).minHeight).toBe(TOKENS.maqueta.botones.altoPrimario);
+    expect(estiloDe(buscar.parent).width).toBe(TOKENS.maqueta.botones.anchoBuscar);
     const relleno = StyleSheet.flatten(screen.getByTestId('lista-nutricion').props.contentContainerStyle).paddingBottom;
     expect(relleno).toBeGreaterThan(ALTO_BARRA_ACCION_FIJA);
     // Fuera de la barra no quedan Foto, Galería, Manual ni el aviso suelto.

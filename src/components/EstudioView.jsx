@@ -32,6 +32,7 @@ import {
   EncabezadoSeccion,
   Esqueleto,
   EstadoVacio,
+  Pulsable,
   Seccion,
   Tocable,
 } from './base';
@@ -60,12 +61,34 @@ import HojaMateriaCronometro from './estudio/HojaMateriaCronometro';
 import { materiasActivas } from '../utils/validacionEstudio';
 import { META_ESTUDIO_POR_DEFECTO, minutosDelDia } from '../utils/metaEstudio';
 
-/**
- * Spec 105g: ancho mínimo de la barra para «Nueva sesión» y «Cronómetro» con texto en una fila. Por debajo
- * (y con la letra al 100 %), «Cronómetro» pasa a botón de solo icono en la misma fila; con letra más grande, se apilan.
- */
+// En una barra estrecha, «Crono» cabe con letra normal y los dos textos completos caben apilados con letra grande.
 const ANCHO_MIN_BARRA_EN_FILA = 340;
+const B = TOKENS.maqueta.botones;
 
+function BotonAccionEstudio({ primario = false, icono, texto, etiqueta, onPress, style }) {
+  const { maqueta } = TOKENS.colors;
+  const tinta = primario ? maqueta.tintaSobreAcento : maqueta.tinta;
+  return (
+    <Pulsable
+      accessibilityRole="button"
+      accessibilityLabel={etiqueta}
+      haptico={primario ? 'ligero' : false}
+      onPress={onPress}
+      contenedorStyle={style}
+      style={({ pressed }) => [
+        styles.botonAccion,
+        primario && styles.accionPrimaria,
+        {
+          backgroundColor: primario ? maqueta.areas.estudio.acento : maqueta.botonSecundario,
+          borderColor: pressed ? tinta : 'transparent',
+        },
+      ]}
+    >
+      <Feather name={icono} size={TOKENS.fontSize.base} color={tinta} />
+      <Text style={[styles.textoAccion, primario && styles.textoAccionPrimaria, { color: tinta }]}>{texto}</Text>
+    </Pulsable>
+  );
+}
 
 // Spec 157 (CA-1): mismo resorte que `Pulsable`, sin rebote (antes damping 15 / stiffness 250, ~540 ms).
 const CONFIG_RESORTE = {
@@ -238,7 +261,6 @@ export default function EstudioView({
   // Candado de «Terminar»: un doble toque no repite háptico ni escritura; se suelta al cerrar el formulario.
   const terminandoRef = useRef(false);
 
-  // Spec 105g: con letra más grande que 1 o una barra estrecha, «Nueva sesión» y «Cronómetro» se apilan.
   // El hueco de la lista y el scroll-padding usan el alto medido de la barra (ALTO_BARRA_ACCION_FIJA hasta medirla).
   const escalaTexto = useEscalaEfectiva();
   const [medidaBarra, setMedidaBarra] = useState({ ancho: 0, alto: 0 });
@@ -253,7 +275,8 @@ export default function EstudioView({
     }
   }, []);
   const barraEstrecha = medidaBarra.ancho > 0 && medidaBarra.ancho < ANCHO_MIN_BARRA_EN_FILA;
-  const cronoSoloIcono = barraEstrecha || escalaTexto > 1; // Spec 308 CA-2: siempre en una fila
+  const apilarBarra = barraEstrecha && escalaTexto > 1;
+  const cronoAbreviado = !apilarBarra && (barraEstrecha || escalaTexto > 1);
   const altoBarraFija = medidaBarra.alto > 0 ? medidaBarra.alto : ALTO_BARRA_ACCION_FIJA;
 
   const esHoy = fechaSeleccionada === fechaHoy;
@@ -625,7 +648,6 @@ export default function EstudioView({
       )}
       <BarraCompacta titulo="Estudio" visible={compacta} accion={accionAjustes} />
 
-      {/* 5. Botón Primario Sticky en Thumb-Zone (54dp) */}
       <View
         testID="barra-nueva-sesion"
         onLayout={medirBarra}
@@ -648,10 +670,9 @@ export default function EstudioView({
             onPausaEnfocada={limpiarEnfocarPausa}
           />
         ) : (
-          <View testID="fila-barra-estudio" style={styles.filaBarra}>
-            <Boton
-              variante="primario"
-              tamano="grande"
+          <View testID="fila-barra-estudio" style={[styles.filaBarra, esHoy && crono.cargado && apilarBarra && styles.filaBarraApilada]}>
+            <BotonAccionEstudio
+              primario
               icono="plus"
               texto="Nueva sesión"
               etiqueta={
@@ -663,11 +684,9 @@ export default function EstudioView({
               style={styles.botonNuevaSesion}
             />
             {esHoy && crono.cargado ? (
-              <Boton
-                variante="secundario"
-                tamano="grande"
+              <BotonAccionEstudio
                 icono="play"
-                texto={cronoSoloIcono ? 'Crono' : 'Cronómetro'} // Spec 312 (CA-3): nunca solo el play
+                texto={cronoAbreviado ? 'Crono' : 'Cronómetro'}
                 etiqueta="Cronómetro de estudio: iniciar"
                 onPress={iniciarCronometro}
               />
@@ -786,8 +805,22 @@ const styles = StyleSheet.create({
   bloqueMeta: { marginTop: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   filaMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   textoMeta: { ...TOKENS.typography.callout, color: TOKENS.colors.textSecondary, flexShrink: 1 },
-  filaBarra: { flexDirection: 'row', gap: TOKENS.spacing.sm },
-  botonNuevaSesion: { flex: 1 },
+  filaBarra: { flexDirection: 'row', alignItems: 'center', gap: B.separacionAcciones },
+  filaBarraApilada: { flexDirection: 'column', alignItems: 'stretch' },
+  botonNuevaSesion: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  botonAccion: {
+    minHeight: B.altoSecundario,
+    borderRadius: B.radio,
+    borderWidth: TOKENS.borders.width,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: B.separacionIcono,
+    paddingHorizontal: TOKENS.spacing.md,
+  },
+  accionPrimaria: { minHeight: B.altoPrimario },
+  textoAccion: { ...TOKENS.typography.callout, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
+  textoAccionPrimaria: { ...TOKENS.typography.headline, fontSize: TOKENS.fontSize.base },
   areaListaAnimada: {
     flex: 1,
   },

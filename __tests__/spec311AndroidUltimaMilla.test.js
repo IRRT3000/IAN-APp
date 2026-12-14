@@ -149,9 +149,9 @@ describe('CA-5: detalles', () => {
     expect(codigo).not.toMatch(/Analizar con Gemini"/);
   });
 
-  test('(b) en la fila de Entrenos cada métrica pone el valor arriba y la etiqueta abajo', () => {
+  test('(b) la maqueta de Entrenos alinea las métricas arriba y pone la etiqueta antes del valor', () => {
     const entrenos = leer('src/components/EntrenamientosView.jsx');
-    expect(entrenos).toMatch(/\)\.map\(\(m\) => \(\{ \.\.\.m, style: styles\.metricaValorArriba \}\)\)\}\s*style=\{styles\.filaMetricasArriba\}/);
-    expect(entrenos).toMatch(/metricaValorArriba: \{ flexDirection: 'column-reverse' \}/);
+    expect(entrenos).toMatch(/filaMetricas: \{ .*alignItems: 'flex-start'/);
+    expect(entrenos).toMatch(/numberOfLines=\{lineasEtiqueta\}[\s\S]*?style=\{styles\.filaValorMetrica\}/);
   });
 });

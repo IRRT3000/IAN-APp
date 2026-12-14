@@ -14,7 +14,9 @@ Contexto común que leen todos los agentes `dis-*` antes de trabajar. Solo propo
 Flujo: `dis-critico` captura y critica → `dis-ux` y `dis-sistema` proponen → `dis-director` filtra y ordena por esfuerzo S→M→L → Ian decide → ciclo normal de spec (plan → revisión → implementación → revisión).
 
 ## Identidad de IXN (no negociable sin Ian)
-- Paleta «Grafito y salvia» (`src/theme/tokens.js`): fondo negro OLED, superficies grafito cálido, UN solo acento salvia `#9DB89A` (acción principal y meta cumplida, siempre con check). Ian no quiere colores brillantes por área: sobrio y armónico.
+- Specs 326–329: la referencia vigente es `specs/326-ixn-como-la-maqueta/maqueta/` y su `decision-color.md`. `TOKENS.colors.maqueta` define ambos temas y sus acentos por área. Inicio usa salvia, Entrenos terracota, Nutrición arena, Estudio lila y Físico oliva. Agua, Ánimo y Sueño usan azul niebla, ocre e índigo en sus datos.
+- La pestaña activa y la acción principal comparten el acento del área. Los secundarios usan la superficie neutra. Las metas cumplidas se identifican también con una marca de verificación.
+- Las tarjetas de la maqueta agrupan anillos, calendario, calorías con macros, agua, comidas del día, resumen de entrenos y las cuatro guías de Entrenos, Nutrición, Estudio y Físico. Usan la superficie y las medidas de la maqueta, con esquinas de 21, relleno de 18, separación de 16 y sin borde.
 - Iconos Feather, cero emojis. Animación sobria y premium. Español e inglés. Público 16–25 principiante.
 - Marca: anillo de progreso (los 6 anillos de Inicio son el corazón visual).
 

@@ -4,6 +4,7 @@
  * Caja: bloque de estilo hoja con `backgroundColor` de superficie y `borderRadius` o `borderWidth` distinto de 0
  * (un `borderWidth: TOKENS.borders.width` cuenta como distinto de 0). Alias aceptados delante del color:
  * `TOKENS.colors.`, `colors.` y `C.`; un cuarto test avisa si aparece otro alias.
+ * El fondo `maqueta.tarjeta` se comprueba aparte, también al aplicarlo en línea junto a un estilo con nombre.
  * Límite conocido: solo se miran bloques hoja; la única llave interna que se ignora es `shadowOffset: {…}`.
  * La lista de permitidas está en `__tests__/fixtures/cajasPermitidas.json`.
  */
@@ -29,7 +30,7 @@ const listarArchivos = (dir) =>
     return /\.jsx?$/.test(e.name) ? [ruta] : [];
   });
 
-// Recorre las llaves del código (saltando cadenas y comentarios) y devuelve los bloques `nombre: { … }`.
+// Recorre las llaves del código y conserva los nombres de estilos y de sus complementos en línea.
 const extraerBloques = (codigo) => {
   const bloques = [];
   const pila = [];
@@ -54,11 +55,14 @@ const extraerBloques = (codigo) => {
       continue;
     }
     if (c === '{') {
-      const previo = codigo.slice(Math.max(0, i - 80), i).match(/([A-Za-z_$][\w$]*)\s*:\s*$/);
-      pila.push({ nombre: previo ? previo[1] : null, inicio: i + 1 });
+      const previo = codigo.slice(Math.max(0, i - 120), i);
+      const nombre = previo.match(/([A-Za-z_$][\w$]*)\s*:\s*$/)?.[1];
+      const estiloEnLinea = previo.match(/\bstyles\.([A-Za-z_$][\w$]*)\s*,\s*$/)?.[1];
+      const variable = previo.match(/\bconst\s+([A-Za-z_][\w]*)\s*=\s*$/)?.[1];
+      pila.push({ nombre, estiloEnLinea, variable, inicio: i + 1 });
     } else if (c === '}' && pila.length) {
       const abierto = pila.pop();
-      if (abierto.nombre) bloques.push({ nombre: abierto.nombre, cuerpo: codigo.slice(abierto.inicio, i) });
+      bloques.push({ ...abierto, cuerpo: codigo.slice(abierto.inicio, i) });
     }
     i += 1;
   }
@@ -74,8 +78,35 @@ const anadir = (conjunto, clave) => {
   conjunto.add(final);
 };
 
+const fondoMaqueta = (codigo) => {
+  const alias = [...codigo.matchAll(/\bconst\s+(\w+)\s*=\s*(?:TOKENS\.colors|C|colors)\.maqueta(?=\s*;)/g)]
+    .map((m) => m[1]);
+  const colores = [...codigo.matchAll(/\bconst\s*\{([^{}]+)\}\s*=\s*(?:TOKENS\.colors|C|colors)\.maqueta(?=\s*;)/g)]
+    .map((m) => m[1].match(/(?:^|,)\s*tarjeta\s*(?::\s*(\w+))?\s*(?=,|$)/))
+    .filter(Boolean)
+    .map((m) => m[1] ?? 'tarjeta');
+  const paletas = ['(?:[\\w$.]+\\.)?maqueta', ...alias].join('|');
+  const fondos = [`(?:${paletas})\\.tarjeta`, ...colores].join('|');
+  return new RegExp(`\\bbackgroundColor:\\s*(?:${fondos})\\b(?!\\.)`);
+};
+
+const estilosDeMaqueta = (codigo, bloques) => {
+  const reFondoMaqueta = fondoMaqueta(codigo);
+  return bloques.filter((b) => reFondoMaqueta.test(b.cuerpo)).flatMap((b) => {
+    if (!b.variable) return [b.estiloEnLinea ?? b.nombre ?? '(estilo sin nombre)'];
+
+    // Un fondo reutilizado se autoriza por el estilo al que se aplica, como en la lista de comidas.
+    const referencias = [...codigo.matchAll(new RegExp(`\\b${b.variable}\\b`, 'g'))].length - 1;
+    const usos = [...codigo.matchAll(new RegExp(`\\[\\s*styles\\.(\\w+)\\b[^{}\\[\\]]*?,\\s*${b.variable}(?=\\s*[,\\]])`, 'g'))];
+    const estilos = [...new Set(usos.map((m) => m[1]))];
+    if (usos.length === 0 || usos.length !== referencias) estilos.push(`${b.variable} (uso sin estilo asociado)`);
+    return estilos;
+  });
+};
+
 const analizar = () => {
   const cajas = new Set();
+  const agrupacionesMaqueta = new Set();
   const discontinuos = new Set();
   const tarjetas = new Set();
   const aliasRaros = [];
@@ -86,25 +117,26 @@ const analizar = () => {
     [...codigo.matchAll(RE_FONDO_ALIAS)].forEach((m) => {
       if (!ALIAS_ACEPTADOS.includes(m[1])) aliasRaros.push(`${ruta}: ${m[0]}`);
     });
-    extraerBloques(codigo)
-      .filter((b) => esHoja(b.cuerpo))
-      .forEach((b) => {
-        if (RE_FONDO.test(b.cuerpo) && (RE_RADIO.test(b.cuerpo) || RE_ANCHO.test(b.cuerpo))) anadir(cajas, `${ruta}:${b.nombre}`);
-        if (RE_DISCONTINUO.test(b.cuerpo)) anadir(discontinuos, `${ruta}:${b.nombre}`);
-      });
+    const bloques = extraerBloques(codigo).filter((b) => esHoja(b.cuerpo));
+    estilosDeMaqueta(codigo, bloques).forEach((estilo) => anadir(agrupacionesMaqueta, `${ruta}:${estilo}`));
+    bloques.forEach((b) => {
+      if (!b.nombre) return;
+      if (RE_FONDO.test(b.cuerpo) && (RE_RADIO.test(b.cuerpo) || RE_ANCHO.test(b.cuerpo))) anadir(cajas, `${ruta}:${b.nombre}`);
+      if (RE_DISCONTINUO.test(b.cuerpo)) anadir(discontinuos, `${ruta}:${b.nombre}`);
+    });
   });
-  return { cajas, discontinuos, tarjetas, aliasRaros };
+  return { cajas, agrupacionesMaqueta, discontinuos, tarjetas, aliasRaros };
 };
 
 const resultado = analizar();
 
-const comparar = (encontradas, lista, { que, nueva, nombreLista, consejo }) => {
+const comparar = (encontradas, lista, { que, nueva, nombreLista, consejo, permiso = 'Si es un control o el contenedor de una hoja, añádelo con su motivo a __tests__/fixtures/cajasPermitidas.json (nunca con motivo «pendiente»: esas solo se quitan).' }) => {
   const nuevas = [...encontradas].filter((k) => !(k in lista));
   const sobrantes = Object.keys(lista).filter((k) => !encontradas.has(k));
   const mensajes = [
     ...nuevas.map(
       (k) =>
-        `${que} ${nueva} en ${k}. ${consejo} Si es un control o el contenedor de una hoja, añádelo con su motivo a __tests__/fixtures/cajasPermitidas.json (nunca con motivo «pendiente»: esas solo se quitan).`
+        `${que} ${nueva} en ${k}. ${consejo} ${permiso}`
     ),
     ...sobrantes.map(
       (k) => `${k} está en __tests__/fixtures/cajasPermitidas.json (${nombreLista}) pero ya no existe en el código: quita esa entrada.`
@@ -117,6 +149,38 @@ const comparar = (encontradas, lista, { que, nueva, nombreLista, consejo }) => {
 describe('Spec 296: sin cajas nuevas', () => {
   it('CA-1 a CA-4: las cajas de src/ coinciden con la lista de permitidas', () => {
     comparar(resultado.cajas, permitidas.cajas, { que: 'Caja', nueva: 'nueva', nombreLista: 'cajas', consejo: 'Quítala: sin fondo de superficie con borde o esquinas (usa Seccion, FilaLista o una raya).' });
+  });
+
+  it('Spec 328: cada fondo de tarjeta de maqueta corresponde a una agrupación aprobada', () => {
+    comparar(resultado.agrupacionesMaqueta, permitidas.agrupacionesMaqueta, {
+      que: 'Agrupación de maqueta',
+      nueva: 'nueva',
+      nombreLista: 'agrupacionesMaqueta',
+      consejo: 'Comprueba qué bloque autoriza la spec y registra su archivo y estilo exactos.',
+      permiso: 'Si el bloque no está autorizado, quita el fondo de tarjeta.',
+    });
+  });
+
+  it('Spec 328: identifica estilos directos, en línea y con el fondo reutilizado', () => {
+    const codigo = `
+      const paleta = C.maqueta;
+      const { tarjeta: colorTarjeta } = C.maqueta;
+      const fondo = { backgroundColor: colorTarjeta };
+      const styles = StyleSheet.create({
+        calorias: { backgroundColor: TOKENS.colors.maqueta.tarjeta },
+        agua: { borderRadius: TOKENS.maqueta.tarjeta.radio },
+        boton: { backgroundColor: paleta.botonSecundario },
+      });
+      <View style={[styles.agua, { backgroundColor: paleta.tarjeta }]} />;
+      <View style={[styles.comidas, styles.cabecera, fondo]} />;
+      <View style={[styles.comidas, fondo, ultima && styles.pie]} />;
+      <View style={[styles.decoracion, fondo]} />;
+      <View style={fondo} />;
+    `;
+    const bloques = extraerBloques(codigo).filter((b) => esHoja(b.cuerpo));
+    expect(estilosDeMaqueta(codigo, bloques)).toEqual([
+      'comidas', 'decoracion', 'fondo (uso sin estilo asociado)', 'calorias', 'agua',
+    ]);
   });
 
   it('CA-5: los usos de <Tarjeta coinciden con la lista de permitidas', () => {

@@ -39,7 +39,7 @@ const semanaDe = (dias, meta) => ({
 });
 
 const plano = (estilo) => StyleSheet.flatten(typeof estilo === 'function' ? estilo({ pressed: false }) : estilo) || {};
-const leer = (relativo) => fs.readFileSync(path.resolve(relativo), 'utf8');
+const leer = (relativo) => fs.readFileSync(path.resolve(relativo), 'utf8').replace(/\r\n/g, '\n');
 const quitarComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 const bloqueEstilo = (codigo, nombre) => {
   const una = codigo.match(new RegExp(`\\n  ${nombre}: \\{([^\\n]*)\\},\\n`));
@@ -76,11 +76,11 @@ beforeEach(async () => {
 });
 
 describe('CA-1: cifra de la semana', () => {
-  test('3 de 4: CifraHeroe con «3», «de 4 entrenos esta semana», sin check y con la etiqueta leída', async () => {
+  test('3 de 4: cifra con «3», «de 4 entrenos esta semana» y etiqueta leída', async () => {
     await montar([]);
     const heroe = screen.getByTestId('hero-entrenos');
     expect(heroe.props.accessibilityLabel).toBe('Esta semana: 3 de 4 días');
-    expect(plano(within(heroe).getByText('3').props.style).color).toBe(TOKENS.colors.textPrimary);
+    expect(plano(within(heroe).getByText('3').props.style).color).toBe(TOKENS.colors.maqueta.areas.entrenos.acento);
     expect(screen.getByText('de 4 entrenos esta semana')).toBeTruthy();
     expect(screen.queryByText(/días esta semana/)).toBeNull();
   });
@@ -90,7 +90,7 @@ describe('CA-1: cifra de la semana', () => {
     await montar([]);
     const heroe = screen.getByTestId('hero-entrenos');
     expect(heroe.props.accessibilityLabel).toBe('Esta semana: meta cumplida, 4 días');
-    expect(plano(within(heroe).getByText('4').props.style).color).toBe(TOKENS.colors.accent);
+    expect(plano(within(heroe).getByText('4').props.style).color).toBe(TOKENS.colors.maqueta.areas.entrenos.acento);
     expect(screen.queryByText(/Meta cumplida ·/)).toBeNull();
   });
 
@@ -111,13 +111,20 @@ describe('CA-1: cifra de la semana', () => {
     const codigo = quitarComentarios(leer('src/components/EntrenamientosView.jsx'));
     expect(codigo).not.toMatch(/name="zap"/);
     expect(codigo).not.toMatch(/textoFilaSemana\.visible/);
-    expect(codigo.indexOf('testID="hero-entrenos"')).toBeLessThan(codigo.indexOf('<FilaMetricas'));
+    expect(codigo.indexOf('testID="hero-entrenos"')).toBeLessThan(codigo.indexOf('style={[styles.filaMetricas, styles.filaMetricasArriba]}'));
     expect(codigo).toMatch(/testID="linea-ventana-entrenos"/);
   });
 });
 
-describe('CA-2: cifras sin caja', () => {
-  test('no hay Tarjeta en Entrenos y las etiquetas de FilaMetricas siguen', async () => {
+describe('CA-2: accesibilidad de las cifras', () => {
+  test('«Kilos movidos» admite dos líneas y la fila de métricas se alinea arriba', async () => {
+    await montar([{ ...REGISTRO, fecha: storage.obtenerFechaLocal() }]);
+    const kilos = screen.getByLabelText('Kilos movidos: 1200 kg');
+    expect(within(kilos).getByText('Kilos movidos').props.numberOfLines).toBe(2);
+    expect(plano(kilos.parent.props.style)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start' });
+  });
+
+  test('las métricas del resumen conservan sus etiquetas', async () => {
     await montar([{ ...REGISTRO, fecha: storage.obtenerFechaLocal() }]);
     expect(screen.getByLabelText('Ejercicios: 1')).toBeTruthy();
     expect(screen.getByLabelText('Kilos movidos: 1200 kg')).toBeTruthy();
@@ -127,12 +134,27 @@ describe('CA-2: cifras sin caja', () => {
   });
 });
 
+test('Spec 328: margen de Entrenos, botones de maqueta y separación de «Hoy»', async () => {
+  await montar([{ ...REGISTRO, fecha: storage.obtenerFechaLocal() }]);
+  const { marginLeft, marginRight } = plano(screen.root.props.style);
+  expect([marginLeft, marginRight].map((margen) => TOKENS.layout.screenMargin + margen)).toEqual([18, 18]);
+
+  const hoy = screen.getByRole('header', { name: /^Hoy/ });
+  expect(plano(hoy.parent.props.style).marginTop).toBe(26);
+
+  for (const texto of ['Rutinas', 'Cardio', 'Catálogo', 'Empezar ejercicio']) {
+    const etiqueta = screen.getByText(texto);
+    expect(plano(etiqueta.props.style).fontSize).toBe(15);
+  }
+  expect(TOKENS.maqueta.entrenos.iconoAccion).toBe(20);
+  expect(quitarComentarios(leer('src/components/EntrenamientosView.jsx'))).toMatch(/<Feather name=\{icono\} size=\{M\.entrenos\.iconoAccion\}/);
+});
+
 describe('CA-3: atajos de texto', () => {
-  // Spec 302 (CA-1): los atajos pasan de `fantasma` a chip tenue (`secundario`).
-  test('Rutinas, Cardio y Catálogo son Boton secundario con su etiqueta y un solo primario', async () => {
+  test('Rutinas, Cardio y Catálogo conservan sus etiquetas y hay un solo primario', async () => {
     await montar([]);
     const codigo = quitarComentarios(leer('src/components/EntrenamientosView.jsx'));
-    const botones = [...codigo.matchAll(/<Boton\b([\s\S]*?)\/>/g)].map((m) => m[1]);
+    const botones = [...codigo.matchAll(/<AccionEntrenos\b([\s\S]*?)\/>/g)].map((m) => m[1]);
     const por = (texto) => botones.find((b) => b.includes(`texto="${texto}"`));
     for (const [texto, icono, etiqueta] of [
       ['Rutinas', 'list', 'etiqueta="Rutinas: abrir la lista"'],
@@ -140,12 +162,11 @@ describe('CA-3: atajos de texto', () => {
       ['Catálogo', 'search', 'etiqueta="Buscar en catálogo de ejercicios"'],
     ]) {
       const b = por(texto);
-      expect(b).toMatch(/variante="secundario"/);
-      expect(b).toMatch(/tamano="mediano"/);
+      expect(b).not.toMatch(/\bprimaria\b/);
       expect(b).toContain(`icono="${icono}"`);
       expect(b).toContain(etiqueta);
     }
-    expect(botones.filter((b) => /variante="primario"/.test(b))).toHaveLength(1);
+    expect(botones.filter((b) => /^\s+primaria\s*$/m.test(b))).toHaveLength(1);
     expect(codigo).not.toMatch(/<Chip\b/);
     expect(screen.getByRole('button', { name: 'Buscar en catálogo de ejercicios' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Rutinas: abrir la lista' })).toBeTruthy();
@@ -219,7 +240,7 @@ describe('CA-7: sin hex ni números sueltos en lo tocado (Parte A)', () => {
   const ESTILOS_TOCADOS = {
     'src/components/EntrenamientosView.jsx': [
       'filaSecundarios',
-      'filaSecundariosApilada',
+      'atajoApilado',
       'bloqueSemana',
       'textoVentana',
       'tarjetaEntrenamiento',

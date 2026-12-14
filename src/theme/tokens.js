@@ -182,6 +182,7 @@ export const TOKENS = {
       radio: 13, altoPrimario: 52, altoSecundario: 45, anchoRapido: 168, anchoBuscar: 52,
       separacionIcono: 7, separacionEnlace: 6, separacionAcciones: 8, margenAcciones: 14,
       rellenoPieSuperior: 12, rellenoPieInferior: 14,
+      altoVentanaPieNutricion: 844, iconoAgua: 20,
     },
     pestanas: {
       anchoIndicador: 54, radioIndicador: 22, rellenoIndicador: 6, margenIndicador: 4,
@@ -201,13 +202,17 @@ export const TOKENS = {
     },
     semana: { margenSuperior: 10, margenInferior: 5, separacion: 4, rellenoVertical: 8, radio: 14, margenDia: 4 },
     rango: { margenSuperior: 24, margenHorizontal: 6 },
+    entrenos: { iconoAccion: 20, textoBoton: 15, margenHoy: 26 },
     barras: {
       altoCalorias: 9, altoAgua: 9, altoMacro: 6, radio: 10, margenSuperior: 12, margenInferior: 8,
       margenSuperiorMacro: 10, separacionMacros: 14, margenBloqueMacros: 22, margenCifraMacro: 6,
     },
     halo: { diametro: 70, icono: 35, opacidad: 0.14, margenInferior: 16 },
     vacio: { rellenoVertical: 24, rellenoHorizontal: 20, margenTextoSuperior: 8, margenTextoInferior: 20, margenEnlace: 17 },
-    tipografia: { titulo: 32, cifra: 44, cifraMacro: 25, tituloVacio: 24, fecha: 14, pestana: 12 },
+    tipografia: {
+      titulo: 32, cifra: 44, cifraMacro: 25, tituloVacio: 24, fecha: 14, pestana: 12,
+      nutricion: { textoTarjeta: 15, margenCifra: 10 },
+    },
   },
 
   spacing: {

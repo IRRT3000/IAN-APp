@@ -2,6 +2,7 @@
  * Spec 164 (CA-3): como máximo un `Boton` primario visible a la vez en cada pestaña.
  * Test estático: cuenta en las vistas de cada pestaña (sin modales ni hojas, que tapan la pestaña)
  * los `<Boton` sin `variante` (primario por defecto) o con `variante="primario"`.
+ * La maqueta también usa `<AccionEntrenos primaria>` y `<BotonRegistrar>`.
  * Los primarios condicionales (`variante={c ? 'primario' : …}`) se listan aparte con su motivo.
  */
 import fs from 'fs';
@@ -23,10 +24,10 @@ const PESTANAS = {
 function botones(archivo) {
   const s = fs.readFileSync(path.join(C, archivo), 'utf8');
   const res = [];
-  const re = /<Boton\b/g;
+  const re = /<(Boton|BotonNutricion|AccionEntrenos|BotonRegistrar)\b/g;
   let m;
   while ((m = re.exec(s))) {
-    let i = m.index + 6;
+    let i = re.lastIndex;
     let prof = 0;
     for (; i < s.length; i += 1) {
       if (s[i] === '{') prof += 1;
@@ -34,8 +35,16 @@ function botones(archivo) {
       else if (s[i] === '>' && prof === 0) break;
     }
     const tag = s.slice(m.index, i + 1);
+    if (m[1] === 'BotonRegistrar') {
+      res.push({ archivo, texto: 'Registrar', tipo: 'fijo' });
+      continue;
+    }
+    if (m[1] === 'AccionEntrenos') {
+      if (/\sprimaria(?=\s|\/|>)/.test(tag)) res.push({ archivo, texto: '', tipo: 'fijo' });
+      continue;
+    }
     const v = tag.match(/variante=(?:"([^"]*)"|\{([^}]*)\})/);
-    const valor = v ? v[1] ?? v[2] : null;
+    const valor = v ? v[1] ?? v[2] : m[1] === 'BotonNutricion' ? 'secundario' : null;
     const texto = (tag.match(/texto=(?:"([^"]*)"|\{([^}]*)\})/) || [])[1] ?? '';
     if (valor === null || valor === 'primario') res.push({ archivo, texto, tipo: 'fijo' });
     else if (valor.includes('primario')) res.push({ archivo, texto, tipo: 'condicional' });

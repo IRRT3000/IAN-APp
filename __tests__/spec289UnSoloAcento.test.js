@@ -9,34 +9,37 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen } from '@testing-library/react-native';
 
 const leer = (ruta) => fs.readFileSync(path.join(process.cwd(), ruta), 'utf8');
-const barras = (codigo) => codigo.match(/<BarraProgreso[\s\S]*?\/>/g) || [];
+const barras = (codigo) => codigo.match(/<Barra(?:Progreso|MetaNutricion)[\s\S]*?\/>/g) || [];
 
 const ARCHIVOS_BARRAS = ['src/components/NutricionView.jsx', 'src/components/nutricion/TarjetaAgua.jsx'];
 
-// Spec 319 (CA-5): actualizado a propósito. Calorías y agua siguen sin color de dato; los macros llevan su tono.
-describe('CA-1: calorías y agua sin color de dato; macros con su tono (Spec 319)', () => {
-  test('NutricionView: la barra de calorías no lleva color y los macros toman dato.proteina/carbohidratos/grasa', () => {
+describe('CA-1: calorías en arena, agua en azul niebla y macros con su tono (Spec 328)', () => {
+  test('NutricionView toma el acento arena para kcal y la paleta de macros para cada barra', () => {
     const codigo = leer('src/components/NutricionView.jsx');
     const lista = barras(codigo);
     const kcal = lista.find((b) => b.includes('totalesDia.calorias'));
     expect(kcal).toBeDefined();
-    expect(kcal).not.toMatch(/color=/);
+    expect(kcal).toMatch(/color=\{acento\}/);
+    expect(codigo).toMatch(/const acento = paleta\.areas\.nutricion\.acento/);
     lista.forEach((b) => expect(b).not.toMatch(/dato\.(calorias|agua)/));
     const conColor = lista.filter((b) => /color=/.test(b));
-    expect(conColor).toHaveLength(1);
-    expect(conColor[0]).toMatch(/color=\{color\}/);
-    expect(conColor[0]).toMatch(/metaMostrada\[clave\]/);
+    expect(conColor).toHaveLength(2);
+    const barraMacro = conColor.find((b) => b.includes('metaMostrada[clave]'));
+    expect(barraMacro).toMatch(/color=\{color\}/);
     const macros = codigo.match(/const macrosDia = \[[\s\S]*?\n  \}\);/)[0];
     expect(macros).toMatch(/'proteina'\]/);
     expect(macros).toMatch(/'carbohidratos'\]/);
     expect(macros).toMatch(/'grasa'\]/);
-    expect(macros).toMatch(/dato\[tono\]/);
+    expect(macros).toMatch(/paleta\.macros\[tono\]/);
   });
 
-  test('TarjetaAgua.jsx no usa color de dato', () => {
+  test('TarjetaAgua toma el azul niebla en la maqueta y la barra original conserva su color', () => {
     const codigo = leer('src/components/nutricion/TarjetaAgua.jsx');
-    expect(barras(codigo).length).toBeGreaterThan(0);
-    expect(codigo).not.toMatch(/dato/);
+    const lista = barras(codigo);
+    expect(lista).toHaveLength(2);
+    expect(codigo).toMatch(/const acento = paleta\.areas\.agua\.acento/);
+    expect(lista.find((b) => b.startsWith('<BarraMetaNutricion'))).toMatch(/color=\{acento\}/);
+    expect(lista.find((b) => b.startsWith('<BarraProgreso'))).not.toMatch(/color=/);
   });
 });
 

@@ -7,7 +7,7 @@ import '../test-utils/setupComponentes';
 import fs from 'fs';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, render, screen, within } from '@testing-library/react-native';
 import NutricionView from '../src/components/NutricionView';
 import EstadisticasEstudioCard from '../src/components/EstadisticasEstudioCard';
 import { TITULO_CONSTANCIA } from '../src/components/inicio/TarjetaConstancia';
@@ -69,18 +69,17 @@ describe('Nutrición (CA-1, CA-2, CA-3)', () => {
     jest.useRealTimers();
   });
 
-  it('CA-1 y CA-2: «de {meta} kcal» y «de {meta} g», sin «{total} / {meta}»; etiquetas accesibles intactas', async () => {
+  it('CA-1 y CA-2: total y meta con sus unidades y etiquetas accesibles intactas', async () => {
     await fijarMeta();
     await sembrar([comida('a', '2026-11-25', 500, 40, 30, 10)]);
     await montar();
-    // Spec 293 (CA-1 y CA-2): «de N kcal» pasa a «Comiste X de N» y los macros a una línea «40/150».
-    expect(screen.getByText('Comiste 500 de 2000')).toBeTruthy();
-    expect(screen.queryByText('500 / 2000 kcal')).toBeNull();
+    const heroe = await screen.findByRole('button', { name: /^Comiste 500 de 2000 kcal/ });
+    expect(within(heroe).getByText('500')).toBeTruthy();
+    expect(within(heroe).getByText('/ 2 000 kcal')).toBeTruthy();
     // Spec 302 (CA-6): las columnas se leen con la etiqueta del contenedor, así que su texto va oculto.
-    expect(screen.getByText('40/150', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByText('30/200', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByText('10/60', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByText(/^\d+(,\d+)? \/ \d+ g$/, { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('40 / 150 g', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('30 / 200 g', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('10 / 60 g', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByLabelText(/^Proteína 40 de 150 g/)).toBeTruthy();
   });
 

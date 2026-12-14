@@ -23,9 +23,11 @@ export const ANCHO_TERMINAR_SOLO_ICONO = 360;
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
+const B = TOKENS.maqueta.botones;
 
 // React 19: `ref` llega como prop y Pulsable la reenvía al Pressable (Spec 108, I8).
 function BotonIcono({ icono, etiqueta, onPress, deshabilitado = false, pista, testID, ref }) {
+  const { botonSecundario, tinta } = C.maqueta;
   return (
     <Pulsable
       ref={ref}
@@ -38,11 +40,13 @@ function BotonIcono({ icono, etiqueta, onPress, deshabilitado = false, pista, te
       onPress={deshabilitado ? undefined : onPress}
       style={({ pressed }) => [
         styles.botonIcono,
-        pressed && !deshabilitado && styles.botonIconoPulsado,
-        deshabilitado && styles.botonIconoDeshabilitado,
+        {
+          backgroundColor: botonSecundario,
+          borderColor: pressed && !deshabilitado ? tinta : 'transparent',
+        },
       ]}
     >
-      <Feather name={icono} size={18} color={deshabilitado ? C.textMuted : C.textPrimary} />
+      <Feather name={icono} size={18} color={deshabilitado ? C.textMuted : tinta} />
     </Pulsable>
   );
 }
@@ -60,6 +64,7 @@ function BarraCronometroEstudio({
   onPausaEnfocada,
 }) {
   const { width } = useWindowDimensions();
+  const { areas, tintaSobreAcento } = C.maqueta;
   const pausarRef = useRef(null);
   const estrecho = width < ANCHO_TERMINAR_SOLO_ICONO;
   const enPausa = estaEnPausa(estado);
@@ -150,13 +155,13 @@ function BarraCronometroEstudio({
         style={({ pressed }) => [
           styles.botonTerminar,
           estrecho && styles.botonTerminarIcono,
-          pressed && styles.botonTerminarPulsado,
+          { backgroundColor: areas.estudio.acento, borderColor: pressed ? tintaSobreAcento : 'transparent' },
         ]}
       >
         {estrecho ? (
-          <Feather name="check" size={20} color={C.onAccent} testID="cronometro-terminar-icono" />
+          <Feather name="check" size={20} color={tintaSobreAcento} testID="cronometro-terminar-icono" />
         ) : (
-          <Text style={styles.textoTerminar} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
+          <Text style={[styles.textoTerminar, { color: tintaSobreAcento }]} numberOfLines={1} maxFontSizeMultiplier={TOKENS.escalaTexto.compacta}>
             Terminar
           </Text>
         )}
@@ -171,7 +176,7 @@ const styles = StyleSheet.create({
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: TOKENS.spacing.sm,
+    gap: B.separacionAcciones,
     minHeight: TOKENS.touchTarget.ctaHeight,
   },
   bloqueTiempo: {
@@ -192,31 +197,24 @@ const styles = StyleSheet.create({
     color: C.textSecondary,
   },
   botonIcono: {
-    minWidth: TOKENS.touchTarget.minSize,
-    minHeight: TOKENS.touchTarget.minSize,
-    borderRadius: TOKENS.radii.md,
+    minWidth: B.altoSecundario,
+    minHeight: B.altoSecundario,
+    borderRadius: B.radio,
     borderWidth: TOKENS.borders.width,
-    borderColor: C.borderStrong,
-    backgroundColor: C.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  botonIconoPulsado: { backgroundColor: C.surfaceInteractive },
-  botonIconoDeshabilitado: { borderColor: C.borderSubtle },
   botonTerminar: {
-    minHeight: TOKENS.touchTarget.ctaHeight,
+    minHeight: B.altoPrimario,
     paddingHorizontal: TOKENS.spacing.md,
-    borderRadius: TOKENS.radii.md,
+    borderRadius: B.radio,
     borderWidth: TOKENS.borders.width,
-    borderColor: C.accent,
-    backgroundColor: C.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  botonTerminarIcono: { minWidth: TOKENS.touchTarget.ctaHeight, paddingHorizontal: 0 },
-  botonTerminarPulsado: { backgroundColor: C.accentPressed },
+  botonTerminarIcono: { minWidth: B.altoPrimario, paddingHorizontal: 0 },
   textoTerminar: {
     ...T.headline,
-    color: C.onAccent,
+    fontSize: TOKENS.fontSize.base,
   },
 });

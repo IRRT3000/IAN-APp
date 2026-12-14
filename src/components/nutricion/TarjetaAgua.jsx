@@ -17,6 +17,8 @@ import { TOKENS } from '../../theme/tokens';
 import { MAX_AGUA_ML, cargarAgua } from '../../services/storage';
 import { anuncioAguaSumada, sumarAguaConCandado } from '../../utils/useSumarVaso';
 import CampoOtraCantidadAgua from './CampoOtraCantidadAgua';
+import BarraMetaNutricion from './BarraMetaNutricion';
+import BotonNutricion from './BotonNutricion';
 import { META_AGUA_POR_DEFECTO } from '../../services/preferenciaMetaAgua';
 import { metaAguaParaMostrar } from '../../utils/useMetaNutricionActiva';
 import { vibrarExito } from '../../services/haptics';
@@ -25,6 +27,7 @@ import { mostrarAlerta } from '../../utils/alertUtils';
 
 const C = TOKENS.colors;
 const T = TOKENS.typography;
+const { barras, botones, tarjeta, tipografia } = TOKENS.maqueta;
 
 export { META_AGUA_POR_DEFECTO };
 export const VASO_ML = 250;
@@ -38,7 +41,9 @@ export { formatearCantidadAgua };
 export const textoAgua = (ml, meta = META_AGUA_POR_DEFECTO) =>
   `${formatearCantidadAgua(ml)} de ${formatearCantidadAgua(meta)}`;
 
-export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null, metaCargada = true, incrustada = false, onEnfocarOtraCantidad }) {
+export default function TarjetaAgua({
+  fecha, perfil = null, metaGuardada = null, metaCargada = true, incrustada = false, maqueta = false, onEnfocarOtraCantidad,
+}) {
   const [ml, setMl] = useState(0);
   const [cargado, setCargado] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -125,10 +130,12 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   // Spec 111 (RF-9, D3): desde el doble de la meta el mensaje es neutro; en el tope se explica el límite.
   const estado = listo ? estadoAgua({ ml, meta, tope: MAX_AGUA_ML }) : 'en-curso';
   const textoEstado = textoEstadoAgua(estado, { ml, tope: MAX_AGUA_ML });
+  const BotonAgua = maqueta ? BotonNutricion : Boton;
 
   const botonVaso = (
-    <Boton
+    <BotonAgua
       variante="secundario"
+      style={maqueta ? styles.botonVasoMaqueta : undefined}
       texto={`+ ${VASO_ML} ml`}
       etiqueta={`+ ${VASO_ML} ml: añadir un vaso de agua`}
       onPress={() => {
@@ -139,8 +146,9 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   );
 
   const botonQuitar = (
-    <Boton
-      variante={incrustada ? 'secundario' : 'fantasma'}
+    <BotonAgua
+      variante={incrustada || maqueta ? 'secundario' : 'fantasma'}
+      style={maqueta ? styles.botonVasoMaqueta : undefined}
       texto={`− ${VASO_ML} ml`}
       etiqueta={`− ${VASO_ML} ml: quitar un vaso de agua`}
       onPress={() => {
@@ -151,7 +159,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
   );
 
   const botonBotella = (
-    <Boton
+    <BotonAgua
       variante="secundario"
       texto={`+ ${BOTELLA_ML} ml`}
       etiqueta={`+ ${BOTELLA_ML} ml: añadir medio litro de agua`}
@@ -161,6 +169,56 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
       deshabilitado={bloqueado || ml >= MAX_AGUA_ML}
     />
   );
+  const campoOtraCantidad = otraAbierta && ml < MAX_AGUA_ML ? (
+    <CampoOtraCantidadAgua deshabilitado={bloqueado} onSumar={cambiar} autoFocus onFocus={onEnfocarOtraCantidad} />
+  ) : null;
+
+  if (maqueta) {
+    const paleta = C.maqueta;
+    const acento = paleta.areas.agua.acento;
+    const cumplida = estado === 'cumplida';
+    return (
+      <View testID="nutricion-tarjeta-agua" style={[styles.tarjetaMaqueta, { backgroundColor: paleta.tarjeta }]}>
+        <View style={styles.cabecera}>
+          <View style={styles.filaMaqueta}>
+            <Feather name="droplet" size={botones.iconoAgua} color={acento} style={styles.iconoMaqueta} />
+            <Text accessibilityRole="header" aria-level={2} style={[styles.tituloMaqueta, { color: acento }]}>Agua</Text>
+          </View>
+          <View style={styles.filaMaqueta}>
+            {cumplida ? <Feather name="check" size={TOKENS.fontSize.lg} color={acento} style={styles.iconoMaqueta} testID="nutricion-agua-cumplida" /> : null}
+            <Text style={[styles.cifraMaqueta, { color: acento }]}>{texto}</Text>
+          </View>
+        </View>
+        <BarraMetaNutricion
+          valor={ml}
+          meta={meta}
+          altura={barras.altoAgua}
+          color={acento}
+          cumplida={cumplida}
+          brillo={cumplida ? paleta.brilloMetaAgua : undefined}
+          etiqueta={`Agua: ${texto}${cumplida ? ', meta cumplida' : ''}`}
+          style={styles.barraMaqueta}
+        />
+        {estado === 'neutro' || estado === 'tope' ? (
+          <Text style={[styles.textoNeutro, { color: paleta.tintaSecundaria }]}>{textoEstado}</Text>
+        ) : null}
+        <View style={styles.accionesMaqueta}>
+          {botonQuitar}
+          {botonVaso}
+          <BotonNutricion
+            variante="enlace"
+            texto="Otra cantidad"
+            etiqueta="Otra cantidad de agua"
+            aria-expanded={otraAbierta}
+            deshabilitado={!listo || ml >= MAX_AGUA_ML}
+            onPress={() => setOtraAbierta((v) => !v)}
+          />
+        </View>
+        {otraAbierta && ml < MAX_AGUA_ML ? <View style={styles.accionesMaqueta}>{botonBotella}</View> : null}
+        {campoOtraCantidad}
+      </View>
+    );
+  }
 
   const contenido = (
     <>
@@ -196,9 +254,7 @@ export default function TarjetaAgua({ fecha, perfil = null, metaGuardada = null,
           onPress={() => setOtraAbierta((v) => !v)}
         />
       </View>
-      {otraAbierta && ml < MAX_AGUA_ML ? (
-        <CampoOtraCantidadAgua deshabilitado={bloqueado} onSumar={cambiar} autoFocus onFocus={onEnfocarOtraCantidad} />
-      ) : null}
+      {campoOtraCantidad}
     </>
   );
 
@@ -228,6 +284,18 @@ export function BotonOtraCantidad({ abierta, deshabilitado, onPress, etiqueta = 
 }
 
 const styles = StyleSheet.create({
+  tarjetaMaqueta: {
+    marginTop: tarjeta.separacion,
+    borderRadius: tarjeta.radio,
+    padding: tarjeta.relleno,
+  },
+  filaMaqueta: { flexDirection: 'row', alignItems: 'center', gap: botones.separacionAcciones, flexShrink: 1 },
+  iconoMaqueta: { lineHeight: botones.iconoAgua },
+  tituloMaqueta: { ...T.callout, fontSize: tipografia.nutricion.textoTarjeta, fontWeight: '700' },
+  cifraMaqueta: { ...T.callout, fontWeight: '600', fontVariant: ['tabular-nums'], flexShrink: 1 },
+  barraMaqueta: { marginTop: barras.margenSuperior },
+  accionesMaqueta: { flexDirection: 'row', flexWrap: 'wrap', gap: botones.separacionAcciones, marginTop: botones.margenAcciones },
+  botonVasoMaqueta: { flexGrow: 1, flexBasis: 'auto', maxWidth: '100%' },
   otra: {
     minHeight: TOKENS.touchTarget.minSize,
     paddingHorizontal: TOKENS.spacing.md,

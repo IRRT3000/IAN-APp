@@ -16,7 +16,7 @@ App móvil local-first en React Native + Expo (SDK actual), también en web. Reg
 - Inmutabilidad estricta (`[...prev, nuevo]`, `{...obj}`).
 - Fechas locales `YYYY-MM-DD`. Prohibido `toISOString()` y `new Date("YYYY-MM-DD")` (pasan a UTC y desfasan días).
 - Respuestas de Gemini siempre en JSON con esquema válido.
-- Sin cajas decorativas nuevas (fondo de superficie con borde o esquinas, `<Tarjeta`, borde discontinuo): las bloquea `__tests__/spec296SinCajasNuevas.test.js`; `__tests__/fixtures/cajasPermitidas.json` solo admite controles y contenedores de hoja o modal.
+- `__tests__/spec296SinCajasNuevas.test.js` vigila las cajas con fondo de superficie, los usos de `<Tarjeta` y los bordes discontinuos. Además de los controles y contenedores existentes, `__tests__/fixtures/cajasPermitidas.json` registra por archivo y estilo las agrupaciones de la maqueta autorizadas en la Spec 328: anillos, calendario, calorías con macros, agua, comidas del día, resumen de entrenos y las cuatro guías de Entrenos, Nutrición, Estudio y Físico. Cada agrupación usa `TOKENS.colors.maqueta.tarjeta` y las medidas de `TOKENS.maqueta.tarjeta`.
 
 ## Flujo obligatorio de cada spec y bug
 - plan → revisión del plan → implementación → revisión del código → commit. Prohibido aplicar cambios sin plan aprobado y sin revisión final.

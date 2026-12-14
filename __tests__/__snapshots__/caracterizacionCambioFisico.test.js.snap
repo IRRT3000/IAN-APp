@@ -297,6 +297,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                 "flexDirection": "row",
                 "paddingBottom": 16,
               },
+              null,
               {
                 "paddingTop": 12,
               },
@@ -327,6 +328,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
                   {
                     "color": "#EDEBE6",
                   },
+                  null,
                 ]
               }
             >
@@ -335,14 +337,17 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
             <Text
               maxFontSizeMultiplier={1.4}
               style={
-                {
-                  "color": "#A9A6A0",
-                  "fontSize": 14,
-                  "fontWeight": "400",
-                  "letterSpacing": 0,
-                  "lineHeight": 20,
-                  "marginTop": 4,
-                }
+                [
+                  {
+                    "color": "#A9A6A0",
+                    "fontSize": 14,
+                    "fontWeight": "400",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "marginTop": 4,
+                  },
+                  null,
+                ]
               }
             >
               Lunes, 23 de noviembre
@@ -2111,12 +2116,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
     <View
       style={
         [
-          [
-            {
-              "alignSelf": "stretch",
-            },
-            undefined,
-          ],
+          undefined,
           {
             "transform": [
               {
@@ -2163,76 +2163,62 @@ exports[`Caracterización CambioFisicoView (Spec 022) con 2 registros de hoy 1`]
           [
             {
               "alignItems": "center",
-              "borderRadius": 12,
+              "borderRadius": 13,
               "borderWidth": 1,
+              "flexDirection": "row",
+              "gap": 7,
               "justifyContent": "center",
+              "minHeight": 52,
+              "paddingHorizontal": 16,
             },
             {
-              "backgroundColor": "#9DB89A",
-              "borderColor": "#9DB89A",
-              "minHeight": 52,
-              "paddingHorizontal": 20,
+              "backgroundColor": "#AFC488",
+              "borderColor": "transparent",
             },
           ]
         }
       >
-        <View
+        <Text
+          allowFontScaling={false}
+          selectable={false}
           style={
-            {
-              "alignItems": "center",
-              "flexDirection": "row",
-              "gap": 8,
-              "maxWidth": "100%",
-            }
+            [
+              {
+                "color": "#171815",
+                "fontSize": 16,
+              },
+              undefined,
+              {
+                "fontFamily": "feather",
+                "fontStyle": "normal",
+                "fontWeight": "normal",
+              },
+              {},
+            ]
           }
         >
-          <Text
-            allowFontScaling={false}
-            selectable={false}
-            style={
-              [
-                {
-                  "color": "#0E120E",
-                  "fontSize": 18,
-                },
-                undefined,
-                {
-                  "fontFamily": "feather",
-                  "fontStyle": "normal",
-                  "fontWeight": "normal",
-                },
-                {},
-              ]
-            }
-          >
-            
-          </Text>
-          <Text
-            maxFontSizeMultiplier={1.4}
-            numberOfLines={2}
-            style={
-              [
-                {
-                  "fontSize": 17,
-                  "fontWeight": "600",
-                  "letterSpacing": -0.2,
-                  "lineHeight": 24,
-                },
-                {
-                  "flexShrink": 1,
-                },
-                {
-                  "textAlign": "center",
-                },
-                {
-                  "color": "#0E120E",
-                },
-              ]
-            }
-          >
-            Anotar peso
-          </Text>
-        </View>
+          
+        </Text>
+        <Text
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
+              {
+                "flexShrink": 1,
+                "fontSize": 16,
+                "fontWeight": "600",
+                "letterSpacing": -0.2,
+                "lineHeight": 24,
+                "textAlign": "center",
+              },
+              {
+                "color": "#171815",
+              },
+            ]
+          }
+        >
+          Anotar peso
+        </Text>
       </View>
     </View>
   </View>
@@ -2635,6 +2621,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                 "flexDirection": "row",
                 "paddingBottom": 16,
               },
+              null,
               {
                 "paddingTop": 12,
               },
@@ -2665,6 +2652,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
                   {
                     "color": "#EDEBE6",
                   },
+                  null,
                 ]
               }
             >
@@ -2673,14 +2661,17 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
             <Text
               maxFontSizeMultiplier={1.4}
               style={
-                {
-                  "color": "#A9A6A0",
-                  "fontSize": 14,
-                  "fontWeight": "400",
-                  "letterSpacing": 0,
-                  "lineHeight": 20,
-                  "marginTop": 4,
-                }
+                [
+                  {
+                    "color": "#A9A6A0",
+                    "fontSize": 14,
+                    "fontWeight": "400",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "marginTop": 4,
+                  },
+                  null,
+                ]
               }
             >
               Lunes, 23 de noviembre
@@ -3752,12 +3743,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
     <View
       style={
         [
-          [
-            {
-              "alignSelf": "stretch",
-            },
-            undefined,
-          ],
+          undefined,
           {
             "transform": [
               {
@@ -3804,76 +3790,62 @@ exports[`Caracterización CambioFisicoView (Spec 022) modal de báscula y hora a
           [
             {
               "alignItems": "center",
-              "borderRadius": 12,
+              "borderRadius": 13,
               "borderWidth": 1,
+              "flexDirection": "row",
+              "gap": 7,
               "justifyContent": "center",
+              "minHeight": 52,
+              "paddingHorizontal": 16,
             },
             {
-              "backgroundColor": "#9DB89A",
-              "borderColor": "#9DB89A",
-              "minHeight": 52,
-              "paddingHorizontal": 20,
+              "backgroundColor": "#AFC488",
+              "borderColor": "transparent",
             },
           ]
         }
       >
-        <View
+        <Text
+          allowFontScaling={false}
+          selectable={false}
           style={
-            {
-              "alignItems": "center",
-              "flexDirection": "row",
-              "gap": 8,
-              "maxWidth": "100%",
-            }
+            [
+              {
+                "color": "#171815",
+                "fontSize": 16,
+              },
+              undefined,
+              {
+                "fontFamily": "feather",
+                "fontStyle": "normal",
+                "fontWeight": "normal",
+              },
+              {},
+            ]
           }
         >
-          <Text
-            allowFontScaling={false}
-            selectable={false}
-            style={
-              [
-                {
-                  "color": "#0E120E",
-                  "fontSize": 18,
-                },
-                undefined,
-                {
-                  "fontFamily": "feather",
-                  "fontStyle": "normal",
-                  "fontWeight": "normal",
-                },
-                {},
-              ]
-            }
-          >
-            
-          </Text>
-          <Text
-            maxFontSizeMultiplier={1.4}
-            numberOfLines={2}
-            style={
-              [
-                {
-                  "fontSize": 17,
-                  "fontWeight": "600",
-                  "letterSpacing": -0.2,
-                  "lineHeight": 24,
-                },
-                {
-                  "flexShrink": 1,
-                },
-                {
-                  "textAlign": "center",
-                },
-                {
-                  "color": "#0E120E",
-                },
-              ]
-            }
-          >
-            Anotar peso
-          </Text>
-        </View>
+          
+        </Text>
+        <Text
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
+              {
+                "flexShrink": 1,
+                "fontSize": 16,
+                "fontWeight": "600",
+                "letterSpacing": -0.2,
+                "lineHeight": 24,
+                "textAlign": "center",
+              },
+              {
+                "color": "#171815",
+              },
+            ]
+          }
+        >
+          Anotar peso
+        </Text>
       </View>
     </View>
   </View>
@@ -5419,6 +5391,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                 "flexDirection": "row",
                 "paddingBottom": 16,
               },
+              null,
               {
                 "paddingTop": 12,
               },
@@ -5449,6 +5422,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
                   {
                     "color": "#EDEBE6",
                   },
+                  null,
                 ]
               }
             >
@@ -5457,14 +5431,17 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
             <Text
               maxFontSizeMultiplier={1.4}
               style={
-                {
-                  "color": "#A9A6A0",
-                  "fontSize": 14,
-                  "fontWeight": "400",
-                  "letterSpacing": 0,
-                  "lineHeight": 20,
-                  "marginTop": 4,
-                }
+                [
+                  {
+                    "color": "#A9A6A0",
+                    "fontSize": 14,
+                    "fontWeight": "400",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "marginTop": 4,
+                  },
+                  null,
+                ]
               }
             >
               Lunes, 23 de noviembre
@@ -6222,12 +6199,7 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
     <View
       style={
         [
-          [
-            {
-              "alignSelf": "stretch",
-            },
-            undefined,
-          ],
+          undefined,
           {
             "transform": [
               {
@@ -6274,76 +6246,62 @@ exports[`Caracterización CambioFisicoView (Spec 022) sin registros 1`] = `
           [
             {
               "alignItems": "center",
-              "borderRadius": 12,
+              "borderRadius": 13,
               "borderWidth": 1,
+              "flexDirection": "row",
+              "gap": 7,
               "justifyContent": "center",
+              "minHeight": 52,
+              "paddingHorizontal": 16,
             },
             {
-              "backgroundColor": "#9DB89A",
-              "borderColor": "#9DB89A",
-              "minHeight": 52,
-              "paddingHorizontal": 20,
+              "backgroundColor": "#AFC488",
+              "borderColor": "transparent",
             },
           ]
         }
       >
-        <View
+        <Text
+          allowFontScaling={false}
+          selectable={false}
           style={
-            {
-              "alignItems": "center",
-              "flexDirection": "row",
-              "gap": 8,
-              "maxWidth": "100%",
-            }
+            [
+              {
+                "color": "#171815",
+                "fontSize": 16,
+              },
+              undefined,
+              {
+                "fontFamily": "feather",
+                "fontStyle": "normal",
+                "fontWeight": "normal",
+              },
+              {},
+            ]
           }
         >
-          <Text
-            allowFontScaling={false}
-            selectable={false}
-            style={
-              [
-                {
-                  "color": "#0E120E",
-                  "fontSize": 18,
-                },
-                undefined,
-                {
-                  "fontFamily": "feather",
-                  "fontStyle": "normal",
-                  "fontWeight": "normal",
-                },
-                {},
-              ]
-            }
-          >
-            
-          </Text>
-          <Text
-            maxFontSizeMultiplier={1.4}
-            numberOfLines={2}
-            style={
-              [
-                {
-                  "fontSize": 17,
-                  "fontWeight": "600",
-                  "letterSpacing": -0.2,
-                  "lineHeight": 24,
-                },
-                {
-                  "flexShrink": 1,
-                },
-                {
-                  "textAlign": "center",
-                },
-                {
-                  "color": "#0E120E",
-                },
-              ]
-            }
-          >
-            Anotar peso
-          </Text>
-        </View>
+          
+        </Text>
+        <Text
+          maxFontSizeMultiplier={1.4}
+          style={
+            [
+              {
+                "flexShrink": 1,
+                "fontSize": 16,
+                "fontWeight": "600",
+                "letterSpacing": -0.2,
+                "lineHeight": 24,
+                "textAlign": "center",
+              },
+              {
+                "color": "#171815",
+              },
+            ]
+          }
+        >
+          Anotar peso
+        </Text>
       </View>
     </View>
   </View>

@@ -190,6 +190,12 @@ describe('CA-9: barra fija «Anotar peso»', () => {
     const barra = screen.getByTestId('barra-anotar-peso');
     const boton = within(barra).getByRole('button', { name: 'Anotar peso sin fotos' });
     expect(screen.getAllByRole('button', { name: 'Anotar peso sin fotos' })).toHaveLength(1);
+    expect(boton).toHaveStyle({
+      backgroundColor: TOKENS.colors.maqueta.areas.fisico.acento,
+      minHeight: TOKENS.maqueta.botones.altoPrimario,
+      borderRadius: TOKENS.maqueta.botones.radio,
+    });
+    expect(within(boton).getByText('Anotar peso')).toHaveStyle({ color: TOKENS.colors.maqueta.tintaSobreAcento });
     await fireEvent.press(boton);
     expect(screen.getByLabelText('Peso en kilogramos')).toBeTruthy();
   });

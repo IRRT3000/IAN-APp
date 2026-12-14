@@ -37,10 +37,10 @@ const textosDe = (nodo) =>
 
 beforeEach(() => AsyncStorage.clear());
 
-describe('CA-1: atajos de Entrenos como chips', () => {
-  test('Rutinas, Cardio y Catálogo son Boton secundario mediano con sus textos, iconos y etiquetas', () => {
+describe('CA-1: atajos secundarios de Entrenos', () => {
+  test('Rutinas, Cardio y Catálogo conservan sus textos, iconos y etiquetas', () => {
     const codigo = leer('src/components/EntrenamientosView.jsx');
-    const botones = [...codigo.matchAll(/<Boton\b([\s\S]*?)\/>/g)].map((m) => m[1]);
+    const botones = [...codigo.matchAll(/<AccionEntrenos\b([\s\S]*?)\/>/g)].map((m) => m[1]);
     const por = (texto) => botones.find((b) => b.includes(`texto="${texto}"`));
     for (const [texto, icono, etiqueta] of [
       ['Rutinas', 'list', 'etiqueta="Rutinas: abrir la lista"'],
@@ -48,25 +48,23 @@ describe('CA-1: atajos de Entrenos como chips', () => {
       ['Catálogo', 'search', 'etiqueta="Buscar en catálogo de ejercicios"'],
     ]) {
       const b = por(texto);
-      expect(b).toMatch(/variante="secundario"/);
-      expect(b).toMatch(/tamano="mediano"/);
+      expect(b).not.toMatch(/\bprimaria\b/);
       expect(b).toContain(`icono="${icono}"`);
       expect(b).toContain(etiqueta);
     }
-    expect(bloqueEstilo(codigo, 'filaSecundarios')).toMatch(/flexDirection: 'row'.*flexWrap: 'wrap'.*gap: TOKENS\.spacing\.sm/);
+    expect(bloqueEstilo(codigo.replace(/\r\n/g, '\n'), 'filaSecundarios')).toMatch(/flexDirection: 'row'.*flexWrap: 'wrap'.*gap: M\.botones\.separacionAcciones/);
   });
 });
 
 describe('CA-2: frase de Inicio destacada', () => {
   const sugerencia = { texto: 'Hoy toca entrenar', accion: { id: 'entreno', icono: 'activity', texto: 'Ir a Entrenos' } };
 
-  test('raya izquierda salvia sin fondo ni radio; acción en chip tenue y «Resumen del día» como enlace', async () => {
+  test('raya izquierda salvia sin fondo ni radio y acción en chip tenue', async () => {
     await render(
       <TarjetaSiguienteAccion
         sugerencia={sugerencia}
         fechaHoy={JUEVES}
         manejadores={{ entreno: jest.fn() }}
-        onResumenDia={jest.fn()}
       />
     );
     const raiz = screen.getByTestId('siguiente-accion').parent;
@@ -80,9 +78,8 @@ describe('CA-2: frase de Inicio destacada', () => {
     const botones = [...fuente.matchAll(/<Boton\b([\s\S]*?)\/>/g)].map((m) => m[1]);
     expect(botones[0]).toMatch(/variante="secundario"/);
     expect(botones[0]).toMatch(/texto=\{accion\.texto\}/);
-    expect(botones.find((b) => b.includes('texto="Resumen del día"'))).toMatch(/variante="fantasma"/);
     expect(screen.getByRole('button', { name: 'Ir a Entrenos' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Resumen del día' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Resumen del día' })).toBeNull();
   });
 });
 
@@ -167,7 +164,7 @@ describe('CA-5: día elegido en píldora', () => {
   });
 
   test('«Hoy» sin elegir conserva su raya borderStrong', () => {
-    const codigo = leer('src/components/SelectorSemanal.jsx');
+    const codigo = leer('src/components/SelectorSemanal.jsx').replace(/\r\n/g, '\n');
     expect(bloqueEstilo(codigo, 'indicadorHoy')).toMatch(/backgroundColor: TOKENS\.colors\.borderStrong/);
     expect(codigo).toMatch(/item\.esHoy && !seleccionado && styles\.indicadorHoy/);
   });
@@ -212,9 +209,9 @@ describe('CA-6: macros en tres columnas con barra', () => {
     const columnas = linea.children.filter((h) => typeof h !== 'string');
     expect(columnas).toHaveLength(3);
     const esperado = [
-      ['Proteína', '110/159', 110, 159],
-      ['Carbos', '128/368', 128, 368],
-      ['Grasa', '95/78', 95, 78],
+      ['Proteína', '110 / 159 g', 110, 159],
+      ['Carbos', '128 / 368 g', 128, 368],
+      ['Grasa', /^95 \/ 78 g/, 95, 78],
     ];
     columnas.forEach((col, i) => {
       const [nombre, cifra, valor, meta] = esperado[i];
@@ -228,8 +225,7 @@ describe('CA-6: macros en tres columnas con barra', () => {
       expect(barra.props.accessibilityLabel).toBeUndefined();
       expect(barra.props['aria-valuenow']).toBe(Math.min(valor, meta));
       expect(barra.props['aria-valuemax']).toBe(meta);
-      // Altura por defecto de BarraProgreso (fina).
-      expect(plano(barra.props.style).height).toBe(6);
+      expect(plano(barra.props.style).height).toBe(TOKENS.maqueta.barras.altoMacro);
     });
     // Exceso como texto junto a la cifra, sin color de error.
     const exceso = within(columnas[2]).getByText('+17 g', OCULTOS);
@@ -254,26 +250,28 @@ describe('CA-6: macros en tres columnas con barra', () => {
   });
 
   test('estático: estilos de las columnas con tokens', () => {
-    const codigo = leer('src/components/NutricionView.jsx');
-    expect(bloqueEstilo(codigo, 'lineaMacros')).toMatch(/flexDirection: 'row', gap: TOKENS\.spacing\.md/);
+    const codigo = leer('src/components/NutricionView.jsx').replace(/\r\n/g, '\n');
+    expect(bloqueEstilo(codigo, 'lineaMacros')).toMatch(/flexDirection: 'row', gap: barras\.separacionMacros/);
     expect(bloqueEstilo(codigo, 'columnaMacro')).toMatch(/flex: 1, minWidth: 0/);
-    expect(bloqueEstilo(codigo, 'nombreMacro')).toMatch(/T\.caption, color: C\.textSecondary/);
+    expect(bloqueEstilo(codigo, 'nombreMacro')).toMatch(/T\.callout.*fontWeight: '700'/);
+    expect(codigo).toMatch(/styles\.nombreMacro, \{ color: paleta\.tinta \}/);
   });
 });
 
 describe('CA-7: momentos vacíos solo con su título', () => {
-  test('sin «Sin comidas aún»; el título vacío en textSecondary y con su «+»', async () => {
+  test('sin «Sin comidas aún»; el título vacío en tinta secundaria y con su «+»', async () => {
     jest.spyOn(sonidos, 'reproducirSonido').mockImplementation(() => {});
     await AsyncStorage.setItem(
       STORAGE_KEY_COMIDAS,
       JSON.stringify([{ id: 'c1', fecha: obtenerFechaLocal(), tipo: 'Desayuno', nombre: 'Avena', calorias: 500, uriFoto: '' }])
     );
     await render(<NutricionView perfilUsuario={PERFIL} />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ver por momento' }));
     const encabezados = await screen.findAllByRole('header');
     const comida = encabezados.find((h) => h.props.children === 'Comida');
     const desayuno = encabezados.find((h) => h.props.children === 'Desayuno · 500 kcal');
-    expect(plano(comida.props.style).color).toBe(C.textSecondary);
-    expect(plano(desayuno.props.style).color).toBe(C.textPrimary);
+    expect(plano(comida.props.style).color).toBe(C.maqueta.tintaSecundaria);
+    expect(plano(desayuno.props.style).color).toBe(C.maqueta.tinta);
     expect(screen.queryByText('Sin comidas aún', OCULTOS)).toBeNull();
     expect(screen.getByRole('button', { name: 'Añadir a Comida' })).toBeTruthy();
     expect(leer('src/components/NutricionView.jsx')).not.toMatch(/momentoVacio/);

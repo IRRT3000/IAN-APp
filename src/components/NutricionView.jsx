@@ -14,12 +14,10 @@ import SelectorSemanal from './SelectorSemanal';
 import {
   BannerHistorial,
   BarraCompacta,
-  BarraProgreso,
   Boton,
   BotonBorrar,
   BotonInfo,
   Chip,
-  CifraHeroe,
   EncabezadoPantalla,
   EncabezadoSeccion,
   EntradaSuave,
@@ -49,6 +47,7 @@ import ModalMetaNutricion from './ModalMetaNutricion';
 import TarjetaAgua from './nutricion/TarjetaAgua';
 import TarjetaRevisionSemanal from './nutricion/TarjetaRevisionSemanal';
 import BarraAnotarComida from './nutricion/BarraAnotarComida';
+import BarraMetaNutricion from './nutricion/BarraMetaNutricion';
 import HojaAnotarComida from './nutricion/HojaAnotarComida';
 import { useExigirClave } from './nutricion/useExigirClave';
 import { mostrarConfirmacion } from '../utils/confirmacionGuardado';
@@ -97,6 +96,8 @@ import { useSafeInsets } from '../utils/useSafeInsets';
 import { useFechaHoy, useFechaSeleccionadaDeHoy } from '../utils/useFechaHoy';
 import { ALTO_BARRA_ACCION_FIJA, altoBarraPestanas, estiloScrollFocoWeb, useVentanaBaja } from '../utils/barraPestanas';
 import { useCabeceraEncogible } from '../utils/cabeceraEncogible';
+
+const formatearKcalMaqueta = (valor) => formatearDecimal(valor).replace(/^\d(?=\d{3}(?:,|$))/, '$&\u202F');
 
 export default function NutricionView({
   comidasExternas,
@@ -217,7 +218,7 @@ export default function NutricionView({
     };
   }, [versionMetas, versionAgua]);
 
-  // Spec 293 (CA-1): la cifra de kcal muestra lo que queda o lo comido; null mientras se lee la preferencia.
+  // La cifra alterna entre lo comido y lo que queda; null mientras se lee la preferencia.
   const [vistaKcal, setVistaKcal] = useState(null);
   useEffect(() => {
     let activo = true;
@@ -287,16 +288,16 @@ export default function NutricionView({
     () => ordenarComidasDelDia(listaComidas.filter((item) => item.fecha === fechaSeleccionada)),
     [listaComidas, fechaSeleccionada]
   );
-  // Spec 293 (CA-5): con comidas, la lista va por momento (encabezado y sus comidas); sin comidas, el vacío de siempre.
+  const [verPorMomento, setVerPorMomento] = useState(false);
   const filasLista = useMemo(
     () =>
-      comidasDelDia.length === 0
-        ? []
+      !verPorMomento || comidasDelDia.length === 0
+        ? comidasDelDia
         : agruparPorMomento(comidasDelDia).flatMap((g) => [
             { clave: `m-${g.momento}`, encabezado: true, momento: g.momento, kcal: g.kcal, vacio: g.comidas.length === 0 },
             ...g.comidas,
           ]),
-    [comidasDelDia]
+    [comidasDelDia, verPorMomento]
   );
 
   // Spec 052: comidas del día anterior al elegido, para copiarlas si el elegido está vacío.
@@ -802,6 +803,8 @@ export default function NutricionView({
   };
 
   const estadoKcal = estadoMeta(totalesDia.calorias, metaMostrada.calorias, 'rango');
+  const paleta = TOKENS.colors.maqueta;
+  const acento = paleta.areas.nutricion.acento;
   // Spec 111 (RF-1): un solo mensaje, el mismo en pantalla y en el lector.
   const textoExceso = sinMeta
     ? null
@@ -824,9 +827,7 @@ export default function NutricionView({
     return {
       clave,
       corta,
-      // Spec 319 (CA-1): tono de dato en curso, leído en render para seguir al tema.
-      color: TOKENS.colors.dato[tono],
-      // Spec 302 (CA-6) con la Spec 289: la barra solo va en salvia si el macro está cumplido (pasarse es neutro).
+      color: paleta.macros[tono],
       cumplida: estado === 'cumplida',
       // Spec 106 (RF-6): gramos con coma decimal («192,5»).
       total: formatearDecimal(totalesDia[clave]),
@@ -907,6 +908,10 @@ export default function NutricionView({
   // de «0 kcal» y tres macros en 0, una línea que invita a registrar: hoy abre la hoja «Anotar comida»; en un día
   // pasado, el registro a mano.
   const sinComidasDia = comidasDelDia.length === 0;
+  const margenMaqueta = !sinComidasDia && {
+    marginLeft: Math.max(insets.left, pantalla.margenHorizontal) - Math.max(insets.left, TOKENS.layout.screenMargin),
+    marginRight: Math.max(insets.right, pantalla.margenHorizontal) - Math.max(insets.right, TOKENS.layout.screenMargin),
+  };
   const textoSinComidas = esHoy ? 'Registra tu primera comida de hoy' : 'Sin comidas este día';
   const etiquetaSinComidas = esHoy
     ? 'Registrar tu primera comida de hoy'
@@ -916,12 +921,12 @@ export default function NutricionView({
     <Tocable
       accessibilityRole="button"
       accessibilityLabel="Editar meta diaria"
-      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
       onPress={() => setModalMetaVisible(true)}
-      style={styles.enlaceMeta}
+      style={[styles.enlaceMeta, !sinComidasDia && styles.enlaceMetaMaqueta]}
     >
-      <Feather name="edit-2" size={14} color={C.textPrimary} />
-      <Text style={styles.textoEnlaceMeta}>Editar meta</Text>
+      {sinComidasDia ? <Feather name="edit-2" size={TOKENS.fontSize.md} color={C.textPrimary} /> : null}
+      <Text style={[styles.textoEnlaceMeta, !sinComidasDia && { color: acento }]}>{sinComidasDia ? 'Editar meta' : 'Meta'}</Text>
+      {!sinComidasDia ? <Feather name="chevron-right" size={TOKENS.fontSize.lg} color={acento} /> : null}
     </Tocable>
   );
 
@@ -969,6 +974,7 @@ export default function NutricionView({
   const cabeceraPantalla = (
     <>
       <EncabezadoPantalla
+        areaMaqueta="nutricion"
         sinInsetSuperior
         titulo="Nutrición"
         subtitulo={fechaEncabezado(fechaSeleccionada, fechaHoy)}
@@ -976,11 +982,109 @@ export default function NutricionView({
       />
       {/* Spec 141: navegable, para que el lunes se pueda volver al domingo anterior. */}
       <SelectorSemanal
+        areaMaqueta="nutricion"
         fechaSeleccionada={fechaSeleccionada}
         onSeleccionarFecha={setFechaSeleccionada}
         diasConActividad={diasConComida}
         navegable
       />
+    </>
+  );
+
+  const agua = (
+    <TarjetaAgua
+      incrustada={sinComidasDia}
+      maqueta={!sinComidasDia}
+      fecha={fechaSeleccionada}
+      perfil={perfilUsuario}
+      metaGuardada={metaAgua.guardada}
+      metaCargada={metaAgua.cargada}
+      onEnfocarOtraCantidad={alEnfocarAgua}
+    />
+  );
+
+  const infoMeta = (
+    <BotonInfo
+      etiqueta="Más información sobre tu meta"
+      titulo="Sobre tu meta"
+      textoBoton="Sobre tu meta"
+      style={styles.infoMeta}
+      texto={`${
+        !perfilReal
+          ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Sin meta de calorías'}; agua ${metaAgua.guardada !== null ? 'propia' : '2 L por defecto'}.`
+          : metaActiva.modo === 'manual' || metaAgua.guardada !== null
+            ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
+            : 'Meta automática según tu perfil.'
+      } Estimación orientativa, no es consejo médico.`}
+    />
+  );
+
+  const enlaceSinMeta = (
+    <View style={styles.bloqueSinMeta}>
+      <Text style={styles.textoMetaKcal}>Sin meta de calorías</Text>
+      {typeof onCompletarPerfil === 'function' ? (
+        <Tocable
+          accessibilityRole="button"
+          accessibilityLabel="Completar perfil"
+          style={styles.enlaceSinMeta}
+          onPress={onCompletarPerfil}
+        >
+          <Text style={styles.textoEnlaceSinMeta}>Completar perfil</Text>
+        </Tocable>
+      ) : null}
+    </View>
+  );
+
+  const mediaSemana = resumenSemana.dias >= 2 ? (
+    <Text style={styles.textoMediaSemana}>
+      {`Media de ${esSemanaActual ? 'esta' : 'esa'} semana: ${String(resumenSemana.mediaCalorias)} kcal y ${String(
+        resumenSemana.mediaProteinas
+      )} g de proteína (${resumenSemana.dias} días)`}
+    </Text>
+  ) : null;
+
+  const fondoTarjeta = { backgroundColor: paleta.tarjeta };
+  const atajosComidas = (
+    <>
+      {recientes.length > 0 ? (
+        <>
+          <EncabezadoSeccion etiqueta="Recientes" style={styles.encabezadoSeccion} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filaRecientes}
+            style={styles.scrollRecientes}
+          >
+            {recientes.map((plato) => (
+              <Chip
+                key={plato.nombre}
+                rol="button"
+                icono="plus"
+                // Spec 203 (CA-3): espacio duro para que «kcal» no se separe del número.
+                etiqueta={`${plato.nombre} · ${plato.calorias}\u00A0kcal`}
+                etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
+                onPress={() => anadirReciente(plato)}
+                lineas={2}
+                style={styles.chipReciente}
+              />
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
+
+      {puedeCopiarAnterior ? (
+        <View style={styles.bloqueCopiar}>
+          <Boton
+            variante="secundario"
+            tamano="mediano"
+            anchoCompleto
+            icono="copy"
+            texto={textoBotonCopiar}
+            etiqueta={etiquetaBotonCopiar}
+            onPress={copiarDiaAnterior}
+          />
+        </View>
+      ) : null}
     </>
   );
 
@@ -996,224 +1100,152 @@ export default function NutricionView({
         />
       ) : null}
 
-      <EntradaSuave clave="nutricion-resumen" indice={0} style={styles.bloque}>
-        {/* Spec 293 (CA-4): el resumen del día va sin caja. */}
-        <View>
-          {sinComidasDia ? (
-            <View testID="nutricion-sin-comidas">
-              <View style={styles.filaCalorias}>
-                <Text style={styles.etiquetaSinComidas}>Calorías</Text>
+      {sinComidasDia ? (
+        <EntradaSuave clave="nutricion-resumen" indice={0} style={styles.bloque}>
+          <View testID="nutricion-sin-comidas">
+            <View style={styles.filaCalorias}>
+              <Text style={styles.etiquetaSinComidas}>Calorías</Text>
+              {enlaceMeta}
+            </View>
+            <Tocable
+              accessibilityRole="button"
+              accessibilityLabel={etiquetaSinComidas}
+              aria-disabled={deshabilitarCaptura}
+              disabled={deshabilitarCaptura}
+              onPress={esHoy ? abrirHojaAnotar : abrirManualVacio}
+              style={styles.accionSinComidas}
+            >
+              <Text style={styles.textoSinComidas}>{textoSinComidas}</Text>
+            </Tocable>
+            {sinMeta ? enlaceSinMeta : (
+              <Text style={styles.textoMetaKcal}>{`Meta: ${metaMostrada.calorias} kcal`}</Text>
+            )}
+          </View>
+          {mediaSemana}
+          {agua}
+          {infoMeta}
+        </EntradaSuave>
+      ) : (
+        <>
+          <EntradaSuave clave="nutricion-resumen" indice={0}>
+            <View testID="nutricion-tarjeta-calorias" style={[styles.tarjetaResumen, { backgroundColor: paleta.tarjeta }]}>
+              <View style={styles.filaTituloTarjeta}>
+                <Text accessibilityRole="header" aria-level={2} style={[styles.tituloTarjeta, { color: paleta.tinta }]}>Calorías</Text>
                 {enlaceMeta}
               </View>
-              <Tocable
-                accessibilityRole="button"
-                accessibilityLabel={etiquetaSinComidas}
-                aria-disabled={deshabilitarCaptura}
-                disabled={deshabilitarCaptura}
-                onPress={esHoy ? abrirHojaAnotar : abrirManualVacio}
-                style={styles.accionSinComidas}
-              >
-                <Text style={styles.textoSinComidas}>{textoSinComidas}</Text>
-              </Tocable>
-              {sinMeta ? null : (
-                <Text style={styles.textoMetaKcal}>{`Meta: ${metaMostrada.calorias} kcal`}</Text>
-              )}
-            </View>
-          ) : (
-          <View style={styles.filaCalorias}>
-          {/* Spec 293 (CA-1): sin meta, lo comido y sin toque; con meta, lo que queda o lo comido (se recuerda).
-              Mientras se lee la preferencia se reserva el alto de la cifra para no mostrar el otro modo. */}
-          {sinMeta ? (
-            <CifraHeroe
-              testID="hero-nutricion"
-              valor={String(totalesDia.calorias)}
-              unidad="kcal comidas"
-              etiquetaAccesible={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
-              style={styles.cifraKcal}
-            />
-          ) : vistaKcal === null ? (
-            <View testID="hero-nutricion-cargando" style={[styles.cifraKcal, styles.reservaCifraKcal]} />
-          ) : (
-            <CifraHeroe
-              testID="hero-nutricion"
-              valor={String(verComidas ? totalesDia.calorias : kcalQuedan)}
-              unidad={verComidas ? 'kcal comidas' : 'kcal te quedan'}
-              // Spec 111: si el texto bajo la barra ya dice «Meta cumplida (+X kcal)», el check no se repite.
-              cumplida={estadoKcal === 'cumplida' && !textoExceso}
-              etiquetaAccesible={
-                `${
-                  verComidas
-                    ? `Comiste ${totalesDia.calorias} de ${metaMostrada.calorias} kcal`
-                    : `Te quedan ${kcalQuedan} de ${metaMostrada.calorias} kcal`
-                }${estadoKcal === 'cumplida' && !textoExceso ? ', en tu rango' : ''}. ${
-                  verComidas ? 'Toca para ver lo que te queda' : 'Toca para ver lo comido'
-                }`
-              }
-              onPress={alternarVistaKcal}
-              style={styles.cifraKcal}
-            />
-          )}
-          {enlaceMeta}
-          </View>
-          )}
-          {sinMeta ? (
-            // Spec 152 (CA-1): «Completa tu perfil» vive solo en la Siguiente acción de Inicio; aquí, un enlace pequeño.
-            <View style={styles.bloqueSinMeta}>
-              <Text style={styles.textoMetaKcal}>Sin meta de calorías</Text>
-              {typeof onCompletarPerfil === 'function' ? (
-                <Tocable
-                  accessibilityRole="button"
-                  accessibilityLabel="Completar perfil"
-                  style={styles.enlaceSinMeta}
-                  onPress={onCompletarPerfil}
+              {sinMeta ? (
+                <View
+                  testID="hero-nutricion"
+                  accessible
+                  {...(Platform.OS === 'web' ? { role: 'img' } : { accessibilityRole: 'text' })}
+                  accessibilityLabel={`Calorías del día: ${totalesDia.calorias} kilocalorías`}
+                  style={styles.filaCifraKcal}
                 >
-                  <Text style={styles.textoEnlaceSinMeta}>Completar perfil</Text>
+                  <Text style={[styles.cifraKcal, { color: acento }]}>{formatearDecimal(totalesDia.calorias)}</Text>
+                  <Text style={[styles.unidadKcal, { color: paleta.tintaSecundaria }]}>kcal comidas</Text>
+                </View>
+              ) : vistaKcal === null ? (
+                <View testID="hero-nutricion-cargando" style={styles.reservaCifraKcal} />
+              ) : (
+                <Tocable
+                  testID="hero-nutricion"
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    `${
+                      verComidas
+                        ? `Comiste ${totalesDia.calorias} de ${metaMostrada.calorias} kcal`
+                        : `Te quedan ${kcalQuedan} de ${metaMostrada.calorias} kcal`
+                    }${estadoKcal === 'cumplida' && !textoExceso ? ', en tu rango' : ''}. ${
+                      verComidas ? 'Toca para ver lo que te queda' : 'Toca para ver lo comido'
+                    }`
+                  }
+                  onPress={alternarVistaKcal}
+                  style={styles.filaCifraKcal}
+                >
+                  <Text style={[styles.cifraKcal, { color: acento }]}>
+                    {formatearDecimal(verComidas ? totalesDia.calorias : kcalQuedan)}
+                  </Text>
+                  {estadoKcal === 'cumplida' && !textoExceso ? (
+                    <Feather name="check" size={TOKENS.fontSize.lg} color={acento} />
+                  ) : null}
+                  <Text style={[styles.unidadKcal, { color: paleta.tintaSecundaria }]}>
+                    {verComidas ? `/ ${formatearKcalMaqueta(metaMostrada.calorias)} kcal` : 'kcal te quedan'}
+                  </Text>
                 </Tocable>
+              )}
+              {sinMeta ? enlaceSinMeta : null}
+              {!sinMeta && !verComidas && vistaKcal !== null ? (
+                <Text style={[styles.unidadKcal, { color: paleta.tintaSecundaria }]}>
+                  {`Comiste ${totalesDia.calorias} de ${metaMostrada.calorias}`}
+                </Text>
+              ) : null}
+              <BarraMetaNutricion
+                valor={totalesDia.calorias}
+                meta={metaMostrada.calorias}
+                etiqueta={etiquetaProgreso}
+                altura={barras.altoCalorias}
+                color={acento}
+                cumplida={estadoKcal === 'cumplida'}
+                style={styles.barraKcal}
+              />
+              {textoExceso ? <Text style={[styles.textoExceso, { color: paleta.tintaSecundaria }]}>{textoExceso}</Text> : null}
+              <View
+                testID="linea-macros"
+                style={styles.lineaMacros}
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={etiquetaMacros}
+              >
+                {macrosDia.map(({ clave, corta, total, meta, exceso, cumplida, color }) => (
+                  <View
+                    key={clave}
+                    testID={`nutricion-macro-${clave}`}
+                    style={styles.columnaMacro}
+                    aria-hidden
+                    importantForAccessibility="no-hide-descendants"
+                    accessibilityElementsHidden
+                  >
+                    <View style={styles.filaCifraMacro}>
+                      <Text style={[styles.nombreMacro, { color: paleta.tinta }]}>{corta}</Text>
+                      {cumplida ? (
+                        <Feather name="check" size={TOKENS.fontSize.sm} color={color} testID={`check-${clave}`} />
+                      ) : null}
+                    </View>
+                    {sinMeta ? null : (
+                      <BarraMetaNutricion
+                        valor={totalesDia[clave]}
+                        meta={metaMostrada[clave]}
+                        color={color}
+                        altura={barras.altoMacro}
+                        cumplida={cumplida}
+                        style={styles.barraMacro}
+                      />
+                    )}
+                    <Text style={[styles.textoCifraMacro, { color: paleta.tintaSecundaria }]}>
+                      {sinMeta ? `${total} g` : `${total} / ${meta} g`}
+                      {exceso ? ' ' : null}
+                      {exceso ? <Text>{`+${exceso} g`}</Text> : null}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              {!sinMeta && consultarMedico(perfilUsuario) ? (
+                <Text style={[styles.textoConsultarMedico, { color: paleta.tintaSecundaria }]}>{TEXTO_CONSULTAR_MEDICO}</Text>
               ) : null}
             </View>
-          ) : sinComidasDia ? null : (
-            <Text style={styles.textoMetaKcal}>
-              {vistaKcal === null
-                ? '\u00A0'
-                : verComidas
-                  ? `Te quedan ${kcalQuedan} de ${metaMostrada.calorias}`
-                  : `Comiste ${totalesDia.calorias} de ${metaMostrada.calorias}`}
-            </Text>
-          )}
-          {sinComidasDia ? null : (
-            <>
-          <BarraProgreso
-            valor={totalesDia.calorias}
-            meta={metaMostrada.calorias}
-            etiquetaAccesible={etiquetaProgreso}
-            cumplida={estadoKcal === 'cumplida'}
-            style={styles.barraKcal}
-          />
-          {textoExceso ? <Text style={styles.textoExceso}>{textoExceso}</Text> : null}
+          </EntradaSuave>
+          {agua}
+        </>
+      )}
 
-          {/* Spec 302 (CA-6): tres columnas con barra; se leen juntas con la etiqueta del contenedor. */}
-          <View
-            testID="linea-macros"
-            style={styles.lineaMacros}
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={etiquetaMacros}
-          >
-            {macrosDia.map(({ clave, corta, total, meta, exceso, cumplida, color }) => (
-              <View
-                key={clave}
-                style={styles.columnaMacro}
-                aria-hidden
-                importantForAccessibility="no-hide-descendants"
-                accessibilityElementsHidden
-              >
-                <Text style={styles.nombreMacro}>{corta}</Text>
-                {/* Spec 319 (CA-2): check en salvia junto a la cifra al cumplir. */}
-                <View style={styles.filaCifraMacro}>
-                  <Text style={styles.textoCifraMacro}>
-                    <Text style={styles.cifraMacro}>{sinMeta ? `${total} g` : `${total}/${meta}`}</Text>
-                    {exceso ? ' ' : null}
-                    {exceso ? <Text>{`+${exceso} g`}</Text> : null}
-                  </Text>
-                  {cumplida ? (
-                    <Feather name="check" size={TOKENS.fontSize.sm} color={TOKENS.colors.accent} testID={`check-${clave}`} />
-                  ) : null}
-                </View>
-                {sinMeta ? null : (
-                  <BarraProgreso valor={totalesDia[clave]} meta={metaMostrada[clave]} cumplida={cumplida} color={color} />
-                )}
-              </View>
-            ))}
-          </View>
-          {/* Spec 144: desde 60 años, nota bajo los macros (fuera de la celda accesible de cada macro). */}
-          {!sinMeta && consultarMedico(perfilUsuario) ? (
-            <Text style={styles.textoConsultarMedico}>{TEXTO_CONSULTAR_MEDICO}</Text>
-          ) : null}
-            </>
-          )}
-
-          {resumenSemana.dias >= 2 ? (
-            <Text style={styles.textoMediaSemana}>
-              {`Media de ${esSemanaActual ? 'esta' : 'esa'} semana: ${String(resumenSemana.mediaCalorias)} kcal y ${String(
-                resumenSemana.mediaProteinas
-              )} g de proteína (${resumenSemana.dias} días)`}
-            </Text>
-          ) : null}
-
-          {/* Spec 073: el agua es parte de la meta diaria (mismo bloque y mismo editor). */}
-          <TarjetaAgua
-            incrustada
-            fecha={fechaSeleccionada}
-            perfil={perfilUsuario}
-            metaGuardada={metaAgua.guardada}
-            metaCargada={metaAgua.cargada}
-            onEnfocarOtraCantidad={alEnfocarAgua}
-          />
-
-          {/* Spec 152 (CA-4): la nota técnica pasa a un ícono de información; el texto completo sigue en la hoja. */}
-          <BotonInfo
-            etiqueta="Más información sobre tu meta"
-            titulo="Sobre tu meta"
-            textoBoton="Sobre tu meta"
-            style={styles.infoMeta}
-            texto={`${
-              // Spec 093: sin perfil completo nada es «según tu perfil».
-              !perfilReal
-                ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Sin meta de calorías'}; agua ${metaAgua.guardada !== null ? 'propia' : '2 L por defecto'}.`
-                : metaActiva.modo === 'manual' || metaAgua.guardada !== null
-                  ? `${metaActiva.modo === 'manual' ? 'Calorías propias' : 'Calorías según tu perfil'}; agua ${metaAgua.guardada !== null ? 'propia' : 'según tu perfil'}.`
-                  : 'Meta automática según tu perfil.'
-            } Estimación orientativa, no es consejo médico.`}
-          />
+      {sinComidasDia ? atajosComidas : (
+        <View testID="nutricion-tarjeta-comidas" style={[styles.bloqueComidas, styles.inicioComidas, styles.filaTituloTarjeta, fondoTarjeta]}>
+          <Text accessibilityRole="header" aria-level={2} style={[styles.tituloTarjeta, { color: paleta.tinta }]}>
+            {esHoy ? 'Hoy' : 'Comidas del día'}
+          </Text>
+          <Text style={[styles.textoCifraMacro, { color: paleta.tintaSecundaria }]}>{`${formatearKcalMaqueta(totalesDia.calorias)} kcal`}</Text>
         </View>
-      </EntradaSuave>
-
-      <>
-        {recientes.length > 0 ? (
-          <>
-            <EncabezadoSeccion etiqueta="Recientes" style={styles.encabezadoSeccion} />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.filaRecientes}
-              style={styles.scrollRecientes}
-            >
-              {recientes.map((plato) => (
-                <Chip
-                  key={plato.nombre}
-                  rol="button"
-                  icono="plus"
-                  // Spec 203 (CA-3): espacio duro para que «kcal» no se separe del número.
-                  etiqueta={`${plato.nombre} · ${plato.calorias}\u00A0kcal`}
-                  etiquetaAccesible={`Añadir ${plato.nombre}, ${plato.calorias} kilocalorías`}
-                  onPress={() => anadirReciente(plato)}
-                  lineas={2}
-                  style={styles.chipReciente}
-                />
-              ))}
-            </ScrollView>
-          </>
-        ) : null}
-
-        {puedeCopiarAnterior ? (
-          <View style={styles.bloqueCopiar}>
-            <Boton
-              variante="secundario"
-              tamano="mediano"
-              anchoCompleto
-              icono="copy"
-              texto={textoBotonCopiar}
-              etiqueta={etiquetaBotonCopiar}
-              onPress={copiarDiaAnterior}
-            />
-          </View>
-        ) : null}
-      </>
-
-      {/* Spec 140 (CA-1): Carla no sabía que tocar una comida la edita o la guarda en Mis comidas. */}
-      {comidasDelDia.length > 0 ? (
-        <Text style={styles.pistaComidas}>Toca una comida para editarla o guardarla en Mis comidas.</Text>
-      ) : null}
+      )}
     </View>
   );
 
@@ -1229,6 +1261,19 @@ export default function NutricionView({
   }`;
   const pieLista = (
     <View style={styles.pieMetas}>
+      {!sinComidasDia ? (
+        <>
+          <Text style={styles.pistaComidas}>Toca una comida para editarla o guardarla en Mis comidas.</Text>
+          <Boton
+            variante="fantasma"
+            texto={verPorMomento ? 'Ver lista compacta' : 'Ver por momento'}
+            onPress={() => setVerPorMomento((actual) => !actual)}
+          />
+          {atajosComidas}
+          {mediaSemana}
+          {infoMeta}
+        </>
+      ) : null}
       {/* Spec 089: gasto real estimado y meta propuesta, solo viendo hoy. Spec 293 (CA-4): sección propia sin caja,
           después de las comidas; el título lo pinta la propia revisión. */}
       {esHoy ? (
@@ -1274,7 +1319,7 @@ export default function NutricionView({
   );
 
   return (
-    <View style={styles.contenedor}>
+    <View style={[styles.contenedor, margenMaqueta]}>
       <FlatList
         ref={listaRef}
         testID="lista-nutricion"
@@ -1288,14 +1333,16 @@ export default function NutricionView({
         scrollEventThrottle={16}
         ListHeaderComponent={cabeceraLista}
         ListFooterComponent={pieLista}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
+          // La superficie continúa entre celdas para conservar la virtualización de los registros.
+          const superficie = [styles.bloqueComidas, fondoTarjeta, index === filasLista.length - 1 && styles.finComidas];
           // Spec 293 (CA-5): encabezado de cada momento con su total y un «+» (no en «Otras», que no es un momento).
           if (item.encabezado) {
             const conAnadir = TIPOS_COMIDA.includes(item.momento);
             return (
-              <View style={styles.grupoMomento}>
+              <View style={superficie}>
                 <View style={styles.filaMomento}>
-                  <Text style={item.vacio ? styles.tituloMomentoVacio : styles.tituloMomento} accessibilityRole="header" aria-level={3}>
+                  <Text style={[styles.tituloMomento, { color: item.vacio ? paleta.tintaSecundaria : paleta.tinta }]} accessibilityRole="header" aria-level={3}>
                     {item.vacio ? item.momento : `${item.momento} · ${item.kcal} kcal`}
                   </Text>
                   {conAnadir ? (
@@ -1331,33 +1378,34 @@ export default function NutricionView({
           };
 
           return (
-            <View style={styles.tarjetaComida}>
-              <View style={styles.filaTarjeta}>
-                <CuerpoTarjeta style={styles.cuerpoTarjetaComida} {...propsCuerpo}>
-                  {foto ? (
+            <View style={[verPorMomento && styles.tarjetaComida, superficie]}>
+              <View testID={`nutricion-fila-comida-${item.id}`} style={styles.filaTarjeta}>
+                <CuerpoTarjeta style={[styles.cuerpoTarjetaComida, !verPorMomento && styles.cuerpoComidaCompacta]} {...propsCuerpo}>
+                  {verPorMomento && foto ? (
                     <FotoPersistida uri={foto} style={styles.miniaturaComida} resizeMode="cover" />
                   ) : null}
                   <View style={styles.infoTarjetaComida}>
                     {/* Spec 305 (CA-8): un nombre largo ocupa hasta dos líneas y luego «…». */}
-                    <Text style={styles.descripcionComida} numberOfLines={2} ellipsizeMode="tail">
+                    <Text style={[styles.descripcionComida, { color: paleta.tinta }]} numberOfLines={2} ellipsizeMode="tail">
                       {tituloComida}
                     </Text>
-                    <Text style={styles.textoMacrosDesglose}>
-                      {sinCalorias
-                        ? 'Sin calorías'
-                        : sinMacros
-                        ? 'Sin macros'
-                        : `P ${formatearDecimal(prot)} · C ${formatearDecimal(carb)} · G ${formatearDecimal(gras)}`}
-                    </Text>
+                    {verPorMomento || sinCalorias || sinMacros || Number(item.calorias) === 0 ? (
+                      <Text style={styles.textoMacrosDesglose}>
+                        {sinCalorias
+                          ? 'Sin calorías'
+                          : sinMacros
+                          ? 'Sin macros'
+                          : `P ${formatearDecimal(prot)} · C ${formatearDecimal(carb)} · G ${formatearDecimal(gras)}`}
+                      </Text>
+                    ) : null}
                   </View>
                   {sinCalorias ? null : (
-                    <View style={styles.bloqueKcalComida}>
-                      <Text style={styles.valorKcalComida}>{String(item.calorias)}</Text>
-                      <Text style={styles.unidadKcalComida}>kcal</Text>
-                    </View>
+                    <Text style={[styles.valorKcalComida, { color: paleta.tintaSecundaria }]}>
+                      {`${formatearKcalMaqueta(item.calorias)}\u00A0`}<Text>kcal</Text>
+                    </Text>
                   )}
                 </CuerpoTarjeta>
-                <BotonBorrar soloIcono que={tituloComida || 'comida'} onBorrar={() => borrarComida(item)} />
+                <BotonBorrar soloIcono que={tituloComida || 'comida'} onBorrar={() => borrarComida(item)} style={!verPorMomento && styles.borrarCompacto} />
               </View>
 
               {/* Spec 122 (M5): un plato de la lista lleva «aproximado» en vez de la nota de la IA. */}
@@ -1388,6 +1436,7 @@ export default function NutricionView({
       />
       {!tecladoAbierto ? (
         <BarraAnotarComida
+          maqueta={!sinComidasDia}
           onAnotar={abrirHojaAnotar}
           onBuscar={abrirBuscar}
           deshabilitado={deshabilitarCaptura}
@@ -1482,44 +1531,61 @@ export default function NutricionView({
 // Spec 041: estilos v2 (diseno.md §5 Nutrición).
 const C = TOKENS.colors;
 const T = TOKENS.typography;
+const { barras, botones, pantalla, tarjeta, tipografia } = TOKENS.maqueta;
 
 const styles = StyleSheet.create({
   contenedor: { flex: 1 },
   bloque: { marginBottom: TOKENS.layout.cardGap },
   // Spec 093: texto y «Completar perfil» cuando no hay meta que mostrar.
   bloqueSinMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: TOKENS.spacing.ms },
-  enlaceSinMeta: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center' },
+  enlaceSinMeta: { minHeight: TOKENS.touchTarget.minSize, minWidth: TOKENS.touchTarget.minSize, justifyContent: 'center' },
   textoEnlaceSinMeta: { ...T.callout, color: C.textSecondary, fontWeight: '600', textDecorationLine: 'underline' },
   // Spec 160 (CA-1): estado sin comidas del día.
   etiquetaSinComidas: { ...T.label, color: C.textSecondary },
   filaCalorias: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  // Spec 293 (CA-1): la cifra cede ancho al enlace «Meta»; mientras carga se reserva su alto.
-  cifraKcal: { flexShrink: 1 },
-  reservaCifraKcal: { minHeight: T.metricXL.lineHeight },
+  tarjetaResumen: {
+    marginTop: tarjeta.separacion,
+    borderRadius: tarjeta.radio,
+    padding: tarjeta.relleno,
+  },
+  filaTituloTarjeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: botones.separacionAcciones },
+  tituloTarjeta: { ...T.callout, fontSize: tipografia.nutricion.textoTarjeta, fontWeight: '700', flexShrink: 1 },
+  filaCifraKcal: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: TOKENS.spacing.xs,
+    marginTop: tipografia.nutricion.margenCifra,
+    minHeight: TOKENS.touchTarget.minSize,
+    minWidth: TOKENS.touchTarget.minSize,
+  },
+  cifraKcal: { ...T.metricXL, fontSize: tipografia.cifra, lineHeight: tipografia.cifra * 1.05, fontVariant: [], letterSpacing: 0, flexShrink: 1 },
+  unidadKcal: { ...T.callout, fontSize: tipografia.nutricion.textoTarjeta, fontVariant: ['tabular-nums'], flexShrink: 1 },
+  reservaCifraKcal: { marginTop: tipografia.nutricion.margenCifra, minHeight: tipografia.cifra * 1.05 },
   enlaceMeta: {
     marginLeft: TOKENS.spacing.ms,
     minHeight: TOKENS.touchTarget.minSize,
+    minWidth: TOKENS.touchTarget.minSize,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: TOKENS.spacing.xs,
+    gap: botones.separacionEnlace,
   },
+  enlaceMetaMaqueta: { marginVertical: (T.callout.lineHeight - TOKENS.touchTarget.minSize) / 2 },
   textoEnlaceMeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   accionSinComidas: { minHeight: TOKENS.touchTarget.minSize, justifyContent: 'center', marginTop: TOKENS.spacing.xs },
   textoSinComidas: { ...T.headline, color: C.textPrimary },
   textoMetaKcal: { ...T.callout, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
-  barraKcal: { marginTop: TOKENS.spacing.sm },
+  barraKcal: { marginTop: barras.margenSuperior },
   textoExceso: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.xs },
   // Spec 144: nota «Consúltalo con tu médico» bajo los macros.
   textoConsultarMedico: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.sm },
-  // Spec 302 (CA-6): macros en tres columnas (nombre, cifra y barra); las cifras resaltan sobre las etiquetas.
-  lineaMacros: { flexDirection: 'row', gap: TOKENS.spacing.md, marginTop: TOKENS.spacing.md },
-  columnaMacro: { flex: 1, minWidth: 0, gap: TOKENS.spacing.xs },
-  nombreMacro: { ...T.caption, color: C.textSecondary },
-  // Spec 319 (CA-2): cifra y check en fila.
-  filaCifraMacro: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.xs },
-  textoCifraMacro: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'], flexShrink: 1 },
-  cifraMacro: { color: C.textPrimary },
+  lineaMacros: { flexDirection: 'row', gap: barras.separacionMacros, marginTop: barras.margenBloqueMacros },
+  columnaMacro: { flex: 1, minWidth: 0 },
+  nombreMacro: { ...T.callout, lineHeight: T.label.lineHeight, fontWeight: '700', flexShrink: 1 },
+  filaCifraMacro: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: TOKENS.spacing.xs },
+  barraMacro: { marginTop: barras.margenSuperiorMacro, marginBottom: barras.margenInferior },
+  textoCifraMacro: { ...T.label, lineHeight: TOKENS.spacing.md, fontWeight: '400', fontVariant: ['tabular-nums'], flexShrink: 1 },
   infoMeta: { alignSelf: 'flex-end', marginTop: TOKENS.spacing.sm, marginBottom: -TOKENS.spacing.sm },
   textoMediaSemana: { ...T.caption, color: C.textSecondary, marginTop: TOKENS.spacing.md },
   // Spec 293 (CA-6): «aproximado» como texto, sin borde.
@@ -1545,25 +1611,22 @@ const styles = StyleSheet.create({
   tituloFilaMeta: { ...T.callout, fontWeight: '600', color: C.textPrimary },
   textoFilaMeta: { ...T.callout, color: C.textSecondary, fontVariant: ['tabular-nums'] },
   subtextoFilaMeta: { ...T.caption, color: C.textSecondary },
-  // Spec 293 (CA-5): encabezado de cada momento con su «+».
-  grupoMomento: { marginTop: TOKENS.spacing.md },
+  bloqueComidas: { paddingHorizontal: tarjeta.relleno },
+  inicioComidas: { marginTop: tarjeta.separacion, paddingTop: tarjeta.relleno, borderTopLeftRadius: tarjeta.radio, borderTopRightRadius: tarjeta.radio },
+  finComidas: { paddingBottom: tarjeta.relleno, borderBottomLeftRadius: tarjeta.radio, borderBottomRightRadius: tarjeta.radio },
   filaMomento: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: TOKENS.spacing.sm },
-  tituloMomento: { ...T.headline, color: C.textPrimary, flexShrink: 1, fontVariant: ['tabular-nums'] },
-  // Spec 302 (CA-7): el momento vacío es solo su título, más apagado.
-  tituloMomentoVacio: { ...T.headline, color: C.textSecondary, flexShrink: 1 },
-  // Spec 293 (CA-6): cada comida es una fila sin caja, con una línea fina debajo.
-  tarjetaComida: {
-    paddingVertical: TOKENS.spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: C.borderDefault,
-  },
+  tituloMomento: { ...T.callout, fontWeight: '600', flexShrink: 1, fontVariant: ['tabular-nums'] },
+  tarjetaComida: { paddingTop: TOKENS.spacing.xs },
   filaTarjeta: { flexDirection: 'row', alignItems: 'center', gap: TOKENS.spacing.sm },
   cuerpoTarjetaComida: {
     flex: 1,
+    minWidth: TOKENS.touchTarget.minSize,
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: TOKENS.touchTarget.minSize,
   },
+  cuerpoComidaCompacta: { alignItems: 'flex-start', paddingTop: TOKENS.spacing.xs },
+  borrarCompacto: { justifyContent: 'flex-start', paddingTop: TOKENS.spacing.xs },
   miniaturaComida: {
     width: 52,
     height: 52,
@@ -1571,12 +1634,10 @@ const styles = StyleSheet.create({
     marginRight: TOKENS.spacing.ms,
     backgroundColor: C.surfaceElevated,
   },
-  infoTarjetaComida: { flex: 1 },
-  descripcionComida: { ...T.headline, color: C.textPrimary },
+  infoTarjetaComida: { flex: 1, minWidth: 0 },
+  descripcionComida: { ...T.callout, fontSize: tipografia.nutricion.textoTarjeta, lineHeight: T.label.lineHeight },
   textoMacrosDesglose: { ...T.caption, color: C.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
-  bloqueKcalComida: { alignItems: 'flex-end', marginLeft: TOKENS.spacing.sm },
-  valorKcalComida: { ...T.metricM, color: C.textPrimary },
-  unidadKcalComida: { ...T.caption, color: C.textSecondary },
+  valorKcalComida: { ...T.label, fontWeight: '400', fontVariant: ['tabular-nums'], marginLeft: TOKENS.spacing.sm },
   bloqueDetallesIA: { marginTop: TOKENS.spacing.sm, paddingLeft: TOKENS.spacing.md },
   etiquetaDetallesIA: { ...T.label, color: C.textMuted, marginBottom: 4 },
   textoDetallesIA: { ...T.callout, color: C.textSecondary },

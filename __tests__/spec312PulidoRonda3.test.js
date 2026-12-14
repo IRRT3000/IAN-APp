@@ -64,8 +64,9 @@ describe('CA-3: iconos con su texto', () => {
 
   test('Nutrición, Estudio, Anotar comida y modo en vivo llevan texto o icono propio', () => {
     expect(leer('src/components/NutricionView.jsx')).toMatch(/textoBoton="Sobre tu meta"/);
-    expect(leer('src/components/nutricion/BarraAnotarComida.jsx')).toMatch(/texto="Buscar"/);
-    expect(leer('src/components/EstudioView.jsx')).toMatch(/texto=\{cronoSoloIcono \? 'Crono' : 'Cronómetro'\}/);
+    const barraNutricion = leer('src/components/nutricion/BarraAnotarComida.jsx');
+    expect(barraNutricion).toMatch(/icono="search"\s+texto=\{maqueta \? undefined : 'Buscar'\}\s+etiqueta="Buscar plato en la lista de platos comunes"/);
+    expect(leer('src/components/EstudioView.jsx')).toMatch(/texto=\{cronoAbreviado \? 'Crono' : 'Cronómetro'\}/);
     const hoja = leer('src/components/nutricion/HojaAnotarComida.jsx');
     expect(hoja).toMatch(/icono: 'camera'/);
     expect(hoja).toMatch(/icono: 'image'/);
